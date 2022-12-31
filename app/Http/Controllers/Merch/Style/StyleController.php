@@ -934,9 +934,9 @@ class StyleController extends Controller
         }
 
         try {
-            if(config('app.env') != 'local'){
-                $data = $this->styleService->styleStore($request);
-            }
+            
+            $data = $this->styleService->styleStore($request);
+            
             if ($data['type'] == 'success') {
                 toastr()->success($data['message']);
                 return redirect('merch/style/style_list');

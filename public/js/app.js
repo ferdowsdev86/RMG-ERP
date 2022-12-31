@@ -60489,11 +60489,14 @@ __webpack_require__.r(__webpack_exports__);
   data: function data() {
     return {
       dialog: false,
+      supplier_shade_dialog: false,
       modalType: null,
       modalTitle: null,
       button_status: true,
       all_brand: null,
       fields: {},
+      supplierList: [],
+      supplier_shade_fields: {},
       search: "",
       headers: [{
         text: "SL",
@@ -60557,24 +60560,70 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    select_all_brand: function select_all_brand() {
+    createSupplierShade: function createSupplierShade() {
       var _this = this;
+
+      this.supplier_shade_fields = {
+        supplier_id: null,
+        shade: [{
+          shade_name: ''
+        }]
+      };
+      axios.get("/merch/setup/get_supplier_by_id/").then(function (response) {
+        if (response.data.status === true) {
+          _this.supplierList = Object.values(response.data.value);
+          _this.supplier_shade_dialog = true;
+        } else {
+          _this.supplierList = [];
+        }
+      });
+    },
+    addSupplierShadeRow: function addSupplierShadeRow() {
+      this.supplier_shade_fields.shade.push({
+        shade_name: ''
+      });
+    },
+    removeSupplierShadeRow: function removeSupplierShadeRow(index) {
+      if (this.supplier_shade_fields.shade.length !== 1) {
+        this.supplier_shade_fields.shade.splice(index, 1);
+      }
+    },
+    storeSupplierShade: function storeSupplierShade() {
+      var _this2 = this;
+
+      axios.post("/merch/setup/supplier_shade", this.supplier_shade_fields).then(function (response) {
+        if (response.data.status === true) {
+          _this2.supplier_shade_dialog = false;
+          _this2.supplier_shade_fields = {
+            supplier_id: null,
+            shade: [{
+              shade_name: ''
+            }]
+          };
+          _this2.shades = Object.values(response.data.shades);
+        }
+
+        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+      });
+    },
+    select_all_brand: function select_all_brand() {
+      var _this3 = this;
 
       if (this.all_brand) {
         Object.values(this.fields.additional).forEach(function (additional) {
           Object.values(additional.tex_and_consumptions).forEach(function (t_a_c) {
-            t_a_c.thread_brand_id = _this.all_brand;
+            t_a_c.thread_brand_id = _this3.all_brand;
           });
         });
         Object.values(this.fields.commons).forEach(function (common) {
           Object.values(common.tex_and_consumptions).forEach(function (t_a_c) {
-            t_a_c.thread_brand_id = _this.all_brand;
+            t_a_c.thread_brand_id = _this3.all_brand;
           });
         });
       }
     },
     checkColorExistence: function checkColorExistence() {
-      var _this2 = this;
+      var _this4 = this;
 
       if (this.modalType == "Add") {
         this.button_status = true;
@@ -60584,7 +60633,7 @@ __webpack_require__.r(__webpack_exports__);
             if (response.data.status === true) {
               $.notify(response.data.message, "error");
             } else {
-              _this2.button_status = false;
+              _this4.button_status = false;
             }
           });
         }
@@ -60645,20 +60694,20 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     store: function store() {
-      var _this3 = this;
+      var _this5 = this;
 
       axios.post("/merch/setup/thread_tex_consumption", this.fields).then(function (response) {
         if (response.data.status === true) {
-          _this3.tableData.unshift(response.data.value);
+          _this5.tableData.unshift(response.data.value);
 
-          _this3.dialog = false;
+          _this5.dialog = false;
         }
 
         $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
     },
     copy: function copy(data, k) {
-      var _this4 = this;
+      var _this6 = this;
 
       this.fields = {
         clr_id: data.clr_id.toString(),
@@ -60669,8 +60718,8 @@ __webpack_require__.r(__webpack_exports__);
       };
       axios.get("/merch/setup/thread_tex_consumption/" + data.clr_id + "/edit").then(function (response) {
         if (response.data.status === true) {
-          _this4.fields.commons = Object.values(response.data.commons);
-          _this4.fields.additional = Object.values(response.data.additional);
+          _this6.fields.commons = Object.values(response.data.commons);
+          _this6.fields.additional = Object.values(response.data.additional);
         }
       });
       $.notify("Select a unique color", "error");
@@ -60680,7 +60729,7 @@ __webpack_require__.r(__webpack_exports__);
       this.dialog = true;
     },
     edit: function edit(data, k) {
-      var _this5 = this;
+      var _this7 = this;
 
       this.fields = {
         clr_id: data.clr_id.toString(),
@@ -60691,8 +60740,8 @@ __webpack_require__.r(__webpack_exports__);
       };
       axios.get("/merch/setup/thread_tex_consumption/" + data.clr_id + "/edit").then(function (response) {
         if (response.data.status === true) {
-          _this5.fields.commons = Object.values(response.data.commons);
-          _this5.fields.additional = Object.values(response.data.additional);
+          _this7.fields.commons = Object.values(response.data.commons);
+          _this7.fields.additional = Object.values(response.data.additional);
         }
       });
       this.button_status = false;
@@ -60701,17 +60750,17 @@ __webpack_require__.r(__webpack_exports__);
       this.dialog = true;
     },
     update: function update() {
-      var _this6 = this;
+      var _this8 = this;
 
       try {
         axios.patch("/merch/setup/thread_tex_consumption/" + this.fields.id, this.fields).then(function (response) {
-          var k = _this6.fields.index;
+          var k = _this8.fields.index;
 
           if (response.data.status === true) {
-            _this6.tableData[k].clr_name = response.data.value.clr_name;
-            _this6.tableData[k].shade_name = response.data.value.shade_name;
-            _this6.tableData[k].clr_id = response.data.value.clr_id;
-            _this6.dialog = false;
+            _this8.tableData[k].clr_name = response.data.value.clr_name;
+            _this8.tableData[k].shade_name = response.data.value.shade_name;
+            _this8.tableData[k].clr_id = response.data.value.clr_id;
+            _this8.dialog = false;
           }
 
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
@@ -60721,15 +60770,15 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     destroy: function destroy(data, k) {
-      var _this7 = this;
+      var _this9 = this;
 
       if (confirm("Want to delete?")) {
         try {
           axios["delete"]("/merch/setup/thread_tex_consumption/" + data.clr_id).then(function (response) {
             if (response.data.type === "success") {
-              _this7.tableData.splice(k, 1);
+              _this9.tableData.splice(k, 1);
 
-              _this7.dialogDelete = false;
+              _this9.dialogDelete = false;
             }
 
             $.notify(response.data.message, response.data.type);
@@ -221722,11 +221771,11 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-plus-circle"
-  }), _vm._v(" Add\n                    New")])]), _vm._v(" "), _c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
+  }), _vm._v(" Add\n                        New")])]), _vm._v(" "), _c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                    Thread Tex Consumption List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                        Thread Tex Consumption List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -221755,7 +221804,7 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref) {
         var item = _ref.item;
-        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
+        return [_vm._v("\n                                            " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                        ")];
       }
     }, {
       key: "item.actions",
@@ -221922,7 +221971,16 @@ var render = function render() {
     attrs: {
       "for": "all_brand"
     }
-  }, [_vm._v("Brand")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Brand")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-6 text-right"
+  }, [_c("button", {
+    staticClass: "btn btn-xs btn-outline-success",
+    on: {
+      click: _vm.createSupplierShade
+    }
+  }, [_c("i", {
+    staticClass: "las la-plus-circle"
+  }), _vm._v("\n                                                Add Supplier Shade\n                                            ")])])]), _vm._v(" "), _c("div", {
     staticClass: "d-flex justify-content-between"
   }, [_vm._m(0), _vm._v(" "), _c("div", [_c("a", {
     staticClass: "btn btn-xs btn-outline-success",
@@ -221933,7 +221991,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "ace-icon fa fa-plus"
-  }), _vm._v("Add\n                                        ")])])]), _vm._v(" "), _c("hr", {
+  }), _vm._v("Add\n                                            ")])])]), _vm._v(" "), _c("hr", {
     staticClass: "mt-0"
   }), _vm._v(" "), _c("div", _vm._l(_vm.fields.commons, function (c_item, c_index) {
     return _c("div", {
@@ -222023,7 +222081,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "ace-icon fa fa-trash"
-    }), _vm._v(" Remove\n                                                    ")])])])]), _vm._v(" "), _c("div", {
+    }), _vm._v(" Remove\n                                                        ")])])])]), _vm._v(" "), _c("div", {
       staticClass: ""
     }, [_c("table", {
       staticClass: "table table-hover table-sm table-bordered",
@@ -222071,7 +222129,7 @@ var render = function render() {
     })])])])]), _vm._v(" "), _c("tbody", _vm._l(c_item.tex_and_consumptions, function (value, index) {
       return _c("tr", {
         key: index
-      }, [_c("td", [_vm._v("\n                                                            " + _vm._s(index + 1) + "\n                                                        ")]), _vm._v(" "), _c("td", [_c("v-select", {
+      }, [_c("td", [_vm._v("\n                                                                " + _vm._s(index + 1) + "\n                                                            ")]), _vm._v(" "), _c("td", [_c("v-select", {
         attrs: {
           options: _vm.tex_list,
           placeholder: "Tex...",
@@ -222147,7 +222205,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "ace-icon fa fa-plus"
-  }), _vm._v("Add\n                                        ")])])]), _vm._v(" "), _c("hr", {
+  }), _vm._v("Add\n                                            ")])])]), _vm._v(" "), _c("hr", {
     staticClass: "mt-0"
   }), _vm._v(" "), _c("div", _vm._l(_vm.fields.additional, function (a_item, a_index) {
     return _c("div", {
@@ -222237,7 +222295,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "ace-icon fa fa-trash"
-    }), _vm._v(" Remove\n                                                    ")])])])]), _vm._v(" "), _c("div", {
+    }), _vm._v(" Remove\n                                                        ")])])])]), _vm._v(" "), _c("div", {
       staticClass: ""
     }, [_c("table", {
       staticClass: "table table-hover table-sm table-bordered",
@@ -222285,7 +222343,7 @@ var render = function render() {
     })])])])]), _vm._v(" "), _c("tbody", _vm._l(a_item.tex_and_consumptions, function (value, index) {
       return _c("tr", {
         key: index
-      }, [_c("td", [_vm._v("\n                                                            " + _vm._s(index + 1) + "\n                                                        ")]), _vm._v(" "), _c("td", [_c("v-select", {
+      }, [_c("td", [_vm._v("\n                                                                " + _vm._s(index + 1) + "\n                                                            ")]), _vm._v(" "), _c("td", [_c("v-select", {
         attrs: {
           options: _vm.tex_list,
           placeholder: "Tex...",
@@ -222365,7 +222423,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-times"
-  }), _vm._v(" Cancel\n                    ")]), _vm._v(" "), _c("button", {
+  }), _vm._v(" Cancel\n                        ")]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-primary btn-sm",
     staticStyle: {
       color: "white"
@@ -222382,7 +222440,172 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-print"
-  }), _vm._v("\n                        " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                    ")])])])])]) : _vm._e()]);
+  }), _vm._v("\n                            " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                        ")])])])])]) : _vm._e(), _vm._v(" "), _vm.supplier_shade_dialog ? _c("div", {
+    staticClass: "modal fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0,0,0,0.5)",
+      overflow: "scroll"
+    },
+    attrs: {
+      id: "splTrack-modal",
+      role: "dialog",
+      "aria-labelledby": "sizeLabel",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("h4", {
+    staticClass: "modal-title text-primary"
+  }, [_vm._v("Supplier Shade")]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-danger btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    },
+    on: {
+      click: function click($event) {
+        _vm.supplier_shade_dialog = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-window-close text-white"
+  })])]), _vm._v(" "), _c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "0px 15px"
+    }
+  }, [_c("div", {
+    staticClass: "container"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.supplierList,
+      label: "sup_name",
+      placeholder: "Choose Supplier...",
+      reduce: function reduce(supplier) {
+        return supplier.sup_id;
+      },
+      id: "supplier"
+    },
+    model: {
+      value: _vm.supplier_shade_fields.supplier_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.supplier_shade_fields, "supplier_id", $$v);
+      },
+      expression: "supplier_shade_fields.supplier_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "supplier"
+    }
+  }, [_vm._v("Supplier")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, _vm._l(_vm.supplier_shade_fields.shade, function (shade, index) {
+    return _c("div", {
+      key: index,
+      staticClass: "row"
+    }, [_c("div", {
+      staticClass: "col-11"
+    }, [_c("div", {
+      staticClass: "form-group has-float-label has-required",
+      staticStyle: {
+        "margin-bottom": "0px"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: shade.shade_name,
+        expression: "shade.shade_name"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text",
+        id: "shade_name-" + index,
+        placeholder: "Shade Name",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: shade.shade_name
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(shade, "shade_name", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      attrs: {
+        "for": "shade_name-" + index
+      }
+    }, [_vm._v("Shade Name")])])]), _vm._v(" "), index == 0 ? _c("div", {
+      staticClass: "col-md-1"
+    }, [_c("button", {
+      staticClass: "btn btn-xs btn-success text-white mt-2",
+      attrs: {
+        type: "button"
+      },
+      on: {
+        click: _vm.addSupplierShadeRow
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-plus"
+    })])]) : _vm._e(), _vm._v(" "), index !== 0 ? _c("div", {
+      staticClass: "col-md-1"
+    }, [_c("button", {
+      staticClass: "btn btn-xs btn-danger text-white mt-2",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.removeSupplierShadeRow(index);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-trash"
+    })])]) : _vm._e()]);
+  }), 0)])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer"
+  }, [_c("button", {
+    staticClass: "btn btn-success btn-sm text-white mr-2",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.storeSupplierShade();
+      }
+    }
+  }, [_vm._v(" Add")])])])])])]) : _vm._e()]);
 };
 
 var staticRenderFns = [function () {

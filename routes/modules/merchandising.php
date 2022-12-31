@@ -529,6 +529,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	// thread_tex_consumption
 	Route::resource('thread_tex_consumption','ThreadTexConsumptionController');
 	Route::get('thread_tex_consumption_color_existence_check/{clr_id}','ThreadTexConsumptionController@checkColorExistence');
+	Route::get('get_supplier_by_id','ThreadTexConsumptionController@get_supplier_by_id');
           //Country
          Route::resource('country','CountryController');
 

@@ -38,7 +38,7 @@ class GateInController extends Controller
             ->where('a.delivery', '<>', null)
             ->where('a.store_receive_status', '<>', 1)
         // ->orderBy('gi.id', 'DESC')
-            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name',
+            ->select('a.*', 'b.lc_number','b.lc_status', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name',
             'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom')
             ->orderByDesc('a.id')
             ->get();
@@ -47,6 +47,9 @@ class GateInController extends Controller
         ->orderByDesc('id')
         ->get();
         collect($data)->map(function ($q) use ($gate_in_data) {
+            if ($q->lc_status == 'Local') {
+                $q->package = (int)$q->fab_qty + (int)$q->acc_qty;
+            }
             $q->challan_no = null;
             $q->gate_in_code = null;
             $q->gate_in_id = null;

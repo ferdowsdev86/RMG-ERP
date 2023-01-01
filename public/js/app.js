@@ -43171,11 +43171,15 @@ __webpack_require__.r(__webpack_exports__);
         for (var _i = 0; _i < Object.values(this.orderList).length; _i++) {
           if (document.getElementById('item-' + this.orderList[_i].id).disabled == false) {
             document.getElementById('item-' + this.orderList[_i].id).checked = false;
-            console.log(this.orderList[_i]);
           }
-        }
 
-        this.selectedItems = [];
+          for (var j = 0; j < Object.values(this.selectedItems).length; j++) {
+            if (this.selectedItems[j].id == this.orderList[_i].id) {
+              this.selectedItems.splice(j, 1);
+            }
+          }
+        } // this.selectedItems=[];
+
       }
     },
     selectedOk: function selectedOk() {
@@ -49105,7 +49109,7 @@ __webpack_require__.r(__webpack_exports__);
     filterBookSearch: function filterBookSearch() {
       var _this2 = this;
 
-      this.selectedItems = [];
+      // this.selectedItems = [];
       this.itemLoading = true;
       axios.get(this.url + '/merch/manual-pi-order-get-item', {
         params: this.fields
@@ -49217,8 +49221,6 @@ __webpack_require__.r(__webpack_exports__);
             checkAll = true;
           }
         }
-
-        console.log(x);
       });
       console.log(checkAll);
 
@@ -49251,20 +49253,18 @@ __webpack_require__.r(__webpack_exports__);
           if (document.getElementById('item-' + this.orderList[i].id).disabled == false && document.getElementById('item-' + this.orderList[i].id).checked == false) {
             document.getElementById('item-' + this.orderList[i].id).checked = true;
             this.selectedItems.push(this.orderList[i]);
-          } //   if(document.getElementById('item-'+this.orderList[i].id).disabled== false)
-          //   {
-          //      document.getElementById('item-'+this.orderList[i].id).checked = true;
-          //      console.log(this.orderList[i]);
-          //      this.selectedItems.push(this.orderList[i]);
-          //   } 
-
+          }
         }
       } else {
         for (var _i = 0; _i < Object.values(this.orderList).length; _i++) {
           if (document.getElementById('item-' + this.orderList[_i].id).disabled == false) {
             document.getElementById('item-' + this.orderList[_i].id).checked = false;
-            console.log(this.orderList[_i]);
-            this.selectedItems.push(this.orderList[_i]);
+          }
+
+          for (var j = 0; j < Object.values(this.selectedItems).length; j++) {
+            if (this.selectedItems[j].id == this.orderList[_i].id) {
+              this.selectedItems.splice(j, 1);
+            }
           }
         }
       }
@@ -184196,10 +184196,11 @@ var render = function render() {
       value: _vm.searchOrder
     },
     on: {
-      input: [function ($event) {
+      change: _vm.allItemChecked,
+      input: function input($event) {
         if ($event.target.composing) return;
         _vm.searchOrder = $event.target.value;
-      }, _vm.allItemChecked]
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
@@ -184227,10 +184228,11 @@ var render = function render() {
       value: _vm.searchDeliveryDate
     },
     on: {
-      input: [function ($event) {
+      change: _vm.allItemChecked,
+      input: function input($event) {
         if ($event.target.composing) return;
         _vm.searchDeliveryDate = $event.target.value;
-      }, _vm.allItemChecked]
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
@@ -184258,10 +184260,11 @@ var render = function render() {
       value: _vm.searchStyle
     },
     on: {
-      input: [function ($event) {
+      change: _vm.allItemChecked,
+      input: function input($event) {
         if ($event.target.composing) return;
         _vm.searchStyle = $event.target.value;
-      }, _vm.allItemChecked]
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
@@ -184289,10 +184292,11 @@ var render = function render() {
       value: _vm.searchSeason
     },
     on: {
-      input: [function ($event) {
+      change: _vm.allItemChecked,
+      input: function input($event) {
         if ($event.target.composing) return;
         _vm.searchSeason = $event.target.value;
-      }, _vm.allItemChecked]
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
@@ -184320,10 +184324,11 @@ var render = function render() {
       value: _vm.searchItem
     },
     on: {
-      input: [function ($event) {
+      change: _vm.allItemChecked,
+      input: function input($event) {
         if ($event.target.composing) return;
         _vm.searchItem = $event.target.value;
-      }, _vm.allItemChecked]
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
@@ -184351,10 +184356,11 @@ var render = function render() {
       value: _vm.searchArticle
     },
     on: {
-      input: [function ($event) {
+      change: _vm.allItemChecked,
+      input: function input($event) {
         if ($event.target.composing) return;
         _vm.searchArticle = $event.target.value;
-      }, _vm.allItemChecked]
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {

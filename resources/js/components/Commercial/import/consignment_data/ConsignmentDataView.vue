@@ -412,7 +412,6 @@
             this.inputField.package = this.resultData.import_master.package;
             this.inputField.mother_voyage_no = this.resultData.import_master.mother_voyage_vessel_no;
             this.inputField.feeder_voyage_no = this.resultData.import_master.feeder_voyage_vessel_no;
-
             this.inputField.buyer_list = this.resultData.buyer_list;
 
             this.inputField.fab_qty = this.resultData.import_master.fab_qty;

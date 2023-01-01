@@ -478,7 +478,7 @@ export default {
             }
         },
         filterBookSearch(){
-            this.selectedItems = [];
+           // this.selectedItems = [];
             this.itemLoading = true;
             axios.get(this.url+'/merch/manual-pi-order-get-item', {
                 params: this.fields,
@@ -589,7 +589,7 @@ export default {
                       checkAll = true;
                     }
                     }
-                    console.log(x);
+                   
                 }); 
 
                 console.log(checkAll);
@@ -632,12 +632,6 @@ export default {
                          document.getElementById('item-'+this.orderList[i].id).checked = true;
                          this.selectedItems.push(this.orderList[i]);
                       } 
-                    //   if(document.getElementById('item-'+this.orderList[i].id).disabled== false)
-                    //   {
-                    //      document.getElementById('item-'+this.orderList[i].id).checked = true;
-                    //      console.log(this.orderList[i]);
-                    //      this.selectedItems.push(this.orderList[i]);
-                    //   } 
                     }
                 }else 
                 {
@@ -646,9 +640,16 @@ export default {
                       if(document.getElementById('item-'+this.orderList[i].id).disabled== false)
                       {
                          document.getElementById('item-'+this.orderList[i].id).checked = false;
-                         console.log(this.orderList[i]);
-                         this.selectedItems.push(this.orderList[i]);
-                      } 
+                      }
+
+                      for (let j = 0; j < Object.values(this.selectedItems).length; j++) 
+                        {
+                        if(this.selectedItems[j].id == this.orderList[i].id)
+                        {
+                         this.selectedItems.splice(j, 1);  
+                        }
+
+                        }
                     }
                 }
             },

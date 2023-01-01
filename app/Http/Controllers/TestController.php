@@ -69,7 +69,7 @@ class TestController extends Controller
     {
 
 
-        return $this->processLeftSalary();
+        // return $this->makeHoliday();
         return '';
 
     }
@@ -196,7 +196,7 @@ class TestController extends Controller
 
     public function makeHoliday()
     {
-        $first_day = date('Y-12-31');
+        $first_day = date('Y-01-31');
         $year = date('Y', strtotime($first_day));
         $yearMonth = date('Y/m', strtotime($first_day));
         

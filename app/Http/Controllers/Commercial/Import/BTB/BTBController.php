@@ -37,7 +37,10 @@ class BTBController extends Controller
             }
             return $q;
         });
-
+        // dd(DB::table('mbmcomm.btb_child_pi as a')
+        // ->leftJoin('cm_pi_master as b', 'a.cm_pi_master_id','b.id')
+        // ->leftJoin('mr_buyer as c', 'b.mr_buyer_b_id','c.b_id')
+        // ->whereIn('a.btb_master_id',$data['btb_master']->pluck('id'))->select('c.*')->groupBy('b.mr_buyer_b_id')->get());
         $data['lc_types'] = DB::table('mbmcomm.setup_lc_type')->select('id','lc_type_name')->where('status','A')->get();
         $data['btb_from_dates'] = DB::table('mbmcomm.setup_btb_from_date')->select('id','name')->where('status','A')->get();
         $data['currencies'] = DB::table('currencies')->select('id','currency_name')->where('status',1)->get();

@@ -942,12 +942,19 @@
                       if(document.getElementById('item-'+this.orderList[i].id).disabled== false)
                       {
                          document.getElementById('item-'+this.orderList[i].id).checked = false;
-                         console.log(this.orderList[i]);
-                        
-                      } 
+                      }
+
+                      for (let j = 0; j < Object.values(this.selectedItems).length; j++) 
+                        {
+                        if(this.selectedItems[j].id == this.orderList[i].id)
+                        {
+                         this.selectedItems.splice(j, 1);  
+                        }
+
+                        }
                     }
 
-                    this.selectedItems=[];
+                   // this.selectedItems=[];
                 }
             },
             selectedOk(){

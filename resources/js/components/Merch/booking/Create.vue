@@ -897,7 +897,7 @@
                 }
             },
             filterBookSearch(){
-                this.selectedItems = [];
+                // this.selectedItems = [];
                 this.itemLoading = true;
                 axios.get(this.url+'/merch/order-booking-get-item', {
                     params: this.fields,

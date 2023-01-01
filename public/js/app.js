@@ -43132,7 +43132,7 @@ __webpack_require__.r(__webpack_exports__);
     filterBookSearch: function filterBookSearch() {
       var _this2 = this;
 
-      this.selectedItems = [];
+      // this.selectedItems = [];
       this.itemLoading = true;
       axios.get(this.url + '/merch/order-booking-get-item', {
         params: this.fields

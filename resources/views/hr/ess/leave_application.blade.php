@@ -114,11 +114,17 @@
                                     <span id="file_upload_error" class="text-danger" style="; font-size: 12px;">Only <strong>docx, doc, pdf, jpeg, jpg or png</strong> file supported(<1 MB).</span>
 
                                 </div>
-
+                                @if($employee->reporting_to == null)
                                 <div class="form-group has-float-label has-required has-float-label select-search-group">
                                     {{ Form::select('send_to', [], null, ['placeholder'=>'Select Associate\'s ID', 'id'=>'send_to', 'class'=> 'associates form-control', 'required'=>'required']) }}
                                     <label for="send_to"> Send for approval </label>
                                 </div>
+                                @else
+                                <div class="form-group">
+                                    <span id="file_upload_error" class="text-success" style="; font-size: 12px;"><strong>Your Reporting @if($employee->reporting_type == 'Male') Sir @else Madam @endif: </strong> </span>
+                                    <input type="hidden" name="send_to" value="{{$employee->reporting_to}}">
+                                </div>
+                                @endif
                                 <div id="basic-info"></div>
                                 <div class="form-group">
                                     <button class="btn btn-primary pull-right" type="submit" id="leave_entry" disabled="disabled">
@@ -193,8 +199,12 @@ $(document).ready(function()
           sel_from = $('#leave_from'),
           sel_to   = $('#leave_to'),
           sel_day  = $('#select_day'),
-          sel_associate = '{{ auth()->user()->associate_id }}';
+          sel_associate = '{{ auth()->user()->associate_id }}',
+          sendUser = '{{ $employee->reporting_to }}';
     jobCard();
+    if(sendUser !== ''){
+        sendForUser(sendUser);
+    }
     $("#leave_type").on("change", function(e){
         $.ajax({
             url: '{{ url("hr/ess/leave_check") }}',
@@ -452,28 +462,31 @@ $(document).ready(function()
     $("#send_to").on("change", function(e){
 
         var associateid = $("#send_to").val();
-        console.log('hi')
-        $("#basic-info").html(loaderContent);
-        if(associateid){
-            $.ajax({
-                url: '{{ url("employee-basic-info") }}',
-                type: 'get',
-                data: {
-                    associate: associateid
-                },
-                success: function(res)
-                {
-                    if(res !== 'error'){
-                        $("#basic-info").html(res);
-                    }
-                },
-                error: function(xhr)
-                {}
-            });
-        }
+        sendForUser(associateid);
     });
 
 });
+
+function sendForUser(associateid) {
+    $("#basic-info").html(loaderContent);
+    if(associateid){
+        $.ajax({
+            url: '{{ url("employee-basic-info") }}',
+            type: 'get',
+            data: {
+                associate: associateid
+            },
+            success: function(res)
+            {
+                if(res !== 'error'){
+                    $("#basic-info").html(res);
+                }
+            },
+            error: function(xhr)
+            {}
+        });
+    }
+}
 
 function leaveList() {
     var associate_id = '{{ auth()->user()->associate_id }}';

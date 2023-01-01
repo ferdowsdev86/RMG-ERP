@@ -18,7 +18,7 @@ class Employee extends Model
     protected $primaryKey = 'as_id';
     protected $guarded = [];
 
-    protected static $logAttributes = ['as_emp_type_id', 'as_designation_id', 'as_unit_id', 'as_location', 'as_floor_id', 'as_line_id', 'as_shift_id', 'as_area_id', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_doj', 'as_name', 'as_gender', 'as_dob', 'as_contact', 'as_ot', 'as_status', 'as_status_date', 'as_remarks', 'as_rfid_code', 'shift_roaster_status', 'as_level'];
+    protected static $logAttributes = ['as_emp_type_id', 'as_designation_id', 'as_unit_id', 'as_location', 'as_floor_id', 'as_line_id', 'as_shift_id', 'as_area_id', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_doj', 'as_name', 'as_gender', 'as_dob', 'as_contact', 'as_ot', 'as_status', 'as_status_date', 'as_remarks', 'as_rfid_code', 'shift_roaster_status', 'as_level', 'reporting_to', 'email'];
     protected static $logName = 'employee';
 
     protected static $logOnlyDirty = true;

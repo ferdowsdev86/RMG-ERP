@@ -114,38 +114,38 @@
                                     <tr>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="orderSearch" type="text" class="text form-control " placeholder="Search Order" v-model="searchOrder" @change="allItemChecked" >
+                                            <input id="orderSearch" type="text" class="text form-control " placeholder="Search Order" v-model="searchOrder" @input="allItemChecked" >
                                             <label for="orderSearch" >Search Order: </label>
                                         </div>
                                         </td>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="styleSearch" type="text" class="text form-control " placeholder="Search Delivery Date" v-model="searchDeliveryDate" @change="allItemChecked" >
+                                            <input id="styleSearch" type="text" class="text form-control " placeholder="Search Delivery Date" v-model="searchDeliveryDate" @input="allItemChecked" >
                                             <label for="styleSearch" >Search Delivery Date: </label>
                                         </div>
                                         </td>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="brandSearch" type="text" class="text form-control " placeholder="Search Style" v-model="searchStyle" @change="allItemChecked" >
+                                            <input id="brandSearch" type="text" class="text form-control " placeholder="Search Style" v-model="searchStyle" @input="allItemChecked" >
                                             <label for="brandSearch" >Search Style: </label>
                                         </div>
                                         </td>
                                     
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="seasonSearch" type="text" class="text form-control" placeholder="Search Season" v-model="searchSeason" @change="allItemChecked" >
+                                            <input id="seasonSearch" type="text" class="text form-control" placeholder="Search Season" v-model="searchSeason" @input="allItemChecked" >
                                             <label for="seasonSearch" >Search Season: </label>
                                         </div>
                                         </td>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Item" v-model="searchItem" @change="allItemChecked" >
+                                            <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Item" v-model="searchItem" @input="allItemChecked" >
                                             <label for="deliverySearch" >Search Item: </label>
                                         </div>
                                         </td>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Article" v-model="searchArticle" @change="allItemChecked" >
+                                            <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Article" v-model="searchArticle" @input="allItemChecked" >
                                             <label for="deliverySearch" >Search Article: </label>
                                         </div>
                                         </td>

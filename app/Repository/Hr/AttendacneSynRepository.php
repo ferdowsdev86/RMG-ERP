@@ -44,7 +44,7 @@ class AttendacneSynRepository
                 if($getlastSynTime != ''){
                     $query->where('upload_time', '>=', $getlastSynTime);
                 }
-            $getData = $query->groupBy('emp_code', DB::raw("DATE_FORMAT(punch_time, '%Y-%m-%d %H:%m')"))->distinct()->orderBy('upload_time', 'asc')->limit(50)->get();
+            $getData = $query->groupBy('emp_code', DB::raw("DATE_FORMAT(punch_time, '%Y-%m-%d %H:%i')"))->distinct()->orderBy('upload_time', 'asc')->limit(50)->get();
             // dd($getData);
             if(count($getData) > 0){
                 $lastIndex = $getData[count($getData)-1];

@@ -29,6 +29,100 @@ class AttendacneSynRepository
 
     public function deviceToDataSyn()
     {
+        $this->hoDataSyn();
+        $this->factoryDataSyn();
+        
+    }
+
+    public function hoDataSyn()
+    {
+        try {
+            $getlastSynTime = DB::table('hr_attsyn_setup')->pluck('ho_syn_time')->first()??'';
+            $query = DB::connection('hoface')
+                ->table('iclock_transaction')
+                ->select('punch_time', 'terminal_id as devid', 'emp_code', 'upload_time As entry_at');
+                if($getlastSynTime != ''){
+                    $query->where('upload_time', '>=', $getlastSynTime);
+                }
+            $getData = $query->groupBy('emp_code', DB::raw("DATE_FORMAT(punch_time, '%Y-%m-%d %H:%m')"))->distinct()->orderBy('upload_time', 'asc')->limit(50)->get();
+            // dd($getData);
+            if(count($getData) > 0){
+                $lastIndex = $getData[count($getData)-1];
+                $lastSynTime = '';
+                // $lastSynTime = $lastIndex->entry_at;
+                $chunk = collect($getData)->chunk(10);
+
+                $flag = 0;
+                foreach ($chunk as $key => $n) { 
+                    $data = $n;
+                    $s = $this->hoAttDataProcess($data);
+                    if($s == 'success' && $flag == 0){
+                        $lastArray = collect($n)->last();
+                        $lastSynTime = $lastArray->entry_at??'';
+                    }else{
+                        $flag = 1;
+                    }
+                }
+                
+                if($lastSynTime != ''){
+                    $lastSynTime = date('Y-m-d H:i:s', strtotime($lastSynTime));
+                    if($getlastSynTime != ''){
+                        DB::table('hr_attsyn_setup')->update(['ho_syn_time' => $lastSynTime]);
+                    }else{
+                        DB::table('hr_attsyn_setup')->insert(['ho_syn_time' => $lastSynTime]);
+                    }
+                }
+
+            }
+            return 'success';
+        } catch (\Exception $e) {
+            
+            DB::table('error')->insert(['msg' => 'Att syn from HO device - '.$getlastSynTime.' - '.$e->getMessage()]);
+        }
+        
+    }
+
+    public function hoAttDataProcess($att)
+    {
+        $totalRow = count($att) - 1;
+        $rowData = [];
+        $unit = 12; // device id place unit
+        $empIds = collect($att)->unique('emp_code')->pluck('emp_code')->all();
+        // dd($empIds);
+        $getEmployees = Employee::
+            select('as_id', 'associate_id', 'as_unit_id', 'as_status', 'shift_roaster_status', 'as_ot', 'as_designation_id', 'as_rfid_code')
+            ->whereIn('as_rfid_code', $empIds)
+            ->where('as_status', '!=', 0)
+            ->get()
+            ->keyBy('as_rfid_code');
+        try {
+
+            foreach ($att as $key => $value) {
+                $userId = $value->emp_code;
+                if(strlen($userId)>1){
+                    $checktime = date('Y-m-d H:i:s', strtotime($value->punch_time));
+                    $as_info = $getEmployees[$userId]??'';
+                    
+                    if($as_info !='' && $checktime != null && $as_info->as_status == 1){
+                        // attendance job process
+                        $queue = [];
+                        $queue['checktime'] = $checktime;
+                        $queue['as_info'] = $as_info;
+                        $queue['unit'] = $unit;
+                        $queueAtt = $this->attAutoSynProcess($queue);
+                    }
+                }
+            }
+            return 'success';
+        } catch (\Exception $e) {
+            return $e->getMessage();
+            DB::table('error')->insert(['msg' => 'Att syn HO in-house - '.$e->getMessage()]);
+            return 'error';
+        }
+    }
+
+    public function factoryDataSyn()
+    {
         try {
             $getlastSynTime = DB::table('hr_attsyn_setup')->pluck('syn_time')->first()??'';
             $query = DB::connection('biostar')
@@ -38,7 +132,7 @@ class AttendacneSynRepository
                 if($getlastSynTime != ''){
                     $query->where('createdAt', '>=', $getlastSynTime);
                 }
-            $getData = $query->groupBy('user_id', DB::raw("DATE_FORMAT(devdt, '%Y-%m-%d %H')"))->distinct()->orderBy('createdAt', 'asc')->limit(150)->get();
+            $getData = $query->groupBy('user_id', DB::raw("DATE_FORMAT(devdt, '%Y-%m-%d %H')"))->distinct()->orderBy('createdAt', 'asc')->limit(50)->get();
             
             if(count($getData) > 0){
                 $lastIndex = $getData[count($getData)-1];

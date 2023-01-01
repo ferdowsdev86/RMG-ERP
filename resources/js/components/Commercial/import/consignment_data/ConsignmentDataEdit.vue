@@ -1287,7 +1287,7 @@ export default {
                 totalValue += val.value ? parseFloat(val.value) : 0;
             });
             this.totalPiQuantity = totalQty;
-            this.totalPiValue = totalValue;
+            this.totalPiValue = totalValue.toFixed(2);
             this.checkPiQtyAndInputedQty();
             this.checkPiValueAndInputedValue();
         },

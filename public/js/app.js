@@ -44469,6 +44469,7 @@ __webpack_require__.r(__webpack_exports__);
         '1': 'Color',
         '2': 'Size',
         '3': 'Color & Size',
+        '4': 'Country',
         '0': 'None'
       },
       categtoryType: {},
@@ -59222,6 +59223,7 @@ __webpack_require__.r(__webpack_exports__);
         '1': 'Color',
         '2': 'Size',
         '3': 'Color & Size',
+        '4': 'Country',
         '0': 'None'
       },
       categtoryType: {},
@@ -223765,32 +223767,7 @@ var render = function render() {
     attrs: {
       "for": "supplier"
     }
-  }, [_vm._v("Booking Supplier ")])], 1)]) : _vm._e(), _vm._v(" "), _vm.bookingCatFlag ? _c("div", {
-    staticClass: "col-sm-105 pr-0"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label has-required mb-0"
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.getBookingCategory,
-      placeholder: "Choose Booking category...",
-      id: "booking-category",
-      disabled: ""
-    },
-    on: {
-      input: _vm.changeBookingCategory
-    },
-    model: {
-      value: _vm.fields.booking_category,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "booking_category", $$v);
-      },
-      expression: "fields.booking_category"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "booking-category"
-    }
-  }, [_vm._v("Category")])], 1)]) : _vm._e(), _vm._v(" "), _c("div", {
+  }, [_vm._v("Booking Supplier ")])], 1)]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "col-sm-1"
   }, [_c("button", {
     staticClass: "btn btn-outline-success btn-md",
@@ -223897,7 +223874,7 @@ var render = function render() {
       key: f
     }, [_c("td", [_vm._v(" " + _vm._s(item.order_code) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.order_delivery_date) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.stl_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.season_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.item_name))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.item_description) + "\n                                                        "), _c("br"), _vm._v("\n                                                        " + _vm._s(item.composition) + ", " + _vm._s(item.construction) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.supplier_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.article_name))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [parseInt(item.depends_on) === 0 ? _c("span", [_vm._v("None")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 1 ? _c("span", [_vm._v("Color")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 2 ? _c("span", [_vm._v("Size")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 3 ? _c("span", [_vm._v("Color &\n                                                            Size")]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.unit_consumption))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.uom))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.precost_unit_price))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.precost_req_qty))]), _vm._v(" "), _c("td", {
+    }, [parseInt(item.depends_on) === 0 ? _c("span", [_vm._v("None")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 1 ? _c("span", [_vm._v("Color")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 2 ? _c("span", [_vm._v("Size")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 3 ? _c("span", [_vm._v("Color &\n                                                            Size")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 4 ? _c("span", [_vm._v("Country")]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.unit_consumption))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.uom))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.precost_unit_price))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.precost_req_qty))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [item.item_name === "Thread" || item.item_name === "Zipper" || item.item_name === "Hidden Zipper" ? [item.item_name === "Thread" ? _c("div", {
       staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"

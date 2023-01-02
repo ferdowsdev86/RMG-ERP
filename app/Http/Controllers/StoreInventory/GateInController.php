@@ -33,22 +33,25 @@ class GateInController extends Controller
             ->join('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
             ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
             ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
-            ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', 's.sup_id')
-            ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
+            ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', 's.sup_id')            
             ->where('a.delivery', '<>', null)
             ->where('a.store_receive_status', '<>', 1)
         // ->orderBy('gi.id', 'DESC')
             ->select('a.*', 'b.lc_number','b.lc_status', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name',
-            'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom')
+            'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
             ->orderByDesc('a.id')
             ->get();
         $gate_in_data = DB::table('mbm_store_inventory.gate_in')
         ->whereIn('import_master_id', $data->pluck('id'))
         ->orderByDesc('id')
         ->get();
-        collect($data)->map(function ($q) use ($gate_in_data) {
+
+        $uom = uom_by_id();
+        collect($data)->map(function ($q) use ($gate_in_data, $uom) {
+            $q->pkg_uom = $uom[$q->pkg_uom_id]->measurement_short_name??null;
             if ($q->lc_status == 'Local') {
-                $q->package = (int)$q->fab_qty + (int)$q->acc_qty;
+                $q->package = $q->fab_qty . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . $q->acc_qty;
+                $q->pkg_uom = ($uom[$q->fab_uom_id]->measurement_short_name ?? null) . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . ($uom[$q->acc_uom_id]->measurement_short_name ?? null);
             }
             $q->challan_no = null;
             $q->gate_in_code = null;

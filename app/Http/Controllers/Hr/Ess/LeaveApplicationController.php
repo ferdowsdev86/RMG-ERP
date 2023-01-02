@@ -27,9 +27,13 @@ class LeaveApplicationController extends Controller
             'Sick' => 'Sick',
             'Special' => 'Special'
         ];
-        $employee = Employee::select('associate_id', 'as_doj', 'as_id')->where('associate_id', auth()->user()->associate_id)->first();
+        $employee = Employee::select('associate_id', 'as_doj', 'as_id', 'reporting_to')->where('associate_id', auth()->user()->associate_id)->first();
         if($employee == null){
             return back();
+        }
+        $employee->reporting_type = 'Male';
+        if($employee->reporting_to != null){
+            $employee->reporting_type = Employee::select('as_gender')->where('associate_id', $employee->reporting_to)->pluck('as_gender')->first()??'Male';
         }
         $cDate = Carbon::parse($employee->as_doj);
         $data['dojCount'] = $cDate->diffInDays();
@@ -53,7 +57,7 @@ class LeaveApplicationController extends Controller
             return back()
                 ->withInput()
                 ->withErrors($validator)
-                ->with('error', 'Please fillup all required fields!');
+                ->with('error', 'Please fill up all required fields!');
         }
         
         $data = $this->leaveRepository->approvalProcessInitial($request);

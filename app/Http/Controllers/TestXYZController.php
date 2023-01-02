@@ -53,10 +53,6 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        $d = DB::connection('hoface')
-            ->table('iclock_transaction')
-            ->get();
-        dd($d);
         // $queue = (new ProcessDailyActivity())
         //         ->delay(Carbon::now()->addSeconds(2));
         //         dispatch($queue);
@@ -4122,7 +4118,37 @@ class TestXYZController extends Controller
 
     public function incrementEntryManual()
     {
-        $data = [];
+        $data = array(
+            0 => array('associate_id' => '13E500453O', 'current_salary' => '10799', 'promotion' => '', 'increment_amount' => '448.00'),
+            1 => array('associate_id' => '18D102734N', 'current_salary' => '9259', 'promotion' => '', 'increment_amount' => '371.00'),
+            2 => array('associate_id' => '18J102743N', 'current_salary' => '9318', 'promotion' => '', 'increment_amount' => '374.00'),
+            3 => array('associate_id' => '18K102780N', 'current_salary' => '9318', 'promotion' => '', 'increment_amount' => '374.00'),
+            4 => array('associate_id' => '14M102978N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
+            5 => array('associate_id' => '18J102985N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
+            6 => array('associate_id' => '16D103006N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
+            7 => array('associate_id' => '18J103642N', 'current_salary' => '10059', 'promotion' => '', 'increment_amount' => '411.00'),
+            8 => array('associate_id' => '17L104154N', 'current_salary' => '10179', 'promotion' => 'OPERATOR', 'increment_amount' => '417.00'),
+            9 => array('associate_id' => '15K104388N', 'current_salary' => '10619', 'promotion' => '', 'increment_amount' => '439.00'),
+            10 => array('associate_id' => '17G104598N', 'current_salary' => '10659', 'promotion' => '', 'increment_amount' => '441.00'),
+            11 => array('associate_id' => '17L104607N', 'current_salary' => '10059', 'promotion' => '', 'increment_amount' => '411.00'),
+            12 => array('associate_id' => '16C104719N', 'current_salary' => '10679', 'promotion' => 'SENIOR OPERATOR', 'increment_amount' => '442.00'),
+            13 => array('associate_id' => '16J104764N', 'current_salary' => '9818', 'promotion' => '', 'increment_amount' => '399.00'),
+            14 => array('associate_id' => '16A104850N', 'current_salary' => '10059', 'promotion' => 'OPERATOR', 'increment_amount' => '411.00'),
+            15 => array('associate_id' => '15K104859N', 'current_salary' => '10659', 'promotion' => '', 'increment_amount' => '441.00'),
+            16 => array('associate_id' => '17A104863N', 'current_salary' => '9959', 'promotion' => '', 'increment_amount' => '406.00'),
+            17 => array('associate_id' => '14C104873N', 'current_salary' => '10479', 'promotion' => '', 'increment_amount' => '432.00'),
+            18 => array('associate_id' => '14H105023N', 'current_salary' => '10759', 'promotion' => '', 'increment_amount' => '446.00'),
+            19 => array('associate_id' => '13J105044N', 'current_salary' => '10079', 'promotion' => '', 'increment_amount' => '412.00'),
+            20 => array('associate_id' => '08A105208N', 'current_salary' => '10619', 'promotion' => '', 'increment_amount' => '439.00'),
+            21 => array('associate_id' => '17L105468N', 'current_salary' => '9399', 'promotion' => '', 'increment_amount' => '378.00'),
+            22 => array('associate_id' => '18G105656N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
+            23 => array('associate_id' => '16H065153K', 'current_salary' => '9038', 'promotion' => '', 'increment_amount' => '360.00'),
+            24 => array('associate_id' => '19M107381N', 'current_salary' => '9639', 'promotion' => '', 'increment_amount' => '390.00'),
+            25 => array('associate_id' => '19M107444N', 'current_salary' => '9639', 'promotion' => '', 'increment_amount' => '390.00'),
+            26 => array('associate_id' => '19M107457N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
+            27 => array('associate_id' => '20M108410N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
+            28 => array('associate_id' => '20M108714N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
+        );
         $insert = [];
         $designation = collect(designation_by_id())->pluck('hr_designation_id', 'hr_designation_name');
         foreach ($data as $key => $value) {
@@ -4138,7 +4164,7 @@ class TestXYZController extends Controller
                 'effective_date' => '2022-12-01',
                 'initial_designation_id' => $promotion,
                 'designation_id' => $promotion,
-                'prepared_by' => 63,
+                'prepared_by' => 237,
             ];
             $insert[] = $d;
         }
@@ -4906,6 +4932,131 @@ class TestXYZController extends Controller
             }
         }
         dd($da);
+    }
+
+    public function reportInfoUpdate($value='')
+    {
+        $data = array(
+            0 => array('id' => '22M010102B', 'reporting_to' => '96F010023B'),
+            1 => array('id' => '22M010103B', 'reporting_to' => '96F010023B'),
+            2 => array('id' => '17M010013B', 'reporting_to' => '15G999901Q'),
+            3 => array('id' => '16K010045B', 'reporting_to' => '96F010023B'),
+            4 => array('id' => '17E106740N', 'reporting_to' => '96F010023B'),
+            5 => array('id' => '21F010078B', 'reporting_to' => '96F010023B'),
+            6 => array('id' => '19G010005B', 'reporting_to' => '17M010013B'),
+            7 => array('id' => '18C010003B', 'reporting_to' => '17M010013B'),
+            8 => array('id' => '19J010055B', 'reporting_to' => '17M010013B'),
+            9 => array('id' => '15H010044B', 'reporting_to' => '17M010013B'),
+            10 => array('id' => '17M010051B', 'reporting_to' => '17M010013B'),
+            11 => array('id' => '18B010015B', 'reporting_to' => '17M010013B'),
+            12 => array('id' => '21F010080B', 'reporting_to' => '22M010103B'),
+            13 => array('id' => '22L010101B', 'reporting_to' => '17E106740N'),
+            14 => array('id' => '21E010076B', 'reporting_to' => '22M010103B'),
+            15 => array('id' => '21G020037C', 'reporting_to' => '17M010013B'),
+            16 => array('id' => '20H010062B', 'reporting_to' => '17M010013B'),
+            17 => array('id' => '20L010067B', 'reporting_to' => '17M010013B'),
+            18 => array('id' => '09C027010E', 'reporting_to' => '3333333333'),
+            19 => array('id' => '06D027013E', 'reporting_to' => '3333333333'),
+            20 => array('id' => '97K027020E', 'reporting_to' => '06D027013E'),
+            21 => array('id' => '19B027035E', 'reporting_to' => '3333333333'),
+            22 => array('id' => '12H027014E', 'reporting_to' => '06D027013E'),
+            23 => array('id' => '93A027031E', 'reporting_to' => '09C027010E'),
+            24 => array('id' => '11A027004E', 'reporting_to' => '09C027010E'),
+            25 => array('id' => '10E027012E', 'reporting_to' => '09C027010E'),
+            26 => array('id' => '20B027038E', 'reporting_to' => '06D027013E'),
+            27 => array('id' => '96G027033E', 'reporting_to' => '09C027010E'),
+            28 => array('id' => '13E027006E', 'reporting_to' => '09C027010E'),
+            29 => array('id' => '98B027008E', 'reporting_to' => '09C027010E'),
+            30 => array('id' => '13A027027E', 'reporting_to' => '09C027010E'),
+            31 => array('id' => '16M027032E', 'reporting_to' => '06D027013E'),
+            32 => array('id' => '18B027025E', 'reporting_to' => '06D027013E'),
+            33 => array('id' => '17M027021E', 'reporting_to' => '06D027013E'),
+            34 => array('id' => '00M027030E', 'reporting_to' => '06D027013E'),
+            35 => array('id' => '00M027026E', 'reporting_to' => '09C027010E'),
+            36 => array('id' => '00H027016E', 'reporting_to' => '06D027013E'),
+            37 => array('id' => '22L027064E', 'reporting_to' => '09C027010E'),
+            38 => array('id' => '22B027057E', 'reporting_to' => '09C027010E'),
+            39 => array('id' => '19J027015E', 'reporting_to' => '09C027010E'),
+            40 => array('id' => '11G027018E', 'reporting_to' => '06D027013E'),
+            41 => array('id' => '22E027059E', 'reporting_to' => '09C027010E'),
+            42 => array('id' => '21K027055E', 'reporting_to' => '09C027010E'),
+            43 => array('id' => '21B027046E', 'reporting_to' => '06D027013E'),
+            44 => array('id' => '22D027058E', 'reporting_to' => '06D027013E'),
+            45 => array('id' => '22J027063E', 'reporting_to' => '06D027013E'),
+            46 => array('id' => '22J027062E', 'reporting_to' => '09C027010E'),
+            47 => array('id' => '16E020001C', 'reporting_to' => '09C027010E'),
+            48 => array('id' => '22J027060E', 'reporting_to' => '06D027013E'),
+            49 => array('id' => '20K027044E', 'reporting_to' => '09C027010E'),
+            50 => array('id' => '22G000737A', 'reporting_to' => '06D027013E'),
+            51 => array('id' => '22F044008H', 'reporting_to' => '96F010023B'),
+            52 => array('id' => '20K044007H', 'reporting_to' => '22F044008H'),
+            53 => array('id' => '20A020030C', 'reporting_to' => '14C020015C'),
+            54 => array('id' => '12L020021C', 'reporting_to' => '20A020030C'),
+            55 => array('id' => '18A020018C', 'reporting_to' => '20A020030C'),
+            56 => array('id' => '13L020016C', 'reporting_to' => '20A020030C'),
+            57 => array('id' => '13D020022C', 'reporting_to' => '20A020030C'),
+            58 => array('id' => '15L020013C', 'reporting_to' => '20A020030C'),
+            59 => array('id' => '17B020011C', 'reporting_to' => '12L020021C'),
+            60 => array('id' => '17M020008C', 'reporting_to' => '13L020016C'),
+            61 => array('id' => '19D020023C', 'reporting_to' => '12L020021C'),
+            62 => array('id' => '17G020014C', 'reporting_to' => '13D020022C'),
+            63 => array('id' => '16K020017C', 'reporting_to' => '13L020016C'),
+            64 => array('id' => '21F020034C', 'reporting_to' => '12L020021C'),
+            65 => array('id' => '22G020041C', 'reporting_to' => '12L020021C'),
+            66 => array('id' => '22L020044C', 'reporting_to' => '12L020021C'),
+            67 => array('id' => '22D020038C', 'reporting_to' => '12L020021C'),
+            68 => array('id' => '22J020043C', 'reporting_to' => '18A020018C'),
+            69 => array('id' => '14M027009E', 'reporting_to' => '12L020021C'),
+            70 => array('id' => '19J000407A', 'reporting_to' => '12L020021C'),
+            71 => array('id' => '21E020033C', 'reporting_to' => '96F010023B'),
+            72 => array('id' => '97G020005C', 'reporting_to' => '21E020033C'),
+            73 => array('id' => '22E020040C', 'reporting_to' => '21E020033C'),
+            74 => array('id' => '21F020036C', 'reporting_to' => '21E020033C'),
+            75 => array('id' => '18A020006C', 'reporting_to' => '21E020033C'),
+            76 => array('id' => '10F020020C', 'reporting_to' => '21E020033C'),
+            77 => array('id' => '10H044006H', 'reporting_to' => '3333333333'),
+            78 => array('id' => '22D000710A', 'reporting_to' => '96F010023B'),
+            79 => array('id' => '22J000760A', 'reporting_to' => '96F010023B'),
+            80 => array('id' => '21M000684A', 'reporting_to' => '22J000760A'),
+            81 => array('id' => '22M000797A', 'reporting_to' => '22J000760A'),
+            82 => array('id' => '08J000053A', 'reporting_to' => '22J000760A'),
+            83 => array('id' => '22D000709A', 'reporting_to' => '22J000760A'),
+            84 => array('id' => '22B000705A', 'reporting_to' => '22J000760A'),
+            85 => array('id' => '22L000796A', 'reporting_to' => '22J000760A'),
+            86 => array('id' => '22L000795A', 'reporting_to' => '22J000760A'),
+            87 => array('id' => '20F025018D', 'reporting_to' => '96F010023B'),
+            88 => array('id' => '15H025007D', 'reporting_to' => '96F010023B'),
+            89 => array('id' => '20F025017D', 'reporting_to' => '15H025007D'),
+            90 => array('id' => '22M025036D', 'reporting_to' => '15H025007D'),
+            91 => array('id' => '22M025035D', 'reporting_to' => '15H025007D'),
+            92 => array('id' => '22D025025D', 'reporting_to' => '15H025007D'),
+            93 => array('id' => '11D025001D', 'reporting_to' => '20F025018D'),
+            94 => array('id' => '19H025009D', 'reporting_to' => '15H025007D'),
+            95 => array('id' => '22D025024D', 'reporting_to' => '15H025007D'),
+            96 => array('id' => '21D025020D', 'reporting_to' => '15H025007D'),
+            97 => array('id' => '22F025026D', 'reporting_to' => '15H025007D'),
+            98 => array('id' => '22J025028D', 'reporting_to' => '20F025018D'),
+            99 => array('id' => '22M025031D', 'reporting_to' => '15H025007D'),
+            100 => array('id' => '22M025030D', 'reporting_to' => '15H025007D'),
+            101 => array('id' => '22M025033D', 'reporting_to' => '15H025007D'),
+            102 => array('id' => '22M025032D', 'reporting_to' => '15H025007D'),
+            103 => array('id' => '22M025034D', 'reporting_to' => '15H025007D'),
+            104 => array('id' => '13F035005F', 'reporting_to' => '3333333333'),
+            105 => array('id' => '15M035004F', 'reporting_to' => '13F035005F'),
+            106 => array('id' => '19J035001F', 'reporting_to' => '13F035005F'),
+            107 => array('id' => '20L035007F', 'reporting_to' => '13F035005F'),
+            108 => array('id' => '22F035012F', 'reporting_to' => '13F035005F'),
+            109 => array('id' => '22F035013F', 'reporting_to' => '13F035005F'),
+            110 => array('id' => '18F000451A', 'reporting_to' => '13F035005F'),
+        );
+        
+        foreach ($data as $key => $value) {
+            DB::table('hr_as_basic_info')
+                ->where('associate_id', $value['id'])
+                ->update(['reporting_to' => $value['reporting_to']]);
+        }
+
+        return 'success';
     }
 } 
 

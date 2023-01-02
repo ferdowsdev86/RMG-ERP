@@ -46,6 +46,9 @@
                                         </template>
 
                                         <template v-slot:item.actions="{ item }">
+                                            <a class="btn btn-xs btn-danger text-white" target="_blank" :href="'billReceive/jounal-report/'+item.id">
+                                                <i class="fa fa-file-text"></i>
+                                            </a>
                                             <a class="btn btn-xs btn-warning text-white" @click="editbillReceive(item, tableData.indexOf(item))">
                                                 <i class="ace-icon fa fa-pencil bigger-120"></i>
                                             </a>

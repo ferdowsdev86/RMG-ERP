@@ -592,9 +592,6 @@ export default {
                    
                 }); 
 
-                console.log(checkAll);
-
-             
                 if(checkAll)
                 {
                     document.getElementById('itemAll').checked = false;
@@ -624,16 +621,22 @@ export default {
                 this.selectedItems=[];
             },
         allChecked(element) {
+           
                 if (element.target.checked) {
+
                     for (let i = 0; i < Object.values(this.orderList).length; i++) 
                     {
+                        console.log(i);
                       if(document.getElementById('item-'+this.orderList[i].id).disabled== false && document.getElementById('item-'+this.orderList[i].id).checked == false)
                       {
                          document.getElementById('item-'+this.orderList[i].id).checked = true;
+                         console.log(this.orderList[i]);
                          this.selectedItems.push(this.orderList[i]);
+                         console.log(this.selectedItems);
                       } 
                     }
-                }else 
+                }
+                else 
                 {
                     for (let i = 0; i < Object.values(this.orderList).length; i++) 
                     {
@@ -648,10 +651,10 @@ export default {
                         {
                          this.selectedItems.splice(j, 1);  
                         }
-
                         }
                     }
                 }
+               
             },
         selectedBom(item,index){//Arman
             this.singleBom = item;

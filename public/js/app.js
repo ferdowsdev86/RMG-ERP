@@ -43484,7 +43484,6 @@ __webpack_require__.r(__webpack_exports__);
 
         console.log(x);
       });
-      console.log(checkAll);
 
       if (checkAll) {
         document.getElementById('itemAll').checked = false;
@@ -49222,7 +49221,6 @@ __webpack_require__.r(__webpack_exports__);
           }
         }
       });
-      console.log(checkAll);
 
       if (checkAll) {
         document.getElementById('itemAll').checked = false;
@@ -49250,9 +49248,13 @@ __webpack_require__.r(__webpack_exports__);
     allChecked: function allChecked(element) {
       if (element.target.checked) {
         for (var i = 0; i < Object.values(this.orderList).length; i++) {
+          console.log(i);
+
           if (document.getElementById('item-' + this.orderList[i].id).disabled == false && document.getElementById('item-' + this.orderList[i].id).checked == false) {
             document.getElementById('item-' + this.orderList[i].id).checked = true;
+            console.log(this.orderList[i]);
             this.selectedItems.push(this.orderList[i]);
+            console.log(this.selectedItems);
           }
         }
       } else {
@@ -80647,6 +80649,14 @@ var render = function render() {
       fn: function fn(_ref4) {
         var item = _ref4.item;
         return [_c("a", {
+          staticClass: "btn btn-xs btn-danger text-white",
+          attrs: {
+            target: "_blank",
+            href: "billReceive/jounal-report/" + item.id
+          }
+        }, [_c("i", {
+          staticClass: "fa fa-file-text"
+        })]), _vm._v(" "), _c("a", {
           staticClass: "btn btn-xs btn-warning text-white",
           on: {
             click: function click($event) {
@@ -81488,6 +81498,14 @@ var render = function render() {
       fn: function fn(_ref6) {
         var item = _ref6.item;
         return [_c("a", {
+          staticClass: "btn btn-xs btn-danger text-white",
+          attrs: {
+            target: "_blank",
+            href: "billReceive/jounal-report/" + item.id
+          }
+        }, [_c("i", {
+          staticClass: "fa fa-file-text"
+        })]), _vm._v(" "), _c("a", {
           staticClass: "btn btn-xs text-white article-update btn-info",
           on: {
             click: function click($event) {
@@ -82194,15 +82212,7 @@ var render = function render() {
           }
         }, [_c("i", {
           staticClass: "fa fa-trash"
-        })]) : _vm._e(), _vm._v(" "), _c("a", {
-          staticClass: "btn btn-xs btn-danger text-white",
-          attrs: {
-            target: "_blank",
-            href: "billReceive/jounal-report/" + item.id
-          }
-        }, [_c("i", {
-          staticClass: "fa fa-file-text"
-        })]), _vm._v(" "), item.file_path ? _c("a", {
+        })]) : _vm._e(), _vm._v(" "), item.file_path ? _c("a", {
           staticClass: "btn btn-xs text-white article-update btn-success hidden-print",
           attrs: {
             type: "button",
@@ -83422,6 +83432,14 @@ var render = function render() {
       fn: function fn(_ref6) {
         var item = _ref6.item;
         return [_c("a", {
+          staticClass: "btn btn-xs btn-danger text-white",
+          attrs: {
+            target: "_blank",
+            href: "billReceive/jounal-report/" + item.id
+          }
+        }, [_c("i", {
+          staticClass: "fa fa-file-text"
+        })]), _vm._v(" "), _c("a", {
           staticClass: "btn btn-xs text-white article-update btn-info",
           on: {
             click: function click($event) {

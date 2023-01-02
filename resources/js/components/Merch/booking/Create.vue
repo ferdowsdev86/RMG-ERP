@@ -1274,9 +1274,6 @@
                     console.log(x);
                 }); 
 
-                console.log(checkAll);
-
-             
                 if(checkAll)
                 {
                     document.getElementById('itemAll').checked = false;

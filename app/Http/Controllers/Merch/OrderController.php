@@ -780,8 +780,7 @@ class OrderController extends Controller
         $order_quick_view = auth()->user()->can("Order Quick View");
         $order_costing = auth()->user()->can("Order Costing");
         $place_to_po = auth()->user()->can("Place To PO");
-        $order_bom_view = auth()->user()->can("Order BOM View");
-        $order_costing_view = auth()->user()->can("Order Costing View");
+        $order_bom_view = auth()->user()->can("Order BOM View");        
         $po_list = auth()->user()->can("PO List");
         $booking_report = auth()->user()->can("Booking Report");
         
@@ -923,7 +922,6 @@ class OrderController extends Controller
             $order_costing,
             $place_to_po,
             $order_bom_view,
-            $order_costing_view,
             $po_list,
             $booking_report) {
                 $totalPoQty = $orderPoQty[$data->order_id] ?? 0;
@@ -1052,7 +1050,6 @@ class OrderController extends Controller
             $order_costing,
             $place_to_po,
             $order_bom_view,
-            $order_costing_view,
             $po_list,
             $booking_report) {
                 $return ='';
@@ -1095,6 +1092,7 @@ class OrderController extends Controller
                     $poClass = "";
                     $poDisble = "";
                 }
+                
                 if ($place_to_po) {
                     $return .=
                         '<a href="' .
@@ -1117,7 +1115,7 @@ class OrderController extends Controller
                         url("merch/orders/$data->order_id?view_type=view") .
                         '" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-eye icon-action"></i> Order View</a>';
                 }
-                if ($order_costing_view) 
+                if ($costing_view) 
                 {
                     $return .=
                         '<a href="' .

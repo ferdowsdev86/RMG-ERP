@@ -325,7 +325,7 @@
                                 </div>
                                 <div class='col-sm-2 pr-0'>
                                     <div class="form-group has-float-label has-required mb-0">
-                                        <input type="number" step="any" class="form-control" id="total-value" placeholder="Total Value" v-model="cal_summary.value" required readonly>
+                                        <input type="number" step="any" class="form-control" id="total-value" placeholder="Total Value" v-model="cal_summary.value" required @input="totalValueChange()">
                                         <label for="total-value"> Total Value</label>
                                     </div>
                                 </div>
@@ -361,6 +361,7 @@
                 comsumptionFlag: true,
                 priceFlag: true,
                 qtyFlag: true,
+                req_value: 0,
                 cal_summary: {
                     qty: 0,
                     value: 0,
@@ -380,7 +381,8 @@
             this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
             this.fields.shipment_date = this.booking_master.delivery_date;
             setTimeout(() => this.summaryChangeData(), 500);
-            this.summaryCalChange();
+            this.onLoadSummary();
+
         },
         mounted() {
             
@@ -391,6 +393,25 @@
                     $(this).focus();
                     return false;
                 });
+            },
+            onLoadSummary(){
+                this.cal_summary.qty = this.booking_master.total_booking_qty;
+                this.cal_summary.value = this.booking_master.total_booking_value;
+                let garmentQty = 0;
+                let totalVa = 0;
+                $.each(this.getdata, function(index, details){
+                    $.each(details.orderDetails, function(index1, orderDeta) {
+                        if(parseInt(orderDeta.orderBom.depends_on) > 0){
+                            totalVa += parseFloat(orderDeta.total_book_value);
+                            garmentQty += parseFloat(orderDeta.total_garments);
+                        }else{
+                            totalVa += parseFloat(orderDeta.orderBom.total_booking_value);
+                            garmentQty += parseFloat(orderDeta.orderBom.garments_qty);
+                        }
+                    });
+                });
+                this.cal_summary.garment_qty = parseInt(garmentQty);
+                this.req_value = parseFloat(totalVa).toFixed(2);
             },
             summaryCalChange(){
                 let totalVa = 0;
@@ -411,6 +432,7 @@
                 });
                 this.cal_summary.qty = parseFloat(totalQty);
                 this.cal_summary.value = parseFloat(totalVa).toFixed(2);
+                this.req_value = this.cal_summary.value;
                 this.cal_summary.garment_qty = parseInt(garmentQty);
             },
             changeGarmentQty(key, items, req, itemSum){
@@ -432,7 +454,6 @@
                     });
                 }
                 this.changeConsumption(key, items, req, itemSum);
-                this.summaryCalChange();
             },
             changeConsumption(key, items, req, itemSum){
                 // console.log(key, items)
@@ -766,6 +787,13 @@
                 itemSum.total_req_qty = item.booking_qty;
                 this.changeSummary(item, itemSum);
             },
+            totalValueChange(){
+                let dif = Math.abs(this.req_value - this.cal_summary.value);
+                if(dif > 1){
+                    this.cal_summary.value = this.req_value;
+                    $.notify("The booking value can't difference <> 1", 'error');
+                }
+            },
             formSubmit(){
                 let flag = 0;
                 if(!this.comsumptionFlag){
@@ -790,6 +818,7 @@
                     this.fields.remarks = this.booking_master.remark;
                     this.fields.shipment_date = this.booking_master.delivery_date;
                     this.fields.booking_master = this.booking_master;
+                    this.fields.cal_summary = this.cal_summary;
                     axios.post(this.url+'/merch/order-common-booking-update', this.fields)
                     .then(response => {
                         $('.app-loader').hide();

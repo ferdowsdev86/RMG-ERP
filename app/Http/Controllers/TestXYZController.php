@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->incrementEntryManual();
+        // return $this->afterLeftSalaryCheck();
         return "";
     }
 
@@ -3513,13 +3513,13 @@ class TestXYZController extends Controller
 
     public function afterLeftSalaryCheck($value='')
     {
-        $yearMonth = '2022-11';
+        $yearMonth = '2022-12';
         $yearMonthExp = explode('-', $yearMonth);
         $year = $yearMonthExp[0];
         $month = $yearMonthExp[1];
 
         $currentYear = '2022';
-        $currentMonth = '11';
+        $currentMonth = '12';
 
         $getEmployee = DB::table('hr_as_basic_info')
         ->where(DB::raw('DATE_FORMAT(as_status_date, "%Y-%m")'), $yearMonth)
@@ -3528,15 +3528,15 @@ class TestXYZController extends Controller
         
         // status change
         
-        $getEmployee = DB::table('hr_as_basic_info')
-        ->where('as_status_date','<=', '2022-11-01')
-        ->whereIn('as_status', [2,5,6])
-        ->pluck('associate_id');
-        //return $getEmployee;
+        // $getEmployee = DB::table('hr_as_basic_info')
+        // ->where('as_status_date','<=', '2022-12-01')
+        // ->whereIn('as_status', [2,5,6])
+        // ->pluck('associate_id');
+        // //return $getEmployee;
         // if(count($getEmployee) > 0){
         //     $d = DB::table('hr_monthly_salary')
         //         ->whereIn('as_id', $getEmployee)
-        //         ->where('month', '11')
+        //         ->where('month', '12')
         //         ->where('year', 2022)
         //         //->where('unit_id', 3)
         //         //->where('emp_status', '!=', 1)
@@ -3544,12 +3544,12 @@ class TestXYZController extends Controller
         //         ->get();
         //     return $d;
         // }
-        //return 'hi';
+        // return 'hi';
         // before end still list
         $getSalary = DB::table('hr_monthly_salary')
         ->select('id', 'as_id', 'emp_status', 'month', 'year', 'unit_id')
         ->where('year', $currentYear)
-        ->where('month', '10')
+        ->where('month', '11')
         ->whereNotIn('emp_status', [1,6])
         ->pluck('as_id');
         //return $getSalary;
@@ -3843,7 +3843,7 @@ class TestXYZController extends Controller
     }
     public function salaryAbsentIssue($value = '')
     {
-        $startDate = '2021-11-01';
+        $startDate = '2021-12-01';
         $endDate = date('Y-m-t', strtotime($startDate));
         $year = date('Y', strtotime($startDate));
         $month = date('m', strtotime($startDate));

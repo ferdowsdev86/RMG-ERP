@@ -41,7 +41,7 @@
                                 </div>
                             </div>
                             <div v-else>
-                                <BookingDetailsEdit :getdata="pidata" :ship_modes="ship_modes" :pi_categories="pi_categories" :inputs="inputs" ></BookingDetailsEdit>
+                                <BookingDetailsEdit :getdata="pidata" :ship_modes="ship_modes" :pi_categories="pi_categories" :inputs="inputs" :suppliers="attributes.suppliers"></BookingDetailsEdit>
                             </div>
                         </div>
                     </div>

@@ -373,6 +373,7 @@ class PIController extends Controller
         $pi_master->item_name = collect($piDetails)->first()->item_name;
         $data['pi_data'] = $pi_master;
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
+        $data['suppliers'] = collect($supplier)->where('status', 1)->values();
         // dd($data);
         return view('merch.pi.edit',compact('data'));
 

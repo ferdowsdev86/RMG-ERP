@@ -40,7 +40,7 @@
 
     </style>
 </head>
-<body class="@if(request()->segment(3) =='bom' || request()->segment(2) =='style-costing'  || request()->segment(2) =='order-costing' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' || request()->segment(2) =='purchase-order-costing' || request()->segment(2) =='po-bom' || (request()->segment(2) =='reports') || (request()->segment(2) =='order_po_booking') || (request()->segment(2) =='proforma_invoice') || (request()->segment(2) =='direct-pi')) sidebar-main-menu @endif">
+<body class="@if(request()->segment(3) =='bom' || request()->segment(2) =='style-costing'  || request()->segment(2) =='order-costing' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' || request()->segment(2) =='purchase-order-costing' || request()->segment(2) =='po-bom' || (request()->segment(2) =='reports') || (request()->segment(2) =='order_po_booking') || (request()->segment(2) =='proforma_invoice') || (request()->segment(2) =='direct-pi') || (request()->segment(2) =='style-sample')) sidebar-main-menu @endif">
     <!-- loader Start -->
     <div id="loading">
         <div id="loading-center">
@@ -103,7 +103,7 @@
                             <a href="#" class="iq-waves-effect" id="btnFullscreen"  data-toggle="tooltip" data-placement="right" title="" data-original-title="Window FullScreen" ><i class="las la-expand" style="font-size: 20px; margin-top: 7px;"></i></a>
                          </div>
                          <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                           @if(auth()->user()->employee)
+                           @if(auth()->user() && auth()->user()->employee)
                            @include('merch.common.notification-icon')
                            @endif
                          </div>
@@ -111,13 +111,13 @@
                          <ul class="navbar-list">
                             <li>
                                <a href="#" class="search-toggle iq-waves-effect d-flex align-items-center">
-                                  @if(auth()->user()->employee)
+                                  @if(auth()->user() && auth()->user()->employee)
                                   <img src='{{ emp_profile_picture(auth()->user()->employee)}}' class="img-fluid rounded mr-3" alt="{{ auth()->user()->name }}" >
                                   @else
                                     <img class="img-fluid rounded mr-3" src="{{ asset('assets/images/user/09.jpg') }} ">
                                   @endif
                                   <div class="caption">
-                                     <h6 class="mb-0 line-height">{{ auth()->user()->name }}</h6>
+                                     <h6 class="mb-0 line-height">{{ auth()->user()->name??'' }}</h6>
                                      <span class="font-size-12">Available</span>
                                   </div>
                                </a>
@@ -125,7 +125,7 @@
                                   <div class="iq-card shadow-none m-0">
                                      <div class="iq-card-body p-0 ">
                                         <div class="bg-primary p-3">
-                                           <h5 class="mb-0 text-white line-height">Hello {{ auth()->user()->name }}</h5>
+                                           <h5 class="mb-0 text-white line-height">Hello {{ auth()->user()->name??'' }}</h5>
                                            <span class="text-white font-size-12">Available</span>
                                         </div>
                                         <a href="{{url('profile')}}" class="iq-sub-card iq-bg-primary-hover">

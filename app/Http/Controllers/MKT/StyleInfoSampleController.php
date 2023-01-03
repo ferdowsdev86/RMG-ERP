@@ -12,7 +12,7 @@ class StyleInfoSampleController extends Controller
 {
     public function index()
     {
-        $styleInfoSamples = StyleInfoSample::query()->with('styleInfoSampleFeatures')->latest()->paginate(1000);
+        $styleInfoSamples = StyleInfoSample::query()->with('styleInfoSampleFeatures')->where('status', 1)->orderBy('sl', 'asc')->paginate(1000);
         return view('mkt.list')->with(['styleInfoSamples' => $styleInfoSamples]);
     }
 

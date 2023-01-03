@@ -4,12 +4,20 @@ namespace App\Models\Merch;
 
 use Illuminate\Database\Eloquent\Model;
 use DB;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class MrPoBomOtherCosting extends Model
 {
+   use LogsActivity;
+
    protected $table  = 'mr_po_bom_other_costing';
    public $timestamps= false;
    protected $guarded = [];
+
+   protected static $logAttributes = ['testing_cost', 'cm', 'commercial_cost', 'net_fob', 'buyer_comission_percent', 'buyer_fob', 'agent_comission_percent', 'agent_fob', 'po_id', 'clr_id', 'tc_cost', 'inspection_cost', 'freight_cost', 'courier_cost', 'certificate_cost', 'common_ho_cost'];
+
+    protected static $logName = 'po-cost';
+    protected static $logOnlyDirty = true;
 
    public static function storeData($datas, $poId, $clrId){
       foreach ($datas as $data) {

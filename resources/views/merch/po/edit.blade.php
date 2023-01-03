@@ -284,7 +284,10 @@
 										Click To Show Respective Size
 									</button></div>
                         			<div class="col-sm-2">
-
+                        				<div class="form-group has-float-label has-required mb-0">
+		                                	<input type="text" step="any" min="0" name="selling_fob" id="selling_price" class="form-control action-input" autocomplete="off" value="{{ $po->selling_fob }}" required>
+		                                    <label  for="selling_price">Selling Price </label>
+		                                </div>
                         			</div>
                         			<div class="col-sm-4">
                         				

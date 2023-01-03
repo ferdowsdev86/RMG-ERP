@@ -674,16 +674,19 @@ class ChalanController extends Controller
                 ->leftJoin('mr_style as f', 'e.mr_style_stl_id', 'f.stl_id')
                 ->leftJoin('mr_article as g', 'b.art_id', 'g.id')
                 ->whereIn('import_child_id', $data['import_child']->pluck('id'))
-                ->select('a.*', 'by.b_name', 'b.pi_qty', 'b.pi_unit_price', 'b.pi_value', 'c.pi_no', 'd.clr_name', 'f.stl_description', 'g.construction')
+                ->select('a.*', 'by.b_name','b.hs_code', 'b.pi_qty', 'b.pi_unit_price', 'b.pi_value', 'c.pi_no', 'd.clr_name', 'f.stl_description', 'g.construction')
                 ->get();
 
             $data['buyer_list'] = collect($import_child_pi)
                 ->pluck('b_name')
                 ->first();
 
-
-
-
+            $data['hs_code'] = collect($import_child_pi)
+                ->pluck('hs_code')
+                ->unique()
+                ->filter()
+                ->all();
+               
 
             $previous_calan_qty = DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_details_id', ($import_child_pi->pluck('cm_pi_details_id') ?? []))->groupBy('cm_pi_details_id')->select(DB::raw('SUM(qty) as previous_calan_qty'), 'cm_pi_details_id')->get();
 

@@ -121,6 +121,10 @@
                                                               <label class="custom-control-label" for="sizecolor-0"> Size & Color </label>
                                                             </div>
                                                             <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
+                                                                <input type="radio" id="country-0" name="depends" class="custom-control-input bg-primary" value="4">
+                                                                <label class="custom-control-label" for="country-0"> Country </label>
+                                                            </div>
+                                                            <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
                                                               <input type="radio" id="none-0" name="depends" class="custom-control-input bg-primary" value="0" checked>
                                                               <label class="custom-control-label" for="none-0"> None </label>
                                                             </div>

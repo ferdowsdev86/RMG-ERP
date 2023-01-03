@@ -92,7 +92,11 @@
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 15%;">GROSS&nbsp;WEIGHT</th>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 15%;">&nbsp;{{inputField.weight}}</th>
                                 <th style="text-align: center; border: 1px solid #b7b5b5 !important; width: 7%;">CBM</th>
-                                <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 7%;">&nbsp;{{this.inputField.cbm }}</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 7%;">&nbsp;{{inputField.cbm }}</th>
+                            </tr>
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">HS&nbsp;CODE</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="5">&nbsp;{{inputField.hs_code ? Object.values(inputField.hs_code).toString() :''}}</th>
                             </tr>
                             <tr>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important;">UD/AMENDMENT&nbsp;NO</th>
@@ -413,6 +417,8 @@
             this.inputField.mother_voyage_no = this.resultData.import_master.mother_voyage_vessel_no;
             this.inputField.feeder_voyage_no = this.resultData.import_master.feeder_voyage_vessel_no;
             this.inputField.buyer_list = this.resultData.buyer_list;
+
+            this.inputField.hs_code = this.resultData.hs_code;
 
             this.inputField.fab_qty = this.resultData.import_master.fab_qty;
             this.inputField.pkg_value = this.resultData.import_master.pkg_value;

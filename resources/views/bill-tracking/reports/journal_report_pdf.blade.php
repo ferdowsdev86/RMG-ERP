@@ -4,8 +4,7 @@
             <div class="top_summery_section">
                 <div class="page-header" >
                     
-          <table style="width:100%; border-collapse: collapse; margin-bottom:0; font-size:14px; text-align:left" >
-
+                   <table style="width:100%; border-collapse: collapse; margin-bottom:0; font-size:14px; text-align:left" >
                         <tr>
                             <td colspan="10" style=" font-weight: bold; text-align: center; font-size:19px;">Cutting Edge Industries Ltd.</td>
                         </tr>

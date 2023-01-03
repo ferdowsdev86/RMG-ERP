@@ -154,9 +154,9 @@
                                             <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6 && item.status != 8)" class="btn btn-xs btn-danger text-white" @click="deletebillReceive(item, tableData.indexOf(item))">
                                                 <i class="fa fa-trash"></i>
                                             </a>
-                                            <a class="btn btn-xs btn-danger text-white" target="_blank" :href="'billReceive/jounal-report/'+item.id">
+                                            <!-- <a class="btn btn-xs btn-danger text-white" target="_blank" :href="'billReceive/jounal-report/'+item.id">
                                                 <i class="fa fa-file-text"></i>
-                                            </a>
+                                            </a> -->
                                             <a
                                                 v-if="item.file_path"
                                                 type="button"

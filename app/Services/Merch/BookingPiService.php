@@ -730,8 +730,6 @@ class BookingPiService
             //     }
             // }
 
-
-
             $pi_master = collect($input)->only([
                 "pi_no","ship_mode","pi_date","pi_category","remarks",
             ])->merge(["total_pi_qty" => $total_pi_qty,
@@ -739,11 +737,12 @@ class BookingPiService
                 "unit_id" => $input->booking_master->unit_id,
                 "booking_master_id" => $input->booking_master->id,
                 "mr_buyer_b_id" => $input->booking_master->mr_buyer_b_id,
-                "mr_supplier_sup_id" => $input->booking_master->booking_supplier_id,
+                "booking_sup_id" => $input->booking_master->booking_supplier_id,
+                "mr_supplier_sup_id" => $input->booking_master->mr_supplier_sup_id??$input->booking_master->booking_supplier_id,
                 "pi_status" => "Active",
                 'created_by'=>auth()->user()->id])->all();
             $getUom = uom_by_id();
-
+            
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
             // $pi_master_id = 1;
@@ -753,6 +752,7 @@ class BookingPiService
                 $this->bookingPiRepository->piFileSore($pi_master_id, $filePath, 'PI');
             }
             // dd($input->data);
+
             if($pi_master_id)
             {
                 DB::table('mr_booking_masters as bm')->where('id',$input->booking_master->id)->update(['status'=>1]);
@@ -877,7 +877,10 @@ class BookingPiService
 
                 }
             }
-
+            if(isset($input->cal_summary->value)){
+                $total_pi_qty = $input->cal_summary->qty;
+                $total_pi_value = $input->cal_summary->value;
+            }
             DB::table('cm_pi_master')->where('id', $pi_master_id)->update(["total_pi_qty" => $total_pi_qty, "total_pi_value" => $total_pi_value]);
             $pi_status = $total_bk_qty <= $total_pi_qty ? 1 : 2;
 
@@ -905,7 +908,7 @@ class BookingPiService
 
             $total_pi_qty = 0.00;
             $total_pi_value = 0.00;
-
+            
             // process pi master
             $pi = CmPiMaster::findOrFail($input['id']);
 
@@ -986,6 +989,11 @@ class BookingPiService
                 }
             }
 
+            if(isset($input['cal_summary']['value'])){
+                $total_pi_qty = $input['cal_summary']['qty'];
+                $total_pi_value = $input['cal_summary']['value'];
+            }
+
             $pi->update([
                 "total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
@@ -993,6 +1001,7 @@ class BookingPiService
                 "pi_date" => $input['pi_date'],
                 "pi_category" => $input['pi_category'],
                 "ship_mode" => $input['ship_mode'],
+                "mr_supplier_sup_id" => $input['mr_supplier_sup_id'],
                 'updated_by' => auth()->user()->id
             ]);
             // pi history
@@ -1198,8 +1207,6 @@ class BookingPiService
             })->filter();
 
             $itemDetails = collect($getItems)->sortBy('category_name');
-
-
 
             $purchaseOrder = DB::table('mr_purchase_order')
                 ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'remarks')
@@ -1484,8 +1491,12 @@ class BookingPiService
                                 $colorPo = collect($cns)->pluck('po_id');
                                 $poSizeGroup = [];
                                 if($bd->depends_on == 3 || $bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper'){
-
-                                    $getPoSized = $poSizeData->whereIn('po_id', $colorPo);
+                                    
+                                    if(count($colorPo->filter())>0){
+                                        $getPoSized = $poSizeData->whereIn('po_id', $colorPo);
+                                    }else{
+                                        $getPoSized = [];
+                                    }
 
                                     $poSizeGroup =  $this->poSizeGroupWiseEdit($poSizeData,$booking_details,$bd,$size_measurements,$b,$booking_supplier_id, $byrItems, $cs->clr_id);
                                 }
@@ -1696,6 +1707,7 @@ class BookingPiService
             $data['uom'] = DB::table('uom')->select('id','measurement_short_name')->get();
             $data['value'] = $bookItems;
             $data['summary'] = $summary;
+            $data['suppliers'] = collect($supplier)->where('status', 1)->values();
             $data['type'] = 'success';
         }
 

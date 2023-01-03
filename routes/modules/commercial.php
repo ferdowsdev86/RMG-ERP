@@ -163,6 +163,8 @@ Route::get('commercial/import/pi/pi_download/{id}', 'Commercial\Import\PI\PiForw
 // pi revision
 Route::get('commercial/import/pi-revision/{id}', 'Commercial\Import\PI\RevisionController@index');
 Route::post('commercial/import/pi-revision', 'Commercial\Import\PI\RevisionController@store');
+Route::get('commercial/import/pi-revision/downloadFile/{id}', 'Commercial\Import\PI\RevisionController@downloadFile');
+Route::delete('commercial/import/pi-revision/deleteFile/{id}', 'Commercial\Import\PI\RevisionController@deleteFile');
 
 Route::get('commercial/export/po-list', 'Commercial\Export\PO\POController@index');
 Route::post('commercial/export/po/return_to_merch/', 'Commercial\Export\PO\POController@returnToMerch');

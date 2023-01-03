@@ -3,7 +3,7 @@
         <div class="page-content content-show table-section-content" id="booking-details">
             <div class="panel-section">
                 <div class="row">
-                    <div class="col-xs-12 col-sm-2">
+                    <div class=" col-sm-2">
                         <div class="form-group has-float-label has-required">
                             <input type="text" class="form-control" id="pi-no"
                                 placeholder="Enter PI Number..." v-model="getdata.pi_no" required
@@ -11,7 +11,7 @@
                             <label for="pi-no">PI No.</label>
                         </div>
                     </div>
-                    <div class="col-xs-12 col-sm-2">
+                    <div class=" col-sm-2">
                         <div class="form-group has-float-label has-required">
                             <input type="date" class="form-control" id="piDate" placeholder="PI Date"
                                 :value="getdata.pi_date" readonly />
@@ -24,9 +24,30 @@
                             <label for="pi-category">PI Category </label>
                         </div>
                     </div>
+                    <div class="col-sm-2">
+                        <div class="form-group file-zone has-float-label mb-0">
+                            <input @change="onFileChange($event)" type="file" id="files" ref="files" multiple="multiple" />
+                            <label for="pi-file">PI Upload</label>
+                        </div>
+                    </div>
                     
-                    <div class="col-xs-12 col-sm-4">
+                    <div class=" col-sm-4">
+                        <table class="table table-borderless" style="margin-bottom: 0 !important">
+                            <tbody>
+                                <tr v-for="(items, index) in pi_rev_files" :key="index">
+                                    <td v-for="(filedata, filedataindex) in items" :key="filedataindex">
+                                        <a :href="'/commercial/import/pi-revision/downloadFile/' +filedata.id" target="blank" data-placement="bottom"
+                                            data-toggle="tooltip" :title="filedata.filename">
+                                            <i style="color: cadetblue" class="fa fa-file-pdf-o text-danger fa-2x"></i>
+                                        </a>
                         
+                                        <a style="vertical-align: 5px !important; border: 1px solid red; border-radius: 25px !important; background: red !important; color: #fff !important;"
+                                            type="button" class="fa fa-times" @click="deleteFile(filedata.id, index, filedataindex)">
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                     <!-- <div class="col-xs-12 col-sm-2">
                         <div class="form-group has-float-label mb-0">
@@ -321,11 +342,13 @@
                     qty: 0,
                     value: 0,
                     garment_qty: 0
-                }
+                },
+                inputField: { files: null },
+                pi_rev_files: []
 
             }
         },
-        props:['getdata', 'ship_modes', 'pi_categories','inputs'],
+        props:['getdata', 'ship_modes', 'pi_categories', 'pi_revised_files', 'inputs'],
         created(){
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
             setTimeout(function(){
@@ -333,6 +356,7 @@
                     scrollTop: $("#booking-details").offset().top
                 }, 2000);
             }, 400);
+            this.pi_rev_files = this.pi_revised_files;
             // this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
             // this.fields.shipment_date = this.booking_master.delivery_date;
         },
@@ -389,13 +413,35 @@
                 }
                 this.summaryCalChange();
             },
+            onFileChange(event) {
+                this.inputField.files = event.target.files;
+            },
             formSubmit(){
                 let flag = 0;
                 
                 if(flag === 0){
                     $('.app-loader').show();
+
+                    let self = this;
+                    let formData = new FormData();
+
+                    for (var i = 0; i < this.inputField.files.length; i++) {
+                        let file = this.inputField.files[i];
+
+                        formData.append("files[" + i + "]", file);
+                    }
+                    formData.append(
+                        "getdata",
+
+                        JSON.stringify(this.getdata)
+                        
+                    );
                     
-                    axios.post(this.url+'/commercial/import/pi-revision', this.getdata)
+                    axios.post(this.url + '/commercial/import/pi-revision', formData, {
+                        headers: {
+                            "Content-Type": "multipart/form-data",
+                        },
+                    })
                     .then(response => {
                         $('.app-loader').hide();
                         // console.log(response.data)
@@ -411,6 +457,23 @@
                     })
                 }
 
+            },
+            deleteFile(pi_file_id, row, col) {
+                let self = this;
+                if (confirm("Want to delete?")) {
+                    axios
+                        .delete("/commercial/import/pi-revision/deleteFile/" + pi_file_id)
+                        .then(function (response) {
+                            $.notify(response.data.message, response.data.type);
+                            if (response.data.type === "success") {
+                                console.log(self.pi_rev_files,row,col);
+                                self.pi_rev_files[row].splice(col, 1);
+                            }
+                        })
+                        .catch(function () {
+                            console.log("FAILURE!!");
+                        });
+                }
             },
         },
         mounted(){

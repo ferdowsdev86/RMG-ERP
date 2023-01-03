@@ -40,14 +40,14 @@
                                 <label for="supplier">Supplier </label>
                             </div>
                         </div>
-                        <div class='col-sm-2 pr-0'>
+                        <!-- <div class='col-sm-2 pr-0'>
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.booking_category" :options="getBookingCategory" placeholder="Choose Booking category..." id="booking-category">
                                     
                                 </v-select>
                                 <label for="booking-category">Booking Category </label>
                             </div>
-                        </div>
+                        </div> -->
                         <div class="col-2">
                             <button type="button" class="btn btn-outline-success btn-md" @click="bookingFilter()"><i class="fa fa-search"></i> Search</button>
                         </div>

@@ -833,6 +833,7 @@
             	'1': 'Color',
             	'2': 'Size',
             	'3': 'Color & Size',
+            	'4': 'Country',
             	'0': 'None',
             },
             categtoryType:{},

@@ -60,7 +60,7 @@
                             </div>
                         </div>
 
-                        <div class='col-sm-105 pr-0' v-if="bookingCatFlag">
+                        <!-- <div class='col-sm-105 pr-0' v-if="bookingCatFlag">
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.booking_category" :options="getBookingCategory"
                                     placeholder="Choose Booking category..." id="booking-category"
@@ -69,7 +69,7 @@
                                 </v-select>
                                 <label for="booking-category">Category</label>
                             </div>
-                        </div>
+                        </div> -->
                         <!-- <div class='col-sm-105 pr-0' v-if="bookingPoFlag">
                             <div class="form-group has-float-label has-required mb-0 capitalize">
                                 <v-select v-model="fields.po_status" :options="getBookingPo" placeholder="Choose PO Exists..." id="booking-category">
@@ -178,6 +178,7 @@
                                                             <span v-if="parseInt(item.depends_on) === 2">Size</span>
                                                             <span v-if="parseInt(item.depends_on) === 3">Color &
                                                                 Size</span>
+                                                            <span v-if="parseInt(item.depends_on) === 4">Country</span>
                                                         </td>
                                                         <!-- <td> {{ item.color_name }}</td> -->
                                                         <td> {{ item.unit_consumption }}</td>

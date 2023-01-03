@@ -4,10 +4,12 @@ namespace App\Models\Merch;
 
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\Merch\Buyer;
 
 class Brand extends Model
 {
-    use LogsActivity;
+    use SoftDeletes,LogsActivity;
     protected $table= 'mr_brand';
     public $timestamps= true;
     protected $primaryKey = 'br_id';
@@ -51,5 +53,10 @@ class Brand extends Model
             }
         }
         return $query->orderBy('br_id','asc')->get();
+    }
+
+    public function buyer()
+    {
+        return $this->belongsTo(Buyer::class,'b_id','b_id');
     }
 }

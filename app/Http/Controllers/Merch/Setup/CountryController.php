@@ -17,7 +17,7 @@ class CountryController extends Controller
     public function index()
     {
         //
-      $data["country"] = Country::get();
+      $data["country"] = Country::orderBy('cnt_id','desc')->get();
       return view("merch.setup.country", compact("data"));
     }
 

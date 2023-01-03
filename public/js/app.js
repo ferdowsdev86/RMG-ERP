@@ -47508,6 +47508,7 @@ __webpack_require__.r(__webpack_exports__);
     $('.app-loader').hide();
     this.ship_modes = this.attributes.ship_mode;
     this.pidata = this.attributes.pi_data;
+    this.pi_revised_files = this.attributes.pi_revised_files;
     this.editIndex = '';
     this.dataLoading = false;
   },
@@ -47541,10 +47542,14 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         qty: 0,
         value: 0,
         garment_qty: 0
-      }
+      },
+      inputField: {
+        files: null
+      },
+      pi_rev_files: []
     };
   },
-  props: ['getdata', 'ship_modes', 'pi_categories', 'inputs'],
+  props: ['getdata', 'ship_modes', 'pi_categories', 'pi_revised_files', 'inputs'],
   created: function created() {
     setTimeout(function () {
       return $('[data-toggle="tooltip"]').tooltip();
@@ -47554,6 +47559,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         scrollTop: $("#booking-details").offset().top
       }, 2000);
     }, 400);
+    this.pi_rev_files = this.pi_revised_files;
     // this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
     // this.fields.shipment_date = this.booking_master.delivery_date;
   },
@@ -47608,11 +47614,25 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
       this.summaryCalChange();
     },
+    onFileChange: function onFileChange(event) {
+      this.inputField.files = event.target.files;
+    },
     formSubmit: function formSubmit() {
       var flag = 0;
       if (flag === 0) {
         $('.app-loader').show();
-        axios.post(this.url + '/commercial/import/pi-revision', this.getdata).then(function (response) {
+        var self = this;
+        var formData = new FormData();
+        for (var i = 0; i < this.inputField.files.length; i++) {
+          var file = this.inputField.files[i];
+          formData.append("files[" + i + "]", file);
+        }
+        formData.append("getdata", JSON.stringify(this.getdata));
+        axios.post(this.url + '/commercial/import/pi-revision', formData, {
+          headers: {
+            "Content-Type": "multipart/form-data"
+          }
+        }).then(function (response) {
           $('.app-loader').hide();
           // console.log(response.data)
           $.notify(response.data.message, response.data.type);
@@ -47623,6 +47643,20 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           $('.app-loader').hide();
           $.notify("Something wrong, please try again!", 'error');
           console.log(error);
+        });
+      }
+    },
+    deleteFile: function deleteFile(pi_file_id, row, col) {
+      var self = this;
+      if (confirm("Want to delete?")) {
+        axios["delete"]("/commercial/import/pi-revision/deleteFile/" + pi_file_id).then(function (response) {
+          $.notify(response.data.message, response.data.type);
+          if (response.data.type === "success") {
+            console.log(self.pi_rev_files, row, col);
+            self.pi_rev_files[row].splice(col, 1);
+          }
+        })["catch"](function () {
+          console.log("FAILURE!!");
         });
       }
     }
@@ -191915,6 +191949,7 @@ var render = function render() {
       getdata: _vm.pidata,
       ship_modes: _vm.ship_modes,
       pi_categories: _vm.pi_categories,
+      pi_revised_files: _vm.pi_revised_files,
       inputs: _vm.inputs
     }
   })], 1)])])])])])]);
@@ -192009,7 +192044,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-xs-12 col-sm-2"
+    staticClass: "col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("input", {
@@ -192042,7 +192077,7 @@ var render = function render() {
       "for": "pi-no"
     }
   }, [_vm._v("PI No.")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-xs-12 col-sm-2"
+    staticClass: "col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("input", {
@@ -192080,8 +192115,71 @@ var render = function render() {
       "for": "pi-category"
     }
   }, [_vm._v("PI Category ")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-xs-12 col-sm-4"
-  })]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group file-zone has-float-label mb-0"
+  }, [_c("input", {
+    ref: "files",
+    attrs: {
+      type: "file",
+      id: "files",
+      multiple: "multiple"
+    },
+    on: {
+      change: function change($event) {
+        return _vm.onFileChange($event);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "pi-file"
+    }
+  }, [_vm._v("PI Upload")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4"
+  }, [_c("table", {
+    staticClass: "table table-borderless",
+    staticStyle: {
+      "margin-bottom": "0 !important"
+    }
+  }, [_c("tbody", _vm._l(_vm.pi_rev_files, function (items, index) {
+    return _c("tr", {
+      key: index
+    }, _vm._l(items, function (filedata, filedataindex) {
+      return _c("td", {
+        key: filedataindex
+      }, [_c("a", {
+        attrs: {
+          href: "/commercial/import/pi-revision/downloadFile/" + filedata.id,
+          target: "blank",
+          "data-placement": "bottom",
+          "data-toggle": "tooltip",
+          title: filedata.filename
+        }
+      }, [_c("i", {
+        staticClass: "fa fa-file-pdf-o text-danger fa-2x",
+        staticStyle: {
+          color: "cadetblue"
+        }
+      })]), _vm._v(" "), _c("a", {
+        staticClass: "fa fa-times",
+        staticStyle: {
+          "vertical-align": "5px !important",
+          border: "1px solid red",
+          "border-radius": "25px !important",
+          background: "red !important",
+          color: "#fff !important"
+        },
+        attrs: {
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.deleteFile(filedata.id, index, filedataindex);
+          }
+        }
+      })]);
+    }), 0);
+  }), 0)])])]), _vm._v(" "), _c("div", {
     staticClass: "item_section"
   }, _vm._l(_vm.getdata.piDetails, function (details, f) {
     return _c("div", {

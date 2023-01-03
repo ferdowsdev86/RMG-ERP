@@ -41,7 +41,7 @@
                                 </div>
                             </div>
                             <div v-else>
-                                <RevisionDetails :getdata="pidata" :ship_modes="ship_modes" :pi_categories="pi_categories" :inputs="inputs" ></RevisionDetails>
+                                <RevisionDetails :getdata="pidata" :ship_modes="ship_modes" :pi_categories="pi_categories" :pi_revised_files="pi_revised_files" :inputs="inputs" ></RevisionDetails>
                             </div>
                         </div>
                     </div>
@@ -89,6 +89,7 @@
             $('.app-loader').hide();
             this.ship_modes = this.attributes.ship_mode;
             this.pidata = this.attributes.pi_data;
+            this.pi_revised_files = this.attributes.pi_revised_files;
             this.editIndex = '';
             this.dataLoading = false;
         },

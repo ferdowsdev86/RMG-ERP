@@ -299,7 +299,7 @@ class PiForwardingController extends Controller
         ->orderBy('a.id', 'DESC')
         ->get();
 
-      $piFile = DB::table('mr_file')->where('subject_type', 'PI')->groupBy('subject_id')->get();
+      $piFile = DB::table('mr_file')->whereIn('subject_type', ['PI','PI-REVISED'])->groupBy('subject_id')->get();
 
       $data = collect($data)->map(function ($q) use ($piFile) {
 
@@ -665,7 +665,12 @@ class PiForwardingController extends Controller
   }
   public function download($id)
   {
-    $piFiles = DB::table('mr_file')->where('subject_type', 'PI')->where('subject_id', $id)->get();
+    $pi_file_data = DB::table('mr_file')->whereIn('subject_type', ['PI', 'PI-REVISED'])->where('subject_id', $id)->get();
+
+    $piFiles = $pi_file_data->where('subject_type', 'PI');
+    if ($pi_file_data->contains('subject_type', 'PI-REVISED')) {
+      $piFiles = $pi_file_data->where('subject_type', 'PI-REVISED');
+    }
 
     $fileName = 'assets/files/pi/pi.zip';
     File::delete(public_path($fileName));

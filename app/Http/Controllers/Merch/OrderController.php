@@ -770,7 +770,6 @@ class OrderController extends Controller
         $getBrand = brand_by_id();
         // return $getUnit;
         $edit_order = auth()->user()->can("Edit Order");
-        $order_details_costing = auth()->user()->can("Order Details Costing");
         $order_to_po = auth()->user()->can("Order to PO");
         $bom_generate = auth()->user()->can("BOM Generate");
         $order_view = auth()->user()->can("Order View");
@@ -911,7 +910,6 @@ class OrderController extends Controller
             ->addColumn("action", function ($data) use (
             $orderPoQty,
             $edit_order,
-            $order_details_costing,
             $order_to_po,
             $bom_generate,
             $order_view,
@@ -951,7 +949,7 @@ class OrderController extends Controller
                         ? "color: #0ed3fe;"
                         : "color: #fda363;";
 
-                if ($order_details_costing) 
+                if ($order_costing) 
                 {
                     $return .=
                         '<a href="' .
@@ -1039,7 +1037,6 @@ class OrderController extends Controller
                 return $return;
             })
             ->addColumn("hidden_action", function ($data) use ($orderPoQty,    $edit_order,
-            $order_details_costing,
             $order_to_po,
             $bom_generate,
             $order_view,
@@ -1092,7 +1089,7 @@ class OrderController extends Controller
                     $poClass = "";
                     $poDisble = "";
                 }
-                
+
                 if ($place_to_po) {
                     $return .=
                         '<a href="' .

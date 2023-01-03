@@ -101,7 +101,7 @@ class OrderPoBookingController extends Controller
         $supplier = supplier_by_id();
         $buyer = buyer_by_id();
         $item = item_by_id();
-        $bookingDetails = DB::table("mr_booking as b")
+        $queryBooking = DB::table("mr_booking as b")
             ->select(
                 "b.mr_booking_id",
                 "b.mr_cat_item_id",
@@ -111,9 +111,12 @@ class OrderPoBookingController extends Controller
                 "s.stl_no"
             )
             ->leftJoin("mr_order_entry as o", "o.order_id", "b.order_id")
-            ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
-            ->where("o.order_type", 1)
-            ->get()
+            ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id");
+        if(!auth()->user()->hasRole('Super Admin')){
+            $queryBooking->where("o.order_type", 1);
+        }
+            
+        $bookingDetails = $queryBooking->get()
             ->groupBy('mr_booking_id', true);
             // dd($bookingDetails);
         $data = DB::table('mr_booking_masters')
@@ -129,6 +132,7 @@ class OrderPoBookingController extends Controller
             });
         }
         $data = $data->orderBy("id", "DESC")->get();
+
         $data = collect($data)
             ->map(function ($q) use ($bookingDetails, $item) {
                 if ($bookingDetails[$q->mr_booking_id] ?? null) {
@@ -176,7 +180,6 @@ class OrderPoBookingController extends Controller
                 }
             })
             ->filter();
-        // dd($data);
         return DataTables::of($data)
             ->addIndexColumn()
             ->editColumn("mr_booking_id", function ($data) {

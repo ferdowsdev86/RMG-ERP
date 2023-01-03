@@ -12,6 +12,7 @@
         <li>
             <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
         </li>
+        @if(auth()->user() != null)
         @if(auth()->user()->canany(['Manage Dashboard','Load Vs Capacity','Capacity Utilization','Style Details','Production Status','Order Details','Order & Po Details']) || $user->hasRole('Super Admin'))
             <li class="{{ $segment2 == ''?'active':'' }}">
                 <a href="{{ url('/merchandising') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Merchandising Dashboard</span></a>
@@ -28,6 +29,25 @@
 
             <li class="{{ $segment2 == 'reservation'?'active':'' }}">
              <a href="{{ url('merch/reservation')}}" class="iq-waves-effect"><i class="las la-list-ol"></i><span>Reservation</span></a>
+            </li>
+        @endif
+        @if(auth()->user()->canany(['Style MKT', 'Style MKT Create', 'Style MKT List']))
+            <li class="@if($segment1 == 'mkt') active @endif">
+                <a href="#style-sample" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
+                        class="las la-tshirt"></i><span>Style Sample</span><i
+                        class="las la-angle-right iq-arrow-right"></i></a>
+                <ul id="style-sample" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                    @if($user->canany(['Style MKT', 'Style MKT Create']))
+                        <li class="@if($segment2 == 'style-sample' && $segment3=='create') active @endif">
+                            <a href="{{ url('mkt/style-sample/create') }}"><i class="las la-folder-plus"></i> New Style</a>
+                        </li>
+                    @endif
+                    @if($user->canany(['Style MKT', 'Style MKT List']))
+                        <li class="@if($segment2 == 'style-sample' && $segment3=='list') active @endif">
+                            <a href="{{ url('mkt/style-sample/list') }}"><i class="las la-list-ol"></i> Style List</a>
+                        </li>
+                    @endif
+                </ul>
             </li>
         @endif
         @if(auth()->user()->canany(['Manage Style', 'Create Style', 'Edit Style', 'Style List', 'Create Style BOM', 'Create Style Costing', 'Edit Style BOM', 'Edit Style Costing', 'Style View', 'Style Copy']) || $user->hasRole('Super Admin'))
@@ -581,6 +601,6 @@
                 @csrf
             </form>
         </li>
-
+        @endif
     </ul>
 </nav>

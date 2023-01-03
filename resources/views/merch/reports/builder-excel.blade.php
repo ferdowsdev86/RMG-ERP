@@ -23,7 +23,7 @@
                         </tr>
                         @endif
                         @if($input['report_type'] == 'shipment_schedule')
-                            @if($from_date && $to_date)
+                            @if(isset($from_date) && isset($to_date))
                             <tr>
                                 <td colspan="2"  style="text-align:left;"><b>Unit: </b>{{$unit}}</td>
                                 <td colspan="{{ $totalCol > 4 ? ($totalCol - 4) : 1 }}" style="text-align: center;"><b>Date: </b>{{$from_date.' - '.$to_date}}</td>

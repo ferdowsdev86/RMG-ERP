@@ -43,20 +43,19 @@
                             </div>
                         </div>
 
-                        <div class="col-xs-12 col-sm-4">
-                            <!-- <div class="form-group has-float-label mb-0">
-                                <input type="file" class="form-control" id="pi-file" placeholder="PI file"
-                                    @change="fileChange" />
-                                <label for="pi-file">PI Upload</label>
-                            </div> -->
-                        </div>
-                        <!-- <div class="col-xs-12 col-sm-2">
-                            <div class="form-group has-float-label mb-0">
-                                <input type="text" class="form-control" id="hs_code"
-                                    v-model="inputs.hs_code" />
-                                <label for="hs_code">HS Code</label>
+                        <div class="col-xs-12 col-sm-2">
+                            <div class="form-group has-float-label has-required mb-0">
+                                <v-select v-model="getdata.mr_supplier_sup_id" :options="suppliers" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier">
+                                    <template slot="option.sup_id" slot-scope="option">
+                                      <div style="display: flex; align-items: baseline">
+                                        <p>{{ option.sup_name }}</p>
+                                      </div>
+                                    </template>
+                                </v-select>
+                                <label for="supplier">PI Supplier</label>
                             </div>
-                        </div> -->
+                        </div>
+                        
                     </div>
                     <div class="item_section">
                         <div v-for="(details, f) in getdata.piDetails" :key="f">
@@ -316,8 +315,8 @@
                                                 <tr v-if="details.depends_on !== '' && details.depends_on > 0 ">
                                                     <td class="tsticky-bottom"><h4 class="capilize fwb">Total</h4></td>
                                                     <td class="fwb tsticky-bottom text-right">
-                                                        <p v-if="details.total_garments > details.garments_qty" class="text-red">{{ details.total_garments }}</p>
-                                                        <p v-else>{{ details.total_garments }}</p>
+                                                        <p v-if="details.total_garments > details.garments_qty" class="text-red">{{ details.garments_qty }}</p>
+                                                        <p v-else>{{ details.garments_qty }}</p>
                                                     </td>
                                                     <td class="fwb tsticky-bottom">
                                                         <p v-if="details.total_pi_consum > details.total_book_consum" class="text-red">{{ details.consumption }}</p>
@@ -364,22 +363,22 @@
                                     </div>
                                 </div>
                                 <div class='col-sm-2 pr-0'>
-                                    <!-- <div class="form-group has-float-label has-required mb-0">
+                                    <div class="form-group has-float-label has-required mb-0">
                                         <input type="number" step="any" class="form-control" id="total-garments" placeholder="Total Garments Qty" v-model="cal_summary.garment_qty" required readonly>
                                         <label for="total-garments"> Total Garments</label>
-                                    </div> -->
+                                    </div>
                                 </div>
                                 <div class='col-sm-2 pr-0'>
-                                    <!-- <div class="form-group has-float-label has-required mb-0">
+                                    <div class="form-group has-float-label has-required mb-0">
                                         <input type="number" step="any" class="form-control" id="total-qty" placeholder="Total Qty" v-model="cal_summary.qty" required readonly>
                                         <label for="total-qty"> Total Qty</label>
-                                    </div> -->
+                                    </div>
                                 </div>
                                 <div class='col-sm-2 pr-0'>
-                                    <!-- <div class="form-group has-float-label has-required mb-0">
-                                        <input type="number" step="any" class="form-control" id="total-value" placeholder="Total Value" v-model="cal_summary.value" required readonly>
+                                    <div class="form-group has-float-label has-required mb-0">
+                                        <input type="number" step="any" class="form-control" id="total-value" placeholder="Total Value" v-model="cal_summary.value" required  @input="totalValueChange()">
                                         <label for="total-value"> Total Value</label>
-                                    </div> -->
+                                    </div>
                                 </div>
                                 <div class='col-xs-12 col-sm-2 pr0'>
 
@@ -408,6 +407,7 @@
                 priceFlag: true,
                 qtyFlag: true,
                 attachments:"",
+                req_value: 0,
                 cal_summary: {
                     qty: 0,
                     value: 0,
@@ -416,7 +416,7 @@
 
             }
         },
-        props:['getdata', 'ship_modes', 'pi_categories','inputs'],
+        props:['getdata', 'ship_modes', 'pi_categories','inputs', 'suppliers'],
         created(){
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
             setTimeout(function(){
@@ -426,7 +426,7 @@
             }, 400);
             // this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
             // this.fields.shipment_date = this.booking_master.delivery_date;
-            // this.summaryCalChange();
+            this.onLoadSummary();
         },
         mounted() {
 
@@ -435,26 +435,31 @@
             fileChange(e){
                 this.attachments = e.target.files[0];
             },
+            onLoadSummary(){
+                this.cal_summary.qty = this.getdata.total_pi_qty;
+                this.cal_summary.value = this.getdata.total_pi_value;
+                let garmentQty = 0;
+                let totalVa = 0;
+                $.each(this.getdata.piDetails, function(index1, orderDeta) {
+                    totalVa += parseFloat(orderDeta.pi_value);
+                    garmentQty += parseFloat(orderDeta.garments_qty);
+                });
+                this.cal_summary.garment_qty = parseInt(garmentQty);
+                this.req_value = parseFloat(totalVa).toFixed(2);
+            },
             summaryCalChange(){
                 let totalVa = 0;
                 let totalQty = 0;
                 let garmentQty = 0;
-                $.each(this.getdata, function(index, details){
-                    $.each(details.piDetails, function(index1, orderDeta) {
-                        if(parseInt(orderDeta.orderBom.depends_on) > 0){
-                            totalVa += parseFloat(orderDeta.total_book_value);
-                            totalQty += parseFloat(orderDeta.pi_qty);
-                            garmentQty += parseFloat(orderDeta.total_garments);
-                        }else{
-                            totalVa += parseFloat(orderDeta.orderBom.total_booking_value);
-                            totalQty += parseFloat(orderDeta.orderBom.booking_qty);
-                            garmentQty += parseFloat(orderDeta.orderBom.garments_qty);
-                        }
-                    });
+                $.each(this.getdata.piDetails, function(index1, orderDeta) {
+                    totalVa += parseFloat(orderDeta.pi_value);
+                    totalQty += parseFloat(orderDeta.pi_qty);
+                    garmentQty += parseFloat(orderDeta.garments_qty);
                 });
                 this.cal_summary.qty = parseFloat(totalQty);
                 this.cal_summary.value = parseFloat(totalVa).toFixed(2);
                 this.cal_summary.garment_qty = parseInt(garmentQty);
+                this.req_value = this.cal_summary.value;
             },
             changeGarmentQty(key, items, details){
                 let garmentQty = 0;
@@ -464,7 +469,7 @@
                     }
                 });
                 details.garments_qty = garmentQty;
-                this.changeConsumption(key, items, details)
+                this.changeConsumption(key, items, details);
             },
             changeConsumption(key, items, details){
                 let item = items[key];
@@ -527,6 +532,7 @@
                 if(parseFloat(piValue) > 0){
                     details.pi_value = parseFloat(parseFloat(piValue)).toFixed(2);
                 }
+                this.summaryCalChange();
 
             },
             changePrice(key, items, itemSum){
@@ -535,11 +541,10 @@
                 let total = 0;
                 let piValue = 0;
                 let totalPrice = 0;
+                items[key].total_pi_price = parseFloat(items[key].pi_unit_consumption*items[key].pi_price).toFixed(4);
+                items[key].pi_value = parseFloat(items[key].pi_price*items[key].pi_qty).toFixed(2);
                 $.each(items, function(index, val){
                     if(val.pi_price !== ''){
-                        val.total_pi_price = parseFloat(val.pi_unit_consumption*val.pi_price).toFixed(4);
-                        
-                        val.pi_value = parseFloat(val.pi_price*val.pi_qty).toFixed(2);
                         total += parseFloat(parseFloat(val.pi_price).toFixed(4));
                         totalPrice += parseFloat(val.total_pi_price);
                         piValue += parseFloat(val.pi_value);
@@ -559,6 +564,7 @@
                 if(parseFloat(piValue) > 0){
                     itemSum.pi_value = parseFloat(piValue).toFixed(2);
                 }
+                this.summaryCalChange();
             },
             changeQty(key, items, itemSum){
                 let item = items[key];
@@ -581,6 +587,7 @@
                 
                 
                 itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(2);
+                this.summaryCalChange();
             },
             changeMultiConsumption(key, items, details){
                 let item = items[key];
@@ -641,6 +648,7 @@
                 if(parseFloat(piValue) > 0){
                     details.pi_value = parseFloat(parseFloat(piValue)).toFixed(2);
                 }
+                this.summaryCalChange();
 
             },
             changeMultiPrice(key, items, itemSum){
@@ -677,6 +685,7 @@
                 if(parseFloat(piValue) > 0){
                     itemSum.pi_value = parseFloat(piValue).toFixed(2);
                 }
+                this.summaryCalChange();
             },
             changeMultiQty(key, multiItems, items, itemSum){
                 let item = items[key];
@@ -700,9 +709,11 @@
                 }
                 
                 itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(2);
+                this.summaryCalChange();
             },
             changeSummary(item){
                 item.pi_value = parseFloat(item.pi_unit_price * item.pi_qty).toFixed(2);
+                this.summaryCalChange();
             },
             changeSinGarmentQty(item){
                 this.changeSinConsumption(item);
@@ -737,6 +748,13 @@
                 // }
                 this.changeSummary(item);
             },
+            totalValueChange(){
+                let dif = Math.abs(this.req_value - this.cal_summary.value);
+                if(dif > 1){
+                    this.cal_summary.value = this.req_value;
+                    $.notify("The pi value can't difference <> 1", 'error');
+                }
+            },
             formSubmit(){
                 let flag = 0;
                 if(!this.comsumptionFlag){
@@ -757,11 +775,11 @@
                 }
                 if(flag === 0){
                     $('.app-loader').show();
-                    
+                    this.getdata.cal_summary = this.cal_summary;
                     axios.post(this.url+'/merch/pi-update-common-booking', this.getdata)
                     .then(response => {
                         $('.app-loader').hide();
-                        console.log(response.data)
+                        // console.log(response.data)
                         $.notify(response.data.message, response.data.type);
                         if(response.data.type === 'success'){
                             window.location.href = response.data.url;

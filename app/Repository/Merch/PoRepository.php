@@ -52,6 +52,7 @@ class PoRepository implements PoInterface
             // PO create
             $params['summery']['mr_order_entry_order_id'] = $orderId;
             $params['summery']['country_fob'] = $orderOtherCosting->agent_fob;
+            $params['summery']['selling_fob'] = $orderOtherCosting->agent_fob;
             $params['summery']['po_qty'] = 0;
             $params['summery']['created_by'] = auth()->user()->id;
             $poId = PurchaseOrder::create($params['summery'])->po_id;

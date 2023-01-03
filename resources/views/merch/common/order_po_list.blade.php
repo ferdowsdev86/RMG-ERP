@@ -10,6 +10,7 @@
                 <th>Port/Plant</th>
                 <th>Country Address</th>
                 <th>Quantity</th>
+                <th>Selling Fob</th>
                 <th>Ex-factory Date</th>
                 <th>Files</th>
                 <th>
@@ -51,6 +52,7 @@
                         <td>
                             <a class="po-qty-raw" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-toggle="tooltip" data-placement="top" title="Size Breakdown Qty">{{ $po->po_qty }}</a>
                         </td>
+                        <td> {{ $po->selling_fob }} </td>
                         <td>{{ $po->po_ex_fty }}</td>
                         <td>
                             @if(isset($po->files))
@@ -96,7 +98,7 @@
                 @endforeach
                 @else
                 <tr>
-                    <td colspan="10" class="text-center">No Data Found!</td>
+                    <td colspan="11" class="text-center">No Data Found!</td>
                 </tr>
                 @endif
             </tbody>

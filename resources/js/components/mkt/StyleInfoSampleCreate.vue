@@ -5,13 +5,13 @@
                 <div class="col-sm-8">
                     <div class="row">
                         <div class="col-sm-5">
-                            <div class="form-group has-float-label " id="style-form">
+                            <div class="form-group has-float-label ">
                                 <input type="text" id="category" name="category" v-model="styleInfo.category"
                                        placeholder="Enter category"
                                        class="col-xs-12 form-control" autocomplete="off" required/>
                                 <label for="category"> Category </label>
                             </div>
-                            <div class="form-group has-float-label " id="style-form">
+                            <div class="form-group has-float-label ">
                                 <input v-model="styleInfo.style_number" type="text" id="style_number"
                                        name="style_number"
                                        placeholder="Enter style number"
@@ -19,7 +19,7 @@
                                 <label for="style_number"> Style Number </label>
                             </div>
 
-                            <div class="form-group has-float-label " id="style-form">
+                            <div class="form-group has-float-label ">
                                 <input v-model="styleInfo.original_style_name" type="text" id="original_style_name"
                                        name="original_style_name"
                                        placeholder="Enter original style name"
@@ -27,27 +27,25 @@
                                 <label for="original_style_name"> Original Style Name </label>
                             </div>
 
-                            <div class="form-group has-float-label " id="style-form">
+                            <div class="form-group has-float-label ">
                                 <input v-model="styleInfo.end_customer" type="text" id="end_customer"
                                        name="end_customer"
                                        placeholder="Enter end customer"
                                        class="col-xs-12 form-control" autocomplete="off" required/>
                                 <label for="end_customer"> End Customer </label>
                             </div>
-                            <div class="form-group has-float-label " id="style-form">
-                                <input v-model="styleInfo.min_value" type="number" id="min_value"
-                                       name="min_value"
-                                       step="any"
-                                       placeholder="Enter min value"
+                            <div class="form-group has-float-label ">
+                                <input v-model="styleInfo.mill" type="text" id="mill" name="mill"
+                                       placeholder="Enter mill"
                                        class="col-xs-12 form-control" autocomplete="off" required/>
-                                <label for="end_customer"> Min Value </label>
+                                <label for="mill"> Mill </label>
                             </div>
 
-                            <div class="form-group has-float-label " id="style-form">
+                            <div class="form-group has-float-label ">
                                 <input v-model="styleInfo.description" type="text" id="description" name="description"
                                        placeholder="Enter description"
                                        class="col-xs-12 form-control" autocomplete="off" required/>
-                                <label for="end_customer"> Description </label>
+                                <label for="description"> Description </label>
                             </div>
 
                             <div class="form-group has-float-label ">
@@ -58,7 +56,7 @@
                             </div>
                         </div>
                         <div class="col-sm-7 border-left border-right">
-                            <div class="form-group has-float-label " id="style-form">
+                            <div class="form-group has-float-label ">
                                 <input v-model="styleInfo.fabric_price" type="number" id="fabric_price"
                                        name="fabric_price"
                                        step="any"
@@ -66,35 +64,37 @@
                                        class="col-xs-12 form-control" autocomplete="off" required/>
                                 <label for="fabric_price"> Fabric Price </label>
                             </div>
-                            <div class="form-group has-float-label " id="style-form">
-                                <input v-model="styleInfo.mill" type="text" id="mill" name="mill"
-                                       placeholder="Enter mill"
-                                       class="col-xs-12 form-control" autocomplete="off" required/>
-                                <label for="mill"> Mill </label>
-                            </div>
-                            <div class="form-group has-float-label " id="style-form">
+                            <div class="form-group has-float-label ">
                                 <input v-model="styleInfo.fabric_coo" type="text" id="fabric_coo" name="fabric_coo"
                                        placeholder="Enter Fabric COO"
                                        class="col-xs-12 form-control" autocomplete="off" required/>
                                 <label for="fabric_coo"> Fabric COO </label>
                             </div>
-                            <div class="form-group has-float-label" id="style-form">
+                            <div class="form-group has-float-label">
                                 <input v-model="styleInfo.market_place" type="text" id="marketplace" name="marketplace"
                                        placeholder="Enter Marketplace"
                                        class="col-xs-12 form-control" autocomplete="off"/>
                                 <label for="marketplace"> Marketplace </label>
                             </div>
-                            <div class="form-group has-float-label " id="style-form">
+                            <div class="form-group has-float-label ">
                                 <input v-model="styleInfo.sam" type="number" id="sam" name="sam" placeholder="Enter SAM"
-                                       step="any"  class="col-xs-12 form-control" autocomplete="off" required/>
+                                       step="any" class="col-xs-12 form-control" autocomplete="off" required/>
                                 <label for="sam">SAM </label>
                             </div>
-                            <div class="form-group has-float-label " id="style-form">
+                            <div class="form-group has-float-label ">
+                                <input v-model="styleInfo.min_value" type="number" id="min_value"
+                                       name="min_value"
+                                       step="any"
+                                       placeholder="Enter min value"
+                                       class="col-xs-12 form-control" autocomplete="off" required/>
+                                <label for="min_value"> Min Value </label>
+                            </div>
+                            <div class="form-group has-float-label ">
                                 <input v-model="styleInfo.cm" type="number" id="cm" name="cm" placeholder="Enter CM"
-                                       step="any"   class="col-xs-12 form-control" autocomplete="off" required/>
+                                       step="any" class="col-xs-12 form-control" autocomplete="off" required/>
                                 <label for="cm">CM </label>
                             </div>
-                            <div class="form-group has-float-label " id="style-form">
+                            <div class="form-group has-float-label ">
                                 <input v-model="styleInfo.fob" type="number" id="fob" name="fob" placeholder="Enter FOB"
                                        step="any" class="col-xs-12 form-control" autocomplete="off" required/>
                                 <label for="fob">FOB </label>
@@ -119,13 +119,13 @@
                                     styleInfo.feature.length < 10 ? 0 : ''
                                 }}{{ index + 1 }}. </h5>
 
-                            <div class="form-group has-float-label w-100 mr-1" id="style-form">
-                                <input v-model="feature.name" type="text" id="feature" name="feature"
-                                       placeholder="Enter feature"
+                            <div class="form-group has-float-label w-100 mr-1" :id="`style-form-${index}`">
+                                <input v-model="feature.name" type="text" :id="`feature-${index}`" name="feature"
+                                       :placeholder="`Enter feature ${ index + 1 }`"
                                        class="col-xs-12 form-control" autocomplete="off" required/>
-                                <label for="feature"> Feature {{ index + 1 }}</label>
+                                <label :for="`feature-${index}`"> Feature {{ index + 1 }}</label>
                             </div>
-                            <div class="">
+                            <div v-if="index > 0" class="">
                                 <div class="d-flex mt-1">
                                     <i type="button" @click="removeMoreFeature(index)" style="font-size: 15px"
                                        class="text-danger fa fa-times-circle fa-1x"></i>
@@ -211,25 +211,38 @@ export default {
 
         saveStyleInfo() {
             document.getElementById('loading').style.display = "block"
-            this.styleInfo.feature = this.styleInfo.feature.map(item => item.name)
             let formData = new FormData();
             for (let key of Object.keys(this.styleInfo)) {
                 if (Array.isArray(this.styleInfo[key])) {
                     this.styleInfo[key].forEach(data => {
-                        formData.append(`${key}[]`, data);
+                        formData.append(`${key}[]`, data.name);
                     })
-
+                } else {
+                    formData.append(key, this.styleInfo[key]);
                 }
-                formData.append(key, this.styleInfo[key]);
             }
             const config = {
                 headers: {'content-type': 'multipart/form-data'}
             }
-            axios.post(this.url + '/mkt/style-sample/store', formData, config).then(({data}) => {
-                if (data.status == 200) {
+
+            axios.post(this.url + '/mkt/style-sample/store', formData, config).then((res) => {
+                if (res.data.status == 200) {
+                    $.notify(res.data.message, 'success');
                     this.resetForm();
                 }
-            }).catch((e) => console.log('error', e)).finally(() => {
+            }).catch(error => {
+                if (error.response.data.details) {
+                    for (let key of Object.keys(error.response.data.details)) {
+                        if (error.response.data.details[key]) {
+                            error.response.data.details[key].forEach(errorMessage => {
+                                console.log(errorMessage)
+                                $.notify(errorMessage ? errorMessage : 'Invalid data send.', 'error')
+                            })
+                        }
+                    }
+                } else $.notify('Invalid data send.', 'error')
+
+            }).finally(() => {
                     document.getElementById('loading').style.display = "none"
                 }
             )

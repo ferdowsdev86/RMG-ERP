@@ -39,6 +39,8 @@ class PoRepository implements PoInterface
         }
         $remark = $params['summery']['remarks']??'';
         if ($getPo != null) {
+            $result['message'] = "PO Already Exists - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $remark;
+            return $result; 
             if((int)$buyerId == 68){
                 $d = $this->poAutoUpdate($getPo, $params);
                 dd($d);
@@ -48,7 +50,7 @@ class PoRepository implements PoInterface
             }
             
         }
-        dd('hi');
+        
         DB::beginTransaction();
         try {
             // PO create

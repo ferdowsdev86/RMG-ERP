@@ -1,14 +1,14 @@
 <template>
     <div class="worker-list">
         <table id="example" class="table table-striped table-bordered table-head"
-               style="display: block;overflow-x: auto;width: 100%;" border="1">
-            <thead>
+               style="display: block;overflow: auto;width: 100%; height: 75vh">
+            <thead class="shadow">
             <tr>
                 <th width="2%">SL</th>
                 <th width="20%">Image</th>
                 <th width="8%">Category</th>
                 <th width="5%">Style Number</th>
-                <th width="5%">Original Style Number</th>
+                <th width="5%">Original Style</th>
                 <th width="3%">End Customer</th>
                 <th width="8%">Description</th>
                 <th width="8%">Fabric Description</th>
@@ -105,16 +105,25 @@ export default {
 </script>
 
 <style scoped>
-tr {
-    text-align: center;
-}
+    table {
+        position: relative;
+        border-collapse: collapse;
+    }
 
-th {
-    vertical-align: middle !important;
-}
+    th {
+        background: white;
+        position: fixed;
+        top: 0;
+        border-top: 0!important;
+        vertical-align: middle !important;
+    }
 
-.three-dot {
-    font-size: 18px;
-    color: #ff9562;
-}
+    tr {
+        text-align: center;
+    }
+
+    .three-dot {
+        font-size: 18px;
+        color: #ff9562;
+    }
 </style>

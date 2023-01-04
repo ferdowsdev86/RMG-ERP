@@ -13,7 +13,7 @@
                         <h5 class="modal-title text-white" id="staticBackdropLabel">DETAILS STYLE SAMPLE
                             INFORMATION</h5>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span>&times;</span>
+                            <span>Close</span>
                         </button>
                     </div>
                     <div class="modal-body">
@@ -165,31 +165,27 @@
 
                                 </div>
                                 <div class="col-12  col-sm-5 order-0 order-sm-1 text-center my-auto">
-                                    <img class="image" :src="$parent.activeStyleInfo.image" alt=""
-                                         style="width: 80%">
+                                    <img role="button" @click="makeFullScreen()" id="theImage" class="image fullscreen" :src="$parent.activeStyleInfo.image"
+                                         alt=""
+                                         style="width: 90%">
                                 </div>
                             </div>
-                            <div class="row border shadow">
-                                <div class="col-12 col-sm-7">
-                                    <div class="row">
-                                        <div class="col-4">
-                                            <div class="py-5">
-                                                <span><b>Features</b></span>
-                                            </div>
-                                        </div>
-                                        <div class="col-8 border-left px-0 py-2">
-                                            <ul class="list-group list-group-flush">
-                                                <li class="list-group-item border-bottom-0 py-0"
-                                                    v-for="(styleInfoSampleFeature, index) in $parent.activeStyleInfo.style_info_sample_features">
-                                          <span>{{
-                                                  styleInfoSampleFeature.features ? (index + 1) + '.  ' + styleInfoSampleFeature.features : '-'
-                                              }}</span>
-                                                </li>
-                                            </ul>
-                                        </div>
+                            <div class="row border">
+                                <div style="min-width: 19.5%; background-color: #ceebee;">
+                                    <div class="pl-3">
+                                        <span><b>Features</b></span>
                                     </div>
                                 </div>
-                                <div class="col-12 col-sm-5 feature"></div>
+                                <div class="border-left px-0 py-2" style="min-width: 80.5%">
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item border-bottom-0 py-0"
+                                            v-for="(styleInfoSampleFeature, index) in $parent.activeStyleInfo.style_info_sample_features">
+                                          <span>{{
+                                                  styleInfoSampleFeature.features ? styleInfoSampleFeature.features : '-'
+                                              }}</span>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -206,11 +202,29 @@ export default {
         return {
             url: window.location.origin,
         }
+    },
+    methods: {
+        makeFullScreen() {
+            let divObj = document.getElementById("theImage");
+            //Use the specification method before using prefixed versions
+            if (divObj.requestFullscreen) {
+                divObj.requestFullscreen();
+            } else if (divObj.msRequestFullscreen) {
+                divObj.msRequestFullscreen();
+            } else if (divObj.mozRequestFullScreen) {
+                divObj.mozRequestFullScreen();
+            } else if (divObj.webkitRequestFullscreen) {
+                divObj.webkitRequestFullscreen();
+            } else {
+                $.notify('Fullscreen API is not supported.', 'error');
+            }
+
+        }
     }
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 span {
     font-size: 14px;
 }
@@ -229,10 +243,48 @@ span {
     max-height: 330px;
 }
 
-@media screen and (max-width: 480px) {
-    img {
-        width: 100px !important;
+
+@media only screen and (max-width: 480px) {
+    .modal-xl{
+        max-width: 470px!important;
+        min-width: 460px!important;
     }
+}
+
+@media only screen and (max-width: 900px) {
+    .modal-xl{
+        max-width: 850px!important;
+        min-width: 780px!important;
+    }
+}
+
+
+/*@media screen and (max-width: 1000px) {*/
+/*    img {*/
+/*        width: 400px !important;*/
+/*    }*/
+/*    .modal-xl{*/
+/*        max-width: 200px!important;*/
+/*    }*/
+/*}*/
+
+
+.fullscreen:-webkit-full-screen {
+    width: auto !important;
+    height: auto !important;
+    margin: auto !important;
+}
+
+.fullscreen:-moz-full-screen {
+    width: auto !important;
+    height: auto !important;
+    margin: auto !important;
+}
+
+.fullscreen:-ms-fullscreen {
+    width: auto !important;
+    height: auto !important;
+    margin: auto !important;
 }
 
 </style>

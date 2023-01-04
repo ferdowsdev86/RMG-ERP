@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->mbmBillProcess();
+        // return $this->styleSampleManual();
         return "";
     }
 
@@ -5131,6 +5131,43 @@ class TestXYZController extends Controller
                 ->update(['reporting_to' => $value['reporting_to']]);
         }
 
+        return 'success';
+    }
+
+    public function styleSampleManual($value='')
+    {
+        $data = '';
+        $datas = explode('-xin', $data);
+        $xyInsert = [];
+        foreach ($datas as $key => $value) {
+            $xy = explode('$', $value);
+            $sl = $key+1;
+            $id = DB::table('style_info_samples')
+                ->where('sl', $sl)
+                ->pluck('id')
+                ->first();
+            foreach ($xy as $key1 => $f) {
+                if($f != null){
+                    $xyInsert[] = ['style_info_sample_id'=>$id, 'features'=>$f];
+                    // DB::table('style_info_sample_features')->insert();
+                }
+            }
+        }
+        if(count($xyInsert) > 0){
+            $chunk = collect($xyInsert)->chunk(20);
+            foreach ($chunk as $key => $n) {        
+                DB::table('style_info_sample_features')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        // dd($xyInsert);
+        return 'success';
+        
+        if(count($data) > 0){
+            $chunk = collect($data)->chunk(20);
+            foreach ($chunk as $key => $n) {        
+                DB::table('style_info_samples')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
         return 'success';
     }
 } 

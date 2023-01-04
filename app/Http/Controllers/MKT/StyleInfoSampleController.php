@@ -19,7 +19,11 @@ class StyleInfoSampleController extends Controller
 
     public function index()
     {
-        $editable = auth()->user()->can(['Style MKT Edit'])??false;
+        if(isset(auth()->user())){
+            $editable = auth()->user()->can(['Style MKT Edit'])??false;
+        }else{
+            $editable = false;
+        }
         return view('mkt.list', compact('editable'));
     }
 

@@ -131,8 +131,8 @@ Route::get('test-mail', 'TestController@testMail');
 
 Route::group(['prefix' => 'mkt/style-sample','namespace' => 'MKT'], function(){
     Route::get('/list', 'StyleInfoSampleController@index');
+	Route::get('/get', 'StyleInfoSampleController@getStyleSample');
     Route::group(['middleware' => 'auth'], function(){
-	    Route::get('/get', 'StyleInfoSampleController@getStyleSample');
 	    Route::get('/create', 'StyleInfoSampleController@create');
 	    Route::post('/store', 'StyleInfoSampleController@store');
 	    Route::post('/update-image/{id}', 'StyleInfoSampleController@updateImage');

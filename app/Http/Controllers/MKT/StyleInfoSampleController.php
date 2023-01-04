@@ -19,7 +19,7 @@ class StyleInfoSampleController extends Controller
 
     public function index()
     {
-        if(isset(auth()->user())){
+        if(auth()->user() != null){
             $editable = auth()->user()->can(['Style MKT Edit'])??false;
         }else{
             $editable = false;

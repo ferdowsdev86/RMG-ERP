@@ -10,6 +10,7 @@ use App\Models\Merch\MrPoOperationNCost;
 use App\Models\Merch\PoBOM;
 use App\Models\Merch\ProductSize;
 use App\Models\Merch\PurchaseOrder;
+use App\Packages\QueryExtra\QueryExtra;
 use DB;
 use Illuminate\Support\Facades\Cache;
 
@@ -34,13 +35,22 @@ class PoRepository implements PoInterface
         if((int)$buyerId == 49){
             $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);
         }else{
-            $getPo = PurchaseOrder::getPOCheckUniqueWiseExists($params['summery']);
+            $getPo = PurchaseOrder::getPOCheckUniqueWise($params['summery']);
         }
         $remark = $params['summery']['remarks']??'';
-        if ($getPo == true) {
+        if ($getPo != null) {
             $result['message'] = "PO Already Exists - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $remark;
-            return $result;
+            return $result; 
+            if((int)$buyerId == 68){
+                $d = $this->poAutoUpdate($getPo, $params);
+                dd($d);
+            }else{
+               $result['message'] = "PO Already Exists - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $remark;
+                return $result; 
+            }
+            
         }
+        
         DB::beginTransaction();
         try {
             // PO create
@@ -172,6 +182,129 @@ class PoRepository implements PoInterface
             $result['stage'] = 1;
             $result['size_issue'] = $sizeIssue;
             $result['message'] = 'Successfully Upload PO - ' . $poId;
+            return $result;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $result['message'] = $e->getMessage();
+            return $result;
+        }
+    }
+
+    public function poAutoUpdate($po, $params)
+    {
+        // dd($po, $params);
+        DB::beginTransaction();
+        try {
+            // PO create
+            $orderId = $params['summery']['order_id'];
+            // PO create
+            /*$params['summery']['mr_order_entry_order_id'] = $orderId;
+            $params['summery']['country_fob'] = $orderOtherCosting->agent_fob;
+            $params['summery']['selling_fob'] = $orderOtherCosting->agent_fob;
+            $params['summery']['po_qty'] = 0;
+            $params['summery']['updated_by'] = auth()->user()->id;
+            $poId = PurchaseOrder::create($params['summery'])->po_id;*/
+
+            // purchase file
+            // if (isset($params['input']['files']) && count($params['input']['files']) > 0) {
+            //     foreach ($params['input']['files'] as $key => $value) {
+            //         DB::table('mr_po_file')
+            //             ->insert([
+            //                 'po_id' => $poId,
+            //                 'file' => $value,
+            //                 'name' => $key,
+            //             ]);
+            //     }
+            // }
+            $poId = $po->po_id;
+            // mr_po_size_qty create & check
+            $getSize = collect(size_by_id())->pluck('id', 'mr_product_pallete_name');
+            $poSize = DB::table('mr_po_size_qty')
+                ->where('po_id', $po->po_id)
+                ->get()
+                ->keyBy('mr_product_size_id');
+            
+            $sizeInsertData = [];
+            $totalPoQty = 0;
+            $sizeUpdateData = [];
+            $sizeUpdateId = [];
+            foreach ($params['value'] as $key => $value) {
+                $sizeId = $getSize[$key] ?? '';
+                // $value = (float) str_replace(',', '', $value);
+                $value = (float) str_replace( array('-', '_', ',', '.'), '', $value);
+                if ($value > 0) {
+                    if ($sizeId == '') {
+                        // insert create
+                        $sizeId = $this->insertProductSize(0, $key);
+                        $getSize = collect(size_by_id())->pluck('id', 'mr_product_pallete_name');
+                    }
+                    $sizeInfo = [
+                        'po_id' => $poId,
+                        'mr_product_size_id' => $sizeId,
+                        'qty' => $value,
+                    ];
+                    if(isset($poSize[$sizeId])){
+                        $sizeUpdateId[] = $poSize[$sizeId]->id;
+                        $sizeUpdateData[] =
+                        [
+                            'data' => $sizeInfo,
+                            'keyval' => $poSize[$sizeId]->id
+                        ];
+                    }else{
+                        $sizeInsertData[] = $sizeInfo;
+                    }
+                    $totalPoQty += $value;
+                }
+            }
+            $oldPoSizeId = array_column($poSize->toArray(), 'id');
+            array_pop($sizeUpdateId);
+            dd($oldPoSizeId, $sizeUpdateId);
+            dd($sizeUpdateData, $sizeUpdateId, $sizeInsertData);
+            // insert po size
+            if (count($sizeInsertData) > 0) {
+                $chunk = collect($sizeInsertData)->chunk(15);
+                foreach ($chunk as $key => $n) {
+                    DB::table('mr_po_size_qty')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            // update po size
+            if(count($sizeUpdateData) > 0){
+                (new QueryExtra)
+                ->table('mr_po_size_qty')
+                ->whereKey('id')
+                ->bulkup($sizeUpdateData);
+            }
+            // update po size 0
+            DB::table('mr_po_size_qty')
+                ->where('po_id', $po->po_id)
+                ->whereIn('id', $sizeUpdateId)
+                ->update(['qty'=>0]);
+
+            // po update
+            PurchaseOrder::where('po_id', $poId)->update([
+                'po_qty' => $totalPoQty
+            ]);
+
+            // oracle update
+            if(config('app.env') != 'local'){
+                if(isset($params['summery']['po_no'])){
+                    $poData = DB::table('mr_purchase_order as p')
+                        ->select('o.order_id','o.order_code', 'p.po_no', DB::raw('sum(p.po_qty) as qty'), DB::raw("CONCAT(p.po_no,'-',DATE_FORMAT(p.po_ex_fty, '%Y%m%d')) as po_code"), 'p.po_ex_fty as po_gdd')
+                        ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                        ->where('p.po_no', $params['summery']['po_no'])
+                        ->groupBy('o.order_code', 'po_code')
+                        ->get();
+                    foreach ($poData as $key => $p) {
+                        $this->poOrcSingleStore($p);
+                    }
+                }
+            }
+            DB::commit();
+
+            $result['type'] = 'success';
+            $result['stage'] = 1;
+            $result['size_issue'] = [];
+            $result['message'] = 'Successfully Updated Upload PO - ' . $poId;
             return $result;
         } catch (\Exception $e) {
             DB::rollback();

@@ -2,7 +2,7 @@
 @section('title', 'User Dashboard')
 @section('main-content')
 @push('css')
-  
+
   <style>
     .avatar-130 {
       border-radius: 10% !important;
@@ -51,7 +51,7 @@
                             $image = emp_profile_picture($user->employee);
                         @endphp
                         <img class="avatar-130 img-fluid" src="{{ asset($image) }} ">
-                        
+
                      </div>
                      <div class="text-center mt-3">
                         <h4><b>{{ $user->name }}</b></h4>
@@ -124,7 +124,7 @@
                                 <i class="las f-18 la-times-circle"></i>
                              </a>
                            @endif
-                          
+
                           </div>
                          <div class="media-support-info ml-3">
                             <h6>{{$lv->leave_type}} Leave</h6>
@@ -160,10 +160,10 @@
          @endif
       </div>
       <div class="col-lg-8 pl-0">
-        
+
          <div class="iq-card iq-card-block iq-card-stretch iq-card-height mbm-erp">
             <div class="iq-card-body pb-0">
-               <div class="row"> 
+               <div class="row">
                     <div class="col-sm-12">
                         <div class="iq-card m-0">
                             <div class="iq-card-body bg-primary rounded pt-2 pb-2 pr-2">
@@ -175,7 +175,7 @@
                                </div>
                             </div>
                         </div>
-                    </div> 
+                    </div>
                     @if($user->hasRole(['Top Management']) || $user->id == 18)
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
@@ -254,7 +254,7 @@
                                           </a>
                                         </div>
                                       @endif
-                                      
+
                                       @if($user->can('Manage Document Report'))
                                         <div class="col-md-4 pr-0">
                                           <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Document Management System" href="{{ url('/document-management') }}">
@@ -263,7 +263,7 @@
                                                   <i class="las la-folder-open"></i>
                                                 </div>
                                                 <div class="feature-icon">
-                                                  
+
                                                     <h5>DMS</h5>
                                                 </div>
                                             </div>
@@ -312,7 +312,7 @@
                                               <section id="features">
                                                 <div class="container-fluid p-0 text-center">
                                                   <div class="row">
-                                                    
+
                                                     <div class="col-sm-25 ml-3 mr-4">
                                                       <a href="{{ url('merch/reports/builder?report_type=capacity_utilization') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -337,7 +337,7 @@
                                                         </div>
                                                       </a>
                                                     </div>
-                                                    
+
                                                     <div class="col-sm-25 mr-4">
                                                       <a href="{{ url('hr/employee-search') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
@@ -362,6 +362,18 @@
                                                         </div>
                                                       </a>
                                                     </div>
+                                                    <div class="col-sm-25 mr-4">
+                                                        <a href="{{ url('commercial/reports/builder?report_type=budgeting_and_forcasting') }}">
+                                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                                <div class="feature-i-small iq-bg-info d-block mauto">
+                                                                <i class="las la-hand-holding-usd"></i>
+                                                                </div>
+                                                                <div class="feature-icon-small">
+                                                                    <h5>Budget & Forcasting Report</h5>
+                                                                </div>
+                                                            </div>
+                                                        </a>
+                                                    </div>
                                                   </div>
                                                 </div>
                                               </section>
@@ -377,7 +389,7 @@
                        </div>
                       </div>
                     @else
-                      @if($user->canany(['Salary Report', 'Manage Search Report', 'Commercial Reports', 'Store Search Reports', 'Manage Production Dashboard', 'Manage Document Report', 'Bill Tracking Reports', 'Skill Matrix Search Report']))  
+                      @if($user->canany(['Salary Report', 'Manage Search Report', 'Commercial Reports', 'Store Search Reports', 'Manage Production Dashboard', 'Manage Document Report', 'Bill Tracking Reports', 'Skill Matrix Search Report']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           {{-- <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -482,7 +494,7 @@
                                                   <i class="las la-folder-open"></i>
                                                 </div>
                                                 <div class="feature-icon">
-                                                  
+
                                                     <h5>DMS</h5>
                                                 </div>
                                             </div>
@@ -525,7 +537,7 @@
                        </div>
                       </div>
                       @endif
-                      @if($user->can(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List']))  
+                      @if($user->can(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -580,7 +592,7 @@
                                           </a>
                                         </div>
                                         @endif
-                                        
+
                                         @if($user->can('Salary Report'))
                                         <div class="col-sm-25 mr-3 pr-0">
                                           <a href="{{ url('hr/reports/salary') }}">
@@ -595,7 +607,7 @@
                                           </a>
                                         </div>
                                         @endif
-                                        
+
 
                                         @if($user->can('Attendance Summary Report'))
                                         <div class="col-sm-25 mr-3 pr-0">
@@ -633,7 +645,7 @@
                        </div>
                       </div>
                       @endif
-                      @if($user->can(['Style List', 'Order List', 'Po List', 'Booking List', 'PI List', 'Sales Contract List']))  
+                      @if($user->can(['Style List', 'Order List', 'Po List', 'Booking List', 'PI List', 'Sales Contract List']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -660,6 +672,7 @@
                                           </a>
                                         </div>
                                         @endif
+
                                         @if($user->can('Order List'))
                                         <div class="col-sm-25 mr-3 pr-0">
                                           <a href="{{ url('merch/orders') }}">
@@ -674,7 +687,7 @@
                                           </a>
                                         </div>
                                         @endif
-                                        
+
                                         @if($user->can('Po List'))
                                         <div class="col-sm-25 mr-3 pr-0">
                                           <a href="{{ url('merch/po') }}">
@@ -739,12 +752,48 @@
                        </div>
                       </div>
                       @endif
+
+                      @if($user->can(['Budget and Forcasting']))
+                      <div class="col-lg-12">
+                       <div class="iq-card m-0">
+                          <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
+                             <div class="iq-header-title">
+                                <h4 class="card-title text-primary border-left-heading">Commercial Shortcut Link </h4>
+                             </div>
+                          </div>
+                          <div class="iq-card-body p-0">
+                            <div class="hr-section">
+                              <section id="features">
+                                <div class="container-fluid p-0 text-center">
+                                    <div class="row">
+                                        @if($user->can('Budget and Forcasting'))
+                                        <div class="col-sm-25 ml-3 mr-3 pr-0">
+                                          <a href="{{ url('commercial/reports/builder?report_type=budgeting_and_forcasting') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-info d-block mauto">
+                                                <i class="las la-hand-holding-usd"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Budget & Forcasting Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+                                    </div>
+                                  </div>
+                              </section>
+                            </div>
+                          </div>
+                       </div>
+                      </div>
+                      @endif
                     @endif
                </div>
             </div>
          </div>
-         
+
       </div>
    </div>
-   
+
 @endsection

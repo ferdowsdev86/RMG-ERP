@@ -105,9 +105,6 @@
         margin-left: -17px;
         margin-top: -37px;
     }
-
-
-
     .toggle.btn {
         width: 12.1em !important;
     }
@@ -244,8 +241,7 @@
                                         </div>
 
                                         <div class="form-group has-float-label">
-                                            <label for="se_id"> Season </label>
-
+                                           
                                             <div class="row">
                                                 <div class="col-sm-9">
                                                     {{ Form::select('se_id', $season, $style->mr_season_se_id, [
@@ -254,12 +250,14 @@
                                                         'class' => 'form-control ',
                                                         'required' => 'required',
                                                     ]) }}
+                                                    <label for="se_id">Season</label>
                                                 </div>
 
                                                 <div class="col-sm-3 pl-0">
                                                     <input type="year" class=" form-control" id="year" name="stl_year"
                                                         placeholder="Y" required="required" value="{{ date('Y') }}"
                                                         autocomplete="off" onClick="this.select()">
+                                                <label for="year"> Year </label>
                                                 </div>
                                             </div>
                                         </div>

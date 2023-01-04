@@ -62,7 +62,7 @@
                             </div>
                             <div v-else>
                                 <BookingDetails :getdata="getdata"
-                                    :booking_master="booking_master" :summary="summary" :inputs="inputs" :ship_modes="ship_modes" :pi_categories="pi_categories"></BookingDetails>
+                                    :booking_master="booking_master" :summary="summary" :inputs="inputs" :ship_modes="ship_modes" :pi_categories="pi_categories" :suppliers="suppliers"></BookingDetails>
                             </div>
                         </div>
 
@@ -135,6 +135,7 @@ export default {
             pi_categories: ['Foreign', 'Local'],
             attachments:"",
             uom:[],
+            suppliers:[],
             booking_master:{},
             ship_modes:[],
         }
@@ -166,10 +167,10 @@ export default {
                         // this.fields.zipper_uom =  response.data.booking_master.zipper_uom;
                         // this.fields.remarks = response.data.booking_master.remarks;
 
-
                         this.summary = response.data.summary.item;
                         this.booking_master = response.data.booking_master;
                         this.uom = response.data.uom;
+                        this.suppliers = response.data.suppliers;
                         if(response.data.summary.item.item_name === 'Thread'){
                             this.editIndex = response.data.summary.item_key;
                             this.shades = response.data.shades;

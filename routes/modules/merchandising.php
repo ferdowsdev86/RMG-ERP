@@ -93,7 +93,7 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 	Route::get('/costing-list', 'CostingController@index');
 	Route::get("/costing-list-data", "CostingController@getListData");
 	Route::get('costing/{id}', 'CostingController@show')->middleware(['permission:Manage Style|Create Style Costing']);
-    Route::get('costing-by-single-style', 'CostingController@costingByStl')->middleware(['permission:Manage Style|Create Style Costing']);
+          Route::get('costing-by-single-style', 'CostingController@costingByStl')->middleware(['permission:Manage Style|Create Style Costing']);
 	Route::post('costing-ajax-store', 'CostingController@ajaxStore');
 
 	// bom & costing
@@ -521,7 +521,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('tape_color/excel_data_upload', 'TapeColorController@excelDataUpload');
 
 	//Thread brand
-    Route::resource('thread_brand','ThreadBrandController');
+          Route::resource('thread_brand','ThreadBrandController');
 
 	//Buyer Wise Item
 	Route::resource('buyer_wise_item','BuyerWiseItemController');
@@ -529,7 +529,14 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	// thread_tex_consumption
 	Route::resource('thread_tex_consumption','ThreadTexConsumptionController');
 	Route::get('thread_tex_consumption_color_existence_check/{clr_id}','ThreadTexConsumptionController@checkColorExistence');
-
+	Route::get('get_supplier_by_id','ThreadTexConsumptionController@get_supplier_by_id');
+        //Country
+         Route::resource('country','CountryController');
+         
+         //Brand
+         Route::delete('brand_delete/{id}','BuyerController@brand_delete');
+         Route::post('brand_save', 'BuyerController@brand_save');
+         Route::patch('brand_update/{id}', 'BuyerController@brand_update');
 });
 
 
@@ -780,6 +787,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('thread-consumption-data', 'OrderBookingController@thread_consumption_data');
 	Route::post('thread-additional-consumption-data', 'OrderBookingController@thread_additional_consumption_data');
 	Route::get('order-booking-remaining-qty/{id}', 'OrderBookingController@edit_partial_booking');
+	Route::get('order-booking-increased-qty/{id}', 'OrderBookingController@bookingIncreasedQty');
 
 	// greige to assort booking
 	Route::get('order-assort-booking/{id}', 'OrderBookingController@greigeToassort');

@@ -14,6 +14,7 @@ Vue.component('merch-supplier', require('./../components/Merch/setup/supplier/In
 
 Vue.component('pi-create', require('./../components/Merch/pi/Create.vue').default);
 Vue.component('pi-edit', require('./../components/Merch/pi/Edit.vue').default);
+Vue.component('pi-revision', require('./../components/Merch/pi/Revision.vue').default);
 Vue.component('manual-pi-create', require('./../components/Merch/pi/ManualCreate.vue').default);
 
 Vue.component('pi-partial-booking', require('./../components/Merch/pi/partial/PartialPIBooking.vue').default);
@@ -26,6 +27,7 @@ Vue.component('ord-assort-booking', require('./../components/Merch/booking/Assor
 Vue.component('ord-booking-edit', require('./../components/Merch/booking/Edit.vue').default);
 Vue.component('partial-booking', require('./../components/Merch/booking/PartialBooking.vue').default);
 
+//setup
 Vue.component('tex-count', require('./../components/Merch/setup/TexCount.vue').default);
 Vue.component('supplier-shade', require('./../components/Merch/setup/SupplierShade.vue').default);
 Vue.component('size-measurement', require('./../components/Merch/setup/SizeMeasurement.vue').default);
@@ -34,6 +36,8 @@ Vue.component('thread-brand', require('./../components/Merch/setup/ThreadBrand.v
 Vue.component('buyer_wise_item', require('./../components/Merch/setup/BuyerWiseItem.vue').default);
 Vue.component('zipper_standard_size', require('./../components/Merch/setup/ZipperStandardSize.vue').default);
 Vue.component('thread_tex_consumption', require('./../components/Merch/setup/ThreadTexConsumption.vue').default);
+Vue.component('mr-country-setup', require('./../components/Merch/setup/Country.vue').default);
+Vue.component('brand-setup', require('./../components/Merch/setup/Brand.vue').default);
 
 // tracking
 Vue.component('ord-tracking-create', require('./../components/Merch/tracking/Create.vue').default);

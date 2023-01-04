@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Port extends Model
 {
-    protected $table=  'cm_port';
+    protected $table=  'mr_port';
     protected $primaryKey = 'id';
     protected $guarded = [];
 

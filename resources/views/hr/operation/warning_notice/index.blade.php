@@ -352,7 +352,9 @@
                                     <br>
                                     <p>ধন্যবাদান্তে,</p>
                                     <br>
-                                    <br>
+                                    @if($info->as_unit_id == 2)
+                                    <b id="firsrtManagerSignature">{{$firstManagerBan->signature??''}}</b>
+                                    @endif
                                     <br>
                                     <b id="firsrtManagerName"> {{$firstManagerBan->name??''}}</b>
                                     <p id="firsrtManagerDeg">{{$firstManagerBan->designation??''}}, {{ $firstManagerBan->department??''}}</p>
@@ -420,7 +422,9 @@
                                     <br>
                                     <p>ধন্যবাদান্তে,</p>
                                     <br>
-                                    <br>
+                                    @if($info->as_unit_id == 2)
+                                    <b id="secondManagerSignature">{{ $secondManagerBan->signature??''}}</b>
+                                    @endif
                                     <br>
                                     <b id="secondManagerName"> {{ $secondManagerBan->name??''}}</b>
                                     <p id="secondManagerDeg">{{ $secondManagerBan->designation??''}},{{ $secondManagerBan->department??''}}</p>
@@ -490,7 +494,9 @@
                                     <br>
                                     <p>ধন্যবাদান্তে,</p>
                                     <br>
-                                    <br>
+                                    @if($info->as_unit_id == 2)
+                                    <b id="thirdManagerSignature"></b>
+                                    @endif
                                     <br>
                                     <b id="thirdManagerName"></b>
                                     <p id="thirdManagerDeg"></p>
@@ -621,6 +627,7 @@
                         $("#step_three").hide();
                         $("#step_one").show();
                         $("#firsrtManagerName").html(response.first_manager.name);
+                        $("#firsrtManagerSignature").html(response.first_manager.signature);
                         $("#firsrtManagerDeg").html(response.first_manager.designation+', '+response.first_manager.department);
                         $("#firsrtManagerUnit").html(response.first_manager.unit);
                         $("#firstResDay").html(response.first_response);
@@ -689,6 +696,7 @@
                         $("#step_three").hide();
                         $("#step_one").hide();
                         $("#secondManagerName").html(response.second_manager.name);
+                        $("#secondManagerSignature").html(response.second_manager.signature);
                         $("#secondManagerDeg").html(response.second_manager.designation+', '+response.second_manager.department);
                         $("#secondManagerUnit").html(response.second_manager.unit);
                 
@@ -760,6 +768,7 @@
                         $("#tsecondResDay").html(response.second_response);
                         $("#thirdIssueDate").html(response.third_issue_date);
                         $("#thirdManagerName").html(response.third_manager.name);
+                        $("#thirdManagerSignature").html(response.third_manager.signature);
                         $("#thirdManagerDeg").html(response.third_manager.designation+', '+response.third_manager.department);
                         $("#thirdManagerUnit").html(response.third_manager.unit);
                         $('html, body').animate({

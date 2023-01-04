@@ -27,6 +27,9 @@
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
                                         <template v-slot:item.actions="{ item }">
+                                            <a class="btn btn-xs btn-warning text-white"
+                                                @click="copy(item, tableData.indexOf(item))">
+                                                <i class="ace-icon fa fa-files-o bigger-120"></i></a>
                                             <a class="btn btn-xs btn-info text-white"
                                                 @click="edit(item, tableData.indexOf(item))"><i
                                                     class="ace-icon fa fa-pencil bigger-120"></i></a>
@@ -79,6 +82,22 @@
                                                 <label for="color">Color</label>
                                             </div>
                                         </div>
+                                        <div class="col-3">
+                                            <div class="form-group has-float-label has-required"
+                                                style="margin-bottom: 0px;">
+                                                <v-select v-model="all_brand" :options="thread_brands"
+                                                    @input="select_all_brand" placeholder="Brand..." label="name"
+                                                    :reduce="brand => brand.id">
+                                                </v-select>
+                                                <label for="all_brand">Brand</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 text-right">
+                                            <button class="btn btn-xs btn-outline-success" @click="createSupplierShade">
+                                                <i class="las la-plus-circle"></i>
+                                                Add Supplier Shade
+                                            </button>
+                                        </div>
                                     </div>
                                     <div class="d-flex justify-content-between">
                                         <div><b> Common:</b> </div>
@@ -89,7 +108,7 @@
                                         </div>
                                     </div>
                                     <hr class="mt-0" />
-                                    <div style=" max-height:  350px; overflow-y: auto; overflow-x: hidden;">
+                                    <div>
                                         <div v-for="(c_item, c_index) in fields.commons" :key="c_index">
                                             <div class="row mt-1">
                                                 <div class="col-3">
@@ -120,7 +139,7 @@
 
                                                 </div>
                                             </div>
-                                            <div class=" table-responsive ">
+                                            <div class="  ">
                                                 <table class="table table-hover table-sm table-bordered"
                                                     style="text-align: center">
                                                     <thead>
@@ -163,8 +182,8 @@
                                                             </td>
                                                             <td>
                                                                 <a class="btn btn-xs btn-outline-danger" @click="
-                                                                    removeCommonRow(c_index, index, 1)
-                                                                ">
+    removeCommonRow(c_index, index, 1)
+">
                                                                     <i class="ace-icon fa fa-trash">
                                                                     </i>
                                                                 </a>
@@ -185,7 +204,7 @@
                                         </div>
                                     </div>
                                     <hr class="mt-0" />
-                                    <div style=" max-height:  350px;  overflow-y: auto; overflow-x: hidden;">
+                                    <div>
                                         <div v-for="(a_item, a_index) in fields.additional" :key="a_index">
                                             <div class="row mt-1">
                                                 <div class="col-3">
@@ -217,7 +236,7 @@
 
                                                 </div>
                                             </div>
-                                            <div class=" table-responsive ">
+                                            <div class="  ">
                                                 <table class="table table-hover table-sm table-bordered"
                                                     style="text-align: center">
                                                     <thead>
@@ -260,8 +279,8 @@
                                                             </td>
                                                             <td>
                                                                 <a class="btn btn-xs btn-outline-danger" @click="
-                                                                    removeCommonRow(a_index, index, 2)
-                                                                ">
+    removeCommonRow(a_index, index, 2)
+">
                                                                     <i class="ace-icon fa fa-trash">
                                                                     </i>
                                                                 </a>
@@ -290,6 +309,79 @@
             </div>
         </div>
         <!-- End :: Add Edit Modal -->
+        <!-- Start :: Add Edit Modal -->
+        <div id="splTrack-modal" v-if="supplier_shade_dialog" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show"
+            style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">Supplier Shade</h4>
+                        <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
+                            data-original-title="Back" class="btn btn-danger btn-sm"
+                            @click="supplier_shade_dialog = false"><i class="fa fa-window-close text-white"></i></a>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="container">
+                                <div class="row">
+                                    <div class="col-12 ">
+                                        <div class="row">
+                                            <div class="col-12 ">
+                                                <div class="form-group has-float-label has-required"
+                                                    style="margin-bottom: 0px">
+                                                    <v-select v-model="supplier_shade_fields.supplier_id"
+                                                        :options="supplierList" label="sup_name"
+                                                        placeholder="Choose Supplier..."
+                                                        :reduce="supplier => supplier.sup_id" id="supplier">
+                                                    </v-select>
+                                                    <label for="supplier">Supplier</label>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-12">
+                                                <div class="row" v-for="(shade, index) in supplier_shade_fields.shade"
+                                                    :key="index">
+
+                                                    <div class="col-11">
+                                                        <div class="form-group has-float-label has-required"
+                                                            style="margin-bottom: 0px">
+                                                            <input type="text" class="form-control"
+                                                                :id="'shade_name-' + index" v-model="shade.shade_name"
+                                                                placeholder="Shade Name" autocomplete="off" />
+                                                            <label :for="'shade_name-' + index">Shade Name</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-1" v-if="index == 0">
+                                                        <button type="button"
+                                                            class="btn btn-xs btn-success text-white mt-2"
+                                                            @click="addSupplierShadeRow">
+                                                            <i class="ace-icon fa fa-plus"></i>
+                                                        </button>
+                                                    </div>
+                                                    <div class="col-md-1 " v-if="index !== 0">
+                                                        <button class="btn btn-xs btn-danger text-white mt-2"
+                                                            @click.prevent="removeSupplierShadeRow(index)">
+                                                            <i class="ace-icon fa fa-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2"
+                                @click="storeSupplierShade()"> Add</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Add Edit Modal -->
     </div>
 </template>
 <script>
@@ -298,11 +390,14 @@ export default {
     data() {
         return {
             dialog: false,
+            supplier_shade_dialog: false,
             modalType: null,
             modalTitle: null,
             button_status: true,
+            all_brand: null,
             fields: {},
-
+            supplierList: [],
+            supplier_shade_fields: {},
             search: "",
             headers: [
                 {
@@ -372,6 +467,63 @@ export default {
         },
     },
     methods: {
+        createSupplierShade() {
+            this.supplier_shade_fields = {
+                supplier_id: null,
+                shade: [{ shade_name: '' }]
+            };
+            axios
+                .get(
+                    "/merch/setup/get_supplier_by_id/"
+                )
+                .then((response) => {
+                    if (response.data.status === true) {
+                        this.supplierList = Object.values(response.data.value);
+                        this.supplier_shade_dialog = true;
+
+                    } else {
+                        this.supplierList = [];
+                    }
+                });
+        },
+        addSupplierShadeRow() {
+            this.supplier_shade_fields.shade.push({ shade_name: '' });
+        },
+        removeSupplierShadeRow(index) {
+            if (this.supplier_shade_fields.shade.length !== 1) {
+                this.supplier_shade_fields.shade.splice(index, 1);
+            }
+        },
+        storeSupplierShade() {
+            axios.post("/merch/setup/supplier_shade", this.supplier_shade_fields)
+                .then((response) => {
+                    if (response.data.status === true) {
+                        this.supplier_shade_dialog = false;
+                        this.supplier_shade_fields = {
+                            supplier_id: null,
+                            shade: [{ shade_name: '' }]
+                        };
+                        this.shades = Object.values(response.data.shades);
+                    }
+
+                    $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+                })
+
+        },
+        select_all_brand() {
+            if (this.all_brand) {
+                Object.values(this.fields.additional).forEach((additional) => {
+                    Object.values(additional.tex_and_consumptions).forEach((t_a_c) => {
+                        t_a_c.thread_brand_id = this.all_brand;
+                    });
+                });
+                Object.values(this.fields.commons).forEach((common) => {
+                    Object.values(common.tex_and_consumptions).forEach((t_a_c) => {
+                        t_a_c.thread_brand_id = this.all_brand;
+                    });
+                });
+            }
+        },
         checkColorExistence() {
             if (this.modalType == "Add") {
                 this.button_status = true;
@@ -426,13 +578,13 @@ export default {
             if (type == 1) {
                 this.fields.commons[index].tex_and_consumptions.push({
                     tex_id: null,
-                    thread_brand_id: null,
+                    thread_brand_id: this.all_brand,
                     consumption: null,
                 });
             } else {
                 this.fields.additional[index].tex_and_consumptions.push({
                     tex_id: null,
-                    thread_brand_id: null,
+                    thread_brand_id: this.all_brand,
                     consumption: null,
                 });
 
@@ -454,6 +606,29 @@ export default {
 
                 $.notify(response.data.message, response.data.status === true ? "success" : "error");
             });
+        },
+
+        copy(data, k) {
+            this.fields = {
+                clr_id: data.clr_id.toString(),
+                commons: [],
+                additional: [],
+                prev_clr_id: data.clr_id,
+                index: k
+            };
+
+            axios.get("/merch/setup/thread_tex_consumption/" + data.clr_id + "/edit").then((response) => {
+                if (response.data.status === true) {
+                    this.fields.commons = Object.values(response.data.commons);
+                    this.fields.additional = Object.values(response.data.additional);
+                }
+
+            });
+            $.notify("Select a unique color", "error");
+            this.button_status = true;
+            this.modalTitle = 'Copy an item';
+            this.modalType = "Add";
+            this.dialog = true;
         },
 
 

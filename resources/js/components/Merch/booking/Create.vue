@@ -37,7 +37,7 @@
                                       </div>
                                     </template>
                                 </v-select>
-                                <label for="supplier">Costing Supplier </label>
+                                <label for="supplier">Costing Supplier</label>
                             </div>
                         </div>
                         <div class='col-sm-2 pr-0' v-if="fields.supplier_id">
@@ -83,18 +83,18 @@
                 <div class="modal-header">
                     <div class="row w-100">
                         <div class="col-md-7 d-flex">
-                            <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+                            <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" @click="allCheckedReset">
                             <i class="las la-chevron-left"></i>
                             </a>
                             <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Choose Booking Item </h5>
                         </div>
                         <div class="col-md-5 d-flex justify-content-end">
                             <div class="icon-input">
-                                <input class="form-control float-right" style="width: 250px" type="text" v-model="searchValue" placeholder="Search..." />
+                                <input class="form-control float-right" style="width: 250px" type="text" v-model="searchValue" placeholder="Search..." @input="allItemChecked"/>
                                 <i class="fa fa-search"></i>
                             </div>
                             <div>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close" @click="allCheckedReset">
                                 <span aria-hidden="true">&times;</span>
                                 </button>
                             </div>
@@ -110,6 +110,52 @@
                         <div v-else class="item_section">
                             <div class="panel">
                                 <div class="panel-body">
+                                    <table class="table table-borderless "  style= "width:100%;">
+                                    <tr>
+                                        <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="orderSearch" type="text" class="text form-control " placeholder="Search Order" v-model="searchOrder" @input="allItemChecked" >
+                                            <label for="orderSearch" >Search Order: </label>
+                                        </div>
+                                        </td>
+                                        <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="styleSearch" type="text" class="text form-control " placeholder="Search Delivery Date" v-model="searchDeliveryDate" @input="allItemChecked" >
+                                            <label for="styleSearch" >Search Delivery Date: </label>
+                                        </div>
+                                        </td>
+                                        <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="brandSearch" type="text" class="text form-control " placeholder="Search Style" v-model="searchStyle" @input="allItemChecked" >
+                                            <label for="brandSearch" >Search Style: </label>
+                                        </div>
+                                        </td>
+                                    
+                                        <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="seasonSearch" type="text" class="text form-control" placeholder="Search Season" v-model="searchSeason" @input="allItemChecked" >
+                                            <label for="seasonSearch" >Search Season: </label>
+                                        </div>
+                                        </td>
+                                        <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Item" v-model="searchItem" @input="allItemChecked" >
+                                            <label for="deliverySearch" >Search Item: </label>
+                                        </div>
+                                        </td>
+                                        <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Article" v-model="searchArticle" @input="allItemChecked" >
+                                            <label for="deliverySearch" >Search Article: </label>
+                                        </div>
+                                        </td>
+                                        <td>
+                                        <!-- <div class="form-group has-float-label select-search-group" style="margin-bottom:0 !important;">
+                                            <button type="button" class="btn btn-primary" id="searchFilter"><i class="fa fa-search"></i></button>
+                                        </div> -->
+                                        </td>
+                                    </tr>
+                                    </table>
 
                                     <table class="table table-bordered table-fixed table-head table-quick" id="itemList">
                                         <thead>
@@ -131,7 +177,12 @@
                                                 <!-- <th class="vertical-align">Currency</th> -->
                                                 <th class="vertical-align">Unit Price</th>
                                                 <th class="vertical-align">Required Qty</th>
-                                                <th  style="width: 50px;"> &nbsp; </th>
+                                                <th  style="width: 50px; text-align: center;"> 
+                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                                <input type="checkbox" class="custom-control-input" :id="'itemAll'" v-model="fields.all_checked" @input="allChecked()">
+                                                                <label class="custom-control-label" :for="'itemAll'" ></label>
+                                                        </div>
+                                               </th>
                                             </tr>
                                         </thead>
 
@@ -169,17 +220,17 @@
                                                 <td class="text-center">
                                                     <template v-if="item.item_name === 'Thread' || item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'">
                                                         <div v-if="item.item_name === 'Thread'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input :disabled="parseInt(item.depends_on) === 0" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
+                                                            <input :disabled="parseInt(item.depends_on) === 0" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
                                                             <label class="custom-control-label" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
                                                         </div>
                                                         <div v-if="item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input :disabled="parseInt(item.depends_on) !== 3" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
+                                                            <input :disabled="parseInt(item.depends_on) !== 3" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
                                                             <label class="custom-control-label" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
                                                         </div>
                                                     </template>
                                                     <template v-else>
                                                         <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
+                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
                                                             <label class="custom-control-label" :for="'item-'+item.id"></label>
                                                         </div>
                                                     </template>
@@ -202,7 +253,7 @@
                     <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="selectedOk">
                      <i class="las la-check"></i> Done
                     </button>
-                    <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i class="las la-times"></i> Cancel </a>
+                    <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="allCheckedReset"><i class="las la-times"></i> Cancel </a>
 
                   </div>
                 </div>
@@ -323,6 +374,7 @@
             </div>
         </div>
         <!-- breakdown modal -->
+        
         <div class="modal fade apps-modal" id="bomModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
             <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 95%;width: 100%;left: 180px;top: 10px;border-radius: 15px;">
                 <div class="modal-content" style="height:auto;width: 75%;left: 12%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 400px;">
@@ -453,7 +505,7 @@
                                                         <input type="number" step="any" class="form-control cursor-pointer" v-model="orderDeta.orderBom.booking_qty">
                                                     </td>
                                                     <td v-if="singleBom.item_name === 'Zipper' || singleBom.item_name === 'Hidden Zipper'">
-                                                        <input type="text" step="any" class="form-control cursor-pointer" @input="singleDetailChange()">
+                                                        <input type="text" step="any" class="form-control cursor-pointer" @input="singleDetailChange()"  >
                                                     </td>
                                                 </tr>
                                             </template>
@@ -664,7 +716,8 @@
                     description: '',
                     booking_category: 'Assort',
                     po_status: 'yes',
-                    zipper_uom:''
+                    zipper_uom:'',
+                    all_checked:[]
                 },
                 inputs: {
                     total_booking_qty: 0,
@@ -678,12 +731,19 @@
                 summary:{},
                 chooseItem: {},
                 searchValue:"",
+                searchOrder:"",
+                searchDeliveryDate:"",
+                searchStyle:"",
+                searchSeason:"",
+                searchItem:"",
+                searchArticle:"",
                 selectedItems:[],
                 errors: {},
                 shades:[],
                 thread_brands:[],
                 tapes:[],
                 editIndex:'',
+                checkAll:'',
                 article_measurements:[],
                 bookingGreigeFlag: false,
                 bookingPoFlag: true,
@@ -695,13 +755,15 @@
         computed:{
             orderList()
             {
-                // let resultArray = this.chooseItem;
-                let resultArray = $.map(
+              let resultArray = $.map(
                     this.chooseItem,
                     function (value, index) {
                         return [value];
                     }
                 );
+
+              
+
                 if (this.searchValue != "" && this.searchValue) {
                     resultArray = resultArray.filter((item) => {
                         return (
@@ -757,8 +819,52 @@
                             )
 
                         );
-                    });
+                    }); 
+
+                  
+
                 }
+        if ((this.searchOrder && this.searchOrder.lenght != 0) ||
+		 (this.searchStyle && this.searchStyle.lenght != 0) ||
+		 (this.searchSeason && this.searchSeason.lenght != 0) ||
+		 (this.searchItem && this.searchItem.lenght != 0) ||
+		 (this.searchArticle && this.searchArticle.lenght != 0) ||
+		 (this.searchDeliveryDate && this.searchDeliveryDate.lenght != 0) ) {
+		 
+          
+            resultArray = resultArray.filter((item) => {
+                return ( (item.order_code
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchOrder.toLowerCase().trim())) &&
+                                (item.item_name
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchItem.toLowerCase().trim()))
+                                &&
+                                (item.article_name
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchArticle.toLowerCase().trim()))
+                                &&
+                                (item.season_name
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchSeason.toLowerCase().trim()))
+                                &&
+                                (item.stl_no
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchStyle.toLowerCase().trim()))
+                                &&
+                                (item.order_delivery_date
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchDeliveryDate.toLowerCase().trim()))
+                        );
+		    });
+        
+        }  
                 return resultArray;
             },
         },
@@ -791,7 +897,7 @@
                 }
             },
             filterBookSearch(){
-                this.selectedItems = [];
+                // this.selectedItems = [];
                 this.itemLoading = true;
                 axios.get(this.url+'/merch/order-booking-get-item', {
                     params: this.fields,
@@ -816,6 +922,40 @@
                     console.log(error)
                     this.errors = true;
                 })
+            },
+            allChecked() {
+                if ( document.getElementById('itemAll').checked==true) {
+                   
+                    for (let i = 0; i < Object.values(this.orderList).length; i++) 
+                    {
+                      if(document.getElementById('item-'+this.orderList[i].id).disabled== false && document.getElementById('item-'+this.orderList[i].id).checked == false)
+                      {
+                         document.getElementById('item-'+this.orderList[i].id).checked = true;
+                         this.selectedItems.push(this.orderList[i]);
+                      } 
+                    }
+                }
+                if (document.getElementById('itemAll').checked==false) {
+                   
+                    for (let i = 0; i < Object.values(this.orderList).length; i++) 
+                    {
+                      if(document.getElementById('item-'+this.orderList[i].id).disabled== false)
+                      {
+                         document.getElementById('item-'+this.orderList[i].id).checked = false;
+                      }
+
+                      for (let j = 0; j < Object.values(this.selectedItems).length; j++) 
+                        {
+                        if(this.selectedItems[j].id == this.orderList[i].id)
+                        {
+                         this.selectedItems.splice(j, 1);  
+                        }
+
+                        }
+                    }
+
+                   // this.selectedItems=[];
+                }
             },
             selectedOk(){
                 if(this.selectedItems.length > 0){
@@ -890,6 +1030,33 @@
                     console.log('no-checked');
                 }
 
+            },
+            allCheckedReset()
+            {
+              
+              
+              console.log(this.chooseItem);
+                Object.values(this.chooseItem).forEach(function callback(value, index) {
+                    let x = 'item-'+value.id;
+                    value.selectedItems = false;
+                    if(value.id != null){
+                        document.getElementById(x).checked = false;
+                    }
+                  
+                });
+
+                this.selectedItems=[];
+
+                document.getElementById('itemAll').checked = false;
+                
+                // for (let i = 0; i <Object.values(this.orderList).length; i++) 
+                //     {
+                //         // console.log(this.orderList[i].checked+'\n');
+                //         console.log(this.orderList).indexOf(this.orderList[i]);
+                //      document.getElementById('item-'+this.orderList[i].id).checked = false;
+                    
+                //     }
+              
             },
             selectedBom(item,index){//Arman
                 this.singleBom = item;
@@ -1090,6 +1257,37 @@
                 this.singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
 
             },
+            allItemChecked()
+            {
+                let checkAll = false;
+                Object.values(this.orderList).forEach(function callback(value, index) {
+                    let x = 'item-'+value.id;
+                    console.log(x,document.getElementById(x));
+
+                    if(document.getElementById(x) != null)
+                    {
+                    if(document.getElementById(x).checked == false && document.getElementById(x).disabled == false)
+                    {
+                      checkAll = true;
+                    }
+                    }
+                    console.log(x);
+                }); 
+
+                if(checkAll)
+                {
+                    document.getElementById('itemAll').checked = false;
+                }
+                else
+                {
+                    document.getElementById('itemAll').checked = true;
+                }
+             
+                if(Object.values(this.orderList).length == 0)
+                {
+                    document.getElementById('itemAll').checked = false;     
+                }
+             },
             changeBookingCategory(){
                 if(this.fields.booking_category === 'Assort'){
                     this.bookingPoFlag = true;

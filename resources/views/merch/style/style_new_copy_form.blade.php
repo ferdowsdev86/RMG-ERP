@@ -271,8 +271,7 @@
                                             <label for="gender"> Gender </label>
 
                                         </div>
-
-                                        <div class="form-group has-float-label select-search-group">
+                                           <div class="form-group has-float-label select-search-group">
                                         
                                             {{ Form::select('clr_id[]', $colors, $color,[
                                                 'placeholder' => 'Please Select Color',
@@ -281,7 +280,7 @@
                                             ]) }}
                                             <label for="clr_id">Style Color</label>
 
-                                        </div>
+                                          </div>
 
                                         {{-- <div class="form-group">
                                             <button class="btn btn-success" type="submit">
@@ -361,33 +360,6 @@
                                             ['id'=>'mr_sample_style', 'class'=> 'form-control ','multiple']) }}
                                             <label for="mr_sample_style"> Sample Type </label>
                                         </div>
-
-
-                                        {{-- <div class="form-group file-zone">
-                                            <label> Techpack Upload </label>
-                                            <input type="file" name="techpack" id="techpack" data-validation="mime size"
-                                                data-validation-allowing="docx, doc, pdf, jpg, png, jpeg"
-                                                data-validation-max-size="1M"
-                                                data-validation-error-msg-size="You can not upload file larger than 1MB"
-                                                data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
-                                            <span id="upload_error" class="red"
-                                                style="display: none; font-size: 14px;">You can only upload
-                                                <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(<1
-                                                    MB).</span>
-                                        </div> --}}
-                                        {{-- @php dd($uploaded_techpack); @endphp --}}
-
-
-                                    </div>
-                                </div> <!-- end row-mt-3 -->
-                                <div class="row">
-                                    <div class="col-3">
-                                        <button class="btn btn-success" type="submit">
-                                            Save &nbsp;
-                                        </button>
-                                    </div>
-
-                                    <div class="col-9">
                                         <div class="form-group file-zone notification-info ">
                                             <label> Techpack Upload </label>
                                             <div class="row">
@@ -414,8 +386,30 @@
                                                 </div>
                                             </div>
                                         </div>
+
+                                        <button class="btn btn-success" type="submit">
+                                            Save &nbsp;
+                                        </button>
+                                 
+
+                                        {{-- <div class="form-group file-zone">
+                                            <label> Techpack Upload </label>
+                                            <input type="file" name="techpack" id="techpack" data-validation="mime size"
+                                                data-validation-allowing="docx, doc, pdf, jpg, png, jpeg"
+                                                data-validation-max-size="1M"
+                                                data-validation-error-msg-size="You can not upload file larger than 1MB"
+                                                data-validation-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
+                                            <span id="upload_error" class="red"
+                                                style="display: none; font-size: 14px;">You can only upload
+                                                <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(<1
+                                                    MB).</span>
+                                        </div> --}}
+                                        {{-- @php dd($uploaded_techpack); @endphp --}}
+
+
                                     </div>
-                                </div>
+                                </div> <!-- end row-mt-3 -->
+                      
                             </div>
                             <div class="col-sm-6">
                                 <label> Image </label>
@@ -594,7 +588,6 @@
                         <div class="form-group col-sm-9">
                             <label for="march_buyer_address"> Address </label>
                             <div class="col-sm-8">
-
                                 <textarea name="march_buyer_address" class="col-xs-12 march_buyer_address"
                                     id="march_buyer_address" required="required length"
                                     required-length="0-128"></textarea>

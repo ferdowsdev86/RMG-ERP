@@ -59,7 +59,11 @@ class ReportBuilderController extends Controller
             ->get();
         $data['reqMonth'] = [date('M-Y'), date('M-Y', strtotime('+1 month'))];
         $data['role'] = auth()->user()->hasRole('Super Admin') || auth()->user()->canany(['File Search']) ? true : false;
-        $data['oracle_files'] = $data['role'] ? DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get() : [];
+        try {
+            $data['oracle_files'] = $data['role'] ? DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get() : [];
+        } catch (\Exception $e) {
+            $data['oracle_files'] = [];
+        }
         return view('merch.reports.index', compact('data'));
     }
 
@@ -644,7 +648,7 @@ class ReportBuilderController extends Controller
         $brands = brand_by_id();
         $buyers = buyer_by_id();
         $seasons = season_by_id();
-        // dd($units,$brands,$buyers);
+
         $wash_types = $this->style_wash_types();
         $unit = [];
         $brand = [];
@@ -1019,7 +1023,7 @@ class ReportBuilderController extends Controller
         }
         if(isset($input['buyer']) && count($input['buyer']) > 0)
         {
-            $report_data = $report_data->whereIn('buyer',$input['buyer']);
+            $report_data = $report_data->whereIn('b_id',$input['buyer']);
         }
         if(isset($input['brand']) && count($input['brand']) > 0)
         {
@@ -1286,14 +1290,16 @@ class ReportBuilderController extends Controller
             ->get()->keyBy('mr_style_stl_id');
 
         $erppoList = DB::table('mr_purchase_order as a')
-            ->select('a.po_id as id', 'a.mr_order_entry_order_id', 'b.order_code as mbm_order', 'a.po_no', 'a.po_qty', 'a.po_ex_fty', 'c.clr_name')
+            ->select('a.po_id as id', 'a.mr_order_entry_order_id', 'b.order_code as mbm_order', 'a.po_no', 'a.po_qty',
+            'a.po_ex_fty', 'c.clr_name','cnt.cnt_name as country',)
             ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('mr_material_color as c', 'c.clr_id', '=', 'a.clr_id')
+            ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
             ->whereIn('a.mr_order_entry_order_id', $orderId)
             ->get()->groupBy('mbm_order');
 
         $mbmPoList = DB::connection('oracle')->table('order_po_info')
-            ->select('po_code as id', 'mbm_order', 'po_nbr as po_no', 'qty as po_qty', 'po_gdd as po_ex_fty', DB::raw('null as clr_name'))
+            ->select('po_code as id', 'mbm_order', 'po_nbr as po_no', 'qty as po_qty', 'po_gdd as po_ex_fty', DB::raw('null as clr_name'),DB::raw('null as country'))
             ->whereIn('mbm_order', $mbmorderId)
             ->get()->groupBy('mbm_order');
 

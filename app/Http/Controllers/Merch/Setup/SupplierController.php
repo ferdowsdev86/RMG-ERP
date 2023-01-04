@@ -43,7 +43,6 @@ class SupplierController extends Controller
 
         $itemList = DB::table("mr_material_category")
                 ->get();
-
     	return view('merch.setup.supplier', compact('countryList','itemList','unit_id'));
     }
 
@@ -727,11 +726,13 @@ class SupplierController extends Controller
         $data['add'] = false;
         $data['edit'] = false;
         $data['view'] = false;
+        $data['status_edit'] = false;
         if(auth()->user()->hasRole('Super Admin'))
         {
             $data['add'] = true;
             $data['edit'] = true;
             $data['view'] = true;
+            $data['status_edit'] = true;
         }
         if(auth()->user()->canany(['Supplier Add']))
         {
@@ -745,6 +746,7 @@ class SupplierController extends Controller
         {
             $data['view'] = true;
         }
+      
         return view('merch.setup.supplier', compact('data'));
     }
 
@@ -762,10 +764,6 @@ class SupplierController extends Controller
 
     public function statusChange(Request $request,$id)
     {
-       
-      
-
-
         $data['status'] = false;
         DB::beginTransaction();
         try {
@@ -773,7 +771,8 @@ class SupplierController extends Controller
             ->where("sup_id",$id)
             ->update([
               "status" => $request->status,
-             
+              'updated_by'=>auth()->user()->id,
+               'updated_at' => date('Y-m-d H:i:s')
             ]);
             $data['value'] =  DB::table("mr_supplier")->where("sup_id",$id)->first();
             $data['status'] = true;
@@ -784,56 +783,6 @@ class SupplierController extends Controller
         }
         
         return response()->json($data);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         SupplierPaymentTerm::findOrFail($value->id)->update([
             'mr_supplier_id' => $supplier->sup_id,
             'type' => $value->type,
@@ -871,6 +820,7 @@ class SupplierController extends Controller
             }
 
             $supplier = Supplier::create($supplier_data->all());
+            
             
             if($collection['payment_term'])
             {
@@ -1062,7 +1012,7 @@ class SupplierController extends Controller
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
-        
+       
         return response()->json($data);
         
     }

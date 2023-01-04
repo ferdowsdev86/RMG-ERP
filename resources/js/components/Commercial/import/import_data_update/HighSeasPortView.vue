@@ -49,7 +49,7 @@
                                     <td style="border: 1px solid #000 !important;">{{inputField.supplier}}</td>
                                     <th style="border: 1px solid #000 !important;">Bank Sub. Date</th>
                                     <td style="border: 1px solid #000 !important;">{{inputField.bank_sub_date}}</td>
-                                    <th style="border: 1px solid #000 !important;">ETA. Ctg</th>
+                                    <th style="border: 1px solid #000 !important;">ETA. Bangladesh</th>
                                     <td style="border: 1px solid #000 !important;">{{inputField.eta_ctg}}</td>
                                 </tr>
                                 <tr>
@@ -161,7 +161,7 @@
                                     <td style="border: 1px solid #000 !important;">{{inputField.file}}</td>
                                     <th style="border: 1px solid #000 !important;">Feeder Vessel</th>
                                     <td style="border: 1px solid #000 !important;">{{inputField.vessel_name!=null? inputField.feeder_vessel.vessel_name: ""}}</td>
-                                    <th style="border: 1px solid #000 !important;">ETA. Ctg</th>
+                                    <th style="border: 1px solid #000 !important;">ETA. Bangladesh</th>
                                     <td style="border: 1px solid #000 !important;">{{inputField.eta_ctg}}</td>
                                     <th style="border: 1px solid #000 !important;">Document Submission To Bank</th>
                                     <td style="border: 1px solid #000 !important;">{{inputField.doc_sub_date}}</td>

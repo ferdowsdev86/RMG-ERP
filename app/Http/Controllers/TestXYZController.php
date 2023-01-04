@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->mbmBillProcess();
+        return $this->mbmBillProcess();
         return "";
     }
 
@@ -757,13 +757,13 @@ class TestXYZController extends Controller
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2022-12-01', '2022-12-15'])
+            ->whereBetween('bill_date', ['2022-12-16', '2022-12-31'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        $start = 01;
-        $end = 15;
+        $start = 16;
+        $end = 31;
         for ($i=$start; $i <= $end; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
@@ -1225,14 +1225,13 @@ class TestXYZController extends Controller
         ->leftJoin('hr_as_basic_info AS b', function($q){
             $q->on('b.as_id', 't.as_id');
         })
-        //->whereIn('b.associate_id', ['10L000398A','10M000397A','15H000395A','17L090029M','18K000392A','21A090031M','19J000390A','18L000391A','18K000393A','21A090030M'])
         ->whereIn('t.bill_type', [1,2])
         ->whereIn('b.as_unit_id', [1,4,5])
         //->where('b.as_subsection_id', 108)
         //->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2022-11-16')
-        ->where('t.bill_date', '<=', '2022-11-31')
+        ->where('t.bill_date', '>=', '2022-12-16')
+        ->where('t.bill_date', '<=', '2022-12-31')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
@@ -1873,74 +1872,149 @@ class TestXYZController extends Controller
     {
 
         $data = array(
-            '22J121014N' => array('Account' => '017383210650'),
-            '22J121179N' => array('Account' => '019883953532'),
-            '10B105229N' => array('Account' => '018405263556'),
-            '22F119360N' => array('Account' => '019701064463'),
-            '22G119780N' => array('Account' => '019638055145'),
-            '22K121727N' => array('Account' => '019640351781'),
-            '22K121825N' => array('Account' => '019493858439'),
-            '22L000782A' => array('Account' => '017683802709'),
-            '22L000783A' => array('Account' => '019883458454'),
-            '22L000784A' => array('Account' => '016081578354'),
-            '22L000785A' => array('Account' => '017565422983'),
-            '22L000793A' => array('Account' => '019523824150'),
-            '22L000794A' => array('Account' => '017858110292'),
-            '22L122135N' => array('Account' => '019555986549'),
-            '22L122141N' => array('Account' => '019337490875'),
-            '22L122165N' => array('Account' => '016110334700'),
-            '22L122166N' => array('Account' => '017805367407'),
-            '22L122167N' => array('Account' => '014015545401'),
-            '22L122168N' => array('Account' => '019380244458'),
-            '22L122169N' => array('Account' => '014059855571'),
-            '22L122183N' => array('Account' => '019397200468'),
-            '22L122184N' => array('Account' => '013094306372'),
-            '22L122185N' => array('Account' => '013238368181'),
-            '22L122187N' => array('Account' => '019289271866'),
-            '22L122188N' => array('Account' => '016371684216'),
-            '22L122189N' => array('Account' => '019944227591'),
-            '22L122190N' => array('Account' => '019664871997'),
-            '22L122195N' => array('Account' => '016332420336'),
-            '22L122196N' => array('Account' => '019612562834'),
-            '22L122197N' => array('Account' => '018834230427'),
-            '22L122198N' => array('Account' => '018892372099'),
-            '22L122200N' => array('Account' => '019873362945'),
-            '22L122201N' => array('Account' => '019990592838'),
-            '22L122202N' => array('Account' => '019945777425'),
-            '22L122203N' => array('Account' => '017631594390'),
-            '22L122204N' => array('Account' => '019360246601'),
-            '22L122215N' => array('Account' => '019807902760'),
-            '22L122216N' => array('Account' => '017221963783'),
-            '22L122217N' => array('Account' => '017201576024'),
-            '22L122225N' => array('Account' => '017157183991'),
-            '22L122226N' => array('Account' => '019839380083'),
-            '22L122227N' => array('Account' => '018120268815'),
-            '22L122229N' => array('Account' => '018718095937'),
-            '22L122230N' => array('Account' => '019309606990'),
-            '22L122231N' => array('Account' => '019799362281'),
-            '22L122232N' => array('Account' => '019157099636'),
-            '22L122234N' => array('Account' => '018386720365'),
-            '22L122235N' => array('Account' => '013251771348'),
-            '22L122236N' => array('Account' => '019890281447'),
-            '22L122237N' => array('Account' => '019249963921'),
-            '22L502736O' => array('Account' => '017047840792'),
-            '22L502737O' => array('Account' => '019991707331'),
-            '22L502743O' => array('Account' => '017503041902'),
-            '22L502744O' => array('Account' => '017508050934'),
-            '22L502745O' => array('Account' => '019961143607'),
-            '22L502746O' => array('Account' => '016026430064'),
-            '22L502749O' => array('Account' => '019184562119'),
-            '22L502750O' => array('Account' => '016162062291'),
-            '22L502751O' => array('Account' => '019938716954'),
-            '22L502762O' => array('Account' => '017322070781'),
-            '22L502763O' => array('Account' => '019196797320'),
-            '22L502765O' => array('Account' => '014057950326'),
-            '22L502767O' => array('Account' => '017472235332'),
-            '22L502768O' => array('Account' => '013070536621'),
-            '22L502769O' => array('Account' => '017544981247'),
-            '22L502770O' => array('Account' => '019376502427'),
-            '22L502771O' => array('Account' => '019386897086'),
-            '22L502772O' => array('Account' => '019715969504'),
+            '22M122256N' => array('Account' => '019290255756'),
+            '22M122244N' => array('Account' => '019645417080'),
+            '22M122252N' => array('Account' => '019275896793'),
+            '22M122254N' => array('Account' => '019521821717'),
+            '22M122250N' => array('Account' => '017285521089'),
+            '22M122253N' => array('Account' => '019293860715'),
+            '22M122257N' => array('Account' => '019778413025'),
+            '22M502774O' => array('Account' => '017340743781'),
+            '22M122258N' => array('Account' => '016026430119'),
+            '22M502773O' => array('Account' => '019842808456'),
+            '22M122249N' => array('Account' => '017973574465'),
+            '22M122245N' => array('Account' => '017798047787'),
+            '22M122259N' => array('Account' => '016146058957'),
+            '22M122251N' => array('Account' => '016021128556'),
+            '22M122246N' => array('Account' => '018579918964'),
+            '22M122248N' => array('Account' => '018148165619'),
+            '22M122247N' => array('Account' => '013168972944'),
+            '22M122277N' => array('Account' => '019950749457'),
+            '22M122274N' => array('Account' => '017375101895'),
+            '22M122267N' => array('Account' => '013223151492'),
+            '22M122283N' => array('Account' => '013046815662'),
+            '22M122269N' => array('Account' => '016158397270'),
+            '22M122260N' => array('Account' => '016113215904'),
+            '22M122282N' => array('Account' => '017476618279'),
+            '22M122272N' => array('Account' => '017376708652'),
+            '22M502776O' => array('Account' => '019570099807'),
+            '22M122281N' => array('Account' => '019717184345'),
+            '22M122266N' => array('Account' => '018501315439'),
+            '22M122279N' => array('Account' => '019607069204'),
+            '22M122268N' => array('Account' => '014036850378'),
+            '22M502777O' => array('Account' => '019133284166'),
+            '22M122261N' => array('Account' => '019240927954'),
+            '22M122262N' => array('Account' => '019567592628'),
+            '22M122263N' => array('Account' => '018917598675'),
+            '22M122264N' => array('Account' => '017052936601'),
+            '22M122265N' => array('Account' => '017213721520'),
+            '22M122273N' => array('Account' => '019147009717'),
+            '22M122276N' => array('Account' => '018845210988'),
+            '22M122289N' => array('Account' => '016123114570'),
+            '22M122290N' => array('Account' => '017809605740'),
+            '22M122287N' => array('Account' => '017049427971'),
+            '22M122285N' => array('Account' => '017528554591'),
+            '22M122288N' => array('Account' => '019933805443'),
+            '22M122293N' => array('Account' => '019223704555'),
+            '22M502778O' => array('Account' => '018317362479'),
+            '22M122291N' => array('Account' => '019933851270'),
+            '22M122292N' => array('Account' => '013003593570'),
+            '22M122286N' => array('Account' => '017849417808'),
+            '22M122301N' => array('Account' => '017873344818'),
+            '22M502784O' => array('Account' => '017421582591'),
+            '22M122315N' => array('Account' => '017369078174'),
+            '22M122317N' => array('Account' => '019275586138'),
+            '22M122306N' => array('Account' => '019184596086'),
+            '22M122302N' => array('Account' => '019846911407'),
+            '22M122308N' => array('Account' => '019647211295'),
+            '22M122316N' => array('Account' => '019293628833'),
+            '22M122314N' => array('Account' => '018767973080'),
+            '22M122303N' => array('Account' => '018225353891'),
+            '22M122307N' => array('Account' => '018655386882'),
+            '22M122332N' => array('Account' => '019208299680'),
+            '22M122329N' => array('Account' => '019133271316'),
+            '22M122337N' => array('Account' => '019606213997'),
+            '22M122328N' => array('Account' => '019866040887'),
+            '22M122334N' => array('Account' => '019449384077'),
+            '22M122335N' => array('Account' => '019980342617'),
+            '22M122333N' => array('Account' => '019192092800'),
+            '22M122339N' => array('Account' => '019334990738'),
+            '22M122336N' => array('Account' => '017032762438'),
+            '22M065359K' => array('Account' => '016170263053'),
+            '22M122331N' => array('Account' => '018491214689'),
+            '22M122327N' => array('Account' => '019457980487'),
+            '22M122330N' => array('Account' => '018766637687'),
+            '22M122355N' => array('Account' => '013174608242'),
+            '22M122356N' => array('Account' => '017221203008'),
+            '22M122358N' => array('Account' => '016022986569'),
+            '22M122354N' => array('Account' => '016107475183'),
+            '22M122353N' => array('Account' => '019168930864'),
+            '22M122361N' => array('Account' => '013206736691'),
+            '22M122357N' => array('Account' => '019203223913'),
+            '22M502792O' => array('Account' => '019801722888'),
+            '22M122352N' => array('Account' => '019255027012'),
+            '22M122359N' => array('Account' => '017127960455'),
+            '22M122360N' => array('Account' => '017808308706'),
+            '22M122363N' => array('Account' => '019793940338'),
+            '22M122364N' => array('Account' => '013164132119'),
+            '22M122365N' => array('Account' => '019322270981'),
+            '22M122362N' => array('Account' => '019607152155'),
+            '22M122366N' => array('Account' => '016116358075'),
+            '22M065360K' => array('Account' => '019146926368'),
+            '22M502795O' => array('Account' => '019438119026'),
+            '22M502796O' => array('Account' => '013161806856'),
+            '22M122387N' => array('Account' => '019255026991'),
+            '22M122386N' => array('Account' => '013048013871'),
+            '22M122383N' => array('Account' => '016185153731'),
+            '22M122377N' => array('Account' => '019573213101'),
+            '22M122376N' => array('Account' => '019439442324'),
+            '22M502799O' => array('Account' => '018827499401'),
+            '22M122385N' => array('Account' => '017175371108'),
+            '22M122382N' => array('Account' => '019913668133'),
+            '22M122381N' => array('Account' => '019334906941'),
+            '22M122380N' => array('Account' => '018330801708'),
+            '22M122379N' => array('Account' => '013153657970'),
+            '22M122378N' => array('Account' => '017100674390'),
+            '22M122391N' => array('Account' => '019902657802'),
+            '22M122393N' => array('Account' => '019943646401'),
+            '22M122390N' => array('Account' => '014091098054'),
+            '22M502801O' => array('Account' => '019510493456'),
+            '22M502800O' => array('Account' => '013175770727'),
+            '22M122392N' => array('Account' => '016275534231'),
+            '22M122397N' => array('Account' => '019490649161'),
+            '22M122395N' => array('Account' => '019192350134'),
+            '22M122394N' => array('Account' => '016021707553'),
+            '22M122396N' => array('Account' => '018496849013'),
+            '22M122389N' => array('Account' => '019381934399'),
+            '22M122388N' => array('Account' => '019146857242'),
+            '22M122409N' => array('Account' => '019266368660'),
+            '22M502805O' => array('Account' => '013165356311'),
+            '22M502804O' => array('Account' => '013005720206'),
+            '22M122410N' => array('Account' => '019345993403'),
+            '22M122408N' => array('Account' => '019146856965'),
+            '22M122407N' => array('Account' => '016021585355'),
+            '22M122417N' => array('Account' => '017644818830'),
+            '22M122415N' => array('Account' => '016181083145'),
+            '22M000799A' => array('Account' => '013152829194'),
+            '22M122416N' => array('Account' => '019428520759'),
+            '22M122412N' => array('Account' => '019982990513'),
+            '22M122414N' => array('Account' => '018288272366'),
+            '22M122413N' => array('Account' => '019164000229'),
+            '22M000800A' => array('Account' => '017506957427'),
+            '22M502806O' => array('Account' => '017852418977'),
+            '22M122421N' => array('Account' => '019164003026'),
+            '22M122420N' => array('Account' => '019163974317'),
+            '22M122426N' => array('Account' => '016159813904'),
+            '22M122430N' => array('Account' => '017805789098'),
+            '22M122431N' => array('Account' => '013208308911'),
+            '22M122433N' => array('Account' => '019336291118'),
+            '22M122432N' => array('Account' => '019146209548'),
+            '22M122436N' => array('Account' => '017983367921'),
+            '22M122438N' => array('Account' => '018382128772'),
+            '22M122440N' => array('Account' => '014059855515'),
+            '22M122439N' => array('Account' => '019613561342'),
+            '22M122441N' => array('Account' => '019214923157'),
+            '19F102887N' => array('Account' => '019248110922'),
         );
         $emp = DB::table('hr_as_basic_info as b')
             ->select('b.as_id', 'b.associate_id', 'ben.ben_current_salary', 'b.as_oracle_code', 'ben.bank_no')
@@ -1963,7 +2037,7 @@ class TestXYZController extends Controller
                         'bank_no' => $d['Account'],
                     ]);
 
-                $queue = (new ProcessUnitWiseSalary('hr_attendance_ceil', '11', 2022, $emp[$key]->as_id, 30))
+                $queue = (new ProcessUnitWiseSalary('hr_attendance_ceil', '12', 2022, $emp[$key]->as_id, 31))
                     ->onQueue('salarygenerate')
                     ->delay(Carbon::now()->addSeconds(2));
                 dispatch($queue);
@@ -3514,13 +3588,13 @@ class TestXYZController extends Controller
 
     public function afterLeftSalaryCheck($value='')
     {
-        $yearMonth = '2022-11';
+        $yearMonth = '2022-12';
         $yearMonthExp = explode('-', $yearMonth);
         $year = $yearMonthExp[0];
         $month = $yearMonthExp[1];
 
         $currentYear = '2022';
-        $currentMonth = '11';
+        $currentMonth = '12';
 
         $getEmployee = DB::table('hr_as_basic_info')
         ->where(DB::raw('DATE_FORMAT(as_status_date, "%Y-%m")'), $yearMonth)
@@ -3529,15 +3603,15 @@ class TestXYZController extends Controller
         
         // status change
         
-        $getEmployee = DB::table('hr_as_basic_info')
-        ->where('as_status_date','<=', '2022-11-01')
-        ->whereIn('as_status', [2,5,6])
-        ->pluck('associate_id');
-        //return $getEmployee;
+        // $getEmployee = DB::table('hr_as_basic_info')
+        // ->where('as_status_date','<=', '2022-12-01')
+        // ->whereIn('as_status', [2,5,6])
+        // ->pluck('associate_id');
+        // //return $getEmployee;
         // if(count($getEmployee) > 0){
         //     $d = DB::table('hr_monthly_salary')
         //         ->whereIn('as_id', $getEmployee)
-        //         ->where('month', '11')
+        //         ->where('month', '12')
         //         ->where('year', 2022)
         //         //->where('unit_id', 3)
         //         //->where('emp_status', '!=', 1)
@@ -3545,12 +3619,12 @@ class TestXYZController extends Controller
         //         ->get();
         //     return $d;
         // }
-        //return 'hi';
+        // return 'hi';
         // before end still list
         $getSalary = DB::table('hr_monthly_salary')
         ->select('id', 'as_id', 'emp_status', 'month', 'year', 'unit_id')
         ->where('year', $currentYear)
-        ->where('month', '10')
+        ->where('month', '11')
         ->whereNotIn('emp_status', [1,6])
         ->pluck('as_id');
         //return $getSalary;
@@ -3844,7 +3918,7 @@ class TestXYZController extends Controller
     }
     public function salaryAbsentIssue($value = '')
     {
-        $startDate = '2021-11-01';
+        $startDate = '2021-12-01';
         $endDate = date('Y-m-t', strtotime($startDate));
         $year = date('Y', strtotime($startDate));
         $month = date('m', strtotime($startDate));
@@ -4119,27 +4193,64 @@ class TestXYZController extends Controller
 
     public function incrementEntryManual()
     {
-        $data = [];
+        $data = array(
+            0 => array('associate_id' => '13E500453O', 'current_salary' => '10799', 'promotion' => '', 'increment_amount' => '448.00'),
+            1 => array('associate_id' => '18D102734N', 'current_salary' => '9259', 'promotion' => '', 'increment_amount' => '371.00'),
+            2 => array('associate_id' => '18J102743N', 'current_salary' => '9318', 'promotion' => '', 'increment_amount' => '374.00'),
+            3 => array('associate_id' => '18K102780N', 'current_salary' => '9318', 'promotion' => '', 'increment_amount' => '374.00'),
+            4 => array('associate_id' => '14M102978N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
+            5 => array('associate_id' => '18J102985N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
+            6 => array('associate_id' => '16D103006N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
+            7 => array('associate_id' => '18J103642N', 'current_salary' => '10059', 'promotion' => '', 'increment_amount' => '411.00'),
+            8 => array('associate_id' => '17L104154N', 'current_salary' => '10179', 'promotion' => 'OPERATOR', 'increment_amount' => '417.00'),
+            9 => array('associate_id' => '15K104388N', 'current_salary' => '10619', 'promotion' => '', 'increment_amount' => '439.00'),
+            10 => array('associate_id' => '17G104598N', 'current_salary' => '10659', 'promotion' => '', 'increment_amount' => '441.00'),
+            11 => array('associate_id' => '17L104607N', 'current_salary' => '10059', 'promotion' => '', 'increment_amount' => '411.00'),
+            12 => array('associate_id' => '16C104719N', 'current_salary' => '10679', 'promotion' => 'SENIOR OPERATOR', 'increment_amount' => '442.00'),
+            13 => array('associate_id' => '16J104764N', 'current_salary' => '9818', 'promotion' => '', 'increment_amount' => '399.00'),
+            14 => array('associate_id' => '16A104850N', 'current_salary' => '10059', 'promotion' => 'OPERATOR', 'increment_amount' => '411.00'),
+            15 => array('associate_id' => '15K104859N', 'current_salary' => '10659', 'promotion' => '', 'increment_amount' => '441.00'),
+            16 => array('associate_id' => '17A104863N', 'current_salary' => '9959', 'promotion' => '', 'increment_amount' => '406.00'),
+            17 => array('associate_id' => '14C104873N', 'current_salary' => '10479', 'promotion' => '', 'increment_amount' => '432.00'),
+            18 => array('associate_id' => '14H105023N', 'current_salary' => '10759', 'promotion' => '', 'increment_amount' => '446.00'),
+            19 => array('associate_id' => '13J105044N', 'current_salary' => '10079', 'promotion' => '', 'increment_amount' => '412.00'),
+            20 => array('associate_id' => '08A105208N', 'current_salary' => '10619', 'promotion' => '', 'increment_amount' => '439.00'),
+            21 => array('associate_id' => '17L105468N', 'current_salary' => '9399', 'promotion' => '', 'increment_amount' => '378.00'),
+            22 => array('associate_id' => '18G105656N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
+            23 => array('associate_id' => '16H065153K', 'current_salary' => '9038', 'promotion' => '', 'increment_amount' => '360.00'),
+            24 => array('associate_id' => '19M107381N', 'current_salary' => '9639', 'promotion' => '', 'increment_amount' => '390.00'),
+            25 => array('associate_id' => '19M107444N', 'current_salary' => '9639', 'promotion' => '', 'increment_amount' => '390.00'),
+            26 => array('associate_id' => '19M107457N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
+            27 => array('associate_id' => '20M108410N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
+            28 => array('associate_id' => '20M108714N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
+        );
         $insert = [];
+        $designation = collect(designation_by_id())->pluck('hr_designation_id', 'hr_designation_name');
         foreach ($data as $key => $value) {
+            $promotion = null;
+            if($value['promotion'] != ''){
+                $promotion = $designation[$value['promotion']]??null;
+            }
             $d = [
-                'associate_id' => $value['Associate'],
-                'current_salary' => $value['Salary'],
+                'associate_id' => $value['associate_id'],
+                'current_salary' => $value['current_salary'],
                 'increment_type' => 2,
-                'increment_amount' => $value['Amount'],
-                'effective_date' => '2021-12-01',
-                'prepared_by' => 43,
+                'increment_amount' => $value['increment_amount'],
+                'effective_date' => '2022-12-01',
+                'initial_designation_id' => $promotion,
+                'designation_id' => $promotion,
+                'prepared_by' => 237,
             ];
             $insert[] = $d;
         }
         // dd($insert);
         if (count($insert) > 0) {
-            $chunk = collect($insert)->chunk(200);
+            $chunk = collect($insert)->chunk(100);
             foreach ($chunk as $key => $n) {
                 DB::table('hr_increment_approval')->insertOrIgnore(collect($n)->toArray());
             }
         }
-        return '';
+        return 'success';
     }
 
     public function earnLeaveBalance($value = '')
@@ -4896,6 +5007,131 @@ class TestXYZController extends Controller
             }
         }
         dd($da);
+    }
+
+    public function reportInfoUpdate($value='')
+    {
+        $data = array(
+            0 => array('id' => '22M010102B', 'reporting_to' => '96F010023B'),
+            1 => array('id' => '22M010103B', 'reporting_to' => '96F010023B'),
+            2 => array('id' => '17M010013B', 'reporting_to' => '15G999901Q'),
+            3 => array('id' => '16K010045B', 'reporting_to' => '96F010023B'),
+            4 => array('id' => '17E106740N', 'reporting_to' => '96F010023B'),
+            5 => array('id' => '21F010078B', 'reporting_to' => '96F010023B'),
+            6 => array('id' => '19G010005B', 'reporting_to' => '17M010013B'),
+            7 => array('id' => '18C010003B', 'reporting_to' => '17M010013B'),
+            8 => array('id' => '19J010055B', 'reporting_to' => '17M010013B'),
+            9 => array('id' => '15H010044B', 'reporting_to' => '17M010013B'),
+            10 => array('id' => '17M010051B', 'reporting_to' => '17M010013B'),
+            11 => array('id' => '18B010015B', 'reporting_to' => '17M010013B'),
+            12 => array('id' => '21F010080B', 'reporting_to' => '22M010103B'),
+            13 => array('id' => '22L010101B', 'reporting_to' => '17E106740N'),
+            14 => array('id' => '21E010076B', 'reporting_to' => '22M010103B'),
+            15 => array('id' => '21G020037C', 'reporting_to' => '17M010013B'),
+            16 => array('id' => '20H010062B', 'reporting_to' => '17M010013B'),
+            17 => array('id' => '20L010067B', 'reporting_to' => '17M010013B'),
+            18 => array('id' => '09C027010E', 'reporting_to' => '3333333333'),
+            19 => array('id' => '06D027013E', 'reporting_to' => '3333333333'),
+            20 => array('id' => '97K027020E', 'reporting_to' => '06D027013E'),
+            21 => array('id' => '19B027035E', 'reporting_to' => '3333333333'),
+            22 => array('id' => '12H027014E', 'reporting_to' => '06D027013E'),
+            23 => array('id' => '93A027031E', 'reporting_to' => '09C027010E'),
+            24 => array('id' => '11A027004E', 'reporting_to' => '09C027010E'),
+            25 => array('id' => '10E027012E', 'reporting_to' => '09C027010E'),
+            26 => array('id' => '20B027038E', 'reporting_to' => '06D027013E'),
+            27 => array('id' => '96G027033E', 'reporting_to' => '09C027010E'),
+            28 => array('id' => '13E027006E', 'reporting_to' => '09C027010E'),
+            29 => array('id' => '98B027008E', 'reporting_to' => '09C027010E'),
+            30 => array('id' => '13A027027E', 'reporting_to' => '09C027010E'),
+            31 => array('id' => '16M027032E', 'reporting_to' => '06D027013E'),
+            32 => array('id' => '18B027025E', 'reporting_to' => '06D027013E'),
+            33 => array('id' => '17M027021E', 'reporting_to' => '06D027013E'),
+            34 => array('id' => '00M027030E', 'reporting_to' => '06D027013E'),
+            35 => array('id' => '00M027026E', 'reporting_to' => '09C027010E'),
+            36 => array('id' => '00H027016E', 'reporting_to' => '06D027013E'),
+            37 => array('id' => '22L027064E', 'reporting_to' => '09C027010E'),
+            38 => array('id' => '22B027057E', 'reporting_to' => '09C027010E'),
+            39 => array('id' => '19J027015E', 'reporting_to' => '09C027010E'),
+            40 => array('id' => '11G027018E', 'reporting_to' => '06D027013E'),
+            41 => array('id' => '22E027059E', 'reporting_to' => '09C027010E'),
+            42 => array('id' => '21K027055E', 'reporting_to' => '09C027010E'),
+            43 => array('id' => '21B027046E', 'reporting_to' => '06D027013E'),
+            44 => array('id' => '22D027058E', 'reporting_to' => '06D027013E'),
+            45 => array('id' => '22J027063E', 'reporting_to' => '06D027013E'),
+            46 => array('id' => '22J027062E', 'reporting_to' => '09C027010E'),
+            47 => array('id' => '16E020001C', 'reporting_to' => '09C027010E'),
+            48 => array('id' => '22J027060E', 'reporting_to' => '06D027013E'),
+            49 => array('id' => '20K027044E', 'reporting_to' => '09C027010E'),
+            50 => array('id' => '22G000737A', 'reporting_to' => '06D027013E'),
+            51 => array('id' => '22F044008H', 'reporting_to' => '96F010023B'),
+            52 => array('id' => '20K044007H', 'reporting_to' => '22F044008H'),
+            53 => array('id' => '20A020030C', 'reporting_to' => '14C020015C'),
+            54 => array('id' => '12L020021C', 'reporting_to' => '20A020030C'),
+            55 => array('id' => '18A020018C', 'reporting_to' => '20A020030C'),
+            56 => array('id' => '13L020016C', 'reporting_to' => '20A020030C'),
+            57 => array('id' => '13D020022C', 'reporting_to' => '20A020030C'),
+            58 => array('id' => '15L020013C', 'reporting_to' => '20A020030C'),
+            59 => array('id' => '17B020011C', 'reporting_to' => '12L020021C'),
+            60 => array('id' => '17M020008C', 'reporting_to' => '13L020016C'),
+            61 => array('id' => '19D020023C', 'reporting_to' => '12L020021C'),
+            62 => array('id' => '17G020014C', 'reporting_to' => '13D020022C'),
+            63 => array('id' => '16K020017C', 'reporting_to' => '13L020016C'),
+            64 => array('id' => '21F020034C', 'reporting_to' => '12L020021C'),
+            65 => array('id' => '22G020041C', 'reporting_to' => '12L020021C'),
+            66 => array('id' => '22L020044C', 'reporting_to' => '12L020021C'),
+            67 => array('id' => '22D020038C', 'reporting_to' => '12L020021C'),
+            68 => array('id' => '22J020043C', 'reporting_to' => '18A020018C'),
+            69 => array('id' => '14M027009E', 'reporting_to' => '12L020021C'),
+            70 => array('id' => '19J000407A', 'reporting_to' => '12L020021C'),
+            71 => array('id' => '21E020033C', 'reporting_to' => '96F010023B'),
+            72 => array('id' => '97G020005C', 'reporting_to' => '21E020033C'),
+            73 => array('id' => '22E020040C', 'reporting_to' => '21E020033C'),
+            74 => array('id' => '21F020036C', 'reporting_to' => '21E020033C'),
+            75 => array('id' => '18A020006C', 'reporting_to' => '21E020033C'),
+            76 => array('id' => '10F020020C', 'reporting_to' => '21E020033C'),
+            77 => array('id' => '10H044006H', 'reporting_to' => '3333333333'),
+            78 => array('id' => '22D000710A', 'reporting_to' => '96F010023B'),
+            79 => array('id' => '22J000760A', 'reporting_to' => '96F010023B'),
+            80 => array('id' => '21M000684A', 'reporting_to' => '22J000760A'),
+            81 => array('id' => '22M000797A', 'reporting_to' => '22J000760A'),
+            82 => array('id' => '08J000053A', 'reporting_to' => '22J000760A'),
+            83 => array('id' => '22D000709A', 'reporting_to' => '22J000760A'),
+            84 => array('id' => '22B000705A', 'reporting_to' => '22J000760A'),
+            85 => array('id' => '22L000796A', 'reporting_to' => '22J000760A'),
+            86 => array('id' => '22L000795A', 'reporting_to' => '22J000760A'),
+            87 => array('id' => '20F025018D', 'reporting_to' => '96F010023B'),
+            88 => array('id' => '15H025007D', 'reporting_to' => '96F010023B'),
+            89 => array('id' => '20F025017D', 'reporting_to' => '15H025007D'),
+            90 => array('id' => '22M025036D', 'reporting_to' => '15H025007D'),
+            91 => array('id' => '22M025035D', 'reporting_to' => '15H025007D'),
+            92 => array('id' => '22D025025D', 'reporting_to' => '15H025007D'),
+            93 => array('id' => '11D025001D', 'reporting_to' => '20F025018D'),
+            94 => array('id' => '19H025009D', 'reporting_to' => '15H025007D'),
+            95 => array('id' => '22D025024D', 'reporting_to' => '15H025007D'),
+            96 => array('id' => '21D025020D', 'reporting_to' => '15H025007D'),
+            97 => array('id' => '22F025026D', 'reporting_to' => '15H025007D'),
+            98 => array('id' => '22J025028D', 'reporting_to' => '20F025018D'),
+            99 => array('id' => '22M025031D', 'reporting_to' => '15H025007D'),
+            100 => array('id' => '22M025030D', 'reporting_to' => '15H025007D'),
+            101 => array('id' => '22M025033D', 'reporting_to' => '15H025007D'),
+            102 => array('id' => '22M025032D', 'reporting_to' => '15H025007D'),
+            103 => array('id' => '22M025034D', 'reporting_to' => '15H025007D'),
+            104 => array('id' => '13F035005F', 'reporting_to' => '3333333333'),
+            105 => array('id' => '15M035004F', 'reporting_to' => '13F035005F'),
+            106 => array('id' => '19J035001F', 'reporting_to' => '13F035005F'),
+            107 => array('id' => '20L035007F', 'reporting_to' => '13F035005F'),
+            108 => array('id' => '22F035012F', 'reporting_to' => '13F035005F'),
+            109 => array('id' => '22F035013F', 'reporting_to' => '13F035005F'),
+            110 => array('id' => '18F000451A', 'reporting_to' => '13F035005F'),
+        );
+        
+        foreach ($data as $key => $value) {
+            DB::table('hr_as_basic_info')
+                ->where('associate_id', $value['id'])
+                ->update(['reporting_to' => $value['reporting_to']]);
+        }
+
+        return 'success';
     }
 } 
 

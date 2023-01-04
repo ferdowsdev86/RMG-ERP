@@ -31,290 +31,416 @@ use App\Models\Commercial\PiForwardDetails;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Notifications\Merch\NotifyWithEmail;
 
+
 class ProformaInvoiceController extends Controller
 {
-	private $replace_key = ['{BOOKING_DATE}','{DELIVERY_DATE}','{BANK_NAME}','{BANK_ADDRESS}','{BANK_BRANCH}','{SWIFT_CODE}'];
-	public function showList()
-	{
-		try {
+    private $replace_key = [
+        "{BOOKING_DATE}",
+        "{DELIVERY_DATE}",
+        "{BANK_NAME}",
+        "{BANK_ADDRESS}",
+        "{BANK_BRANCH}",
+        "{SWIFT_CODE}",
+    ];
+    public function showList()
+    {
+        try {
+            return view("merch.proforma_invoice.pi_list");
+        } catch (\Exception $e) {
+            return $e->getMessage();
+        }
+    }
 
-			return view("merch.proforma_invoice.pi_list");
-		}catch(\Exception $e) {
-			return $e->getMessage();
-		}
-	}
+    // public function getPIListData()
+    // {
+    // 	//dd('00');exit;
+    // 	if(auth()->user()->hasRole('merchandiser')){
+    // 		$lead_asid = DB::table('hr_as_basic_info as b')
+    // 			 ->where('associate_id',auth()->user()->associate_id)
+    // 			 ->pluck('as_id');
+    // 	 $team_members = DB::table('hr_as_basic_info as b')
+    // 			->where('associate_id',auth()->user()->associate_id)
+    // 			->leftJoin('mr_excecutive_team','b.as_id','mr_excecutive_team.team_lead_id')
+    // 			->leftJoin('mr_excecutive_team_members','mr_excecutive_team.id','mr_excecutive_team_members.mr_excecutive_team_id')
+    // 			->pluck('member_id');
+    // 	 $team = array_merge($team_members->toArray(),$lead_asid->toArray());
+    //  }elseif (auth()->user()->hasRole('merchandising_executive')) {
+    // 	 $executive_associateId[] = auth()->user()->associate_id;
 
-	// public function getPIListData()
-	// {
-	// 	//dd('00');exit;
-	// 	if(auth()->user()->hasRole('merchandiser')){
-	// 		$lead_asid = DB::table('hr_as_basic_info as b')
-	// 			 ->where('associate_id',auth()->user()->associate_id)
-	// 			 ->pluck('as_id');
-	// 	 $team_members = DB::table('hr_as_basic_info as b')
-	// 			->where('associate_id',auth()->user()->associate_id)
-	// 			->leftJoin('mr_excecutive_team','b.as_id','mr_excecutive_team.team_lead_id')
-	// 			->leftJoin('mr_excecutive_team_members','mr_excecutive_team.id','mr_excecutive_team_members.mr_excecutive_team_id')
-	// 			->pluck('member_id');
-	// 	 $team = array_merge($team_members->toArray(),$lead_asid->toArray());
-	//  }elseif (auth()->user()->hasRole('merchandising_executive')) {
-	// 	 $executive_associateId[] = auth()->user()->associate_id;
+    // 	 $teamid = DB::table('hr_as_basic_info as b')
+    // 			->where('associate_id',auth()->user()->associate_id)
+    // 			->leftJoin('mr_excecutive_team_members','b.as_id','mr_excecutive_team_members.member_id')
+    // 			->pluck('mr_excecutive_team_id');
+    // 	$team_lead = DB::table('mr_excecutive_team')
+    // 				 ->whereIn('id',$teamid)
+    // 				 ->leftJoin('hr_as_basic_info as b','mr_excecutive_team.team_lead_id','b.as_id')
+    // 				 ->pluck('associate_id');
+    // 	$team_members_associateId = DB::table('mr_excecutive_team_members')
+    // 																		->whereIn('mr_excecutive_team_id',$teamid)
+    // 																		->leftJoin('hr_as_basic_info as b','mr_excecutive_team_members.member_id','b.as_id')
+    // 																	 ->pluck('associate_id');
+    // 																	 //dd($team_members_associateId);exit;
+    // $team = array_merge($team_members_associateId->toArray(),$team_lead->toArray());
+    // 	}else{
+    // 	 $team =[];
+    // 	}
+    // 	if(!empty($team)){
+    // 		$data = CmPiMaster::where('total_pi_qty','>',0)
+    // 		                  ->leftJoin('cm_pi_bom','cm_pi_master.id','cm_pi_bom.cm_pi_master_id')
+    // 											->leftJoin('mr_order_entry','cm_pi_bom.mr_order_entry_order_id','mr_order_entry.order_id')
+    // 											->whereIn('mr_order_entry.created_by', $team)
+    // 		                  ->orderBy('cm_pi_master.id','DESC')
+    // 											->groupBy('cm_pi_master.id')
+    // 											->get();
+    // 	}else{
+    // 		$data = CmPiMaster::where('total_pi_qty','>',0)
+    // 		                  ->leftJoin('cm_pi_bom','cm_pi_master.id','cm_pi_bom.cm_pi_master_id')
+    // 											->leftJoin('mr_order_entry','cm_pi_bom.mr_order_entry_order_id','mr_order_entry.order_id')
+    // 		                  ->orderBy('cm_pi_master.id','DESC')
+    // 											->groupBy('cm_pi_master.id')
+    // 											->get();
+    // 	}
 
-	// 	 $teamid = DB::table('hr_as_basic_info as b')
-	// 			->where('associate_id',auth()->user()->associate_id)
-	// 			->leftJoin('mr_excecutive_team_members','b.as_id','mr_excecutive_team_members.member_id')
-	// 			->pluck('mr_excecutive_team_id');
-	// 	$team_lead = DB::table('mr_excecutive_team')
-	// 				 ->whereIn('id',$teamid)
-	// 				 ->leftJoin('hr_as_basic_info as b','mr_excecutive_team.team_lead_id','b.as_id')
-	// 				 ->pluck('associate_id');
-	// 	$team_members_associateId = DB::table('mr_excecutive_team_members')
-	// 																		->whereIn('mr_excecutive_team_id',$teamid)
-	// 																		->leftJoin('hr_as_basic_info as b','mr_excecutive_team_members.member_id','b.as_id')
-	// 																	 ->pluck('associate_id');
-	// 																	 //dd($team_members_associateId);exit;
-	// $team = array_merge($team_members_associateId->toArray(),$team_lead->toArray());
-	// 	}else{
-	// 	 $team =[];
-	// 	}
-	// 	if(!empty($team)){
-	// 		$data = CmPiMaster::where('total_pi_qty','>',0)
-	// 		                  ->leftJoin('cm_pi_bom','cm_pi_master.id','cm_pi_bom.cm_pi_master_id')
-	// 											->leftJoin('mr_order_entry','cm_pi_bom.mr_order_entry_order_id','mr_order_entry.order_id')
-	// 											->whereIn('mr_order_entry.created_by', $team)
-	// 		                  ->orderBy('cm_pi_master.id','DESC')
-	// 											->groupBy('cm_pi_master.id')
-	// 											->get();
-	// 	}else{
-	// 		$data = CmPiMaster::where('total_pi_qty','>',0)
-	// 		                  ->leftJoin('cm_pi_bom','cm_pi_master.id','cm_pi_bom.cm_pi_master_id')
-	// 											->leftJoin('mr_order_entry','cm_pi_bom.mr_order_entry_order_id','mr_order_entry.order_id')
-	// 		                  ->orderBy('cm_pi_master.id','DESC')
-	// 											->groupBy('cm_pi_master.id')
-	// 											->get();
-	// 	}
+    // 	return DataTables::of($data)->addIndexColumn()
+    // 			->addColumn('supplier', function($data){
+    // 				return Supplier::where('sup_id',$data->mr_supplier_sup_id)->first()->sup_name??'';
+    // 			})
+    // 			->addColumn('booking', function($data){
+    // 				$poDetails = PoBookingPi::where('mr_po_booking_pi.cm_pi_master_id',$data->cm_pi_master_id)
+    // 				->leftJoin('mr_po_booking As pb','pb.id','mr_po_booking_pi.mr_po_booking_id')
+    // 				->pluck('booking_ref_no');
+    // 				$poText = '';
+    // 				foreach($poDetails as $po) {
+    // 					$poText .= '<span class="label label-info arrowed-right arrowed-in">'.$po.'</span> <br>';
+    // 				}
+    // 				return $poText;
+    // 			})
+    // 			->addColumn('action', function($data){
+    // 				$action_buttons=" <center><div class=\"btn-group \">
 
+    // 									<a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
+    // 									<i class=\"las la-cog icon-action action-icon-group\"></i>
+    // 									</a>
 
+    // 								<div class=\"dropdown-menu \">
 
-	// 	return DataTables::of($data)->addIndexColumn()
-	// 			->addColumn('supplier', function($data){
-	// 				return Supplier::where('sup_id',$data->mr_supplier_sup_id)->first()->sup_name??'';
-	// 			})
-	// 			->addColumn('booking', function($data){
-	// 				$poDetails = PoBookingPi::where('mr_po_booking_pi.cm_pi_master_id',$data->cm_pi_master_id)
-	// 				->leftJoin('mr_po_booking As pb','pb.id','mr_po_booking_pi.mr_po_booking_id')
-	// 				->pluck('booking_ref_no');
-	// 				$poText = '';
-	// 				foreach($poDetails as $po) {
-	// 					$poText .= '<span class="label label-info arrowed-right arrowed-in">'.$po.'</span> <br>';
-	// 				}
-	// 				return $poText;
-	// 			})
-	// 			->addColumn('action', function($data){
-	// 				$action_buttons=" <center><div class=\"btn-group \">
+    // 									<a href=".url('merch/proforma_invoice/edit/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+    // 									<center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
 
-	// 									<a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
-	// 									<i class=\"las la-cog icon-action action-icon-group\"></i>
-	// 									</a>
+    // 									</a>
 
+    // 									<a href=".url('merch/proforma_invoice/view/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
+    // 									<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
 
-	// 								<div class=\"dropdown-menu \">
+    // 									</a>
 
+    // 									<a href=".url('merch/proforma_invoice/delete/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
+    // 									<center><i class=\"ace-icon fa fa-trash icon-color-costing\"></i></center>
 
-	// 									<a href=".url('merch/proforma_invoice/edit/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
-	// 									<center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
+    // 									</a>
 
-	// 									</a>
+    // 								</div>
 
-	// 									<a href=".url('merch/proforma_invoice/view/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
-	// 									<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
+    // 							</div></center>";
+    // 				return $action_buttons;
 
-	// 									</a>
+    // 			})
+    // 			->rawColumns(['action','supplier','booking'])
+    // 			->toJson();
+    // }
 
-	// 									<a href=".url('merch/proforma_invoice/delete/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
-	// 									<center><i class=\"ace-icon fa fa-trash icon-color-costing\"></i></center>
-
-	// 									</a>
-
-	// 								</div>
-
-	// 							</div></center>";
-	// 				return $action_buttons;
-
-	// 			})
-	// 			->rawColumns(['action','supplier','booking'])
-	// 			->toJson();
-	// }
-
-
-	public function getPIListData()
-	{
-
-
-		$data = DB::table('cm_pi_master as a')
-		->leftJoin('mbmcomm.setup_shipping_mode as sm','a.ship_mode','=','sm.id')
-				->select([
-					'a.id',
-					'a.pi_no',
-					'a.mr_supplier_sup_id',
-					'a.total_pi_qty',
-					'a.total_pi_value',
-					'a.pi_category',
-					'sm.shipping_mode_name as ship_mode',
-					'a.pi_date',
-					'a.status',
-                    DB::raw("(SELECT b.mr_booking_id FROM cm_pi_details AS pid LEFT JOIN mr_booking AS b ON pid.booking_id=b.id
+    public function getPIListData()
+    {
+        $edit_pi = auth()->user()->can("Edit PI");
+        $view_pi = auth()->user()->can("View PI");
+        $send_to_commercial = auth()->user()->can("Send to Commercial");
+        $new_pi = auth()->user()->can("New PI");
+        $view_sales_contract = auth()->user()->can("View Sales Contract");
+        $view_booking = auth()->user()->can("View Booking");
+        $order_list = auth()->user()->can("Order List");
+        $delete_pi = auth()->user()->can("Delete PI");
+       
+        $data = DB::table("cm_pi_master as a")
+            ->leftJoin(
+                "mbmcomm.setup_shipping_mode as sm",
+                "a.ship_mode",
+                "=",
+                "sm.id"
+            )
+            ->select([
+                "a.id",
+                "a.pi_no",
+                "a.mr_supplier_sup_id",
+                "a.total_pi_qty",
+                "a.total_pi_value",
+                "a.pi_category",
+                "sm.shipping_mode_name as ship_mode",
+                "a.pi_date",
+                "a.status",
+                DB::raw("(SELECT b.mr_booking_id FROM cm_pi_details AS pid LEFT JOIN mr_booking AS b ON pid.booking_id=b.id
                      WHERE pid.pi_id = a.id ORDER BY pid.id ASC LIMIT 1) AS booking_no"),
-                    DB::raw("(SELECT mbmcomm.btb_child_pi.id FROM mbmcomm.btb_child_pi
-                     WHERE mbmcomm.btb_child_pi.cm_pi_master_id = a.id ORDER BY mbmcomm.btb_child_pi.id ASC LIMIT 1) AS btb_child_pi")
-				])
+                DB::raw("(SELECT mbmcomm.btb_child_pi.id FROM mbmcomm.btb_child_pi
+                     WHERE mbmcomm.btb_child_pi.cm_pi_master_id = a.id ORDER BY mbmcomm.btb_child_pi.id ASC LIMIT 1) AS btb_child_pi"),
+            ])
 
-				->orderBy('a.id','DESC')
-				->get();
-		$order_ids = DB::table('cm_pi_details')->select('order_id', 'pi_id')->get();
-		$order_ids = collect($order_ids)->groupBy('pi_id', true)->map(function($q){
-			return collect($q)->pluck('order_id');
-		});
+            ->orderBy("a.id", "DESC")
+            ->get();
+        $order_ids = DB::table("cm_pi_details")
+            ->select("order_id", "pi_id")
+            ->get();
+        $order_ids = collect($order_ids)
+            ->groupBy("pi_id", true)
+            ->map(function ($q) {
+                return collect($q)->pluck("order_id");
+            });
 
-		$sales_contract = DB::table('cm_sales_contract_order as sco')
-                ->leftJoin('cm_sales_contract as sc','sco.cm_sales_contract_id','sc.id')
-                ->select('sc.lc_contract_no','sc.id','sco.mr_order_entry_order_id')
-                ->get();
+        $sales_contract = DB::table("cm_sales_contract_order as sco")
+            ->leftJoin(
+                "cm_sales_contract as sc",
+                "sco.cm_sales_contract_id",
+                "sc.id"
+            )
+            ->select(
+                "sc.lc_contract_no",
+                "sc.id",
+                "sco.mr_order_entry_order_id"
+            )
+            ->get();
 
-		$supplier = supplier_by_id();
+        $supplier = supplier_by_id();
 
-		return DataTables::of($data)->addIndexColumn()
-                ->editColumn('pi_no', function($data){
-                    return "<a href=" . url('merch/proforma_invoice/pi_report/' . $data->id) . ">".$data->pi_no."</a>";
-                })
-                ->editColumn('booking_no', function($data){
-                    return "<a href=" . url('merch/order_po_booking/booking_report/' . $data->booking_no) . ">".$data->booking_no."</a>";
-                })
-				->addColumn('supplier', function($data)use($supplier){
-					$sup = $supplier[$data->mr_supplier_sup_id]->sup_name??'';
-					return Str::limit($sup, 20);
-				})
-				->editColumn('total_pi_value', function($data){
-					return number_format((float)$data->total_pi_value, 2, '.', '');
-				})
-				->addColumn('sales_contract_no', function($data)use($order_ids, $sales_contract){
-					$order_ids = $order_ids[$data->id]??[];
-                    $sales_contract_no = '';
-                    if(count($order_ids) > 0)
-                    {
-                        $sales_contract = collect($sales_contract)->whereIn('mr_order_entry_order_id',$order_ids);
-                        if($sales_contract->count() > 0)
-                        {
-                            $sales_contract_no = collect($sales_contract)->first()->lc_contract_no;
-                            $sc_id = collect($sales_contract)->first()->id;
-                        }
+        return DataTables::of($data)
+            ->addIndexColumn()
+            ->editColumn("pi_no", function ($data) {
+                return "<a href=" .
+                    url("merch/proforma_invoice/pi_report/" . $data->id) .
+                    ">" .
+                    $data->pi_no .
+                    "</a>";
+            })
+            ->editColumn("booking_no", function ($data) {
+                return "<a href=" .
+                    url(
+                        "merch/order_po_booking/booking_report/" .
+                            $data->booking_no
+                    ) .
+                    ">" .
+                    $data->booking_no .
+                    "</a>";
+            })
+            ->addColumn("supplier", function ($data) use ($supplier) {
+                return $supplier[$data->mr_supplier_sup_id]->sup_name ?? "";
+            })
+            ->editColumn("total_pi_value", function ($data) {
+                return number_format((float) $data->total_pi_value, 2, ".", "");
+            })
+            ->addColumn("sales_contract_no", function ($data) use (
+                $order_ids,
+                $sales_contract
+            ) {
+                $order_ids = $order_ids[$data->id] ?? [];
+                $sales_contract_no = "";
+                if (count($order_ids) > 0) {
+                    $sales_contract = collect($sales_contract)->whereIn(
+                        "mr_order_entry_order_id",
+                        $order_ids
+                    );
+                    if ($sales_contract->count() > 0) {
+                        $sales_contract_no = collect($sales_contract)->first()
+                            ->lc_contract_no;
+                        $sc_id = collect($sales_contract)->first()->id;
                     }
+                }
 
-                    return $sales_contract_no;
-				})
-				->addColumn('btb_status', function($data){
-                    $status = '';
-                    if($data->status == 1)
-                    {
-                        $status = $data->btb_child_pi ? '<span class="label bg-primary">Done</span>' : '<span class="label bg-danger">Pending</span>';
-                    }
-                    return $status;
-				})
-				->addColumn('consignment_status', function($data){
-                    $status = '';
-                    if($data->status == 1 && $data->btb_child_pi)
-                    {
-                        $consignment = DB::table('mbmcomm.import_child_pi as i')
-                        ->leftJoin('cm_pi_details as pid','i.cm_pi_details_id','pid.id')
-                        ->leftJoin('cm_pi_master as pi','pid.pi_id','pi.id')
-                        ->where('pi.id',$data->id)
+                return $sales_contract_no;
+            })
+            ->addColumn("btb_status", function ($data) {
+                $status = "";
+                if ($data->status == 1) {
+                    $status = $data->btb_child_pi
+                        ? '<span class="label bg-primary">Done</span>'
+                        : '<span class="label bg-danger">Pending</span>';
+                }
+                return $status;
+            })
+            ->addColumn("consignment_status", function ($data) {
+                $status = "";
+                if ($data->status == 1 && $data->btb_child_pi) {
+                    $consignment = DB::table("mbmcomm.import_child_pi as i")
+                        ->leftJoin(
+                            "cm_pi_details as pid",
+                            "i.cm_pi_details_id",
+                            "pid.id"
+                        )
+                        ->leftJoin("cm_pi_master as pi", "pid.pi_id", "pi.id")
+                        ->where("pi.id", $data->id)
                         ->exists();
-                        $status = $consignment ? '<span class="label bg-primary">Done</span>' : '<span class="label bg-danger">Pending</span>';
-                    }
-                    return $status;
-				})
-                ->addColumn('status', function ($data) {
-                    return $data->status == 1 ? '<span class="label bg-success">Sent</span>' : '<span class="label bg-danger">Pending</span>';
-                })
-				->addColumn('action', function($data)use($order_ids, $sales_contract){
-					$action_buttons="<center><div class=\"btn-group \">
+                    $status = $consignment
+                        ? '<span class="label bg-primary">Done</span>'
+                        : '<span class="label bg-danger">Pending</span>';
+                }
+                return $status;
+            })
+            ->addColumn("status", function ($data) {
+                return $data->status == 1
+                    ? '<span class="label bg-success">Sent</span>'
+                    : '<span class="label bg-danger">Pending</span>';
+            })
+            ->addColumn("action", function ($data) use (
+                $order_ids,
+                $sales_contract,
+                $edit_pi,
+                $view_pi,
+                $send_to_commercial,
+                $new_pi,
+                $view_sales_contract, 
+                $view_booking,
+                $order_list,
+                $delete_pi
+               
+            ) {
+                $action_buttons = "<center><div class=\"btn-group \">
 
 						<a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
 						<i class=\"las la-cog icon-action action-icon-group\"></i>
 						</a>
-
-
-						<div class=\"dropdown-menu \">
-
-
-							<a class=\"dropdown-item btn btn-xs btn-secondary edit-files\" data-toggle=\"tooltip\" title=\"Edit Files\" data-id=".$data->id." data-pi-no=".$data->pi_no.">
+						<div class=\"dropdown-menu \">";
+                        if ($edit_pi) {
+                $action_buttons .=
+                    "<a class=\"dropdown-item btn btn-xs btn-secondary edit-files\" data-toggle=\"tooltip\" title=\"Edit Files\" data-id=" .
+                    $data->id .
+                    " data-pi-no=" .
+                    $data->pi_no .
+                    ">
 							<center><i class=\"ace-icon fa fa-upload icon-color-edit\"></i></center>
 
-							</a>
+							</a>";
 
-
-							<a href=".url('merch/proforma_invoice/pi_report/'.$data->id).'?view_type=merchandising'." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
+                        }
+                        if ($view_pi) {
+                            $action_buttons .= "<a href=" .
+                    url("merch/proforma_invoice/pi_report/" . $data->id) .
+                    "?view_type=merchandising" .
+                    " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
 							<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
 
 							</a>";
-							$order_ids = $order_ids[$data->id]??[];
-		                    $sc_id = '';
-		                    if(count($order_ids) > 0)
-		                    {
-		                        $sales_contract = collect($sales_contract)->whereIn('mr_order_entry_order_id',$order_ids);
-		                        if($sales_contract->count() > 0)
-		                        {
-		                            $sc_id = collect($sales_contract)->first()->id;
-		                        }
-		                    }
-		                    if($sc_id != ''){
-		                    	$action_buttons .= "<a onClick='sendToCommercial($data->id)' class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Send to Commercial\">
+                        }
+                $order_ids = $order_ids[$data->id] ?? [];
+                $sc_id = "";
+                if (count($order_ids) > 0) {
+                    $sales_contract = collect($sales_contract)->whereIn(
+                        "mr_order_entry_order_id",
+                        $order_ids
+                    );
+                    if ($sales_contract->count() > 0) {
+                        $sc_id = collect($sales_contract)->first()->id;
+                    }
+                }
+                
+                if ($sc_id != "" && $send_to_commercial) {
+                    $action_buttons .= "<a onClick='sendToCommercial($data->id)' class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Send to Commercial\">
 	                            <center><i class=\"ace-icon fa fa-share-square-o text-success\"></i></center>
 	                        </a></div></div></center>";
-		                    }
+                }
 
-					return $action_buttons;
-				})
-                ->addColumn('hidden_action', function ($data)use($order_ids, $sales_contract){
-                    $order_ids = $order_ids[$data->id]??[];
-                    $sc_id = '';
-                    if(count($order_ids) > 0)
-                    {
-                        $sales_contract = collect($sales_contract)->whereIn('mr_order_entry_order_id',$order_ids);
-                        if($sales_contract->count() > 0)
-                        {
-                            $sc_id = collect($sales_contract)->first()->id;
-                        }
+                return $action_buttons;
+            })
+            ->addColumn("hidden_action", function ($data) use (
+                $order_ids,
+                $sales_contract,
+                $edit_pi,
+                $view_pi,
+                $send_to_commercial,
+                $new_pi,
+                $view_sales_contract, 
+                $view_booking,
+                $order_list,
+                $delete_pi
+            ) {
+                $return ='';
+                $order_ids = $order_ids[$data->id] ?? [];
+                $sc_id = "";
+                if (count($order_ids) > 0) {
+                    $sales_contract = collect($sales_contract)->whereIn(
+                        "mr_order_entry_order_id",
+                        $order_ids
+                    );
+                    if ($sales_contract->count() > 0) {
+                        $sc_id = collect($sales_contract)->first()->id;
                     }
-                    $return = '<a href="'.url("merch/pi/create").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> New PI</a>';
-                    $return .= '<a href="'.url("merch/proforma_invoice/pi_report/$data->id").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-eye icon-action"></i> View PI</a>';
+                }
+                if ($new_pi) {
+                    $return =
+                        '<a href="' .
+                        url("merch/pi/create") .
+                        '" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> New PI</a>';
+                }
+                if ($view_pi) {
+                    $return .=
+                        '<a href="' .
+                        url("merch/proforma_invoice/pi_report/$data->id") .
+                        '" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-eye icon-action"></i> View PI</a>';
+                }
+                $piEClass = "disabled-color";
+                $piEDisble = "disabled";
+                if ($data->status != 1) {
+                    $piEClass = "";
+                    $piEDisble = "";
+                }
+                if ($edit_pi) {
+                    $return .=
+                        '<a href="' .
+                        url("merch/pi-edit/$data->id") .
+                        '" class="dropdown-item btn btn-md iq-header popover-text ' .
+                        $piEClass .
+                        '"' .
+                        $piEDisble .
+                        '><i class="fa fa-edit icon-action"></i> PI Edit</a>';
+                }
+                if (
+                    !empty($sc_id) && $view_sales_contract) {
+                    $return .=
+                        '<a href="' .
+                        url("merch/sales_contract/sales_contract_view/$sc_id") .
+                        '" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-eye icon-action"></i> View Sales Contract</a>';
+                }
+                if ($view_booking) {
+                    $return .=
+                        '<a href="' .
+                        url(
+                            "merch/order_po_booking/booking_report/$data->booking_no"
+                        ) .
+                        '" class="dropdown-item btn btn-md iq-header popover-text"><i class="ace-icon fa fa-eye icon-color-edit bigger-120"></i>  View Booking</a>';
+                }
+                if ($order_list) {
+                    $return .=
+                        '<a onClick="showOrderList(' .
+                        $data->id .
+                        ')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  Order List</a>';
+                }
+                $piDClass = "disabled-color";
+                $piDDisble = "disabled";
+                if ($delete_pi && $data->status != 1
+                ) {
+                    $piDClass = "";
+                    $piDDisble = "";
+                    $return .=
+                        '<a class="dropdown-item btn btn-md popover-text ' .
+                        $piDClass .
+                        '"' .
+                        $piDDisble .
+                        ' data-toggle="tooltip" id="delete_pi_' .
+                        $data->id .
+                        '" title="Delete PI" data-pi="' .
+                        $data->pi_no .
+                        '" onClick="rollBackPI(' .
+                        $data->id .
+                        ')" style="border-top:1px solid #ccc"><i class="fa fa-trash-o icon-action"></i> PI Delete</a>';
+                }
+                // $return .= '<a onClick="showPOList('.$data->id.')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  PO List</a>';
 
-                    $piEClass = 'disabled-color';
-	                $piEDisble = 'disabled';
-                    if($data->status != 1){
-                    	$piEClass = '';
-	                    $piEDisble = '';
-                    }
-                    $return .= '<a href="'.url("merch/pi-edit/$data->id").'" class="dropdown-item btn btn-md iq-header popover-text '.$piEClass.'"'.$piEDisble.'><i class="fa fa-edit icon-action"></i> PI Edit</a>';
-
-                    if(!empty($sc_id))
-                    {
-                        $return .= '<a href="'.url("merch/sales_contract/sales_contract_view/$sc_id").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-eye icon-action"></i> View Sales Contract</a>';
-                    }
-
-                    $return .= '<a href="'.url("merch/order_po_booking/booking_report/$data->booking_no").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="ace-icon fa fa-eye icon-color-edit bigger-120"></i>  View Booking</a>';
-
-                    $return .= '<a onClick="showOrderList('.$data->id.')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  Order List</a>';
-                    $piDClass = 'disabled-color';
-	                $piDDisble = 'disabled';
-                    if (auth()->user()->can('PI Delete') && $data->status != 1)
-                    {
-                    	$piDClass = '';
-	                    $piDDisble = '';
-                    }
-                    $return .= '<a class="dropdown-item btn btn-md popover-text '.$piDClass.'"'.$piDDisble.' data-toggle="tooltip" id="delete_pi_'.$data->id.'" title="Delete PI" data-pi="'.$data->pi_no.'" onClick="rollBackPI('.$data->id.')" style="border-top:1px solid #ccc"><i class="fa fa-trash-o icon-action"></i> PI Delete</a>';
-                    // $return .= '<a onClick="showPOList('.$data->id.')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  PO List</a>';
-
+                
                     return $return;
                 })
 				->rawColumns(['pi_no','booking_no','action','supplier','btb_status','consignment_status','status','hidden_action'])
@@ -323,46 +449,47 @@ class ProformaInvoiceController extends Controller
 
     public function transfer_to_commercial($id)
     {
-        $data['type'] = 'error';
+        $data["type"] = "error";
         DB::beginTransaction();
         try {
             $pi_master = CmPiMaster::findOrFail($id);
             $pi_master->update([
-                'status' => 1,
-                'sent_by' => auth()->user()->id,
-                'sent_date' => date('Y-m-d'),
+                "status" => 1,
+                "sent_by" => auth()->user()->id,
+                "sent_date" => date("Y-m-d"),
             ]);
             DB::commit();
-            if ($pi_master->status == 1) {
-                    if(!auth()->user()->hasRole('Data Entry'))
-                    {
-                        $data['btn_link'] = url('commercial/import/pi/view/' . $id);
-                        $data['subject'] = "New Proforma Invoice No. $pi_master->pi_no";
-                        $data['body'] = 'This is to inform you that a new Proforma Invoice No. <b>"'.$pi_master->pi_no.'"</b> has been sent by <b>'.auth()->user()->name.'</b>.';
-                        $users = User::permission('PI Created Notification')->get();
-                        if (!$users->isEmpty()) {
-                            foreach ($users as $user) {
-                                $user->notify((new NotifyWithEmail($data))->delay(now()->addSeconds(2)));
-                            }
-                        }
+            if ($pi_master->status == 1 && !auth()->user()->hasRole('Data Entry')) {
+                $data["btn_link"] = url("commercial/import/pi/view/" . $id);
+                $data["subject"] = "New Proforma Invoice No. $pi_master->pi_no";
+                $data['body'] = 'This is to inform you that a new Proforma Invoice No. <b>"'.$pi_master->pi_no.'"</b> has been sent by <b>'.auth()->user()->name.'</b>.';
+                $users = User::permission("PI Created Notification")->get();
+                if (!$users->isEmpty()) {
+                    foreach ($users as $user) {
+                        $user->notify(
+                            (new NotifyWithEmail($data))->delay(
+                                now()->addSeconds(2)
+                            )
+                        );
                     }
-
-                    $data['type'] = 'success';
-                    $data['message'] = "PI No. $pi_master->pi_no Successfully sent to commercial";
+                }
+                $data["type"] = "success";
+                $data[
+                    "message"
+                ] = "PI No. $pi_master->pi_no Successfully sent to commercial";
             } else {
-                $data['message'] = 'Failed To Transfer PI. Try Again!';
+                $data["message"] = "Failed To Transfer PI. Try Again!";
             }
-
         } catch (\Throwable $th) {
             DB::rollBack();
-            $data['message'] = $th->getMessage();
+            $data["message"] = $th->getMessage();
         }
         return response()->json($data);
     }
 
     public function show_order_list($id)
     {
-        $data['type'] = 'error';
+        $data["type"] = "error";
         try {
             $getBuyer = buyer_by_id();
             $getUnit = unit_by_id();
@@ -370,72 +497,101 @@ class ProformaInvoiceController extends Controller
             $getBrand = brand_by_id();
             // return $getUnit;
 
-            $orders = collect(DB::table('cm_pi_details as pid')
-            ->leftJoin('mr_order_entry AS o','pid.order_id','o.order_id')
-            ->leftJoin('mr_style AS stl',  "o.mr_style_stl_id",'stl.stl_id')
-            ->leftJoin('mr_order_bom_other_costing AS ob',  "o.order_id",'ob.mr_order_entry_order_id')
-            ->select("o.order_id","pid.pi_id",
-            "o.order_code",
-            "o.mr_buyer_b_id",
-            "o.unit_id",
-            "stl.stl_year",
-            "stl.mr_season_se_id",
-            "stl.mr_brand_br_id",
-            "stl.stl_no",
-            "o.order_ref_no",
-            "o.order_qty",
-            "o.order_delivery_date","ob.agent_fob")
-            ->where('pid.pi_id',$id)
-            ->orderBy('pid.id','asc')
-            ->get())->map(function($q) use($getBuyer,$getUnit,$getSeason,$getBrand){
-                    $q->buyer_name = $getBuyer[$q->mr_buyer_b_id]->b_name??'';
-                    $q->brand =  $getBrand[$q->mr_brand_br_id]->br_name ?? '';
-                    $q->unit_name  = $getUnit[$q->unit_id]['hr_unit_name']??'';
-                    $q->season_name = $getSeason[$q->mr_season_se_id]->se_name??''. '-'.$q->stl_year;
-                    $q->delivery_date =  custom_date_format($q->order_delivery_date);
-                    return $q;
+            $orders = collect(
+                DB::table("cm_pi_details as pid")
+                    ->leftJoin(
+                        "mr_order_entry AS o",
+                        "pid.order_id",
+                        "o.order_id"
+                    )
+                    ->leftJoin(
+                        "mr_style AS stl",
+                        "o.mr_style_stl_id",
+                        "stl.stl_id"
+                    )
+                    ->leftJoin(
+                        "mr_order_bom_other_costing AS ob",
+                        "o.order_id",
+                        "ob.mr_order_entry_order_id"
+                    )
+                    ->select(
+                        "o.order_id",
+                        "pid.pi_id",
+                        "o.order_code",
+                        "o.mr_buyer_b_id",
+                        "o.unit_id",
+                        "stl.stl_year",
+                        "stl.mr_season_se_id",
+                        "stl.mr_brand_br_id",
+                        "stl.stl_no",
+                        "o.order_ref_no",
+                        "o.order_qty",
+                        "o.order_delivery_date",
+                        "ob.agent_fob"
+                    )
+                    ->where("pid.pi_id", $id)
+                    ->orderBy("pid.id", "asc")
+                    ->get()
+            )->map(function ($q) use (
+                $getBuyer,
+                $getUnit,
+                $getSeason,
+                $getBrand
+            ) {
+                $q->buyer_name = $getBuyer[$q->mr_buyer_b_id]->b_name ?? "";
+                $q->brand = $getBrand[$q->mr_brand_br_id]->br_name ?? "";
+                $q->unit_name = $getUnit[$q->unit_id]["hr_unit_name"] ?? "";
+                $q->season_name =
+                    $getSeason[$q->mr_season_se_id]->se_name ??
+                    "" . "-" . $q->stl_year;
+                $q->delivery_date = custom_date_format($q->order_delivery_date);
+                return $q;
             });
-            $data['orders'] = $orders;
-            $data['pi_no'] = DB::table('cm_pi_master')->where('id',$id)->value('pi_no');
-            $data['type'] = 'success';
-
+            $data["orders"] = $orders;
+            $data["pi_no"] = DB::table("cm_pi_master")
+                ->where("id", $id)
+                ->value("pi_no");
+            $data["type"] = "success";
         } catch (\Throwable $th) {
-            $data['message'] = $th->getMessage();
+            $data["message"] = $th->getMessage();
         }
         return response()->json($data);
-
     }
 
     public function show_order_po_list($id)
     {
-        $data['type'] = 'error';
+        $data["type"] = "error";
         try {
-            $order_ids = DB::table('cm_pi_details')->where('pi_id',$id)->pluck('order_id');
+            $order_ids = DB::table("cm_pi_details")
+                ->where("pi_id", $id)
+                ->pluck("order_id");
             // $orderPoQty = PurchaseOrder::orderWisePoQty();
-            $purchase_orders = DB::table('mr_purchase_order as a')
-            ->select(
-                'e.hr_unit_short_name as unit',
-                'b.order_code as order_no',
-                'd.b_name as buyer', 'b.mr_buyer_b_id as b_id',
-                'c.stl_no as buyer_style',
-                'a.po_no',
-                'cnt.cnt_name as country',
-                'a.po_qty',
-                'mc.clr_name as color_name',
-                'f.br_name as brand',
-                'a.po_qty as color_qty',
-                'a.po_ex_fty as final_inspection_date',
-                DB::raw('DATE_ADD(a.po_ex_fty, INTERVAL 1 DAY) as tod'),
-                // 'b.order_delivery_date as final_inspection_date',
-                // DB::raw('DATE_ADD(b.order_delivery_date, INTERVAL 1 DAY) as tod'),
-                'a.po_ex_fty',
-                'g.cm',
-                'g.buyer_fob as fob',
-                'c.stl_smv as smv',
-                'wsh.unit_price as wsh', 'c.stl_id',
-                DB::raw("IFNULL(wsh.unit_price,'N/A') as wash"),
-                // DB::raw('null as wsh'),
-                \DB::raw('(CASE
+            $purchase_orders = DB::table("mr_purchase_order as a")
+                ->select(
+                    "e.hr_unit_short_name as unit",
+                    "b.order_code as order_no",
+                    "d.b_name as buyer",
+                    "b.mr_buyer_b_id as b_id",
+                    "c.stl_no as buyer_style",
+                    "a.po_no",
+                    "cnt.cnt_name as country",
+                    "a.po_qty",
+                    "mc.clr_name as color_name",
+                    "f.br_name as brand",
+                    "a.po_qty as color_qty",
+                    "a.po_ex_fty as final_inspection_date",
+                    DB::raw("DATE_ADD(a.po_ex_fty, INTERVAL 1 DAY) as tod"),
+                    // 'b.order_delivery_date as final_inspection_date',
+                    // DB::raw('DATE_ADD(b.order_delivery_date, INTERVAL 1 DAY) as tod'),
+                    "a.po_ex_fty",
+                    "g.cm",
+                    "g.buyer_fob as fob",
+                    "c.stl_smv as smv",
+                    "wsh.unit_price as wsh",
+                    "c.stl_id",
+                    DB::raw("IFNULL(wsh.unit_price,'N/A') as wash"),
+                    // DB::raw('null as wsh'),
+                    \DB::raw('(CASE
                 WHEN b.order_month = "1" THEN "Jan"
                 WHEN b.order_month = "2" THEN "Feb"
                 WHEN b.order_month = "3" THEN "Mar"
@@ -450,941 +606,1204 @@ class ProformaInvoiceController extends Controller
                 WHEN b.order_month = "12" THEN "Dec"
                 ELSE 0
                 END) AS month'),
-                DB::raw('substring(b.order_year,3,2) as year')
-            )
-            ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
-            ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
-            ->leftJoin('mr_material_color as mc', 'a.clr_id', '=', 'mc.clr_id')
-            ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
-            ->leftJoin('mr_stl_bom_other_costing as g', 'c.stl_id', '=', 'g.mr_style_stl_id')
-            ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
-            ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
-            ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
-            ->leftJoin('mr_order_operation_n_cost as wsh', function ($join) {
-                $join->on('b.order_id', '=', 'wsh.mr_order_entry_order_id')
-                    ->where('wsh.mr_operation_opr_id', 9)
-                    ->where('wsh.opr_type', 2);
-            })
-            ->whereIn('a.mr_order_entry_order_id',$order_ids)
-            ->get();
-            $data['purchase_orders'] = $purchase_orders;
-            $data['type'] = 'success';
+                    DB::raw("substring(b.order_year,3,2) as year")
+                )
+                ->join(
+                    "mr_order_entry as b",
+                    "a.mr_order_entry_order_id",
+                    "=",
+                    "b.order_id"
+                )
+                ->leftJoin(
+                    "mr_country as cnt",
+                    "a.po_delivery_country",
+                    "=",
+                    "cnt.cnt_id"
+                )
+                ->leftJoin(
+                    "mr_material_color as mc",
+                    "a.clr_id",
+                    "=",
+                    "mc.clr_id"
+                )
+                ->leftJoin(
+                    "mr_style as c",
+                    "b.mr_style_stl_id",
+                    "=",
+                    "c.stl_id"
+                )
+                ->leftJoin(
+                    "mr_stl_bom_other_costing as g",
+                    "c.stl_id",
+                    "=",
+                    "g.mr_style_stl_id"
+                )
+                ->leftJoin("mr_buyer as d", "b.mr_buyer_b_id", "=", "d.b_id")
+                ->leftJoin("mr_brand as f", "b.mr_brand_br_id", "=", "f.br_id")
+                ->leftJoin("hr_unit as e", "b.unit_id", "=", "e.hr_unit_id")
+                ->leftJoin("mr_order_operation_n_cost as wsh", function (
+                    $join
+                ) {
+                    $join
+                        ->on("b.order_id", "=", "wsh.mr_order_entry_order_id")
+                        ->where("wsh.mr_operation_opr_id", 9)
+                        ->where("wsh.opr_type", 2);
+                })
+                ->whereIn("a.mr_order_entry_order_id", $order_ids)
+                ->get();
+            $data["purchase_orders"] = $purchase_orders;
+            $data["type"] = "success";
         } catch (\Throwable $th) {
-            $data['message'] = $th->getMessage();
+            $data["message"] = $th->getMessage();
         }
 
         return response()->json($data);
-
     }
 
+    public function showForm()
+    {
+        try {
+            $buyer_permissions = auth()->user()->buyer_permissions;
 
-	public function showForm()
-	{
-		try {
-			$buyer_permissions = auth()->user()->buyer_permissions;
+            $buyerOrderList = DB::table("mr_order_entry as a")
+                ->select(["bu.b_name", "bu.b_id"])
+                ->whereIn("a.mr_buyer_b_id", explode(",", $buyer_permissions))
+                ->leftJoin("mr_buyer as bu", "bu.b_id", "a.mr_buyer_b_id")
+                ->groupBy("bu.b_id")
+                ->pluck("bu.b_name", "bu.b_id")
+                ->toArray();
 
-			$buyerOrderList = DB::table('mr_order_entry as a')->select([
-									'bu.b_name',
-									'bu.b_id'
-								])
-								->whereIn('a.mr_buyer_b_id', explode(',',$buyer_permissions))
-								->leftJoin('mr_buyer as bu', 'bu.b_id', 'a.mr_buyer_b_id')
-								->groupBy('bu.b_id')
-								->pluck('bu.b_name','bu.b_id')->toArray();
+            //$poBookingList = PoBooking::pluck('booking_ref_no','id')->toArray();
+            $orderBomCostingBookingList = OrderBomCostingBooking::select([
+                "mr_supplier_sup_id",
+            ])
+                ->get()
+                ->unique("mr_supplier_sup_id");
+            //dd($orderBomCostingBookingList);
 
-		  	//$poBookingList = PoBooking::pluck('booking_ref_no','id')->toArray();
-			$orderBomCostingBookingList = OrderBomCostingBooking::select([
-												'mr_supplier_sup_id'
-											])
-											->get()->unique('mr_supplier_sup_id');
-			//dd($orderBomCostingBookingList);
+            $supplierList = [];
+            // foreach($orderBomCostingBookingList as $single) {
+            // 	if($single->supplier != null) {
+            // 		$supplierList[$single->mr_supplier_sup_id] = $single->supplier->sup_name;
+            // 	}
+            // }
+            $unitList = Unit::whereIn(
+                "hr_unit_id",
+                auth()
+                    ->user()
+                    ->unit_permissions()
+            )->pluck("hr_unit_name", "hr_unit_id");
+            $suppliers = supplier_by_id();
+            return view(
+                "merch.proforma_invoice.pi_booking",
+                compact(
+                    "supplierList",
+                    "unitList",
+                    "buyerOrderList",
+                    "suppliers"
+                )
+            );
+        } catch (\Exception $e) {
+            return $e->getMessage();
+        }
+    }
 
-			$supplierList = [];
-			// foreach($orderBomCostingBookingList as $single) {
-			// 	if($single->supplier != null) {
-			// 		$supplierList[$single->mr_supplier_sup_id] = $single->supplier->sup_name;
-			// 	}
-			// }
-			$unitList= Unit::whereIn('hr_unit_id', auth()->user()->unit_permissions())->pluck('hr_unit_name', 'hr_unit_id');
-			$suppliers = supplier_by_id();
-			return view("merch.proforma_invoice.pi_booking", compact('supplierList','unitList','buyerOrderList', 'suppliers'));
-		} catch(\Exception $e) {
-			return $e->getMessage();
-		}
-	}
+    public function getBookingList(Request $request)
+    {
+        try {
+            return $this->getBookingListGlobal(
+                $request->unit_id,
+                $request->buyer_id,
+                $request->sup_id,
+                [],
+                ""
+            );
+        } catch (\Exception $e) {
+            return $e->getMessage();
+        }
+    }
 
-	public function getBookingList(Request $request)
-	{
-		try{
-			return $this->getBookingListGlobal($request->unit_id,$request->buyer_id,$request->sup_id,[],'');
+    public function getBookingListGlobal(
+        $unitId,
+        $buyerId,
+        $supId,
+        $checkedBooking,
+        $pi_id
+    ) {
+        //dd($checkedBooking);
+        if (
+            auth()
+                ->user()
+                ->hasRole("merchandiser")
+        ) {
+            $lead_associateId[] = auth()->user()->associate_id;
+            $team_members = DB::table("hr_as_basic_info as b")
+                ->where("associate_id", auth()->user()->associate_id)
+                ->leftJoin(
+                    "mr_excecutive_team",
+                    "b.as_id",
+                    "mr_excecutive_team.team_lead_id"
+                )
+                ->leftJoin(
+                    "mr_excecutive_team_members",
+                    "mr_excecutive_team.id",
+                    "mr_excecutive_team_members.mr_excecutive_team_id"
+                )
+                ->pluck("member_id");
+            $team_members_associateId = DB::table("hr_as_basic_info as b")
+                ->whereIn("as_id", $team_members)
+                ->pluck("associate_id");
+            $team = array_merge(
+                $team_members_associateId->toArray(),
+                $lead_associateId
+            );
+            //dd($team);exit;
+        } elseif (
+            auth()
+                ->user()
+                ->hasRole("merchandising_executive")
+        ) {
+            $executive_associateId[] = auth()->user()->associate_id;
+            $team = $executive_associateId;
+        } else {
+            $team = [];
+        }
 
-		} catch(\Exception $e) {
-			return $e->getMessage();
-		}
-	}
+        $bookingList = DB::table("mr_po_booking as pob")
+            ->select([
+                "pob.*",
+                "u.hr_unit_name",
+                "bu.b_name",
+                "su.sup_name",
+                DB::raw("SUM(ob.booking_qty) as booking"),
+            ])
+            ->where(function ($query) use ($supId) {
+                if ($supId != null) {
+                    $query->where("pob.mr_supplier_sup_id", $supId);
+                }
+            })
+            ->where(function ($query) use ($team) {
+                if (!empty($team)) {
+                    $query->whereIn("pob.created_by", $team);
+                }
+            })
+            ->where("pob.unit_id", $unitId)
+            ->where("pob.mr_buyer_b_id", $buyerId)
+            ->leftJoin(
+                "mr_supplier as su",
+                "su.sup_id",
+                "pob.mr_supplier_sup_id"
+            )
+            ->leftJoin("hr_unit as u", "u.hr_unit_id", "pob.unit_id")
+            ->leftJoin("mr_buyer as bu", "bu.b_id", "pob.mr_buyer_b_id")
+            ->leftJoin(
+                "mr_po_booking_detail as ob",
+                "ob.mr_po_booking_id",
+                "pob.id"
+            )
+            ->groupBy("pob.id")
+            ->get();
+        return view(
+            "merch.proforma_invoice.ajax_get_booking",
+            compact("bookingList", "supId", "checkedBooking", "pi_id")
+        )->render();
+    }
 
+    public function getBomBookingItemForEdit($booking_id, $masterId, $view)
+    {
+        try {
+            $checkForwarding = PiForwardDetails::where(
+                "cm_pi_master_id",
+                $masterId
+            )->first();
+            $readOnly = "";
+            if ($checkForwarding) {
+                $readOnly = 'readonly="readonly"';
+            }
+            //$booking_id= $request->booking_id;
+            $BookingInfo = PoBooking::where("id", $booking_id)->first();
+            // dd($BookingInfo);
+            $booking = DB::table("mr_order_booking As mob")
+                ->select(
+                    "mc.clr_name",
+                    "mob.booking_qty",
+                    "mob.size",
+                    "sz.mr_product_pallete_name",
+                    "mob.id",
+                    "c.mcat_name",
+                    "c.mcat_id",
+                    "i.item_name",
+                    "i.item_code",
+                    "i.id as item_id",
+                    "i.dependent_on",
+                    "s.sup_name",
+                    "a.art_name",
+                    "com.comp_name",
+                    "con.construction_name",
+                    "b.item_description",
+                    "b.uom",
+                    "b.consumption",
+                    "b.extra_percent",
+                    "b.precost_unit_price",
+                    "cpb.currency",
+                    "cpb.pi_qty",
+                    "cpb.shipped_date",
+                    "cpb.mr_po_booking_id",
+                    "mob.mr_order_bom_costing_booking_id",
+                    "mob.mr_cat_item_id",
+                    "b.order_id",
+                    "o.order_code",
+                    "up.id as up_id",
+                    "up.unit_price"
+                )
+                ->leftJoin(
+                    "mr_order_bom_costing_booking AS b",
+                    "b.id",
+                    "mob.mr_order_bom_costing_booking_id"
+                )
+                ->leftJoin("mr_material_category AS c", function ($join) {
+                    $join->on(
+                        "c.mcat_id",
+                        "=",
+                        "b.mr_material_category_mcat_id"
+                    );
+                })
+                ->leftJoin("mr_cat_item AS i", function ($join) {
+                    $join->on(
+                        "i.mcat_id",
+                        "=",
+                        "b.mr_material_category_mcat_id"
+                    );
+                    $join->on("i.id", "=", "b.mr_cat_item_id");
+                })
+                ->leftJoin(
+                    "mr_material_color AS mc",
+                    "mc.clr_id",
+                    "mob.mr_material_color_id"
+                )
+                ->leftJoin(
+                    "mr_supplier AS s",
+                    "s.sup_id",
+                    "b.mr_supplier_sup_id"
+                )
+                ->leftJoin("mr_article AS a", "a.id", "b.mr_article_id")
+                ->leftJoin(
+                    "mr_composition AS com",
+                    "com.id",
+                    "b.mr_composition_id"
+                )
+                ->leftJoin(
+                    "mr_construction AS con",
+                    "con.id",
+                    "b.mr_construction_id"
+                )
+                ->leftJoin("mr_product_size AS sz", "sz.id", "mob.size")
+                ->Join("cm_pi_bom as cpb", "mob.id", "cpb.mr_order_booking_id")
+                ->leftJoin("mr_order_entry AS o", "o.order_id", "b.order_id")
+                ->leftJoin("mr_pi_item_unit_price AS up", function ($join) {
+                    $join->on(
+                        "up.mr_po_booking_id",
+                        "=",
+                        "cpb.mr_po_booking_id"
+                    );
+                    $join->on("up.mr_cat_item_id", "=", "b.mr_cat_item_id");
+                    $join->on("up.cm_pi_master_id", "=", "cpb.cm_pi_master_id");
+                })
+                ->where("cpb.mr_po_booking_id", $booking_id)
+                ->where("cpb.cm_pi_master_id", $masterId)
+                ->orderBy("mob.id")
+                ->get();
+            $bookColl = collect($booking)->groupBy(
+                "mr_order_bom_costing_booking_id",
+                true
+            );
+            $bookCo = collect($bookColl)->groupBy("mr_cat_item_id", true);
 
-	public function getBookingListGlobal($unitId,$buyerId,$supId,$checkedBooking,$pi_id)
-	{
-		//dd($checkedBooking);
-		if(auth()->user()->hasRole('merchandiser')){
-			$lead_associateId[] = auth()->user()->associate_id;
-			$team_members = DB::table('hr_as_basic_info as b')
-			->where('associate_id',auth()->user()->associate_id)
-			->leftJoin('mr_excecutive_team','b.as_id','mr_excecutive_team.team_lead_id')
-			->leftJoin('mr_excecutive_team_members','mr_excecutive_team.id','mr_excecutive_team_members.mr_excecutive_team_id')
-			->pluck('member_id');
-			$team_members_associateId = DB::table('hr_as_basic_info as b')
-			->whereIn('as_id',$team_members)
-			->pluck('associate_id');
-			$team = array_merge($team_members_associateId->toArray(),$lead_associateId);
-		//dd($team);exit;
-		} elseif (auth()->user()->hasRole('merchandising_executive')) {
-			$executive_associateId[] = auth()->user()->associate_id;
-			$team = $executive_associateId;
-		} else {
-			$team =[];
-		}
+            //$item_price = MrPiItemUnitPrice::where('cm_pi_master_id',$masterId)
+            /*->where('mr_po_booking_id', $booking_id)
+             ->pluck('')*/
 
+            //dd($bookCo);
+            if ($view == "edit") {
+                return view(
+                    "merch.proforma_invoice.get_items_edit",
+                    compact("bookCo", "BookingInfo", "readOnly")
+                )->render();
+            } elseif ($view == "view") {
+                return view(
+                    "merch.proforma_invoice.get_items_view",
+                    compact("bookCo", "BookingInfo")
+                )->render();
+            }
+        } catch (\Exception $e) {
+            return $e->getMessage();
+        }
+    }
 
-		$bookingList = DB::table('mr_po_booking as pob')->select([
-			'pob.*',
-			'u.hr_unit_name',
-			'bu.b_name',
-			'su.sup_name',
-			DB::raw('SUM(ob.booking_qty) as booking')
-		])
-		->where(function($query) use ($supId) {
-			if($supId!=null){
-				$query->where('pob.mr_supplier_sup_id', $supId);
-			}
-		})
-		->where(function($query) use ($team) {
-			if(!empty($team)){
-				$query->whereIn('pob.created_by', $team);
-			}
-		})
-		->where('pob.unit_id', $unitId)
-		->where('pob.mr_buyer_b_id', $buyerId)
-		->leftJoin('mr_supplier as su', 'su.sup_id', 'pob.mr_supplier_sup_id')
-		->leftJoin('hr_unit as u', 'u.hr_unit_id', 'pob.unit_id')
-		->leftJoin('mr_buyer as bu', 'bu.b_id', 'pob.mr_buyer_b_id')
-		->leftJoin('mr_po_booking_detail as ob', 'ob.mr_po_booking_id', 'pob.id')
-		->groupBy('pob.id')
-		->get();
-		return view("merch.proforma_invoice.ajax_get_booking", compact('bookingList','supId','checkedBooking','pi_id'))->render();
-	}
+    public function store(Request $request)
+    {
+        $input = $request->all();
+        $validator = Validator::make($request->all(), [
+            "pi_no" => "required",
+            "pi_date" => "required",
+            "pi_category" => "required",
+            "ship_mode" => "required",
+            "pi_status" => "required",
+        ]);
 
-
-	public function getBomBookingItemForEdit($booking_id,$masterId,$view)
-	{
-		try {
-			$checkForwarding = PiForwardDetails::where('cm_pi_master_id',$masterId)->first();
-			$readOnly = '';
-			if($checkForwarding){
-				$readOnly = 'readonly="readonly"';
-			}
-			//$booking_id= $request->booking_id;
-			$BookingInfo = PoBooking::where('id',$booking_id)->first();
-			// dd($BookingInfo);
-			$booking = DB::table('mr_order_booking As mob')
-			->select(
-				"mc.clr_name",
-				"mob.booking_qty",
-				"mob.size",
-				"sz.mr_product_pallete_name",
-				"mob.id",
-				"c.mcat_name",
-				"c.mcat_id",
-				"i.item_name",
-				"i.item_code",
-				"i.id as item_id",
-				"i.dependent_on",
-				"s.sup_name",
-				"a.art_name",
-				"com.comp_name",
-				"con.construction_name",
-				"b.item_description",
-				"b.uom",
-				"b.consumption",
-				"b.extra_percent",
-				"b.precost_unit_price",
-				"cpb.currency",
-				"cpb.pi_qty",
-				"cpb.shipped_date",
-				"cpb.mr_po_booking_id",
-				"mob.mr_order_bom_costing_booking_id",
-				"mob.mr_cat_item_id",
-				"b.order_id",
-				"o.order_code",
-				"up.id as up_id",
-				"up.unit_price"
-			)
-			->leftJoin('mr_order_bom_costing_booking AS b','b.id','mob.mr_order_bom_costing_booking_id')
-			->leftJoin("mr_material_category AS c", function($join) {
-				$join->on("c.mcat_id", "=", "b.mr_material_category_mcat_id");
-			})
-			->leftJoin("mr_cat_item AS i", function($join) {
-				$join->on("i.mcat_id", "=", "b.mr_material_category_mcat_id");
-				$join->on("i.id", "=", "b.mr_cat_item_id");
-			})
-			->leftJoin("mr_material_color AS mc", "mc.clr_id", "mob.mr_material_color_id")
-			->leftJoin("mr_supplier AS s", "s.sup_id", "b.mr_supplier_sup_id")
-			->leftJoin("mr_article AS a", "a.id", "b.mr_article_id")
-			->leftJoin("mr_composition AS com", "com.id", "b.mr_composition_id")
-			->leftJoin("mr_construction AS con", "con.id", "b.mr_construction_id")
-			->leftJoin("mr_product_size AS sz", "sz.id","mob.size")
-			->Join("cm_pi_bom as cpb","mob.id" ,"cpb.mr_order_booking_id")
-			->leftJoin("mr_order_entry AS o","o.order_id","b.order_id")
-			->leftJoin("mr_pi_item_unit_price AS up", function($join) {
-				$join->on("up.mr_po_booking_id", "=", "cpb.mr_po_booking_id");
-				$join->on("up.mr_cat_item_id", "=", "b.mr_cat_item_id");
-				$join->on("up.cm_pi_master_id", "=", "cpb.cm_pi_master_id");
-			})
-			->where('cpb.mr_po_booking_id', $booking_id)
-			->where('cpb.cm_pi_master_id',$masterId)
-			->orderBy("mob.id")
-			->get();
-			$bookColl= collect($booking)->groupBy('mr_order_bom_costing_booking_id', true);
-			$bookCo=collect($bookColl)->groupBy('mr_cat_item_id', true);
-
-
-			//$item_price = MrPiItemUnitPrice::where('cm_pi_master_id',$masterId)
-						  /*->where('mr_po_booking_id', $booking_id)
-						  ->pluck('')*/
-
-			//dd($bookCo);
-		  	if($view=='edit')
-		  	{
-		  		return view('merch.proforma_invoice.get_items_edit',
-		  		compact('bookCo','BookingInfo','readOnly'))->render();
-		  	}else if($view=='view'){
-		  		return view('merch.proforma_invoice.get_items_view',
-		  		compact('bookCo','BookingInfo'))->render();
-		  	}
-
-		} catch(\Exception $e) {
-			return $e->getMessage();
-		}
-	}
-
-
-	public function store(Request $request)
-	{
-		$input = $request->all();
-		$validator= Validator::make($request->all(), [
-			'pi_no'         => 'required',
-			'pi_date'       => 'required',
-			'pi_category'   => 'required',
-			'ship_mode'     => 'required',
-			'pi_status'     => 'required'
-		]);
-
-		if ($validator->fails()) {
-			foreach ($validator->errors()->all() as $message){
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
                 toastr()->error($message);
             }
             return back()->withInput();
-        }else{
-			try {
-
-				$piMaster = new CmPiMaster();
-				$piMaster->mr_supplier_sup_id = $request->mr_supplier_sup_id;
-				$piMaster->mr_buyer_b_id = $request->mr_buyer_b_id;
-				$piMaster->unit_id = $request->unit_id;
-				$piMaster->pi_no = $request->pi_no;
-				$piMaster->pi_date = $request->pi_date;
-				$piMaster->pi_category = $request->pi_category;
-				$piMaster->pi_last_date = $request->pi_last_date;
-				$piMaster->ship_mode = $request->ship_mode;
-				$piMaster->pi_status = $request->pi_status;
-				$piMaster->total_pi_qty = $request->total_pi_qty;
-				$piMaster->total_pi_value = $request->total_pi_value;
-				$piMaster->created_by = auth()->user()->id;
-				$piMaster->save();
-
-				if($piMaster->save()){
-					if(isset($request->upload_pi)){
-
-						if ($request->hasfile('upload_pi')) {
-							foreach ($request->file('upload_pi') as $file) {
-								$fileFullName = uniqid() .'-'. $file->getClientOriginalName();
-								$directory = 'assets/files/pi/'.date("Y").'/'.date("m").'/'.date("d").'/';
-									if(!is_dir($directory)){
-											//Create our directory.
-											mkdir($directory, 755, true);
-										}
-									$file->move(public_path($directory), $fileFullName);
-								$dataName[] = $directory.$fileFullName;
-							}
-						}
-
-						for($i=0; $i < count($dataName); $i++){
-							DB::table('mr_file')->insert([
-								'subject_id'=>$piMaster->id,
-								'subject_type' => 'PI',
-								'file'=>$dataName[$i],
-								]);
-						}
-
-					}
-				}
-
-				if($piMaster->id){
-
-					if (!empty($request->data) && is_array($request->data)) {
-						for ($i = 0; $i < sizeof($request->data); $i++) {
-
-							// foreach ($input['data'] as  $value) {
-								$pidata=json_decode($request->data[$i]);
-
-
-								//  dd($pidata);
-								DB::table('cm_pi_details')->insert([
-									'pi_id'=>$piMaster->id,
-									'booking_id'=>$pidata->mr_booking_id,
-									// 'unit_id'=>$pidata->unit_id,
-									// 'mr_buyer_b_id'=>$pidata->mr_buyer_b_id,
-									'order_id'=>$pidata->order_id,
-									'mr_supplier_sup_id'=>$pidata->mr_supplier_sup_id,
-									'mr_order_bom_costing_booking_id'=>$pidata->mr_order_bom_costing_booking_id,
-									'mr_cat_item_mcat_id'=>$pidata->mr_cat_item_mcat_id,
-									'mr_cat_item_id'=>$pidata->mr_cat_item_id,
-									'clr_id'=>$pidata->clr_id,
-									'art_id'=>$pidata->art_id,
-									'size'=>$pidata->size,
-									'consumption'=>$pidata->consumption,
-									'uom'=>$pidata->uom,
-									'req_qty'=>$pidata->req_qty,
-									'booking_qty'=>$pidata->booking_qty,
-									// 'booking_unit_price'=>$pidata->booking_unit_price,
-									// 'booking_value'=>$pidata->booking_value,
-									'currency'=>$pidata->currency,
-									'delivery_date'=>$pidata->delivery_date,
-									'pi_qty'=>$request->piQty[$i],
-									'pi_unit_price'=>$request->piUnitPrice[$i],
-									'pi_value'=>$request->pi_value[$i]
-								]);
-								// }
-
-							// if ($request->piUnitPrice[$i] != null) {
-							// 	$bookingTerms->term_title =$request->terms_title[$i];
-							// }
-							// if($request->pi_value[$i] != null){
-							// 	$bookingTerms->term_details =$request->terms_details[$i];
-							// }
-
-						}
-					}
-
-
-					}
-
-
-				toastr()->success('Successfully Saved');
-
-			   return redirect('merch/proforma_invoice/');
-
-			}
-			catch(\Exception $e) {
-
-				return back()->withInput()->with('error', $e->getMessage());
-
-				// return  $e->getMessage();
-
-			}
-		}
-
-	}
-
-	public function edit($pi_id)
-	{
-
-		try {
-
-			$piMaster = CmPiMaster::find($pi_id);
-
-		 	if($piMaster != null){
-
-				$piDetails = DB::table('cm_pi_details as a')
-				->select([
-					'a.*',
-					'b.mcat_name',
-					'c.item_name',
-					'd.art_name',
-					'e.sup_name',
-					'f.clr_name'
-				])
-				->leftJoin('mr_material_category as b', 'a.mr_cat_item_mcat_id','b.mcat_id')
-				->leftJoin('mr_cat_item as c', 'a.mr_cat_item_id','c.id')
-				->leftJoin('mr_article as d', 'a.art_id','d.id')
-				->leftJoin('mr_supplier as e', 'a.mr_supplier_sup_id','e.sup_id')
-				->leftJoin('mr_material_color as f', 'a.clr_id','f.clr_id')
-				->where('pi_id',$pi_id)
-				->get();
-				    //  dd($piDetails);
-				$unitList = unit_by_id()->pluck('hr_unit_name','hr_unit_id');
-				$buyerList = buyer_by_id()->pluck('b_name','b_id');
-				$supplierList = Supplier::where('sup_id',$piMaster->mr_supplier_sup_id)->pluck('sup_name','sup_id');
-
-				$valeus['subject_id'] = $pi_id;
-				$valeus['subject_type'] = 'PI';
-				$fileName = MrFile::files($valeus);
-
-				return view("merch.proforma_invoice.pi_booking_edit", compact('pi_id','supplierList','unitList','buyerList', 'piMaster','piDetails','fileName'));
-
-		 	}else{
-		 		return back()->with('error', 'PI Not Found');
-		 	}
-
-		} catch(\Exception $e) {
-			return back();
-		}
-	}
-
-	public function delete($pi_id)
-	{
-		try {
-			CmPiMaster::where('id',$pi_id)->delete();
-			PoBookingPi::where('cm_pi_master_id',$pi_id)->delete();
-			CmPiBom::where('cm_pi_master_id',$pi_id)->delete();
-			return redirect('merch/proforma_invoice/')->with('success', "Proforma Invoice Deleted successfully!!");
-		} catch(\Exception $e) {
-			$bug = $e->getMessage();
-			return back()->with('error', $bug);
-		}
-	}
-
-	public function view($pi_id)
-	{
-		// dd($pi_id);
-		 try {
-
-			// $unitList = unit_by_id()->pluck('hr_unit_name','hr_unit_id');
-			$buyerList = buyer_by_id()->pluck('b_name','b_id');
-			//  dd($buyerList);
-		 	$piMaster = CmPiMaster::with('hr_unit')->find($pi_id);
-			if($piMaster->ship_mode)
-			{
-				$piMaster->ship_mode = DB::table('mbmcomm.setup_shipping_mode')->where('id',$piMaster->ship_mode)->value('shipping_mode_name');
-			}else{
-				$piMaster->ship_mode = '';
-			}
-
-			 $extensions = ['.pdf','.docx','.csv','.xls','.xlsx','.jpg','.jpeg','.png','.svg','.webp'];
-			 $pi_files = collect(DB::table('mr_file')->where([
-				 'subject_id'=> $pi_id,
-				 'subject_type' => 'PI',
-				 ])->get())->map(function($q) use ($extensions){
-					 foreach ($extensions as $extension) {
-						 if(strpos($q->file,$extension) !== FALSE)
-						 {
-							 $q->extension = $extension;
-							 if($extension == '.pdf')
-							 {
-								 $q->icon = '<i class="fa fa-file-pdf-o text-danger fa-3x"></i>';
-							 }elseif ($extension == '.docx')
-							 {
-								 $q->icon = '<i class="fa fa-file-word-o text-primary fa-3x"></i>';
-
-							 }elseif ($extension == '.csv' || $extension == '.xls' || $extension == '.xlsx')
-							 {
-								 $q->icon = '<i class="fa fa-file-excel-o text-success fa-3x"></i>';
-
-							 }else{
-								 $q->icon = '<i class="fa fa-file-image-o fa-3x"></i>';
-							 }
-
-						 }
-						 $q->file_name = collect(explode('-',$q->file))->last();
-							 $q->file_path = url('/').'/'.$q->file;
-					 }
-					 return $q;
-				 });
-
-
-			//  dd($pi_files);
-		 	if($piMaster != null){
-
-				$piDetails = collect(DB::table('cm_pi_details as a')
-				->select([
-					'a.*',
-					'b.mcat_name',
-					'c.item_name',
-					'd.art_name','d.construction',
-					'e.sup_name',
-					'f.clr_name',
-          			'h.stl_no','mrb.booking_type','uom.measurement_short_name'
-					//'bcb.item_description', 'bcb.mr_article_id', 'bcb.uom', 'bcb.tex_count','uom.measurement_short_name','bcb.garments_qty'
-				])
-				->leftJoin('mr_material_category as b', 'a.mr_cat_item_mcat_id','b.mcat_id')
-				->leftJoin('mr_cat_item as c', 'a.mr_cat_item_id','c.id')
-				->leftJoin('mr_article as d', 'a.art_id','d.id')
-				->leftJoin('mr_supplier as e', 'a.mr_supplier_sup_id','e.sup_id')
-				->leftJoin('mr_material_color as f', 'a.clr_id','f.clr_id')
-				->leftJoin('mr_order_entry as g', 'a.order_id','g.order_id')
-				->leftJoin('mr_style as h', 'g.mr_style_stl_id','h.stl_id')
-				->leftJoin('mr_booking as mrb', 'a.booking_id','mrb.id')
-				// ->leftJoin('mr_order_bom_costing_booking as bcb', 'a.mr_order_bom_costing_booking_id','bcb.id')
-				->leftJoin('uom', 'a.uom','uom.id')
-				->where('pi_id',$pi_id)
-				->get())->map(function($q){
-					if($q->booking_type == 'order_costing')
-					{
-						$costing = DB::table('mr_order_bom_costing_booking')->where('id',$q->mr_order_bom_costing_booking_id)->first();
-					}else{
-						$costing = DB::table('mr_po_bom_costing_booking')->where('id',$q->mr_order_bom_costing_booking_id)->first();
-					}
-					$q->item_description = $costing ? $costing->item_description : '';
-					$q->mr_article_id = $costing ? $costing->mr_article_id : '';
-					$q->uom = $costing ? $costing->uom : '';
-					$q->tex_count = $costing ? $costing->tex_count : '';
-					$q->garments_qty = $costing ? $costing->garments_qty : '';
-					return $q;
-				});
-
-				$pi_data = new stdClass;
-				$pi_data->pi_master = $piMaster;
-				$pi_data->pi_files = $pi_files;
-				$pi_data->unit_logo = url('/').$piMaster->hr_unit->hr_unit_logo;
-				$pi_data->buyer = $buyerList[$piMaster->mr_buyer_b_id] ?? '';
-				$pi_data->supplier = collect($piDetails)->first()->sup_name;
-				$pi_data->pi_details = $piDetails;
-
-				$pi_data->fab_total_garments_qty = collect($piDetails)->where('mcat_name','Fabric')->sum('garments_qty');
-       			$pi_data->sw_total_garments_qty = collect($piDetails)->where('mcat_name','Sewing Accessories')->sum('garments_qty');
-				$pi_data->fin_total_garments_qty = collect($piDetails)->where('mcat_name','Finishing Accessories')->sum('garments_qty');
-
-				$pi_data->fab_total_booking_qty = collect($piDetails)->where('mcat_name','Fabric')->sum('booking_qty');
-				$pi_data->sw_total_booking_qty = collect($piDetails)->where('mcat_name','Sewing Accessories')->sum('booking_qty');
-				$pi_data->fin_total_booking_qty = collect($piDetails)->where('mcat_name','Finishing Accessories')->sum('booking_qty');
-
-				$pi_data->fab_total_pi_qty = collect($piDetails)->where('mcat_name','Fabric')->sum('pi_qty');
-				$pi_data->sw_total_pi_qty = collect($piDetails)->where('mcat_name','Sewing Accessories')->sum('pi_qty');
-				$pi_data->fin_total_pi_qty = collect($piDetails)->where('mcat_name','Finishing Accessories')->sum('pi_qty');
-
-				$pi_data->fab_total_pi_value = collect($piDetails)->where('mcat_name','Fabric')->sum('pi_value');
-				$pi_data->sw_total_pi_value = collect($piDetails)->where('mcat_name','Sewing Accessories')->sum('pi_value');
-				$pi_data->fin_total_pi_value = collect($piDetails)->where('mcat_name','Finishing Accessories')->sum('pi_value');
-
-				$pi_data->grand_total_garments_qty = $pi_data->fab_total_garments_qty + $pi_data->sw_total_garments_qty + $pi_data->fin_total_garments_qty;
-				$pi_data->grand_total_booking_qty = $pi_data->fab_total_booking_qty + $pi_data->sw_total_booking_qty + $pi_data->fin_total_booking_qty;
-				$pi_data->grand_total_pi_qty = $pi_data->fab_total_pi_qty + $pi_data->sw_total_pi_qty + $pi_data->fin_total_pi_qty;
-				$pi_data->grand_total_pi_value = $pi_data->fab_total_pi_value + $pi_data->sw_total_pi_value + $pi_data->fin_total_pi_value;
-
-				$pi_data->total_pi_qty = $pi_data->grand_total_pi_qty;
-				$pi_data->total_pi_value = $pi_data->grand_total_pi_value;
-				$pi_data->get_article = article_by_id();
-				// dd($pi_data);
-				return view("common.pi_booking_view", compact('pi_data'));
-
-		 	}else{
-		 		return back()->with('error', 'PI Not Found');
-		 	}
-
-
-		 } catch(\Exception $e) {
-		 	$bug = $e->getMessage();
-		 	return back()->with('error', $bug);
-		 }
-	}
-
-	public function update(Request $request)
-	{
-		//    dd($request->all());
-		$validator= Validator::make($request->all(), [
-			'pi_id'         => 'required',
-			'pi_no'         => 'required',
-			'pi_date'       => 'required',
-			'pi_category'   => 'required',
-			'ship_mode'     => 'required',
-			'pi_status'     => 'required'
-		]);
-		//If Validation fails back to previous psage
-		if($validator->fails()){
-			return back()
-			->withInput()
-			->with('error', "Please fill the required fields!!");
-		}
-		try {
-			$piMaster = CmPiMaster::find($request->pi_id);
-			$piMaster->pi_no = $request->pi_no;
-			$piMaster->pi_date = $request->pi_date;
-			$piMaster->pi_category = $request->pi_category;
-			$piMaster->ship_mode = $request->ship_mode;
-			$piMaster->pi_status = $request->pi_status;
-			$piMaster->total_pi_qty = $request->total_pi_qty;
-			$piMaster->total_pi_value = $request->total_pi_value;
-			$piMaster->save();
-			//dd( $piMaster->id);
-			if($piMaster->save()){
-				if(isset($request->upload_pi)){
-
-					if ($request->hasfile('upload_pi')) {
-						foreach ($request->file('upload_pi') as $file) {
-							$fileFullName = uniqid() .'-'. $file->getClientOriginalName();
-							$directory = 'assets/files/pi/'.date("Y").'/'.date("m").'/'.date("d").'/';
-								if(!is_dir($directory)){
-										//Create our directory.
-										mkdir($directory, 755, true);
-									}
-								$file->move(public_path($directory), $fileFullName);
-							$dataName[] = $directory.$fileFullName;
-						}
-					}
-
-					for($i=0; $i < count($dataName); $i++){
-						DB::table('mr_file')->insert([
-							'subject_id'=>$request->pi_id,
-							'subject_type' => 'PI',
-							'file'=>$dataName[$i],
-							]);
-					}
-
-				}
-			}
-
-			if (!empty($request->id) && is_array($request->id)) {
-				for ($i = 0; $i < sizeof($request->id); $i++) {
-
-					DB::table('cm_pi_details')
-						->where('id', $request->id[$i])
-						->update([
-							'pi_qty'=>$request->piQty[$i],
-							'pi_unit_price'=>$request->piUnitPrice[$i],
-							'pi_value'=>$request->pi_value[$i]
-						]);
-
-
-					}
-
-			}
-
-			toastr()->success('Proforma Invoice Updated Successfully');
-			return redirect()->back();
-
-		}
-		catch(\Exception $e) {
-			return back()->withInput()->with('error', $e->getMessage());
-		}
-	}
-
-	public function checkPi(Request $request)
-	{
-		$status = 'no';
-		try {
-			$getPi = CmPiMaster::where('pi_no',$request->pi_no)->first();
-			if($getPi){
-				$status = 'yes';
-			}
-			return $status;
-		} catch (\Exception $e) {
-			return $status;
-		}
-	}
-	public function logFileWrite($message, $event_id)
-	{
-		$log_message = date("Y-m-d H:i:s")." ".Auth()->user()->associate_id." \"".$message."\" ".$event_id.PHP_EOL;
-		$log_message .= file_get_contents("assets/log.txt");
-		file_put_contents("assets/log.txt", $log_message);
-	}
-
-
-
-	public function getBookingItemwise(Request $request)
-	{
-
-		// dd($request->all());
-
-		$team =[];
-
-		$unitId  = $request->unit_id;
-		// $orderId = $request->order_id;
-		$buyerId = $request->buyer_id;
-		$supId   = $request->sup_id;
-		$booking_no   = $request->booking_no;
-
-    	$booked=DB::table('mr_booking as a')
-            ->select('a.mr_booking_id',
-            	'b.unit_id',
-            	'b.mr_buyer_b_id',
-            	'a.mr_supplier_sup_id',
-            	'a.order_id',
-            	'a.mr_order_bom_costing_booking_id',
-            	'a.mr_cat_item_mcat_id',
-            	'a.mr_cat_item_id',
-    	        'c.sup_name',
-    	        'd.item_name',
-    	        'a.req_qty',
-    	        'a.delivery_date',
-    	        'a.id',
-            	DB::raw('round(sum(a.booking_qty),2) as total_booked'))
-            ->leftjoin('mr_order_entry as b','a.order_id','b.order_id')
-            ->leftJoin('mr_supplier as c', 'a.mr_supplier_sup_id','c.sup_id')
-            ->leftJoin('mr_cat_item as d', 'a.mr_cat_item_id','d.id')
-            ->when($unitId, function($query, $unitId) {
-			return $query->where('b.unit_id',$unitId);
-				})
-            ->when($buyerId, function($query, $buyerId) {
-			return $query->where('b.mr_buyer_b_id',$buyerId);
-				})
-            ->when($supId != null, function($x)use($supId) {
-			return $x->where('a.mr_supplier_sup_id',$supId);
-				})
-            ->when($booking_no != null, function($x)use($booking_no) {
-			return $x->where('a.mr_booking_id',$booking_no);
-				})
-            ->groupBy(['a.mr_booking_id',
-            	'b.unit_id',
-				'a.id',
-            	'b.mr_buyer_b_id',
-            	'a.mr_supplier_sup_id',
-            	'a.order_id',
-            	'a.mr_order_bom_costing_booking_id',
-            	'a.mr_cat_item_mcat_id',
-            	'a.mr_cat_item_id',
-    	        'c.sup_name',
-    	        'd.item_name',
-    	        'a.req_qty',
-    	        'a.delivery_date'])
-             ->get()
-             ->toArray();
-			// dd($booked);
-			foreach ($booked as $key1 => $bs) {
-			        $bs->balanceqty=($bs->req_qty-$bs->total_booked);
-			    }
-
-
-
-		// $orderListData = DB::table('mr_order_entry')->select([
-		// 	'order_id',
-		// 	'order_code'
-		// ])
-		// ->when($unitId, function($query, $unitId) {
-		// 	return $query->where('unit_id',$unitId);
-		// })
-		// ->when($buyerId, function($query, $buyerId) {
-		// 	return $query->where('mr_buyer_b_id',$buyerId);
-		// })
-		// ->pluck('order_code','order_id')
-		// ->toArray();
-		// $orderList = '<option value="">Select Order</option>';
-
-		// foreach($orderListData as $oId=>$oOrder) {
-		// 	$orderList .= '<option value="'.$oId.'">';
-		// 	$orderList .= $oOrder;
-		// 	$orderList .= '</option>';
-		// }
-
-
-
-		return view('merch.proforma_invoice.avalible_booking_list_render',
-			compact('booked'))->render();
-
-
-
-	}
-
-	public function get_pi_booking_list($search_booking_no)
-	{
-		$booking_ids = DB::table('mr_booking_masters')->where('mr_booking_id','LIKE',"%{$search_booking_no}%")->pluck('mr_booking_id');
-		return response()->json($booking_ids);
-	}
-
-	public function getBookingOrderList($booking_no)
-	{
-
-		$booking_master = DB::table('mr_booking_masters')->where('mr_booking_id',$booking_no)->first();
-		if($booking_master){
-			$booked=DB::table('mr_booking as a')
-				->select('a.mr_booking_id',
-					'b.unit_id',
-					'b.mr_buyer_b_id',
-					'a.mr_supplier_sup_id',
-					'a.order_id',
-					'a.mr_order_bom_costing_booking_id',
-					'a.mr_cat_item_mcat_id',
-					'a.mr_cat_item_id',
-					'c.sup_name',
-					'd.item_name',
-					'a.req_qty',
-					'a.delivery_date',
-					'a.id',
-					DB::raw('round(sum(a.booking_qty),2) as total_booked'))
-				->leftjoin('mr_order_entry as b','a.order_id','b.order_id')
-				->leftJoin('mr_supplier as c', 'a.mr_supplier_sup_id','c.sup_id')
-				->leftJoin('mr_cat_item as d', 'a.mr_cat_item_id','d.id')
-				->where('a.mr_booking_id',$booking_no)
-				->groupBy(['a.mr_booking_id',
-					'b.unit_id',
-					'a.id',
-					'b.mr_buyer_b_id',
-					'a.mr_supplier_sup_id',
-					'a.order_id',
-					'a.mr_order_bom_costing_booking_id',
-					'a.mr_cat_item_mcat_id',
-					'a.mr_cat_item_id',
-					'c.sup_name',
-					'd.item_name',
-					'a.req_qty',
-					'a.delivery_date'])
-				->get()
-				->toArray();
-				// dd($booked);
-			foreach ($booked as $key1 => $bs) {
-				$bs->balanceqty=($bs->req_qty-$bs->total_booked);
-			}
-			$booking_master->unit_id =  collect($booked)->first()->unit_id;
-			$booking_master->booked = view('merch.proforma_invoice.avalible_booking_list_render',compact('booked'))->render();
-			return collect($booking_master)->all();
-		}
-
-	}
-
-	public function getBookingItemPi(Request $request)
-	{
-		//   dd($request->all());
-		try {
-
-			$team =[];
-
-		// $unitId  = $request->unit_id;
-		// // $orderId = $request->order_id;
-		// $buyerId = $request->buyer_id;
-		$supId   = $request->supplier_id;
-		$bookingId= $request->booking_id;
-		$maincatId=$request->maincat_id;
-		$itemId=$request->item_id;
-		$id=$request->id;
-
-
-    $pi=DB::table('mr_booking as a')
-            ->select('a.mr_booking_id',
-            	'b.unit_id',
-            	'a.id',
-            	'b.mr_buyer_b_id',
-            	'a.mr_supplier_sup_id',
-            	'a.order_id',
-            	'a.mr_order_bom_costing_booking_id',
-            	'a.mr_cat_item_mcat_id',
-            	'a.mr_cat_item_id',
-    	        'c.sup_name',
-    	        'e.mcat_name',
-    	        'd.item_name',
-    	        'g.clr_name',
-    	        'g.clr_id',
-    	        'h.art_name',
-    	        'a.art_id',
-    	        'a.size',
-    	        'f.consumption',
-    	        'f.extra_percent',
-    	        'f.uom',
-    	        'a.req_qty',
-    	        'a.booking_qty',
-    	        'a.booking_unit_price',
-    	        'a.booking_value',
-    	        'a.currency',
-    	        'a.delivery_date',
-            	DB::raw('round(sum(a.booking_qty),2) as total_booked'))
-            ->leftjoin('mr_order_entry as b','a.order_id','b.order_id')
-            ->leftJoin('mr_supplier as c', 'a.mr_supplier_sup_id','c.sup_id')
-            ->leftJoin('mr_cat_item as d', 'a.mr_cat_item_id','d.id')
-            ->leftJoin('mr_material_category as e', 'a.mr_cat_item_mcat_id','e.mcat_id')
-            ->leftJoin('mr_order_bom_costing_booking as f', 'a.mr_order_bom_costing_booking_id','f.id')
-            ->leftJoin('mr_material_color as g', 'a.mr_material_color_id','g.clr_id')
-            ->leftJoin('mr_article as h', 'a.art_id','h.id')
-            ->when($supId != null, function($x)use($supId) {
-			return $x->where('a.mr_supplier_sup_id',$supId);
-				})
-            ->when($id, function($query, $id) {
-			return $query->where('a.id',$id);
-				})
-            ->when($maincatId, function($query, $maincatId) {
-			return $query->where('a.mr_cat_item_mcat_id',$maincatId);
-				})
-            ->when($itemId, function($query, $itemId) {
-			return $query->where('a.mr_cat_item_id',$itemId);
-				})
-            ->groupBy(['a.mr_booking_id',
-            	'b.unit_id',
-            	'a.id',
-            	'b.mr_buyer_b_id',
-            	'a.mr_supplier_sup_id',
-            	'a.order_id',
-            	'a.mr_order_bom_costing_booking_id',
-            	'a.mr_cat_item_mcat_id',
-            	'a.mr_cat_item_id',
-    	        'c.sup_name',
-    	        'e.mcat_name',
-    	        'd.item_name',
-    	        'g.clr_name',
-    	        'g.clr_id',
-    	        'h.art_name',
-    	        'a.art_id',
-    	        'a.size',
-    	        'f.consumption',
-    	        'f.extra_percent',
-    	        'f.uom',
-    	        'a.req_qty',
-    	        'a.booking_qty',
-    	        'a.booking_unit_price',
-    	        'a.booking_value',
-    	        'a.currency',
-    	        'a.delivery_date'])
-             ->get()
-             ->toArray();
-//  dd($booked);
-                 foreach ($pi as $key1 => $bs) {
-                   $bs->balanceqty=($bs->req_qty-$bs->total_booked);
-                  }
-
-    //   kdd($pi);
-
-                  // dd($pi);
-
-			return view('merch.proforma_invoice.get_items',
-				compact('pi'))->render();
-
-		} catch(\Exception $e) {
-			return $e->getMessage();
-		}
-	}
-
-	public function deleteFile($id){
-		$data['type'] = 'error';
-		try {
-
-			$mrFile = MrFile::findOrFail($id);
+        } else {
+            try {
+                $piMaster = new CmPiMaster();
+                $piMaster->mr_supplier_sup_id = $request->mr_supplier_sup_id;
+                $piMaster->mr_buyer_b_id = $request->mr_buyer_b_id;
+                $piMaster->unit_id = $request->unit_id;
+                $piMaster->pi_no = $request->pi_no;
+                $piMaster->pi_date = $request->pi_date;
+                $piMaster->pi_category = $request->pi_category;
+                $piMaster->pi_last_date = $request->pi_last_date;
+                $piMaster->ship_mode = $request->ship_mode;
+                $piMaster->pi_status = $request->pi_status;
+                $piMaster->total_pi_qty = $request->total_pi_qty;
+                $piMaster->total_pi_value = $request->total_pi_value;
+                $piMaster->created_by = auth()->user()->id;
+                $piMaster->save();
+
+                if ($piMaster->save()) {
+                    if (isset($request->upload_pi)) {
+                        if ($request->hasfile("upload_pi")) {
+                            foreach ($request->file("upload_pi") as $file) {
+                                $fileFullName =
+                                    uniqid() .
+                                    "-" .
+                                    $file->getClientOriginalName();
+                                $directory =
+                                    "assets/files/pi/" .
+                                    date("Y") .
+                                    "/" .
+                                    date("m") .
+                                    "/" .
+                                    date("d") .
+                                    "/";
+                                if (!is_dir($directory)) {
+                                    //Create our directory.
+                                    mkdir($directory, 755, true);
+                                }
+                                $file->move(
+                                    public_path($directory),
+                                    $fileFullName
+                                );
+                                $dataName[] = $directory . $fileFullName;
+                            }
+                        }
+
+                        for ($i = 0; $i < count($dataName); $i++) {
+                            DB::table("mr_file")->insert([
+                                "subject_id" => $piMaster->id,
+                                "subject_type" => "PI",
+                                "file" => $dataName[$i],
+                            ]);
+                        }
+                    }
+                }
+
+                if ($piMaster->id) {
+                    if (!empty($request->data) && is_array($request->data)) {
+                        for ($i = 0; $i < sizeof($request->data); $i++) {
+                            // foreach ($input['data'] as  $value) {
+                            $pidata = json_decode($request->data[$i]);
+
+                            //  dd($pidata);
+                            DB::table("cm_pi_details")->insert([
+                                "pi_id" => $piMaster->id,
+                                "booking_id" => $pidata->mr_booking_id,
+                                // 'unit_id'=>$pidata->unit_id,
+                                // 'mr_buyer_b_id'=>$pidata->mr_buyer_b_id,
+                                "order_id" => $pidata->order_id,
+                                "mr_supplier_sup_id" =>
+                                    $pidata->mr_supplier_sup_id,
+                                "mr_order_bom_costing_booking_id" =>
+                                    $pidata->mr_order_bom_costing_booking_id,
+                                "mr_cat_item_mcat_id" =>
+                                    $pidata->mr_cat_item_mcat_id,
+                                "mr_cat_item_id" => $pidata->mr_cat_item_id,
+                                "clr_id" => $pidata->clr_id,
+                                "art_id" => $pidata->art_id,
+                                "size" => $pidata->size,
+                                "consumption" => $pidata->consumption,
+                                "uom" => $pidata->uom,
+                                "req_qty" => $pidata->req_qty,
+                                "booking_qty" => $pidata->booking_qty,
+                                // 'booking_unit_price'=>$pidata->booking_unit_price,
+                                // 'booking_value'=>$pidata->booking_value,
+                                "currency" => $pidata->currency,
+                                "delivery_date" => $pidata->delivery_date,
+                                "pi_qty" => $request->piQty[$i],
+                                "pi_unit_price" => $request->piUnitPrice[$i],
+                                "pi_value" => $request->pi_value[$i],
+                            ]);
+                            // }
+
+                            // if ($request->piUnitPrice[$i] != null) {
+                            // 	$bookingTerms->term_title =$request->terms_title[$i];
+                            // }
+                            // if($request->pi_value[$i] != null){
+                            // 	$bookingTerms->term_details =$request->terms_details[$i];
+                            // }
+                        }
+                    }
+                }
+
+                toastr()->success("Successfully Saved");
+
+                return redirect("merch/proforma_invoice/");
+            } catch (\Exception $e) {
+                return back()
+                    ->withInput()
+                    ->with("error", $e->getMessage());
+
+                // return  $e->getMessage();
+            }
+        }
+    }
+
+    public function edit($pi_id)
+    {
+        try {
+            $piMaster = CmPiMaster::find($pi_id);
+
+            if ($piMaster != null) {
+                $piDetails = DB::table("cm_pi_details as a")
+                    ->select([
+                        "a.*",
+                        "b.mcat_name",
+                        "c.item_name",
+                        "d.art_name",
+                        "e.sup_name",
+                        "f.clr_name",
+                    ])
+                    ->leftJoin(
+                        "mr_material_category as b",
+                        "a.mr_cat_item_mcat_id",
+                        "b.mcat_id"
+                    )
+                    ->leftJoin("mr_cat_item as c", "a.mr_cat_item_id", "c.id")
+                    ->leftJoin("mr_article as d", "a.art_id", "d.id")
+                    ->leftJoin(
+                        "mr_supplier as e",
+                        "a.mr_supplier_sup_id",
+                        "e.sup_id"
+                    )
+                    ->leftJoin("mr_material_color as f", "a.clr_id", "f.clr_id")
+                    ->where("pi_id", $pi_id)
+                    ->get();
+                //  dd($piDetails);
+                $unitList = unit_by_id()->pluck("hr_unit_name", "hr_unit_id");
+                $buyerList = buyer_by_id()->pluck("b_name", "b_id");
+                $supplierList = Supplier::where(
+                    "sup_id",
+                    $piMaster->mr_supplier_sup_id
+                )->pluck("sup_name", "sup_id");
+
+                $valeus["subject_id"] = $pi_id;
+                $valeus["subject_type"] = "PI";
+                $fileName = MrFile::files($valeus);
+
+                return view(
+                    "merch.proforma_invoice.pi_booking_edit",
+                    compact(
+                        "pi_id",
+                        "supplierList",
+                        "unitList",
+                        "buyerList",
+                        "piMaster",
+                        "piDetails",
+                        "fileName"
+                    )
+                );
+            } else {
+                return back()->with("error", "PI Not Found");
+            }
+        } catch (\Exception $e) {
+            return back();
+        }
+    }
+
+    public function delete($pi_id)
+    {
+        try {
+            CmPiMaster::where("id", $pi_id)->delete();
+            PoBookingPi::where("cm_pi_master_id", $pi_id)->delete();
+            CmPiBom::where("cm_pi_master_id", $pi_id)->delete();
+            return redirect("merch/proforma_invoice/")->with(
+                "success",
+                "Proforma Invoice Deleted successfully!!"
+            );
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            return back()->with("error", $bug);
+        }
+    }
+
+    public function view($pi_id)
+    {
+        // dd($pi_id);
+        try {
+            // $unitList = unit_by_id()->pluck('hr_unit_name','hr_unit_id');
+            $buyerList = buyer_by_id()->pluck("b_name", "b_id");
+            //  dd($buyerList);
+            $piMaster = CmPiMaster::with("hr_unit")->find($pi_id);
+            if ($piMaster->ship_mode) {
+                $piMaster->ship_mode = DB::table("mbmcomm.setup_shipping_mode")
+                    ->where("id", $piMaster->ship_mode)
+                    ->value("shipping_mode_name");
+            } else {
+                $piMaster->ship_mode = "";
+            }
+
+            $extensions = [
+                ".pdf",
+                ".docx",
+                ".csv",
+                ".xls",
+                ".xlsx",
+                ".jpg",
+                ".jpeg",
+                ".png",
+                ".svg",
+                ".webp",
+            ];
+            $pi_files = collect(
+                DB::table("mr_file")
+                    ->where([
+                        "subject_id" => $pi_id,
+                        "subject_type" => "PI",
+                    ])
+                    ->get()
+            )->map(function ($q) use ($extensions) {
+                foreach ($extensions as $extension) {
+                    if (strpos($q->file, $extension) !== false) {
+                        $q->extension = $extension;
+                        if ($extension == ".pdf") {
+                            $q->icon =
+                                '<i class="fa fa-file-pdf-o text-danger fa-3x"></i>';
+                        } elseif ($extension == ".docx") {
+                            $q->icon =
+                                '<i class="fa fa-file-word-o text-primary fa-3x"></i>';
+                        } elseif (
+                            $extension == ".csv" ||
+                            $extension == ".xls" ||
+                            $extension == ".xlsx"
+                        ) {
+                            $q->icon =
+                                '<i class="fa fa-file-excel-o text-success fa-3x"></i>';
+                        } else {
+                            $q->icon =
+                                '<i class="fa fa-file-image-o fa-3x"></i>';
+                        }
+                    }
+                    $q->file_name = collect(explode("-", $q->file))->last();
+                    $q->file_path = url("/") . "/" . $q->file;
+                }
+                return $q;
+            });
+
+            //  dd($pi_files);
+            if ($piMaster != null) {
+                $piDetails = collect(
+                    DB::table("cm_pi_details as a")
+                        ->select([
+                            "a.*",
+                            "b.mcat_name",
+                            "c.item_name",
+                            "d.art_name",
+                            "d.construction",
+                            "e.sup_name",
+                            "f.clr_name",
+                            "h.stl_no",
+                            "mrb.booking_type",
+                            "uom.measurement_short_name",
+                            //'bcb.item_description', 'bcb.mr_article_id', 'bcb.uom', 'bcb.tex_count','uom.measurement_short_name','bcb.garments_qty'
+                        ])
+                        ->leftJoin(
+                            "mr_material_category as b",
+                            "a.mr_cat_item_mcat_id",
+                            "b.mcat_id"
+                        )
+                        ->leftJoin(
+                            "mr_cat_item as c",
+                            "a.mr_cat_item_id",
+                            "c.id"
+                        )
+                        ->leftJoin("mr_article as d", "a.art_id", "d.id")
+                        ->leftJoin(
+                            "mr_supplier as e",
+                            "a.mr_supplier_sup_id",
+                            "e.sup_id"
+                        )
+                        ->leftJoin(
+                            "mr_material_color as f",
+                            "a.clr_id",
+                            "f.clr_id"
+                        )
+                        ->leftJoin(
+                            "mr_order_entry as g",
+                            "a.order_id",
+                            "g.order_id"
+                        )
+                        ->leftJoin(
+                            "mr_style as h",
+                            "g.mr_style_stl_id",
+                            "h.stl_id"
+                        )
+                        ->leftJoin(
+                            "mr_booking as mrb",
+                            "a.booking_id",
+                            "mrb.id"
+                        )
+                        // ->leftJoin('mr_order_bom_costing_booking as bcb', 'a.mr_order_bom_costing_booking_id','bcb.id')
+                        ->leftJoin("uom", "a.uom", "uom.id")
+                        ->where("pi_id", $pi_id)
+                        ->get()
+                )->map(function ($q) {
+                    if ($q->booking_type == "order_costing") {
+                        $costing = DB::table("mr_order_bom_costing_booking")
+                            ->where("id", $q->mr_order_bom_costing_booking_id)
+                            ->first();
+                    } else {
+                        $costing = DB::table("mr_po_bom_costing_booking")
+                            ->where("id", $q->mr_order_bom_costing_booking_id)
+                            ->first();
+                    }
+                    $q->item_description = $costing
+                        ? $costing->item_description
+                        : "";
+                    $q->mr_article_id = $costing ? $costing->mr_article_id : "";
+                    $q->uom = $costing ? $costing->uom : "";
+                    $q->tex_count = $costing ? $costing->tex_count : "";
+                    $q->garments_qty = $costing ? $costing->garments_qty : "";
+                    return $q;
+                });
+
+                $pi_data = new stdClass();
+                $pi_data->pi_master = $piMaster;
+                $pi_data->pi_files = $pi_files;
+                $pi_data->unit_logo =
+                    url("/") . $piMaster->hr_unit->hr_unit_logo;
+                $pi_data->buyer = $buyerList[$piMaster->mr_buyer_b_id] ?? "";
+                $pi_data->supplier = collect($piDetails)->first()->sup_name;
+                $pi_data->pi_details = $piDetails;
+
+                $pi_data->fab_total_garments_qty = collect($piDetails)
+                    ->where("mcat_name", "Fabric")
+                    ->sum("garments_qty");
+                $pi_data->sw_total_garments_qty = collect($piDetails)
+                    ->where("mcat_name", "Sewing Accessories")
+                    ->sum("garments_qty");
+                $pi_data->fin_total_garments_qty = collect($piDetails)
+                    ->where("mcat_name", "Finishing Accessories")
+                    ->sum("garments_qty");
+
+                $pi_data->fab_total_booking_qty = collect($piDetails)
+                    ->where("mcat_name", "Fabric")
+                    ->sum("booking_qty");
+                $pi_data->sw_total_booking_qty = collect($piDetails)
+                    ->where("mcat_name", "Sewing Accessories")
+                    ->sum("booking_qty");
+                $pi_data->fin_total_booking_qty = collect($piDetails)
+                    ->where("mcat_name", "Finishing Accessories")
+                    ->sum("booking_qty");
+
+                $pi_data->fab_total_pi_qty = collect($piDetails)
+                    ->where("mcat_name", "Fabric")
+                    ->sum("pi_qty");
+                $pi_data->sw_total_pi_qty = collect($piDetails)
+                    ->where("mcat_name", "Sewing Accessories")
+                    ->sum("pi_qty");
+                $pi_data->fin_total_pi_qty = collect($piDetails)
+                    ->where("mcat_name", "Finishing Accessories")
+                    ->sum("pi_qty");
+
+                $pi_data->fab_total_pi_value = collect($piDetails)
+                    ->where("mcat_name", "Fabric")
+                    ->sum("pi_value");
+                $pi_data->sw_total_pi_value = collect($piDetails)
+                    ->where("mcat_name", "Sewing Accessories")
+                    ->sum("pi_value");
+                $pi_data->fin_total_pi_value = collect($piDetails)
+                    ->where("mcat_name", "Finishing Accessories")
+                    ->sum("pi_value");
+
+                $pi_data->grand_total_garments_qty =
+                    $pi_data->fab_total_garments_qty +
+                    $pi_data->sw_total_garments_qty +
+                    $pi_data->fin_total_garments_qty;
+                $pi_data->grand_total_booking_qty =
+                    $pi_data->fab_total_booking_qty +
+                    $pi_data->sw_total_booking_qty +
+                    $pi_data->fin_total_booking_qty;
+                $pi_data->grand_total_pi_qty =
+                    $pi_data->fab_total_pi_qty +
+                    $pi_data->sw_total_pi_qty +
+                    $pi_data->fin_total_pi_qty;
+                $pi_data->grand_total_pi_value =
+                    $pi_data->fab_total_pi_value +
+                    $pi_data->sw_total_pi_value +
+                    $pi_data->fin_total_pi_value;
+
+                $pi_data->total_pi_qty = $pi_data->grand_total_pi_qty;
+                $pi_data->total_pi_value = $pi_data->grand_total_pi_value;
+                $pi_data->get_article = article_by_id();
+                // dd($pi_data);
+                return view("common.pi_booking_view", compact("pi_data"));
+            } else {
+                return back()->with("error", "PI Not Found");
+            }
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            return back()->with("error", $bug);
+        }
+    }
+
+    public function update(Request $request)
+    {
+        //    dd($request->all());
+        $validator = Validator::make($request->all(), [
+            "pi_id" => "required",
+            "pi_no" => "required",
+            "pi_date" => "required",
+            "pi_category" => "required",
+            "ship_mode" => "required",
+            "pi_status" => "required",
+        ]);
+        //If Validation fails back to previous psage
+        if ($validator->fails()) {
+            return back()
+                ->withInput()
+                ->with("error", "Please fill the required fields!!");
+        }
+        try {
+            $piMaster = CmPiMaster::find($request->pi_id);
+            $piMaster->pi_no = $request->pi_no;
+            $piMaster->pi_date = $request->pi_date;
+            $piMaster->pi_category = $request->pi_category;
+            $piMaster->ship_mode = $request->ship_mode;
+            $piMaster->pi_status = $request->pi_status;
+            $piMaster->total_pi_qty = $request->total_pi_qty;
+            $piMaster->total_pi_value = $request->total_pi_value;
+            $piMaster->save();
+            //dd( $piMaster->id);
+            if ($piMaster->save()) {
+                if (isset($request->upload_pi)) {
+                    if ($request->hasfile("upload_pi")) {
+                        foreach ($request->file("upload_pi") as $file) {
+                            $fileFullName =
+                                uniqid() . "-" . $file->getClientOriginalName();
+                            $directory =
+                                "assets/files/pi/" .
+                                date("Y") .
+                                "/" .
+                                date("m") .
+                                "/" .
+                                date("d") .
+                                "/";
+                            if (!is_dir($directory)) {
+                                //Create our directory.
+                                mkdir($directory, 755, true);
+                            }
+                            $file->move(public_path($directory), $fileFullName);
+                            $dataName[] = $directory . $fileFullName;
+                        }
+                    }
+
+                    for ($i = 0; $i < count($dataName); $i++) {
+                        DB::table("mr_file")->insert([
+                            "subject_id" => $request->pi_id,
+                            "subject_type" => "PI",
+                            "file" => $dataName[$i],
+                        ]);
+                    }
+                }
+            }
+
+            if (!empty($request->id) && is_array($request->id)) {
+                for ($i = 0; $i < sizeof($request->id); $i++) {
+                    DB::table("cm_pi_details")
+                        ->where("id", $request->id[$i])
+                        ->update([
+                            "pi_qty" => $request->piQty[$i],
+                            "pi_unit_price" => $request->piUnitPrice[$i],
+                            "pi_value" => $request->pi_value[$i],
+                        ]);
+                }
+            }
+
+            toastr()->success("Proforma Invoice Updated Successfully");
+            return redirect()->back();
+        } catch (\Exception $e) {
+            return back()
+                ->withInput()
+                ->with("error", $e->getMessage());
+        }
+    }
+
+    public function checkPi(Request $request)
+    {
+        $status = "no";
+        try {
+            $getPi = CmPiMaster::where("pi_no", $request->pi_no)->first();
+            if ($getPi) {
+                $status = "yes";
+            }
+            return $status;
+        } catch (\Exception $e) {
+            return $status;
+        }
+    }
+    public function logFileWrite($message, $event_id)
+    {
+        $log_message =
+            date("Y-m-d H:i:s") .
+            " " .
+            Auth()->user()->associate_id .
+            " \"" .
+            $message .
+            "\" " .
+            $event_id .
+            PHP_EOL;
+        $log_message .= file_get_contents("assets/log.txt");
+        file_put_contents("assets/log.txt", $log_message);
+    }
+
+    public function getBookingItemwise(Request $request)
+    {
+        // dd($request->all());
+
+        $team = [];
+
+        $unitId = $request->unit_id;
+        // $orderId = $request->order_id;
+        $buyerId = $request->buyer_id;
+        $supId = $request->sup_id;
+        $booking_no = $request->booking_no;
+
+        $booked = DB::table("mr_booking as a")
+            ->select(
+                "a.mr_booking_id",
+                "b.unit_id",
+                "b.mr_buyer_b_id",
+                "a.mr_supplier_sup_id",
+                "a.order_id",
+                "a.mr_order_bom_costing_booking_id",
+                "a.mr_cat_item_mcat_id",
+                "a.mr_cat_item_id",
+                "c.sup_name",
+                "d.item_name",
+                "a.req_qty",
+                "a.delivery_date",
+                "a.id",
+                DB::raw("round(sum(a.booking_qty),2) as total_booked")
+            )
+            ->leftjoin("mr_order_entry as b", "a.order_id", "b.order_id")
+            ->leftJoin("mr_supplier as c", "a.mr_supplier_sup_id", "c.sup_id")
+            ->leftJoin("mr_cat_item as d", "a.mr_cat_item_id", "d.id")
+            ->when($unitId, function ($query, $unitId) {
+                return $query->where("b.unit_id", $unitId);
+            })
+            ->when($buyerId, function ($query, $buyerId) {
+                return $query->where("b.mr_buyer_b_id", $buyerId);
+            })
+            ->when($supId != null, function ($x) use ($supId) {
+                return $x->where("a.mr_supplier_sup_id", $supId);
+            })
+            ->when($booking_no != null, function ($x) use ($booking_no) {
+                return $x->where("a.mr_booking_id", $booking_no);
+            })
+            ->groupBy([
+                "a.mr_booking_id",
+                "b.unit_id",
+                "a.id",
+                "b.mr_buyer_b_id",
+                "a.mr_supplier_sup_id",
+                "a.order_id",
+                "a.mr_order_bom_costing_booking_id",
+                "a.mr_cat_item_mcat_id",
+                "a.mr_cat_item_id",
+                "c.sup_name",
+                "d.item_name",
+                "a.req_qty",
+                "a.delivery_date",
+            ])
+            ->get()
+            ->toArray();
+        // dd($booked);
+        foreach ($booked as $key1 => $bs) {
+            $bs->balanceqty = $bs->req_qty - $bs->total_booked;
+        }
+
+        // $orderListData = DB::table('mr_order_entry')->select([
+        // 	'order_id',
+        // 	'order_code'
+        // ])
+        // ->when($unitId, function($query, $unitId) {
+        // 	return $query->where('unit_id',$unitId);
+        // })
+        // ->when($buyerId, function($query, $buyerId) {
+        // 	return $query->where('mr_buyer_b_id',$buyerId);
+        // })
+        // ->pluck('order_code','order_id')
+        // ->toArray();
+        // $orderList = '<option value="">Select Order</option>';
+
+        // foreach($orderListData as $oId=>$oOrder) {
+        // 	$orderList .= '<option value="'.$oId.'">';
+        // 	$orderList .= $oOrder;
+        // 	$orderList .= '</option>';
+        // }
+
+        return view(
+            "merch.proforma_invoice.avalible_booking_list_render",
+            compact("booked")
+        )->render();
+    }
+
+    public function get_pi_booking_list($search_booking_no)
+    {
+        $booking_ids = DB::table("mr_booking_masters")
+            ->where("mr_booking_id", "LIKE", "%{$search_booking_no}%")
+            ->pluck("mr_booking_id");
+        return response()->json($booking_ids);
+    }
+
+    public function getBookingOrderList($booking_no)
+    {
+        $booking_master = DB::table("mr_booking_masters")
+            ->where("mr_booking_id", $booking_no)
+            ->first();
+        if ($booking_master) {
+            $booked = DB::table("mr_booking as a")
+                ->select(
+                    "a.mr_booking_id",
+                    "b.unit_id",
+                    "b.mr_buyer_b_id",
+                    "a.mr_supplier_sup_id",
+                    "a.order_id",
+                    "a.mr_order_bom_costing_booking_id",
+                    "a.mr_cat_item_mcat_id",
+                    "a.mr_cat_item_id",
+                    "c.sup_name",
+                    "d.item_name",
+                    "a.req_qty",
+                    "a.delivery_date",
+                    "a.id",
+                    DB::raw("round(sum(a.booking_qty),2) as total_booked")
+                )
+                ->leftjoin("mr_order_entry as b", "a.order_id", "b.order_id")
+                ->leftJoin(
+                    "mr_supplier as c",
+                    "a.mr_supplier_sup_id",
+                    "c.sup_id"
+                )
+                ->leftJoin("mr_cat_item as d", "a.mr_cat_item_id", "d.id")
+                ->where("a.mr_booking_id", $booking_no)
+                ->groupBy([
+                    "a.mr_booking_id",
+                    "b.unit_id",
+                    "a.id",
+                    "b.mr_buyer_b_id",
+                    "a.mr_supplier_sup_id",
+                    "a.order_id",
+                    "a.mr_order_bom_costing_booking_id",
+                    "a.mr_cat_item_mcat_id",
+                    "a.mr_cat_item_id",
+                    "c.sup_name",
+                    "d.item_name",
+                    "a.req_qty",
+                    "a.delivery_date",
+                ])
+                ->get()
+                ->toArray();
+            // dd($booked);
+            foreach ($booked as $key1 => $bs) {
+                $bs->balanceqty = $bs->req_qty - $bs->total_booked;
+            }
+            $booking_master->unit_id = collect($booked)->first()->unit_id;
+            $booking_master->booked = view(
+                "merch.proforma_invoice.avalible_booking_list_render",
+                compact("booked")
+            )->render();
+            return collect($booking_master)->all();
+        }
+    }
+
+    public function getBookingItemPi(Request $request)
+    {
+        //   dd($request->all());
+        try {
+            $team = [];
+
+            // $unitId  = $request->unit_id;
+            // // $orderId = $request->order_id;
+            // $buyerId = $request->buyer_id;
+            $supId = $request->supplier_id;
+            $bookingId = $request->booking_id;
+            $maincatId = $request->maincat_id;
+            $itemId = $request->item_id;
+            $id = $request->id;
+
+            $pi = DB::table("mr_booking as a")
+                ->select(
+                    "a.mr_booking_id",
+                    "b.unit_id",
+                    "a.id",
+                    "b.mr_buyer_b_id",
+                    "a.mr_supplier_sup_id",
+                    "a.order_id",
+                    "a.mr_order_bom_costing_booking_id",
+                    "a.mr_cat_item_mcat_id",
+                    "a.mr_cat_item_id",
+                    "c.sup_name",
+                    "e.mcat_name",
+                    "d.item_name",
+                    "g.clr_name",
+                    "g.clr_id",
+                    "h.art_name",
+                    "a.art_id",
+                    "a.size",
+                    "f.consumption",
+                    "f.extra_percent",
+                    "f.uom",
+                    "a.req_qty",
+                    "a.booking_qty",
+                    "a.booking_unit_price",
+                    "a.booking_value",
+                    "a.currency",
+                    "a.delivery_date",
+                    DB::raw("round(sum(a.booking_qty),2) as total_booked")
+                )
+                ->leftjoin("mr_order_entry as b", "a.order_id", "b.order_id")
+                ->leftJoin(
+                    "mr_supplier as c",
+                    "a.mr_supplier_sup_id",
+                    "c.sup_id"
+                )
+                ->leftJoin("mr_cat_item as d", "a.mr_cat_item_id", "d.id")
+                ->leftJoin(
+                    "mr_material_category as e",
+                    "a.mr_cat_item_mcat_id",
+                    "e.mcat_id"
+                )
+                ->leftJoin(
+                    "mr_order_bom_costing_booking as f",
+                    "a.mr_order_bom_costing_booking_id",
+                    "f.id"
+                )
+                ->leftJoin(
+                    "mr_material_color as g",
+                    "a.mr_material_color_id",
+                    "g.clr_id"
+                )
+                ->leftJoin("mr_article as h", "a.art_id", "h.id")
+                ->when($supId != null, function ($x) use ($supId) {
+                    return $x->where("a.mr_supplier_sup_id", $supId);
+                })
+                ->when($id, function ($query, $id) {
+                    return $query->where("a.id", $id);
+                })
+                ->when($maincatId, function ($query, $maincatId) {
+                    return $query->where("a.mr_cat_item_mcat_id", $maincatId);
+                })
+                ->when($itemId, function ($query, $itemId) {
+                    return $query->where("a.mr_cat_item_id", $itemId);
+                })
+                ->groupBy([
+                    "a.mr_booking_id",
+                    "b.unit_id",
+                    "a.id",
+                    "b.mr_buyer_b_id",
+                    "a.mr_supplier_sup_id",
+                    "a.order_id",
+                    "a.mr_order_bom_costing_booking_id",
+                    "a.mr_cat_item_mcat_id",
+                    "a.mr_cat_item_id",
+                    "c.sup_name",
+                    "e.mcat_name",
+                    "d.item_name",
+                    "g.clr_name",
+                    "g.clr_id",
+                    "h.art_name",
+                    "a.art_id",
+                    "a.size",
+                    "f.consumption",
+                    "f.extra_percent",
+                    "f.uom",
+                    "a.req_qty",
+                    "a.booking_qty",
+                    "a.booking_unit_price",
+                    "a.booking_value",
+                    "a.currency",
+                    "a.delivery_date",
+                ])
+                ->get()
+                ->toArray();
+            //  dd($booked);
+            foreach ($pi as $key1 => $bs) {
+                $bs->balanceqty = $bs->req_qty - $bs->total_booked;
+            }
+
+            //   kdd($pi);
+
+            // dd($pi);
+
+            return view(
+                "merch.proforma_invoice.get_items",
+                compact("pi")
+            )->render();
+        } catch (\Exception $e) {
+            return $e->getMessage();
+        }
+    }
+
+    public function deleteFile($id)
+    {
+        $data["type"] = "error";
+        try {
+            $mrFile = MrFile::findOrFail($id);
             $mrFile->delete();
-            $data['type'] = 'success';
-            $data['message']= 'File Deleted Successfully!';
+            $data["type"] = "success";
+            $data["message"] = "File Deleted Successfully!";
             return response($data);
-
-		} catch(\Exception $e) {
-			$data['message'] = $e->getMessage();
+        } catch (\Exception $e) {
+            $data["message"] = $e->getMessage();
             return response($data);
-		}
-	}
+        }
+    }
 
-	public function pIReport(Request $request,$pi_id)
+    public function pIReport(Request $request, $pi_id)
     {
         $data = $this->pIReportData($pi_id);
 
-		$view_type = $request['view_type'];
+        $view_type = $request["view_type"];
 
-        $pi_details_info = $data['pi_details_info'];
+        $pi_details_info = $data["pi_details_info"];
         $booking_order_id = $pi_details_info->order_id;
-        $pIMaster = $data['piMaster'];
-		$pi_no = $pIMaster->first()->pi_no;
-        $piDetails = $data['piDetails'];
+        $pIMaster = $data["piMaster"];
+        $pi_no = $pIMaster->first()->pi_no;
+        $piDetails = $data["piDetails"];
         $buyer_id = $pIMaster->first()->mr_buyer_b_id;
 
-		$greige_order_qty = collect($piDetails)->unique('order_code')->sum('greige_order_qty');
+        $greige_order_qty = collect($piDetails)
+            ->unique("order_code")
+            ->sum("greige_order_qty");
 
-        $reportType = $data['reportType'];
-		// dd($reportType);
+        $reportType = $data["reportType"];
+        // dd($reportType);
         $getTex = thread_tex_by_id();
-        $getShade =thread_shade_by_id();
+        $getShade = thread_shade_by_id();
         $color = material_color_by_id();
         $size = size_by_id();
         $brandList = brand_by_id();
@@ -1392,95 +1811,131 @@ class ProformaInvoiceController extends Controller
         $tape_color = tape_color_by_id();
         $article = article_by_id();
         $uom = uom_by_id();
-        $thread_brand = DB::table('mr_thread_brand')->get()->keyBy('id');
+        $thread_brand = DB::table("mr_thread_brand")
+            ->get()
+            ->keyBy("id");
         // dd($thread_brand);
         $total_pi_qty_master = $pIMaster->first()->total_pi_qty;
 
-
-
-
-        $mr_pi_ids = collect($piDetails)->pluck('id')->unique();
-        $items = collect($piDetails)->pluck('item_name','mr_cat_item_id')->unique();
-        if(sizeof($items)>1){
-            $item_name = implode(', ', $items->all());
-        }else{
+        $mr_pi_ids = collect($piDetails)
+            ->pluck("id")
+            ->unique();
+        $items = collect($piDetails)
+            ->pluck("item_name", "mr_cat_item_id")
+            ->unique();
+        if (sizeof($items) > 1) {
+            $item_name = implode(", ", $items->all());
+        } else {
             $item_name = $items->first();
         }
         $pi_items_id = $items->keys();
 
-        $order_codes = collect($piDetails)->pluck('order_code','order_id')->unique();
+        $order_codes = collect($piDetails)
+            ->pluck("order_code", "order_id")
+            ->unique();
 
-        $pi_ref_no = implode(',',$order_codes->all());
-
+        $pi_ref_no = implode(",", $order_codes->all());
 
         $order_ids = $order_codes->keys();
 
+        $sales_contract_no = "";
+        $file_no = "";
+        $file_info = DB::table("cm_file")
+            ->get()
+            ->pluck("file_no", "id");
 
-		$sales_contract_no = '';
-		$file_no = '';
-		$file_info = DB::table('cm_file')->get()->pluck('file_no','id');
-
-		if(count($order_ids) > 0)
-		{
-			$sales_contract = DB::table('cm_sales_contract_order as sco')
-							->leftJoin('cm_sales_contract as sc','sco.cm_sales_contract_id','sc.id')
-							->whereIn('sco.mr_order_entry_order_id',$order_ids)
-							->select('sc.lc_contract_no','sc.file_no_id')
-							->get();
-			if(!$sales_contract->isEmpty())
-			{
-				$sales_contract_no = collect($sales_contract)->first()->lc_contract_no;
-				$file_id  = collect($sales_contract)->first()->file_no_id;
-				$file_no = isset($file_info[$file_id])? $file_info[$file_id] : '';
-			}
-		}
-
-		$booking_id = collect($piDetails)->pluck('booking_id')->first();
-
-        $mr_booking_info = DB::table('mr_booking')->where('id',$booking_id)->select('mr_booking_id','mr_order_bom_costing_booking_id','booking_type')->first();
-
-		$booking_no = $mr_booking_info != null?$mr_booking_info->mr_booking_id:'';
-
-        $booking_master_info = DB::table('mr_booking_masters')->where('mr_booking_id',$booking_no)->get();
-
-
-
-		$booking_master_zipper_uom = isset($booking_master_info->first()->zipper_uom) ? $booking_master_info->first()->zipper_uom:0;
-		$zipper_uom = '';
-
-        if($booking_master_zipper_uom != 0){
-
-            $zipper_uom =  $uom[$booking_master_zipper_uom]->measurement_name;
+        if (count($order_ids) > 0) {
+            $sales_contract = DB::table("cm_sales_contract_order as sco")
+                ->leftJoin(
+                    "cm_sales_contract as sc",
+                    "sco.cm_sales_contract_id",
+                    "sc.id"
+                )
+                ->whereIn("sco.mr_order_entry_order_id", $order_ids)
+                ->select("sc.lc_contract_no", "sc.file_no_id")
+                ->get();
+            if (!$sales_contract->isEmpty()) {
+                $sales_contract_no = collect($sales_contract)->first()
+                    ->lc_contract_no;
+                $file_id = collect($sales_contract)->first()->file_no_id;
+                $file_no = isset($file_info[$file_id])
+                    ? $file_info[$file_id]
+                    : "";
+            }
         }
-		$pi_uom_id = collect($piDetails)->pluck('pi_uom')->first();
 
-		// $booking_info_all = DB::table('mr_booking')->where('mr_booking_id',$booking_no)->select('*')->get();
-		// dd($booking_info_all);
+        $booking_id = collect($piDetails)
+            ->pluck("booking_id")
+            ->first();
 
-        $po_info = DB::table('mr_purchase_order')
-        ->whereIn('mr_order_entry_order_id',$order_ids)
-        ->select('po_no')->get()->unique()->values();
+        $mr_booking_info = DB::table("mr_booking")
+            ->where("id", $booking_id)
+            ->select(
+                "mr_booking_id",
+                "mr_order_bom_costing_booking_id",
+                "booking_type"
+            )
+            ->first();
+
+        $booking_no = $mr_booking_info->mr_booking_id;
+
+        $booking_master_info = DB::table("mr_booking_masters")
+            ->where("mr_booking_id", $booking_no)
+            ->get();
+
+        $booking_master_zipper_uom = isset(
+            $booking_master_info->first()->zipper_uom
+        )
+            ? $booking_master_info->first()->zipper_uom
+            : 0;
+        $zipper_uom = "";
+
+        if ($booking_master_zipper_uom != 0) {
+            $zipper_uom = $uom[$booking_master_zipper_uom]->measurement_name;
+        }
+        $pi_uom_id = collect($piDetails)
+            ->pluck("pi_uom")
+            ->first();
+
+        // $booking_info_all = DB::table('mr_booking')->where('mr_booking_id',$booking_no)->select('*')->get();
+        // dd($booking_info_all);
+
+        $po_info = DB::table("mr_purchase_order")
+            ->whereIn("mr_order_entry_order_id", $order_ids)
+            ->select("po_no")
+            ->get()
+            ->unique()
+            ->values();
 
         // $po_info = new stdClass();
-        $po_no = implode(',',array_column($po_info->all(), 'po_no'));
+        $po_no = implode(",", array_column($po_info->all(), "po_no"));
 
-        $order_style = collect($piDetails)->pluck('stl_id')->unique();
-        $style_info = DB::table('mr_style')->whereIn('stl_id',$order_style)
-        ->select('stl_no','mr_season_se_id','stl_year')->get();
+        $order_style = collect($piDetails)
+            ->pluck("stl_id")
+            ->unique();
+        $style_info = DB::table("mr_style")
+            ->whereIn("stl_id", $order_style)
+            ->select("stl_no", "mr_season_se_id", "stl_year")
+            ->get();
 
-        $stl_no = implode(',',array_column($style_info->all(), 'stl_no'));
+        $stl_no = implode(",", array_column($style_info->all(), "stl_no"));
 
-        if(sizeof($style_info)>1){
-                $season_info = [];
-                for($i = 0; $i < sizeof($style_info) ; $i++){
-                    $season_info[] =  $getSeason[$style_info[$i]->mr_season_se_id]->se_name . '-' .$style_info[$i]->stl_year;
-                }
-                $season = array_unique($season_info);
-                $season = implode(',',$season);
-
-            }else{
-                $season =  $getSeason[$style_info->first()->mr_season_se_id]->se_name . '-'. $style_info->first()->stl_year;
+        if (sizeof($style_info) > 1) {
+            $season_info = [];
+            for ($i = 0; $i < sizeof($style_info); $i++) {
+                $season_info[] =
+                    $getSeason[$style_info[$i]->mr_season_se_id]->se_name .
+                    "-" .
+                    $style_info[$i]->stl_year;
             }
+            $season = array_unique($season_info);
+            $season = implode(",", $season);
+        } else {
+            $season =
+                $getSeason[$style_info->first()->mr_season_se_id]->se_name .
+                "-" .
+                $style_info->first()->stl_year;
+        }
 
         // if($reportType == 'Fabric'){
 
@@ -1497,242 +1952,458 @@ class ProformaInvoiceController extends Controller
         // dd($booking_date,$greige_date);
         // dd($booking_ref);
 
-        if($reportType == 'Thread'){
-            $query = DB::table('cm_pi_size_details as mbd')
-            ->where('cm_pi_details_id', $pi_details_info->id)
-            ->select('mbd.clr_id','mbd.size_id','mbd.shade_id','mbd.pi_qty',
-            'mbd.garment_qty','mbd.pi_unit_consumption','mbd.pi_price','mbd.brand','mbd.po_id','mbd.tex_id','mbd.remarks','mbd.pi_value');
-			$query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
-			->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as po_garment_qty');
+        if ($reportType == "Thread") {
+            $query = DB::table("cm_pi_size_details as mbd")
+                ->where("cm_pi_details_id", $pi_details_info->id)
+                ->select(
+                    "mbd.clr_id",
+                    "mbd.size_id",
+                    "mbd.shade_id",
+                    "mbd.pi_qty",
+                    "mbd.garment_qty",
+                    "mbd.pi_unit_consumption",
+                    "mbd.pi_price",
+                    "mbd.brand",
+                    "mbd.po_id",
+                    "mbd.tex_id",
+                    "mbd.remarks",
+                    "mbd.pi_value"
+                );
+            $query
+                ->leftJoin(
+                    "mr_purchase_order as mpo",
+                    "mbd.po_id",
+                    "=",
+                    "mpo.po_id"
+                )
+                ->addSelect(
+                    "mpo.remarks as pc_nine",
+                    "mpo.clr_id as pcnine_color_id",
+                    "mpo.po_qty as po_garment_qty"
+                );
             $query = $query->get();
 
-            $getDetails = $query->groupBy('clr_id')->map(function($q,$key){
-                $colorGroup = new stdClass;
-                $colorGroup->colors = collect($q)->groupBy('shade_id')->map(function ($i) {
-                    $shadeGroup = new stdClass;
-                    $shadeGroup->shades = collect($i);
-                    $shadeGroup->shadeRowSpan = collect($i)->count();
-                    return $shadeGroup;
-                })->values()->all();
-                $colorGroup->colorRowSpan = collect($q)->count();
-                return $colorGroup;
-            })->values();
+            $getDetails = $query
+                ->groupBy("clr_id")
+                ->map(function ($q, $key) {
+                    $colorGroup = new stdClass();
+                    $colorGroup->colors = collect($q)
+                        ->groupBy("shade_id")
+                        ->map(function ($i) {
+                            $shadeGroup = new stdClass();
+                            $shadeGroup->shades = collect($i);
+                            $shadeGroup->shadeRowSpan = collect($i)->count();
+                            return $shadeGroup;
+                        })
+                        ->values()
+                        ->all();
+                    $colorGroup->colorRowSpan = collect($q)->count();
+                    return $colorGroup;
+                })
+                ->values();
 
             // dd($getDetails);
-        }else if($reportType == 'Others' || $reportType == 'Fabric'){
+        } elseif ($reportType == "Others" || $reportType == "Fabric") {
             $getDetails = $piDetails;
             // dd($getDetails);
-
-        }else{
-            if($reportType == 'Zipper' || $reportType == 'Hidden Zipper')
-            {
-                $getItems = DB::table('cm_pi_zipper_details as mbd')
-                ->select('mbd.*','mpo.remarks as pc_nine')
-                ->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
-                ->where('mbd.cm_pi_details_id', $pi_details_info->id)
-                ->orderBy('mbd.id','asc')
-                ->get();
+        } else {
+            if ($reportType == "Zipper" || $reportType == "Hidden Zipper") {
+                $getItems = DB::table("cm_pi_zipper_details as mbd")
+                    ->select("mbd.*", "mpo.remarks as pc_nine")
+                    ->leftJoin(
+                        "mr_purchase_order as mpo",
+                        "mbd.po_id",
+                        "=",
+                        "mpo.po_id"
+                    )
+                    ->where("mbd.cm_pi_details_id", $pi_details_info->id)
+                    ->orderBy("mbd.id", "asc")
+                    ->get();
                 // dd($getItems);
-                $getDetails = (object)[];
-                $getDetails->items = collect($getItems)->groupBy('clr_id')->map(function($q){
-                    $color = (object)[];
-                    $color->clr_id = collect($q)->first()->clr_id;
-                    $color->pc_nine = collect($q)->first()->pc_nine;
-                    $color->teeth_color = collect($q)->first()->teeth_color;
-                    $color->puller_color = collect($q)->first()->puller_color;
-                    $color->tape = collect($q)->groupBy('tape_id')->map(function($t){
-                        $tape = (object)[];
-                        $tape->tape_id = collect($t)->first()->tape_id;
-                        $tape->sizes = collect($t)->map(function($s){
-                            $product_size = explode(',',$s->mr_product_size_name);
-                            $sizes =  [];
-                            if(count($product_size) > 0){
+                $getDetails = (object) [];
+                $getDetails->items = collect($getItems)
+                    ->groupBy("clr_id")
+                    ->map(function ($q) {
+                        $color = (object) [];
+                        $color->clr_id = collect($q)->first()->clr_id;
+                        $color->pc_nine = collect($q)->first()->pc_nine;
+                        $color->teeth_color = collect($q)->first()->teeth_color;
+                        $color->puller_color = collect(
+                            $q
+                        )->first()->puller_color;
+                        $color->tape = collect($q)
+                            ->groupBy("tape_id")
+                            ->map(function ($t) {
+                                $tape = (object) [];
+                                $tape->tape_id = collect($t)->first()->tape_id;
+                                $tape->sizes = collect($t)->map(function ($s) {
+                                    $product_size = explode(
+                                        ",",
+                                        $s->mr_product_size_name
+                                    );
+                                    $sizes = [];
+                                    if (count($product_size) > 0) {
+                                        foreach (
+                                            $product_size
+                                            as $key => $value
+                                        ) {
+                                            $size_name = preg_split(
+                                                "/(\/| \?|=|X|x|-)/",
+                                                $value
+                                            )[0];
+                                            $check_size = preg_split(
+                                                "/(\/| \?|=|X|x|-)/",
+                                                $value
+                                            );
+                                            $check_size_integer = end(
+                                                $check_size
+                                            );
+                                            $sizes[] = !(int) $check_size_integer
+                                                ? $value
+                                                : $check_size_integer;
+                                        }
+                                    }
 
-                                foreach ($product_size as $key => $value) {
-                                    $size_name = preg_split("/(\/| \?|=|X|x|-)/", $value)[0];
-                                    $check_size = preg_split("/(\/| \?|=|X|x|-)/", $value);
-                                    $check_size_integer = end($check_size);
-                                    $sizes[] = !(int) $check_size_integer ? $value : $check_size_integer;
-                                }
-                            }
+                                    $s->mr_product_size_name =
+                                        count($sizes) > 0
+                                            ? rtrim(implode(", ", $sizes), ",")
+                                            : "";
 
-                            $s->mr_product_size_name = count($sizes) > 0 ? rtrim(implode(', ',$sizes),',') : '';
+                                    return $s;
+                                });
+                                $tape->rowSpan = count($t);
+                                return $tape;
+                            })
+                            ->values();
+                        $color->rowSpan = count($q);
+                        return $color;
+                    })
+                    ->values();
 
-                            return $s;
-                        });
-                        $tape->rowSpan = count($t);
-                        return $tape;
-                    })->values();
-                    $color->rowSpan = count($q);
-                    return $color;
-                })->values();
-
-                $getDetails->rowSpan = collect($getDetails->items)->sum('rowSpan');
+                $getDetails->rowSpan = collect($getDetails->items)->sum(
+                    "rowSpan"
+                );
                 // dd($getDetails);
-
-            }else{
-                $query = DB::table('mr_booking_details as mbd')
-                ->where('mbd.booking_id', $pi_details_info->id)
-                ->select('mbd.crl_id','mbd.tape_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty','mbd.garment_qty','mbd.unit_consumption','mbd.price','mbd.description','mbd.brand','mbd.po_id','mbd.teeth_color','mbd.puller_color');
-                if ($booking_category == 'Assort') {
-                    $query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
-                    ->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as po_garment_qty');
+            } else {
+                $query = DB::table("mr_booking_details as mbd")
+                    ->where("mbd.booking_id", $pi_details_info->id)
+                    ->select(
+                        "mbd.crl_id",
+                        "mbd.tape_id",
+                        "mbd.size_id",
+                        "mbd.size_length",
+                        "mbd.shade_id",
+                        "mbd.tex_id",
+                        "mbd.qty",
+                        "mbd.garment_qty",
+                        "mbd.unit_consumption",
+                        "mbd.price",
+                        "mbd.description",
+                        "mbd.brand",
+                        "mbd.po_id",
+                        "mbd.teeth_color",
+                        "mbd.puller_color"
+                    );
+                if ($booking_category == "Assort") {
+                    $query
+                        ->leftJoin(
+                            "mr_purchase_order as mpo",
+                            "mbd.po_id",
+                            "=",
+                            "mpo.po_id"
+                        )
+                        ->addSelect(
+                            "mpo.remarks as pc_nine",
+                            "mpo.clr_id as pcnine_color_id",
+                            "mpo.po_qty as po_garment_qty"
+                        );
                 }
                 $getDetails = $query->get();
             }
 
             // dd($request->export);
-            if ($request->export != 'mesaurementPdf' && $request->export != 'mesaurementExcel' && $request->export != 'pdf' &&  $reportType != 'Zipper' && $reportType != 'Hidden Zipper'){
+            if (
+                $request->export != "mesaurementPdf" &&
+                $request->export != "mesaurementExcel" &&
+                $request->export != "pdf" &&
+                $reportType != "Zipper" &&
+                $reportType != "Hidden Zipper"
+            ) {
                 $getDetails = collect($getDetails)->chunk(10);
             }
-
         }
         // dd($getDetails);
-        $styleWash = $data['styleWash'];
-        $poNo = $data['poNo'];
-        $garment_exfactory_date = $data['garment_exfactory_date'];
-        $supplierTerms = $data['supplierTerms'];
-        $userName = $data['userName'];
+        $styleWash = $data["styleWash"];
+        $poNo = $data["poNo"];
+        $garment_exfactory_date = $data["garment_exfactory_date"];
+        $supplierTerms = $data["supplierTerms"];
+        $userName = $data["userName"];
         // $totalBooking = $data['totalBooking'];
         // $totalPrice = $data['totalPrice'];
-        $uniqueBooking = $data['uniqueBooking'];
-        $orderQty = $data['orderQty'];
+        $uniqueBooking = $data["uniqueBooking"];
+        $orderQty = $data["orderQty"];
         $export = $request->export;
 
-		// dd($reportType,$getDetails,$piDetails);
+        // dd($reportType,$getDetails,$piDetails);
 
-                    $pIMasterInformation = view("merch.pi.get_other_pi_master_information", compact('pIMaster','styleWash','userName','item_name','buyer_id','pi_id','poNo','pi_ref_no','garment_exfactory_date','season','stl_no','sales_contract_no','booking_no','greige_order_qty','file_no'))->render();
+        $pIMasterInformation = view(
+            "merch.pi.get_other_pi_master_information",
+            compact(
+                "pIMaster",
+                "styleWash",
+                "userName",
+                "item_name",
+                "buyer_id",
+                "pi_id",
+                "poNo",
+                "pi_ref_no",
+                "garment_exfactory_date",
+                "season",
+                "stl_no",
+                "sales_contract_no",
+                "booking_no",
+                "greige_order_qty",
+                "file_no"
+            )
+        )->render();
 
-            switch ($reportType) {
-                case 'Fabric':
-
-                    $reportDetails = view('merch.pi.get_fabric_pi_report', compact('piDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','brandList','getSeason','color','buyer_id','article','greige_order_qty','pi_uom_id','uom','pIMaster'))->render();
-                    break;
-                case 'Zipper':
-                        $reportDetails = view('merch.pi.get_pi_zipper_report', compact('piDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color','brandList','getSeason','color','buyer_id','article','export','greige_order_qty','zipper_uom','pIMaster'))->render();
-                    break;
-                case 'Thread':
-                    $reportDetails = view('merch.pi.get_pi_thread_report', compact('piDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','getShade','brandList','getSeason','color','buyer_id','article','greige_order_qty','thread_brand','pIMaster'))->render();
-                    break;
-                default:
-                     //Others
-                     $reportDetails = view('merch.pi.get_pi_others_report', compact('piDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','brandList','getSeason','color','buyer_id','article','greige_order_qty','pi_uom_id','uom','pIMaster'))->render();
-            }
-
-
-
-
-        if ($request->export == 'pdf') {
-            $pdf = PDF::loadView('merch.pi.pi_report_pdf', compact('pIMaster','pIMasterInformation','reportDetails','styleWash', 'userName','reportType','pi_id','supplierTerms'));
-            return $pdf->download('pi-report-'.$pi_no.'.pdf');
+        switch ($reportType) {
+            case "Fabric":
+                $reportDetails = view(
+                    "merch.pi.get_fabric_pi_report",
+                    compact(
+                        "piDetails",
+                        "uniqueBooking",
+                        "orderQty",
+                        "getDetails",
+                        "size",
+                        "brandList",
+                        "getSeason",
+                        "color",
+                        "buyer_id",
+                        "article",
+                        "greige_order_qty",
+                        "pi_uom_id",
+                        "uom",
+                        "pIMaster"
+                    )
+                )->render();
+                break;
+            case "Zipper":
+                $reportDetails = view(
+                    "merch.pi.get_pi_zipper_report",
+                    compact(
+                        "piDetails",
+                        "uniqueBooking",
+                        "orderQty",
+                        "getDetails",
+                        "size",
+                        "tape_color",
+                        "brandList",
+                        "getSeason",
+                        "color",
+                        "buyer_id",
+                        "article",
+                        "export",
+                        "greige_order_qty",
+                        "zipper_uom",
+                        "pIMaster"
+                    )
+                )->render();
+                break;
+            case "Thread":
+                $reportDetails = view(
+                    "merch.pi.get_pi_thread_report",
+                    compact(
+                        "piDetails",
+                        "uniqueBooking",
+                        "orderQty",
+                        "getDetails",
+                        "size",
+                        "getTex",
+                        "getShade",
+                        "brandList",
+                        "getSeason",
+                        "color",
+                        "buyer_id",
+                        "article",
+                        "greige_order_qty",
+                        "thread_brand",
+                        "pIMaster"
+                    )
+                )->render();
+                break;
+            default:
+                //Others
+                $reportDetails = view(
+                    "merch.pi.get_pi_others_report",
+                    compact(
+                        "piDetails",
+                        "uniqueBooking",
+                        "orderQty",
+                        "getDetails",
+                        "size",
+                        "brandList",
+                        "getSeason",
+                        "color",
+                        "buyer_id",
+                        "article",
+                        "greige_order_qty",
+                        "pi_uom_id",
+                        "uom",
+                        "pIMaster"
+                    )
+                )->render();
         }
 
+        if ($request->export == "pdf") {
+            $pdf = PDF::loadView(
+                "merch.pi.pi_report_pdf",
+                compact(
+                    "pIMaster",
+                    "pIMasterInformation",
+                    "reportDetails",
+                    "styleWash",
+                    "userName",
+                    "reportType",
+                    "pi_id",
+                    "supplierTerms"
+                )
+            );
+            return $pdf->download("pi-report-" . $pi_no . ".pdf");
+        }
 
-        return view("merch.pi.pi_report", compact('pIMaster','pIMasterInformation','reportDetails','styleWash', 'userName','reportType','pi_id','view_type','supplierTerms'));
+        return view(
+            "merch.pi.pi_report",
+            compact(
+                "pIMaster",
+                "pIMasterInformation",
+                "reportDetails",
+                "styleWash",
+                "userName",
+                "reportType",
+                "pi_id",
+                "view_type",
+                "supplierTerms"
+            )
+        );
     }
-
 
     protected function pIReportData($pi_id)
     {
         $data = [];
-        $pIMaster = DB::table('cm_pi_master as a')
-        ->select([
-            'a.*',
-            'b.sup_id',
-            'b.sup_name',
-            'mscpi.scp_details',
-            'c.b_name',
-            'd.hr_unit_name',
-            'd.hr_unit_address',
-            'd.hr_unit_telephone',
-            'd.hr_unit_logo',
-        ])
-        ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
-        ->leftJoin('mr_sup_contact_person_info as mscpi', 'b.sup_id', 'mscpi.sup_id')
-        ->leftJoin('mr_buyer as c', 'a.mr_buyer_b_id', 'c.b_id')
-        ->leftJoin('hr_unit as d', 'a.unit_id', 'd.hr_unit_id')
-        ->where('a.id', $pi_id)
-        ->get();
-// dd($pIMaster);
+        $pIMaster = DB::table("cm_pi_master as a")
+            ->select([
+                "a.*",
+                "b.sup_id",
+                "b.sup_name",
+                "mscpi.scp_details",
+                "c.b_name",
+                "d.hr_unit_name",
+                "d.hr_unit_address",
+                "d.hr_unit_telephone",
+                "d.hr_unit_logo",
+            ])
+            ->leftJoin("mr_supplier as b", "a.mr_supplier_sup_id", "b.sup_id")
+            ->leftJoin(
+                "mr_sup_contact_person_info as mscpi",
+                "b.sup_id",
+                "mscpi.sup_id"
+            )
+            ->leftJoin("mr_buyer as c", "a.mr_buyer_b_id", "c.b_id")
+            ->leftJoin("hr_unit as d", "a.unit_id", "d.hr_unit_id")
+            ->where("a.id", $pi_id)
+            ->get();
+        // dd($pIMaster);
         // $booking_category = $bookingMaster->first()->category;
-        $pi_details_info = DB::table('cm_pi_details as a')
-			->where('a.pi_id', $pi_id)
+        $pi_details_info = DB::table("cm_pi_details as a")
+            ->where("a.pi_id", $pi_id)
             ->first();
 
         // $booking_type = $pi_details_info->booking_type;
         $pi_cat_id = $pi_details_info->mr_cat_item_mcat_id;
         $pi_item_id = $pi_details_info->mr_cat_item_id;
-        $reportType = 'Others';
+        $reportType = "Others";
 
         switch (true) {
-            case ($pi_cat_id==1):
-                $reportType = 'Fabric';
+            case $pi_cat_id == 1:
+                $reportType = "Fabric";
                 break;
-            case ($pi_cat_id== 2 && ($pi_item_id == 26 || $pi_item_id == 586)):
+            case $pi_cat_id == 2 && ($pi_item_id == 26 || $pi_item_id == 586):
                 //zipper
-                $reportType = 'Zipper';
+                $reportType = "Zipper";
                 break;
-            case ($pi_cat_id== 2 && $pi_item_id == 167):
+            case $pi_cat_id == 2 && $pi_item_id == 167:
                 //Thread
-                $reportType = 'Thread';
+                $reportType = "Thread";
                 break;
             default:
                 //Others
-                $reportType = 'Others';
+                $reportType = "Others";
         }
 
-        $query = DB::table('cm_pi_details as a')
+        $query = DB::table("cm_pi_details as a")
 
-            ->leftJoin('mr_order_entry as b', 'a.order_id', 'b.order_id')
-            ->leftJoin('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
-            ->leftJoin('mr_cat_item as f', 'a.mr_cat_item_id', 'f.id')
-            ->where('a.pi_id', $pi_id);
-
+            ->leftJoin("mr_order_entry as b", "a.order_id", "b.order_id")
+            ->leftJoin("mr_style as c", "b.mr_style_stl_id", "c.stl_id")
+            ->leftJoin("mr_cat_item as f", "a.mr_cat_item_id", "f.id")
+            ->where("a.pi_id", $pi_id);
 
         // if ($booking_type == 'order_costing') {
         //     $query->leftJoin('mr_order_bom_costing_booking as h', 'a.mr_order_bom_costing_booking_id', 'h.id')
         //     ->leftJoin('mr_article as i', 'h.mr_article_id', 'i.id');
         // }
 
-
         // if ($booking_type == 'po_costing') {
         //     $query->leftJoin('mr_po_bom_costing_booking as h', 'a.mr_order_bom_costing_booking_id', 'h.id')
         //     ->leftJoin('mr_article as i', 'h.mr_article_id', 'i.id');
         // }
 
-
         $query->select([
-            'a.id',
-            'a.pi_id',
-            'a.pi_qty',
-            'a.pi_value as greige_pi_value',
-            'a.size as greige_size',
-            'a.pi_unit_price as greige_unit_price',
-            'a.mr_cat_item_id',
-            'a.order_id',
-            'a.delivery_date',
-            'a.art_id',
-            'a.hs_code',
-            'a.booking_id',
-            'a.clr_id as material_clr_id',
-            'a.uom as pi_uom',
-            'b.order_code',
-            'b.order_qty as greige_order_qty',
-            'b.mr_season_se_id',
-            'b.order_delivery_date',
-            'b.product_no',
-            'c.stl_id',
-            'c.stl_no',
-            'c.stl_year',
-            'c.mr_brand_br_id',
-            'f.item_name'
-
-
+            "a.id",
+            "a.pi_id",
+            "a.pi_qty",
+            "a.pi_value as greige_pi_value",
+            "a.size as greige_size",
+            "a.pi_unit_price as greige_unit_price",
+            "a.mr_cat_item_id",
+            "a.order_id",
+            "a.delivery_date",
+            "a.art_id",
+            "a.hs_code",
+            "a.booking_id",
+            "a.clr_id as material_clr_id",
+            "a.uom as pi_uom",
+            "b.order_code",
+            "b.order_qty as greige_order_qty",
+            "b.mr_season_se_id",
+            "b.order_delivery_date",
+            "b.product_no",
+            "c.stl_id",
+            "c.stl_no",
+            "c.stl_year",
+            "c.mr_brand_br_id",
+            "f.item_name",
         ]);
 
-        if($reportType == 'Others' || $reportType == 'Fabric'){
-            $query->leftJoin('cm_pi_size_details as mbd', 'a.id', 'mbd.cm_pi_details_id')
-            ->addSelect('mbd.clr_id','mbd.size_id','mbd.shade_id','mbd.tex_id','mbd.pi_qty as qty','mbd.pi_price as price','mbd.pi_value','mbd.brand','mbd.po_id');
+        if ($reportType == "Others" || $reportType == "Fabric") {
+            $query
+                ->leftJoin(
+                    "cm_pi_size_details as mbd",
+                    "a.id",
+                    "mbd.cm_pi_details_id"
+                )
+                ->addSelect(
+                    "mbd.clr_id",
+                    "mbd.size_id",
+                    "mbd.shade_id",
+                    "mbd.tex_id",
+                    "mbd.pi_qty as qty",
+                    "mbd.pi_price as price",
+                    "mbd.pi_value",
+                    "mbd.brand",
+                    "mbd.po_id"
+                );
         }
 
         // if ($booking_category == 'Assort') {
@@ -1740,10 +2411,8 @@ class ProformaInvoiceController extends Controller
         //     ->addSelect('j.crl_id','j.size_id','j.size_length','j.shade_id','j.tex_id','j.qty','j.unit_consumption','j.price','j.description','j.brand','j.po_id');
         // }
 
-
-
         $piDetails = $query->get();
-    //    dd($piDetails);
+        //    dd($piDetails);
 
         //  $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;
 
@@ -1752,83 +2421,110 @@ class ProformaInvoiceController extends Controller
         $styleId = $piDetails->first()->stl_id;
         $orderId = $piDetails->first()->order_id;
 
-        $poNo = DB::table('mr_purchase_order as a')
-            ->select([
-                'a.po_no',
-            ])
-            ->where('a.mr_order_entry_order_id', $orderId)
-            ->get()->pluck('po_no')->unique()->toArray();
+        $poNo = DB::table("mr_purchase_order as a")
+            ->select(["a.po_no"])
+            ->where("a.mr_order_entry_order_id", $orderId)
+            ->get()
+            ->pluck("po_no")
+            ->unique()
+            ->toArray();
 
-        $poNo = implode(',', $poNo);
+        $poNo = implode(",", $poNo);
 
-        $styleWash = DB::table('mr_stl_wash_type as a')
-            ->select([
-                'b.wash_name',
-            ])
-            ->leftJoin('mr_wash_type as b', 'b.id', 'a.mr_wash_type_id')
-            ->where('a.mr_style_stl_id', $styleId)
-            ->get()->pluck('wash_name')->toArray();
-        $styleWash = implode(',', $styleWash);
+        $styleWash = DB::table("mr_stl_wash_type as a")
+            ->select(["b.wash_name"])
+            ->leftJoin("mr_wash_type as b", "b.id", "a.mr_wash_type_id")
+            ->where("a.mr_style_stl_id", $styleId)
+            ->get()
+            ->pluck("wash_name")
+            ->toArray();
+        $styleWash = implode(",", $styleWash);
 
         $supplier_id = $pIMaster->first()->mr_supplier_sup_id;
-        if(!empty($pIMaster->first()->mr_supplier_sup_id)){
+        if (!empty($pIMaster->first()->mr_supplier_sup_id)) {
             $supplier_id = $pIMaster->first()->mr_supplier_sup_id;
-        }else{
+        } else {
             $supplier_id = $pIMaster->first()->mr_supplier_sup_id;
         }
-        $delivery_date = date('d-M-y',strtotime($piDetails->first()->delivery_date)) ?? '';
+        $delivery_date =
+            date("d-M-y", strtotime($piDetails->first()->delivery_date)) ?? "";
 
         $supplier_data = Supplier::findOrFail($supplier_id);
-        $supplier_bank = DB::table('supplier_bank_accounts as sb')
-        ->select('sb.*','b.bank_name','br.branch_name','br.address','br.swift_code')
-        ->join('bank as b','sb.bank_id','=','b.id')
-        ->join('bank_branch as br','sb.bank_branch_id','=','br.id')
-        ->where('sb.mr_supplier_id',$supplier_id)
-        ->first();
+        $supplier_bank = DB::table("supplier_bank_accounts as sb")
+            ->select(
+                "sb.*",
+                "b.bank_name",
+                "br.branch_name",
+                "br.address",
+                "br.swift_code"
+            )
+            ->join("bank as b", "sb.bank_id", "=", "b.id")
+            ->join("bank_branch as br", "sb.bank_branch_id", "=", "br.id")
+            ->where("sb.mr_supplier_id", $supplier_id)
+            ->first();
 
-        $bank_name = $bank_address = $bank_branch = $swift_code = '';
-        $bank_name = $supplier_bank ? $supplier_bank->bank_name : '';
-        $bank_address = $supplier_bank ? $supplier_bank->address : '';
-        $bank_branch = $supplier_bank ? $supplier_bank->branch_name : '';
-        $swift_code = $supplier_bank ? $supplier_bank->swift_code : '';
-        $booking_date = $pIMaster->first()->created_at ? date('d-M-y',strtotime($pIMaster->first()->created_at)) : '';
-        $replace_key_value = [$booking_date,$delivery_date,$bank_name,$bank_address,$bank_branch,$swift_code];
+        $bank_name = $bank_address = $bank_branch = $swift_code = "";
+        $bank_name = $supplier_bank ? $supplier_bank->bank_name : "";
+        $bank_address = $supplier_bank ? $supplier_bank->address : "";
+        $bank_branch = $supplier_bank ? $supplier_bank->branch_name : "";
+        $swift_code = $supplier_bank ? $supplier_bank->swift_code : "";
+        $booking_date = $pIMaster->first()->created_at
+            ? date("d-M-y", strtotime($pIMaster->first()->created_at))
+            : "";
+        $replace_key_value = [
+            $booking_date,
+            $delivery_date,
+            $bank_name,
+            $bank_address,
+            $bank_branch,
+            $swift_code,
+        ];
 
-        $supplierTerms = $supplier_data ? ($supplier_data->terms_conditions ? str_replace($this->replace_key,$replace_key_value,$supplier_data->terms_conditions) : '') : '';
-// dd($supplierTerms);
+        $supplierTerms = $supplier_data
+            ? ($supplier_data->terms_conditions
+                ? str_replace(
+                    $this->replace_key,
+                    $replace_key_value,
+                    $supplier_data->terms_conditions
+                )
+                : "")
+            : "";
+        // dd($supplierTerms);
 
-
-        $findUser = DB::table('users as a')
-            ->select([
-                'a.name',
-            ])
-            ->where('a.id', $pIMaster->first()->created_by)
+        $findUser = DB::table("users as a")
+            ->select(["a.name"])
+            ->where("a.id", $pIMaster->first()->created_by)
             ->get();
         $userName = $findUser->first()->name;
 
+        $uniquePi = array_unique(
+            collect($piDetails)
+                ->sortBy("order_code")
+                ->pluck("order_code")
+                ->toArray()
+        );
+        // dd($piDetails);
+        $orderQty = collect($piDetails)
+            ->sortBy("order_code")
+            ->pluck("greige_order_qty")
+            ->toArray();
 
-        $uniquePi = array_unique(collect($piDetails)->sortBy('order_code')->pluck('order_code')->toArray());
-		// dd($piDetails);
-        $orderQty = collect($piDetails)->sortBy('order_code')->pluck('greige_order_qty')->toArray();
+        $data["piMaster"] = $pIMaster;
+        $data["piDetails"] = $piDetails;
+        $data["reportType"] = $reportType;
+        $data["styleWash"] = $styleWash;
+        $data["poNo"] = $poNo;
+        $data["supplierTerms"] = $supplierTerms;
 
-        $data['piMaster'] = $pIMaster;
-        $data['piDetails'] = $piDetails;
-        $data['reportType'] = $reportType;
-        $data['styleWash'] = $styleWash;
-        $data['poNo'] = $poNo;
-        $data['supplierTerms'] = $supplierTerms;
-
-        $data['userName'] = $userName;
-        $data['garment_exfactory_date'] = $garment_exfactory_date;
+        $data["userName"] = $userName;
+        $data["garment_exfactory_date"] = $garment_exfactory_date;
         // $data['totalBooking'] = $totalBooking;
         // $data['totalPrice'] = $totalPrice;
-        $data['pi_details_info'] = $pi_details_info;
+        $data["pi_details_info"] = $pi_details_info;
 
-        $data['uniqueBooking'] = $uniquePi;
-        $data['orderQty'] = $orderQty;
+        $data["uniqueBooking"] = $uniquePi;
+        $data["orderQty"] = $orderQty;
 
         return $data;
-
     }
-
 }

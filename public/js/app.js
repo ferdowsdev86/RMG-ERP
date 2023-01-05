@@ -185119,7 +185119,7 @@ var render = function render() {
     attrs: {
       colspan: "6"
     }
-  }, [_vm.lock_status ? _c("div", {
+  }, [_c("div", {
     staticClass: "add_item_new"
   }, [_c("button", {
     staticClass: "btn btn-sm btn-outline-success",
@@ -185130,7 +185130,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "ace-icon fa fa-plus f-16"
-  }), _vm._v(" Add New Fabric")])]) : _vm._e(), _vm._v(" "), _vm.area.fabric_check ? _c("div", {
+  }), _vm._v(" Add New Fabric")])]), _vm._v(" "), _vm.area.fabric_check ? _c("div", {
     staticClass: "check_section_item"
   }, [_c("button", {
     staticClass: "btn btn-sm btn-outline-danger",
@@ -185164,7 +185164,7 @@ var render = function render() {
   }, _vm._l(_vm.fields.fabric_bom, function (fab, k) {
     return _c("tr", {
       key: k
-    }, [_c("td", {}, [_vm.lock_status ? _c("div", {
+    }, [_c("td", {}, [fab.booking_status == "0" ? _c("div", {
       staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
     }, [_c("input", {
       directives: [{
@@ -185257,7 +185257,7 @@ var render = function render() {
     attrs: {
       colspan: "6"
     }
-  }, [_vm.lock_status ? _c("div", {
+  }, [_c("div", {
     staticClass: "add_item_new"
   }, [_c("button", {
     staticClass: "btn btn-sm btn-outline-success",
@@ -185268,7 +185268,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "ace-icon fa fa-plus f-16"
-  }), _vm._v(" Add New Trims")])]) : _vm._e(), _vm._v(" "), _vm.area.trims_check ? _c("div", {
+  }), _vm._v(" Add New Trims")])]), _vm._v(" "), _vm.area.trims_check ? _c("div", {
     staticClass: "check_section_item"
   }, [_c("button", {
     staticClass: "btn btn-sm btn-outline-danger",
@@ -185302,7 +185302,7 @@ var render = function render() {
   }, _vm._l(_vm.fields.trims_bom, function (trims, k) {
     return _c("tr", {
       key: k
-    }, [_c("td", [_vm.lock_status ? _c("div", {
+    }, [_c("td", [trims.booking_status == "0" ? _c("div", {
       staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
     }, [_c("input", {
       directives: [{
@@ -185446,8 +185446,7 @@ var render = function render() {
       attrs: {
         type: "number",
         step: "any",
-        id: "sp-input" + k,
-        readonly: _vm.lock_status === false
+        id: "sp-input" + k
       },
       domProps: {
         value: spo.unit_price
@@ -185469,8 +185468,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.summary.testing_cost
@@ -185491,8 +185489,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.summary.cm
@@ -185513,8 +185510,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.summary.commercial_cost
@@ -185535,8 +185531,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.summary.inspection_cost
@@ -185557,8 +185552,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.summary.freight_cost
@@ -185579,8 +185573,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.summary.courier_cost
@@ -185601,8 +185594,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.summary.certificate_cost
@@ -185623,8 +185615,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.summary.common_ho_cost
@@ -185645,8 +185636,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.summary.tc_cost
@@ -185669,8 +185659,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.commission.buyer_comission_percent
@@ -185691,8 +185680,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.commission.agent_comission_percent
@@ -185737,7 +185725,7 @@ var render = function render() {
       type: "button"
     },
     on: {
-      click: _vm.saveCosting
+      click: _vm.saveAppCosting
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
@@ -186567,7 +186555,7 @@ var render = function render() {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-2 br-1"
-  }, [_vm.lock_status ? _c("div", {
+  }, [_vm.upItem.booking_status == "0" ? _c("div", {
     staticClass: "form-group mb-2 report-section-fixed1"
   }, [_vm._m(25), _vm._v(" "), _c("hr", {
     staticClass: "mt-2"
@@ -186612,7 +186600,8 @@ var render = function render() {
       attrs: {
         type: "radio",
         id: "update" + k,
-        name: "update_dependent_on"
+        name: "update_dependent_on",
+        disabled: _vm.upItem.booking_status == "0" ? false : true
       },
       domProps: {
         value: k,
@@ -186637,7 +186626,7 @@ var render = function render() {
     staticClass: "col"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
-  }, [_vm.lock_status ? _c("vue-autosuggest", {
+  }, [_vm.upItem.booking_status == "0" ? _c("vue-autosuggest", {
     attrs: {
       suggestions: _vm.filteredOptionsItem,
       "get-suggestion-value": _vm.getItemValue,
@@ -186714,7 +186703,8 @@ var render = function render() {
     attrs: {
       id: "remarks",
       rows: "2",
-      placeholder: "Type Item Description... "
+      placeholder: "Type Item Description... ",
+      readonly: _vm.upItem.booking_status == "0" ? false : true
     },
     domProps: {
       value: _vm.upItem.item_description
@@ -186736,7 +186726,8 @@ var render = function render() {
       options: _vm.getSupplier,
       label: "text",
       placeholder: "Choose...",
-      id: "item-update-supplier"
+      id: "item-update-supplier",
+      disabled: _vm.upItem.booking_status == "0" ? false : true
     },
     on: {
       input: function input($event) {
@@ -186772,7 +186763,8 @@ var render = function render() {
       options: _vm.getArticle,
       label: "text",
       placeholder: "Choose...",
-      id: "item-update-article"
+      id: "item-update-article",
+      disabled: _vm.upItem.booking_status == "0" ? false : true
     },
     scopedSlots: _vm._u([{
       key: "option.id",
@@ -186804,7 +186796,8 @@ var render = function render() {
     attrs: {
       options: _vm.data.getColor,
       label: "text",
-      placeholder: "Choose..."
+      placeholder: "Choose...",
+      disabled: _vm.upItem.booking_status == "0" ? false : true
     },
     scopedSlots: _vm._u([{
       key: "option.id",
@@ -186839,7 +186832,8 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "text",
+      readonly: _vm.upItem.booking_status == "0" ? false : true
     },
     domProps: {
       value: _vm.upItem.garment_size
@@ -186865,7 +186859,8 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "text",
+      readonly: _vm.upItem.booking_status == "0" ? false : true
     },
     domProps: {
       value: _vm.upItem.tex_count
@@ -186891,7 +186886,8 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "text",
+      readonly: _vm.upItem.booking_status == "0" ? false : true
     },
     domProps: {
       value: _vm.upItem.size
@@ -186913,7 +186909,8 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "text",
+      readonly: _vm.upItem.booking_status == "0" ? false : true
     },
     domProps: {
       value: _vm.upItem.size
@@ -186934,7 +186931,8 @@ var render = function render() {
     attrs: {
       options: _vm.getThreadBrand,
       placeholder: "Choose...",
-      id: "item-thread-brand"
+      id: "item-thread-brand",
+      disabled: _vm.upItem.booking_status == "0" ? false : true
     },
     model: {
       value: _vm.upItem.thread_brand,
@@ -186955,7 +186953,8 @@ var render = function render() {
       label: "measurement_name",
       placeholder: "Choose...",
       required: "",
-      id: "item-update-uom"
+      id: "item-update-uom",
+      disabled: _vm.upItem.booking_status == "0" ? false : true
     },
     on: {
       input: function input($event) {
@@ -186996,7 +186995,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "text",
-      readonly: _vm.lock_status === false
+      readonly: _vm.upItem.booking_status == "0" ? false : true
     },
     domProps: {
       value: _vm.upItem.consumption
@@ -187025,7 +187024,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "text",
-      readonly: _vm.lock_status === false
+      readonly: _vm.upItem.booking_status == "0" ? false : true
     },
     domProps: {
       value: _vm.upItem.extra_percent
@@ -187112,7 +187111,7 @@ var render = function render() {
       type: "number",
       id: "update-garment-qty",
       required: "",
-      readonly: _vm.lock_status === false
+      readonly: _vm.upItem.booking_status == "0" ? false : true
     },
     domProps: {
       value: _vm.upItem.garments_qty
@@ -187134,7 +187133,8 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.getTerms,
-      placeholder: "Choose..."
+      placeholder: "Choose...",
+      disabled: _vm.upItem.booking_status == "0" ? false : true
     },
     model: {
       value: _vm.upItem.bom_term,
@@ -187147,7 +187147,7 @@ var render = function render() {
     attrs: {
       "for": "color"
     }
-  }, [_vm._v("Terms")])], 1), _vm._v(" "), _vm.lock_status ? _c("div", [_vm.availColumn.fob || _vm.upItem.precost_fob > 0 ? _c("div", {
+  }, [_vm._v("Terms")])], 1), _vm._v(" "), _vm.upItem.booking_status == "0" ? _c("div", [_vm.availColumn.fob || _vm.upItem.precost_fob > 0 ? _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{

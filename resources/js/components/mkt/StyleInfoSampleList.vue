@@ -104,10 +104,11 @@
                     </div>
                 </div>
             </div>
-            <div v-if="attr.editable || attr.deleteable" class="col-2 text-center"><label class="font-weight-bold ml-2">Action</label></div>
+            <div v-if="attr.editable || attr.deleteable" class="col-2 text-center"><label class="font-weight-bold ml-2">Action</label>
+            </div>
         </div>
         <div class="px-3 rounded"
-             style="background-color: #eff7f8;width: 100%;max-height: 67vh;overflow-y: auto;overflow-x:hidden ">
+             style="background-color: #eff7f8;width: 100%;max-height: 66vh;overflow-y: auto;overflow-x:hidden ">
 
             <div v-for="(styleInfoSample,index) in styleInfoSamples" class="card rounded shadow my-3 bordered">
                 <div class="card-body row">
@@ -130,8 +131,11 @@
                     </div>
                     <div class="col-1 text-center my-auto" v-if="attr.editable || attr.deleteable">
                         <div class="my-auto">
-                            <p role="button" @click="editStyleSample(styleInfoSample)" v-if="attr.editable"><i class="fa fa-edit"></i></p>
-                            <p role="button" @click=" openDeleteModal(styleInfoSample.id)" v-if="attr.deleteable"><i class="fa fa-trash"></i>
+                            <p class="mb-4" role="button" @click="editStyleSample(styleInfoSample)"
+                               v-if="attr.editable"><i
+                                class="fa fa-edit"></i></p>
+                            <p role="button" @click=" openDeleteModal(styleInfoSample.id)" v-if="attr.deleteable"><i
+                                class="fa fa-trash"></i>
                             </p>
                         </div>
                     </div>
@@ -156,7 +160,7 @@ import DeleteStyleSampleModal from "./components/DeleteStyleSampleModal.vue";
 export default {
     name: "StyleInfoSampleList",
     components: {DeleteStyleSampleModal, EditStyleSample, UpdateStyleSampleImage, ShowSingleStyleSampleModal},
-    props:['attr'],
+    props: ['attr'],
     data() {
         return {
             url: window.location.origin,
@@ -217,6 +221,7 @@ export default {
 
         editStyleSample(styleSample) {
             this.editableStyleSample = {
+                id: styleSample.id,
                 category: styleSample.category,
                 style_number: styleSample.style_number,
                 original_style_name: styleSample.original_style_name,
@@ -231,6 +236,7 @@ export default {
                 sam: styleSample.sam,
                 cm: styleSample.cm,
                 fob: styleSample.fob,
+                flx: parseInt(styleSample.flx),
                 image: "",
                 imageUrl: styleSample.image,
                 feature: this.makeOrganizedFeature(styleSample.style_info_sample_features)
@@ -276,7 +282,11 @@ tr {
     color: #ff9562;
 }
 
+.fa:hover {
+    color: #51b0c2;
+}
+
 .text-warning {
-    color: #ffc107!important;
+    color: #ffc107 !important;
 }
 </style>

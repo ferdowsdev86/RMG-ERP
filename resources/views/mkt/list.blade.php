@@ -89,7 +89,7 @@
 
                     <div class="panel-body">
                         <div class="style_section">
-                            <mkt-style-sample-list :attr="{{ json_encode($editable) }}"></mkt-style-sample-list>
+                            <mkt-style-sample-list :attr="{{ json_encode($data) }}"></mkt-style-sample-list>
                         </div>
                     </div>
                 </div>

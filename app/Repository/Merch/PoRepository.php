@@ -37,18 +37,19 @@ class PoRepository implements PoInterface
         }else{
             $getPo = PurchaseOrder::getPOCheckUniqueWise($params['summery']);
         }
+
         $remark = $params['summery']['remarks']??'';
         if ($getPo != null) {
-            $result['message'] = "PO Already Exists - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $remark;
-            return $result; 
             if((int)$buyerId == 68){
-                $d = $this->poAutoUpdate($getPo, $params);
-                dd($d);
+                if($getPo->sent_commercial == 1){
+                    $result['message'] = "This PO cannot be changed, because the PO has already been sent to Commercial - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $remark;
+                    return $result;
+                }
+                return $this->poAutoUpdate($getPo, $params);
             }else{
                $result['message'] = "PO Already Exists - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $remark;
                 return $result; 
-            }
-            
+            } 
         }
         
         DB::beginTransaction();
@@ -62,7 +63,11 @@ class PoRepository implements PoInterface
             // PO create
             $params['summery']['mr_order_entry_order_id'] = $orderId;
             $params['summery']['country_fob'] = $orderOtherCosting->agent_fob;
-            $params['summery']['selling_fob'] = $orderOtherCosting->agent_fob;
+            if((int)$buyerId == 68){
+                $params['summery']['selling_fob'] = $params['summery']['selling_fob']??$orderOtherCosting->agent_fob;
+            }else{
+                $params['summery']['selling_fob'] = $orderOtherCosting->agent_fob;
+            }
             $params['summery']['po_qty'] = 0;
             $params['summery']['created_by'] = auth()->user()->id;
             $poId = PurchaseOrder::create($params['summery'])->po_id;
@@ -195,27 +200,6 @@ class PoRepository implements PoInterface
         // dd($po, $params);
         DB::beginTransaction();
         try {
-            // PO create
-            $orderId = $params['summery']['order_id'];
-            // PO create
-            /*$params['summery']['mr_order_entry_order_id'] = $orderId;
-            $params['summery']['country_fob'] = $orderOtherCosting->agent_fob;
-            $params['summery']['selling_fob'] = $orderOtherCosting->agent_fob;
-            $params['summery']['po_qty'] = 0;
-            $params['summery']['updated_by'] = auth()->user()->id;
-            $poId = PurchaseOrder::create($params['summery'])->po_id;*/
-
-            // purchase file
-            // if (isset($params['input']['files']) && count($params['input']['files']) > 0) {
-            //     foreach ($params['input']['files'] as $key => $value) {
-            //         DB::table('mr_po_file')
-            //             ->insert([
-            //                 'po_id' => $poId,
-            //                 'file' => $value,
-            //                 'name' => $key,
-            //             ]);
-            //     }
-            // }
             $poId = $po->po_id;
             // mr_po_size_qty create & check
             $getSize = collect(size_by_id())->pluck('id', 'mr_product_pallete_name');
@@ -257,9 +241,9 @@ class PoRepository implements PoInterface
                 }
             }
             $oldPoSizeId = array_column($poSize->toArray(), 'id');
-            array_pop($sizeUpdateId);
-            dd($oldPoSizeId, $sizeUpdateId);
-            dd($sizeUpdateData, $sizeUpdateId, $sizeInsertData);
+            
+            $poSizeNon = array_diff($oldPoSizeId, $sizeUpdateId);
+            
             // insert po size
             if (count($sizeInsertData) > 0) {
                 $chunk = collect($sizeInsertData)->chunk(15);
@@ -275,14 +259,19 @@ class PoRepository implements PoInterface
                 ->bulkup($sizeUpdateData);
             }
             // update po size 0
-            DB::table('mr_po_size_qty')
+            if(count($poSizeNon)>0){
+                DB::table('mr_po_size_qty')
                 ->where('po_id', $po->po_id)
-                ->whereIn('id', $sizeUpdateId)
+                ->whereIn('id', $poSizeNon)
                 ->update(['qty'=>0]);
-
+            }
+            
             // po update
             PurchaseOrder::where('po_id', $poId)->update([
-                'po_qty' => $totalPoQty
+                'po_qty' => $totalPoQty,
+                'selling_fob' => $params['summery']['selling_fob']??$po->selling_fob,
+                'clr_id' => $params['summery']['clr_id'],
+                'po_delivery_country' => $params['summery']['po_delivery_country']
             ]);
 
             // oracle update

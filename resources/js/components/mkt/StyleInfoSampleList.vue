@@ -94,19 +94,20 @@
             <div class="col-3">
                 <label class="ml-3 font-weight-bold">Image</label>
             </div>
-            <div class="col-9">
+            <div class="col-7">
                 <div class="row">
                     <div class="col-4">
                         <label class="ml-3 font-weight-bold">Style Number</label>
                     </div>
                     <div class="col-8">
-                        <label class="font-weight-bold">Category</label>
+                        <label class="font-weight-bold pl-4">Category</label>
                     </div>
                 </div>
             </div>
+            <div v-if="attr.editable || attr.deleteable" class="col-2 text-center"><label class="font-weight-bold ml-2">Action</label></div>
         </div>
         <div class="px-3 rounded"
-             style="background-color: #eff7f8;width: 100%;max-height: 65vh;overflow-y: auto;overflow-x:hidden ">
+             style="background-color: #eff7f8;width: 100%;max-height: 67vh;overflow-y: auto;overflow-x:hidden ">
 
             <div v-for="(styleInfoSample,index) in styleInfoSamples" class="card rounded shadow my-3 bordered">
                 <div class="card-body row">
@@ -114,16 +115,24 @@
                         <img role="button" @click="showStyleSampleModal(styleInfoSample)"
                              :src="styleInfoSample.image" width="140" height="130" alt="">
                         <span role="button" @click="showStyleSampleUpdateModal(styleInfoSample)"
-                              style="position: absolute;top: 0" v-if="attr"><i class="fa fa-edit"></i></span>
+                              style="position: absolute;top: 0" v-if="attr.editable"><i class="fa fa-edit"></i></span>
                     </div>
-                    <div class="col-9">
+                    <div class="col-8">
                         <div class="row">
                             <div class="col-4">
-                                <h3>{{ styleInfoSample.style_number ? styleInfoSample.style_number : '' }}</h3>
+                                <h3 :class="`text-${flxColor[styleInfoSample.flx]}`">
+                                    {{ styleInfoSample.style_number ? styleInfoSample.style_number : '' }}</h3>
                             </div>
                             <div class="col-8">
                                 <h3>{{ styleInfoSample.category ? styleInfoSample.category : '' }}</h3>
                             </div>
+                        </div>
+                    </div>
+                    <div class="col-1 text-center my-auto" v-if="attr.editable || attr.deleteable">
+                        <div class="my-auto">
+                            <p role="button" @click="editStyleSample(styleInfoSample)" v-if="attr.editable"><i class="fa fa-edit"></i></p>
+                            <p role="button" @click=" openDeleteModal(styleInfoSample.id)" v-if="attr.deleteable"><i class="fa fa-trash"></i>
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -133,27 +142,34 @@
 
         <ShowSingleStyleSampleModal/>
         <UpdateStyleSampleImage/>
+        <EditStyleSample/>
+        <DeleteStyleSampleModal/>
     </div><!-- /.col -->
 </template>
 
 <script>
 import ShowSingleStyleSampleModal from "./components/ShowSingleStyleSampleModal.vue";
 import UpdateStyleSampleImage from "./components/UpdateStyleSampleImage.vue";
+import EditStyleSample from "./components/EditStyleSample.vue";
+import DeleteStyleSampleModal from "./components/DeleteStyleSampleModal.vue";
 
 export default {
     name: "StyleInfoSampleList",
-    components: {UpdateStyleSampleImage, ShowSingleStyleSampleModal},
+    components: {DeleteStyleSampleModal, EditStyleSample, UpdateStyleSampleImage, ShowSingleStyleSampleModal},
     props:['attr'],
     data() {
         return {
             url: window.location.origin,
             activeStyleInfo: {},
-            // styleInfoSamples: [{image : 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Blue_Tshirt.jpg/220px-Blue_Tshirt.jpg',style_number :'8394',category : 't-shirt'}],
             styleInfoSamples: [],
             updateImage: {
                 id: "",
                 image: "",
-            }
+            },
+            editableStyleSample: {},
+            deleteId: "",
+            flxColor: ['dark', 'warning', 'danger']
+
         }
     },
     created() {
@@ -178,12 +194,17 @@ export default {
         showData(style_info_sample_features) {
             return style_info_sample_features.map(style_info_sample_feature => style_info_sample_feature.features)
         },
-        deleteStyle(id) {
+        openDeleteModal(id) {
+            this.deleteId = id
+            document.getElementById('delete-modal').click()
+        },
+        deleteStyleSample() {
             document.getElementById('loading').style.display = "block"
-            axios.delete(this.url + '/mkt/style-sample/delete/' + id)
+            axios.delete(this.url + '/mkt/style-sample/delete/' + this.deleteId)
                 .then(res => {
                     if (res.data.status == 200) {
                         this.getStyleSample()
+                        document.getElementById('close-model').click()
                         $.notify(res.data.message, 'success');
                     }
                 }).catch(error => {
@@ -192,6 +213,41 @@ export default {
                     document.getElementById('loading').style.display = "none"
                 }
             )
+        },
+
+        editStyleSample(styleSample) {
+            this.editableStyleSample = {
+                category: styleSample.category,
+                style_number: styleSample.style_number,
+                original_style_name: styleSample.original_style_name,
+                end_customer: styleSample.end_customer,
+                description: styleSample.description,
+                fabric_description: styleSample.fabric_description,
+                fabric_price: styleSample.fabric_price,
+                mill: styleSample.mill,
+                fabric_coo: styleSample.fabric_coo,
+                market_place: styleSample.market_place,
+                min_value: styleSample.min_value,
+                sam: styleSample.sam,
+                cm: styleSample.cm,
+                fob: styleSample.fob,
+                image: "",
+                imageUrl: styleSample.image,
+                feature: this.makeOrganizedFeature(styleSample.style_info_sample_features)
+            }
+            document.getElementById('edit-style-sample-modal').click()
+        },
+        makeOrganizedFeature(_features = {}) {
+            let feature = []
+            for (let key of Object.keys(_features)) {
+                feature.push({
+                    id: _features[key].id,
+                    features: _features[key].features
+                })
+            }
+            return feature.length ? feature : [{
+                features: ""
+            }];
         }
     }
 }
@@ -220,4 +276,7 @@ tr {
     color: #ff9562;
 }
 
+.text-warning {
+    color: #ffc107!important;
+}
 </style>

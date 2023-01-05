@@ -21,10 +21,14 @@ class StyleInfoSampleController extends Controller
     {
         if(auth()->user() != null){
             $editable = auth()->user()->can(['Style MKT Edit'])??false;
+            $deleteable = auth()->user()->can(['Style MKT Delete'])??false;
         }else{
             $editable = false;
+            $deleteable = false;
         }
-        return view('mkt.list', compact('editable'));
+        $data['editable'] = $editable;
+        $data['deleteable'] = $deleteable;
+        return view('mkt.list', compact('data'));
     }
 
 

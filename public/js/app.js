@@ -76579,6 +76579,7 @@ __webpack_require__.r(__webpack_exports__);
         cm: "",
         fob: "",
         image: "",
+        flx: 0,
         feature: [{
           features: ""
         }]
@@ -76755,6 +76756,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     editStyleSample: function editStyleSample(styleSample) {
       this.editableStyleSample = {
+        id: styleSample.id,
         category: styleSample.category,
         style_number: styleSample.style_number,
         original_style_name: styleSample.original_style_name,
@@ -76769,6 +76771,7 @@ __webpack_require__.r(__webpack_exports__);
         sam: styleSample.sam,
         cm: styleSample.cm,
         fob: styleSample.fob,
+        flx: parseInt(styleSample.flx),
         image: "",
         imageUrl: styleSample.image,
         feature: this.makeOrganizedFeature(styleSample.style_info_sample_features)
@@ -76819,7 +76822,7 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "EditStyleSamplevue",
+  name: "EditStyleSample",
   data: function data() {
     return {
       url: window.location.origin
@@ -76842,13 +76845,27 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
       document.getElementById('loading').style.display = "block";
       var formData = new FormData();
-      formData.append('image', this.$parent.updateImage.image);
+      var _loop = function _loop() {
+        var key = _Object$keys[_i];
+        if (Array.isArray(_this.$parent.editableStyleSample[key])) {
+          _this.$parent.editableStyleSample[key].forEach(function (data) {
+            formData.append("".concat(key, "[]"), data.features);
+          });
+        } else {
+          if (_this.$parent.editableStyleSample[key] != "") {
+            formData.append(key, _this.$parent.editableStyleSample[key]);
+          }
+        }
+      };
+      for (var _i = 0, _Object$keys = Object.keys(this.$parent.editableStyleSample); _i < _Object$keys.length; _i++) {
+        _loop();
+      }
       var config = {
         headers: {
           'content-type': 'multipart/form-data'
         }
       };
-      axios.post(this.url + '/mkt/style-sample/update-image/' + this.$parent.updateImage.id, formData, config).then(function (res) {
+      axios.post(this.url + '/mkt/style-sample/update/' + this.$parent.editableStyleSample.id, formData, config).then(function (res) {
         if (res.data.status == 200) {
           _this.$parent.getStyleSample();
           _this.resetForm();
@@ -76856,8 +76873,8 @@ __webpack_require__.r(__webpack_exports__);
         }
       })["catch"](function (error) {
         if (error.response.data.details) {
-          for (var _i = 0, _Object$keys = Object.keys(error.response.data.details); _i < _Object$keys.length; _i++) {
-            var key = _Object$keys[_i];
+          for (var _i2 = 0, _Object$keys2 = Object.keys(error.response.data.details); _i2 < _Object$keys2.length; _i2++) {
+            var key = _Object$keys2[_i2];
             if (error.response.data.details[key]) {
               error.response.data.details[key].forEach(function (errorMessage) {
                 console.log(errorMessage);
@@ -76871,13 +76888,9 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     resetForm: function resetForm() {
-      document.getElementById('upload-reset').click();
-      document.getElementById('update-image-close-btn').click();
-      this.$parent.updateImage = {
-        id: "",
-        image: ""
-      };
-      this.imageUrl = null;
+      document.getElementById('edit-style-sample-modal').click();
+      document.getElementById('update-style-close-btn').click();
+      this.$parent.editableStyleSample = {};
     }
   }
 });
@@ -265174,7 +265187,39 @@ var render = function render() {
     attrs: {
       "for": "fob"
     }
-  }, [_vm._v("FOB ")])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("FOB ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      role: "button",
+      options: [{
+        id: 0,
+        option: "Select priority..."
+      }, {
+        id: 1,
+        option: "Low Priority"
+      }, {
+        id: 2,
+        option: "High Priority"
+      }],
+      reduce: function reduce(priority) {
+        return priority.id;
+      },
+      label: "option",
+      id: "priority"
+    },
+    model: {
+      value: _vm.styleInfo.flx,
+      callback: function callback($$v) {
+        _vm.$set(_vm.styleInfo, "flx", $$v);
+      },
+      expression: "styleInfo.flx"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "priority"
+    }
+  }, [_vm._v("Priority ")])], 1)])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-4"
   }, [_c("div", {
     staticClass: "d-flex justify-content-between"
@@ -265345,7 +265390,7 @@ var render = function render() {
     staticStyle: {
       "background-color": "#eff7f8",
       width: "100%",
-      "max-height": "67vh",
+      "max-height": "66vh",
       "overflow-y": "auto",
       "overflow-x": "hidden"
     }
@@ -265399,6 +265444,7 @@ var render = function render() {
     }, [_c("div", {
       staticClass: "my-auto"
     }, [_vm.attr.editable ? _c("p", {
+      staticClass: "mb-4",
       attrs: {
         role: "button"
       },
@@ -266037,7 +266083,39 @@ var render = function render() {
     attrs: {
       "for": "fob"
     }
-  }, [_vm._v("FOB ")])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("FOB ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      role: "button",
+      options: [{
+        id: 0,
+        option: "Select priority..."
+      }, {
+        id: 1,
+        option: "Low Priority"
+      }, {
+        id: 2,
+        option: "High Priority"
+      }],
+      reduce: function reduce(priority) {
+        return priority.id;
+      },
+      label: "option",
+      id: "priority"
+    },
+    model: {
+      value: _vm.$parent.editableStyleSample.flx,
+      callback: function callback($$v) {
+        _vm.$set(_vm.$parent.editableStyleSample, "flx", $$v);
+      },
+      expression: "$parent.editableStyleSample.flx"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "priority"
+    }
+  }, [_vm._v("Priority ")])], 1)])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-4"
   }, [_c("div", {
     staticClass: "d-flex justify-content-between"
@@ -266126,7 +266204,6 @@ var render = function render() {
       type: "file",
       name: "image",
       id: "image",
-      required: "",
       "data-validation": "mime size",
       "data-validation-allowing": "jpg, png, jpeg",
       "data-validation-max-size": "1M",
@@ -266151,7 +266228,7 @@ var staticRenderFns = [function () {
   }, [_vm._v("Edit Style Sample")]), _vm._v(" "), _c("button", {
     staticClass: "close",
     attrs: {
-      id: "update-image-close-btn",
+      id: "update-style-close-btn",
       type: "button",
       "data-dismiss": "modal",
       "aria-label": "Close"
@@ -292292,7 +292369,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\ntable[data-v-adc98f9a] {\n    position: relative;\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\n    background: white;\n    position: fixed;\n    top: 0;\n    border-top: 0 !important;\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\n    font-size: 18px;\n    color: #ff9562;\n}\n.text-warning[data-v-adc98f9a] {\n    color: #ffc107!important;\n}\n", ""]);
+exports.push([module.i, "\ntable[data-v-adc98f9a] {\n    position: relative;\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\n    background: white;\n    position: fixed;\n    top: 0;\n    border-top: 0 !important;\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\n    font-size: 18px;\n    color: #ff9562;\n}\n.fa[data-v-adc98f9a]:hover {\n    color: #51b0c2;\n}\n.text-warning[data-v-adc98f9a] {\n    color: #ffc107 !important;\n}\n", ""]);
 
 // exports
 

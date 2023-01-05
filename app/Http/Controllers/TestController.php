@@ -69,7 +69,7 @@ class TestController extends Controller
     {
 
 
-        // return $this->makeHoliday();
+        return $this->processLeftSalary();
         return '';
 
     }
@@ -100,11 +100,11 @@ class TestController extends Controller
 
     public function processLeftSalary()
     {
-        $startDate = '2022-11-01';
+        $startDate = '2022-12-01';
         $endDate = date('Y-m-t', strtotime($startDate));
         
         try{
-            $data = DB::table('hr_attendance_aql as a')
+            $data = DB::table('hr_attendance_ceil as a')
             ->select('b.associate_id', DB::raw('max(in_date) as in_date'))
             ->leftJoin('hr_as_basic_info as b','b.as_id','a.as_id')
             ->where('in_date', '>=', $startDate)

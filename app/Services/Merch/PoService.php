@@ -95,7 +95,6 @@ class PoService
     {
         // Summery for master table
         $summery = $this->levisSummery($pages[0]);
-
         if ($summery['type'] == 'error') {
             return $summery;
         }
@@ -152,7 +151,7 @@ class PoService
         try {
             $summery = [];
             $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
-            $summery['po_unit_price'] = 0;
+            $summery['selling_fob'] = 0;
             // basic info
             if (strpos($page->getText(), 'Purchase Order #') !== false) {
                 $getPoExplode = explode('Purchase Order # ', $page->getText());
@@ -169,14 +168,14 @@ class PoService
                 if(count($headExlopdePrice) > 0){
                     $priceHeadIndex = array_filter(explode(' ', end($headExlopdePrice)));
                     $priceSection = array_values($priceHeadIndex);
-                    $summery['po_unit_price'] = (float)$priceSection[0]??0;
+                    $summery['selling_fob'] = (float)$priceSection[0]??0;
                 }else{
                     $removeExP = preg_replace('/([\r\n\t])/', ' ', $getRegularInfo);
                     $removeVas = str_replace(' As per BOM ', ' ', $removeExP);
                     $removeVas = str_replace(' RFID VRG ', ' ', $removeVas);
                     $headExpl = array_filter(explode(' ', $removeVas));
                     array_pop($headExpl);
-                    $summery['po_unit_price'] = (float)end($headExpl);
+                    $summery['selling_fob'] = (float)end($headExpl);
                 }
 
             } else if (strpos($page->getText(), 'Empresa') !== false && strpos($page->getText(), 'Cópia de') !== false) {
@@ -206,7 +205,7 @@ class PoService
                         $priceExpSp = array_values(array_filter(explode(' ', $priceRemoveEx)));
                         if(count($priceExpSp) > 1){
                             if((float)$priceExpSp[0] != 0 && (float)$priceExpSp[1] != 0){
-                                $summery['po_unit_price'] = (float)$priceExpSp[1]/(float)$priceExpSp[0];
+                                $summery['selling_fob'] = (float)$priceExpSp[1]/(float)$priceExpSp[0];
                             }
                         }
                     }
@@ -233,7 +232,7 @@ class PoService
                 $poHeadLast = end($poHead);
                 $headExlopdePrice = explode(' ', $poHeadLast);
                 array_pop($headExlopdePrice);
-                $summery['po_unit_price'] = (float)end($headExlopdePrice);
+                $summery['selling_fob'] = (float)end($headExlopdePrice);
             }
             if ($getRegularInfo == '') {
                 $getRegularInfo = $getRegularEx[1];

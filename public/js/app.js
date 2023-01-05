@@ -76580,18 +76580,20 @@ __webpack_require__.r(__webpack_exports__);
         fob: "",
         image: "",
         feature: [{
-          name: ""
+          features: ""
         }]
-      }
+      },
+      imageUrl: null
     };
   },
   methods: {
     onImageChange: function onImageChange(e) {
       this.styleInfo.image = e.target.files[0];
+      this.imageUrl = URL.createObjectURL(e.target.files[0]);
     },
     addMoreFeature: function addMoreFeature() {
       this.styleInfo.feature.push({
-        name: ""
+        features: ""
       });
     },
     removeMoreFeature: function removeMoreFeature(index) {
@@ -76605,7 +76607,7 @@ __webpack_require__.r(__webpack_exports__);
         var key = _Object$keys[_i];
         if (Array.isArray(_this.styleInfo[key])) {
           _this.styleInfo[key].forEach(function (data) {
-            formData.append("".concat(key, "[]"), data.name);
+            formData.append("".concat(key, "[]"), data.features);
           });
         } else {
           formData.append(key, _this.styleInfo[key]);
@@ -76659,7 +76661,7 @@ __webpack_require__.r(__webpack_exports__);
         fob: "",
         image: "",
         feature: [{
-          name: ""
+          features: ""
         }]
       };
     }
@@ -76679,11 +76681,17 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_ShowSingleStyleSampleModal_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./components/ShowSingleStyleSampleModal.vue */ "./resources/js/components/mkt/components/ShowSingleStyleSampleModal.vue");
 /* harmony import */ var _components_UpdateStyleSampleImage_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./components/UpdateStyleSampleImage.vue */ "./resources/js/components/mkt/components/UpdateStyleSampleImage.vue");
+/* harmony import */ var _components_EditStyleSample_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./components/EditStyleSample.vue */ "./resources/js/components/mkt/components/EditStyleSample.vue");
+/* harmony import */ var _components_DeleteStyleSampleModal_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/DeleteStyleSampleModal.vue */ "./resources/js/components/mkt/components/DeleteStyleSampleModal.vue");
+
+
 
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "StyleInfoSampleList",
   components: {
+    DeleteStyleSampleModal: _components_DeleteStyleSampleModal_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
+    EditStyleSample: _components_EditStyleSample_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
     UpdateStyleSampleImage: _components_UpdateStyleSampleImage_vue__WEBPACK_IMPORTED_MODULE_1__["default"],
     ShowSingleStyleSampleModal: _components_ShowSingleStyleSampleModal_vue__WEBPACK_IMPORTED_MODULE_0__["default"]
   },
@@ -76692,12 +76700,14 @@ __webpack_require__.r(__webpack_exports__);
     return {
       url: window.location.origin,
       activeStyleInfo: {},
-      // styleInfoSamples: [{image : 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Blue_Tshirt.jpg/220px-Blue_Tshirt.jpg',style_number :'8394',category : 't-shirt'}],
       styleInfoSamples: [],
       updateImage: {
         id: "",
         image: ""
-      }
+      },
+      editableStyleSample: {},
+      deleteId: "",
+      flxColor: ['dark', 'warning', 'danger']
     };
   },
   created: function created() {
@@ -76724,12 +76734,17 @@ __webpack_require__.r(__webpack_exports__);
         return style_info_sample_feature.features;
       });
     },
-    deleteStyle: function deleteStyle(id) {
+    openDeleteModal: function openDeleteModal(id) {
+      this.deleteId = id;
+      document.getElementById('delete-modal').click();
+    },
+    deleteStyleSample: function deleteStyleSample() {
       var _this2 = this;
       document.getElementById('loading').style.display = "block";
-      axios["delete"](this.url + '/mkt/style-sample/delete/' + id).then(function (res) {
+      axios["delete"](this.url + '/mkt/style-sample/delete/' + this.deleteId).then(function (res) {
         if (res.data.status == 200) {
           _this2.getStyleSample();
+          document.getElementById('close-model').click();
           $.notify(res.data.message, 'success');
         }
       })["catch"](function (error) {
@@ -76737,6 +76752,132 @@ __webpack_require__.r(__webpack_exports__);
       })["finally"](function () {
         document.getElementById('loading').style.display = "none";
       });
+    },
+    editStyleSample: function editStyleSample(styleSample) {
+      this.editableStyleSample = {
+        category: styleSample.category,
+        style_number: styleSample.style_number,
+        original_style_name: styleSample.original_style_name,
+        end_customer: styleSample.end_customer,
+        description: styleSample.description,
+        fabric_description: styleSample.fabric_description,
+        fabric_price: styleSample.fabric_price,
+        mill: styleSample.mill,
+        fabric_coo: styleSample.fabric_coo,
+        market_place: styleSample.market_place,
+        min_value: styleSample.min_value,
+        sam: styleSample.sam,
+        cm: styleSample.cm,
+        fob: styleSample.fob,
+        image: "",
+        imageUrl: styleSample.image,
+        feature: this.makeOrganizedFeature(styleSample.style_info_sample_features)
+      };
+      document.getElementById('edit-style-sample-modal').click();
+    },
+    makeOrganizedFeature: function makeOrganizedFeature() {
+      var _features = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
+      var feature = [];
+      for (var _i = 0, _Object$keys = Object.keys(_features); _i < _Object$keys.length; _i++) {
+        var key = _Object$keys[_i];
+        feature.push({
+          id: _features[key].id,
+          features: _features[key].features
+        });
+      }
+      return feature.length ? feature : [{
+        features: ""
+      }];
+    }
+  }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/mkt/components/DeleteStyleSampleModal.vue?vue&type=script&lang=js&":
+/*!************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/mkt/components/DeleteStyleSampleModal.vue?vue&type=script&lang=js& ***!
+  \************************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "DeleteStyleSmapleModal"
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/mkt/components/EditStyleSample.vue?vue&type=script&lang=js&":
+/*!*****************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/mkt/components/EditStyleSample.vue?vue&type=script&lang=js& ***!
+  \*****************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "EditStyleSamplevue",
+  data: function data() {
+    return {
+      url: window.location.origin
+    };
+  },
+  methods: {
+    onImageChange: function onImageChange(e) {
+      this.$parent.editableStyleSample.image = e.target.files[0];
+      this.$parent.editableStyleSample.imageUrl = URL.createObjectURL(e.target.files[0]);
+    },
+    addMoreFeature: function addMoreFeature() {
+      this.$parent.editableStyleSample.feature.push({
+        features: ""
+      });
+    },
+    removeMoreFeature: function removeMoreFeature(index) {
+      if (this.$parent.editableStyleSample.feature.length > 1) this.$parent.editableStyleSample.feature.splice(index, 1);
+    },
+    updateStyleSample: function updateStyleSample() {
+      var _this = this;
+      document.getElementById('loading').style.display = "block";
+      var formData = new FormData();
+      formData.append('image', this.$parent.updateImage.image);
+      var config = {
+        headers: {
+          'content-type': 'multipart/form-data'
+        }
+      };
+      axios.post(this.url + '/mkt/style-sample/update-image/' + this.$parent.updateImage.id, formData, config).then(function (res) {
+        if (res.data.status == 200) {
+          _this.$parent.getStyleSample();
+          _this.resetForm();
+          $.notify(res.data.message, 'success');
+        }
+      })["catch"](function (error) {
+        if (error.response.data.details) {
+          for (var _i = 0, _Object$keys = Object.keys(error.response.data.details); _i < _Object$keys.length; _i++) {
+            var key = _Object$keys[_i];
+            if (error.response.data.details[key]) {
+              error.response.data.details[key].forEach(function (errorMessage) {
+                console.log(errorMessage);
+                $.notify(errorMessage ? errorMessage : 'Invalid data send.', 'error');
+              });
+            }
+          }
+        } else $.notify('Invalid data send.', 'error');
+      })["finally"](function () {
+        document.getElementById('loading').style.display = "none";
+      });
+    },
+    resetForm: function resetForm() {
+      document.getElementById('upload-reset').click();
+      document.getElementById('update-image-close-btn').click();
+      this.$parent.updateImage = {
+        id: "",
+        image: ""
+      };
+      this.imageUrl = null;
     }
   }
 });
@@ -265065,8 +265206,8 @@ var render = function render() {
       directives: [{
         name: "model",
         rawName: "v-model",
-        value: feature.name,
-        expression: "feature.name"
+        value: feature.features,
+        expression: "feature.features"
       }],
       staticClass: "col-xs-12 form-control",
       attrs: {
@@ -265078,12 +265219,12 @@ var render = function render() {
         required: ""
       },
       domProps: {
-        value: feature.name
+        value: feature.features
       },
       on: {
         input: function input($event) {
           if ($event.target.composing) return;
-          _vm.$set(feature, "name", $event.target.value);
+          _vm.$set(feature, "features", $event.target.value);
         }
       }
     }), _vm._v(" "), _c("label", {
@@ -265106,7 +265247,16 @@ var render = function render() {
         }
       }
     })])]) : _vm._e()]);
-  }), 0), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }), 0), _vm._v(" "), _c("hr"), _vm._v(" "), _vm.imageUrl ? _c("div", {
+    staticClass: "w-100 mb-4"
+  }, [_c("label", [_vm._v(" Image ")]), _c("br"), _vm._v(" "), _c("img", {
+    attrs: {
+      src: _vm.imageUrl,
+      alt: "",
+      width: "200",
+      height: "200"
+    }
+  })]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "form-group file-zone"
   }, [_c("label", [_vm._v(" Image ")]), _vm._v(" "), _c("input", {
     attrs: {
@@ -265184,12 +265334,18 @@ var render = function render() {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "worker-list"
-  }, [_vm._m(0), _vm._v(" "), _c("div", {
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_vm._m(0), _vm._v(" "), _vm._m(1), _vm._v(" "), _vm.attr.editable || _vm.attr.deleteable ? _c("div", {
+    staticClass: "col-2 text-center"
+  }, [_c("label", {
+    staticClass: "font-weight-bold ml-2"
+  }, [_vm._v("Action")])]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "px-3 rounded",
     staticStyle: {
       "background-color": "#eff7f8",
       width: "100%",
-      "max-height": "65vh",
+      "max-height": "67vh",
       "overflow-y": "auto",
       "overflow-x": "hidden"
     }
@@ -265213,7 +265369,7 @@ var render = function render() {
           return _vm.showStyleSampleModal(styleInfoSample);
         }
       }
-    }), _vm._v(" "), _vm.attr ? _c("span", {
+    }), _vm._v(" "), _vm.attr.editable ? _c("span", {
       staticStyle: {
         position: "absolute",
         top: "0"
@@ -265229,29 +265385,59 @@ var render = function render() {
     }, [_c("i", {
       staticClass: "fa fa-edit"
     })]) : _vm._e()]), _vm._v(" "), _c("div", {
-      staticClass: "col-9"
+      staticClass: "col-8"
     }, [_c("div", {
       staticClass: "row"
     }, [_c("div", {
       staticClass: "col-4"
-    }, [_c("h3", [_vm._v(_vm._s(styleInfoSample.style_number ? styleInfoSample.style_number : ""))])]), _vm._v(" "), _c("div", {
+    }, [_c("h3", {
+      "class": "text-".concat(_vm.flxColor[styleInfoSample.flx])
+    }, [_vm._v("\n                                " + _vm._s(styleInfoSample.style_number ? styleInfoSample.style_number : ""))])]), _vm._v(" "), _c("div", {
       staticClass: "col-8"
-    }, [_c("h3", [_vm._v(_vm._s(styleInfoSample.category ? styleInfoSample.category : ""))])])])])])]);
+    }, [_c("h3", [_vm._v(_vm._s(styleInfoSample.category ? styleInfoSample.category : ""))])])])]), _vm._v(" "), _vm.attr.editable || _vm.attr.deleteable ? _c("div", {
+      staticClass: "col-1 text-center my-auto"
+    }, [_c("div", {
+      staticClass: "my-auto"
+    }, [_vm.attr.editable ? _c("p", {
+      attrs: {
+        role: "button"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.editStyleSample(styleInfoSample);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "fa fa-edit"
+    })]) : _vm._e(), _vm._v(" "), _vm.attr.deleteable ? _c("p", {
+      attrs: {
+        role: "button"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.openDeleteModal(styleInfoSample.id);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "fa fa-trash"
+    })]) : _vm._e()])]) : _vm._e()])]);
   }), _vm._v(" "), !_vm.styleInfoSamples.length ? _c("h5", {
     staticClass: "text-muted text-center my-4"
-  }, [_vm._v("No Data Found...")]) : _vm._e()], 2), _vm._v(" "), _c("ShowSingleStyleSampleModal"), _vm._v(" "), _c("UpdateStyleSampleImage")], 1);
+  }, [_vm._v("No Data Found...")]) : _vm._e()], 2), _vm._v(" "), _c("ShowSingleStyleSampleModal"), _vm._v(" "), _c("UpdateStyleSampleImage"), _vm._v(" "), _c("EditStyleSample"), _vm._v(" "), _c("DeleteStyleSampleModal")], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
-    staticClass: "row"
-  }, [_c("div", {
     staticClass: "col-3"
   }, [_c("label", {
     staticClass: "ml-3 font-weight-bold"
-  }, [_vm._v("Image")])]), _vm._v(" "), _c("div", {
-    staticClass: "col-9"
+  }, [_vm._v("Image")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "col-7"
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
@@ -265261,8 +265447,753 @@ var staticRenderFns = [function () {
   }, [_vm._v("Style Number")])]), _vm._v(" "), _c("div", {
     staticClass: "col-8"
   }, [_c("label", {
-    staticClass: "font-weight-bold"
-  }, [_vm._v("Category")])])])])]);
+    staticClass: "font-weight-bold pl-4"
+  }, [_vm._v("Category")])])])]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/mkt/components/DeleteStyleSampleModal.vue?vue&type=template&id=4988f8c2&scoped=true&":
+/*!**********************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/mkt/components/DeleteStyleSampleModal.vue?vue&type=template&id=4988f8c2&scoped=true& ***!
+  \**********************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {}, [_c("button", {
+    staticClass: "btn btn-primary",
+    attrs: {
+      type: "button",
+      id: "delete-modal",
+      hidden: "",
+      "data-toggle": "modal",
+      "data-target": "#deleteModal"
+    }
+  }), _vm._v(" "), _c("div", {
+    staticClass: "modal fade",
+    attrs: {
+      id: "deleteModal",
+      tabindex: "-1",
+      "aria-labelledby": "exampleModalLabel",
+      "aria-hidden": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-dialog-centered"
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_vm._m(0), _vm._v(" "), _c("div", {
+    staticClass: "modal-body"
+  }, [_vm._m(1), _vm._v(" "), _c("div", {
+    staticClass: "text-right"
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-outline-secondary mr-2",
+    attrs: {
+      id: "close-model",
+      type: "button",
+      "data-dismiss": "modal"
+    }
+  }, [_vm._v("No")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-sm btn-primary",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: _vm.$parent.deleteStyleSample
+    }
+  }, [_vm._v("Yes")])])])])])])]);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("button", {
+    staticClass: "close text-right pr-3 pt-2",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal",
+      "aria-label": "Close"
+    }
+  }, [_c("span", {
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }, [_vm._v("×")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("h4", {
+    staticClass: "my-4 ml-3"
+  }, [_c("i", {
+    staticClass: "fa fa-exclamation text-danger mr-2"
+  }), _vm._v(" Are you want to Delete this Style Sample ?")]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/mkt/components/EditStyleSample.vue?vue&type=template&id=2cd6ee48&scoped=true&":
+/*!***************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/mkt/components/EditStyleSample.vue?vue&type=template&id=2cd6ee48&scoped=true& ***!
+  \***************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {}, [_c("button", {
+    staticClass: "btn btn-primary",
+    attrs: {
+      id: "edit-style-sample-modal",
+      hidden: "",
+      type: "button",
+      "data-toggle": "modal",
+      "data-target": "#static-edit-style-sample-modal"
+    }
+  }), _vm._v(" "), _c("div", {
+    staticClass: "modal fade",
+    attrs: {
+      id: "static-edit-style-sample-modal",
+      "data-backdrop": "static",
+      "data-keyboard": "false",
+      tabindex: "-1",
+      "aria-labelledby": "staticBackdropLabel",
+      "aria-hidden": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-xl shadow border-0",
+    staticStyle: {
+      "min-width": "900px"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_vm._m(0), _vm._v(" "), _c("div", {
+    staticClass: "modal-body"
+  }, [_c("div", {
+    staticClass: "mt-3"
+  }, [_c("form", {
+    on: {
+      submit: function submit($event) {
+        $event.preventDefault();
+        return _vm.updateStyleSample();
+      }
+    }
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-8"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-5"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.editableStyleSample.category,
+      expression: "$parent.editableStyleSample.category"
+    }],
+    staticClass: "col-xs-12 form-control",
+    attrs: {
+      type: "text",
+      id: "category",
+      name: "category",
+      placeholder: "Enter category",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.$parent.editableStyleSample.category
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.editableStyleSample, "category", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "category"
+    }
+  }, [_vm._v(" Category ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.editableStyleSample.style_number,
+      expression: "$parent.editableStyleSample.style_number"
+    }],
+    staticClass: "col-xs-12 form-control",
+    attrs: {
+      type: "text",
+      id: "style_number",
+      name: "style_number",
+      placeholder: "Enter style number",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.$parent.editableStyleSample.style_number
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.editableStyleSample, "style_number", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "style_number"
+    }
+  }, [_vm._v(" Style Number ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.editableStyleSample.original_style_name,
+      expression: "$parent.editableStyleSample.original_style_name"
+    }],
+    staticClass: "col-xs-12 form-control",
+    attrs: {
+      type: "text",
+      id: "original_style_name",
+      name: "original_style_name",
+      placeholder: "Enter original style name",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.$parent.editableStyleSample.original_style_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.editableStyleSample, "original_style_name", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "original_style_name"
+    }
+  }, [_vm._v(" Original Style Name ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.editableStyleSample.end_customer,
+      expression: "$parent.editableStyleSample.end_customer"
+    }],
+    staticClass: "col-xs-12 form-control",
+    attrs: {
+      type: "text",
+      id: "end_customer",
+      name: "end_customer",
+      placeholder: "Enter end customer",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.$parent.editableStyleSample.end_customer
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.editableStyleSample, "end_customer", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "end_customer"
+    }
+  }, [_vm._v(" End Customer ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.editableStyleSample.mill,
+      expression: "$parent.editableStyleSample.mill"
+    }],
+    staticClass: "col-xs-12 form-control",
+    attrs: {
+      type: "text",
+      id: "mill",
+      name: "mill",
+      placeholder: "Enter mill",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.$parent.editableStyleSample.mill
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.editableStyleSample, "mill", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "mill"
+    }
+  }, [_vm._v(" Mill ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.editableStyleSample.description,
+      expression: "$parent.editableStyleSample.description"
+    }],
+    staticClass: "col-xs-12 form-control",
+    attrs: {
+      type: "text",
+      id: "description",
+      name: "description",
+      placeholder: "Enter description",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.$parent.editableStyleSample.description
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.editableStyleSample, "description", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "description"
+    }
+  }, [_vm._v(" Description ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("textarea", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.editableStyleSample.fabric_description,
+      expression: "$parent.editableStyleSample.fabric_description"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      name: "fabric_description",
+      id: "fabric_description",
+      rows: "2",
+      placeholder: "Enter Fabric Description"
+    },
+    domProps: {
+      value: _vm.$parent.editableStyleSample.fabric_description
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.editableStyleSample, "fabric_description", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "fabric_description"
+    }
+  }, [_vm._v(" Fabric Description ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-7 border-left border-right"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.editableStyleSample.fabric_price,
+      expression: "$parent.editableStyleSample.fabric_price"
+    }],
+    staticClass: "col-xs-12 form-control",
+    attrs: {
+      type: "number",
+      id: "fabric_price",
+      name: "fabric_price",
+      step: "any",
+      placeholder: "Enter Fabric Price",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.$parent.editableStyleSample.fabric_price
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.editableStyleSample, "fabric_price", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "fabric_price"
+    }
+  }, [_vm._v(" Fabric Price ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.editableStyleSample.fabric_coo,
+      expression: "$parent.editableStyleSample.fabric_coo"
+    }],
+    staticClass: "col-xs-12 form-control",
+    attrs: {
+      type: "text",
+      id: "fabric_coo",
+      name: "fabric_coo",
+      placeholder: "Enter Fabric COO",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.$parent.editableStyleSample.fabric_coo
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.editableStyleSample, "fabric_coo", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "fabric_coo"
+    }
+  }, [_vm._v(" Fabric COO ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.editableStyleSample.market_place,
+      expression: "$parent.editableStyleSample.market_place"
+    }],
+    staticClass: "col-xs-12 form-control",
+    attrs: {
+      type: "text",
+      id: "marketplace",
+      name: "marketplace",
+      placeholder: "Enter Marketplace",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.$parent.editableStyleSample.market_place
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.editableStyleSample, "market_place", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "marketplace"
+    }
+  }, [_vm._v(" Marketplace ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.editableStyleSample.sam,
+      expression: "$parent.editableStyleSample.sam"
+    }],
+    staticClass: "col-xs-12 form-control",
+    attrs: {
+      type: "number",
+      id: "sam",
+      name: "sam",
+      placeholder: "Enter SAM",
+      step: "any",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.$parent.editableStyleSample.sam
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.editableStyleSample, "sam", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "sam"
+    }
+  }, [_vm._v("SAM ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.editableStyleSample.min_value,
+      expression: "$parent.editableStyleSample.min_value"
+    }],
+    staticClass: "col-xs-12 form-control",
+    attrs: {
+      type: "number",
+      id: "min_value",
+      name: "min_value",
+      step: "any",
+      placeholder: "Enter min value",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.$parent.editableStyleSample.min_value
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.editableStyleSample, "min_value", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "min_value"
+    }
+  }, [_vm._v(" Min Value ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.editableStyleSample.cm,
+      expression: "$parent.editableStyleSample.cm"
+    }],
+    staticClass: "col-xs-12 form-control",
+    attrs: {
+      type: "number",
+      id: "cm",
+      name: "cm",
+      placeholder: "Enter CM",
+      step: "any",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.$parent.editableStyleSample.cm
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.editableStyleSample, "cm", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "cm"
+    }
+  }, [_vm._v("CM ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.editableStyleSample.fob,
+      expression: "$parent.editableStyleSample.fob"
+    }],
+    staticClass: "col-xs-12 form-control",
+    attrs: {
+      type: "number",
+      id: "fob",
+      name: "fob",
+      placeholder: "Enter FOB",
+      step: "any",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.$parent.editableStyleSample.fob
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.editableStyleSample, "fob", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "fob"
+    }
+  }, [_vm._v("FOB ")])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4"
+  }, [_c("div", {
+    staticClass: "d-flex justify-content-between"
+  }, [_c("h4", [_vm._v(" Features ")]), _vm._v(" "), _c("div", {
+    staticClass: "mb-2"
+  }, [_c("button", {
+    staticClass: "btn btn-primary btn-sm bordered-0",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.addMoreFeature();
+      }
+    }
+  }, [_vm._v("\n                                              + ADD\n                                          ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "feature-container border px-3 pt-4 pb-2 rounded"
+  }, _vm._l(_vm.$parent.editableStyleSample.feature, function (feature, index) {
+    return _c("div", {
+      staticClass: "d-flex justify-content-between"
+    }, [_c("h5", {
+      staticClass: "mt-2 text-muted mr-2"
+    }, [_vm._v(" " + _vm._s(_vm.$parent.editableStyleSample.feature.length < 10 ? 0 : "") + _vm._s(index + 1) + ". ")]), _vm._v(" "), _c("div", {
+      staticClass: "form-group has-float-label w-100 mr-1",
+      attrs: {
+        id: "style-form-".concat(index)
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: feature.features,
+        expression: "feature.features"
+      }],
+      staticClass: "col-xs-12 form-control",
+      attrs: {
+        type: "text",
+        id: "feature-".concat(index),
+        name: "feature",
+        placeholder: "Enter feature ".concat(index + 1),
+        autocomplete: "off",
+        required: ""
+      },
+      domProps: {
+        value: feature.features
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(feature, "features", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      attrs: {
+        "for": "feature-".concat(index)
+      }
+    }, [_vm._v(" Feature " + _vm._s(index + 1))])]), _vm._v(" "), index > 0 ? _c("div", {}, [_c("div", {
+      staticClass: "d-flex mt-1"
+    }, [_c("i", {
+      staticClass: "text-danger fa fa-times-circle fa-1x",
+      staticStyle: {
+        "font-size": "15px"
+      },
+      attrs: {
+        type: "button"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.removeMoreFeature(index);
+        }
+      }
+    })])]) : _vm._e()]);
+  }), 0), _vm._v(" "), _c("hr"), _vm._v(" "), _vm.$parent.editableStyleSample.imageUrl ? _c("div", {
+    staticClass: "w-100 mb-4"
+  }, [_c("label", [_vm._v(" Image ")]), _c("br"), _vm._v(" "), _c("img", {
+    attrs: {
+      src: _vm.$parent.editableStyleSample.imageUrl,
+      alt: "",
+      width: "200",
+      height: "200"
+    }
+  })]) : _vm._e(), _vm._v(" "), _c("div", {
+    staticClass: "form-group file-zone"
+  }, [_c("label", [_vm._v(" Image ")]), _vm._v(" "), _c("input", {
+    attrs: {
+      type: "file",
+      name: "image",
+      id: "image",
+      required: "",
+      "data-validation": "mime size",
+      "data-validation-allowing": "jpg, png, jpeg",
+      "data-validation-max-size": "1M",
+      "data-validation-error-msg-size": "You can not upload file larger than 1MB",
+      "data-validation-error-msg-mime": "You can only upload docx, doc, pdf, jpeg, jpg or png type file"
+    },
+    on: {
+      change: _vm.onImageChange
+    }
+  }), _vm._v(" "), _vm._m(1)]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._m(2)])])])])])])])])]);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "modal-header bg-primary shadow"
+  }, [_c("h5", {
+    staticClass: "modal-title text-white",
+    attrs: {
+      id: "staticBackdropLabel"
+    }
+  }, [_vm._v("Edit Style Sample")]), _vm._v(" "), _c("button", {
+    staticClass: "close",
+    attrs: {
+      id: "update-image-close-btn",
+      type: "button",
+      "data-dismiss": "modal",
+      "aria-label": "Close"
+    }
+  }, [_c("span", [_vm._v("Close")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("span", {
+    staticClass: "red",
+    staticStyle: {
+      display: "none",
+      "font-size": "14px"
+    },
+    attrs: {
+      id: "upload_error"
+    }
+  }, [_vm._v("You\n                                can only upload "), _c("strong", [_vm._v("docx, doc, pdf, jpeg, jpg or png")]), _vm._v(" type file(\n                                <1 MB).")]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "form-group"
+  }, [_c("button", {
+    staticClass: "btn btn-secondary mr-2",
+    attrs: {
+      id: "reset",
+      type: "reset"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-refresh"
+  }), _vm._v(" Reset  \n                                      ")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-success pull-right",
+    staticStyle: {
+      width: "100px"
+    },
+    attrs: {
+      type: "submit"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-save"
+  }), _vm._v(" Save  \n                                      ")])]);
 }];
 render._withStripped = true;
 
@@ -291361,7 +292292,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\ntable[data-v-adc98f9a] {\n    position: relative;\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\n    background: white;\n    position: fixed;\n    top: 0;\n    border-top: 0 !important;\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\n    font-size: 18px;\n    color: #ff9562;\n}\n\n", ""]);
+exports.push([module.i, "\ntable[data-v-adc98f9a] {\n    position: relative;\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\n    background: white;\n    position: fixed;\n    top: 0;\n    border-top: 0 !important;\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\n    font-size: 18px;\n    color: #ff9562;\n}\n.text-warning[data-v-adc98f9a] {\n    color: #ffc107!important;\n}\n", ""]);
 
 // exports
 
@@ -483057,6 +483988,144 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_StyleInfoSampleList_vue_vue_type_template_id_adc98f9a_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_StyleInfoSampleList_vue_vue_type_template_id_adc98f9a_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
+/***/ "./resources/js/components/mkt/components/DeleteStyleSampleModal.vue":
+/*!***************************************************************************!*\
+  !*** ./resources/js/components/mkt/components/DeleteStyleSampleModal.vue ***!
+  \***************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _DeleteStyleSampleModal_vue_vue_type_template_id_4988f8c2_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./DeleteStyleSampleModal.vue?vue&type=template&id=4988f8c2&scoped=true& */ "./resources/js/components/mkt/components/DeleteStyleSampleModal.vue?vue&type=template&id=4988f8c2&scoped=true&");
+/* harmony import */ var _DeleteStyleSampleModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./DeleteStyleSampleModal.vue?vue&type=script&lang=js& */ "./resources/js/components/mkt/components/DeleteStyleSampleModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+  _DeleteStyleSampleModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _DeleteStyleSampleModal_vue_vue_type_template_id_4988f8c2_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _DeleteStyleSampleModal_vue_vue_type_template_id_4988f8c2_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "4988f8c2",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/mkt/components/DeleteStyleSampleModal.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/mkt/components/DeleteStyleSampleModal.vue?vue&type=script&lang=js&":
+/*!****************************************************************************************************!*\
+  !*** ./resources/js/components/mkt/components/DeleteStyleSampleModal.vue?vue&type=script&lang=js& ***!
+  \****************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_DeleteStyleSampleModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./DeleteStyleSampleModal.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/mkt/components/DeleteStyleSampleModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_DeleteStyleSampleModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/mkt/components/DeleteStyleSampleModal.vue?vue&type=template&id=4988f8c2&scoped=true&":
+/*!**********************************************************************************************************************!*\
+  !*** ./resources/js/components/mkt/components/DeleteStyleSampleModal.vue?vue&type=template&id=4988f8c2&scoped=true& ***!
+  \**********************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_DeleteStyleSampleModal_vue_vue_type_template_id_4988f8c2_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../node_modules/vue-loader/lib??vue-loader-options!./DeleteStyleSampleModal.vue?vue&type=template&id=4988f8c2&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/mkt/components/DeleteStyleSampleModal.vue?vue&type=template&id=4988f8c2&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_DeleteStyleSampleModal_vue_vue_type_template_id_4988f8c2_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_DeleteStyleSampleModal_vue_vue_type_template_id_4988f8c2_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
+/***/ "./resources/js/components/mkt/components/EditStyleSample.vue":
+/*!********************************************************************!*\
+  !*** ./resources/js/components/mkt/components/EditStyleSample.vue ***!
+  \********************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _EditStyleSample_vue_vue_type_template_id_2cd6ee48_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./EditStyleSample.vue?vue&type=template&id=2cd6ee48&scoped=true& */ "./resources/js/components/mkt/components/EditStyleSample.vue?vue&type=template&id=2cd6ee48&scoped=true&");
+/* harmony import */ var _EditStyleSample_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./EditStyleSample.vue?vue&type=script&lang=js& */ "./resources/js/components/mkt/components/EditStyleSample.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+  _EditStyleSample_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _EditStyleSample_vue_vue_type_template_id_2cd6ee48_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _EditStyleSample_vue_vue_type_template_id_2cd6ee48_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "2cd6ee48",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/mkt/components/EditStyleSample.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/mkt/components/EditStyleSample.vue?vue&type=script&lang=js&":
+/*!*********************************************************************************************!*\
+  !*** ./resources/js/components/mkt/components/EditStyleSample.vue?vue&type=script&lang=js& ***!
+  \*********************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_EditStyleSample_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./EditStyleSample.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/mkt/components/EditStyleSample.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_EditStyleSample_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/mkt/components/EditStyleSample.vue?vue&type=template&id=2cd6ee48&scoped=true&":
+/*!***************************************************************************************************************!*\
+  !*** ./resources/js/components/mkt/components/EditStyleSample.vue?vue&type=template&id=2cd6ee48&scoped=true& ***!
+  \***************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_EditStyleSample_vue_vue_type_template_id_2cd6ee48_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../node_modules/vue-loader/lib??vue-loader-options!./EditStyleSample.vue?vue&type=template&id=2cd6ee48&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/mkt/components/EditStyleSample.vue?vue&type=template&id=2cd6ee48&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_EditStyleSample_vue_vue_type_template_id_2cd6ee48_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_EditStyleSample_vue_vue_type_template_id_2cd6ee48_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 

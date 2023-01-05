@@ -120,7 +120,7 @@
                                 }}{{ index + 1 }}. </h5>
 
                             <div class="form-group has-float-label w-100 mr-1" :id="`style-form-${index}`">
-                                <input v-model="feature.name" type="text" :id="`feature-${index}`" name="feature"
+                                <input v-model="feature.features" type="text" :id="`feature-${index}`" name="feature"
                                        :placeholder="`Enter feature ${ index + 1 }`"
                                        class="col-xs-12 form-control" autocomplete="off" required/>
                                 <label :for="`feature-${index}`"> Feature {{ index + 1 }}</label>
@@ -135,7 +135,10 @@
                     </div>
 
                     <hr>
-
+                    <div v-if="imageUrl" class="w-100 mb-4">
+                        <label> Image </label><br>
+                        <img :src="imageUrl" alt="" width="200" height="200">
+                    </div>
                     <div class="form-group file-zone ">
                         <label> Image </label>
                         <input @change="onImageChange" type="file" name="image" id="image" required
@@ -189,19 +192,21 @@ export default {
                 image: "",
                 feature: [
                     {
-                        name: ""
+                        features: ""
                     }
                 ]
-            }
+            },
+            imageUrl: null
         }
     },
     methods: {
         onImageChange(e) {
             this.styleInfo.image = e.target.files[0];
+            this.imageUrl = URL.createObjectURL(e.target.files[0]);
         },
         addMoreFeature() {
             this.styleInfo.feature.push({
-                name: ""
+                features: ""
             })
         },
         removeMoreFeature(index) {
@@ -215,7 +220,7 @@ export default {
             for (let key of Object.keys(this.styleInfo)) {
                 if (Array.isArray(this.styleInfo[key])) {
                     this.styleInfo[key].forEach(data => {
-                        formData.append(`${key}[]`, data.name);
+                        formData.append(`${key}[]`, data.features);
                     })
                 } else {
                     formData.append(key, this.styleInfo[key]);
@@ -268,7 +273,7 @@ export default {
                 image: "",
                 feature: [
                     {
-                        name: ""
+                        features: ""
                     }
                 ]
             }

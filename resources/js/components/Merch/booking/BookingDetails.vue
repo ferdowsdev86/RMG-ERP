@@ -326,7 +326,7 @@
                                 </div>
                                 <div class='col-sm-2 pr-0'>
                                     <div class="form-group has-float-label has-required mb-0">
-                                        <input type="number" step="any" class="form-control" id="total-value" placeholder="Total Value" v-model="cal_summary.value" required readonly>
+                                        <input type="number" step="any" class="form-control" id="total-value" placeholder="Total Value" v-model="cal_summary.value" required @input="totalValueChange()">
                                         <label for="total-value"> Total Value</label>
                                     </div>
                                 </div>
@@ -362,6 +362,7 @@
                 comsumptionFlag: true,
                 priceFlag: true,
                 qtyFlag: true,
+                req_value: 0,
                 cal_summary: {
                     qty: 0,
                     value: 0,
@@ -406,6 +407,7 @@
                 });
                 this.cal_summary.qty = parseFloat(totalQty);
                 this.cal_summary.value = parseFloat(totalVa).toFixed(2);
+                this.req_value = this.cal_summary.value;
                 this.cal_summary.garment_qty = parseInt(garmentQty);
             },
             changeGarmentQty(key, items, req, itemSum){
@@ -427,7 +429,6 @@
                     });
                 }
                 this.changeConsumption(key, items, req, itemSum);
-                this.summaryCalChange();
             },
             changeConsumption(key, items, req, itemSum){
                 let item = items[key];
@@ -780,6 +781,13 @@
                 // }
                 this.changeSummary(item);
             },
+            totalValueChange(){
+                let dif = Math.abs(this.req_value - this.cal_summary.value);
+                if(dif > 1){
+                    this.cal_summary.value = this.req_value;
+                    $.notify("The booking value can't difference <> 1", 'error');
+                }
+            },
             formSubmit(){
                 let flag = 0;
                 if(!this.comsumptionFlag){
@@ -801,6 +809,7 @@
                 if(flag === 0){
                     $('.app-loader').show();
                     this.fields.data = this.getdata;
+                    this.fields.cal_summary = this.cal_summary;
                     // this.fields.booking_supplier_id = this.booking_supplier_id;
                     axios.post(this.url+'/merch/order-common-booking', this.fields)
                     .then(response => {

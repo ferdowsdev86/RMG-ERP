@@ -521,7 +521,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('tape_color/excel_data_upload', 'TapeColorController@excelDataUpload');
 
 	//Thread brand
-    Route::resource('thread_brand','ThreadBrandController');
+          Route::resource('thread_brand','ThreadBrandController');
 
 	//Buyer Wise Item
 	Route::resource('buyer_wise_item','BuyerWiseItemController');
@@ -530,9 +530,13 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::resource('thread_tex_consumption','ThreadTexConsumptionController');
 	Route::get('thread_tex_consumption_color_existence_check/{clr_id}','ThreadTexConsumptionController@checkColorExistence');
 	Route::get('get_supplier_by_id','ThreadTexConsumptionController@get_supplier_by_id');
-          //Country
+        //Country
          Route::resource('country','CountryController');
-
+         
+         //Brand
+         Route::delete('brand_delete/{id}','BuyerController@brand_delete');
+         Route::post('brand_save', 'BuyerController@brand_save');
+         Route::patch('brand_update/{id}', 'BuyerController@brand_update');
 });
 
 

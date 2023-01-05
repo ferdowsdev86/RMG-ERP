@@ -958,56 +958,60 @@ class BuyerController extends BaseController
     public function Buyer_brand()
     {
         // $brand = Brand::pluck('br_name', 'br_id');
-        $brand = DB::table('mr_brand')->select('mr_brand.br_id','mr_buyer.b_name','mr_brand.br_name','mr_buyer.b_country')
-        ->leftJoin('mr_buyer','mr_buyer.b_id','=','mr_brand.b_id')
-        ->orderBy('br_id', 'desc')->get();
-         // dd($brand);
 
-        // $buyers = DB::table('mr_buyer')->orderBy('b_id', 'desc')->get();
-        $buyers = DB::table('mr_buyer')->pluck('b_name','b_id');
-        // dd($buyers);
-        $productType = DB::table('mr_product_type')->pluck('prd_type_name', 'prd_type_id');
-        $getContact = DB::table('mr_buyer_contact AS bc')
-            ->get()->toArray();
-        $getBuyerContact = collect($getContact)->groupBy('b_id', true)->map(function ($row) {
-            return collect($row)->pluck('bcontact_person')->toArray();
-        });
+        // $brand = DB::table('mr_brand')->select('mr_brand.br_id','mr_buyer.b_name','mr_brand.br_name','mr_buyer.b_country')
+        // ->leftJoin('mr_buyer','mr_buyer.b_id','=','mr_brand.b_id')
+        // ->orderBy('br_id', 'desc')->get();
+       
+        // $buyers = DB::table('mr_buyer')->pluck('b_name','b_id');
+        // $productType = DB::table('mr_product_type')->pluck('prd_type_name', 'prd_type_id');
+        // $getContact = DB::table('mr_buyer_contact AS bc')
+        //     ->get()->toArray();
+        // $getBuyerContact = collect($getContact)->groupBy('b_id', true)->map(function ($row) {
+        //     return collect($row)->pluck('bcontact_person')->toArray();
+        // });
 
-        $country = Country::pluck('cnt_name', 'cnt_name');
+        // $country = Country::pluck('cnt_name', 'cnt_name');
 
-        $sizeModalData = array();
+        // $sizeModalData = array();
 
 
-        $sizeTypes = DB::table('mr_prdz_size_pallete')
-            ->orderBy('size', 'ASC')
-            ->get();
+        // $sizeTypes = DB::table('mr_prdz_size_pallete')
+        //     ->orderBy('size', 'ASC')
+        //     ->get();
 
-        $digit = [];
-        foreach ($sizeTypes as $k => $sizeT) {
-            if ($sizeT->size_type == 'Digit') {
-                $digit[$k] = $sizeT;
-                unset($sizeTypes[$k]);
-            }
-        }
-        usort($digit, function ($a, $b) {
-            return $a->size - $b->size;
-        });
-        foreach ($digit as $k => $dig) {
-            $sizeTypes[] = $dig;
-        }
+        // $digit = [];
+        // foreach ($sizeTypes as $k => $sizeT) {
+        //     if ($sizeT->size_type == 'Digit') {
+        //         $digit[$k] = $sizeT;
+        //         unset($sizeTypes[$k]);
+        //     }
+        // }
+        // usort($digit, function ($a, $b) {
+        //     return $a->size - $b->size;
+        // });
+        // foreach ($digit as $k => $dig) {
+        //     $sizeTypes[] = $dig;
+        // }
 
-        foreach ($sizeTypes as $size1) {
-            $dataGroup[$size1->size_type][] = $size1;
-        }
+        // foreach ($sizeTypes as $size1) {
+        //     $dataGroup[$size1->size_type][] = $size1;
+        // }
 
-        $sizeModalData[] = view('merch.setup.psize', compact('dataGroup'))->render();
+        // $sizeModalData[] = view('merch.setup.psize', compact('dataGroup'))->render();
 
 
-        if (Cache::has('buyer_by_id')) {
-            Cache::forget('buyer_by_id');
-        }
+        // if (Cache::has('buyer_by_id')) {
+        //     Cache::forget('buyer_by_id');
+        // }
+       // return view('merch/setup/buyer_brand', compact('buyers', 'country', 'sizeModalData', 'brand', 'productType', 'getBuyerContact'));
 
-        return view('merch/setup/buyer_brand', compact('buyers', 'country', 'sizeModalData', 'brand', 'productType', 'getBuyerContact'));
+       $data['brandList'] = Brand::with('buyer')->orderBy('br_id', 'desc')->get();
+       $data['buyerList'] = Buyer::get();
+        
+
+        return view('merch/setup/buyer_brand', compact('data'));
+
     }
 
     public function ajaxSaveBuyerBrand(Request $request)
@@ -1904,4 +1908,112 @@ class BuyerController extends BaseController
 
         return ['rules'=>$rules,'messages'=>$messages];
     }
+
+    public function brand_save(Request $request)
+    {
+      
+        $input = $request->all();
+        $data['status'] = false;
+
+        $validator = Validator::make($request->all(), [
+            "br_name" => 'required',
+            "b_id" => 'required'
+        ]);
+
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $data["message"][] = $message;
+            }
+            return $data;
+        }
+         else{
+             if(DB::table('mr_brand')->where([['br_name', $request->br_name],['b_id', $request->b_id]])->exists())
+             {
+                 $data["message"] = "This record already used!";
+                 return $data;
+             }
+         }
+        
+
+        DB::beginTransaction();
+        try {
+
+            $brand = new Brand();
+            $brand->br_name = $request->br_name;
+            $brand->b_id = $request->b_id;
+            $brand->created_by = auth()->user()->id;
+            $brand->created_at = date('Y-m-d H:i:s');
+            $brand->save();
+
+            $data["value"] = Brand::with('buyer')->findOrFail($brand->br_id);
+
+            $data['status'] = true;
+            $data['message'] = 'Data Saved Successfully';
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function brand_update(Request $request, $id)
+    {
+        //
+         $input = $request->all();
+         
+         $data['status'] = false;
+   
+         $validator = Validator::make($request->all(), [
+            "br_name" => 'required',
+            "b_id" => 'required'
+         ]);
+   
+         if ($validator->fails()) {
+             foreach ($validator->errors()->all() as $message) {
+                 $data["message"][] = $message;
+             }
+             return $data;
+         }
+         else{
+             if(DB::table('mr_brand')->where([['b_id',$request->b_id],['br_name',$request->br_name],['br_id','<>',$id]])->exists())
+             {
+                 $data["message"] = "This record already used!";
+                 return $data;
+             }
+         }
+           DB::beginTransaction();
+           try {
+               $brand = Brand::find($id);
+               $brand->update(collect($request->all())->except(['id','index'])->merge([
+                   'updated_by'=>auth()->user()->id
+               ])->all());
+               $data['status'] = true;
+               $data['message'] = 'Data Update Successfully';
+               $data["value"] = Brand::with('buyer')->findOrFail($id);
+               
+               DB::commit();
+           } catch (\Throwable $th) {
+               DB::rollback();
+               $data['message'] = $th->getMessage();
+           }
+           return response()->json($data);
+    }
+    public function brand_delete($id)
+    {
+              $brand["type"] = "error";
+              try {
+                  $brand = Brand::findOrFail($id);
+                  $brand->delete();
+                  $brand["type"] = "success";
+                  $brand["message"] = "Successfully Deleted";
+                  return response($brand);
+              } catch (\Exception $e) {
+                  $brand["message"] = $e->getMessage();
+                  return response($brand);
+              }
+    }
+
+
+
 }

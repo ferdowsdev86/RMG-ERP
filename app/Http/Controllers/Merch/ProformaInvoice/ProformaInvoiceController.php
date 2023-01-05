@@ -459,7 +459,7 @@ class ProformaInvoiceController extends Controller
                 "sent_date" => date("Y-m-d"),
             ]);
             DB::commit();
-            if ($pi_master->status == 1) {
+            if ($pi_master->status == 1 && !auth()->user()->hasRole('Data Entry')) {
                 $data["btn_link"] = url("commercial/import/pi/view/" . $id);
                 $data["subject"] = "New Proforma Invoice No. $pi_master->pi_no";
                 $data['body'] = 'This is to inform you that a new Proforma Invoice No. <b>"'.$pi_master->pi_no.'"</b> has been sent by <b>'.auth()->user()->name.'</b>.';

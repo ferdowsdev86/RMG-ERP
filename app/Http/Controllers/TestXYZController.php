@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->incrementEntryManual();
+        // return $this->styleSampleManual();
         return "";
     }
 
@@ -757,13 +757,13 @@ class TestXYZController extends Controller
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2022-12-01', '2022-12-15'])
+            ->whereBetween('bill_date', ['2022-12-16', '2022-12-31'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        $start = 01;
-        $end = 15;
+        $start = 16;
+        $end = 31;
         for ($i=$start; $i <= $end; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
@@ -964,17 +964,17 @@ class TestXYZController extends Controller
         
     }
     public function ceilBill(){
-        $date = '2022-11-';
+        $date = '2022-12-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2022-11-01', '2022-11-30'])
+            ->whereBetween('bill_date', ['2022-12-01', '2022-12-31'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        for ($i=01; $i <= 30; $i++) { 
+        for ($i=01; $i <= 31; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_ceil AS m')
@@ -986,18 +986,16 @@ class TestXYZController extends Controller
                 $q->on('s.hr_shift_code', 'm.hr_shift_code');
             })
             ->where('m.in_date', $day)
+            // ->where('m.out_time', '>', $addEndDate.' 04:44:59')
             ->where('m.out_time', '<=', $addEndDate.' 00:59:59')
             ->where('m.out_time', '>', $day.' 22:59:59')
-            //->where('m.out_time', '<=', $day.' 21:59:59')
+            // ->where('m.out_time', '<=', $day.' 22:59:59')
             //->where('in_time', '>', $day.' 12:00:00')
             ->where('s.hr_shift_night_flag', 0)
             ->where('b.as_location', 7)
-            //->whereIn('b.associate_id', ['13H065115K', '15E065106K'])
-            //->whereNotIn('b.as_location', [12,13])
             ->where('m.remarks', '!=', 'DSI')
             ->where('b.as_subsection_id', '!=', 108)
             ->whereNotIn('b.as_department_id', [53,64])
-            // ->whereIn('b.as_designation_id', [436, 432, 225, 354])
             ->whereIn('m.hr_shift_code', ['C1'])  // TWODETWODE C1 TWODE
             ->get()
             ->keyBy('asdate')
@@ -1230,8 +1228,8 @@ class TestXYZController extends Controller
         //->where('b.as_subsection_id', 108)
         //->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2022-12-01')
-        ->where('t.bill_date', '<=', '2022-12-15')
+        ->where('t.bill_date', '>=', '2022-12-16')
+        ->where('t.bill_date', '<=', '2022-12-31')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
@@ -1253,7 +1251,7 @@ class TestXYZController extends Controller
             $q->on('b.as_id', 't.as_id');
         })
         ->where('t.bill_type', 1)
-        ->whereBetween('t.bill_date', ['2022-11-01', '2022-11-30'])
+        ->whereBetween('t.bill_date', ['2022-12-01', '2022-12-31'])
         ->whereIn('b.as_unit_id', [2])
         //->where('b.as_ot', 1)
         //->whereIn('b.as_section_id', [127,171])
@@ -1263,9 +1261,9 @@ class TestXYZController extends Controller
         //->where('t.pay_status', 1)
         //->groupBy('as_id', true);
         ->whereIn('b.as_location', [7])
-        ->where('t.amount', 30)
+        ->where('t.amount', 15)
         //->get();
-        ->update(['amount' => 40]);
+        ->update(['amount' => 25]);
         return ($getBill);
 
     }
@@ -1872,74 +1870,149 @@ class TestXYZController extends Controller
     {
 
         $data = array(
-            '22J121014N' => array('Account' => '017383210650'),
-            '22J121179N' => array('Account' => '019883953532'),
-            '10B105229N' => array('Account' => '018405263556'),
-            '22F119360N' => array('Account' => '019701064463'),
-            '22G119780N' => array('Account' => '019638055145'),
-            '22K121727N' => array('Account' => '019640351781'),
-            '22K121825N' => array('Account' => '019493858439'),
-            '22L000782A' => array('Account' => '017683802709'),
-            '22L000783A' => array('Account' => '019883458454'),
-            '22L000784A' => array('Account' => '016081578354'),
-            '22L000785A' => array('Account' => '017565422983'),
-            '22L000793A' => array('Account' => '019523824150'),
-            '22L000794A' => array('Account' => '017858110292'),
-            '22L122135N' => array('Account' => '019555986549'),
-            '22L122141N' => array('Account' => '019337490875'),
-            '22L122165N' => array('Account' => '016110334700'),
-            '22L122166N' => array('Account' => '017805367407'),
-            '22L122167N' => array('Account' => '014015545401'),
-            '22L122168N' => array('Account' => '019380244458'),
-            '22L122169N' => array('Account' => '014059855571'),
-            '22L122183N' => array('Account' => '019397200468'),
-            '22L122184N' => array('Account' => '013094306372'),
-            '22L122185N' => array('Account' => '013238368181'),
-            '22L122187N' => array('Account' => '019289271866'),
-            '22L122188N' => array('Account' => '016371684216'),
-            '22L122189N' => array('Account' => '019944227591'),
-            '22L122190N' => array('Account' => '019664871997'),
-            '22L122195N' => array('Account' => '016332420336'),
-            '22L122196N' => array('Account' => '019612562834'),
-            '22L122197N' => array('Account' => '018834230427'),
-            '22L122198N' => array('Account' => '018892372099'),
-            '22L122200N' => array('Account' => '019873362945'),
-            '22L122201N' => array('Account' => '019990592838'),
-            '22L122202N' => array('Account' => '019945777425'),
-            '22L122203N' => array('Account' => '017631594390'),
-            '22L122204N' => array('Account' => '019360246601'),
-            '22L122215N' => array('Account' => '019807902760'),
-            '22L122216N' => array('Account' => '017221963783'),
-            '22L122217N' => array('Account' => '017201576024'),
-            '22L122225N' => array('Account' => '017157183991'),
-            '22L122226N' => array('Account' => '019839380083'),
-            '22L122227N' => array('Account' => '018120268815'),
-            '22L122229N' => array('Account' => '018718095937'),
-            '22L122230N' => array('Account' => '019309606990'),
-            '22L122231N' => array('Account' => '019799362281'),
-            '22L122232N' => array('Account' => '019157099636'),
-            '22L122234N' => array('Account' => '018386720365'),
-            '22L122235N' => array('Account' => '013251771348'),
-            '22L122236N' => array('Account' => '019890281447'),
-            '22L122237N' => array('Account' => '019249963921'),
-            '22L502736O' => array('Account' => '017047840792'),
-            '22L502737O' => array('Account' => '019991707331'),
-            '22L502743O' => array('Account' => '017503041902'),
-            '22L502744O' => array('Account' => '017508050934'),
-            '22L502745O' => array('Account' => '019961143607'),
-            '22L502746O' => array('Account' => '016026430064'),
-            '22L502749O' => array('Account' => '019184562119'),
-            '22L502750O' => array('Account' => '016162062291'),
-            '22L502751O' => array('Account' => '019938716954'),
-            '22L502762O' => array('Account' => '017322070781'),
-            '22L502763O' => array('Account' => '019196797320'),
-            '22L502765O' => array('Account' => '014057950326'),
-            '22L502767O' => array('Account' => '017472235332'),
-            '22L502768O' => array('Account' => '013070536621'),
-            '22L502769O' => array('Account' => '017544981247'),
-            '22L502770O' => array('Account' => '019376502427'),
-            '22L502771O' => array('Account' => '019386897086'),
-            '22L502772O' => array('Account' => '019715969504'),
+            '22M122256N' => array('Account' => '019290255756'),
+            '22M122244N' => array('Account' => '019645417080'),
+            '22M122252N' => array('Account' => '019275896793'),
+            '22M122254N' => array('Account' => '019521821717'),
+            '22M122250N' => array('Account' => '017285521089'),
+            '22M122253N' => array('Account' => '019293860715'),
+            '22M122257N' => array('Account' => '019778413025'),
+            '22M502774O' => array('Account' => '017340743781'),
+            '22M122258N' => array('Account' => '016026430119'),
+            '22M502773O' => array('Account' => '019842808456'),
+            '22M122249N' => array('Account' => '017973574465'),
+            '22M122245N' => array('Account' => '017798047787'),
+            '22M122259N' => array('Account' => '016146058957'),
+            '22M122251N' => array('Account' => '016021128556'),
+            '22M122246N' => array('Account' => '018579918964'),
+            '22M122248N' => array('Account' => '018148165619'),
+            '22M122247N' => array('Account' => '013168972944'),
+            '22M122277N' => array('Account' => '019950749457'),
+            '22M122274N' => array('Account' => '017375101895'),
+            '22M122267N' => array('Account' => '013223151492'),
+            '22M122283N' => array('Account' => '013046815662'),
+            '22M122269N' => array('Account' => '016158397270'),
+            '22M122260N' => array('Account' => '016113215904'),
+            '22M122282N' => array('Account' => '017476618279'),
+            '22M122272N' => array('Account' => '017376708652'),
+            '22M502776O' => array('Account' => '019570099807'),
+            '22M122281N' => array('Account' => '019717184345'),
+            '22M122266N' => array('Account' => '018501315439'),
+            '22M122279N' => array('Account' => '019607069204'),
+            '22M122268N' => array('Account' => '014036850378'),
+            '22M502777O' => array('Account' => '019133284166'),
+            '22M122261N' => array('Account' => '019240927954'),
+            '22M122262N' => array('Account' => '019567592628'),
+            '22M122263N' => array('Account' => '018917598675'),
+            '22M122264N' => array('Account' => '017052936601'),
+            '22M122265N' => array('Account' => '017213721520'),
+            '22M122273N' => array('Account' => '019147009717'),
+            '22M122276N' => array('Account' => '018845210988'),
+            '22M122289N' => array('Account' => '016123114570'),
+            '22M122290N' => array('Account' => '017809605740'),
+            '22M122287N' => array('Account' => '017049427971'),
+            '22M122285N' => array('Account' => '017528554591'),
+            '22M122288N' => array('Account' => '019933805443'),
+            '22M122293N' => array('Account' => '019223704555'),
+            '22M502778O' => array('Account' => '018317362479'),
+            '22M122291N' => array('Account' => '019933851270'),
+            '22M122292N' => array('Account' => '013003593570'),
+            '22M122286N' => array('Account' => '017849417808'),
+            '22M122301N' => array('Account' => '017873344818'),
+            '22M502784O' => array('Account' => '017421582591'),
+            '22M122315N' => array('Account' => '017369078174'),
+            '22M122317N' => array('Account' => '019275586138'),
+            '22M122306N' => array('Account' => '019184596086'),
+            '22M122302N' => array('Account' => '019846911407'),
+            '22M122308N' => array('Account' => '019647211295'),
+            '22M122316N' => array('Account' => '019293628833'),
+            '22M122314N' => array('Account' => '018767973080'),
+            '22M122303N' => array('Account' => '018225353891'),
+            '22M122307N' => array('Account' => '018655386882'),
+            '22M122332N' => array('Account' => '019208299680'),
+            '22M122329N' => array('Account' => '019133271316'),
+            '22M122337N' => array('Account' => '019606213997'),
+            '22M122328N' => array('Account' => '019866040887'),
+            '22M122334N' => array('Account' => '019449384077'),
+            '22M122335N' => array('Account' => '019980342617'),
+            '22M122333N' => array('Account' => '019192092800'),
+            '22M122339N' => array('Account' => '019334990738'),
+            '22M122336N' => array('Account' => '017032762438'),
+            '22M065359K' => array('Account' => '016170263053'),
+            '22M122331N' => array('Account' => '018491214689'),
+            '22M122327N' => array('Account' => '019457980487'),
+            '22M122330N' => array('Account' => '018766637687'),
+            '22M122355N' => array('Account' => '013174608242'),
+            '22M122356N' => array('Account' => '017221203008'),
+            '22M122358N' => array('Account' => '016022986569'),
+            '22M122354N' => array('Account' => '016107475183'),
+            '22M122353N' => array('Account' => '019168930864'),
+            '22M122361N' => array('Account' => '013206736691'),
+            '22M122357N' => array('Account' => '019203223913'),
+            '22M502792O' => array('Account' => '019801722888'),
+            '22M122352N' => array('Account' => '019255027012'),
+            '22M122359N' => array('Account' => '017127960455'),
+            '22M122360N' => array('Account' => '017808308706'),
+            '22M122363N' => array('Account' => '019793940338'),
+            '22M122364N' => array('Account' => '013164132119'),
+            '22M122365N' => array('Account' => '019322270981'),
+            '22M122362N' => array('Account' => '019607152155'),
+            '22M122366N' => array('Account' => '016116358075'),
+            '22M065360K' => array('Account' => '019146926368'),
+            '22M502795O' => array('Account' => '019438119026'),
+            '22M502796O' => array('Account' => '013161806856'),
+            '22M122387N' => array('Account' => '019255026991'),
+            '22M122386N' => array('Account' => '013048013871'),
+            '22M122383N' => array('Account' => '016185153731'),
+            '22M122377N' => array('Account' => '019573213101'),
+            '22M122376N' => array('Account' => '019439442324'),
+            '22M502799O' => array('Account' => '018827499401'),
+            '22M122385N' => array('Account' => '017175371108'),
+            '22M122382N' => array('Account' => '019913668133'),
+            '22M122381N' => array('Account' => '019334906941'),
+            '22M122380N' => array('Account' => '018330801708'),
+            '22M122379N' => array('Account' => '013153657970'),
+            '22M122378N' => array('Account' => '017100674390'),
+            '22M122391N' => array('Account' => '019902657802'),
+            '22M122393N' => array('Account' => '019943646401'),
+            '22M122390N' => array('Account' => '014091098054'),
+            '22M502801O' => array('Account' => '019510493456'),
+            '22M502800O' => array('Account' => '013175770727'),
+            '22M122392N' => array('Account' => '016275534231'),
+            '22M122397N' => array('Account' => '019490649161'),
+            '22M122395N' => array('Account' => '019192350134'),
+            '22M122394N' => array('Account' => '016021707553'),
+            '22M122396N' => array('Account' => '018496849013'),
+            '22M122389N' => array('Account' => '019381934399'),
+            '22M122388N' => array('Account' => '019146857242'),
+            '22M122409N' => array('Account' => '019266368660'),
+            '22M502805O' => array('Account' => '013165356311'),
+            '22M502804O' => array('Account' => '013005720206'),
+            '22M122410N' => array('Account' => '019345993403'),
+            '22M122408N' => array('Account' => '019146856965'),
+            '22M122407N' => array('Account' => '016021585355'),
+            '22M122417N' => array('Account' => '017644818830'),
+            '22M122415N' => array('Account' => '016181083145'),
+            '22M000799A' => array('Account' => '013152829194'),
+            '22M122416N' => array('Account' => '019428520759'),
+            '22M122412N' => array('Account' => '019982990513'),
+            '22M122414N' => array('Account' => '018288272366'),
+            '22M122413N' => array('Account' => '019164000229'),
+            '22M000800A' => array('Account' => '017506957427'),
+            '22M502806O' => array('Account' => '017852418977'),
+            '22M122421N' => array('Account' => '019164003026'),
+            '22M122420N' => array('Account' => '019163974317'),
+            '22M122426N' => array('Account' => '016159813904'),
+            '22M122430N' => array('Account' => '017805789098'),
+            '22M122431N' => array('Account' => '013208308911'),
+            '22M122433N' => array('Account' => '019336291118'),
+            '22M122432N' => array('Account' => '019146209548'),
+            '22M122436N' => array('Account' => '017983367921'),
+            '22M122438N' => array('Account' => '018382128772'),
+            '22M122440N' => array('Account' => '014059855515'),
+            '22M122439N' => array('Account' => '019613561342'),
+            '22M122441N' => array('Account' => '019214923157'),
+            '19F102887N' => array('Account' => '019248110922'),
         );
         $emp = DB::table('hr_as_basic_info as b')
             ->select('b.as_id', 'b.associate_id', 'ben.ben_current_salary', 'b.as_oracle_code', 'ben.bank_no')
@@ -1962,7 +2035,7 @@ class TestXYZController extends Controller
                         'bank_no' => $d['Account'],
                     ]);
 
-                $queue = (new ProcessUnitWiseSalary('hr_attendance_ceil', '11', 2022, $emp[$key]->as_id, 30))
+                $queue = (new ProcessUnitWiseSalary('hr_attendance_ceil', '12', 2022, $emp[$key]->as_id, 31))
                     ->onQueue('salarygenerate')
                     ->delay(Carbon::now()->addSeconds(2));
                 dispatch($queue);
@@ -3513,13 +3586,13 @@ class TestXYZController extends Controller
 
     public function afterLeftSalaryCheck($value='')
     {
-        $yearMonth = '2022-11';
+        $yearMonth = '2022-12';
         $yearMonthExp = explode('-', $yearMonth);
         $year = $yearMonthExp[0];
         $month = $yearMonthExp[1];
 
         $currentYear = '2022';
-        $currentMonth = '11';
+        $currentMonth = '12';
 
         $getEmployee = DB::table('hr_as_basic_info')
         ->where(DB::raw('DATE_FORMAT(as_status_date, "%Y-%m")'), $yearMonth)
@@ -3528,15 +3601,15 @@ class TestXYZController extends Controller
         
         // status change
         
-        $getEmployee = DB::table('hr_as_basic_info')
-        ->where('as_status_date','<=', '2022-11-01')
-        ->whereIn('as_status', [2,5,6])
-        ->pluck('associate_id');
-        //return $getEmployee;
+        // $getEmployee = DB::table('hr_as_basic_info')
+        // ->where('as_status_date','<=', '2022-12-01')
+        // ->whereIn('as_status', [2,5,6])
+        // ->pluck('associate_id');
+        // //return $getEmployee;
         // if(count($getEmployee) > 0){
         //     $d = DB::table('hr_monthly_salary')
         //         ->whereIn('as_id', $getEmployee)
-        //         ->where('month', '11')
+        //         ->where('month', '12')
         //         ->where('year', 2022)
         //         //->where('unit_id', 3)
         //         //->where('emp_status', '!=', 1)
@@ -3544,12 +3617,12 @@ class TestXYZController extends Controller
         //         ->get();
         //     return $d;
         // }
-        //return 'hi';
+        // return 'hi';
         // before end still list
         $getSalary = DB::table('hr_monthly_salary')
         ->select('id', 'as_id', 'emp_status', 'month', 'year', 'unit_id')
         ->where('year', $currentYear)
-        ->where('month', '10')
+        ->where('month', '11')
         ->whereNotIn('emp_status', [1,6])
         ->pluck('as_id');
         //return $getSalary;
@@ -3843,7 +3916,7 @@ class TestXYZController extends Controller
     }
     public function salaryAbsentIssue($value = '')
     {
-        $startDate = '2021-11-01';
+        $startDate = '2021-12-01';
         $endDate = date('Y-m-t', strtotime($startDate));
         $year = date('Y', strtotime($startDate));
         $month = date('m', strtotime($startDate));
@@ -5056,6 +5129,116 @@ class TestXYZController extends Controller
                 ->update(['reporting_to' => $value['reporting_to']]);
         }
 
+        return 'success';
+    }
+
+    public function styleSampleManual($value='')
+    {
+        $data = '1. It is reversible vest.$2. 100% poly fake down used. $3. Used conseal snap at side pocket.$4. Reversible coil zipper used at CF.$5. Both side have EMB brand logo. -xin1. Shell fabric is water repellent.$2. Hood is hidden at collar$3. Vislon zipper used in CF & Collar$4. Hidden stud at pocket opening$5. Inside hanging lining.-xin1. Shell fabric is water repellent.$2. Hood detachable with metal stud.$3. Elastic at wrist.$4. Used two way zip puller at CF.$5. All Trims are GRS Certified.$6. Used bungee cord at Hood & Waist as adjuster. $7. Inside hanging lining with taffeta fabric. -xin1. Shell fabric is water repellent.$2. Hood detachable with metal stud.$3. Used Elastic at wrist.$4. Used two way zip puller at CF.$5. All Trims are GRS Certified.$6. Used bungee cord at Hood & Waist as adjuster. $7. Inside hanging lining with taffeta fabric. -xin1. Used 100% recycle fake down.$2. Used rib at cuff & bottom hem. $3. Shell fabric is Water repellent. $4. All Trims are GRS Certified.$5. Used vislon zipper at CF & side pocket.$6. Branding label print at chest & inside pocket by heat transfer.-xin1. Shell & lining fabric are water repellent.   $2. Bungee cord & stopper used at hood as adjuster.$3. Hood detachable by zipper.$4. Detachable Sleeve by nylon zipper.$5. There are two Kangaroo side Pocket with using at two side. $6. All Trims are GRS Certified-xin1. Water Repellent fabric using shell & lining. $2. Lycra binder used at hood, sleeve opening & bottom hem. $3. Used 100% recycle  Fake down.$4. There are two Kangaroo side Pocket with using at two side.$5. Hood Adjuster with Bungee Cord. $6. All Trims are GRS Certified.$7. CF placket fastening with hidden Plastic Snap.-xin1. Shell Fabric is water repellent.$2. Used hidden metal stud at side pocket.$3. Hem and Cuff with Lycra Binder.$4. All trims are GRS Certified.$5. Used 100% recycle fake down.-xin1. Hidden Hood at Coller$2. Lycra binder at Cuff and Hem$3. All Trims are GRS Certified$4. Vislon zipper at CF & side pocket. $5. Inside pouch pocket at both side. -xin1. Right side chest pocket with polar fleece bag.$2. Adjustable hood with bungee cord.$3. Adjustable cuff with velcro.$4. Inner lining is quilted with padding.$5. Front kangarrow pocket with polar fleece.$6. There are inside chest pocket.-xin1. Sandwich Construction ( Both side quilting)$2. Lycra binder at Arm and Hem.$3. Shell fabric is water resistance.$4. All Trims are GRS Certified.$5. Vislon zipper at CF opening. -xin1. Waist Adjuster by Bungee Cord$2. Shell fabric is water resistence. 3 Side Pocket with Snap. $4. All Trims are GRS Certified.$5. Vislon zipper at CF with chin gard.$6. Inside hanging lining with Taffeta fabric. -xin1. Lightweight packable Jacket $2. Shell fabric is water resistance. $3. Sandwich construction full body ( Both side quilting)$4. Elastic at Cuff. $5. Vislon zipper at CF with chin gard. $6. Inside sleeve have contrast taffeta lining. -xin1. Detachable Hood with Nylon zipper & Velcro. $2. Hood adjuster through Bungee cord & Stopper. $3. Rib used at Hem & Cuff. $4. Vislon zipper used at CF & side Pocket. $5. There kissing welt to cover the CF zipper. $6. Downproof fabric used during quilting to protect the down migration.$7. Fleece fabric used at pocket bag. -xin1. Heavy quilted long Jacket with fake down. $2. Detachable hood with stud$3. Hood adjuster through bungee cord$4. Cuff adjuster through velcro.$5. Left sleeve have a coin pocket. $6. Quilting with downproof fabric. $7. Inside hanging lining with Taffeta fabric. -xin1. Real down ( class-1, FP:800, USA std) used at the garment. $2. Downproof fabric used as lining to protect the down migration. $3. Detachable  hood at collar with DTM Stud$4. Elastic at Cuff. $5. DTM nylon zipper with two way pullar at CF with chin gard.  $6. Inside pouch pocket at wearer leftside$7. Waist tunnel with adjustable bungee cord.  $8. Goose down real ( china)-xin1. Real down ( class-1, FP:800, USA std) used at the garment. $2. Downproof fabric used as lining to protect the down migration. $3. Hidden hood at collar.$4. Cuff and hem Lycra binding.$5. Vislon zipper at CF with chin guard. $6. Inside pouch pocket at both side. $7. Goose down real ( china)-xin1. There is a packable bag for easy carry.$2. Softshell fabric are used in sleeve side panel$3. Hood are adjusted through bungee cord.$4. Inside seam binding by shell fabric. $5. Fleece fabric used at pocket bag. -xin1. Decorative quilting at full body. $2. Fabirc is water resistance. $2. Hidden hood at collar$3. Waist adjuster throgh bungee cord with Metal Stopper$4. Inside Hanging lining with Taffeta fabirc.$5. Elastic at cuff. $6. Vislon Zipper used at CF & Pocket. -xin1. Shell fabric is water resistance with pongee coated. $2. Full body is two needle quilted$2. There is Hanging lining with taffeta fabric.$3. Hood is adjustable with draw cord.$4. 100% recycle polyester Fake down is used.$5. Rib is used at cuff.$6. Downproof skim is used to protect the down migration.-xin1. Vislon zipper is used at CF. $2. Metal stud is used on side pocket & Center placket.$3. Adjustable elastic cuff.$4. Sharpha is used as lining with padding. -xin1. Vislon zipper is used at CF. $2. Hidden stud is used on side pocket & Center placket.$3. Elastic used in waist for adjust.$4. Sharpha is used as lining with padding. -xin1. Sherpha is used as lining.$2. Vislon zipper is used in CF$2. Elastic use in waist.$3. Detachable hood with velcro ends-xin1. Used sherpa at hood lining for better handfeel.$2. Adjustable waist with draw cord.$3. Using Metal stud at CF placket.$4. Added two side pocket in front side.-xin1. Shell fabric is wate repelent.$2. Used CF coal zipper at front.$3. Used Elastic on hood & cuff.$4. Used ching gard at CF zipper. -xin1. Used padding with both side quilting.$2. Shell fabric is water repellent.$3. Used Elastic on hood and hem. -xin1. Shell fabric is water repellent.$2. Full body quilted with washable padding.$3. Branded Button used in CF & Cuff.$4. CF Placket is Fastening with Stud$5. Used Hanging Lining at inside.$6. Branded Embroidery at CF left chest.-xin1. Super Soft Padded quilted Jacket.$2. Fake FUR used at Hood.$3. Inside hanging lining with Taffeta fabric. $4. Fabric and trims all are GRS certified.$5. Stud used at side pocket flap.$6. DTM Vislon zipper used at CF. -xin1.Windproof Shell fabric.$2. It is very easy to carry ( Lightweight) $3. Cangaroo side pocket with stud closer. $4. Hood adjuster through bungee cord.$5. Hem adjuster with DTM reflective tape. $6. There are inside hanging lining with Taffeta fabric. -xin1. Used fake fur at detachable hood with metal stud.$2. Used vislon zipper at CF & cover by metal stud.$3. Used CF two pocket zipper at front side.$4. Used harmoni pocket with metal stud$5. Metal stud used in cuff & front yoke for fashion.$6. Adjustable Bungee cord, Stopper & cord end at bottom hem.-xin1. Shell fabric is water repellent.$2. Hood is detachable with nylon zipper & velcro.$3. Hood is adjustable with bungee cord & stopper.$4. Used Bib with through & through quilting$5. Vislon zipper used in CF & inside bib.$6. Wrist gard used in cuff.$7. Velcro used with adjustable cuff.$8. Used mash pocket at inside.-xin1. Used fake fur at detachable hood with metal stud.$2. Used vislon zipper at CF & cover by metal stud.$3. Used CF two pocket zipper at front side.$4. Used pocket with metal stud.$5. Metal stud used in cuff & front yoke for fashion.-xin1. Hi vis fabric (class-2)$2. Adjustable hood with bungee cord.$3. Detachable hood with Stud.$4. Vislon zipper at CF$5. Two Inside chest pocket with zipper in Shell part$6. Two side pocket.$7. Reflectable tape in body for high visibility.$8. Zipper used in under arms for Ventilation.$9. Two inside pocket in quilted lining part. $10. Waist tunnel with Bungee cord & Stopper at lining part.-xin1. Hi vis fabric (class-2)$2. Adjustable hood with bungee cord.$3. Detachable hood with zipper & Velcro.$4. Vislon zipper at CF$5. One chest pocket with zipper.$6. Two side pocket.$7. Reflectable Heat Seal in body for high visibility.$8. Zipper used in under arms for Ventilation.$9. Two inside pocket. $10. Waist tunnel with Bungee cord & Stopper. -xin1. Hi-Visibable Mesh used as shell fabric.  $2. Full body binding with DTM Taffeta fabric.$3. Reflective tape used at Body for high visibility.$4. Chest pocket for keep ID $5. Vislon Zipper at CF. $6. Two patch pocket front with Ripstop fabric. -xin1. Shell fabric is Hi-Vis softshell (class-2)$2. Reflective Heat seal  on body for high visibility.$3. Cuff adjuster through velcro.$4. Hood and Hem adjuster through bungee cord.$5. Vislon Zipper at CF.$6. Zipper at Chest & side pockets .-xin1. Shell - Ripstop water resistance Hi-Vis fabric (class-2)$2. Reflective tape used on body for high visibility. $3. Full body seam tapped for wind/ waterproof. $4. Vislon zipper & stud used at Leg opening adjuster.$5. Quilted lining with taffeta fabric. -xin1. Shell Fabric is Waterproof.$2. CF, Chest & Side pocket Zippers are Waterproof.$3. All Stitch are seam Sealed.$4. Added snow guard at inside waist.$5. Wrist guard on sleeve opening.$6. Zipper used in underarms for ventilation.$7. Hood is adjustable with bungee cord & stopper.$8. Hood is detachable using zipper.$9. Used FUR at inside Hood. $10. Use tricord & taffeta lining in inside body. -xin1. Shell Fabric is Waterproof.$2. Vislon zipper used at CF, Chest & Side pocket.$3. CF placket fastening with plastic Snap. $4. All Stitch are seam Sealed.$5. Added snow guard at inside waist.$6. Wrist guard on sleeve opening.$7. Detachable fake fur at hood with stud.$8. Hood is adjustable with bungee cord & stopper.$9. Use tricord & taffeta lining in inside body.$10. There is one inside pocket with mesh fabric.$11. Wearer left sleeve have a Lift pass pocket with zipper. -xin1. Shell Fabric is Waterproof.$2. Vislon zipper used at CF, Chest & Side pocket.$3. All stitch are seam sealed.$4. Added snow guard at inside waist.$5. Adjustable cuff with velcro.$6. There is a inside pocket.$7. Hood is detachable using zipper & velcro.$8. Hood is adjustable through bungee cord.$9. There are two zipper for ventilation.-xin1. Shell Fabric is Waterproof.$2. Vislon zipper used at CF, Chest & Side pocket.$3. All stitch are seam sealed.$4. Added snow guard at inside waist.$5. Used elastic at cuff.$6. There is a inside pocket.$7. Hood is detachable using zipper & velcro.$8. Conseal zipper are used in front pocket.$9. Wearer left sleeve have a Lift pass pocket with zipper. $10. Use tricord & taffeta lining in inside body.-xin1. Shell Fabric is Waterproof.$2. Vislon zipper used at CF, Chest & Side pocket.$3. All stitch are seam sealed.$4. Added snow guard at inside waist.$5. Adjustable cuff are using velcro.$6. There are two inside pocket with Mesh fabric.$7. There are a hidden HOOD. $8. Zipper used in under arms for ventilation.$9. Use tricord & taffeta lining in inside body.-xin1. It\'s three layer detachable Jacket.$2. Shell & Lining part can be use as separate Jacket. $3. Detachable hood with plastic snap.$4. Hood and cuff are adjusted through velcro.$5. Inside Lining is quilted taffeta fabric.$6. Used Bungee cord to adjust bottom hem.$7. CF placket fastening with hidden Snap.$8. Both chest have Radio dock. $9. There is a Ear Phone path wearer left inside. -xin1.  Softshell bomber Jacket.$2.  Light weight Padding added  at sleeve.$3. Cuff & Hem adjuster with Rib.$4. Rib use at Coller for better shape. $5. Vislon Zipper use at CF & Pocket.$6. DTM mettal snap used. -xin1. Softshell overcoat$2. Detachable bib at Center Fron with Nylon zipper.$3. Vislon zipper used at BIB opening. $3. Used Tafetta fabric as hanging lining. $3. Rib use at collar for better shape.$4. Functional Plastic Button at CFChest pocket. $5. Decorative pastic button at Cuff , Sholder & side pocket. -xin1. Bonded men\'s overcoat$2. Cuff adjuster through button$3. Inside hanging body lining with solid & AOP Taffeta fabric. $4. Two layer Box placket. $5. Inside pouch pocket at both side with shell fabric.$6. Two Eyelets at under arm for ventilation.  -xin1. Shell fabric is bonded fleece - inside brush.$2. Used flannel in hanging lining.$3. Sleeve & collar tab is adjustable with plastic horn button. $4. There are a tap at back part.$5. Metal zipper used at CF.$6. Flap are used at side pocket-xin1. Shell fabric are washable.$2. Used stud in front pocket & cuff.$3. Metal zipper used at chest pocket.$4. Used rivet in front pockets.$5. Used metal zipper at CF.$6. Back YOKE lining fabric is AOP twill. -xin1. Hood can be hide at collar.$2. Used metal zipper at chest pocket & CF.$3. There is a coin pocket at left sleeve.$4. There are two stud at Cuff for better fittings. -xin1. Used pongee fabirc as pocketing.$2. Metal zipper used at Fly & Thigh pocket. $3. Printed Herringbone tape used at inside waistband.  -xin1. Used stud in front placket & cuff.$2. Metal zipper used at chest pocket.$3. Used herringbone tape & rivet at two chest pocket.$4. There is a coin pocket at left sleeve.$5. There are two stud at Cuff for better fittings.-xin1. Used pongee fabirc as pocketing.$2. Metal zipper used at Fly & Thigh pocket. $3. Printed Herringbone tape used at inside waistband & belt loop. $4. There is two harmoni pocket at thigh. -xin1. There is a coin pocket at left sleeve.$2. Stud used at front pocket.$3. DTM Metal zipper used at chest pocket.$4. DTM Metal zipper used at CF.$5. There are two stud at Cuff for better fittings.-xin1. Used pongee fabric as pocketing.$2. Metal zipper used at Fly. $3.DTM Nylon zipper used at thigh pocket. $4. There is two harmoni pocket at thigh.$5. Metal shank used at CF.-xin1. Shell fabric is four way stretch.$2. Metal zipper used in fly.$3. Using rivet at left & right pocket.-xin1.  Shell fabric is four way stretch.$2. Metal stud used in placket, cuff & chest pocket.$3. Used vislon zipper at chest pocket.$4. Metal rivet used at chest & side pocket.-xin1. Heavy enzyme wash.$2. Used flannel fabric at inside for warm.$3. Used hidden zipper at left side.$4. Heavy padding are used at sleeve.$5. Rivet used in CF four pocket.-xin1. Heavy enzyme wash.$2. Inside lining fabric are quilted.$3. Rib used in cuff & bottom hem.$4. Bungee cord used for hood adjustable.-xin1. Waterproof fabric.$2. Packable with a pocket bag. $3. All stitch are seam sealed $4. Water Proof zipper at CF. $5. Used Velcro at front placket. $6. Hood and hem adjuster through Bungee cord.$7. Printed Brand Name at body by heat transfer. $8. Velcro at Cuff as adjuster. -xin1. Waterproof fabric.$2. Packable with a pocket bag. $3. All stitch are seam sealed $4. Elastic & Drawcord at waist. $5. Functional zipper at leg opening. $6. Velcro used as leg opening adjuster.$7. Printed Brand Name at body by heat transfer. -xin1. Shell fabric is PU coated Ripstop.  $2. Waterproof fabric. $3. All stitch are seam sealed $4. Arm zipper for ventilation if required. $5. Hood and hem adjuster through Bungee cord.$6. Side pocket with zipper. $7. Adjustable cuff with velcro.$8. Hood visor at hood. -xin1. Shell fabric is water resistance.$2. Safety Chin guard at CF DTM Vislon zipper.$3. Centre front  storm flap with DTM rubber coated Snap. $4. Polyester fleece used at inside lining. $5. Light weight Padding used at Sleeve with Taffeta lining. $6. Hood Visor at Hood. -xin1. Shell fabric are wate repellent.$2. Using coal zipper at CF & side pocket.$3. Using Elastic on Bottom hem & cuff.$4. Using ching gard at CF zipper. -xin1. Shell fabric is water resistance.$2. Inside Hanging lining with Ripstop Taffeta $3. Back Yok & side panels are decorative quilting. $4. Metal zipper used at CF opening. $5. Two inside chest pocket. -xin1. Shell fabric is PU fake leather$2. Shoulder & Sleeve upper panel are quilted$3. Three metal pocket zipper are used in front part.$4. Coller & hem tab closer with metal stud.$5. Metal zipper at side of CF for looking stylish.-xin1. Shell fabric is PU fake leather$2. Full Body is diamond quilted.$3. Super soft padding is use in quilting.$4. Two metal pocket zipper & one CF zipper are used in front part.$5. Coller tab closer with metal stud.-xin1. Shell fabric is water repellent.$2. Sherpa used at sleeve opening & collar.$3. Used fake down with down proof bag.$4. Vislon zipper used in CF & side pocket.-xin1. Shell fabric is Water repellent.$2. Used Light weight padding.$3. Used Stripe rib at cuff & bottom hem. $4. All Trims are GRS Certified.$5. Used vislon zipper at CF & side pocket.$6. Inside hanging lining with taffeta fabric. -xin1. Shell fabric is Water repellent.$2. Used Light weight padding. $3. Used Stripe rib at cuff & bottom hem. $4. All Trims are GRS Certified.$5. Used vislon zipper at CF & side pocket.$6. Inside body lining is Diamond quilted. $7. CF placket fastening with Snap.-xin';
+        $datas = explode('-xin', $data);
+        $xyInsert = [];
+        $xy = [];
+        foreach ($datas as $key => $value) {
+            $xy = explode('$', $value);
+            $sl = $key+1;
+            $id = DB::table('style_info_samples')
+                ->where('sl', $sl)
+                ->pluck('id')
+                ->first();
+            foreach ($xy as $key1 => $f) {
+                if($f != null){
+                    $xyInsert[] = ['style_info_sample_id'=>$id, 'features'=>$f];
+                    // DB::table('style_info_sample_features')->insert();
+                }
+            }
+        }
+        // dd($xyInsert);
+        if(count($xyInsert) > 0){
+            $chunk = collect($xyInsert)->chunk(20);
+            foreach ($chunk as $key => $n) {        
+                DB::table('style_info_sample_features')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        // dd($xyInsert);
+        return 'success';
+        $data = array(
+            0 => array('category' => 'PUFFER JACKET ( FD)', 'style_number' => 'MBM-001', 'original_style_name' => 'Reversible vest', 'end_customer' => 'DSG', 'description' => 'Reversible vest', 'fabric_description' => 'Shell1: 100% Poly Brushed Micro Fiber,Shell2: 100% poly ribstop, Down: 100% poly fake down 200Gram , Skim', 'fabric_price' => '3.10', 'mill' => 'Xiaxin Layo', 'fabric_coo' => 'China', 'market_place' => 'USA', 'cm' => '10', 'sam' => '70', 'min_value' => '0.14', 'fob' => '27', 'flx' => '1', 'sl' => '1'),
+            1 => array('category' => 'PUFFER JACKET ( PADDING)', 'style_number' => 'MBM-002', 'original_style_name' => 'Heath BD', 'end_customer' => 'Pepe Jeans', 'description' => 'Ladies Padded Jacket', 'fabric_description' => 'Shell1: 100% Recycled poly, DWR,Lining1: 100% poly 210T taffetaPadding: 100% poly D/T 200GSM padding', 'fabric_price' => '2.40', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'N/A', 'cm' => '7.5', 'sam' => '75', 'min_value' => '0.1', 'fob' => '20.16', 'flx' => '0', 'sl' => '2'),
+            2 => array('category' => 'PUFFER JACKET (FD)', 'style_number' => 'MBM-003', 'original_style_name' => 'Eillen', 'end_customer' => 'PEPE JEANS', 'description' => 'Ladies Down Long Jacket', 'fabric_description' => '100% Recycled Fine Cire Poly, 210T 100% poly taffeta, 100%recycled fake down 520Gram, Skim', 'fabric_price' => '1.8', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'Spain', 'cm' => '12.43', 'sam' => '113', 'min_value' => '0.11', 'fob' => '26.25', 'flx' => '1', 'sl' => '3'),
+            3 => array('category' => 'PUFFER JACKET (FD)', 'style_number' => 'MBM-004', 'original_style_name' => 'Camille', 'end_customer' => 'PEPE JEANS', 'description' => 'Ladies Down Jacket', 'fabric_description' => '100% Recycled Fine Cire Poly, 210T 100% poly taffeta, 100%recycled fake down 420Gram, Skim', 'fabric_price' => '1.8', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'Spain', 'cm' => '9.8', 'sam' => '98', 'min_value' => '0.1', 'fob' => '23.62', 'flx' => '1', 'sl' => '4'),
+            4 => array('category' => 'PUFFER JACKET (FD)', 'style_number' => 'MBM-005', 'original_style_name' => 'Greystoke', 'end_customer' => 'PEPE JEANS', 'description' => 'Boy\'s Down Jacket', 'fabric_description' => '100% Recycled Poly, 210T 100% Poly Taffeta, 100% Recycled Fake Down 350 Gram, 100% Poly 1*1 Rib, Skim', 'fabric_price' => '1.67', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'Spain', 'cm' => '9.2', 'sam' => '92', 'min_value' => '0.1', 'fob' => '17.55', 'flx' => '1', 'sl' => '5'),
+            5 => array('category' => 'PUFFER JACKET (Padding)', 'style_number' => 'MBM-006', 'original_style_name' => 'Judd', 'end_customer' => 'PEPE JEANS', 'description' => 'Men\'s Padded Jacket', 'fabric_description' => '100% recycled poly, 210T 100% poly taffeta, 100% recycled 180GSM padding, Skim', 'fabric_price' => '1.67', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'Spain', 'cm' => '8.2', 'sam' => '82', 'min_value' => '0.1', 'fob' => '18.62', 'flx' => '1', 'sl' => '6'),
+            6 => array('category' => 'PUFFER JACKET (FD)', 'style_number' => 'MBM-007', 'original_style_name' => 'Hindley RO', 'end_customer' => 'PEPE JEANS', 'description' => 'Men\'s Down Jacket', 'fabric_description' => '100% Recycled Poly, 210T 100% poly taffeta, 100% recycled fake down 650gram, 100% poly 1*1 rib, Skim', 'fabric_price' => '1.67', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'Spain', 'cm' => '10.7', 'sam' => '107', 'min_value' => '0.1', 'fob' => '23.95', 'flx' => '1', 'sl' => '7'),
+            7 => array('category' => 'PUFFER JACKET (FD)', 'style_number' => 'MBM-008', 'original_style_name' => 'Jack camo', 'end_customer' => 'PEPE JEANS', 'description' => 'Men\'s Down Jacket', 'fabric_description' => '100% Recycled Basic Poly (AOP), 210T 100% poly taffeta, 100% recycled fake down 380gram, skim', 'fabric_price' => '3.5', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'Spain', 'cm' => '10', 'sam' => '100', 'min_value' => '0.1', 'fob' => '23.1', 'flx' => '1', 'sl' => '8'),
+            8 => array('category' => 'PUFFER JACKET  (FD)', 'style_number' => 'MBM-009', 'original_style_name' => 'Coleridge', 'end_customer' => 'PEPE JEANS', 'description' => 'Men\'s Down Jacket', 'fabric_description' => '100% Nylon Micro Ribstop, 210T 100% poly taffeta, 100% recycled fake down 380gram, skim', 'fabric_price' => '1.80', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'Spain', 'cm' => '9.5', 'sam' => '95', 'min_value' => '0.1', 'fob' => '22.25', 'flx' => '1', 'sl' => '9'),
+            9 => array('category' => 'PUFFER JACKET(Padding)', 'style_number' => 'MBM-010', 'original_style_name' => 'JUNIPER', 'end_customer' => 'PEPE JEANS', 'description' => 'Men\'s Padded Jacket', 'fabric_description' => 'Milky Basic 100% Nylon, 210T 100% poly taffeta, 100% recycled 180GSM padding, Skim', 'fabric_price' => '1.72', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'Spain', 'cm' => '8.5', 'sam' => '85', 'min_value' => '0.1', 'fob' => '24.25', 'flx' => '1', 'sl' => '10'),
+            10 => array('category' => 'PUFFER JACKET (FD)', 'style_number' => 'MBM-011', 'original_style_name' => 'Jack Vest', 'end_customer' => 'PEPE JEANS', 'description' => 'Men\'s Fake Down Vest', 'fabric_description' => '100% Recycled Basic Poly ,  210T 100% poly taffeta, 100% recycled fake down 300gram, skim', 'fabric_price' => '1.67', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'Spain', 'cm' => '7.2', 'sam' => '72', 'min_value' => '0.1', 'fob' => '14.98', 'flx' => '2', 'sl' => '11'),
+            11 => array('category' => 'PUFFER JACKET (FD)', 'style_number' => 'MBM-012', 'original_style_name' => 'SITA', 'end_customer' => 'PEPE JEANS', 'description' => 'Ladies Fake Down Vest.', 'fabric_description' => '100% Recycled Fine Cire Poly,  210T 100% poly taffeta, 100% recycled fake down 350gram, skim', 'fabric_price' => '1.80', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'Spain', 'cm' => '7.2', 'sam' => '72', 'min_value' => '0.1', 'fob' => '14.63', 'flx' => '1', 'sl' => '12'),
+            12 => array('category' => 'PUFFER JACKET (FD)', 'style_number' => 'MBM-013', 'original_style_name' => 'Fanny', 'end_customer' => 'PEPE JEANS', 'description' => 'Ladies Down Jacket', 'fabric_description' => 'Shell: 100% Recycled Fine Cire Poly,              Lining1:210T 100% poly taffeta,                                     Down: 100% recycled fake down 350gram,                               Skim added for downproof', 'fabric_price' => '1.80', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'Spain', 'cm' => '8', 'sam' => '80', 'min_value' => '0.1', 'fob' => '18.53', 'flx' => '2', 'sl' => '13'),
+            13 => array('category' => 'PUFFER JACKET (FD)', 'style_number' => 'MBM-014', 'original_style_name' => 'James', 'end_customer' => 'Pepe Jeans', 'description' => 'Men\'s Fake Down Jacket', 'fabric_description' => 'Shell: 100% Recycled Poly,Lining1:  210T 100% poly taffeta, Down: 100% recycled fake down 480gram, skimRib: 100% poly 1*1 rib,', 'fabric_price' => '1.80', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'Spain', 'cm' => '10', 'sam' => '105', 'min_value' => '0.095238095', 'fob' => '25.5', 'flx' => '2', 'sl' => '14'),
+            14 => array('category' => 'PUFFER JACKET (FD)', 'style_number' => 'MBM-015', 'original_style_name' => 'JOHN', 'end_customer' => 'PEPE JEANS', 'description' => 'Men\'s Down Jacket', 'fabric_description' => 'Shell: 100% polyester,recycled poly, DWR finish, Lining 1 - 100% poly 210 T taffeta,Fake down:100%poly  fake down 750gram, Lining2: 100%poly downproof bagLining3: 100% poly micre pollar fleece', 'fabric_price' => '1.50', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'SPAIN', 'cm' => '14', 'sam' => '100', 'min_value' => '0.14', 'fob' => '29.1', 'flx' => '0', 'sl' => '15'),
+            15 => array('category' => 'PUFFER JACKET  (RD)', 'style_number' => 'MBM-016', 'original_style_name' => 'N/A', 'end_customer' => 'Development', 'description' => 'Real down Ladies Jacket', 'fabric_description' => 'Shell: 100% polyester fine cire 300T, DWRLining1: 100% polyester 210T taffetaLining2:100% poly downproof fabricDown: Real down 315Gram', 'fabric_price' => '1.50', 'mill' => 'China', 'fabric_coo' => 'China', 'market_place' => 'N/A', 'cm' => '14', 'sam' => '120', 'min_value' => '0.116666667', 'fob' => '44.05', 'flx' => '2', 'sl' => '16'),
+            16 => array('category' => 'PUFFER JACKET (RD)', 'style_number' => 'MBM-017', 'original_style_name' => 'N/A', 'end_customer' => 'Development', 'description' => 'Real down Man\'s Jacket', 'fabric_description' => 'Shell: 100% polyester 300T, DWRLining1: 100% polyester 210T taffetaLining2:100% poly downproof fabricDown: Real down 285Gram', 'fabric_price' => '1.50', 'mill' => 'China', 'fabric_coo' => 'China', 'market_place' => 'N/A', 'cm' => '10.78', 'sam' => '98', 'min_value' => '0.11', 'fob' => '38.13', 'flx' => '2', 'sl' => '17'),
+            17 => array('category' => 'PUFFER JACKET (Padding)', 'style_number' => 'MBM-018', 'original_style_name' => 'DANTE', 'end_customer' => 'PEPE JEANS', 'description' => 'Padded Quilted Jacket', 'fabric_description' => 'Shell1: 100% Recycled Fine Cire PolyShell2: 100% poly soft shell,  Lining: 100% poly 210T taffeta, Padding: 100% recycled D/T padded 120GSM, skim', 'fabric_price' => '1.80', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'SPAIN', 'cm' => '9.84', 'sam' => '82', 'min_value' => '0.12', 'fob' => '16.8', 'flx' => '0', 'sl' => '18'),
+            18 => array('category' => 'PUFFER JACKET (Padding)', 'style_number' => 'MBM-019', 'original_style_name' => 'MS10408244', 'end_customer' => 'M&S', 'description' => 'Ladies Puffer Jacket', 'fabric_description' => 'Shell: 100% Recycled Fine Cire Poly, Lining1: 210T 100% poly taffeta, Padded: 100%recycled padding 300GSM, Skim', 'fabric_price' => '1.50', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'UK', 'cm' => '15', 'sam' => '120', 'min_value' => '0.125', 'fob' => '24.6', 'flx' => '0', 'sl' => '19'),
+            19 => array('category' => 'PUFFER JACKET (FD)', 'style_number' => 'MBM-020', 'original_style_name' => 'Down Vest', 'end_customer' => 'Pull & Bear', 'description' => 'Fake Down Women\'s  Jacket', 'fabric_description' => 'Shell: HIGH FILAMENT- 330 T, 100% POLY PONGEE FABRIC 50DX50D.100%POLYESTERLining  -100% polyester 210T taffataFake Down -100% polyester recycled fake down 450 GramRIB:100% polyester 1 X 1 Rib, 500 GSMSKIM: 100% polyester', 'fabric_price' => '1.42', 'mill' => 'Suzhou nice', 'fabric_coo' => 'China', 'market_place' => 'SPAIN', 'cm' => '7.9', 'sam' => '88', 'min_value' => '0.09', 'fob' => '16.55', 'flx' => '0', 'sl' => '20'),
+            20 => array('category' => 'PUFFER JACKET (Padding)', 'style_number' => 'MBM-021', 'original_style_name' => '23M5GN01VB.B', 'end_customer' => 'Benetton', 'description' => 'Kid\'s/Boy\'s jacket', 'fabric_description' => 'Shell: 330 T, 100% POLY PONGEE FABRIC 50DX50D.100%POLYESTERLining 1  -100% polyester sherpa                                                                                          lining 2 -100% polyester 210 T taffataPadding : 100% polyester recycled padding , 60 (flap) & 200 (Body,Hood, Sleeve) GSM', 'fabric_price' => '1.45', 'mill' => 'Suzhou nice', 'fabric_coo' => 'China', 'market_place' => 'ITALY', 'cm' => '6.5', 'sam' => '65', 'min_value' => '0.1', 'fob' => '15.81', 'flx' => '0', 'sl' => '21'),
+            21 => array('category' => 'PUFFER JACKET (Padding)', 'style_number' => 'MBM-022', 'original_style_name' => '23M5GN01T', 'end_customer' => 'Benetton', 'description' => 'Girl\'s jacket', 'fabric_description' => 'Shell: 330 T, 100% POLY PONGEE FABRIC 50DX50D.100%POLYESTERLining 1  -100% polyester fake far                                                                                       lining 2 -100% polyester 210 T taffataPadding : 100% polyester recycled padding , 150 (Body) & 80 (pkt,cuff,flap) GSM', 'fabric_price' => '1.45', 'mill' => 'Suzhou nice', 'fabric_coo' => 'China', 'market_place' => 'ITALY', 'cm' => '6.8', 'sam' => '68', 'min_value' => '0.1', 'fob' => '15.64', 'flx' => '0', 'sl' => '22'),
+            22 => array('category' => 'PUFFER JACKET (Padding)', 'style_number' => 'MBM-023', 'original_style_name' => '23M5CN02Y', 'end_customer' => 'Benetton', 'description' => 'Boy\'s Jacket', 'fabric_description' => 'Shell: 330 T, 100% POLY PONGEE FABRIC 50DX50D.100%POLYESTERLining 1  -100% polyester Sherpha                                                                                 lining 2 -100% polyester 210 T taffataPadding : 100% polyester recycled padding , 200  (Body) & 80 (pkt,cuff,flap) GSM', 'fabric_price' => '1.45', 'mill' => 'Suzhou nice', 'fabric_coo' => 'China', 'market_place' => 'ITALY', 'cm' => '8.8', 'sam' => '88', 'min_value' => '0.1', 'fob' => '20.73', 'flx' => '0', 'sl' => '23'),
+            23 => array('category' => 'PUFFER JACKET (Padding)', 'style_number' => 'MBM-024', 'original_style_name' => '23A-23M5CN02W', 'end_customer' => 'Benetton', 'description' => 'Girl\'s Parka jacket', 'fabric_description' => 'Shell: 330 T, 100% POLY PONGEE FABRIC 50DX50D.100%POLYESTERLining 1  -100% polyester fake far                                                                                  lining 2 -100% polyester 210 T taffataPadding : 100% polyester recycled padding , 150  (Body) & 80 (pkt,sleeve, cuff,flap) GSM RIB : 100% polyester 1 X 1 Rib, 500 GSM', 'fabric_price' => '1.45', 'mill' => 'Suzhou nice', 'fabric_coo' => 'China', 'market_place' => 'ITALY', 'cm' => '6.8', 'sam' => '68', 'min_value' => '0.1', 'fob' => '18.83', 'flx' => '0', 'sl' => '24'),
+            24 => array('category' => 'PUFFER JACKET (Padding)', 'style_number' => 'MBM-025', 'original_style_name' => '212HJK004-230', 'end_customer' => 'OVS', 'description' => 'Padded Jacket with Hood', 'fabric_description' => 'Shell: 100%  POLY 300T Pongee                Lining 1 - 100% recycled Ploy 210T Taffeta                                     Padding - 100% poly soft padding , 300 GSM', 'fabric_price' => '1.05', 'mill' => 'Jiaxing Layo Imp. & Exp. Ltd', 'fabric_coo' => 'China', 'market_place' => 'ITALY', 'cm' => '3.5', 'sam' => '50', 'min_value' => '0.07', 'fob' => '8.95', 'flx' => '0', 'sl' => '25'),
+            25 => array('category' => 'PUFFER JACKET (Padding)', 'style_number' => 'MBM-026', 'original_style_name' => '212HJK076-227', 'end_customer' => 'OVS', 'description' => 'Padded Jacket with Hood', 'fabric_description' => 'Shell: 100% Poly 300T Pongee                    Lining 1 - 100% recycled poly 190T Taffeta                                        Padding : 100% poly 220 GSM soft padding', 'fabric_price' => '1.10', 'mill' => 'Suzhou Duwei International', 'fabric_coo' => 'China', 'market_place' => 'ITALY', 'cm' => '2.1', 'sam' => '42', 'min_value' => '0.05', 'fob' => '6.2', 'flx' => '0', 'sl' => '26'),
+            26 => array('category' => 'PUFFER JACKET (Padding)', 'style_number' => 'MBM-027', 'original_style_name' => 'Ski Parka', 'end_customer' => 'Ski Dubai', 'description' => 'Ladies Parka', 'fabric_description' => 'Shell1: 100%Poly ripstop, DWRLining1: 100% poly 210T polyLining2: 100% poly 280T NylonPadding: 100% poly D/T 300GSM padding', 'fabric_price' => '1.6', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'N/A', 'cm' => '7.92', 'sam' => '72', 'min_value' => '0.11', 'fob' => '25.42', 'flx' => '0', 'sl' => '27'),
+            27 => array('category' => 'PARKA (Padding)', 'style_number' => 'MBM-028', 'original_style_name' => 'Sherpa Jacket', 'end_customer' => 'PEPE JEANS', 'description' => 'Ladies Padded Jacket', 'fabric_description' => 'Shell: 100% polyester ,Recycled poly.Lining 1 - 100% poly 210 T taffeta,Lining 2 - 100% poly  fur,Lining 3: 100% recycled padded 200GSM', 'fabric_price' => '1.65', 'mill' => 'Suzhou', 'fabric_coo' => 'China', 'market_place' => 'Spain', 'cm' => '11.1', 'sam' => '90', 'min_value' => '0.12', 'fob' => '26.7', 'flx' => '0', 'sl' => '28'),
+            28 => array('category' => 'PARKA', 'style_number' => 'MBM-029', 'original_style_name' => 'Windbreaker', 'end_customer' => 'Development', 'description' => 'Ladies Windbreaker Parka', 'fabric_description' => 'Shell: 100% poly twill, Lining - 100% poly 210 T taffeta', 'fabric_price' => '1.70', 'mill' => 'Local BD', 'fabric_coo' => 'Local BD', 'market_place' => 'Local BD', 'cm' => '3.7', 'sam' => '37', 'min_value' => '0.1', 'fob' => '10.35', 'flx' => '0', 'sl' => '29'),
+            29 => array('category' => 'Parka (Padding)', 'style_number' => 'MBM-030', 'original_style_name' => 'Brenne', 'end_customer' => 'O\'Neill', 'description' => 'Ladies Parka', 'fabric_description' => 'Shell: 74% cotton 26% poly, P/D, W/R, 180GSMLining1: 100% poly 210T affetaLining2: 100% poly fake furLining3: 100% poly pollar fleecePadding: 100% poly D/T 200GSM padded', 'fabric_price' => '3.40', 'mill' => 'Suzhou Seeya', 'fabric_coo' => 'China', 'market_place' => 'N/A', 'cm' => '12.6', 'sam' => '105', 'min_value' => '0.12', 'fob' => '33.2', 'flx' => '0', 'sl' => '30'),
+            30 => array('category' => 'Parka (Padding)', 'style_number' => 'MBM-031', 'original_style_name' => 'Lewis reversible', 'end_customer' => 'O\'Neill', 'description' => 'Ladies parka', 'fabric_description' => 'Shell1: 100%POLYESTER POPLIN FD 150T 150D×150D/2,175GSMShell2: 100% fine cire poly, DWRLining1: 100% poly fake furPadding: 100% poly D/T 200GSM padding', 'fabric_price' => '2.40', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'N/A', 'cm' => '12.6', 'sam' => '105', 'min_value' => '0.12', 'fob' => '33.25', 'flx' => '0', 'sl' => '31'),
+            31 => array('category' => 'Ladies Parka (Padding)', 'style_number' => 'MBM-032', 'original_style_name' => 'Strawman', 'end_customer' => 'N/A', 'description' => 'Ladies parka', 'fabric_description' => 'Shell1: 100%POLYESTER POPLIN FD 150T 150D×150D/2,175GSMShell2: 100% fine cire poly, DWRLining1: 100% poly fake furPadding: 100% poly D/T 200GSM padding', 'fabric_price' => '2.40', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'N/A', 'cm' => '12.6', 'sam' => '105', 'min_value' => '0.12', 'fob' => '33.25', 'flx' => '0', 'sl' => '32'),
+            32 => array('category' => 'Hi - Vis Workwear', 'style_number' => 'MBM-033', 'original_style_name' => 'Hi - Vis  2 in 1', 'end_customer' => 'Viking Rubber Co.', 'description' => 'Hi vis Jacket', 'fabric_description' => 'Shell: 100% polyester, ripstop PU coated,Shell2: 100% polyester, ripstop PU coated,Lining 1 - 100% poly meshLining 2 - 100% poly polar fleece,Lining3: 100% poly 210T taffetaLining4: 100% poly pongePadding: 100% poly D/T  300 GSM', 'fabric_price' => '2.80', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'Denmark', 'cm' => '36.75', 'sam' => '245', 'min_value' => '0.15', 'fob' => '82.2', 'flx' => '0', 'sl' => '33'),
+            33 => array('category' => 'Hi - Vis Workwear', 'style_number' => 'MBM-034', 'original_style_name' => 'Hi - vis work wear', 'end_customer' => 'Viking Rubber Co.', 'description' => 'Hi vis Jacket', 'fabric_description' => 'Shell: 100% poly,150D*150D one side brushed fleece, Lining1: 100% poly 210T taffetaLining2: 100% poly meshPadding: 300GSM padding', 'fabric_price' => '2.40', 'mill' => 'Local BD', 'fabric_coo' => 'China', 'market_place' => 'Denmark', 'cm' => '16.1', 'sam' => '115', 'min_value' => '0.14', 'fob' => '36.52', 'flx' => '0', 'sl' => '34'),
+            34 => array('category' => 'Hi - Vis Workwear', 'style_number' => 'MBM-035', 'original_style_name' => 'HI vis Waistcoat', 'end_customer' => 'Arco', 'description' => 'Hi vis Waistcoat', 'fabric_description' => 'Shell: 100% polyester mesh, Birds eye constructionLining: 100% poly 210T taffeta', 'fabric_price' => '1.10', 'mill' => 'China', 'fabric_coo' => 'China', 'market_place' => 'UK', 'cm' => '2', 'sam' => '20', 'min_value' => '0.1', 'fob' => '7.85', 'flx' => '0', 'sl' => '35'),
+            35 => array('category' => 'Hi - Vis Workwear', 'style_number' => 'MBM-036', 'original_style_name' => 'HI vis hood soft shell', 'end_customer' => 'Arco', 'description' => 'HI vis Hood Soft Shell', 'fabric_description' => 'Shell: 100% poly softshell', 'fabric_price' => '2.60', 'mill' => 'China', 'fabric_coo' => 'China', 'market_place' => 'UK', 'cm' => '5.9', 'sam' => '59', 'min_value' => '0.1', 'fob' => '18.2', 'flx' => '0', 'sl' => '36'),
+            36 => array('category' => 'Hi - Vis Workwear', 'style_number' => 'MBM-037', 'original_style_name' => 'HI vis over trouser', 'end_customer' => 'Viking Rubber Co.', 'description' => 'HI vis  Trouser', 'fabric_description' => 'Shell:100% polyester, ripstop, Inside PU coated,Lining 1 -100% poly  210 T taffeta,Padding: 300 GSM padding', 'fabric_price' => '2.80', 'mill' => 'China', 'fabric_coo' => 'China', 'market_place' => 'Denmark', 'cm' => '7', 'sam' => '70', 'min_value' => '0.1', 'fob' => '27.52', 'flx' => '0', 'sl' => '37'),
+            37 => array('category' => 'SKI Jacket (Padding)', 'style_number' => 'MBM-038', 'original_style_name' => 'Ski Jacket', 'end_customer' => 'O\'Neill', 'description' => 'Ladies SKI Jacket', 'fabric_description' => 'Shell: 100%POLYESTER POPLIN FD 150T 150D×150D/2,175GSM,Lining 1 -100% poly tricot, Lining 2 - 100% poly sherpa, Lining3:100% poly 210T taffetaLining 4 - 92%poly 8% spandex neoprin, Padding: 200GSM padding', 'fabric_price' => '2.40', 'mill' => 'Suzhou', 'fabric_coo' => 'China', 'market_place' => 'CANADA', 'cm' => '15.6', 'sam' => '130', 'min_value' => '0.12', 'fob' => '33.51', 'flx' => '0', 'sl' => '38'),
+            38 => array('category' => 'SKI Jacket (Padding)', 'style_number' => 'MBM-039', 'original_style_name' => 'Ski Jacket', 'end_customer' => 'O\'Neill', 'description' => 'Ladies SKI Jacket', 'fabric_description' => '100%POLYESTER POPLIN FD 150T 150D×150D/2,175GSM±10,57"/58", Lining 1 -100% poly 210T taffeta, Lining 2 - 100% poly Tricot, lining 3 -92% poly 8%spandex neuprin, lining 4 - fur 100% poly, L5: 100% poly sherpa padding - 200 GSM', 'fabric_price' => '2.40', 'mill' => 'Suzhou', 'fabric_coo' => 'China', 'market_place' => 'CANADA', 'cm' => '15', 'sam' => '125', 'min_value' => '0.12', 'fob' => '34.85', 'flx' => '2', 'sl' => '39'),
+            39 => array('category' => 'SKI Jacket (Padding)', 'style_number' => 'MBM-040', 'original_style_name' => 'Ski Jacket', 'end_customer' => 'O\'Neill', 'description' => 'Men\'s SKI Jacket', 'fabric_description' => 'Shell: 100%POLYESTER POPLIN FD 150T 150D×150D/2,175GSM,Lining 1 -100% poly 210T taffeta,Lining 2 -100% poly Tricot,Lining3: 92% poly 8% spandex neoprin,Padding: 100% poly D/T padding - 200 GSM', 'fabric_price' => '2.40', 'mill' => 'Suzhou', 'fabric_coo' => 'China', 'market_place' => 'CANADA', 'cm' => '16.2', 'sam' => '135', 'min_value' => '0.12', 'fob' => '34.5', 'flx' => '0', 'sl' => '40'),
+            40 => array('category' => 'SKI Jacket (Padding)', 'style_number' => 'MBM-041', 'original_style_name' => 'Ski Jacket', 'end_customer' => 'O\'Neill', 'description' => 'Men\'s SKI Jacket', 'fabric_description' => 'Shell: 100%POLYESTER POPLIN FD 150T 150D×150D/2,175GSM,Lining 1 -100% poly 210T taffeta,Lining 2 - 100% poly Tricot,Padding: 100% poly D/T padding - 200 GSM', 'fabric_price' => '2.40', 'mill' => 'Suzhou', 'fabric_coo' => 'China', 'market_place' => 'CANADA', 'cm' => '16.56', 'sam' => '138', 'min_value' => '0.12', 'fob' => '34.46', 'flx' => '0', 'sl' => '41'),
+            41 => array('category' => 'SKI Jacket (Padding)', 'style_number' => 'MBM-042', 'original_style_name' => 'Ski Jacket', 'end_customer' => 'O\'Neill', 'description' => 'Men\'s SKI Jacket', 'fabric_description' => 'Shell:100%POLYESTER POPLIN FD 150T 150D×150D/2,175GSMLining 1 -100% poly tricot,Lining 2 -100% poly 210T taffeta, Lining3:92% poly 8% spandex neoprene,Padded: 100% poly D/T padding 200GSM', 'fabric_price' => '2.40', 'mill' => 'Suzhou', 'fabric_coo' => 'China', 'market_place' => 'CANADA', 'cm' => '16.8', 'sam' => '140', 'min_value' => '0.12', 'fob' => '34.2', 'flx' => '0', 'sl' => '42'),
+            42 => array('category' => 'SOFT SHELL JACKET', 'style_number' => 'MBM-043', 'original_style_name' => 'HA 6132', 'end_customer' => 'HUNTER', 'description' => 'Anorak 3 in 1 Jacket', 'fabric_description' => 'Shell: 10000MM WATER PROOF AND 5000 BREATHABLE,SOFT SHELL 3 LAYERS BONDED 300GSM , 97% poly, 3% elastane.                                                                Lining 1: 100% Poly 210T Taffeta', 'fabric_price' => '2.59', 'mill' => 'SUZHOU CHENGKE TEXTILE Co', 'fabric_coo' => 'China', 'market_place' => 'UK', 'cm' => '25.61', 'sam' => '130', 'min_value' => '0.2', 'fob' => '50', 'flx' => '2', 'sl' => '43'),
+            43 => array('category' => 'SOFT SHELL JACKET', 'style_number' => 'MBM-044', 'original_style_name' => 'Autumn Jacket', 'end_customer' => 'HUNTER', 'description' => 'Soft shell Jacket', 'fabric_description' => 'Shell: 100% polyester soft shell, 70D*70DLining1: 100% poly AOP taffeta Lining2:100% poly 1*1 rib  Padding: 100% Polyyester D/T , WT-100GSM', 'fabric_price' => '4.35', 'mill' => 'Reo Eco', 'fabric_coo' => 'China', 'market_place' => 'UK', 'cm' => '10.2', 'sam' => '85', 'min_value' => '0.12', 'fob' => '26.34', 'flx' => '0', 'sl' => '44'),
+            44 => array('category' => 'SOFT SHELL JACKET', 'style_number' => 'MBM-045', 'original_style_name' => 'Windproof Jacket', 'end_customer' => 'HUNTER', 'description' => 'Softshell Overcoat', 'fabric_description' => 'Shell: 100% polyester soft shell, 70D*70D,     Lining: 100% poly 210T taffeta', 'fabric_price' => '4.35', 'mill' => 'Suzhou', 'fabric_coo' => 'China', 'market_place' => 'UK', 'cm' => '14.7', 'sam' => '105', 'min_value' => '0.14', 'fob' => '35.78', 'flx' => '0', 'sl' => '45'),
+            45 => array('category' => 'SOFT SHELL JACKET', 'style_number' => 'MBM-046', 'original_style_name' => '0074396', 'end_customer' => 'Ben sherman', 'description' => 'Men\'s Overcoat', 'fabric_description' => 'Shell : 100% CTN 40S *40S / 133*72  BONDED 3 LAYER  INTERLOCK WITH KNITTING BONDED  TOP SIDE DWR MIDDLE: TPU FLIM COTING 3000 MM  DWR   270-275 GSM                                                                      Lining1: 100% poly twill                                                Lining2: 100% poly house check                            Lining3: 100% poly 210T taffeta', 'fabric_price' => '3.50', 'mill' => 'Wujiang Dongheng com. Ltd', 'fabric_coo' => 'China', 'market_place' => 'USA', 'cm' => '6', 'sam' => '60', 'min_value' => '0.1', 'fob' => '20.8', 'flx' => '0', 'sl' => '46'),
+            46 => array('category' => 'SOFT SHELL JACKET', 'style_number' => 'MBM-047', 'original_style_name' => 'Harrington', 'end_customer' => 'Ben Sherman', 'description' => 'Softshell jacket', 'fabric_description' => 'Shell: ACE : 100% CTN 40S *40S / 133*72  BONDED 3 LAYER  INTERLOCK WITH KNITTING BONDED  TOP SIDE DWR MIDDLE: TPU FLIM COTING 3000 MM  DWR      270-275 GSM Lining 1 - 100% cotton Flannel', 'fabric_price' => '3.50', 'mill' => 'Wujiang Dongheng com. Ltd', 'fabric_coo' => 'China', 'market_place' => 'USA', 'cm' => '5.3', 'sam' => '53', 'min_value' => '0.1', 'fob' => '17.93', 'flx' => '0', 'sl' => '47'),
+            47 => array('category' => 'WORK WEAR', 'style_number' => 'MBM-048', 'original_style_name' => 'Geride', 'end_customer' => 'Co cos', 'description' => 'Men\'s Long Sleeve Jacket', 'fabric_description' => 'Shell- 97% Cotton 3 % Elastane Corduroy Fabric, Lining- CVC 65%/35% twill AOP.', 'fabric_price' => '4.25', 'mill' => 'A textile Fuzian', 'fabric_coo' => 'China', 'market_place' => 'Japan', 'cm' => '5', 'sam' => '66', 'min_value' => '0.08', 'fob' => '16.3', 'flx' => '2', 'sl' => '48'),
+            48 => array('category' => 'WORK WEAR', 'style_number' => 'MBM-049', 'original_style_name' => '2280', 'end_customer' => 'XEBEC', 'description' => 'Men\'s Long Sleeve Jacket', 'fabric_description' => 'Shell- 97% Cotton 3% Spandex, Twill, Lining- 100% Poly Taffeta', 'fabric_price' => '3.10', 'mill' => 'Sunday Trading Hongkong Ltd', 'fabric_coo' => 'Vietnam', 'market_place' => 'Japan', 'cm' => '5.1', 'sam' => '61', 'min_value' => '0.08', 'fob' => '13.7', 'flx' => '2', 'sl' => '49'),
+            49 => array('category' => 'WORK WEAR', 'style_number' => 'MBM-050', 'original_style_name' => '2283', 'end_customer' => 'XEBEC', 'description' => 'Men\'s  Cargo', 'fabric_description' => 'Shell- 97% Cotton 3% Spandex, Twill , Pocketing: 100% Poly Taffeta', 'fabric_price' => '3.1', 'mill' => 'Sunday Trading Hongkong Ltd', 'fabric_coo' => 'Vietnam', 'market_place' => 'Japan', 'cm' => '4.3', 'sam' => '51', 'min_value' => '0.08', 'fob' => '12', 'flx' => '2', 'sl' => '50'),
+            50 => array('category' => 'WORK WEAR', 'style_number' => 'MBM-051', 'original_style_name' => '2233', 'end_customer' => 'XEBEC', 'description' => 'Men\'s Long Sleeve Shirt', 'fabric_description' => 'Shell- 98% Cotton 2% Poly, Satin With Slub Effect Pocketing- 100% polyester Taffeta', 'fabric_price' => '3', 'mill' => 'Sunday Trading Hongkong Ltd', 'fabric_coo' => 'Vietnam', 'market_place' => 'Japan', 'cm' => '4.3', 'sam' => '48', 'min_value' => '0.09', 'fob' => '11.2', 'flx' => '2', 'sl' => '51'),
+            51 => array('category' => 'WORK WEAR', 'style_number' => 'MBM-052', 'original_style_name' => '2276', 'end_customer' => 'XEBEC', 'description' => 'Men\'s Cargo', 'fabric_description' => 'Shell: 98% Cotton 2% Poly, Satin With Slub Effect                           Pocketing- 100% Poly Taffeta', 'fabric_price' => '3', 'mill' => 'Sunday Trading Hongkong Ltd', 'fabric_coo' => 'Vietnam', 'market_place' => 'Japan', 'cm' => '4.5', 'sam' => '58', 'min_value' => '0.08', 'fob' => '14.8', 'flx' => '2', 'sl' => '52'),
+            52 => array('category' => 'WORK WEAR', 'style_number' => 'MBM-053', 'original_style_name' => '2240', 'end_customer' => 'XEBEC', 'description' => 'Men\'s Long Sleeve Jacket', 'fabric_description' => 'Shell: 98% Cotton 2% Poly, Canvas                                  Lining: 100% poly Taffeta', 'fabric_price' => '4.1', 'mill' => 'Shanghai Hongkong Textile, China', 'fabric_coo' => 'China', 'market_place' => 'Japan', 'cm' => '5', 'sam' => '58', 'min_value' => '0.09', 'fob' => '15.2', 'flx' => '2', 'sl' => '53'),
+            53 => array('category' => 'WORK WEAR', 'style_number' => 'MBM-054', 'original_style_name' => '2243', 'end_customer' => 'XEBEC', 'description' => 'Men\'s Cargo Pant', 'fabric_description' => 'Shell: 98% Cotton 2% Poly, Canvas                                  Lining: 100% poly Taffeta', 'fabric_price' => '4.1', 'mill' => 'Shanghai Hongkong Textile, China', 'fabric_coo' => 'China', 'market_place' => 'Japan', 'cm' => '4.1', 'sam' => '47', 'min_value' => '0.09', 'fob' => '14.05', 'flx' => '2', 'sl' => '54'),
+            54 => array('category' => 'WORK WEAR', 'style_number' => 'MBM-055', 'original_style_name' => '8305', 'end_customer' => 'XEBEC', 'description' => 'Men\'s Trouser', 'fabric_description' => 'Shell: 88% Cotton 12% Spandex, Plain Weave, 4 Way stress, Woven', 'fabric_price' => '4.1', 'mill' => 'A textile Fuzian', 'fabric_coo' => 'China', 'market_place' => 'Japan', 'cm' => '4.5', 'sam' => '52', 'min_value' => '0.09', 'fob' => '13.5', 'flx' => '2', 'sl' => '55'),
+            55 => array('category' => 'WORK WEAR', 'style_number' => 'MBM-056', 'original_style_name' => '8308', 'end_customer' => 'XEBEC', 'description' => 'Men\'s Jacket', 'fabric_description' => 'Shell: 88% Cotton 12% Spandex, Plain Weave, 4 Way stress, Woven', 'fabric_price' => '4.1', 'mill' => 'A textile Fuzian', 'fabric_coo' => 'China', 'market_place' => 'Japan', 'cm' => '5.2', 'sam' => '70', 'min_value' => '0.07', 'fob' => '15.1', 'flx' => '2', 'sl' => '56'),
+            56 => array('category' => 'WORKWEAR', 'style_number' => 'MBM-057', 'original_style_name' => 'CSJ50', 'end_customer' => 'Sanmar', 'description' => 'Heavy Jacket', 'fabric_description' => 'Shell - 100% Cotton Canvas 7+7x10/2/86 x 24 Peach Finish - 12 Oz (Oxford) Body Lining 1-  100% Poly brushed Tricot. Body lining 2 - 100 % Acrylic Yarn dyed FLANELSleeve lining -  210T Polyester TAFFETA', 'fabric_price' => '2.80', 'mill' => 'Akij fabric mill', 'fabric_coo' => 'Local BD', 'market_place' => 'USA', 'cm' => '3.4', 'sam' => '70', 'min_value' => '0.05', 'fob' => '18.78', 'flx' => '0', 'sl' => '57'),
+            57 => array('category' => 'WORKWEAR', 'style_number' => 'MBM-058', 'original_style_name' => 'CSJ41', 'end_customer' => 'Sanmar', 'description' => 'Heavy Jacket', 'fabric_description' => 'Shell 1 -  100% Cotton Canvas 7+7x10/2/86 x 24 Peach Finish - 12 OzRib - 100% polyester 2*2Body Lining  - 100% Poly brushed Tricot.Sleeve linning -  210T Polyester TAFFETA@57"', 'fabric_price' => '2.80', 'mill' => 'Akij fabric mill', 'fabric_coo' => 'Local BD', 'market_place' => 'USA', 'cm' => '6.25', 'sam' => '70', 'min_value' => '0.089285714', 'fob' => '22.31', 'flx' => '0', 'sl' => '58'),
+            58 => array('category' => 'Rainwear', 'style_number' => 'MBM-059', 'original_style_name' => 'H4000015', 'end_customer' => 'HUK', 'description' => 'Rain wear', 'fabric_description' => 'Shell:100% poly, 240T/75D pongee laminated with transfer membrane AOP, 5K/5K, JIS, 1099B1/JIS 1092, C6 DWR', 'fabric_price' => '2.90', 'mill' => 'Asian american globar Ltd', 'fabric_coo' => 'China', 'market_place' => 'USA', 'cm' => '4.73', 'sam' => '43', 'min_value' => '0.11', 'fob' => '18.25', 'flx' => '0', 'sl' => '59'),
+            59 => array('category' => 'Rainwear', 'style_number' => 'MBM-060', 'original_style_name' => 'H4000016', 'end_customer' => 'HUK', 'description' => 'Rainwear Trouser', 'fabric_description' => 'Shell:100% poly, 240T/75D pongee laminated with transfer membrane AOP, 5K/5K, JIS, 1099B1/JIS 1092, C6 DWR', 'fabric_price' => '2.90', 'mill' => 'Asian american globar Ltd', 'fabric_coo' => 'China', 'market_place' => 'USA', 'cm' => '7.2', 'sam' => '60', 'min_value' => '0.12', 'fob' => '17.83', 'flx' => '0', 'sl' => '60'),
+            60 => array('category' => 'Rainwear', 'style_number' => 'MBM-061', 'original_style_name' => 'Fish Hippie', 'end_customer' => 'Fish Hippie', 'description' => 'Rain wear Jacket', 'fabric_description' => 'Shell: 100% polyester, nylon ripstop 40D * 40D, inside AOP, Waterproff', 'fabric_price' => '2.90', 'mill' => 'Asian american globar Ltd', 'fabric_coo' => 'China', 'market_place' => 'USA', 'cm' => '9.22', 'sam' => '68', 'min_value' => '0.135588235', 'fob' => '20.15', 'flx' => '0', 'sl' => '61'),
+            61 => array('category' => 'Rainwear', 'style_number' => 'MBM-062', 'original_style_name' => '222LJK005-230', 'end_customer' => 'OVS', 'description' => 'Rain wear', 'fabric_description' => 'Shell: 100% polyester, PU coated, water repelent Lining1: 100% poly  polar fleeceLining2: 100% poly  210 T taffeta , 80 GSM padding', 'fabric_price' => '2.58', 'mill' => 'Reo Eco', 'fabric_coo' => 'China', 'market_place' => 'ITALY', 'cm' => '4.15', 'sam' => '55', 'min_value' => '0.075454545', 'fob' => '12.3', 'flx' => '0', 'sl' => '62'),
+            62 => array('category' => 'Rainwear', 'style_number' => 'MBM-063', 'original_style_name' => '231LJK006-222', 'end_customer' => 'OVS', 'description' => 'Rain Jacket with Hood', 'fabric_description' => 'Shell: 100% poly ,75D*75D,Ivory coating, 115 GSM                Lining 1 - 65% poly 35% cotton S/J  180 GSM                                      Lining 2 - 100% poly 210T Taffeta', 'fabric_price' => '2.20', 'mill' => 'Suzhou Duwei International', 'fabric_coo' => 'China', 'market_place' => 'ITALY', 'cm' => '3', 'sam' => '38', 'min_value' => '0.078947368', 'fob' => '10.95', 'flx' => '0', 'sl' => '63'),
+            63 => array('category' => 'Fake Leather', 'style_number' => 'MBM-064', 'original_style_name' => 'Fake Leather Jacket-1', 'end_customer' => 'Development', 'description' => 'Leather Jacket', 'fabric_description' => 'Shell: 100% polyester, PU coated, water repelent.                                                                                              Lining - 100% poly 380T 70D*70D ribstop                      Lining: 100% poly 80GSM needle punch', 'fabric_price' => '2.80', 'mill' => 'Reo Eco', 'fabric_coo' => 'China', 'market_place' => 'N/A', 'cm' => '9', 'sam' => '74', 'min_value' => '0.121621622', 'fob' => '21.32', 'flx' => '0', 'sl' => '64'),
+            64 => array('category' => 'Fake Leather', 'style_number' => 'MBM-065', 'original_style_name' => 'Fake Leather - 3', 'end_customer' => 'Development', 'description' => 'Fake leather jacket', 'fabric_description' => 'Shell: 100% polyester, PU coated, water repelent.', 'fabric_price' => '2.80', 'mill' => 'Reo Eco', 'fabric_coo' => 'China', 'market_place' => 'N/A', 'cm' => '7.15', 'sam' => '65', 'min_value' => '0.11', 'fob' => '16.55', 'flx' => '0', 'sl' => '65'),
+            65 => array('category' => 'Leather Jacket', 'style_number' => 'MBM-066', 'original_style_name' => 'Fake Leather -4', 'end_customer' => 'TBA', 'description' => 'Ladies parka', 'fabric_description' => 'Shell: 100% polyester, PU coated, water repelent.    Lining1: 100% poly 210T tatffetaPadding: 100% poly D/T 90GSM Padding', 'fabric_price' => '2.80', 'mill' => 'Reo Eco', 'fabric_coo' => 'China', 'market_place' => 'N/A', 'cm' => '7.7', 'sam' => '70', 'min_value' => '0.11', 'fob' => '33.25', 'flx' => '0', 'sl' => '66'),
+            66 => array('category' => 'Leather Jacket (FD)', 'style_number' => 'MBM-067', 'original_style_name' => 'Brinne Puffer', 'end_customer' => 'O\'NEILL', 'description' => 'Leather Jacket', 'fabric_description' => 'Shell: 100% polyester, PU coated, water repelent.  Lining1: 100% poly 210T taffetaLining2: 100% poly Downproof fabric  Lining3: 100% poly sherpaDown: 100% poly Fake down', 'fabric_price' => '2.80', 'mill' => 'Reo Eco', 'fabric_coo' => 'China', 'market_place' => 'N/A', 'cm' => '7.37', 'sam' => '67', 'min_value' => '0.11', 'fob' => '22.42', 'flx' => '0', 'sl' => '67'),
+            67 => array('category' => 'BOMBER JACKET', 'style_number' => 'MBM-068', 'original_style_name' => 'Jake', 'end_customer' => 'PEPE JEANS', 'description' => 'Men\'s Bomber Jacket', 'fabric_description' => '100% Recycled Poly, 210T 100% poly taffeta, 90GSM padding, 100% poly 1*1 rib', 'fabric_price' => '1.67', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'Spain', 'cm' => '6.1', 'sam' => '55', 'min_value' => '0.11', 'fob' => '15.23', 'flx' => '1', 'sl' => '68'),
+            68 => array('category' => 'BOMBER JACKET', 'style_number' => 'MBM-069', 'original_style_name' => 'Greenfield', 'end_customer' => 'PEPE JEANS', 'description' => 'Boy\'s Bomber Jacket', 'fabric_description' => 'Milky Basic 100% Nylon, 210T 100% poly taffeta, 90GSM padding, 100% poly 1*1 rib', 'fabric_price' => '1.72', 'mill' => 'Suzhou Nice', 'fabric_coo' => 'China', 'market_place' => 'Spain', 'cm' => '4.2', 'sam' => '45', 'min_value' => '0.09', 'fob' => '15.6', 'flx' => '1', 'sl' => '69'),
+        );
+        if(count($data) > 0){
+            $chunk = collect($data)->chunk(20);
+            // dd($chunk);
+            foreach ($chunk as $key => $n) {        
+                DB::table('style_info_samples')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
         return 'success';
     }
 } 

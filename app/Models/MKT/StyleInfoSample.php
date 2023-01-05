@@ -3,7 +3,8 @@
 namespace App\Models\MKT;
 
 use Illuminate\Database\Eloquent\Model;
-
+use Illuminate\Support\Facades\Storage;
+use App\Models\MKT\StyleInfoSampleFeature;
 class StyleInfoSample extends Model
 {
     protected $table = 'style_info_samples';
@@ -26,6 +27,9 @@ class StyleInfoSample extends Model
         'fob',
         'image',
         'market_place',
+        'sl',
+        'status',
+        'flx'
     ];
 
     protected $dates = [
@@ -34,12 +38,13 @@ class StyleInfoSample extends Model
 
     public function styleInfoSampleFeatures()
     {
-        return $this->hasMany(StyleInfoSampleFeature::class);
+        return $this->hasMany(StyleInfoSampleFeature::class,'style_info_sample_id','id');
     }
 
 
     public function getImageAttribute($image)
     {
-        return (String) ($image ? asset('storage') .'/'. $image : asset('images/no-photo.jpg'));
+        if ($image && Storage::disk('public')->exists($image)) return asset('storage') . '/' . $image;
+        else return asset('images/no-photo.jpg');
     }
 }

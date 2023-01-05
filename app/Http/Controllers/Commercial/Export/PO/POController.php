@@ -174,7 +174,7 @@ class POController extends Controller
                 'comment' => $request->comment,
                 'returned_by' => $user->id,
             ]);
-            DB::table('mr_purchase_order')->where('po_id', $request->selected_po_id)->update(['po_status' => 2]);
+            DB::table('mr_purchase_order')->where('po_id', $request->selected_po_id)->update(['po_status' => 2, 'sent_commercial'=>2]);
 
             $userName=$user->name;
             // Notification

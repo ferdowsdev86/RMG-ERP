@@ -368,12 +368,13 @@ class POController extends Controller
                     "remarks",
                     "sent_commercial",
                     "lock_status",
+                    'selling_fob'
                 ],
                 "desc"
             );
             $poIds = collect($polist)->pluck("id");
             $poFile = PoFile::getPoFileByMultiPoId($poIds);
-
+            
             $polist = collect($polist)->map(function ($q) use ($poFile) {
                 $q->files = $poFile[$q->id] ?? [];
                 return $q;
@@ -439,6 +440,7 @@ class POController extends Controller
             );
             // PO create
             $input["country_fob"] = $orderOtherCosting->agent_fob;
+            $input["selling_fob"] = $orderOtherCosting->agent_fob;
             $input["mr_order_entry_order_id"] = $input["order_id"];
             $poId = PurchaseOrder::create($input)->po_id;
             // purchase order file
@@ -574,9 +576,11 @@ class POController extends Controller
                     "others",
                     "remarks",
                     "lock_status",
+                    'selling_fob'
                 ],
                 "desc"
             );
+
             $polist = collect($polist)->whereNotIn("id", [$id]);
 
             if ($order == null || $order->style == null) {

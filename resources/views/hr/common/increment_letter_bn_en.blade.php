@@ -223,11 +223,17 @@
                     <br>
                     <br>
                     ------------------------------------
-                    
+                    @if(isset($inc->employee->as_unit_id) && $inc->employee->as_unit_id == 3)
+                    <p style="margin-top:5px;">
+                    Assistant General Manager - HR
+                    </p>
+                    <p style="margin-top:10px;"> Absolute Quality Wear Limited </p>
+                    @else
                     <p style="margin-top:5px;">
                     General Manager - HR
                     </p>
                     <p style="margin-top:10px;"> MBM Group </p>
+                    @endif
                     <br>
                     <br>
                     <p style="margin-bottom:5px">Copy: Personal file, Finance & Accounts. </p>

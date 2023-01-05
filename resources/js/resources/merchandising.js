@@ -47,4 +47,6 @@ Vue.component('ord-tracking-edit', require('./../components/Merch/tracking/Edit.
 // direct pi
 Vue.component('direct-pi-create', require('./../components/Merch/pi/DirectCreate.vue').default);
 
+//send to commercial
+Vue.component('transfer-shipment-schedule-sent-commercial', require('./../components/Merch/transfer-shipment-schedule/SentCommercial.vue').default);
 

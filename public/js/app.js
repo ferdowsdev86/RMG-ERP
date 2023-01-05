@@ -185827,7 +185827,7 @@ var render = function render() {
     attrs: {
       colspan: "6"
     }
-  }, [_vm.lock_status ? _c("div", {
+  }, [_c("div", {
     staticClass: "add_item_new"
   }, [_c("button", {
     staticClass: "btn btn-sm btn-outline-success",
@@ -185838,7 +185838,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "ace-icon fa fa-plus f-16"
-  }), _vm._v(" Add New Fabric")])]) : _vm._e(), _vm._v(" "), _vm.area.fabric_check ? _c("div", {
+  }), _vm._v(" Add New Fabric")])]), _vm._v(" "), _vm.area.fabric_check ? _c("div", {
     staticClass: "check_section_item"
   }, [_c("button", {
     staticClass: "btn btn-sm btn-outline-danger",
@@ -185872,7 +185872,7 @@ var render = function render() {
   }, _vm._l(_vm.fields.fabric_bom, function (fab, k) {
     return _c("tr", {
       key: k
-    }, [_c("td", {}, [_vm.lock_status ? _c("div", {
+    }, [_c("td", {}, [fab.booking_status == "0" ? _c("div", {
       staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
     }, [_c("input", {
       directives: [{
@@ -185965,7 +185965,7 @@ var render = function render() {
     attrs: {
       colspan: "6"
     }
-  }, [_vm.lock_status ? _c("div", {
+  }, [_c("div", {
     staticClass: "add_item_new"
   }, [_c("button", {
     staticClass: "btn btn-sm btn-outline-success",
@@ -185976,7 +185976,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "ace-icon fa fa-plus f-16"
-  }), _vm._v(" Add New Trims")])]) : _vm._e(), _vm._v(" "), _vm.area.trims_check ? _c("div", {
+  }), _vm._v(" Add New Trims")])]), _vm._v(" "), _vm.area.trims_check ? _c("div", {
     staticClass: "check_section_item"
   }, [_c("button", {
     staticClass: "btn btn-sm btn-outline-danger",
@@ -186010,7 +186010,7 @@ var render = function render() {
   }, _vm._l(_vm.fields.trims_bom, function (trims, k) {
     return _c("tr", {
       key: k
-    }, [_c("td", [_vm.lock_status ? _c("div", {
+    }, [_c("td", [trims.booking_status == "0" ? _c("div", {
       staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
     }, [_c("input", {
       directives: [{
@@ -186154,8 +186154,7 @@ var render = function render() {
       attrs: {
         type: "number",
         step: "any",
-        id: "sp-input" + k,
-        readonly: _vm.lock_status === false
+        id: "sp-input" + k
       },
       domProps: {
         value: spo.unit_price
@@ -186177,8 +186176,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.summary.testing_cost
@@ -186199,8 +186197,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.summary.cm
@@ -186221,8 +186218,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.summary.commercial_cost
@@ -186243,8 +186239,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.summary.inspection_cost
@@ -186265,8 +186260,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.summary.freight_cost
@@ -186287,8 +186281,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.summary.courier_cost
@@ -186309,8 +186302,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.summary.certificate_cost
@@ -186331,8 +186323,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.summary.common_ho_cost
@@ -186353,8 +186344,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.summary.tc_cost
@@ -186377,8 +186367,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.commission.buyer_comission_percent
@@ -186399,8 +186388,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any",
-      readonly: _vm.lock_status === false
+      step: "any"
     },
     domProps: {
       value: _vm.fields.commission.agent_comission_percent
@@ -186445,7 +186433,7 @@ var render = function render() {
       type: "button"
     },
     on: {
-      click: _vm.saveCosting
+      click: _vm.saveAppCosting
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
@@ -187275,7 +187263,7 @@ var render = function render() {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-2 br-1"
-  }, [_vm.lock_status ? _c("div", {
+  }, [_vm.upItem.booking_status == "0" ? _c("div", {
     staticClass: "form-group mb-2 report-section-fixed1"
   }, [_vm._m(25), _vm._v(" "), _c("hr", {
     staticClass: "mt-2"
@@ -187320,7 +187308,8 @@ var render = function render() {
       attrs: {
         type: "radio",
         id: "update" + k,
-        name: "update_dependent_on"
+        name: "update_dependent_on",
+        disabled: _vm.upItem.booking_status == "0" ? false : true
       },
       domProps: {
         value: k,
@@ -187345,7 +187334,7 @@ var render = function render() {
     staticClass: "col"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
-  }, [_vm.lock_status ? _c("vue-autosuggest", {
+  }, [_vm.upItem.booking_status == "0" ? _c("vue-autosuggest", {
     attrs: {
       suggestions: _vm.filteredOptionsItem,
       "get-suggestion-value": _vm.getItemValue,
@@ -187422,7 +187411,8 @@ var render = function render() {
     attrs: {
       id: "remarks",
       rows: "2",
-      placeholder: "Type Item Description... "
+      placeholder: "Type Item Description... ",
+      readonly: _vm.upItem.booking_status == "0" ? false : true
     },
     domProps: {
       value: _vm.upItem.item_description
@@ -187444,7 +187434,8 @@ var render = function render() {
       options: _vm.getSupplier,
       label: "text",
       placeholder: "Choose...",
-      id: "item-update-supplier"
+      id: "item-update-supplier",
+      disabled: _vm.upItem.booking_status == "0" ? false : true
     },
     on: {
       input: function input($event) {
@@ -187480,7 +187471,8 @@ var render = function render() {
       options: _vm.getArticle,
       label: "text",
       placeholder: "Choose...",
-      id: "item-update-article"
+      id: "item-update-article",
+      disabled: _vm.upItem.booking_status == "0" ? false : true
     },
     scopedSlots: _vm._u([{
       key: "option.id",
@@ -187512,7 +187504,8 @@ var render = function render() {
     attrs: {
       options: _vm.data.getColor,
       label: "text",
-      placeholder: "Choose..."
+      placeholder: "Choose...",
+      disabled: _vm.upItem.booking_status == "0" ? false : true
     },
     scopedSlots: _vm._u([{
       key: "option.id",
@@ -187547,7 +187540,8 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "text",
+      readonly: _vm.upItem.booking_status == "0" ? false : true
     },
     domProps: {
       value: _vm.upItem.garment_size
@@ -187573,7 +187567,8 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "text",
+      readonly: _vm.upItem.booking_status == "0" ? false : true
     },
     domProps: {
       value: _vm.upItem.tex_count
@@ -187599,7 +187594,8 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "text",
+      readonly: _vm.upItem.booking_status == "0" ? false : true
     },
     domProps: {
       value: _vm.upItem.size
@@ -187621,7 +187617,8 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "text",
+      readonly: _vm.upItem.booking_status == "0" ? false : true
     },
     domProps: {
       value: _vm.upItem.size
@@ -187642,7 +187639,8 @@ var render = function render() {
     attrs: {
       options: _vm.getThreadBrand,
       placeholder: "Choose...",
-      id: "item-thread-brand"
+      id: "item-thread-brand",
+      disabled: _vm.upItem.booking_status == "0" ? false : true
     },
     model: {
       value: _vm.upItem.thread_brand,
@@ -187663,7 +187661,8 @@ var render = function render() {
       label: "measurement_name",
       placeholder: "Choose...",
       required: "",
-      id: "item-update-uom"
+      id: "item-update-uom",
+      disabled: _vm.upItem.booking_status == "0" ? false : true
     },
     on: {
       input: function input($event) {
@@ -187704,7 +187703,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "text",
-      readonly: _vm.lock_status === false
+      readonly: _vm.upItem.booking_status == "0" ? false : true
     },
     domProps: {
       value: _vm.upItem.consumption
@@ -187733,7 +187732,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "text",
-      readonly: _vm.lock_status === false
+      readonly: _vm.upItem.booking_status == "0" ? false : true
     },
     domProps: {
       value: _vm.upItem.extra_percent
@@ -187820,7 +187819,7 @@ var render = function render() {
       type: "number",
       id: "update-garment-qty",
       required: "",
-      readonly: _vm.lock_status === false
+      readonly: _vm.upItem.booking_status == "0" ? false : true
     },
     domProps: {
       value: _vm.upItem.garments_qty
@@ -187842,7 +187841,8 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.getTerms,
-      placeholder: "Choose..."
+      placeholder: "Choose...",
+      disabled: _vm.upItem.booking_status == "0" ? false : true
     },
     model: {
       value: _vm.upItem.bom_term,
@@ -187855,7 +187855,7 @@ var render = function render() {
     attrs: {
       "for": "color"
     }
-  }, [_vm._v("Terms")])], 1), _vm._v(" "), _vm.lock_status ? _c("div", [_vm.availColumn.fob || _vm.upItem.precost_fob > 0 ? _c("div", {
+  }, [_vm._v("Terms")])], 1), _vm._v(" "), _vm.upItem.booking_status == "0" ? _c("div", [_vm.availColumn.fob || _vm.upItem.precost_fob > 0 ? _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -292292,7 +292292,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\ntable[data-v-adc98f9a] {\n    position: relative;\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\n    background: white;\n    position: fixed;\n    top: 0;\n    border-top: 0 !important;\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\n    font-size: 18px;\n    color: #ff9562;\n}\n.text-warning[data-v-adc98f9a] {\n    color: #ffc107!important;\n}\n", ""]);
+exports.push([module.i, "\ntable[data-v-adc98f9a] {\r\n    position: relative;\r\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\r\n    background: white;\r\n    position: fixed;\r\n    top: 0;\r\n    border-top: 0 !important;\r\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\r\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\r\n    font-size: 18px;\r\n    color: #ff9562;\n}\n.text-warning[data-v-adc98f9a] {\r\n    color: #ffc107!important;\n}\r\n", ""]);
 
 // exports
 
@@ -292311,7 +292311,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\nspan[data-v-07712d3c] {\n    font-size: 14px;\n}\n.col-4[data-v-07712d3c] {\n    /*background-color: #f1f7f8;*/\n    background-color: #ceebee;\n}\n.border-left[data-v-07712d3c], .list-group-item[data-v-07712d3c], .feature[data-v-07712d3c] {\n    background-color: #f5f4f4;\n}\n.image[data-v-07712d3c] {\n    max-width: 300px;\n    max-height: 330px;\n}\n@media only screen and (max-width: 480px) {\n.modal-xl[data-v-07712d3c]{\n        max-width: 470px!important;\n        min-width: 460px!important;\n}\n}\n@media only screen and (max-width: 900px) {\n.modal-xl[data-v-07712d3c]{\n        max-width: 850px!important;\n        min-width: 780px!important;\n}\n}\n\n\n/*@media screen and (max-width: 1000px) {*/\n/*    img {*/\n/*        width: 400px !important;*/\n/*    }*/\n/*    .modal-xl{*/\n/*        max-width: 200px!important;*/\n/*    }*/\n/*}*/\n.fullscreen[data-v-07712d3c]:-webkit-full-screen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-moz-full-screen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-ms-fullscreen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n\n", ""]);
+exports.push([module.i, "\nspan[data-v-07712d3c] {\r\n    font-size: 14px;\n}\n.col-4[data-v-07712d3c] {\r\n    /*background-color: #f1f7f8;*/\r\n    background-color: #ceebee;\n}\n.border-left[data-v-07712d3c], .list-group-item[data-v-07712d3c], .feature[data-v-07712d3c] {\r\n    background-color: #f5f4f4;\n}\n.image[data-v-07712d3c] {\r\n    max-width: 300px;\r\n    max-height: 330px;\n}\n@media only screen and (max-width: 480px) {\n.modal-xl[data-v-07712d3c]{\r\n        max-width: 470px!important;\r\n        min-width: 460px!important;\n}\n}\n@media only screen and (max-width: 900px) {\n.modal-xl[data-v-07712d3c]{\r\n        max-width: 850px!important;\r\n        min-width: 780px!important;\n}\n}\r\n\r\n\r\n/*@media screen and (max-width: 1000px) {*/\r\n/*    img {*/\r\n/*        width: 400px !important;*/\r\n/*    }*/\r\n/*    .modal-xl{*/\r\n/*        max-width: 200px!important;*/\r\n/*    }*/\r\n/*}*/\n.fullscreen[data-v-07712d3c]:-webkit-full-screen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-moz-full-screen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-ms-fullscreen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\r\n\r\n", ""]);
 
 // exports
 
@@ -484663,8 +484663,8 @@ Vue.component("store-inventory-issue-view", __webpack_require__(/*! ../component
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! E:\projects\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

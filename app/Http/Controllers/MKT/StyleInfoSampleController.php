@@ -4,6 +4,7 @@ namespace App\Http\Controllers\MKT;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\mkt\StyleInfoSampleRequest;
+use App\Http\Requests\mkt\StyleInfoSampleUpdateRequest;
 use App\Models\MKT\StyleInfoSample;
 use App\Models\MKT\StyleInfoSampleFeature;
 use Illuminate\Http\Client\Request;
@@ -19,10 +20,10 @@ class StyleInfoSampleController extends Controller
 
     public function index()
     {
-        if(auth()->user() != null){
-            $editable = auth()->user()->can(['Style MKT Edit'])??false;
-            $deleteable = auth()->user()->can(['Style MKT Delete'])??false;
-        }else{
+        if (auth()->user() != null) {
+            $editable = auth()->user()->can(['Style MKT Edit']) ?? false;
+            $deleteable = auth()->user()->can(['Style MKT Delete']) ?? false;
+        } else {
             $editable = false;
             $deleteable = false;
         }
@@ -54,12 +55,24 @@ class StyleInfoSampleController extends Controller
         return response()->json(['message' => 'Style Info Sample Store successfully.', 'status' => 200]);
     }
 
-    public function delete($id)
+    public function update(StyleInfoSampleUpdateRequest $request, $id)
     {
+        $styleInfo = $request->except(['feature', 'imageUrl']);
         $styleInfoSample = StyleInfoSample::find($id);
-        self::deleteImage($styleInfoSample->image);
-        $styleInfoSample->delete();
-        return response()->json(['message' => 'Style Info Sample Delete successfully.', 'status' => 200]);
+
+        if (isset($request->image) && $request->hasFile('image')) {
+            self::deleteImage($styleInfoSample->image);
+            $styleInfo['image'] = Storage::disk('public')->put('style', $request->image);
+        }
+
+        $styleInfoSample->update($styleInfo);
+
+        $styleInfoSample->styleInfoSampleFeatures()->delete();
+        foreach ($request->feature as $feature) {
+            $styleInfoSample->styleInfoSampleFeatures()->create(["features" => $feature]);
+        }
+
+        return response()->json(['message' => 'Style Info Sample Updated successfully.', 'status' => 200]);
     }
 
     public function updateImage($id)
@@ -69,6 +82,14 @@ class StyleInfoSampleController extends Controller
         $image = Storage::disk('public')->put('style', request('image'));
         $styleInfoSample->update(['image' => $image]);
         return response()->json(['message' => 'Style Info Sample Image Update successfully.', 'status' => 200]);
+    }
+
+    public function delete($id)
+    {
+        $styleInfoSample = StyleInfoSample::find($id);
+        self::deleteImage($styleInfoSample->image);
+        $styleInfoSample->delete();
+        return response()->json(['message' => 'Style Info Sample Delete successfully.', 'status' => 200]);
     }
 
     private function deleteImage($image)

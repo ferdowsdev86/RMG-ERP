@@ -135,6 +135,7 @@ Route::group(['prefix' => 'mkt/style-sample','namespace' => 'MKT'], function(){
     Route::group(['middleware' => 'auth'], function(){
 	    Route::get('/create', 'StyleInfoSampleController@create');
 	    Route::post('/store', 'StyleInfoSampleController@store');
+	    Route::post('/update/{id}', 'StyleInfoSampleController@update');
 	    Route::post('/update-image/{id}', 'StyleInfoSampleController@updateImage');
 	    Route::delete('/delete/{id}', 'StyleInfoSampleController@delete');
 	});

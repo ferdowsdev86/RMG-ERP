@@ -11,7 +11,7 @@
                 <div class="modal-content">
                     <div class="modal-header bg-primary shadow">
                         <h5 class="modal-title text-white" id="staticBackdropLabel">Edit Style Sample</h5>
-                        <button id="update-image-close-btn" type="button" class="close" data-dismiss="modal"
+                        <button id="update-style-close-btn" type="button" class="close" data-dismiss="modal"
                                 aria-label="Close">
                             <span>Close</span>
                         </button>
@@ -117,6 +117,14 @@
                                                          step="any" class="col-xs-12 form-control" autocomplete="off" required/>
                                                   <label for="fob">FOB </label>
                                               </div>
+                                              <div class="form-group has-float-label">
+                                                  <v-select role="button" v-model="$parent.editableStyleSample.flx"
+                                                            :options="[{id : 0,option : 'Select priority...'},{id : 1,option : 'Low Priority'},{id : 2,option: 'High Priority'}]"
+                                                            :reduce="priority=>priority.id" label="option"
+                                                            id="priority">
+                                                  </v-select>
+                                                  <label for="priority">Priority </label>
+                                              </div>
                                           </div>
                                       </div>
                                   </div>
@@ -159,7 +167,7 @@
                                       </div>
                                       <div class="form-group file-zone ">
                                           <label> Image </label>
-                                          <input @change="onImageChange" type="file" name="image" id="image" required
+                                          <input @change="onImageChange" type="file" name="image" id="image"
                                                  data-validation="mime size"
                                                  data-validation-allowing="jpg, png, jpeg"
                                                  data-validation-max-size="1M"
@@ -193,7 +201,7 @@
 
 <script>
 export default {
-    name: "EditStyleSamplevue",
+    name: "EditStyleSample",
     data() {
         return {
             url: window.location.origin,
@@ -217,13 +225,23 @@ export default {
         updateStyleSample() {
             document.getElementById('loading').style.display = "block"
             let formData = new FormData();
-            formData.append('image', this.$parent.updateImage.image);
+            for (let key of Object.keys(this.$parent.editableStyleSample)) {
+                if (Array.isArray(this.$parent.editableStyleSample[key])) {
+                    this.$parent.editableStyleSample[key].forEach(data => {
+                        formData.append(`${key}[]`, data.features);
+                    })
+                } else {
+                    if(this.$parent.editableStyleSample[key] != ""){
+                        formData.append(key, this.$parent.editableStyleSample[key]);
+                    }
+                }
+            }
 
             const config = {
                 headers: {'content-type': 'multipart/form-data'}
             }
 
-            axios.post(this.url + '/mkt/style-sample/update-image/' + this.$parent.updateImage.id, formData, config).then((res) => {
+            axios.post(this.url + '/mkt/style-sample/update/' +  this.$parent.editableStyleSample.id, formData, config).then((res) => {
                 if (res.data.status == 200) {
                     this.$parent.getStyleSample()
                     this.resetForm()
@@ -247,15 +265,10 @@ export default {
             )
         },
 
-
         resetForm() {
-            document.getElementById('upload-reset').click();
-            document.getElementById('update-image-close-btn').click();
-            this.$parent.updateImage = {
-                id: "",
-                image: "",
-            }
-            this.imageUrl = null
+            document.getElementById('edit-style-sample-modal').click();
+            document.getElementById('update-style-close-btn').click();
+            this.$parent.editableStyleSample = {}
         }
     }
 }

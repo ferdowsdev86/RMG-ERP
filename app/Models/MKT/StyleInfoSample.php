@@ -28,7 +28,8 @@ class StyleInfoSample extends Model
         'image',
         'market_place',
         'sl',
-        'status'
+        'status',
+        'flx'
     ];
 
     protected $dates = [

@@ -99,6 +99,14 @@
                                        step="any" class="col-xs-12 form-control" autocomplete="off" required/>
                                 <label for="fob">FOB </label>
                             </div>
+                            <div class="form-group has-float-label">
+                                <v-select role="button" v-model="styleInfo.flx"
+                                          :options="[{id : 0,option : 'Select priority...'},{id : 1,option : 'Low Priority'},{id : 2,option: 'High Priority'}]"
+                                          :reduce="priority=>priority.id" label="option"
+                                          id="priority">
+                                </v-select>
+                                <label for="priority">Priority </label>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -116,7 +124,7 @@
                         <div v-for="(feature,index) in styleInfo.feature" class="d-flex justify-content-between">
 
                             <h5 class="mt-2 text-muted mr-2"> {{
-                                    styleInfo.feature.length < 10 ? 0 : ''
+                                styleInfo.feature.length < 10 ? 0 : ''
                                 }}{{ index + 1 }}. </h5>
 
                             <div class="form-group has-float-label w-100 mr-1" :id="`style-form-${index}`">
@@ -190,6 +198,7 @@ export default {
                 cm: "",
                 fob: "",
                 image: "",
+                flx: 0,
                 feature: [
                     {
                         features: ""

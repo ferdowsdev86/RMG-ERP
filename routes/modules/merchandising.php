@@ -1045,6 +1045,8 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch\TransferShipmentSchedule
 	Route::get('/transfer-shipment-schedule', 'TransferShipmentScheduleController@index');
 	Route::post('/transfer-shipment-schedule/report-data', 'TransferShipmentScheduleController@report_data');
 	Route::post('/transfer-shipment-schedule/update-status', 'TransferShipmentScheduleController@update_status');
+	Route::get('/transfer-shipment-schedule/sent-commercial', 'TransferShipmentScheduleController@sent_commercial');
+	Route::post('/transfer-shipment-schedule/sent-commercial-report', 'TransferShipmentScheduleController@sent_commercial_report');
 });
 /// Route get data from API
 

@@ -388,9 +388,9 @@
             this.getCountryWisePortData();
             this.inputField.port = this.resultData.import_master.port_id != 0 ? this.resultData.import_master.port_id : "";
             this.inputField.last_shipment_date = this.resultData.last_shipment_date;
-            this.inputField.insurance_covernote_no = Object.values(this.resultData.insurance_covernote_no);
+            console.log('insurance_covernote_no',this.resultData.insurance_covernote_no)
+            this.inputField.insurance_covernote_no = this.resultData.insurance_covernote_no ? this.resultData.btb_list[0].insurance_cover_no.split(",") : null;
 
-            console.log(this.resultData);
             // console.log('last_shipment_date',this.resultData.last_shipment_date);
             // console.log('insurance_covernote_no',this.resultData.insurance_covernote_no);
 

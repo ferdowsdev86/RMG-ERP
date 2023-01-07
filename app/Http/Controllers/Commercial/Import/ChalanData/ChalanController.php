@@ -687,7 +687,17 @@ class ChalanController extends Controller
             $data['insurance_covernote_no'] = collect($data['btb_list'])->count() > 0 ?
                 collect($data['btb_list'])
                 ->sortByDesc("id")
-                ->take(4)->pluck('marine_cover_no') : '';
+                ->take(4) : null;
+
+                foreach ($data['insurance_covernote_no'] as $btb_child_item) {
+                    $marine_cover_date = explode('-', $btb_child_item->marine_cover_date);
+
+                    if($btb_child_item->marine_cover_no)
+                    {
+                        $data['insurance_covernote_no'] = isset($btb_child_item->marine_cover_date) ? $btb_child_item->marine_cover_no.'/' . $marine_cover_date[1] . '/' . $marine_cover_date[0] : '';
+                    }
+                    
+                }
 
 
 
@@ -736,7 +746,7 @@ class ChalanController extends Controller
                 }
                 return $q;
             });
-
+  
             return view('commercial/import/consignment_data/consignment_data_view', compact('data'));
         } catch (\Exception $e) {
             $msg = $e->getMessage();

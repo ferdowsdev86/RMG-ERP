@@ -44,6 +44,14 @@
                                                 <i class="las la-check-circle text-green f-25"></i>
                                          </a>
                                     </template>
+                                    <template #item.status="{ item }" v-else>
+                                        <a v-if="item.status == 0" data-toggle="tooltip" data-placement="top" data-original-title="Inactive">
+                                                <i class="lar la-times-circle text-red f-25"></i>
+                                        </a>
+                                        <a v-if="item.status == 1" data-toggle="tooltip" data-placement="top" data-original-title="Active">
+                                                <i class="las la-check-circle text-green f-25"></i>
+                                         </a>
+                                    </template>
                                     <template v-slot:item.actions="{ item }">
                                         <a v-if="attributes.edit" class='btn btn-xs btn-primary text-white'  @click="editItem(item, tableData.indexOf(item))" ><i class="fa fa-edit"></i></a>
                                         <a  class='btn btn-xs btn-warning text-white'  @click="viewItem(item)" ><i class="fa fa-eye"></i></a>

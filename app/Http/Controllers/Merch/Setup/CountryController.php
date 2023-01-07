@@ -54,7 +54,7 @@ class CountryController extends Controller
             return $data;
         }
          else{
-             if(DB::table('mr_country')->where([['cnt_name', $request->cnt_name]])->exists())
+             if(DB::table('mr_country')->where([['cnt_name', $request->cnt_name]])->whereNull('deleted_at')->exists())
              {
                  $data["message"] = "This record already used!";
                  return $data;
@@ -64,16 +64,16 @@ class CountryController extends Controller
 
         DB::beginTransaction();
         try {
-            $Country = new Country();
-            $Country->cnt_name = $request->cnt_name;
-            $Country->cnt_cash_incentive = $request->cnt_cash_incentive;
-            $Country->cnt_code = $request->cnt_code;
-            $Country->carton_type = $request->carton_type;
-            $Country->created_by = auth()->user()->id;
-            $Country->created_at = date('Y-m-d H:i:s');
-            $Country->save();
+            $country = new Country();
+            $country->cnt_name = $request->cnt_name;
+            $country->cnt_cash_incentive = $request->cnt_cash_incentive;
+            $country->cnt_code = $request->cnt_code;
+            $country->carton_type = $request->carton_type;
+            $country->created_by = auth()->user()->id;
+            $country->created_at = date('Y-m-d H:i:s');
+            $country->save();
 
-            $data["value"] = Country::findOrFail($Country->cnt_id);
+            $data["value"] = Country::findOrFail($country->cnt_id);
             $data['status'] = true;
             $data['message'] = 'Data Saved Successfully';
             DB::commit();
@@ -131,7 +131,7 @@ class CountryController extends Controller
              return $data;
          }
          else{
-             if(DB::table('mr_country')->where([['cnt_name',$request->cnt_name],['cnt_id','<>',$request->cnt_id]])->exists())
+             if(DB::table('mr_country')->where([['cnt_name', $request->cnt_name],['cnt_cash_incentive', $request->cnt_cash_incentive],['cnt_code', $request->cnt_code],['carton_type', $request->carton_type]])->whereNull('deleted_at')->exists())
              {
                  $data["message"] = "This record already used!";
                  return $data;
@@ -139,8 +139,8 @@ class CountryController extends Controller
          }
            DB::beginTransaction();
            try {
-               $supplierShade = Country::find($request->cnt_id);
-               $supplierShade->update(collect($request->all())->except(['id','index'])->merge([
+               $country = Country::find($request->cnt_id);
+               $country->update(collect($request->all())->except(['id','index'])->merge([
                    'updated_by'=>auth()->user()->id
                ])->all());
                $data['status'] = true;

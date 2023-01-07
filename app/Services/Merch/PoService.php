@@ -304,13 +304,15 @@ class PoService
 
             $getCodeExp = array_filter(explode(' ', $getCodePregExp));
             $getCodeSplic = array_splice($getCodeExp, (count($getCodeExp) - 5), 5);
-            if(is_numeric($getCodeSplic[0])){
+            // only number check
+            $countryCheck = preg_replace("/[^0-9]/", "",$getCodeSplic[0]);
+            if($countryCheck != "" && is_numeric($countryCheck)){
                 $getCodeExp = array_filter(explode(' ', $getCodePregExp));
                 $getCodeSplic = array_splice($getCodeExp, (count($getCodeExp) - 6), 6);
             }
             $countryAddress = implode(' ', $getCodeExp);
             $summery['country_address'] = $countryAddress . ' ' . $getCodeSplic[0];
-
+            
             // get country id
             $countryId = collect(country_by_id())->where('cnt_name', $getCodeSplic[0])->pluck('cnt_id')->first() ?? '';
             if ($countryId == '') {
@@ -563,10 +565,11 @@ class PoService
                     }
 
                     if ($l != ' ') {
-                        $nwExplode = array_diff(explode(PHP_EOL, $l), array(' '));
+                        // $nwExplode = array_diff(explode(PHP_EOL, $l), array(' '));
+                        $nwExplode = preg_split('/\n|\t\n|\r\n?/', $l);
                         $reFirstS = array_filter(array_map('ltrim', $nwExplode)); // remove string first space;
                         $sizeQtyInfo = array();
-
+                        
                         foreach ($reFirstS as $k => $value) {
                             $value = array_filter(explode("\t", $value));
                             $qty = $value[1];

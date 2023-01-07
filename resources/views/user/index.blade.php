@@ -369,7 +369,19 @@
                                                                 <i class="las la-hand-holding-usd"></i>
                                                                 </div>
                                                                 <div class="feature-icon-small">
-                                                                    <h5>Budget & Forcasting Report</h5>
+                                                                    <h5>Budget & Forecasting Report</h5>
+                                                                </div>
+                                                            </div>
+                                                        </a>
+                                                    </div>
+                                                    <div class="col-sm-25 mr-4">
+                                                        <a href="{{ url('mkt/style-sample/list') }}">
+                                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                                <div class="feature-i-small iq-bg-warning d-block mauto">
+                                                                <i class="las la-tshirt"></i>
+                                                                </div>
+                                                                <div class="feature-icon-small">
+                                                                    <h5>MKT Sample</h5>
                                                                 </div>
                                                             </div>
                                                         </a>

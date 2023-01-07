@@ -4,6 +4,7 @@ namespace App\Models\Inventory;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Inventory\MrOrderBomCostingBooking;
+use App\Models\Merch\PurchaseOrder;
 
 class MrOrderEntry extends Model
 {
@@ -12,5 +13,10 @@ class MrOrderEntry extends Model
     public function MrOrderBomCostingBooking()
     {
         return $this->hasMany(MrOrderBomCostingBooking::class);
+    }
+
+    public function po_list()
+    {
+        return $this->hasMany(PurchaseOrder::class,'')
     }
 }

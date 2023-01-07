@@ -13,7 +13,7 @@ Route::group(['prefix' => 'commercial'], function () {
             Route::get('data', 'Commercial\Reports\ReportBuilderController@report_data');
             Route::get('fund_position_details_pdf', 'Commercial\Reports\ReportBuilderController@fund_position_details_pdf');
         });
-
+        Route::post('budget-and-costing-order-report', 'Commercial\Reports\ReportBuilderController@budgeting_and_forcasting_orders_report');
         // Route::get('/task', function () {
         //     return view('report');
         //  });
@@ -229,7 +229,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('download-invoice/{id}/{type}', 'ExportEntry\ExportEntryController@download_invoice');
         Route::get('export-file-lock/{id}', 'ExportEntry\ExportEntryController@export_file_lock');
         Route::get('export-child-po-unlock/{exp_po_child_id}', 'ExportEntry\ExportEntryController@exp_po_child_unlock');
-       
+
         //Report
         Route::get('azo-free-certificate/{id}', 'ExportEntry\ExportEntryController@azo_free_certificate');
         Route::get('beneficiarys-statement-data/{id}', 'ExportEntry\ExportEntryController@beneficiarys_statement');
@@ -240,7 +240,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('loding-advice/{id}', 'ExportEntry\ExportEntryController@loding_advice');
         Route::get('anti-mold-bags-statement/{id}', 'ExportEntry\ExportEntryController@anti_mold_bags_statement');
         Route::get('statement-of-acceptance/{id}', 'ExportEntry\ExportEntryController@statement_of_acceptance');
-   
+
     });
 
     // Route::resource('export-document', 'ExportDocument\ExportDocumentController');

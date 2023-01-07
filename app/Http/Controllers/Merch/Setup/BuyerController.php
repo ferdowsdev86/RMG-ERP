@@ -1927,7 +1927,7 @@ class BuyerController extends BaseController
             return $data;
         }
          else{
-             if(DB::table('mr_brand')->where([['br_name', $request->br_name],['b_id', $request->b_id]])->exists())
+             if(DB::table('mr_brand')->where([['br_name', $request->br_name],['b_id', $request->b_id]])->whereNull('deleted_at')->exists())
              {
                  $data["message"] = "This record already used!";
                  return $data;
@@ -1976,7 +1976,7 @@ class BuyerController extends BaseController
              return $data;
          }
          else{
-             if(DB::table('mr_brand')->where([['b_id',$request->b_id],['br_name',$request->br_name],['br_id','<>',$id]])->exists())
+             if(DB::table('mr_brand')->where([['b_id',$request->b_id],['br_name',$request->br_name],['br_id','<>',$id]])->whereNull('deleted_at')->exists())
              {
                  $data["message"] = "This record already used!";
                  return $data;

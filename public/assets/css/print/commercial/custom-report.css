@@ -25,6 +25,13 @@
         white-space:nowrap;
         border: 1px solid black;
     }
+    .bfr-table td{
+        font-size: 10pt !important;
+        padding: 3px 2px;
+        white-space:nowrap;
+        border: 1px solid black;
+        white-space:nowrap;
+    }
     .pt-6{
         font-size: 7pt !important;
     }

@@ -420,7 +420,7 @@ class POController extends Controller
      */
     public function store(Request $request)
     {
-        // dd($request->all());
+        //dd($request->all() , $request->file("attached_file"));
         $input = $request->all();
         $data["type"] = "error";
         $data["value"] = [];

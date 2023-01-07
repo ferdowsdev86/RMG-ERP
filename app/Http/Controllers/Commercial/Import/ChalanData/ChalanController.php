@@ -669,7 +669,7 @@ class ChalanController extends Controller
                 ->first();
 
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
-                ->select('btb.*', 'bc.marine_cover_no', 'bc.marine_cover_date', 'bc.amend_date', 's.sup_name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
+                ->select('btb.*', 'bc.marine_cover_no', 'bc.marine_cover_date','bc.amend_date','bc.mc_code', 's.sup_name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
                 ->join('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
                 ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
                 ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
@@ -684,20 +684,27 @@ class ChalanController extends Controller
                 ->sortByDesc("amend_date")
                 ->first()->amend_date : '';
 
-            $data['insurance_covernote_no'] = collect($data['btb_list'])->count() > 0 ?
+            $data['insurance_covernote'] = collect($data['btb_list'])->count() > 0 ?
                 collect($data['btb_list'])
                 ->sortByDesc("id")
                 ->take(4) : null;
 
-            foreach ($data['insurance_covernote_no'] as $btb_child_item) {
-                $marine_cover_date = explode('-', $btb_child_item->marine_cover_date) ?? [];
+           
+            $data['insurance_covernote'] = collect($data['insurance_covernote'])->map(function ($item, $key) {
+                        
+                $marine_cover_date = explode('-', $item->marine_cover_date);
 
-                if ($btb_child_item->marine_cover_no) {
-                    $data['insurance_covernote_no'] = isset($btb_child_item->marine_cover_date) ? $btb_child_item->marine_cover_no . '/' . $marine_cover_date[1] . '/' . $marine_cover_date[0] : '';
+                if($item->marine_cover_no)
+                {
+                    $item->covernote_no = isset($item->marine_cover_date) ? $item->mc_code .'-'.$item->marine_cover_no.'/' . $marine_cover_date[1] . '/' . $marine_cover_date[0] : '';
                 }
-            }
-
-
+                else{
+                    $item->covernote_no ='';
+                }
+               
+                return $item;
+            
+            });
 
             // master ids
             $master_ids = $data['btb_list']->pluck('id') ?? [];

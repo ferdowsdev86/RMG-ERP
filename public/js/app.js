@@ -225364,10 +225364,32 @@ var render = function render() {
           staticClass: "las la-check-circle text-green f-25"
         })]) : _vm._e()];
       }
-    } : null, {
-      key: "item.actions",
+    } : {
+      key: "item.status",
       fn: function fn(_ref3) {
         var item = _ref3.item;
+        return [item.status == 0 ? _c("a", {
+          attrs: {
+            "data-toggle": "tooltip",
+            "data-placement": "top",
+            "data-original-title": "Inactive"
+          }
+        }, [_c("i", {
+          staticClass: "lar la-times-circle text-red f-25"
+        })]) : _vm._e(), _vm._v(" "), item.status == 1 ? _c("a", {
+          attrs: {
+            "data-toggle": "tooltip",
+            "data-placement": "top",
+            "data-original-title": "Active"
+          }
+        }, [_c("i", {
+          staticClass: "las la-check-circle text-green f-25"
+        })]) : _vm._e()];
+      }
+    }, {
+      key: "item.actions",
+      fn: function fn(_ref4) {
+        var item = _ref4.item;
         return [_vm.attributes.edit ? _c("a", {
           staticClass: "btn btn-xs btn-primary text-white",
           on: {

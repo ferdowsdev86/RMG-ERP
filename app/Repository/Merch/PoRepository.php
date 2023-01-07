@@ -277,6 +277,21 @@ class PoRepository implements PoInterface
                 'po_ex_fty' => $params['summery']['po_ex_fty']
             ]);
 
+            // purchase file update
+            if (isset($params['input']['files']) && count($params['input']['files']) > 0) {
+                foreach ($params['input']['files'] as $key => $value) {
+                    DB::table('mr_po_file')
+                    ->updateOrInsert(
+                        [
+                            'po_id' => $poId
+                        ],
+                        [
+                            'file' => $value,
+                            'name' => $key
+                        ]);
+                }
+            }
+
             // oracle update
             if(config('app.env') != 'local'){
                 if(isset($params['summery']['po_no'])){

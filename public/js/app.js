@@ -43773,10 +43773,10 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("The booking consumption can't exceed the unit consumption!", "error");
         flag = 1;
       }
-      if (this.priceFlag) {
-        $.notify("The booking price can't exceed the unit price!", "error");
-        flag = 1;
-      }
+      // if (this.priceFlag) {
+      //     $.notify("The booking price can't exceed the unit price!", "error");
+      //     flag = 1;
+      // }
       // if (this.qtyFlag || (parseInt(Math.round( this.singleBom.orderDetails[0].orderBom.total_booking_actual_qty)) > parseInt(Math.round(this.singleBom.precost_req_qty)))) {
       //     $.notify("The booking qty can't exceed the costing required qty!", "error");
       //     flag = 1;
@@ -44045,14 +44045,14 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("The booking consumption can't exceed the unit consumption!", 'error');
         flag = 1;
       }
-      if (this.priceFlag) {
-        $.notify("The booking price can't exceed the unit price!", 'error');
-        flag = 1;
-      }
-      if (!this.qtyFlag || parseInt(Math.round(this.singleBom.orderDetails[0].orderBom.total_booking_actual_qty)) > parseInt(Math.round(this.singleBom.precost_req_qty))) {
-        $.notify("The booking qty can't exceed the booking required qty!", 'error');
-        flag = 1;
-      }
+      // if(this.priceFlag){
+      //     $.notify("The booking price can't exceed the unit price!", 'error');
+      //     flag = 1;
+      // }
+      // if(!this.qtyFlag  || (parseInt(Math.round( this.singleBom.orderDetails[0].orderBom.total_booking_actual_qty)) > parseInt(Math.round(this.singleBom.precost_req_qty)))){
+      //     $.notify("The booking qty can't exceed the booking required qty!", 'error');
+      //     flag = 1;
+      // }
       if (flag === 0) {
         this.singleBom.zipper_uom = this.fields.zipper_uom;
         this.$emit('submitForm', this.singleBom);

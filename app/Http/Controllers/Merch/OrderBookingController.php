@@ -1265,6 +1265,7 @@ class OrderBookingController extends Controller
 
             // $bookItems = $this->selectedOrdItemBook($request);
             $bookItems = $this->selectedOrdItemBookOperation($request);
+            // dd($bookItems);
             $data['value'] = $bookItems;
             $data['shades'] = count($selected_data->items) > 0 ? MrSupplierShade::select('id','shade_name')
             ->where('supplier_id',$booking_supplier_id)->get() : []; //Arman
@@ -1516,7 +1517,7 @@ class OrderBookingController extends Controller
         $article = article_by_id();
         $getSize = size_by_id();
         $purchaseOrder = DB::table('mr_purchase_order')
-            ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'remarks')
+            ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'po_delivery_country', 'remarks')
             ->get()
             ->groupBy('mr_order_entry_order_id', true);
         $poSizes = DB::table('mr_po_size_qty')
@@ -1550,6 +1551,7 @@ class OrderBookingController extends Controller
 
         $common_shades_library = collect([]);
         $additional_shades_library = collect([]);
+        // dd($color_shades);
         if(!$color_shades->isEmpty())
         {
             $common_shades_library = collect($color_shades)->where('type',1)->groupBy('clr_id')->map(function($q){
@@ -1680,12 +1682,14 @@ class OrderBookingController extends Controller
                     // dd($bd);
                     if($bookCategory == 'Assort' && $bd->depends_on != '0' && $bd->depends_on != ''){
                         $getPo = $purchaseOrder[$bd->order_id]??[];
+                        // dd(count($getPo) == 0,$purchaseOrder->first());
                         $bd_data->po_status = 'yes';
                         $orderPo = $getPo;
                         if(count($getPo) == 0){
                             $bd_data->po_status = 'no';
                             $orderPo = $styleColor[$bd->mr_style_stl_id]??[];
                             $orderPo = collect($orderPo)->map(function($op)use($getColor, $bd){
+                                // dd($op);
                                 $op->mr_order_entry_order_id = $bd->order_id;
                                 $op->po_id = null;
                                 $op->po_qty = 0;
@@ -1723,7 +1727,7 @@ class OrderBookingController extends Controller
                         }
                         // dd($poSizeData);
                         //$poSizeGroup = $bd_data->poSize;
-                        // dd($orderPo);
+                        // dd($orderPo,'a');
                         $bd_data->orderPo = collect($orderPo)->groupBy('color_name', true)
                             ->map(function ($cn, $ck)use($bd, $getTexCount,$booking_supplier_id,$bd_data, $poSizeData, $size_measurements, $b,
                              $byrItems,$getColor,$booking_buyer_id,$common_shades_library,$additional_shades_library,$color_shades_texes,$color_shades){

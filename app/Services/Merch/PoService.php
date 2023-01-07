@@ -1366,7 +1366,10 @@ class PoService
         }
         $directory = '/' . $directory;
         $dir = $directory . $filename;
-        unlink(public_path($dir));
+        if(file_exists($dir)){
+            unlink($dir);
+            unlink(public_path($dir));
+        }
         $file->move(public_path($directory), $filename);
         return $dir;
     }

@@ -71,10 +71,10 @@ class ChalanController extends Controller
 
             $i = 0;
             foreach ($btb_child->where('btb_master_id', $q->id) as $btb_child_item) {
-                $marine_cover_date = explode('-', $btb_child_item->marine_cover_date);
-                $q->insurance_cover_no .= $btb_child_item->mc_code . '-';
-                $q->insurance_cover_no .= $btb_child_item->marine_cover_no;
-                $q->insurance_cover_no .= isset($btb_child_item->marine_cover_date) ? '/' . $marine_cover_date[1] . '/' . $marine_cover_date[0] : '';
+                $marine_cover_date = explode('-', $btb_child_item->marine_cover_date) ?? [];
+                $q->insurance_cover_no .= $btb_child_item->mc_code ?? '' . '-';
+                $q->insurance_cover_no .= $btb_child_item->marine_cover_no ?? '';
+                $q->insurance_cover_no .= isset($btb_child_item->marine_cover_date) ? '/' . $marine_cover_date[1] ?? '' . '/' . $marine_cover_date[0] ?? '' : '';
 
                 if (++$i != $numItems) {
                     $q->insurance_cover_no .= ', ';
@@ -537,10 +537,10 @@ class ChalanController extends Controller
                 $numItems = count($btb_child->where('btb_master_id', $q->id));
                 $i = 0;
                 foreach ($btb_child->where('btb_master_id', $q->id) as $btb_child_item) {
-                    $marine_cover_date = explode('-', $btb_child_item->marine_cover_date);
-                    $q->insurance_cover_no .= $btb_child_item->mc_code . '-';
-                    $q->insurance_cover_no .= $btb_child_item->marine_cover_no;
-                    $q->insurance_cover_no .= isset($btb_child_item->marine_cover_date) ? '/' . $marine_cover_date[1] . '/' . $marine_cover_date[0] : '';
+                    $marine_cover_date = explode('-', $btb_child_item->marine_cover_date) ?? [];
+                    $q->insurance_cover_no .= $btb_child_item->mc_code ?? '' . '-';
+                    $q->insurance_cover_no .= $btb_child_item->marine_cover_no ?? '';
+                    $q->insurance_cover_no .= isset($btb_child_item->marine_cover_date) ? '/' . $marine_cover_date[1] ?? '' . '/' . $marine_cover_date[0] ?? '' : '';
                     if (++$i != $numItems) {
                         $q->insurance_cover_no .= ', ';
                     }
@@ -699,7 +699,7 @@ class ChalanController extends Controller
                     $item->covernote_no = isset($item->marine_cover_date) ? $item->mc_code .'-'.$item->marine_cover_no.'/' . $marine_cover_date[1] . '/' . $marine_cover_date[0] : '';
                 }
                 else{
-                    $item->covernote_no = '';
+                    $item->covernote_no ='';
                 }
                
                 return $item;
@@ -725,10 +725,10 @@ class ChalanController extends Controller
                 $numItems = count($btb_child->where('btb_master_id', $q->id));
                 $i = 0;
                 foreach ($btb_child->where('btb_master_id', $q->id) as $btb_child_item) {
-                    $marine_cover_date = explode('-', $btb_child_item->marine_cover_date);
-                    $q->insurance_cover_no .= $btb_child_item->mc_code . '-';
-                    $q->insurance_cover_no .= $btb_child_item->marine_cover_no;
-                    $q->insurance_cover_no .= isset($btb_child_item->marine_cover_date) ? '/' . $marine_cover_date[1] . '/' . $marine_cover_date[0] : '';
+                    $marine_cover_date = explode('-', $btb_child_item->marine_cover_date) ?? [];
+                    $q->insurance_cover_no .= $btb_child_item->mc_code ?? '' . '-';
+                    $q->insurance_cover_no .= $btb_child_item->marine_cover_no ?? '';
+                    $q->insurance_cover_no .= isset($btb_child_item->marine_cover_date) ? '/' . $marine_cover_date[1] ?? '' . '/' . $marine_cover_date[0] ?? '' : '';
                     if (++$i != $numItems) {
                         $q->insurance_cover_no .= ', ';
                     }
@@ -751,7 +751,7 @@ class ChalanController extends Controller
                 }
                 return $q;
             });
-  
+
             return view('commercial/import/consignment_data/consignment_data_view', compact('data'));
         } catch (\Exception $e) {
             $msg = $e->getMessage();

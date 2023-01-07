@@ -192,7 +192,7 @@
                                                                 <small v-if="errors.from_date_id" class="text-danger">{{ errors.from_date_id[0] }}</small>
                                                             </div>
                                                         </div>
-                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                         <!-- <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-float-label">
                                                                 <input type="date" id="bl_date" class="form-control" v-model="fields.bl_date" autocomplete="off" />
                                                                 <label for="bl_date" >B/L Date</label>
@@ -205,7 +205,7 @@
                                                                 <label for="airway_bl_date" >Airway B/L Date</label>
                                                                 <small v-if="errors.airway_bl_date" class="text-danger">{{ errors.airway_bl_date[0] }}</small>
                                                             </div>
-                                                        </div>
+                                                        </div> -->
                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <v-select v-model="fields.interest_type" :options="lc_interest" label="value" :reduce="interest=>interest.key" id="interest_type">
@@ -795,7 +795,7 @@ export default {
             selectdFileData:[],
             amend_reason:['New','Increase','Decrease','Others'],
             credit_report:['Yes','No'],
-            periods:['30','90','120','180','360'],
+            periods:['0','30','90','120','180','360'],
             items:[],
             suppliers:[],
             pi_list:[],

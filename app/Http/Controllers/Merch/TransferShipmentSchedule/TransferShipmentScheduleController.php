@@ -287,7 +287,7 @@ class TransferShipmentScheduleController extends Controller
           
             ->whereNotNull('a.po_no')
             ->whereNotNull('a.po_qty')
-            ->where('a.sent_commercial',2)
+            ->where('a.sent_commercial',1)
             ->when(count($unit) > 0, function($q) use ($unit){
                 $q->whereIn('b.unit_id',$unit);
             })

@@ -26,75 +26,17 @@ class ChalanController extends Controller
     {
         $data = [];
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
-        // $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
         $data['local_ship'] = collect($data['ship_mode'])->where('shipping_mode_name', 'Truck')->pluck('id')->first() ?? '';
-
         $data['shipping_company'] = ShippingCompany::get();
         $data['epz_list'] = Epz::get();
         $data['document_type'] = document_type();
         $data['countryList'] = Country::select('cnt_name', 'cnt_id')->get();
         $data['local_country'] = collect($data['countryList'])->where('cnt_name', 'Bangladesh')->pluck('cnt_id')->first() ?? '';
         $data['importCode'] = $this->autoCode();
-        // $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
         $data['vesselList'] = Vessel::get();
         $data['currencyList'] = Currency::get();
         $data['uomList'] = DB::table('uom')->get();
         $data['btb_list'] = [];
-        // $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
-        //     ->select('btb.*', 's.sup_name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
-        //     ->join('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
-        //     ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
-        //     ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
-        //     ->leftJoin('bank as b', 'btb.bank_id', '=', 'b.id')
-        //     ->whereNull('btb.close_date')
-        //     ->orderByDesc('btb.id')
-        //     ->get();
-        // //get master ids
-        // $master_ids = $data['btb_list']->pluck('id') ?? [];
-        // $pi_quantities = DB::table('mbmcomm.btb_child_pi as btb_pi')
-        //     ->whereIn('btb_pi.btb_master_id', $master_ids)
-        //     ->join('cm_pi_master as pi', 'btb_pi.cm_pi_master_id', 'pi.id')
-        //     ->select('btb_pi.btb_master_id',
-        //         DB::raw('SUM(pi.total_pi_qty) as pi_qty')
-        //     )
-        //     ->groupBy('btb_pi.btb_master_id')
-        //     ->get();
-        // $btb_child = collect(DB::table('mbmcomm.btb_child')->whereIn('btb_master_id', $master_ids)->get());
-        // collect($data['btb_list'])->map(function ($q, $k) use ($btb_child, $pi_quantities) {
-        //     $q->total_pi_qty = $pi_quantities->where('btb_master_id', $q->id)->first()->pi_qty ?? 0;
-        //     $q->insurance_cover_no = "";
-        //     $numItems = count($btb_child->where('btb_master_id', $q->id));
-
-        //     $i = 0;
-        //     foreach ($btb_child->where('btb_master_id', $q->id) as $btb_child_item) {
-        //         $q->insurance_cover_no .= $btb_child_item->marine_cover_no;
-
-        //         if (++$i != $numItems) {
-        //             $q->insurance_cover_no .= ', ';
-        //         }
-
-        //     }
-
-        //     $q->item_name = "";
-        //     $mr_cat_ids = explode(',', $q->mr_cat_id);
-        //     $q->item_ids = $mr_cat_ids;
-
-        //     $numItems = count($mr_cat_ids);
-        //     $i = 0;
-        //     foreach ($mr_cat_ids as $key => $cat_id) {
-        //         if ($cat_id == '1') {
-        //             $q->item_name .= 'Fab';
-        //         } else {
-        //             $q->item_name .= 'Acc';
-        //         }
-        //         if (++$i != $numItems) {
-        //             $q->item_name .= ', ';
-        //         }
-
-        //     }
-        //     return $q;
-        // });
-
         return view('commercial/import/consignment_data/consignment_data_entry', compact('data'));
     }
 
@@ -129,7 +71,10 @@ class ChalanController extends Controller
 
             $i = 0;
             foreach ($btb_child->where('btb_master_id', $q->id) as $btb_child_item) {
-                $q->insurance_cover_no .= $btb_child_item->marine_cover_no;
+                $marine_cover_date = explode('-', $btb_child_item->marine_cover_date) ?? [];
+                $q->insurance_cover_no .= $btb_child_item->mc_code ?? '' . '-';
+                $q->insurance_cover_no .= $btb_child_item->marine_cover_no ?? '';
+                $q->insurance_cover_no .= isset($btb_child_item->marine_cover_date) ? '/' . $marine_cover_date[1] ?? '' . '/' . $marine_cover_date[0] ?? '' : '';
 
                 if (++$i != $numItems) {
                     $q->insurance_cover_no .= ', ';
@@ -196,15 +141,11 @@ class ChalanController extends Controller
     {
         $inputField = json_decode($request->inputField, true);
         $validator = Validator::make($inputField, [
-            // 'country' => 'required',
-            // 'port' => 'required',
-            // 'freight' => 'required',
             'transport_doc_no' => 'required',
             'transport_doc_date' => 'required',
             'package' => 'required',
             'ilc_nbr' => 'required', //unique:mysql_commercial.mbmcomm.import_master,btb_master_id
             'ship_mode' => 'required',
-            // 'ship_co' => 'required'
         ]);
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
@@ -213,14 +154,6 @@ class ChalanController extends Controller
             $data['type'] = 'error';
             return $data;
         }
-        // else {
-        // if(DB::table('mbmcomm.import_master')->where('btb_master_id',$request->ilc_nbr)->exists())
-        // {
-        //     $data['message'] = "The ILC Number is already used!";
-        //     $data['type'] = 'error';
-        //     return $data;
-        // }
-        // }
 
         DB::beginTransaction();
         try {
@@ -275,12 +208,8 @@ class ChalanController extends Controller
                 'fab_qty' => $inputField->fab_qty ?? null,
                 'fab_uom_id' => $inputField->f_uom ?? null,
                 'fab_value' => $inputField->pkg_value ?? null,
-                // 'fab_value' => $inputField->f_value,
-                // 'fab_currency_id' => $inputField->f_currency,
                 'acc_qty' => $inputField->acc_qty ?? null,
                 'acc_uom_id' => $inputField->acc_uom ?? null,
-                // 'acc_value' => $inputField->acc_value,
-                // 'acc_currency_id' => $inputField->acc_currency,
                 'mother_voyage_vessel_no' => $inputField->mother_voyage_no ?? null,
                 'feeder_voyage_vessel_no' => $inputField->feeder_voyage_no ?? null,
                 'freight_charge' => $inputField->freight_charge ?? 0,
@@ -294,15 +223,12 @@ class ChalanController extends Controller
                 'btma_no' => $inputField->btma_no ??  null,
                 'mushok_no' => $inputField->mushok_no ??  null,
                 'created_by' => auth()->user()->id,
-
             ]);
             if ($import_master_id) {
                 foreach ($inputField->pi as $pi) {
                     $import_child_pi = [];
                     $import_child_id = DB::table('mbmcomm.import_child')->insertGetId([
                         'import_id' => $import_master_id,
-                        // 'inv_no' => $pi['inv_no'] ?? null,
-                        // 'inv_date' => $pi['inv_date'] ?? null,
                         'cm_pi_master_id' => collect($pi['final_pi_info'])->first()['id'] ?? null,
                         'total_qty' => $pi['f_qty'] ?? null,
                         'total_value' => $pi['value'] ?? null,
@@ -431,7 +357,6 @@ class ChalanController extends Controller
     {
 
         $data = DB::table('mbmcomm.import_master AS a')
-
             ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
             ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
             ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
@@ -546,16 +471,10 @@ class ChalanController extends Controller
                 ->select('a.*', 'c.pi_no', 'd.clr_name', 'e.item_name', 'f.tape_color', 'g.construction', 'h.shade_name', 'i.tex_name', 'j.measurement_short_name',)
                 ->get();
 
-
-
-            // $previous_calan_qty = DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_details_id', ($import_child_pi->pluck('cm_pi_details_id') ?? []))->groupBy('cm_pi_details_id')->select(DB::raw('SUM(qty) as previous_calan_qty'), 'cm_pi_details_id')->get();
-
             collect($import_child_pi)->map(function ($q, $k) {
                 $q->import_child_pi_id = $q->id;
                 $q->id = $q->cm_pi_master_id;
                 $q->pi_value = round($q->pi_value, 2);
-                // $q->previous_calan_qty = ($previous_calan_qty->where('cm_pi_details_id', $q->cm_pi_details_id)->first()->previous_calan_qty ?? 0) - ($q->qty ?? 0);
-                // $q->remaining_qty = ($q->pi_qty ?? 0) - (($q->previous_calan_qty ?? 0) + ($q->qty ?? 0));
                 $q->id = $q->cm_pi_master_id;
                 $q->check = true;
                 return $q;
@@ -569,12 +488,10 @@ class ChalanController extends Controller
                 $total_pi_qty = 0;
                 $total_pi_value = 0;
                 foreach ($import_child_pi->where('import_child_id', $q->id) as $pi_item) {
-                    // $total_inv_value += number_format(($pi_item->qty ?? 0) * ($pi_item->pi_unit_price ?? 0), 2);
                     $total_pi_qty += ($pi_item->pi_qty ?? 0);
                     $total_pi_value += ($pi_item->pi_value ?? 0);
                 }
                 $q->pi_qty = $total_pi_qty;
-                // $q->value = round($total_inv_value, 2);
                 $q->value = round($q->total_value, 2);
                 $q->total_inv_value = round($total_pi_value, 2);
                 $q->final_pi_info = $import_child_pi->where('import_child_id', $q->id) ?? null;
@@ -582,13 +499,11 @@ class ChalanController extends Controller
             });
 
             $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
-            // $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
             $data['shipping_company'] = ShippingCompany::get();
 
             $data['document_type'] = document_type();
             $data['countryList'] = Country::select('cnt_name', 'cnt_id')->get();
             $data['importCode'] = $data['import_master']->imp_code;
-            // $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
             $data['vesselList'] = Vessel::get();
             $data['epz_list'] = Epz::get();
 
@@ -622,7 +537,10 @@ class ChalanController extends Controller
                 $numItems = count($btb_child->where('btb_master_id', $q->id));
                 $i = 0;
                 foreach ($btb_child->where('btb_master_id', $q->id) as $btb_child_item) {
-                    $q->insurance_cover_no .= $btb_child_item->marine_cover_no;
+                    $marine_cover_date = explode('-', $btb_child_item->marine_cover_date) ?? [];
+                    $q->insurance_cover_no .= $btb_child_item->mc_code ?? '' . '-';
+                    $q->insurance_cover_no .= $btb_child_item->marine_cover_no ?? '';
+                    $q->insurance_cover_no .= isset($btb_child_item->marine_cover_date) ? '/' . $marine_cover_date[1] ?? '' . '/' . $marine_cover_date[0] ?? '' : '';
                     if (++$i != $numItems) {
                         $q->insurance_cover_no .= ', ';
                     }
@@ -674,7 +592,7 @@ class ChalanController extends Controller
                 ->leftJoin('mr_style as f', 'e.mr_style_stl_id', 'f.stl_id')
                 ->leftJoin('mr_article as g', 'b.art_id', 'g.id')
                 ->whereIn('import_child_id', $data['import_child']->pluck('id'))
-                ->select('a.*', 'by.b_name','b.hs_code', 'b.pi_qty', 'b.pi_unit_price', 'b.pi_value', 'c.pi_no', 'd.clr_name', 'f.stl_description', 'g.construction')
+                ->select('a.*', 'by.b_name', 'b.hs_code', 'b.pi_qty', 'b.pi_unit_price', 'b.pi_value', 'c.pi_no', 'd.clr_name', 'f.stl_description', 'g.construction')
                 ->get();
 
             $data['buyer_list'] = collect($import_child_pi)
@@ -686,7 +604,7 @@ class ChalanController extends Controller
                 ->unique()
                 ->filter()
                 ->all();
-               
+
 
             $previous_calan_qty = DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_details_id', ($import_child_pi->pluck('cm_pi_details_id') ?? []))->groupBy('cm_pi_details_id')->select(DB::raw('SUM(qty) as previous_calan_qty'), 'cm_pi_details_id')->get();
 
@@ -769,7 +687,15 @@ class ChalanController extends Controller
             $data['insurance_covernote_no'] = collect($data['btb_list'])->count() > 0 ?
                 collect($data['btb_list'])
                 ->sortByDesc("id")
-                ->take(4)->pluck('marine_cover_no') : '';
+                ->take(4) : null;
+
+            foreach ($data['insurance_covernote_no'] as $btb_child_item) {
+                $marine_cover_date = explode('-', $btb_child_item->marine_cover_date) ?? [];
+
+                if ($btb_child_item->marine_cover_no) {
+                    $data['insurance_covernote_no'] = isset($btb_child_item->marine_cover_date) ? $btb_child_item->marine_cover_no . '/' . $marine_cover_date[1] . '/' . $marine_cover_date[0] : '';
+                }
+            }
 
 
 
@@ -792,7 +718,10 @@ class ChalanController extends Controller
                 $numItems = count($btb_child->where('btb_master_id', $q->id));
                 $i = 0;
                 foreach ($btb_child->where('btb_master_id', $q->id) as $btb_child_item) {
-                    $q->insurance_cover_no .= $btb_child_item->marine_cover_no;
+                    $marine_cover_date = explode('-', $btb_child_item->marine_cover_date) ?? [];
+                    $q->insurance_cover_no .= $btb_child_item->mc_code ?? '' . '-';
+                    $q->insurance_cover_no .= $btb_child_item->marine_cover_no ?? '';
+                    $q->insurance_cover_no .= isset($btb_child_item->marine_cover_date) ? '/' . $marine_cover_date[1] ?? '' . '/' . $marine_cover_date[0] ?? '' : '';
                     if (++$i != $numItems) {
                         $q->insurance_cover_no .= ', ';
                     }
@@ -944,14 +873,10 @@ class ChalanController extends Controller
     {
         $inputField = json_decode($request->inputField, true);
         $validator = Validator::make($inputField, [
-            // 'country' => 'required',
-            // 'port' => 'required',
-            // 'freight' => 'required',
             'transport_doc_no' => 'required',
             'transport_doc_date' => 'required',
             'package' => 'required',
             'ship_mode' => 'required',
-            // 'ship_co' => 'required'
         ]);
 
         if ($validator->fails()) {
@@ -1021,13 +946,8 @@ class ChalanController extends Controller
                 'fab_qty' => $inputField->fab_qty ?? null,
                 'fab_uom_id' => $inputField->f_uom ?? null,
                 'fab_value' => $inputField->pkg_value ?? null,
-
-                // 'fab_value' => $inputField->f_value,
-                // 'fab_currency_id' => $inputField->f_currency,
                 'acc_qty' => $inputField->acc_qty ?? null,
                 'acc_uom_id' => $inputField->acc_uom ?? null,
-                // 'acc_value' => $inputField->acc_value,
-                // 'acc_currency_id' => $inputField->acc_currency,
                 'mother_voyage_vessel_no' => $inputField->mother_voyage_no ?? null,
                 'feeder_voyage_vessel_no' => $inputField->feeder_voyage_no ?? null,
                 'freight_charge' => $inputField->freight_charge ?? 0,
@@ -1058,8 +978,6 @@ class ChalanController extends Controller
                     ['id' => $pi['id'] ?? null],
                     [
                         'import_id' => $import_master_id,
-                        // 'inv_no' => $pi['inv_no'] ?? null,
-                        // 'inv_date' => $pi['inv_date'] ?? null,
                         'cm_pi_master_id' => collect($pi['final_pi_info'])->first()['id'] ?? null,
                         'total_qty' => $pi['f_qty'] ?? null,
                         'total_value' => $pi['value'] ?? null,
@@ -1072,9 +990,6 @@ class ChalanController extends Controller
                 foreach ($pi['final_pi_info'] as $final_pi_info) {
 
                     $import_child_pi[] = [
-                        // 'import_child_id' => $import_child_id,
-                        // 'cm_pi_details_id' => $final_pi_info['cm_pi_details_id'] ?? null,
-                        // 'qty' => $final_pi_info['qty'] ?? null,
                         'import_child_item_details_id' => $final_pi_info['import_child_item_details_id'] ?? null,
                         'import_child_pi_id' => $final_pi_info['import_child_pi_id'] ?? null,
                         'import_child_id' => $import_child_id,
@@ -1634,12 +1549,6 @@ class ChalanController extends Controller
                     }
                 }
             }
-            // $previous_calan_qty = DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_details_id', (collect($pi)->pluck('cm_pi_details_id') ?? []))->groupBy('cm_pi_details_id')->select(DB::raw('SUM(qty) as previous_calan_qty'), 'cm_pi_details_id')->get();
-            // collect($new_pi)->map(function ($q, $k) use ($previous_calan_qty) {
-            //     $q->previous_calan_qty = $previous_calan_qty->where('cm_pi_details_id', $q->cm_pi_details_id)->first()->previous_calan_qty ?? 0;
-            //     return $q;
-            // });
-            // dd($new_pi);
             $data['value'] = $new_pi;
             $data['type'] = 'success';
             return $data;

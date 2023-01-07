@@ -3,7 +3,6 @@
 namespace App\Models\Merch;
 use DB;
 use App\Models\ApprovalProcess;
-use App\Models\Merch\OrderEntry;
 use App\Models\Merch\MrCommonApproval;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -205,6 +204,11 @@ class OrderEntry extends Model
         ->get();
     }
 
+    public function po_list()
+    {
+        return $this->hasMany(PurchaseOrder::class,'mr_order_entry_order_id','order_id');
+    }
+
     // public static function getBuyerWiseOrder($buyer)
     // {
     //     $query = self::toBase();
@@ -270,7 +274,7 @@ class OrderEntry extends Model
                 $query->whereIn('unit_id',$data['unit'])->orderBy('unit_id','asc');
             }else{
                 if(!is_array($data['unit']))
-                {    
+                {
                     $query->when($data['unit'] != '',function($q) use ($data) {
                         $q->where('unit_id',$data['unit']);
                     });
@@ -284,7 +288,7 @@ class OrderEntry extends Model
                 $query->whereIn('mr_buyer_b_id',$data['buyer'])->orderBy('mr_buyer_b_id','asc');
             }else{
                 if(!is_array($data['buyer']))
-                {    
+                {
                     $query->when($data['buyer'] != '',function($q) use ($data) {
                         $q->where('mr_buyer_b_id',$data['buyer']);
                     });
@@ -298,7 +302,7 @@ class OrderEntry extends Model
                 $query->whereIn('mr_brand_br_id',$data['brand'])->orderBy('mr_brand_br_id','asc');
             }else{
                 if(!is_array($data['brand']))
-                {    
+                {
                     $query->when($data['brand'] != '',function($q) use ($data) {
                         $q->where('mr_brand_br_id',$data['brand']);
                     });
@@ -312,7 +316,7 @@ class OrderEntry extends Model
                 $query->whereIn('mr_style_stl_id',$data['style'])->orderBy('mr_style_stl_id','asc');
             }else{
                 if(!is_array($data['style']))
-                {    
+                {
                     $query->when($data['style'] != '',function($q) use ($data) {
                         $q->where('mr_style_stl_id',$data['style']);
                     });
@@ -332,7 +336,7 @@ class OrderEntry extends Model
         {
             $query->whereBetween('order_delivery_date', [$data['from_delivery_date'],$data['to_delivery_date']]);
         }
-        
+
         return $query->orderBy('order_id','asc')->select('order_id','order_code')->get();
     }
 }

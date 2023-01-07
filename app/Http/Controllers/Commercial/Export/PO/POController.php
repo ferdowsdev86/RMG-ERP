@@ -164,7 +164,8 @@ class POController extends Controller
 
         return response()->json(['messages'=>'No File Found!']);
     }
-    public function returnToMerch(Request $request){
+    public function returnToMerch(Request $request)
+    {
         DB::beginTransaction();
         try {
             $user = Auth::user();
@@ -174,40 +175,47 @@ class POController extends Controller
                 'comment' => $request->comment,
                 'returned_by' => $user->id,
             ]);
-            DB::table('mr_purchase_order')->where('po_id', $request->selected_po_id)->update(['po_status' => 2, 'sent_commercial'=>2]);
+            DB::table('mr_purchase_order')->where('po_id', $request->selected_po_id)->update(['po_status' => 2, 'sent_commercial' => 2]);
 
-            $userName=$user->name;
+            $userName = $user->name;
             // Notification
-            $mr_buyer_b_id=DB::table('mr_purchase_order as a')
+            $mr_purchase_order = DB::table('mr_purchase_order as a')
             ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', 'b.order_id')
             ->where('a.po_id', $request->selected_po_id)
-            ->select('a.*','b.mr_buyer_b_id')
+                ->select('a.*', 'b.mr_buyer_b_id')
+                ->first();
+            $mr_buyer_b_id = $mr_purchase_order->mr_buyer_b_id ?? null;
+            if ($mr_buyer_b_id) {
+                // $users = User::permission('Receiver for Return PO')->get();
+                // $users = collect($users)->map(function($q) use ($mr_buyer_b_id){
+                //     $buyerData = explode(',', $q->buyer_permissions);
+                //     if(in_array($mr_buyer_b_id,$buyerData)){
+                //         return $q;
+                //     }
+                //     return null;
+                // })->filter();
+                $user = User::where('id', $mr_purchase_order->sent_by)->first();
+                if ($user) {
+                    $notification_data = [];
+                    $notification_data['url'] = url('/merch/po-profile/' . $request->selected_po_id);
+                    $notification_data['title'] = 'PO-' . $mr_purchase_order->po_no . ' return from Commercial ' . $userName . ' for this reason- ' . $request->comment;
 
-            ->first()->mr_buyer_b_id??null;
-            if($mr_buyer_b_id){
-                $users = User::permission('Receiver for Return PO')->get();
-                $users = collect($users)->map(function($q) use ($mr_buyer_b_id){
-                    $buyerData = explode(',', $q->buyer_permissions);
-                    if(in_array($mr_buyer_b_id,$buyerData)){
-                        return $q;
-                    }
-                    return null;
-                })->filter();
-
-                if(count($users)!=0){
-                    foreach ($users as $user) {
-                        $notification_data = [];
-                        $notification_data['url'] = url('/merch/po-profile/'.$request->selected_po_id);
-                        $notification_data['title'] = 'PO return from Commercial '.$userName.' for this reason- '.$request->comment;
-
-                        $user->notify((new PoReturn($notification_data))->delay(now()->addSeconds(2)));
-                    }
+                    $user->notify((new PoReturn($notification_data))->delay(now()->addSeconds(2)));
                 }
+                // if(count($users)!=0){
+                //     foreach ($users as $user) {
+                //         $notification_data = [];
+                //         $notification_data['url'] = url('/merch/po-profile/'.$request->selected_po_id);
+                //         $notification_data['title'] = 'PO return from Commercial '.$userName.' for this reason- '.$request->comment;
+
+                //         $user->notify((new PoReturn($notification_data))->delay(now()->addSeconds(2)));
+                //     }
+                // }
             }
 
             DB::commit();
             $data['type'] = 'success';
-            $data['message']= 'Successfully Return to Merchandiser';
+            $data['message'] = 'Successfully Return to Merchandiser';
 
             return response($data);
         } catch (\Exception $e) {
@@ -215,6 +223,5 @@ class POController extends Controller
             $data['message'] = $e->getMessage();
             return response($data);
         }
-
     }
 }

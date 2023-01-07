@@ -87,7 +87,7 @@
                         <template v-if="d.checked">
                             <template v-for="(s, sIndx) in d.shades">
                                 <tr v-for="(m, mIndx) in texCountArray" :key="dIndx+'_'+sIndx+'_'+mIndx">
-                                    <td v-if="sIndx == 0 && mIndx == 0" :rowspan="Object.values(d.shades).length * 2">
+                                    <td v-if="sIndx == 0 && mIndx == 0" :rowspan="d.shades.length * 2">
                                         <p v-if="d.color_name">
                                             <span v-if="fields.buyer_id === '68'">{{ d.color_name }} | {{ d.remarks }} | {{ d.additional_color }}</span>
                                             <span v-else>{{ d.color_name }}</span>
@@ -99,7 +99,7 @@
                                         </p>
 
                                     </td>
-                                    <td v-if="sIndx == 0 && mIndx == 0" :rowspan="Object.values(d.shades).length * 2" class="text-center" :class="d.qty ? 'table-warning' : 'table-danger'">
+                                    <td v-if="sIndx == 0 && mIndx == 0" :rowspan="d.shades.length * 2" class="text-center" :class="d.qty ? 'table-warning' : 'table-danger'">
                                         <input type="text" v-model="d.qty" class="form-control text-center bg-white" :id="`garment_qty_${dIndx}`" style="width:100px;" @input="threadGarmentQty(d,orderDeta)">
                                     </td>
                                     <td :class="s.shade_id ? 'table-warning' : 'table-danger'" v-if="mIndx == 0" :rowspan="texCountArray.length" style="position:relative;padding-left:25px;width:170px;">

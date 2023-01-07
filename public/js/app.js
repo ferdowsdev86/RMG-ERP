@@ -187654,7 +187654,7 @@ var render = function render() {
             key: dIndx + "_" + sIndx + "_" + mIndx
           }, [sIndx == 0 && mIndx == 0 ? _c("td", {
             attrs: {
-              rowspan: Object.values(d.shades).length * 2
+              rowspan: d.shades.length * 2
             }
           }, [d.color_name ? _c("p", [_vm.fields.buyer_id === "68" ? _c("span", [_vm._v(_vm._s(d.color_name) + " | " + _vm._s(d.remarks) + " | " + _vm._s(d.additional_color))]) : _c("span", [_vm._v(_vm._s(d.color_name))])]) : _c("p", [_c("a", {
             attrs: {
@@ -187678,7 +187678,7 @@ var render = function render() {
             staticClass: "text-center",
             "class": d.qty ? "table-warning" : "table-danger",
             attrs: {
-              rowspan: Object.values(d.shades).length * 2
+              rowspan: d.shades.length * 2
             }
           }, [_c("input", {
             directives: [{

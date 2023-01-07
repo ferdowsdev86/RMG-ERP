@@ -69,7 +69,7 @@ class TestController extends Controller
     {
 
 
-        return $this->processLeftSalary();
+        // return $this->processLeftSalary();
         return '';
 
     }

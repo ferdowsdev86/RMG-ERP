@@ -106,7 +106,7 @@
 </template>
 <script>
     export default {
-        name: "supplierShade",
+        name: "mrCountry",
         data() {
             return {
                 dialogDelete: false,
@@ -221,7 +221,7 @@
                     carton_type: "",
                 };
                 this.dialogDelete = true;
-                this.fields.id = data.id;
+                this.fields.id = data.cnt_id;
                 this.fields.cnt_name = data.cnt_name;
                 this.fields.index = k;
             },

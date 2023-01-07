@@ -24,6 +24,8 @@ class BillApprovalController extends Controller
      */
     public function index()
     {
+        // dd(collect(ChildAccountHead::get())->pluck('acc_typ')->filter()->unique()->all());
+
         /*$data['billReceive'] =  BillReceive::with('truck_no','bill_receive_history')->whereIn('status', [1,2,3,6])->orderBy('id', 'desc')->get();*/
         $billType = BillType::select('id', 'bill_type', 'department_id');
         if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
@@ -106,7 +108,7 @@ class BillApprovalController extends Controller
         $collection = collect($suppliers)
             ->merge($transportSupplierData)
             ->all();
-          
+
          $data['transportNameView'] = collect($suppliers)
          ->merge($transportSupplierData)
          ->pluck('name', 'id')
@@ -219,37 +221,47 @@ class BillApprovalController extends Controller
     public function destroy($id)
     {
         //
-       
+
     }
 
     public function billRecieve(Request $request, $id)
     {
-        $billReceiveHistory =  new  BillReceiveHistory();
-        $billReceiveHistory->bill_recieve_id = $id;
-      
-        if($request->status==7){
-            $billReceiveHistory->receive_status = 0;
-            $billReceiveHistory->status = $request->status;
-            $billReceiveHistory->comment = $request->comment;
-            
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $billReceiveHistory =  new  BillReceiveHistory();
+            $billReceiveHistory->bill_recieve_id = $id;
+
+            if($request->status==7){
+                $billReceiveHistory->receive_status = 0;
+                $billReceiveHistory->status = $request->status;
+                $billReceiveHistory->comment = $request->comment;
+
+            }
+            if($request->status==8){
+                $billReceiveHistory->receive_status = 5;
+                $billReceiveHistory->status = $request->status;
+                $billReceiveHistory->comment = "Send To GRIR";
+            }
+
+            $billReceiveHistory->date = date('Y-m-d');
+            $billReceiveHistory->created_by = auth()->user()->id;
+            $billReceiveHistory->created_at = date('Y-m-d H:i:s');
+            $billReceiveHistory->save();
+            $billReceive = BillReceive::findOrFail($id);
+            $billReceive->status = $request->status;
+            $billReceive->save();
+
+            $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')->findOrFail($id);
+            $data['type'] = 'success';
+            $data['message'] = "Approved Successfully";
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
         }
-        if($request->status==8){
-            $billReceiveHistory->receive_status = 5;
-            $billReceiveHistory->status = $request->status;
-            $billReceiveHistory->comment = "Send To GRIR";
-        }
-         
-        $billReceiveHistory->date = date('Y-m-d');
-        $billReceiveHistory->created_by = auth()->user()->id;
-        $billReceiveHistory->created_at = date('Y-m-d H:i:s');
-        $billReceiveHistory->save();
-        $billReceive = BillReceive::findOrFail($id);
-        $billReceive->status = $request->status;
-        $billReceive->save();
-          
-        $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')->findOrFail($id);
 
         return response()->json($data);
-         
+
     }
 }

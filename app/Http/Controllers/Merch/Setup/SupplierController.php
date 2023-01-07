@@ -727,12 +727,14 @@ class SupplierController extends Controller
         $data['edit'] = false;
         $data['view'] = false;
         $data['status_edit'] = false;
+        $data['supplier_name_edit'] = false;
         if(auth()->user()->hasRole('Super Admin'))
         {
             $data['add'] = true;
             $data['edit'] = true;
             $data['view'] = true;
             $data['status_edit'] = true;
+            $data['supplier_name_edit'] = true;
         }
         if(auth()->user()->canany(['Supplier Add']))
         {
@@ -745,6 +747,10 @@ class SupplierController extends Controller
         if(auth()->user()->canany(['Supplier View']))
         {
             $data['view'] = true;
+        }
+        if(auth()->user()->canany(['Supplier Name Edit']))
+        {
+            $data['supplier_name_edit'] = true;
         }
       
         return view('merch.setup.supplier', compact('data'));

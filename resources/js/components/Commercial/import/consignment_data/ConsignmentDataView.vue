@@ -155,15 +155,15 @@
                                 </tr>
                                 <tr>
                                     <th style="text-align: center; border: 1px solid #b7b5b5 !important; height: 25px !important; width: 50%;">
-                                        {{ inputField.insurance_covernote_no[0] != null ? inputField.insurance_covernote_no[0] : '' }}
+                                        {{ inputField.insurance_covernote[0] != null ? inputField.insurance_covernote[0].covernote_no : '' }}
                                     </th>
                                     <th style="text-align: center; border: 1px solid #b7b5b5 !important; height: 25px !important; width: 50%;">
-                                        {{ inputField.insurance_covernote_no[1] != null ? inputField.insurance_covernote_no[1] : '' }}
+                                        {{ inputField.insurance_covernote[1] != null ? inputField.insurance_covernote[1].covernote_no : '' }}
                                     </th>
                                 </tr>
                                 <tr>
-                                    <th style="text-align: center; border: 1px solid #b7b5b5 !important; height: 25px !important;">{{ inputField.insurance_covernote_no[2] != null ? inputField.insurance_covernote_no[2] : '' }}</th>
-                                    <th style="text-align: center; border: 1px solid #b7b5b5 !important; height: 25px !important;">{{ inputField.insurance_covernote_no[3] != null ? inputField.insurance_covernote_no[3] : '' }}</th>
+                                    <th style="text-align: center; border: 1px solid #b7b5b5 !important; height: 25px !important;">{{ inputField.insurance_covernote[2] != null ? inputField.insurance_covernote[2].covernote_no : '' }}</th>
+                                    <th style="text-align: center; border: 1px solid #b7b5b5 !important; height: 25px !important;">{{ inputField.insurance_covernote[3] != null ? inputField.insurance_covernote[3].covernote_no : '' }}</th>
                                 </tr>
                             </tbody>
                         </table>
@@ -388,9 +388,9 @@
             this.getCountryWisePortData();
             this.inputField.port = this.resultData.import_master.port_id != 0 ? this.resultData.import_master.port_id : "";
             this.inputField.last_shipment_date = this.resultData.last_shipment_date;
-            console.log('insurance_covernote_no',this.resultData.insurance_covernote_no)
-            this.inputField.insurance_covernote_no = this.resultData.insurance_covernote_no ? this.resultData.btb_list[0].insurance_cover_no.split(",") : null;
-
+            this.inputField.insurance_covernote = this.resultData.insurance_covernote ;
+            console.log('insurance_covernote_no',this.resultData.insurance_covernote)
+            // this.inputField.insurance_covernote_no = this.resultData.insurance_covernote_no ? this.resultData.btb_list[0].insurance_cover_no.split(",") : null;
             // console.log('last_shipment_date',this.resultData.last_shipment_date);
             // console.log('insurance_covernote_no',this.resultData.insurance_covernote_no);
 

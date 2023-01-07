@@ -919,16 +919,18 @@ export default {
                 btmafile: null,
                 mushokfile: null,
             },
-            pi_input: [
-                {
-                    // inv_no: "",
-                    // inv_date: "",
-                    pi_no: "",
-                    u_price: "",
-                    f_qty: "",
-                    value: "",
-                },
-            ],
+            pi_input:
+            {
+                // inv_no: "",
+                // inv_date: "",
+                pi_no: "",
+                u_price: "",
+                f_qty: "",
+                pi_qty: "",
+                value: "",
+                total_inv_value: "",
+            },
+
             query: "",
             selected: false,
             selected_pi_no: "",
@@ -1609,10 +1611,10 @@ export default {
                     pi_qty += val.pi_qty ? parseFloat(val.pi_qty) : 0;
                     f_qty += val.qty ? parseFloat(val.qty) : 0;
                     value += val.pi_value ? parseFloat(val.pi_value) : 0;
-                    total_inv_value +=
-                        (val.pi_unit_price
-                            ? parseFloat(val.pi_unit_price)
-                            : 0) * (val.qty ? parseFloat(val.qty) : 0);
+                    let tnv = parseFloat((val.pi_unit_price
+                        ? val.pi_unit_price
+                        : 0) * (val.qty ? val.qty : 0));
+                    total_inv_value += Math.round(tnv * 100) / 100;
                 }
             });
 
@@ -1620,7 +1622,7 @@ export default {
             this.pi_input.pi_qty = pi_qty == 0 ? "" : pi_qty;
             this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
 
-            this.pi_input.value = total_inv_value == 0 ? "" : total_inv_value.toFixed(2);
+            this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
             this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
         },
         onBtmaFileChange(event) {

@@ -1365,12 +1365,13 @@ class PoService
             mkdir($directory, 0755, true);
         }
         $directory = '/' . $directory;
-        $file->move(public_path($directory), $filename);
-
         $dir = $directory . $filename;
-
+        if(file_exists(public_path($dir))){
+            // unlink($dir);
+            unlink(public_path($dir));
+        }
+        $file->move(public_path($directory), $filename);
         return $dir;
-
     }
 
     public function poCostingStore($request)

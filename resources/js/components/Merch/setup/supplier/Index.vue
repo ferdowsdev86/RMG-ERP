@@ -129,12 +129,22 @@
                                                                 </div>
                                                             </div>
                                                             <div class="row">
-                                                                <div class="col-3 p-1">
+                                                                <div class="col-3 p-1" v-if="attributes.supplier_name_edit">
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
                                                                             id="o_i_name" v-model="fields.sup_name"
                                                                             placeholder="Name" autocomplete="off" />
+                                                                        <label for="name">Name</label>
+                                                                        <small v-if="errors.sup_name" class="text-danger">{{ errors.sup_name[0] }}</small>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-3 p-1" v-else>
+                                                                    <div class="form-group has-float-label has-required"
+                                                                        style="margin-bottom: 0px">
+                                                                        <input type="text" class="form-control"
+                                                                            id="o_i_name" v-model="fields.sup_name"
+                                                                            placeholder="Name" autocomplete="off" readonly/>
                                                                         <label for="name">Name</label>
                                                                         <small v-if="errors.sup_name" class="text-danger">{{ errors.sup_name[0] }}</small>
                                                                     </div>

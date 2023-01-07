@@ -197,7 +197,7 @@ class PoRepository implements PoInterface
 
     public function poAutoUpdate($po, $params)
     {
-        // dd($po, $params);
+        // dd($params);
         DB::beginTransaction();
         try {
             $poId = $po->po_id;
@@ -271,7 +271,10 @@ class PoRepository implements PoInterface
                 'po_qty' => $totalPoQty,
                 'selling_fob' => $params['summery']['selling_fob']??$po->selling_fob,
                 'clr_id' => $params['summery']['clr_id'],
-                'po_delivery_country' => $params['summery']['po_delivery_country']
+                'po_delivery_country' => $params['summery']['po_delivery_country'],
+                'others' => $params['summery']['others'],
+                'country_address' => $params['summery']['country_address'],
+                'po_ex_fty' => $params['summery']['po_ex_fty']
             ]);
 
             // oracle update

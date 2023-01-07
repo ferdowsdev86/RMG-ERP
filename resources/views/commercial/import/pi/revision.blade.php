@@ -1,4 +1,4 @@
-@extends('merch.layout')
+@extends('commercial.layout')
 @section('title', 'Proforma Invoice Revision')
 @section('main-content')
 @push('css')

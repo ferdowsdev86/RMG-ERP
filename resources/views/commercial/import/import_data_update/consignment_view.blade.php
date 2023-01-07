@@ -12,10 +12,13 @@
                     <li>
                         <a href="#"> Import </a>
                     </li>
-                    <li>
-                        <a href="#">Import Data Update</a>
-                    </li>
+                  
                     <li class="active">High Seas/Port view</li>
+                         <li class="top-nav-btn">
+                        <a class="btn btn-sm btn-primary" data-toggle="tooltip" data-placement="top" title="Consignment Data List" data-original-title="High Seas/Port List" href="{{ url('comm/import/import-data-update/consignment/list') }}">
+                            <i class="las la-list"></i>
+                        </a>
+                    </li>
                 </ul><!-- /.breadcrumb -->
             </div>
             @include('inc/message')

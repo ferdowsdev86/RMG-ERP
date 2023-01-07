@@ -48,7 +48,9 @@ class ManualPIController extends Controller
             $getItems = $this->bookingPiService->filteredOrderItemsList($request);
             // $getItems = $this->bookingPiService->filteredOrderList($request);
             $getItems = collect($getItems)->where('precost_req_qty', '>', 0);
-            $data['getItems'] = collect($getItems)->sortBy('mr_material_category_mcat_id');
+        
+            //$data['getItems'] = collect($getItems)->sortBy('mr_material_category_mcat_id');
+            $data['getItems'] = collect($getItems)->SortByDesc('order_delivery_date');
             return response()->json($data);
         } catch (\Exception $e) {
             $data['type'] = 'error';

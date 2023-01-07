@@ -36,11 +36,19 @@
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
-                                    <template #item.status="{ item }">
+                                    <template #item.status="{ item }" v-if="attributes.status_edit">
                                         <a v-if="item.status == 0" data-toggle="tooltip" data-placement="top" data-original-title="Inactive" @click="statusChange(item, tableData.indexOf(item))">
                                                 <i class="lar la-times-circle text-red f-25"></i>
                                         </a>
                                         <a v-if="item.status == 1" data-toggle="tooltip" data-placement="top" data-original-title="Active" @click="statusChange(item, tableData.indexOf(item))">
+                                                <i class="las la-check-circle text-green f-25"></i>
+                                         </a>
+                                    </template>
+                                    <template #item.status="{ item }" v-else>
+                                        <a v-if="item.status == 0" data-toggle="tooltip" data-placement="top" data-original-title="Inactive">
+                                                <i class="lar la-times-circle text-red f-25"></i>
+                                        </a>
+                                        <a v-if="item.status == 1" data-toggle="tooltip" data-placement="top" data-original-title="Active">
                                                 <i class="las la-check-circle text-green f-25"></i>
                                          </a>
                                     </template>

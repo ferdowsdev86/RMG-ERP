@@ -74,7 +74,7 @@
                         </div>
                         <div class="col-md-5 d-flex justify-content-end">
                             <div class="icon-input">
-                                <input class="form-control float-right" style="width: 250px" type="text" v-model="searchValue" placeholder="Search..." />
+                                <input class="form-control float-right" style="width: 250px" type="text" v-model="searchValue" placeholder="Search..." @input="allItemChecked"/>
                                 <i class="fa fa-search"></i>
                             </div>
                             <div>
@@ -94,11 +94,56 @@
                         <div v-else class="item_section">
                             <div class="panel">
                                 <div class="panel-body">
+                                    <table class="table table-borderless "  style= "width:100%;">
+                                    <tr>
+                                        <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="orderSearch" type="text" class="text form-control " placeholder="Search Order" v-model="searchOrder" @input="allItemChecked">
+                                            <label for="orderSearch" >Search Order: </label>
+                                        </div>
+                                        </td>
+                                        <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="styleSearch" type="text" class="text form-control " placeholder="Search Delivery Date" v-model="searchDeliveryDate" @input="allItemChecked">
+                                            <label for="styleSearch" >Search Delivery Date: </label>
+                                        </div>
+                                        </td>
+                                        <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="brandSearch" type="text" class="text form-control " placeholder="Search Style" v-model="searchStyle" @input="allItemChecked">
+                                            <label for="brandSearch" >Search Style: </label>
+                                        </div>
+                                        </td>
+                                    
+                                        <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="seasonSearch" type="text" class="text form-control" placeholder="Search Season" v-model="searchSeason" @input="allItemChecked">
+                                            <label for="seasonSearch" >Search Season: </label>
+                                        </div>
+                                        </td>
+                                        <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Item" v-model="searchItem" @input="allItemChecked">
+                                            <label for="deliverySearch" >Search Item: </label>
+                                        </div>
+                                        </td>
+                                        <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Article" v-model="searchArticle" @input="allItemChecked">
+                                            <label for="deliverySearch" >Search Article: </label>
+                                        </div>
+                                        </td>
+                                        <td>
+                                        <!-- <div class="form-group has-float-label select-search-group" style="margin-bottom:0 !important;">
+                                            <button type="button" class="btn btn-primary" id="searchFilter"><i class="fa fa-search"></i></button>
+                                        </div> -->
+                                        </td>
+                                    </tr>
+                                    </table>
 
                                     <table class="table table-bordered table-fixed table-head table-quick" id="itemList">
                                         <thead>
                                             <tr class="text-center active">
-
                                                 <th class="vertical-align">Order No </th>
                                                 <th class="vertical-align">Order Delivery</th>
                                                 <th class="vertical-align">Style</th>
@@ -115,7 +160,12 @@
                                                 <!-- <th class="vertical-align">Currency</th> -->
                                                 <th class="vertical-align">Unit Price</th>
                                                 <th class="vertical-align">Required Qty</th>
-                                                <th  style="width: 50px;"> &nbsp; </th>
+                                                <th  style="width: 50px; text-align: center;"> 
+                                                    <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                            <input type="checkbox" class="custom-control-input" :id="'itemAll'" v-model="fields.all_checked" @input="allChecked($event)">
+                                                            <label class="custom-control-label" :for="'itemAll'" ></label>
+                                                    </div>
+                                                </th>
                                             </tr>
                                         </thead>
 
@@ -153,17 +203,17 @@
                                                 <td class="text-center">
                                                     <template v-if="item.item_name === 'Thread' || item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'">
                                                         <div v-if="item.item_name === 'Thread'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input :disabled="parseInt(item.depends_on) === 0" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
+                                                            <input :disabled="parseInt(item.depends_on) === 0" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
                                                             <label class="custom-control-label" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
                                                         </div>
                                                         <div v-if="item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input :disabled="parseInt(item.depends_on) !== 3" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
+                                                            <input :disabled="parseInt(item.depends_on) !== 3" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
                                                             <label class="custom-control-label" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
                                                         </div>
                                                     </template>
                                                     <template v-else>
                                                         <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
+                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
                                                             <label class="custom-control-label" :for="'item-'+item.id"></label>
                                                         </div>
                                                     </template>
@@ -265,6 +315,12 @@ export default {
             summary:{},
             chooseItem: {},
             searchValue:"",
+            searchOrder:"",
+            searchDeliveryDate:"",
+            searchStyle:"",
+            searchSeason:"",
+            searchItem:"",
+            searchArticle:"",
             selectedItems:[],
             errors: {},
             shades:[],
@@ -347,6 +403,49 @@ export default {
                     );
                 });
             }
+
+         if ((this.searchOrder && this.searchOrder.lenght != 0) ||
+		 (this.searchStyle && this.searchStyle.lenght != 0) ||
+		 (this.searchSeason && this.searchSeason.lenght != 0) ||
+		 (this.searchItem && this.searchItem.lenght != 0) ||
+		 (this.searchArticle && this.searchArticle.lenght != 0) ||
+		 (this.searchDeliveryDate && this.searchDeliveryDate.lenght != 0) ) {
+
+            resultArray = resultArray.filter((item) => {
+                return ( (item.order_code
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchOrder.toLowerCase().trim())) &&
+                                (item.item_name
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchItem.toLowerCase().trim()))
+                                &&
+                                (item.article_name
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchArticle.toLowerCase().trim()))
+                                &&
+                                (item.season_name
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchSeason.toLowerCase().trim()))
+                                &&
+                                (item.stl_no
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchStyle.toLowerCase().trim()))
+                                &&
+                                (item.order_delivery_date
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchDeliveryDate.toLowerCase().trim()))
+
+                        );
+		 });
+
+       
+        }
             return resultArray;
         },
     },
@@ -379,7 +478,7 @@ export default {
             }
         },
         filterBookSearch(){
-            this.selectedItems = [];
+           // this.selectedItems = [];
             this.itemLoading = true;
             axios.get(this.url+'/merch/manual-pi-order-get-item', {
                 params: this.fields,
@@ -476,6 +575,87 @@ export default {
             }
 
         },
+        allItemChecked()
+            {
+                let checkAll = false;
+                Object.values(this.orderList).forEach(function callback(value, index) {
+                    let x = 'item-'+value.id;
+                    console.log(x,document.getElementById(x));
+
+                    if(document.getElementById(x) != null)
+                    {
+                    if(document.getElementById(x).checked == false && document.getElementById(x).disabled == false)
+                    {
+                      checkAll = true;
+                    }
+                    }
+                   
+                }); 
+
+                if(checkAll)
+                {
+                    document.getElementById('itemAll').checked = false;
+                }
+                else
+                {
+                    document.getElementById('itemAll').checked = true;
+                }
+             
+                if(Object.values(this.orderList).length == 0)
+                {
+                    document.getElementById('itemAll').checked = false;     
+                }
+             },
+        allCheckedReset()
+            {
+              document.getElementById('itemAll').checked = false;
+              console.log(this.chooseItem);
+                Object.values(this.chooseItem).forEach(function callback(value, index) {
+                    let x = 'item-'+value.id;
+                    value.selectedItems = false;
+                    if(value.id != null){
+                        document.getElementById(x).checked = false;
+                    }
+                  
+                });
+                this.selectedItems=[];
+            },
+        allChecked(element) {
+           
+                if (element.target.checked) {
+
+                    for (let i = 0; i < Object.values(this.orderList).length; i++) 
+                    {
+                        console.log(i);
+                      if(document.getElementById('item-'+this.orderList[i].id).disabled== false && document.getElementById('item-'+this.orderList[i].id).checked == false)
+                      {
+                         document.getElementById('item-'+this.orderList[i].id).checked = true;
+                         console.log(this.orderList[i]);
+                         this.selectedItems.push(this.orderList[i]);
+                         console.log(this.selectedItems);
+                      } 
+                    }
+                }
+                else 
+                {
+                    for (let i = 0; i < Object.values(this.orderList).length; i++) 
+                    {
+                      if(document.getElementById('item-'+this.orderList[i].id).disabled== false)
+                      {
+                         document.getElementById('item-'+this.orderList[i].id).checked = false;
+                      }
+
+                      for (let j = 0; j < Object.values(this.selectedItems).length; j++) 
+                        {
+                        if(this.selectedItems[j].id == this.orderList[i].id)
+                        {
+                         this.selectedItems.splice(j, 1);  
+                        }
+                        }
+                    }
+                }
+               
+            },
         selectedBom(item,index){//Arman
             this.singleBom = item;
             this.editIndex = index;//Arman

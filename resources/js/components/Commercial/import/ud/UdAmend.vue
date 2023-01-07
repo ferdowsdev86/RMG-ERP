@@ -90,7 +90,7 @@
       </div>
       <div class="panel-body">
         <div class="row">
-          <div class="col">
+          <div class="col table-responsive">
             <table class="table custom-font-table detailTable table-bordered" width="50%" cellpadding="0"
               cellspacing="0" border="0">
               <thead>
@@ -125,12 +125,12 @@
                   <td>{{ item.order_delivery_date }}</td>
                   <td>{{ item.measurement_name }}</td>
                   <td>
-                    <input type="text" v-model="item.req_garment_qty" class="form-control" autocomplete="off" required
+                    <input type="number" v-model="item.req_garment_qty" class="form-control" autocomplete="off" required
                       @input="uniqueItemsOnChange()" />
                   </td>
                   <td>{{ item.total_pi_qty }}</td>
                   <td>
-                    <input type="text" v-model="item.consumption" class="form-control" autocomplete="off" required />
+                    <input type="number" v-model="item.consumption" class="form-control" autocomplete="off" required />
                   </td>
                   <td>{{ item.pi_unit_price }}</td>
                   <td>{{ item.total_pi_value }}</td>
@@ -191,8 +191,8 @@
                             <td width="10%">{{ detailsData.order_delivery_date }}</td>
                             <td width="10%">{{ detailsData.measurement_name }}</td>
                             <td width="10%">
-                              <input type="number" v-model="detailsData.ud_garment_qty" class="form-control"
-                                autocomplete="off" />
+                              <input type="number" v-model="detailsData.ud_garment_qty" @input="uniqueItemsOnChange()"
+                                class="form-control" autocomplete="off" />
                             </td>
                             <td width="10%">{{ detailsData.total_pi_qty }}</td>
                             <td width="10%">
@@ -236,28 +236,85 @@
       </div>
       <!-- /.end panel body -->
     </div>
-    <!--New Modal End -->
-    <div class="modal right fade" id="piItemInfoModal" tabindex="-1" role="dialog"
-      aria-labelledby="right_modal_lg-group">
+
+    <div class="panel">
+      <div class="panel-heading">
+        <h6>FOC Info</h6>
+      </div>
+      <div class="panel-body">
+        <div class="row">
+          <div class="col table-responsive">
+            <table class="table custom-font-table detailTable table-bordered" width="50%" cellpadding="0"
+              cellspacing="0" border="0">
+              <thead>
+                <tr>
+                  <th style="vertical-align: middle;" width="10%">Contract No</th>
+                  <th style="vertical-align: middle;" width="10%">Contract Value</th>
+                  <th style="vertical-align: middle;" width="10%">Order No</th>
+                  <th style="vertical-align: middle;" width="10%">Invoice No</th>
+                  <th style="vertical-align: middle;" width="10%">Item</th>
+                  <th style="vertical-align: middle;" width="10%">Supplier</th>
+                  <th style="vertical-align: middle;" width="10%">Delivery Date</th>
+                  <th style="vertical-align: middle;" width="10%">UOM</th>
+                  <th style="vertical-align: middle;" width="10%">Garments Qty</th>
+                  <th style="vertical-align: middle;" width="10%">Import Qty</th>
+                  <th style="vertical-align: middle;" width="10%">Consumption</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+
+                <tr v-for="(item, k) in amendMentData.foc_data" v-bind:key="k">
+
+                  <td>{{ item.lc_contract_no }}</td>
+                  <td>{{ item.contact_value }}</td>
+                  <td>{{ item.order_code }}</td>
+                  <td>{{ item.invoice_no }}</td>
+                  <td>{{ item.item_name }}</td>
+                  <td>{{ item.sup_name }}</td>
+                  <td>{{ item.delivery_date }}</td>
+                  <td>{{ item.uom }}</td>
+                  <td>
+                    <input type="text" v-model="item.garments_qty" @input="uniqueItemsOnChange()" class="form-control"
+                      autocomplete="off" required />
+                  </td>
+                  <td>{{ item.import_qty }}</td>
+                  <td>
+                    <input type="text" v-model="item.consumption" class="form-control" autocomplete="off" required />
+                  </td>
+                  <td>
+                    <button class="btn btn-xs btn-outline-danger" @click="removeFocRow(k)">
+                      <i class="ace-icon fa fa-trash">
+                      </i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <!-- /.end panel body -->
+    </div>
+
+
+    <!-- Start :: PI Select Modal -->
+    <div v-if="pi_select_dialog" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
+      class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
       <div class="modal-dialog modal-lg right-modal-width" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
-              data-original-title="Back to Report">
-              <i class="las la-chevron-left"></i>
+            <a class="view prev_btn-job" @click="pi_select_dialog = false" data-toggle="tooltip" data-dismiss="modal"
+              data-placement="top" title="" data-original-title="Payment Planning">
+              <i class="las la-chevron-right"></i>
             </a>
-            <h5 class="modal-title right-modal-title text-center" id="modal-title-right-group"></h5>
-            <div class="form-group has-float-label select-search-group">
-              <input id="orderSearch" type="text" class="text form-control" placeholder="Search Order" />
-              <label for="orderSearch">Search: </label>
-            </div>
-
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <button type="button" class="close" @click="pi_select_dialog = false" data-dismiss="modal"
+              aria-label="Close">
               <span aria-hidden="true">&times;</span>
             </button>
           </div>
-          <div class="modal-body">
-            <div class="modal-content-result content-result" id="body_result_section">
+          <div class="modal-body py-2" style="padding-top: 20px">
+            <div class="container-fluid table-responsive">
               <table class="table table-responsive table-bordered table-striped" width="50%" cellpadding="0"
                 cellspacing="0" border="0">
                 <thead>
@@ -311,22 +368,107 @@
                   </tr>
                 </tbody>
               </table>
+
             </div>
-          </div>
-          <div class="modal-footer">
-            <div class="inner_buttons">
-              <button class="btn btn-sm btn-outline-success confirm-disbursed" @click="selectItem()" tabindex="0">
+            <div class="modal-footer">
+              <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                @click="pi_select_dialog = false">
+                <i class="las la-times"></i> Close
+              </button>
+              <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="selectItem()">
                 <i class="las la-check"></i> Done
               </button>
-              <a class="prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i
-                  class="las la-times"></i> Cancel
-              </a>
             </div>
           </div>
         </div>
       </div>
     </div>
-    <!--New Modal End -->
+    <!-- End :: PI Select Modal -->
+
+    <!-- Start :: foc Select Modal -->
+    <div v-if="foc_select_dialog" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
+      class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+      <div class="modal-dialog modal-lg right-modal-width" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <a class="view prev_btn-job" @click="foc_select_dialog = false" data-toggle="tooltip" data-dismiss="modal"
+              data-placement="top" title="" data-original-title="Payment Planning">
+              <i class="las la-chevron-right"></i>
+            </a>
+            <button type="button" class="close" @click="foc_select_dialog = false" data-dismiss="modal"
+              aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body py-2" style="padding-top: 20px">
+            <div class="container-fluid table-responsive">
+              <table class="table table-responsive table-bordered table-striped" width="50%" cellpadding="0"
+                cellspacing="0" border="0">
+                <thead>
+                  <tr>
+                    <th style="vertical-align: middle" width="2%">
+                      &nbsp; &nbsp;
+                    </th>
+                    <th style="vertical-align: middle" width="10%">Contract No</th>
+                    <th style="vertical-align: middle" width="10%">Contract Value</th>
+                    <th style="vertical-align: middle" width="10%">Order No</th>
+                    <th style="vertical-align: middle" width="10%">Invoice No</th>
+                    <th style="vertical-align: middle" width="10%">Item</th>
+                    <th style="vertical-align: middle" width="10%">Supplier</th>
+                    <th style="vertical-align: middle" width="10%">Delivery Date</th>
+                    <th style="vertical-align: middle" width="10%">UOM</th>
+                    <th style="vertical-align: middle" width="10%">Garment Qty</th>
+                    <th style="vertical-align: middle" width="10%">Import Qty</th>
+                    <th style="vertical-align: middle" width="10%">Consumption</th>
+
+
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(item, k) in foc_data" v-bind:key="k">
+                    <td class="">
+                      <div class="
+                        custom-control custom-checkbox custom-control-inline
+                        move-checkbox
+                      ">
+                        <input type="checkbox" class="custom-control-input" :id="'item-check-' + item.id + k"
+                          v-model="checkedItems" :value="item" />
+                        <label class="custom-control-label" :for="'item-check-' + item.id + k"></label>
+                      </div>
+                    </td>
+                    <td>{{ item.lc_contract_no }}</td>
+                    <td>{{ item.contact_value }}</td>
+                    <td>{{ item.order_code }}</td>
+                    <td>{{ item.invoice_no }}</td>
+                    <td>{{ item.item_name }}</td>
+                    <td>{{ item.sup_name }}</td>
+                    <td>{{ item.delivery_date }}</td>
+                    <td>{{ item.uom }}</td>
+                    <td>{{ item.garments_qty }}</td>
+                    <td>{{ item.import_qty }}</td>
+                    <td>{{ item.consumption }}</td>
+                  </tr>
+
+                </tbody>
+
+              </table>
+            </div>
+            <div class="modal-footer">
+              <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                @click="foc_select_dialog = false">
+                <i class="las la-times"></i> Close
+              </button>
+              <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                @click="selectFocItem()">
+                <i class="las la-check"></i> Done
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- End :: foc Select Modal -->
+
     <v-app>
       <!-- PI  modal -->
       <v-dialog v-model="pi_dialog" persistent max-width="500px">
@@ -352,20 +494,9 @@
                 <div class="col">
                   <div class="form-group has-float-label">
                     <v-select v-model="fields.selected_amend_no" :options="Object.values(amendMentData.amend)"
-                      label="amend_no" :reduce="(amend) => amend.id" placeholder="Select Lc No" multiple>
-
+                      label="amend_no" :reduce="(amend) => amend.id" placeholder="Select Lc No">
                     </v-select>
-                    <label for="lc"> Lc No </label>
-                  </div>
-                </div>
-              </div>
-              <div class="row">
-                <div class="col-4" style="padding-left: 20px;">
-                  <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                    <input type="checkbox" class="custom-control-input" :id="'amend_checkBox'"
-                      v-model="fields.isAmend" />
-                    <label class="custom-control-label" style="padding-left: 15px"
-                      :for="'amend_checkBox'">Amendment</label>
+                    <label for="lc">Amend No</label>
                   </div>
                 </div>
               </div>
@@ -376,13 +507,14 @@
             <v-btn color="blue darken-1" text @click="pi_dialog = false">
               Close
             </v-btn>
-            <v-btn color="blue darken-1" @click="searchItem()" style="color: white;">
+            <v-btn color="blue darken-1" @click="searchPiItem()" style="color: white;">
               Search
             </v-btn>
           </v-card-actions>
         </v-card>
       </v-dialog>
       <!-- PI modal -->
+
       <!-- Foc  modal -->
       <v-dialog v-model="foc_dialog" persistent max-width="500px">
         <v-card>
@@ -399,7 +531,7 @@
                   <div class="form-group has-float-label">
                     <v-select v-model="fields.foc_id" :options="invoiceNo" label="invoice_no"
                       :reduce="(invoice_no) => invoice_no.id" placeholder="Select Foc Invoice No"> </v-select>
-                    <label for="file_no">Foc Invoice</label>
+                    <label for="invoice_no">Foc Invoice</label>
                   </div>
                 </div>
               </div>
@@ -428,6 +560,8 @@ export default {
   name: "UdAmend",
   data() {
     return {
+      pi_select_dialog: false,
+      foc_select_dialog: false,
       pi_dialog: false,
       foc_dialog: false,
       fields: {
@@ -444,11 +578,13 @@ export default {
         ud_amend_no: "",
         ud_amend_qty: 0,
         items: [],
-        isAmend: "",
+        isAmend: true,
         selected_amend_no: null,
+        foc_id: null,
       },
       checkedItems: [],
       piData: [],
+      foc_data: [],
       amendMentData: [],
       files: [],
       btbMaster: [],
@@ -484,98 +620,126 @@ export default {
   methods: {
     removePiRow(details, index) {
       details.splice(index, 1);
+      this.uniqueItemsOnChange();
     },
     removeAmendItem(item, k) {
       Vue.delete(item.amendData, k)
       Vue.delete(item.amend, k)
+      this.uniqueItemsOnChange();
+    },
+    removeFocRow(index) {
+      this.amendMentData.foc_data.splice(index, 1);
+      this.uniqueItemsOnChange();
     },
     sendFocId() {
-      // if(this.change_ud_to_foc){
-      this.fields.change_ud_to_foc_label = 'Foc';
-      this.FocContent = true;
-      this.UdContent = false;
+      if (this.fields.foc_id) {
+        this.saveButton = false;
+        this.checkedItems = [];
+        this.foc_data = [];
+        axios
+          .get("/commercial/import/ud/get_child_foc_info/" + this.fields.foc_id)
+          .then((response) => {
+            this.foc_data = Object.values(response.data.foc_child_info);
+            this.foc_select_dialog = true;
+          })
+          .catch((err) => {
+            console.log(err);
+          });
 
-      axios({
-        url: '/commercial/import/ud/get_foc_info',
-        method: 'post',
-
-      })
-        .then((response) => {
-
-          this.focData = response.data.foc_info;
-          this.itemData = response.data.item_info;
-          this.uomData = response.data.uom;
-
-        })
-        .catch((error) => {
-          console.log(error);
-          this.errors = true;
-        });
-      $("#piItemInfoModal").modal("show");
-      // }else{
-      //   this.fields.change_ud_to_foc_label = 'Ud';
-      //   this.UdContent= true;
-      //   this.FocContent = false;
-      //   this.UdData = this.item;
-      // }
+      }
     },
-    searchItem() {
-      this.saveButton = false;
+    searchPiItem() {
+      if (this.fields.lc.length > 0) {
+        this.saveButton = false;
+        let self = this;
+        this.piData = [];
+        this.checkedItems = [];
+        axios
+          .post("/commercial/import/ud/get_pi_info_amend", {
+            btb_master_id: this.fields.lc,
+            last_amand_id: this.fields.ud_amend_id,
+          })
+          .then((response) => {
+            self.piData = Object.values(response.data.pi_data);
+            this.pi_select_dialog = true;
+          })
+          .catch((err) => {
+            console.log(err);
+          });
 
-      axios({
-        url: '/commercial/import/ud/get_pi_info_amend',
-        method: 'post',
-        data: {
-          btb_master_id: this.btb_master_id,
-          last_amand_id: this.fields.ud_amend_id,
-        }
-
-      })
-
-        .then((response) => {
-          this.piData = response.data.pi_data;
-          console.log(this.piData);
-        })
-        .catch((error) => {
-          console.log(error);
-          this.errors = true;
-        });
-
-      $("#piItemInfoModal").modal("show");
+      }
     },
     selectItem() {
       if (this.checkedItems.length > 0) {
-        this.fields.items = this.checkedItems;
+        if (this.fields.selected_amend_no) {
+          this.checkedItems.forEach((val) => {
+            val.ud_garment_qty = val.req_garment_qty;
+            val.ud_consumption = val.consumption;
+            val.sales_contact_id = val.cm_sales_contract_id;
+            val.sales_contact_no = val.contract_no;
+            this.amendMentData.amendData[this.fields.selected_amend_no].details.push(val);
+            this.amendMentData.amend[this.fields.selected_amend_no].details.push(val);
+          });
+          this.pi_select_dialog = false;
+          this.pi_dialog = false;
+          this.foc_dialog = false;
+          this.fields.selected_amend_no = null;
+          this.foc_select_dialog = false
+
+        } else {
+          this.fields.items = this.checkedItems;
+          this.uniqueItemsOnChange();
+          this.pi_select_dialog = false;
+          this.pi_dialog = false;
+          this.foc_dialog = false;
+          this.foc_select_dialog = false
+        }
+      }
+    },
+    selectFocItem() {
+      if (this.checkedItems.length > 0) {
+        if (this.amendMentData.foc_data.length == 0) {
+          this.amendMentData.foc_data = this.checkedItems;
+
+        } else {
+          this.checkedItems.forEach((val) => {
+            this.amendMentData.foc_data.push(val);
+          });
+        }
         this.uniqueItemsOnChange();
-        $("#piItemInfoModal").modal("hide");
+        this.pi_select_dialog = false;
         this.pi_dialog = false;
         this.foc_dialog = false;
+        this.fields.selected_amend_no = null;
+        this.foc_select_dialog = false
       }
     },
     save() {
-      if (this.fields.items.length > 0) {
-        try {
-          axios
-            .post("/commercial/import/ud/amendment", this.fields)
+      // if (this.fields.items.length > 0) {
+      try {
+        axios
+          .post("/commercial/import/ud/amendment", {
+            fields: this.fields,
+            amendMentData: this.amendMentData,
+          })
 
-            .then((response) => {
-              console.log(response.data);
-              if (response.data.type === "success") {
-                this.fields.items = [];
-                this.fields.checkedItems = [];
-                this.amendMentData = response.data.updated_data;
-              }
+          .then((response) => {
+            // console.log(response.data);
+            if (response.data.type === "success") {
+              this.fields.items = [];
+              this.fields.checkedItems = [];
+              this.amendMentData = response.data.updated_data;
+            }
 
-              $.notify(response.data.message, response.data.type);
-            });
-        } catch (e) {
-          $.notify(response.data.message, response.data.type);
-          console.log(e);
-        }
-      } else {
-        $.notify('Please Select Items', 'error');
+            $.notify(response.data.message, response.data.type);
+          });
+      } catch (e) {
+        $.notify(response.data.message, response.data.type);
+        console.log(e);
       }
-
+      // } else {
+      //   $.notify('Please Select Items', 'error');
+      // }
     },
 
     uniqueItemsOnChange() {
@@ -587,7 +751,20 @@ export default {
       }, {});
       let totalGarmentQty = 0;
       Object.values(Order_wise_item).forEach((val) => {
-        totalGarmentQty += val.reduce((total, next) => total + parseFloat(next.req_garment_qty), 0) / val.length ?? 0;
+        totalGarmentQty += val.reduce((total, next) => total + (next.req_garment_qty ? parseFloat(next.req_garment_qty) : 0, 0) ?? 0);
+        // totalGarmentQty += val.reduce((total, next) => total + parseFloat(next.req_garment_qty), 0) / val.length ?? 0;
+
+      });
+
+      Object.values(this.amendMentData.foc_data).forEach((val) => {
+        totalGarmentQty += val.garments_qty ? parseFloat(val.garments_qty) : 0;
+      });
+
+
+      Object.values(this.amendMentData.amendData).forEach((val) => {
+        Object.values(val.details).forEach((dtl) => {
+          totalGarmentQty += dtl.ud_garment_qty ? parseFloat(dtl.ud_garment_qty) : 0;
+        });
       });
 
       this.fields.garment_qty = totalGarmentQty;
@@ -595,8 +772,8 @@ export default {
     },
 
     calculateGarmentQty(unique_items) {
-      var totalGermentQty = unique_items.reduce((acc, ele) => {
-        return acc + parseInt(ele.order_qty);
+      duce((acc, ele) => {
+
       }, 0);
 
       this.fields.garment_qty = totalGermentQty;
@@ -605,10 +782,10 @@ export default {
 
     calculateAmendQty: function (values) {
       var amend_qty = values.reduce((acc, val) => {
-        return acc + parseInt(val.total_pi_qty);
+        return acc + parseFloat(val.total_pi_value);
       }, 0);
 
-      return amend_qty;
+      return amend_qty.toFixed(2);
     },
     setAmendId(item) {
       setInterval(() => {

@@ -318,8 +318,8 @@
                                         @endhasanyrole --}}
                                     </div>
 
-                                    <div class="form-group has-float-label">
-                                        <label for="se_id"> Season </label>
+                                    <div class="form-group has-float-label select-search-group">
+                                        
 
                                         <div class="row">
                                             <div class="col-sm-9">
@@ -327,6 +327,7 @@
                                                 'placeholder' => 'Please Select Season', 'id' => 'se_id', 'class' =>
                                                 'form-control col-xs-12 ', 'required' => 'required',
                                                 ]) }}
+                                                <label for="se_id">Season</label>
                                             </div>
 
                                             <div class="col-sm-3 pl-0">

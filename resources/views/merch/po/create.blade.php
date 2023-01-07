@@ -304,7 +304,7 @@
                                         </div>
                                         <div class="col-sm-5">
                                             <div class="form-group file-zone">
-                                                <label for="attached-file">Po Attached File </label> 
+                                                <label for="attached-file">Po Attached File</label> 
                                                 <input type="file" name="attached_file" id="attached-file" class="">
                                                 
                                             </div>
@@ -407,14 +407,6 @@
             }
             // total quantity check PO quantity
             var poQuantity = $("#quantity").val(), totalQuantity = $("#totalQty").val();
-            
-            // if(totalQuantity > 0 && (parseInt(poQuantity) !== parseInt(totalQuantity))){
-            //     isValid = false;
-            //     $("#totalQty").notify("The total Quantity of PO Quantity does not match!", 'error');
-            //     $("#quantity").notify("The total Quantity of\nPO Quantity\n does not match!", 'error');
-            //     $(".app-loader").hide();
-            //     return false;
-            // }
 
             // order quantity check total PO quantity
             var orderPoQty = $("#total-po-order").val(), totalOrderQty = $("#total-order-qty").val();
@@ -429,34 +421,26 @@
             //     return false;
             // }
 
-            var form = $("#poForm");
+            var form = $("#poForm")[0];
             
             if (isValid){
                 $.ajax({
                     type: "POST",
                     url: '{{ route("po.store") }}',
+
                     headers: {
                         'X-CSRF-TOKEN': '{{ csrf_token() }}',
                     },
-                    data: form.serialize(), // serializes the form's elements.
+                   // data: form.serialize(), // serializes the form's elements.
+                   processData: false,
+                   contentType: false,
+                   data: new FormData(form),
+                  
                     success: function(response)
                     {
+                        // console.log(response)
                         $.notify(response.message, response.type);
                         if(response.type === 'success'){
-                            // if(savetype =='manual' ){
-                            //      $.notify(response.message, response.type);
-                            // }
-                            //console.log(sizeQty)
-                            // $.each(sizeQty, function(i, v) {
-                            //     $("#size-"+i).val('0');
-                            //     $("#size-"+i).parent().removeClass('highlight');
-                            //     sizeQty[i] = '0';
-                            // });
-                            // $("#totalQty").val('0');
-                            // $("#total-po-order").val(response.poqty);
-                            //
-                            // $("#po_qty_total").html(response.poqty);
-
                             location.reload();
                         }
                         $(".app-loader").hide();

@@ -1,0 +1,362 @@
+<template>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-body pb-0">
+                    <div class="row">
+                        <!-- Left Side Start:: Search Input Fileds -->
+                        <div class="col-md-7 report-top-section pb-3">
+                            <div class="row">
+                                <div class="col-md-2">
+                                    <button
+                                        class="btn btn-sm w-100p btn-outline-primary"
+                                        :class="
+                                            search_params.unit.length > 0
+                                                ? 'btn-outline-success'
+                                                : 'btn-outline-primary'
+                                        "
+                                        @click="openNav('unit', 'click')"
+                                        @mouseover="openNav('unit', 'mouseover')"
+                                        @mouseleave="openNav('unit', 'mouseleave')"
+                                    >
+                                        Unit
+                                    </button>
+                                </div>
+                                <div class="col-sm-10 input-col">
+                                    <div id="unitShow" class="sidepanel">
+                                        <div class="row" style="padding-left: 30px;" v-if="showAttributes.unit.show">
+                                            <div
+                                                class="col p-0"
+                                                v-for="(
+                                                    unit, key
+                                                ) in attributes.unitList"
+                                                :key="key"
+                                            >
+                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-left">
+                                                    <input type="checkbox" class="custom-control-input bg-primary unit" :id="'unit-' + key" v-model="search_params.unit" :value="key" />
+                                                    <label class="custom-control-label" :for="'unit-' + key">
+                                                        <p>{{ unit }}</p>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 pt-4">
+                                    <div class="form-group has-required has-float-label select-search-group">
+                                        <v-select v-model="search_params.buyer" multiple :options="attributes.buyers" label="b_name" :reduce="(buyer) => buyer.b_id" placeholder="Choose Buyer..."></v-select>
+                                        <label for="buyer">Buyer</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Left Side End:: Search Input Fileds -->
+
+                        <!-- Right Side Start:: Report Type & Table Column Selection -->
+                        <div class="col-md-5">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <!-- Start :: Brand Select Box -->
+                                    <div class="form-group has-float-label select-search-group">
+                                        <v-select v-model="search_params.brand" multiple :options="attributes.brands" label="br_name" :reduce="(brand) => brand.br_id" placeholder="Choose Brand..."></v-select>
+                                        <label for="brand">Brand</label>
+                                    </div>
+                                    <!-- End :: Brand Select Box -->
+                                </div>
+                                <div class="col-md-12">
+                                    <!-- Start :: Style Select Box -->
+                                    <div class="form-group has-float-label select-search-group">
+                                        <v-select v-model="search_params.style" multiple :options="attributes.styles" label="stl_no" :reduce="(style) => style.stl_id" placeholder="Choose Style..."></v-select>
+                                        <label for="style">Style</label>
+                                    </div>
+                                    <!-- End :: Style Select Box -->
+                                </div>
+                                <div class="col-md-12">
+                                    <!-- Start :: Order Select Box -->
+                                    <div class="form-group has-float-label select-search-group">
+                                        <v-select v-model="search_params.order" multiple :options="attributes.orders" label="order_code" :reduce="(order) => order.order_id" placeholder="Choose Order..."></v-select>
+                                        <label for="order">Order</label>
+                                    </div>
+                                    <!-- End :: Order Select Box -->
+                                </div>
+                                <div class="col-md-12">
+                                    <!-- Start :: PO Number Input Box -->
+                                    <div class="form-group has-float-label select-search-group">
+                                        <v-select v-model="search_params.po_no" multiple :options="attributes.po_list" label="po_no" :reduce="(po) => po.po_id" placeholder="Choose PO..."></v-select>
+                                        <label for="po_no">PO No.</label>
+                                    </div>
+                                    <!-- End :: PO Number Input Box -->
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="form-inline mb-3 mt-10">
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input type="radio" id="form-week" class="date_type custom-control-input" v-model="search_params.date_type" value="week" checked />
+                                                    <label class="custom-control-label cursor-pointer" for="form-week">
+                                                        Week
+                                                    </label>
+                                                </div>
+
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input type="radio" id="form-range" class="date_type custom-control-input" v-model="search_params.date_type" value="range" />
+                                                    <label class="custom-control-label cursor-pointer" for="form-range">
+                                                        Range
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="col-md-12 px-0">
+                                                <div class="form-group has-required has-float-label" v-if="search_params.date_type === 'week'">
+                                                    <input type="week" id="week" v-model="search_params.week" placeholder="Enter week" required="required" autocomplete="off" class="form-control" />
+                                                    <label for="week">Week</label>
+                                                </div>
+                                            </div>
+                                            <div id="range-form" v-if="search_params.date_type === 'range'">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <input type="date" v-model="search_params.from_date" @change="setFromDate" class="report_date datepicker form-control" id="from_date" placeholder="Y-m-d" autocomplete="off" />
+                                                            <label for="from_date">From Delivery Date</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <input type="date" v-model="search_params.to_date" @change="setToDate" class="report_date datepicker form-control" id="to_date" placeholder="Y-m-d" autocomplete="off" />
+                                                            <label for="to_date">To Delivery Date</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col">
+                            <div class="form-group text-center pull-right">
+                                <button type="button" class="btn btn-success" @click="filter()"><i class="fa fa-search"></i> Generate</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br />
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-body pb-0" style="min-height: 250px;">
+                    <div class="row" v-if="loader">
+                        <div class="col">
+                            <div class="panel">
+                                <div class="panel-body pt-5">
+                                    <div class="pageload report-section-fixed">
+                                        <div class="animationLoading">
+                                            <div id="container-loader">
+                                                <div id="one"></div>
+                                                <div id="two"></div>
+                                                <div id="three"></div>
+                                            </div>
+                                            <div id="four"></div>
+                                            <div id="five"></div>
+                                            <div id="six"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else class="row mx-1" style="overflow-x: scroll;">
+                        <div class="col-md-12 pb-3 text-right">
+                            <button v-if="po_id.length" type="button" @click="dialogConfirm = true" class="btn btn-primary btn-sm"><i class="ace-icon fa fa-share-square-o"></i> Send To Commercial</button>
+                        </div>
+                        <div class="col-md-12 px-0">
+                            <table class="table table-bordered table-sm">
+                                <thead>
+                                    <tr>
+                                        <th class="capitalize cursor-pointer text-center">unit</th>
+                                        <th class="capitalize cursor-pointer text-center">order no</th>
+                                        <th class="capitalize cursor-pointer text-center">buyer</th>
+                                        <th class="capitalize cursor-pointer text-center">brand</th>
+                                        <th class="capitalize cursor-pointer text-center">style</th>
+                                        <th class="capitalize cursor-pointer text-center">po no</th>
+                                        <th class="capitalize cursor-pointer text-center">country</th>
+                                        <th class="capitalize cursor-pointer text-center">po qty</th>
+                                        <th class="capitalize cursor-pointer text-center">color name</th>
+                                        <th class="capitalize cursor-pointer text-center">color qty</th>
+                                        <th class="capitalize cursor-pointer text-center">final inspection date</th>
+                                        <th class="capitalize cursor-pointer text-center">po ex fty</th>
+                                        <th class="capitalize cursor-pointer text-center">tod</th>
+                                        <th class="capitalize cursor-pointer text-center">cm</th>
+                                        <th class="capitalize cursor-pointer text-center">Carton Qty</th>
+                                        <th class="capitalize cursor-pointer text-center">Carton Size</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template v-if="!tableData.length">
+                                        <tr>
+                                            <td colspan="18" class="text-center">No Records</td>
+                                        </tr>
+                                    </template>
+                                    <template v-if="tableData.length">
+                                        <tr v-for="(item,i) in tableData" :key="i">
+                                            <td class="text-center">{{ item.unit }}</td>
+                                            <td class="text-center">{{ item.order_no }}</td>
+                                            <td class="text-center">{{ item.buyer }}</td>
+                                            <td class="text-center">{{ item.brand }}</td>
+                                            <td class="text-center">{{ item.style }}</td>
+                                            <td class="text-center">{{ item.po_no }}</td>
+                                            <td class="text-center">{{ item.country }}</td>
+                                            <td class="text-center">{{ item.po_qty }}</td>
+                                            <td class="text-center">{{ item.color_name }}</td>
+                                            <td class="text-center">{{ item.color_qty }}</td>
+                                            <td class="text-center">{{ item.final_inspection_date }}</td>
+                                            <td class="text-center">{{ item.po_ex_fty }}</td>
+                                            <td class="text-center">{{ item.tod }}</td>
+                                            <td class="text-center">{{ item.cm }}</td>
+                                            <td class="text-center">{{ item.carton_qty }}</td>
+                                            <td class="text-center">{{ item.carton_size }}</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+    </div>
+</template>
+
+<script>
+    export default {
+        name: "sentCommercialTransferShipmentSchedule",
+        data() {
+            return {
+                loader: false,
+                dialogConfirm: false,
+                search: "",
+                tableData: [],
+                showAttributes: {
+                    unit: { show: false },
+                    buyer: { show: false },
+                },
+                search_params: {
+                    unit: [],
+                    buyer: [],
+                    brand: [],
+                    style: [],
+                    order: [],
+                    po_no: [],
+                    date_type: "week",
+                    week: "",
+                    from_date: "",
+                    to_date: "",
+                },
+                po_id: [],
+                crtn_qty: [],
+                crtn_size: [],
+                errors: {},
+            };
+        },
+        props: ["attributes"],
+        computed: {},
+
+        methods: {
+            openNav(type, category) {
+                let flag = 0;
+                let set = 0;
+                if (category === "click") {
+                    flag = 1;
+                }
+                if (this.showAttributes[type].flag === 1) {
+                    set = 1;
+                }
+                if (flag === 1 || set === 0) {
+                    if (flag === 1 && set === 0) {
+                        this.showAttributes[type].show = true;
+                    } else {
+                        if (category === "mouseover") {
+                            this.showAttributes[type].show = true;
+                        } else if (category === "mouseleave") {
+                            this.showAttributes[type].show = false;
+                        } else {
+                            this.showAttributes[type].show = this.showAttributes[type].show ? false : true;
+                        }
+                    }
+
+                    if (category === "click") {
+                        this.showAttributes[type].flag = this.showAttributes[type].show ? 1 : 0;
+                    }
+                }
+            },
+            setFromDate() {
+                if (this.search_params.from_date) {
+                    this.search_params.to_date = this.search_params.from_date;
+                }
+            },
+            setToDate() {
+                if (this.search_params.from_date === "") {
+                    $.notify("From date is required", "error");
+                } else if (this.search_params.from_date && this.search_params.to_date) {
+                    if (Date.parse(this.search_params.to_date) < Date.parse(this.search_params.from_date)) {
+                        $.notify("To date must be greater than or equal from date", "error");
+                    }
+                }
+            },
+            filter() {
+                let flag = false;
+                if (this.search_params.buyer.length > 0) {
+                    if (this.search_params.date_type === "week") {
+                        if (this.search_params.week) {
+                            flag = true;
+                        } else {
+                            $.notify("Enter week first!", "error");
+                        }
+                    } else {
+                        if (this.search_params.from_date && this.search_params.to_date) {
+                            flag = true;
+                        } else {
+                            $.notify("Enter from and to delivery date first", "error");
+                        }
+                    }
+                } else {
+                    $.notify("Select buyer first", "error");
+                }
+
+                if (flag === true) {
+                    this.loader = true;
+                    this.tableData = [];
+                    this.po_id = [];
+                    axios
+                        .post("/merch/transfer-shipment-schedule/sent-commercial-report", this.search_params)
+                        .then((response) => {
+                            if (response.data.type === "success") {
+                                this.tableData = response.data.value;
+                                this.loader = false;
+                            } else {
+                                $.notify(response.data.message, response.data.type);
+                            }
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        });
+                }
+            },
+        },
+    };
+</script>
+
+<style scoped>
+    .form-control {
+        height: 40px !important;
+    }
+</style>

@@ -1,543 +1,484 @@
 <template>
     <div class="panel panel-info">
-        <div class="row ">
-                        <div class="col-10">
-                      
-                        </div>
+        <div class="row">
+            <div class="col-10"></div>
 
-                        <div class="col-2 text-center">
-                            <a
-                            type="button"
-                            class="btn btn-sm btn-info hidden-print"
-                            data-toggle="tooltip"
-                            data-placement="top"
-                            title="Consignment Edit"
-                            :href="url+'/commercial/import/local_chalan/edit/'+resultData.id"
-                            ><i
-                                class="ace-icon fa fa-pencil"
-                            ></i>
-                          </a>
-                            <button
-                                type="button"
-                                class="btn btn-sm btn-primary hidden-print"
-                                @click="printFunction()"
-                                data-toggle="tooltip"
-                                data-placement="top"
-                                title=""
-                                data-original-title="Print Report"
-                                style="font-size: 14px;"
-                            >
-                                <i class="las la-print"></i>
-                            </button>
+            <div class="col-2 text-center">
+                <a type="button" class="btn btn-sm btn-info hidden-print" data-toggle="tooltip" data-placement="top" title="Consignment Edit" :href="url+'/commercial/import/local_chalan/edit/'+resultData.id">
+                    <i class="ace-icon fa fa-pencil"></i>
+                </a>
+                <button type="button" class="btn btn-sm btn-primary hidden-print" @click="printFunction()" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px;">
+                    <i class="las la-print"></i>
+                </button>
+            </div>
+        </div>
 
-                        </div>
-                        
-            
-                    </div>
-       
         <div class="panel-body" id="printArea">
-            <h2 class="text-center">Progress Report</h2>
-            	<div class="col-12">
-                    <h3 class="border-left-heading">
-                        Consignment:
-                    </h3>
+            <u><h2 class="text-center">Consignment Update Report</h2></u>
+            <h5 class="text-center" style="width: auto;">FILE # {{inputField.file}}</h5>
+            <h5 class="text-center" style="width: auto;">BUYER :{{inputField.buyer_list}}</h5>
+            <!-- <h4 v-if="inputField.buyer_list" class="text-center" style="width: auto;"> <span style=" width:200px !important; border:1px solid #b7b5b5 !important; padding: 5px !important; font-size: 16px;  font-weight: bold;">{{inputField.file}}.& {{inputField.buyer_list}}</span></h4>
+             <h4 v-else class="text-center" style="width: auto;"> <span style=" width:200px !important; border:1px solid #b7b5b5 !important; padding: 5px !important; ">{{inputField.file}}</span> </h4> -->
+            <div class="row mt-2">
+                <div class="col-12">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-borderless table-hover">
+                            <tbody>
+                                <!-- <tr v-if="!epz_ship_mode"> -->
+                                <tr style="height: 35px !important;">
+                                    <th style="text-align: left !important; width: 33.33%;">
+                                        <span style="width: 200px !important; border: 1px solid #b7b5b5 !important; padding: 5px !important; font-size: 14px; font-weight: bold;">
+                                            {{String(inputField.item).toUpperCase().replace(',', "/")}}
+                                        </span>
+                                    </th>
+                                    <th style="text-align: center; width: 33.33%;">
+                                        <span style="width: 200px !important; border: 1px solid #b7b5b5 !important; padding: 5px !important; font-size: 14px; font-weight: bold;">{{String(inputField.ship_mode).toUpperCase()}}</span>
+                                    </th>
+                                    <th style="text-align: right !important; width: 33.33%;">
+                                        <span style="width: 200px !important; border: 1px solid #b7b5b5 !important; padding: 5px !important; font-size: 14px; font-weight: bold;">FREIGHT : {{String(inputField.freight).toUpperCase()}}</span>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th style="border: 1px solid #b7b5b5 !important; text-align: center;">{{inputField.bank}}</th>
+                                    <th style="border: 1px solid #b7b5b5 !important; text-align: center;">{{inputField.lc_number}}</th>
+                                    <th style="border: 1px solid #b7b5b5 !important; text-align: center;">{{inputField.bbk_reference_no}}</th>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-                   	<div class="col-12">
-                          <div class="table-responsive">
-                            <table class="table table-sm table-bordered table-hover">
-                                <tbody>
-                                    <!-- <tr v-if="!epz_ship_mode"> -->
-                                    <tr>
-                                        <th style="border:1px solid #000 !important;">LC&nbsp;No&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;"><b>{{inputField.lc_number}}</b></td>
-                                        <th style="border:1px solid #000 !important;">LC&nbsp;Type&nbsp;:</th>
-                                        <td  style="border:1px solid #000 !important;">{{inputField.lc_status}}</td>
-                                        <th  style="border:1px solid #000 !important;">Country&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">
-                                            {{inputField.country !=null?resultData.countryList[inputField.country]:''}}
-                                        </td>
-                                        <th style="border:1px solid #000 !important;">Port&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">
-                                            {{inputField.port !=null?resultData.portList[inputField.port]:''}}
-                                        </td>
-                                        
-                                       
-                                        
-                                    </tr>
-                                        <tr>
-                                        <th style="border:1px solid #000 !important;">Ship&nbsp;Mode&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.ship_mode}}</td>
-                                        <th style="border:1px solid #000 !important;">Shipping&nbsp;Company&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.ship_co}}</td>
-                                        <th style="border:1px solid #000 !important;">Freight&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;"><b>{{inputField.freight}}</b></td>
-                                        <th style="border:1px solid #000 !important;">Doc&nbsp;Type&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.doc_type}}</td>
-                                        
-                                        
-                                    </tr>
-                                        <tr>
-                                        <th style="border:1px solid #000 !important;">Mother&nbsp;Vessel&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.mother_vessel!=null?inputField.mother_vessel.vessel_name:''}}</td>
-                                        <th style="border:1px solid #000 !important;">Mother&nbsp;voyage&nbsp;No&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.mother_voyage_no}}</td>
-                                        <th style="border:1px solid #000 !important;">Feeder&nbsp;Vessel&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.feeder_vessel!=null?inputField.feeder_vessel.vessel_name:''}}</td>
-                                        <th style="border:1px solid #000 !important;">Feeder&nbsp;voyage&nbsp;No&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.feeder_voyage_no}}</td>
-                                       
-                                    </tr>
-                                    <tr>
-                                        <th style="border:1px solid #000 !important;">Docoument&nbsp;Received&nbsp;Date&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.rcv_date}}</td>
-                                        <th style="border:1px solid #000 !important;">Master&nbsp;BL&nbsp;NO&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;"> <b>{{inputField.transport_doc_no}}</b></td>
-                                        <th style="border:1px solid #000 !important;">House&nbsp;BL&nbsp;No&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;"><b>{{inputField.transport_doc_ref}}</b></td>
-                                        
-                                        <th style="border:1px solid #000 !important;">Weight(KG)&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.weight}}</td>
-                                    </tr>
-                                   
-                                        <tr v-if="Fabric_field">
-                                        <th style="border:1px solid #000 !important;">CBM&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.cbm}}</td>
-                                        <th style="border:1px solid #000 !important;">Package&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.package}}</td>
-                                        <th style="border:1px solid #000 !important;">Fab&nbsp;Qty&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.fab_qty}}</td>
-                                        <th style="border:1px solid #000 !important;">Fab&nbsp;UOM&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.f_uom!=null?inputField.f_uom.measurement_short_name:''}}</td>
-                                    </tr>
-                                        <tr v-if="Accessories_field">
-                                            <th style="border:1px solid #000 !important;">CBM&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.cbm}}</td>
-                                        <th style="border:1px solid #000 !important;">Package&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.package}}</td>
-                                        <th style="border:1px solid #000 !important;">Acc&nbsp;Qty&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.acc_qty}}</td>
-                                        <th style="border:1px solid #000 !important;">Acc&nbsp;UOM&nbsp;:</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.acc_uom!=null?inputField.acc_uom.measurement_short_name:''}}</td>
-                                    </tr>
-                                        
-                                </tbody>
-                            </table>
-                                </div>
-                            </div>
+                <div class="col-12">
+                    <table class="table table-sm table-borderless table-hover">
+                        <tbody>
+                            <!-- <tr v-if="!epz_ship_mode"> -->
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">NAME&nbsp;OF&nbsp;UNIT</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="5">&nbsp;{{inputField.unit}}</th>
+                            </tr>
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">NAME&nbsp;OF&nbsp;SUPPLIER</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="5">&nbsp;{{inputField.supplier}}</th>
+                            </tr>
 
-                          <div class="col-12">
-                          <div class="table-responsive">
-                          <table class="table table-sm table-bordered table-hover">
-                                    <tbody>
-                                        <tr>
-                                           
-                                            <th style="border:1px solid #000 !important;">Total&nbsp;Qty&nbsp;:</th>
-                                            <td style="border:1px solid #000 !important;">{{inputField.total_amend_amount}}</td>
-                                            <th style="border:1px solid #000 !important;">T&nbsp;L/C&nbsp;Value&nbsp;:</th>
-                                            <td style="border:1px solid #000 !important;"><b>{{inputField.total_amend_value}}</b></td>
-                                            <th style="border:1px solid #000 !important;">File&nbsp;:</th>
-                                            <td style="border:1px solid #000 !important;"><b>{{inputField.file}}</b></td>
-                                            <th style="border:1px solid #000 !important;">Unit&nbsp;:</th>
-                                            <td style="border:1px solid #000 !important;">{{inputField.unit}}</td>
-                                            <th style="border:1px solid #000 !important;">Item&nbsp;:</th>
-                                            <td style="border:1px solid #000 !important;">{{inputField.item}}</td>
-                                        </tr>
-                                            <tr>
-                                            <th style="border:1px solid #000 !important;">Bank&nbsp;:</th>
-                                            <td style="border:1px solid #000 !important;">{{inputField.bank}}</td>
-                                            <th style="border:1px solid #000 !important;">BD&nbsp;Bank&nbsp;Ref.&nbsp;NO</th>
-                                            <td style="border:1px solid #000 !important;">{{inputField.bbk_reference_no}}</td>
-                                            <th style="border:1px solid #000 !important;">Insurance&nbsp;Cover&nbsp;No.</th>
-                                            <td style="border:1px solid #000 !important;">{{inputField.insurance_cover_no}}</td>
-                                            <th style="border:1px solid #000 !important;">Supplier&nbsp;:</th>
-                                            <td style="border:1px solid #000 !important;"><b>{{inputField.supplier}}</b></td>
-                                        </tr>
-                                    </tbody>
-                                        </table>
-                                       </div>
-                                    </div>
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">DOCUMENTS&nbsp;ENTRY&nbsp;DATE</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{inputField.rcv_date}}</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">LAST&nbsp;DATE&nbsp;OF&nbsp;SHIPMENT</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="3">&nbsp;{{inputField.last_shipment_date}}</th>
+                            </tr>
 
-                            <div class="row">
-                            <div class="col-12">
-                                <h3 class="border-left-heading">
-                                    Container Information :
-                                </h3>
-                            </div>
-							</div>
-							<div class="row">
-                           <div class="col-12">
-                                    <h6><b>Container Type :</b>
-                                     <span v-if="inputField.fcl==1" >FCL</span>
-                                     <span v-if="inputField.fcl==0">LCL</span>
-                                     </h6>
-                            </div>
-                            <div class="col-6">
-                                <table
-                                    class="table table-hover table-sm table-bordered"
-                                    style="text-align: center"
-                                     >
-                                    <thead>
-                                        <tr>
-                                            <th scope="col" style="border:1px solid #000 !important;">Container</th>
-                                            <th scope="col" style="border:1px solid #000 !important;">Size</th>
-                                        </tr>
-                                    </thead>
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">TOTAL&nbsp;LC&nbsp;VALUE</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{inputField.total_amend_value}}</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">CONSIGNMENT&nbsp;VALUE</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="3">&nbsp;{{inputField.pkg_value }}</th>
+                            </tr>
 
-                                    <tbody>
-                                        <tr
-                                            v-for="(
-                                                container_data, index
-                                            ) in inputField.container"
-                                            :key="index"
-                                        >
-                                          <td style="border:1px solid #000 !important;">
-                                                {{container_data.container_name}}
-                                          </td>
-                                            <td style="border:1px solid #000 !important;">
-                                                {{container_data.container_size}}
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                                    </div>
-                                    </div>
-
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">HOUSE&nbsp;BL&nbsp;NO</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{inputField.transport_doc_ref}}</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">BL&nbsp;DATE</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="3">&nbsp;{{inputField.transport_doc_date }}</th>
+                            </tr>
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">MASTER&nbsp;BL/HBL&nbsp;NO</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{inputField.transport_doc_no}}</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">PACKAGE&nbsp;QUANTITY</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="3">&nbsp;{{inputField.package}}</th>
+                            </tr>
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 20%;">ACC/FAB&nbsp;QUANTITY</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 35%;">&nbsp;{{inputField.acc_fab_qty }}</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 15%;">GROSS&nbsp;WEIGHT</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 15%;">&nbsp;{{inputField.weight}}</th>
+                                <th style="text-align: center; border: 1px solid #b7b5b5 !important; width: 7%;">CBM</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 7%;">&nbsp;{{inputField.cbm }}</th>
+                            </tr>
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">HS&nbsp;CODE</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="5">&nbsp;{{inputField.hs_code ? Object.values(inputField.hs_code).toString() :''}}</th>
+                            </tr>
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">UD/AMENDMENT&nbsp;NO</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="5">&nbsp;</th>
+                            </tr>
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">DOCUMENTS&nbsp;TRACKING&nbsp;DETAILS</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="5">&nbsp;</th>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <!-- 
                         <div class="row">
-                    	<div class="col-12">
-                                <h3 class="border-left-heading">
-                                    PI Information :
-                                </h3>
-                        </div>
-                     
-                	    <div class="col-12">
-                                   <table
-                                    class="table table-hover table-sm table-bordered"
-                                    style="text-align: center"
-                                    >
-                                    <thead>
-                                    <tr>
-                                    <th scope="col" style="border:1px solid #000 !important;">PI. No.</th>
-                                    <th scope="col" style="border:1px solid #000 !important;">Qty</th>
-                                    <th scope="col" style="border:1px solid #000 !important;">Value</th>
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr
-                                            v-for="(pi_data, index) in inputField.pi"
-                                         :key="index"
-                                        >
-                                          <td style="border:1px solid #000 !important;">{{pi_data.pi_no}}</td>
-                                          <td style="border:1px solid #000 !important;">{{pi_data.f_qty}}</td>
-                                          <td style="border:1px solid #000 !important;"><b>{{pi_data.value.toFixed(2)}}</b></td>
-                                        </tr>
-                                    </tbody>
-                                   </table>
-                             </div>
-                                  </div>
+                            <div class="col-2" style="font-size: 12px; ">NAME&nbsp;OF&nbsp;UNIT&nbsp;:</div>
+                            <div class="col-10 text-left" style="font-size: 12px;" >{{inputField.unit}}</div>
+                            <div class="col-10" style="font-size: 12px; ">NAME&nbsp;OF&nbsp;SUPPLIER&nbsp;:&nbsp;&nbsp;<span style="font-size: 1em; font-weight: none;" >{{inputField.supplier}}</span></div>
+                            <div class="col-2 text-left" style="font-size: 12px;" ></div>
+                            <div class="col-5" style="font-size: 12px; ">DOCUMENTS&nbsp;ENTRY&nbsp;DATE&nbsp;:&nbsp;&nbsp;<span style="font-size: 1em; font-weight: none;" >{{inputField.rcv_date}}</span></div>
+                            <div class="col-1 text-left" style="font-size: 12px;" ></div>
+                            <div class="col-5" style="font-size: 12px; ">LAST&nbsp;DATE&nbsp;OF&nbsp;SHIPMENT&nbsp;:&nbsp;&nbsp;<span style="font-size: 1em; font-weight: none;" >{{inputField.last_shipment_date}}</span></div>
+                            <div class="col-1 text-left" style="font-size: 12px;" ></div>
+                            <div class="col-3" style="font-size: 12px; ">TOTAL&nbsp;LC&nbsp;VALUE&nbsp;:</div>
+                            <div class="col-3 text-left" style="font-size: 12px;" >{{inputField.total_amend_value}}</div>
+                            <div class="col-3" style="font-size: 12px; ">CONSIGNMENT&nbsp;VALUE&nbsp;:</div>
+                            <div class="col-3 text-left" style="font-size: 12px;" >{{inputField.pkg_value }}</div>
+                            <div class="col-3" style="font-size: 12px; ">HOUSE&nbsp;BL&nbsp;NO&nbsp;:</div>
+                            <div class="col-3 text-left" style="font-size: 12px;" >{{inputField.transport_doc_ref}}</div>
+                            <div class="col-3" style="font-size: 12px; ">BL&nbsp;DATE:</div>
+                            <div class="col-3 text-left" style="font-size: 12px;" >{{inputField.transport_doc_date }}</div>
+                            <div class="col-3" style="font-size: 12px; ">MASTER&nbsp;BL/HBL&nbsp;NO:</div>
+                            <div class="col-3 text-left" style="font-size: 12px;" >{{inputField.transport_doc_no}}</div>
+                            <div class="col-3" style="font-size: 12px; " >PACKAGE&nbsp;QUANTITY&nbsp;:</div>
+                            <div class="col-3 text-left" style="font-size: 12px;" >{{inputField.package}}</div>
 
-                                  <div class="row">
-                    	<div class="col-12">
-                                <h3 class="border-left-heading">
-                                    Container Status :
-                                </h3>
-                        </div>
-                     
-                	    <div class="col-12">
-                                   <table
-                                    class="table table-hover table-sm table-borderless"
-                                    style="text-align: center; width: 100%;"
-                                    >
-                                   
-                                    <tbody>
-                                        <tr>
-                                          
-                                          <td style=" width: 38%; text-align: left; font-size: 1.2em;">1. Document Entry By</td>
-                                          <td style=" width: 2%;">:</td>
-                                          <td style=" width: 60%;"></td>
-                                        </tr>
-                                      
-                                        <tr>
-                                         
-                                          <td style=" text-align: left; font-size: 1.2em;">2. Document Checked By</td>
-                                          <td style="">:</td>
-                                          <td style=""></td>
-                                        </tr>
-                                        <tr>
-                                         
-                                          <td style=" text-align: left; font-size: 1.2em;">3. Document prepared for Bank Submission by</td>
-                                          <td style="">:</td>
-                                          <td style=""></td>
-                                        </tr>
-                                        <tr>
-                                       
-                                          <td style=" text-align: left; font-size: 1.2em;">4. Document Bank Submission Date</td>
-                                          <td style="">:</td>
-                                          <td style=""></td>
-                                        </tr>
-                                        <tr>
-                                       
-                                          <td style=" text-align: left; font-size: 1.2em;">5. Document prepared for C & F agents by</td>
-                                          <td style="">:</td>
-                                          <td style=""></td>
-                                        </tr>
-                                        <tr>
-                                      
-                                          <th style=" text-align: left; font-size: 1.2em;">6. UD/UD AMENDMENT</th>
-                                          <td style="">:</td>
-                                          <td style=""></td>
-                                        </tr>
-                                        <tr>
-                                     
-                                          <td style=" text-align: left; font-size: 1.2em;">7. Shipping Guarantee No.</td>
-                                          <td style="">:</td>
-                                          <td style=""></td>
-                                        </tr>
-                                        <tr>
-                                         
-                                          <td style=" text-align: left; font-size: 1.2em;">8.  Dispatch Date</td>
-                                          <td style="">:</td>
-                                          <td style=""></td>
-                                        </tr>
-                                      
-                                    </tbody>
-                                   </table>
-                             </div>
-                             <div class="col-12 mb-0">
-                                <h5 class="m-1">
-                                   9. Document type & receipt date :
-                                </h5>
-                                <table
-                                    class="table table-hover table-sm table-bordered"
-                                    style="text-align: center; width: 100%;"
-                                    >
-                                   
-                                    <tbody>
-                                        <tr>
-                                          <td style="border:1px solid #000 !important;">Mail / Fax Document received date</td>
-                                          <td style="border:1px solid #000 !important;">N/N Document Receipt info</td>
-                                          
-                                        </tr>
+                            <div class="col-3" style="font-size: 12px; ">ACC/FAB&nbsp;QUANTITY&nbsp;:</div>
+                            <div class="col-3 text-left" style="font-size: 12px;" >{{ inputField.acc_fab_qty }}</div>
+                            <div class="col-3" style="font-size: 12px; ">GROSS&nbsp;WEIGHT&nbsp;:</div>
+                            <div class="col-1  text-left" style="font-size: 12px;" >{{inputField.weight}}</div>
+                            <div class="col-1" style="font-size: 12px; " >CBM&nbsp;:</div>
+                            <div class="col-1 text-left" style="font-size: 12px;" >{{this.inputField.cbm }}</div>
 
-                                        <tr>
-                                          <td style="border:1px solid #000 !important;"></td>
-                                          <td style="border:1px solid #000 !important; text-align: left;">R. Dt.</td>
-                                        </tr>
-                                   
-                                   
-                                    </tbody>
-                                   </table>
-                            </div>
-                             <div class="col-12 mb-0">
-                                <h5 class="m-1">
-                                   10. Document Discrepancy :
-                                </h5>
-                                 <hr class="mt-4">
-                                 <hr class="mt-4">
-                                 <hr class="mt-4">
-                            </div>
-                             <div class="col-12 mt-0">
-                                <h5 class="m-1">
-                                   13. Vessel Status :
-                                </h5>
-                                   <table
-                                    class="table table-hover table-sm table-bordered"
-                                    style="text-align: center; width: 100%;"
-                                    >
-                                   
-                                    <tbody>
-                                        <tr>
-                                          <td style="border:1px solid #000 !important;">Feeder Name</td>
-                                          <td style="border:1px solid #000 !important;">ETA Bangladesh</td>
-                                          <td style="border:1px solid #000 !important;">ATA Bangladesh</td>
-                                          <td style="border:1px solid #000 !important;">Information From</td>
-                                        </tr>
+                            <div class="col-3" style="font-size: 12px; ">UD/AMENDMENT&nbsp;NO&nbsp;:</div>
+                            <div class="col-9 text-left" style="font-size: 12px;" ></div>
+                            <div class="col-4" style="font-size: 12px ; ">DOCUMENTS&nbsp;TRACKING&nbsp;DETAILS&nbsp;:</div>
+                            <div class="col-8 text-left" style="font-size: 12px;" ></div>
 
-                                        <tr>
-                                          <td style="border:1px solid #000 !important;">Truck</td>
-                                          <td style="border:1px solid #000 !important;"></td>
-                                          <td style="border:1px solid #000 !important;"></td>
-                                          <td style="border:1px solid #000 !important;"></td>
-                                        </tr>
-                                   
-                                   
-                                    </tbody>
-                                   </table>
-                                   </div>
-                                  </div>
-                                </div>
-                                <v-app>
+                        </div> -->
+                </div>
 
-        </v-app>
+                <div class="col-12">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered table-hover">
+                            <tbody>
+                                <tr>
+                                    <th colspan="2" style="border: 1px solid #b7b5b5 !important; height: 25px !important; text-align: center;">INSURANCE&nbsp;COVERNOTE&nbsp;NUMBER</th>
+                                </tr>
+                                <tr>
+                                    <th style="text-align: center; border: 1px solid #b7b5b5 !important; height: 25px !important; width: 50%;">
+                                        {{ inputField.insurance_covernote_no[0] != null ? inputField.insurance_covernote_no[0] : '' }}
+                                    </th>
+                                    <th style="text-align: center; border: 1px solid #b7b5b5 !important; height: 25px !important; width: 50%;">
+                                        {{ inputField.insurance_covernote_no[1] != null ? inputField.insurance_covernote_no[1] : '' }}
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th style="text-align: center; border: 1px solid #b7b5b5 !important; height: 25px !important;">{{ inputField.insurance_covernote_no[2] != null ? inputField.insurance_covernote_no[2] : '' }}</th>
+                                    <th style="text-align: center; border: 1px solid #b7b5b5 !important; height: 25px !important;">{{ inputField.insurance_covernote_no[3] != null ? inputField.insurance_covernote_no[3] : '' }}</th>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <u>
+                        <h4 class="border-left-heading">
+                            VESSEL INFORMATION :
+                        </h4>
+                    </u>
+                </div>
+
+                <div class="col-12">
+                    <table class="table table-sm table-borderless table-hover">
+                        <tbody>
+                            <!-- <tr v-if="!epz_ship_mode"> -->
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">CONTAINER TYPE</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" v-if="inputField.fcl==1">&nbsp;FCL</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" v-if="inputField.fcl==0">&nbsp;LCL</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="2">SHIPPING COMPANY</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="2">&nbsp;{{inputField.ship_co}}</th>
+                            </tr>
+
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="1">CONTAINER NO. & SIZE</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="5" v-if="inputField.container_size_one && inputField.container_size_two && inputField.container_size_three">
+                                    &nbsp;{{this.inputField.container_size_one}}&nbsp;,&nbsp;{{this.inputField.container_size_two}}&nbsp;&&nbsp;{{this.inputField.container_size_three}}
+                                </th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="5" v-else-if="inputField.container_size_one && inputField.container_size_two">
+                                    &nbsp;{{this.inputField.container_size_one}}&nbsp;,&nbsp;{{this.inputField.container_size_two}}
+                                </th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="5" v-else-if="inputField.container_size_one">&nbsp;{{this.inputField.container_size_one}}</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="5" v-else>&nbsp;</th>
+                            </tr>
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="1">M.VESSEL & VOYAGE NO</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="5">&nbsp;{{inputField.mother_vessel!=null?inputField.mother_vessel.vessel_name:''}}&nbsp;{{inputField.mother_voyage_no}}</th>
+                            </tr>
+
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="1">F.VESSEL & VOYAGE NO</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="5">&nbsp;{{inputField.feeder_vessel!=null?inputField.feeder_vessel.vessel_name:''}}&nbsp;{{this.inputField.feeder_voyage_no}}</th>
+                            </tr>
+
+                            <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 24.66%;">ETA&nbsp;BANGLADESH</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 16.66%;">&nbsp;{{this.inputField.eta_ctg}}</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 8.66%;">ATA</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 10.66%;">&nbsp;{{ this.inputField.vsl_berth }}</th>
+                                <th style="text-align: center; border: 1px solid #b7b5b5 !important; width: 19.66%;">UNSTUFF</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 19.66%;">&nbsp;{{this.inputField.container_unstaff_date }}</th>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- <div class="row">
+                           
+                            <div class="col-3" style="font-size: 12px; ">CONTAINER TYPE :</div>
+                            <div class="col-2"  style="font-size: 12px;" v-if="inputField.fcl==1">FCL</div>
+                            <div class="col-2"  style="font-size: 12px;" v-if="inputField.fcl==0">LCL</div>
+
+                            <div class="col-3" style="font-size: 12px ; ">SHIPPING COMPANY:</div>
+                            <div class="col-4" style="font-size: 12px;">{{inputField.ship_co}}</div>
+                            <div class="col-4" style="font-size: 12px; ">CONTAINER NO. & SIZE :</div>
+
+                            <div class="col-2" style="font-size: 12px;" v-if="this.inputField.container_size_one">{{this.inputField.container_size_one}}</div>
+                            <div class="col-2" style="font-size: 12px;" v-else></div>
+                            <div class="col-3" style="font-size: 12px;" v-if="this.inputField.container_size_two">, {{this.inputField.container_size_two}}</div>
+                            <div class="col-3" style="font-size: 12px;" v-else></div>
+                            <div class="col-3" style="font-size: 12px;" v-if="this.inputField.container_size_three"> & {{this.inputField.container_size_three}}</div>
+                            <div class="col-3" style="font-size: 12px;" v-else></div>
+
+                            <div class="col-5" style="font-size: 12px; ">MOTHER VESSEL & VOYAGE NO:</div>
+                            <div class="col-7" style="font-size: 12px;">{{inputField.mother_vessel!=null?inputField.mother_vessel.vessel_name:''}}&nbsp;{{inputField.mother_voyage_no}}</div>
+                            <div class="col-5" style="font-size: 12px; ">FEERDER VESSEL & VOYAGE NO:</div>
+                            <div class="col-7" style="font-size: 12px;">{{inputField.feeder_vessel!=null?inputField.feeder_vessel.vessel_name:''}}&nbsp;{{this.inputField.feeder_voyage_no}}</div>
+
+                            <div class="col-3" style="font-size: 12px; border: 1px solid #b7b5b5;">ETA BANGLADESH:</div>
+                            <div class="col-2" style="font-size: 12px; border: 1px solid #b7b5b5;">{{this.inputField.eta_ctg}}</div>
+                            <div class="col-1" style="font-size: 12px; border: 1px solid #b7b5b5; ">ATA:</div>
+                            <div class="col-2" style="font-size: 12px; border: 1px solid #b7b5b5;">{{ this.inputField.vsl_berth }}</div>
+                            <div class="col-2" style="font-size: 12px; border: 1px solid #b7b5b5;">UNSTUFF:</div>
+                            <div class="col-2" style="font-size: 12px; border: 1px solid #b7b5b5;">{{this.inputField.container_unstaff_date }}</div>
+                        </div> -->
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <u>
+                        <h4 class="border-left-heading">
+                            INSTRUCTION ABOUT CONSIGNMENT :
+                        </h4>
+                    </u>
+                </div>
+
+                <div class="col-12">
+                    <table class="table table-sm table-border table-hover">
+                        <tbody>
+                            <tr>
+                                <th style="text-align: center; height: 120px !important; border: 1px solid #b7b5b5;"></th>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="row mt-5">
+                <div class="col-12 mt-5">
+                    <table class="table table-sm table-borderless table-hover">
+                        <tbody>
+                            <tr>
+                                <th style="text-align: left;"><span style="border-top: 1px solid black; font-size: 12px;">DOCUMENTS ENTRY BY</span></th>
+                                <th style="text-align: right;"><span style="border-top: 1px solid black; font-size: 12px;">DOCUMENTS CHECKED BY</span></th>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <v-app> </v-app>
     </div>
 
     <!-- /.page-content -->
 </template>
 
 <script>
- import SimplePrint from "simple-print";
-export default {
-    name: "Consignment_Data_View",
-    data() {
-        return {
-            url: window.location.origin,
-            epz_ship_mode: true,
-            doc_date: "B.L. Date",
-            dialog: false,
-            pi_dialog: false,
-            pi_dialog_header_title: "",
-            pi_dialog_done_btn_for_add: false,
-            pi_dialog_done_btn_for_edit: false,
-            pi_field_edit_index: false,
-            resultData: [],
-            port_list: [],
-            pi_information: [],
-            totalQtyCheck: false,
-            totalPiInputedQtyCheck: false,
-            totalPiValue: "",
-            totalPiQuantity: 0,
-            total_inputed_qty: 0,
-            inputField: {
-                import_master_id: "",
-                f_uom: "",
-                f_currency: "",
-                acc_uom: "",
-                acc_currency: "",
-                import_code: "",
-                ilc_nbr: "",
-                country: "",
-                port: "",
-                ship_mode: "",
-                ship_co: "",
-                freight: "",
-                doc_type: "",
-                feeder_vessel: "",
-                mother_vessel: "",
-                rcv_date: "",
-                transport_doc_no: "",
-                transport_doc_ref: "",
-                transport_doc_date: "",
-                weight: "",
-                cbm: "",
-                package: "",
-                mother_voyage_no: "",
-                feeder_voyage_no: "",
-                fab_qty: "",
-                f_value: "",
-                acc_qty: "",
-                acc_value: "",
-                fcl: "",
-                pi: [],
-                container: [],
-            },
-            pi_input: [
-                {
-                    inv_no: "",
-                    inv_date: "",
-                    pi_no: "",
-                    u_price: "",
-                    f_qty: "",
-                    value: "",
+    import SimplePrint from "simple-print";
+    export default {
+        name: "Consignment_Data_View",
+        data() {
+            return {
+                url: window.location.origin,
+                epz_ship_mode: true,
+                doc_date: "B.L. Date",
+                dialog: false,
+                pi_dialog: false,
+                pi_dialog_header_title: "",
+                pi_dialog_done_btn_for_add: false,
+                pi_dialog_done_btn_for_edit: false,
+                pi_field_edit_index: false,
+                resultData: [],
+                port_list: [],
+                pi_information: [],
+                totalQtyCheck: false,
+                totalPiInputedQtyCheck: false,
+                totalPiValue: "",
+                totalPiQuantity: 0,
+                total_inputed_qty: 0,
+                inputField: {
+                    import_master_id: "",
+                    f_uom: "",
+                    f_currency: "",
+                    acc_uom: "",
+                    acc_currency: "",
+                    import_code: "",
+                    ilc_nbr: "",
+                    country: "",
+                    port: "",
+                    ship_mode: "",
+                    ship_co: "",
+                    freight: "",
+                    doc_type: "",
+                    feeder_vessel: "",
+                    mother_vessel: "",
+                    rcv_date: "",
+                    transport_doc_no: "",
+                    transport_doc_ref: "",
+                    transport_doc_date: "",
+                    weight: "",
+                    cbm: "",
+                    package: "",
+                    mother_voyage_no: "",
+                    feeder_voyage_no: "",
+                    fab_qty: "",
+                    f_value: "",
+                    acc_qty: "",
+                    acc_value: "",
+                    fcl: "",
+                    pi: [],
+                    container: [],
                 },
-            ],
-            port_list_single:'',
-            query: "",
-            selected: false,
-            selected_pi_no: "",
-            suggestions: { data: [] },
-            Fabric_field: false,
-            Accessories_field: false,
-        };
-    },
-
-    props: ["data"],
-
-    mounted() {},
-
-    created() {
-        this.resultData = this.data;
-        this.inputField.import_code = this.resultData.importCode;
-        this.inputField.import_master_id = this.resultData.import_master.id;
-
-        this.inputField.ilc_nbr = this.resultData.import_master.btb_master_id;
-        this.inputField.lc_number = this.resultData.btb_list[0].lc_number;
-        this.inputField.lc_status = this.resultData.btb_list[0].lc_status;
-        this.setIlcWiseBtbInfo();
-        this.inputField.country =
-            this.resultData.import_master.country_id != 0
-                ? parseInt(this.resultData.import_master.country_id)
-                : "";
-        this.getCountryWisePortData();
-        this.inputField.port =
-            this.resultData.import_master.port_id != 0
-                ? this.resultData.import_master.port_id
-                : "";
-        console.log(this.resultData);
-        this.inputField.ship_mode = 
-        this.resultData.ship_mode!=null?
-        this.resultData.ship_mode.shipping_mode_name:'';
-        console.log(this.inputField.ship_mode);
-
-        this.inputField.ship_co =
-        this.resultData.shipping_company!=null?
-        this.resultData.shipping_company.ship_company_name:'';
-
-        this.inputField.freight = this.resultData.import_master.freight;
-        this.inputField.doc_type = this.resultData.import_master.doc_type;
-        this.inputField.feeder_vessel =
-            this.resultData.feeder_vessel;
-        this.inputField.mother_vessel = this.resultData.mother_vessel;
-        this.inputField.rcv_date = this.resultData.import_master.doc_recv_date;
-        this.inputField.transport_doc_no =
-            this.resultData.import_master.transp_doc_no1;
-        this.inputField.transport_doc_ref =
-            this.resultData.import_master.transp_doc_no2;
-        this.inputField.transport_doc_date =
-            this.resultData.import_master.transp_doc_date;
-        this.inputField.weight = this.resultData.import_master.weight;
-        this.inputField.cbm = this.resultData.import_master.cubic_measurement;
-        this.inputField.package = this.resultData.import_master.package;
-        this.inputField.mother_voyage_no =
-            this.resultData.import_master.mother_voyage_vessel_no;
-        this.inputField.feeder_voyage_no =
-            this.resultData.import_master.feeder_voyage_vessel_no;
-
-       
-        this.inputField.fab_qty = this.resultData.import_master.fab_qty;
-        this.inputField.pkg_value = this.resultData.import_master.pkg_value;
-        this.inputField.f_uom = this.resultData.fab_uom;
-        this.inputField.f_value = this.resultData.import_master.fab_value;
-        this.inputField.f_currency = this.resultData.f_currency;
-
-        this.inputField.acc_qty = this.resultData.import_master.acc_qty;
-        this.inputField.acc_uom = this.resultData.acc_uom;
-        this.inputField.acc_value = this.resultData.import_master.acc_value;
-        this.inputField.acc_currency = this.resultData.acc_currency;
-        this.checkTotalQuantity();
-        this.inputField.fcl = this.resultData.import_master.fcl
-            ? parseInt(this.resultData.import_master.fcl)
-            : "";
-        this.inputField.container = this.resultData.import_child_container;
-
-        this.inputField.pi = this.resultData.import_child;
-        this.totalPiQty();
-        this.shipModeWiseBlDateNameAndField();
-    },
-    computed: {
-        filteredOptions() {
-            return [
-                {
-                    data: this.suggestions.data.filter((option) => {
-                        return (
-                            option.pi_no
-                                .toLowerCase()
-                                .indexOf(this.query.toLowerCase()) > -1
-                        );
-                    }),
-                },
-            ];
+                pi_input: [
+                    {
+                        inv_no: "",
+                        inv_date: "",
+                        pi_no: "",
+                        u_price: "",
+                        f_qty: "",
+                        value: "",
+                    },
+                ],
+                port_list_single: "",
+                query: "",
+                selected: false,
+                selected_pi_no: "",
+                suggestions: { data: [] },
+                Fabric_field: false,
+                Accessories_field: false,
+            };
         },
-    },
-    methods: {
+
+        props: ["data"],
+
+        mounted() {},
+
+        created() {
+            this.resultData = this.data;
+            this.inputField.import_code = this.resultData.importCode;
+            this.inputField.import_master_id = this.resultData.import_master.id;
+
+            this.inputField.ilc_nbr = this.resultData.import_master.btb_master_id;
+            this.inputField.lc_number = this.resultData.btb_list[0].lc_number;
+            this.inputField.lc_status = this.resultData.btb_list[0].lc_status;
+            this.setIlcWiseBtbInfo();
+            this.inputField.country = this.resultData.import_master.country_id != 0 ? parseInt(this.resultData.import_master.country_id) : "";
+            this.getCountryWisePortData();
+            this.inputField.port = this.resultData.import_master.port_id != 0 ? this.resultData.import_master.port_id : "";
+            this.inputField.last_shipment_date = this.resultData.last_shipment_date;
+            console.log('insurance_covernote_no',this.resultData.insurance_covernote_no)
+            this.inputField.insurance_covernote_no = this.resultData.insurance_covernote_no ? this.resultData.btb_list[0].insurance_cover_no.split(",") : null;
+
+            // console.log('last_shipment_date',this.resultData.last_shipment_date);
+            // console.log('insurance_covernote_no',this.resultData.insurance_covernote_no);
+
+            this.inputField.container_unstaff_date = this.resultData.import_master.container_unstaff_date;
+            this.inputField.vsl_berth = this.resultData.import_master.vsl_berth;
+            this.inputField.eta_ctg = this.resultData.import_master.eta_ctg;
+
+            this.inputField.ship_mode = this.resultData.ship_mode != null ? this.resultData.ship_mode.shipping_mode_name : "";
+            console.log(this.inputField.ship_mode);
+
+            this.inputField.ship_co = this.resultData.shipping_company != null ? this.resultData.shipping_company.ship_company_name : "";
+
+            this.inputField.freight = this.resultData.import_master.freight;
+            this.inputField.doc_type = this.resultData.import_master.doc_type;
+            this.inputField.feeder_vessel = this.resultData.feeder_vessel;
+            this.inputField.mother_vessel = this.resultData.mother_vessel;
+            this.inputField.rcv_date = this.resultData.import_master.doc_recv_date;
+            this.inputField.transport_doc_no = this.resultData.import_master.transp_doc_no1;
+            this.inputField.transport_doc_ref = this.resultData.import_master.transp_doc_no2;
+            this.inputField.transport_doc_date = this.resultData.import_master.transp_doc_date;
+            this.inputField.weight = this.resultData.import_master.weight;
+            this.inputField.cbm = this.resultData.import_master.cubic_measurement;
+            this.inputField.package = this.resultData.import_master.package;
+            this.inputField.mother_voyage_no = this.resultData.import_master.mother_voyage_vessel_no;
+            this.inputField.feeder_voyage_no = this.resultData.import_master.feeder_voyage_vessel_no;
+            this.inputField.buyer_list = this.resultData.buyer_list;
+
+            this.inputField.hs_code = this.resultData.hs_code;
+
+            this.inputField.fab_qty = this.resultData.import_master.fab_qty;
+            this.inputField.pkg_value = this.resultData.import_master.pkg_value;
+            this.inputField.f_uom = this.resultData.fab_uom;
+            this.inputField.f_value = this.resultData.import_master.fab_value;
+            this.inputField.f_currency = this.resultData.f_currency;
+            this.inputField.inv_no = this.resultData.import_master.inv_no;
+            this.inputField.inv_date = this.resultData.import_master.inv_date;
+
+            this.inputField.acc_qty = this.resultData.import_master.acc_qty;
+            this.inputField.acc_uom = this.resultData.acc_uom;
+            this.inputField.acc_value = this.resultData.import_master.acc_value;
+            this.inputField.acc_currency = this.resultData.acc_currency;
+
+            // this.inputField.acc_fab_qty = 0;
+            // this.inputField.acc_fab_value = 0;
+            this.checkTotalQuantity();
+            this.inputField.fcl = this.resultData.import_master.fcl ? parseInt(this.resultData.import_master.fcl) : "";
+
+            if (Object.values(this.resultData.import_child_container).length > 3) {
+                this.inputField.container = this.resultData.import_child_container.slice(-3);
+               
+            } else {
+                this.inputField.container = Object.values(this.resultData.import_child_container);
+              
+            }
+
+            this.inputField.container_size_one = this.inputField.container[0] ? this.inputField.container[0].container_name.concat("/", this.inputField.container[0].container_size) : "";
+            this.inputField.container_size_two = this.inputField.container[1] ? this.inputField.container[1].container_name.concat("/", this.inputField.container[1].container_size) : "";
+            this.inputField.container_size_three = this.inputField.container[2] ? this.inputField.container[2].container_name.concat("/", this.inputField.container[2].container_size) : "";
+            // {{this.inputField.container[0].container_name}}-{{this.inputField.container[0].container_size}},</div>
+            //                     <div class="col-3" style="font-size: 12px;">{{this.inputField.container[1].container_name}}-{{this.inputField.container[1].container_size}} &</div>
+            //                     <div class="col-3" style="font-size: 12px;">{{this.inputField.container[2].container_name}}-{{this.inputField.container[2].container_size}}</div>
+
+            this.inputField.pi = this.resultData.import_child;
+            this.totalPiQty();
+            this.shipModeWiseBlDateNameAndField();
+            console.log(this.inputField.item);
+            // if (this.inputField.item == "Fab, Acc") {
+                this.inputField.acc_fab_qty = parseInt(this.inputField.fab_qty) + parseInt(this.inputField.acc_qty);
+            //}
+            // if (this.inputField.item == "Fab") {
+            //     this.inputField.acc_fab_qty = this.inputField.fab_qty;
+            // }
+            // if (this.inputField.item == "Acc") {
+            //     this.inputField.acc_fab_qty = this.inputField.acc_qty;
+            // }
+        },
+        computed: {
+            filteredOptions() {
+                return [
+                    {
+                        data: this.suggestions.data.filter((option) => {
+                            return option.pi_no.toLowerCase().indexOf(this.query.toLowerCase()) > -1;
+                        }),
+                    },
+                ];
+            },
+        },
+        methods: {
             printFunction() {
                 var base_url = window.location.origin;
                 console.log(base_url + "/assets/css/your.css");
@@ -548,243 +489,219 @@ export default {
                 print.render(document.getElementById("printArea"));
             },
             totalPiQty() {
-            var totalQty = 0;
-            var totalValue = 0;
-            this.inputField.pi.forEach((val) => {
-                totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
-                totalValue += val.value ? parseFloat(val.value) : 0;
-            });
-            this.totalPiQuantity = totalQty;
-            this.totalPiValue = totalValue;
-            this.checkPiQtyAndInputedQty();
+                var totalQty = 0;
+                var totalValue = 0;
+                this.inputField.pi.forEach((val) => {
+                    totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
+                    totalValue += val.value ? parseFloat(val.value) : 0;
+                });
+                this.totalPiQuantity = totalQty;
+                this.totalPiValue = totalValue;
+                this.checkPiQtyAndInputedQty();
             },
             checkPiQtyAndInputedQty() {
-            if (
-                parseFloat(this.totalPiQuantity) >
-                parseFloat(this.total_inputed_qty)
-            ) {
-                this.totalPiInputedQtyCheck = true;
-            } else {
-                this.totalPiInputedQtyCheck = false;
-            }
-           },
+                if (parseFloat(this.totalPiQuantity) > parseFloat(this.total_inputed_qty)) {
+                    this.totalPiInputedQtyCheck = true;
+                } else {
+                    this.totalPiInputedQtyCheck = false;
+                }
+            },
             checkTotalQuantity() {
-            var fab_qty = this.inputField.fab_qty
-                ? parseFloat(this.inputField.fab_qty)
-                : 0;
-            var acc_qty = this.inputField.acc_qty
-                ? parseFloat(this.inputField.acc_qty)
-                : 0;
-            var total_amend_amount = this.inputField.total_amend_amount
-                ? parseFloat(this.inputField.total_amend_amount)
-                : 0;
-            this.total_inputed_qty = fab_qty + acc_qty;
-            if (fab_qty + acc_qty > total_amend_amount) {
-                this.totalQtyCheck = true;
-            } else {
-                this.totalQtyCheck = false;
-            }
-            this.checkPiQtyAndInputedQty();
-        },
-         shipModeWiseBlDateNameAndField() {
-            var shipping_mode_name = this.inputField.ship_mode;
-           
-        
-            this.doc_date = "B.L. Dt";
-            this.epz_ship_mode = false;
+                var fab_qty = this.inputField.fab_qty ? parseFloat(this.inputField.fab_qty) : 0;
+                var acc_qty = this.inputField.acc_qty ? parseFloat(this.inputField.acc_qty) : 0;
+                var total_amend_amount = this.inputField.total_amend_amount ? parseFloat(this.inputField.total_amend_amount) : 0;
+                this.total_inputed_qty = fab_qty + acc_qty;
+                if (fab_qty + acc_qty > total_amend_amount) {
+                    this.totalQtyCheck = true;
+                } else {
+                    this.totalQtyCheck = false;
+                }
+                this.checkPiQtyAndInputedQty();
+            },
+            shipModeWiseBlDateNameAndField() {
+                var shipping_mode_name = this.inputField.ship_mode;
 
-            if (shipping_mode_name == "Air") {
-                this.doc_date = "Air Way B.L. Dt";
-            }
-            else if (shipping_mode_name == "Sea") {
-                this.doc_date = "Sea B.L. Dt";
-            }  
-            else if (shipping_mode_name == "Truck") {
-                this.doc_date = "Truck Data";
-            } 
-            else if (shipping_mode_name == "Road") {
-                this.doc_date = "Road Data";
-            } 
-            else if (shipping_mode_name == "EPZ") {
-                this.epz_ship_mode = true;
-                this.inputField.country = "";
+                this.doc_date = "B.L. Dt";
+                this.epz_ship_mode = false;
+
+                if (shipping_mode_name == "Air") {
+                    this.doc_date = "Air Way B.L. Dt";
+                } else if (shipping_mode_name == "Sea") {
+                    this.doc_date = "Sea B.L. Dt";
+                } else if (shipping_mode_name == "Truck") {
+                    this.doc_date = "Truck Data";
+                } else if (shipping_mode_name == "Road") {
+                    this.doc_date = "Road Data";
+                } else if (shipping_mode_name == "EPZ") {
+                    this.epz_ship_mode = true;
+                    this.inputField.country = "";
+                    this.inputField.port = "";
+                    this.inputField.ship_co = "";
+                }
+            },
+            getCountryWisePortData() {
                 this.inputField.port = "";
-                this.inputField.ship_co = "";
-            }
-        },
-        getCountryWisePortData() {
-            this.inputField.port = "";
-            if (this.inputField.country) {
-                axios
-                    .get(
-                        "/commercial/import/local_chalan/getCountryWisePortData",
-                        {
+                if (this.inputField.country) {
+                    axios
+                        .get("/commercial/import/local_chalan/getCountryWisePortData", {
                             params: { cnt_id: this.inputField.country },
-                        }
-                    )
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            if (response.data.value.length == 0) {
-                                $.notify(
-                                    "This country has no port information!",
-                                    "error"
-                                );
+                        })
+                        .then((response) => {
+                            if (response.data.type === "success") {
+                                if (response.data.value.length == 0) {
+                                    $.notify("This country has no port information!", "error");
+                                }
+                                this.port_list = response.data.value;
+                                this.port_list_single = response.data.port_list;
                             }
-                            this.port_list = response.data.value;
-                            this.port_list_single = response.data.port_list;
+                        });
+                }
+            },
+            setIlcWiseBtbInfo() {
+                this.Accessories_field = false;
+                this.Fabric_field = false;
+                this.inputField.bbk_reference_no = "";
+                this.inputField.insurance_cover_no = "";
+                this.inputField.supplier = "";
+                this.inputField.unit = "";
+                this.inputField.file = "";
+                this.inputField.item = "";
+                this.inputField.bank = "";
+                this.inputField.total_amend_amount = "";
+                this.inputField.total_amend_value = "";
+                this.inputField.fab_qty = "";
+                this.inputField.f_uom = "";
+                this.inputField.f_value = "";
+                this.inputField.f_currency = "";
+                this.inputField.acc_qty = "";
+                this.inputField.acc_uom = "";
+                this.inputField.acc_value = "";
+                this.inputField.acc_currency = "";
+                this.totalQtyCheck = false;
+                this.total_inputed_qty = 0;
+                this.totalPiInputedQtyCheck = false;
+                this.inputField.pi = [];
+                if (this.inputField.ilc_nbr) {
+                    this.resultData.btb_list.forEach((val) => {
+                        if (val.id == this.inputField.ilc_nbr) {
+                            this.inputField.supplier = val.sup_name;
+                            this.inputField.unit = val.hr_unit_short_name;
+                            this.inputField.file = val.file_no;
+                            this.inputField.item = val.item_name;
+                            this.inputField.bank = val.bank_short_name;
+                            this.inputField.bbk_reference_no = val.bbk_reference_no;
+                            this.inputField.insurance_cover_no = val.insurance_cover_no;
+                            this.inputField.total_amend_amount = val.total_pi_qty;
+                            this.inputField.total_amend_value = val.total_amend_amount;
+                            if (val.item_ids) {
+                                val.item_ids.forEach((itemval) => {
+                                    if (itemval == "1") {
+                                        this.Fabric_field = true;
+                                    } else if (itemval == "2" || itemval == "3") {
+                                        this.Accessories_field = true;
+                                    }
+                                });
+                            }
                         }
                     });
-            }
+                }
+            },
         },
-        setIlcWiseBtbInfo() {
-            this.Accessories_field = false;
-            this.Fabric_field = false;
-            this.inputField.bbk_reference_no = "";
-            this.inputField.insurance_cover_no = "";
-            this.inputField.supplier = "";
-            this.inputField.unit = "";
-            this.inputField.file = "";
-            this.inputField.item = "";
-            this.inputField.bank = "";
-            this.inputField.total_amend_amount = "";
-            this.inputField.total_amend_value = "";
-            this.inputField.fab_qty = "";
-            this.inputField.f_uom = "";
-            this.inputField.f_value = "";
-            this.inputField.f_currency = "";
-            this.inputField.acc_qty = "";
-            this.inputField.acc_uom = "";
-            this.inputField.acc_value = "";
-            this.inputField.acc_currency = "";
-            this.totalQtyCheck = false;
-            this.total_inputed_qty = 0;
-            this.totalPiInputedQtyCheck = false;
-            this.inputField.pi = [];
-            if (this.inputField.ilc_nbr) {
-                this.resultData.btb_list.forEach((val) => {
-                    if (val.id == this.inputField.ilc_nbr) {
-                        this.inputField.supplier = val.sup_name;
-                        this.inputField.unit = val.hr_unit_short_name;
-                        this.inputField.file = val.file_no;
-                        this.inputField.item = val.item_name;
-                        this.inputField.bank = val.bank_short_name;
-                        this.inputField.bbk_reference_no = val.bbk_reference_no;
-                        this.inputField.insurance_cover_no =
-                            val.insurance_cover_no;
-                        this.inputField.total_amend_amount = val.total_pi_qty;
-                        this.inputField.total_amend_value =
-                            val.total_amend_amount;
-                        if (val.item_ids) {
-                            val.item_ids.forEach((itemval) => {
-                                if (itemval == "1") {
-                                    this.Fabric_field = true;
-                                } else if (itemval == "2" || itemval == "3") {
-                                    this.Accessories_field = true;
-                                }
-                            });
-                        }
-                    }
-                });
-            }
-        },
-       
-    },
-};
+    };
 </script>
 <style>
-.consignment-pi-table .v-select.select-data.vs--single.vs--searchable {
-    width: 95px;
-}
+    .consignment-pi-table .v-select.select-data.vs--single.vs--searchable {
+        width: 95px;
+    }
 
-.select-data .vs__selected-options {
-    white-space: nowrap;
-    flex-wrap: nowrap;
-    overflow: hidden;
-}
-.consignment-pi-table {
-    padding-top: 15px;
-    padding-left: 15px;
-    padding-right: 15px;
-}
-/* Chrome, Safari, Edge, Opera */
-input::-webkit-outer-spin-button,
-input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
+    .select-data .vs__selected-options {
+        white-space: nowrap;
+        flex-wrap: nowrap;
+        overflow: hidden;
+    }
+    .consignment-pi-table {
+        padding-top: 15px;
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    /* Chrome, Safari, Edge, Opera */
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
 
-/* Firefox */
-input[type="number"] {
-    -moz-appearance: textfield;
-}
+    /* Firefox */
+    input[type="number"] {
+        -moz-appearance: textfield;
+    }
 
-#autosuggest__input {
-    outline: none;
-    position: relative;
-    display: block;
-    border: 1px solid #616161;
-    padding: 10px;
-    width: 100%;
-    box-sizing: border-box;
-    -webkit-box-sizing: border-box;
-    -moz-box-sizing: border-box;
-}
+    #autosuggest__input {
+        outline: none;
+        position: relative;
+        display: block;
+        border: 1px solid #616161;
+        padding: 10px;
+        width: 100%;
+        box-sizing: border-box;
+        -webkit-box-sizing: border-box;
+        -moz-box-sizing: border-box;
+    }
 
-#autosuggest__input.autosuggest__input-open {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-}
+    #autosuggest__input.autosuggest__input-open {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
 
-.autosuggest__results-container {
-    position: relative;
-    width: 100%;
-}
+    .autosuggest__results-container {
+        position: relative;
+        width: 100%;
+    }
 
-.autosuggest__results {
-    font-weight: 300;
-    margin: 0;
-    position: absolute;
-    z-index: 10000001;
-    width: 100%;
-    border: 1px solid #e0e0e0;
-    border-bottom-left-radius: 4px;
-    border-bottom-right-radius: 4px;
-    background: white;
-    padding: 0px;
-}
+    .autosuggest__results {
+        font-weight: 300;
+        margin: 0;
+        position: absolute;
+        z-index: 10000001;
+        width: 100%;
+        border: 1px solid #e0e0e0;
+        border-bottom-left-radius: 4px;
+        border-bottom-right-radius: 4px;
+        background: white;
+        padding: 0px;
+    }
 
-.autosuggest__results ul {
-    list-style: none;
-    padding-left: 0;
-    margin: 0;
-}
+    .autosuggest__results ul {
+        list-style: none;
+        padding-left: 0;
+        margin: 0;
+    }
 
-.autosuggest__results .autosuggest__results-item {
-    cursor: pointer;
-    padding: 15px;
-}
+    .autosuggest__results .autosuggest__results-item {
+        cursor: pointer;
+        padding: 15px;
+    }
 
-#autosuggest ul:nth-child(1) > .autosuggest__results_title {
-    border-top: none;
-}
+    #autosuggest ul:nth-child(1) > .autosuggest__results_title {
+        border-top: none;
+    }
 
-.autosuggest__results .autosuggest__results_title {
-    color: gray;
-    font-size: 11px;
-    margin-left: 0;
-    padding: 15px 13px 5px;
-    border-top: 1px solid lightgray;
-}
+    .autosuggest__results .autosuggest__results_title {
+        color: gray;
+        font-size: 11px;
+        margin-left: 0;
+        padding: 15px 13px 5px;
+        border-top: 1px solid lightgray;
+    }
 
-.autosuggest__results .autosuggest__results-item:active,
-.autosuggest__results .autosuggest__results-item:hover,
-.autosuggest__results .autosuggest__results-item:focus,
-.autosuggest__results
-    .autosuggest__results-item.autosuggest__results-item--highlighted {
-    background-color: #f6f6f6;
-}
-.autosuggest__results ul {
-    height: 200px;
-    overflow: auto;
-}
+    .autosuggest__results .autosuggest__results-item:active,
+    .autosuggest__results .autosuggest__results-item:hover,
+    .autosuggest__results .autosuggest__results-item:focus,
+    .autosuggest__results .autosuggest__results-item.autosuggest__results-item--highlighted {
+        background-color: #f6f6f6;
+    }
+    .autosuggest__results ul {
+        height: 200px;
+        overflow: auto;
+    }
 </style>

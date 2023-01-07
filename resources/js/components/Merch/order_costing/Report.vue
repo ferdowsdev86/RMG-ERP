@@ -46,7 +46,7 @@
 		                                    		<h4 class="capilize">Fabric</h4> 
 		                                    	</td>
 		                                    	<td colspan="6">
-		                                    		<div class="add_item_new" v-if="lock_status">
+		                                    		<div class="add_item_new">
 		                                    			<button class="btn btn-sm btn-outline-success" @click="addItem('fabric')"><i class="ace-icon fa fa-plus f-16"></i> Add New Fabric</button>
 		                                    		</div>
 
@@ -63,7 +63,7 @@
 		                                <tbody is="draggable" :list="fields.fabric_bom" v-bind:element="'tbody'" v-on:move="rowMoved">
 		                                    <tr v-for="(fab,k) in fields.fabric_bom" v-bind:key="k">
 		                                    	<td class="">
-		                                    		<div class="custom-control custom-checkbox custom-control-inline move-checkbox" v-if="lock_status">
+		                                    		<div class="custom-control custom-checkbox custom-control-inline move-checkbox" v-if="fab.booking_status=='0'">
 						                              <input type="checkbox" class="custom-control-input" :id="'fabric-check-'+fab.mr_cat_item_id+fab.sl" v-model="area.fabric" :value="fab" @change="checkBoxChange('fabric')">
 						                              <label class="custom-control-label" :for="'fabric-check-'+fab.mr_cat_item_id+fab.sl"></label>
 						                           </div>
@@ -94,7 +94,7 @@
 		                                    		<h4 class="capilize">Trims</h4> 
 		                                    	</td>
 		                                    	<td colspan="6">
-		                                    		<div class="add_item_new" v-if="lock_status">
+		                                    		<div class="add_item_new">
 		                                    			<button class="btn btn-sm btn-outline-success" @click="addItem('trims')"><i class="ace-icon fa fa-plus f-16"></i> Add New Trims</button>
 		                                    		</div>
 
@@ -112,7 +112,7 @@
 		                                    <tr v-for="trims,k in fields.trims_bom" v-bind:key="k">
 		                                    	<td>
 		                                    		<!-- <button class="btn btn-sm btn-outline-danger" @click="removeRow('trims_bom', trims)"><i class="ace-icon fa fa-trash"></i></button> -->
-		                                    		<div class="custom-control custom-checkbox custom-control-inline move-checkbox" v-if="lock_status">
+		                                    		<div class="custom-control custom-checkbox custom-control-inline move-checkbox" v-if="trims.booking_status=='0'">
 						                              <input type="checkbox" class="custom-control-input" :id="'trims-check-'+trims.mr_cat_item_id+trims.sl" v-model="area.trims" :value="trims" @change="checkBoxChange('trims')">
 						                              <label class="custom-control-label" :for="'trims-check-'+trims.mr_cat_item_id+trims.sl"></label>
 						                           </div>
@@ -174,64 +174,64 @@
 												  </select>
 		                                    	</td>
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="spo.unit_price" @input="summaryChange" :id="'sp-input'+k" :readonly="lock_status === false">
+		                                    		<input type="number" step="any" class="form-control" v-model="spo.unit_price" @input="summaryChange" :id="'sp-input'+k">
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
 		                                    	<td colspan="4"><b>Testing Cost</b></td>
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.testing_cost" @input="summaryChange" :readonly="lock_status === false">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.testing_cost" @input="summaryChange">
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
 		                                    	<td colspan="4"><b>CM Cost</b></td>
 		                                    	
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.cm" @input="summaryChange" :readonly="lock_status === false">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.cm" @input="summaryChange">
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
 		                                    	<td colspan="4"><b>Commercial Cost</b></td>
 		                                    	
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.commercial_cost" @input="summaryChange" :readonly="lock_status === false">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.commercial_cost" @input="summaryChange">
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
 		                                    	<td colspan="4"><b>Inspection Cost</b></td>
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.inspection_cost" @input="summaryChange" :readonly="lock_status === false">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.inspection_cost" @input="summaryChange">
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
 		                                    	<td colspan="4"><b>Freight Cost</b></td>
 		                                    	
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.freight_cost" @input="summaryChange" :readonly="lock_status === false">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.freight_cost" @input="summaryChange">
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
 		                                    	<td colspan="4"><b>Courier Cost</b></td>
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.courier_cost" @input="summaryChange" :readonly="lock_status === false">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.courier_cost" @input="summaryChange">
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
 		                                    	<td colspan="4"><b>Certificate Cost</b></td>
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.certificate_cost" @input="summaryChange" :readonly="lock_status === false">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.certificate_cost" @input="summaryChange">
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
 		                                    	<td colspan="4"><b>Common HO Cost</b></td>
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.common_ho_cost" @input="summaryChange" :readonly="lock_status === false">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.common_ho_cost" @input="summaryChange" >
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
 		                                    	<td colspan="4"><b>TC Cost</b></td>
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.tc_cost" @input="summaryChange" :readonly="lock_status === false">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.tc_cost" @input="summaryChange" >
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
@@ -241,7 +241,7 @@
 		                                    <tr>
 		                                    	<td><b>Buyer FOB</b></td>
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.commission.buyer_comission_percent" @input="toSummaryChange" :readonly="lock_status === false">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.commission.buyer_comission_percent" @input="toSummaryChange">
 		                                    	</td>
 		                                    	<td>%</td>
 		                                    	<td>
@@ -252,7 +252,7 @@
 		                                    <tr>
 		                                    	<td><b>Agent FOB</b></td>
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.commission.agent_comission_percent" @input="toSummaryChange" :readonly="lock_status === false">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.commission.agent_comission_percent" @input="toSummaryChange">
 		                                    	</td>
 		                                    	<td>%</td>
 		                                    	<td><b>{{ fields.to_summary.agent_per_price }}</b></td>
@@ -284,7 +284,7 @@
 	                                    <button type="button" class="btn btn-outline-success pull-right" @click="saveAppCosting"> <i class="fa fa-save"></i> Save For Approval</button> 
 	                                </div>
 	                                <div v-else>
-	                                	<button type="button" class="btn btn-outline-primary" @click="saveCosting"> <i class="fa fa-save"></i> Save for Change</button> 
+	                                	<button type="button" class="btn btn-outline-primary" @click="saveAppCosting"> <i class="fa fa-save"></i> Save for Change</button> 
 	                                </div>
 	                    		</div>
 	                    	</div>
@@ -515,7 +515,7 @@
                         <div class="item_section">
 		                    <div class="row">
 		                    	<div class="col-2 br-1">
-		                    		<div class="form-group mb-2 report-section-fixed1" v-if="lock_status">
+		                    		<div class="form-group mb-2 report-section-fixed1" v-if="upItem.booking_status=='0'">
 			                            <label for="" class="m-0 fwb"><h5>Optional Column </h5></label> 
 			                            <hr class="mt-2"> 
 			                            <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column, k in availColumn">
@@ -528,7 +528,7 @@
 			                            <label for="" class="m-0 fwb"><h5>Dependency </h5></label> 
 			                            <hr class="mt-2"> 
 			                            <div class="custom-control custom-radio custom-radio-color-check" v-for="column, k in dependencyColumn">
-			                                <input type="radio" :value="k" :id="'update'+k" class="custom-control-input bg-primary" name="update_dependent_on" v-model="upItem.depends_on"> 
+			                                <input type="radio" :value="k" :id="'update'+k" class="custom-control-input bg-primary" name="update_dependent_on" v-model="upItem.depends_on" :disabled="upItem.booking_status=='0' ? false : true" > 
 			                                <label :for="'update'+k" class="custom-control-label capitalize">{{ column }}</label>
 			                            </div>
 			                        </div>
@@ -537,7 +537,7 @@
 		                    		<div class="row">
 		                    			<div class="col">
 		                    				<div class="form-group has-float-label has-required">
-		                    					<vue-autosuggest v-if="lock_status"
+		                    					<vue-autosuggest v-if="upItem.booking_status=='0'"
 		                                        v-model="upItem.item_name"
 		                                        :suggestions="filteredOptionsItem"
 		                                        @input="onItemChange('upItem')"
@@ -552,11 +552,11 @@
 		                    					<label for="item">Item</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label">
-		                    					<textarea id="remarks" v-model="upItem.item_description" rows="2" class="form-control" placeholder="Type Item Description... "></textarea>
+		                    					<textarea id="remarks" v-model="upItem.item_description" rows="2" class="form-control" placeholder="Type Item Description... " :readonly="upItem.booking_status=='0' ? false : true"></textarea>
 		                    					<label for="description">Item Description</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-		                    					<v-select v-model="upItem.supplier" :options="getSupplier" label="text" placeholder="Choose..." @input="onSupplierChange('upItem')" id="item-update-supplier" >
+		                    					<v-select v-model="upItem.supplier" :options="getSupplier" label="text" placeholder="Choose..." @input="onSupplierChange('upItem')" id="item-update-supplier" :disabled="upItem.booking_status=='0' ? false : true">
 			                                        <template slot="option.id" slot-scope="option">
 			                                          <div style="display: flex; align-items: baseline">
 			                                            <p>{{ option.text }}</p>
@@ -566,7 +566,7 @@
 		                    					<label for="supplier">Supplier</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label">
-		                    					<v-select v-model="upItem.article" :options="getArticle" label="text" placeholder="Choose..." id="item-update-article">
+		                    					<v-select v-model="upItem.article" :options="getArticle" label="text" placeholder="Choose..." id="item-update-article" :disabled="upItem.booking_status=='0' ? false : true">
 			                                        <template slot="option.id" slot-scope="option">
 			                                          <div style="display: flex; align-items: baseline">
 			                                            <p>{{ option.text }}</p>
@@ -579,7 +579,7 @@
 		                    			</div>
 		                    			<div class="col">
 		                    				<div class="form-group has-float-label">
-		                    					<v-select v-model="upItem.color" :options="data.getColor" label="text" placeholder="Choose..." >
+		                    					<v-select v-model="upItem.color" :options="data.getColor" label="text" placeholder="Choose..." :disabled="upItem.booking_status=='0' ? false : true">
 			                                        <template slot="option.id" slot-scope="option">
 			                                          <div style="display: flex; align-items: baseline">
 			                                            <p>{{ option.text }}</p>
@@ -589,16 +589,16 @@
 		                    					<label for="clr_id"> {{ categtoryType.category === '1'?'Color':'Shade' }}</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label" v-if="upItem.item_name === 'Zipper'">
-		                    					<input type="text" class="form-control" v-model="upItem.garment_size">
+		                    					<input type="text" class="form-control" v-model="upItem.garment_size" :readonly="upItem.booking_status=='0' ? false : true">
 		                    					<label for="update-garment-size">Garment Size</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label" v-if="upItem.item_name === 'Thread'">
-		                    					<input type="text" class="form-control" v-model="upItem.tex_count">
+		                    					<input type="text" class="form-control" v-model="upItem.tex_count" :readonly="upItem.booking_status=='0' ? false : true">
 		                    					<label for="update-tex-count">Tex/Count</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label">
-		                    					<input v-if="upItem.item_name === 'Thread'" type="text" class="form-control" v-model="upItem.size" @input="calPerValue('upItem')">
-		                    					<input v-else type="text" class="form-control" v-model="upItem.size">
+		                    					<input v-if="upItem.item_name === 'Thread'" type="text" class="form-control" v-model="upItem.size" @input="calPerValue('upItem')" :readonly="upItem.booking_status=='0' ? false : true">
+		                    					<input v-else type="text" class="form-control" v-model="upItem.size" :readonly="upItem.booking_status=='0' ? false : true">
 		                    					<label for="size">
 		                    						<span v-if="categtoryType.category === '1'">Width</span>
 		                    						<span v-else-if="upItem.item_name === 'Zipper'">Zipper Measurements</span>
@@ -607,12 +607,12 @@
 		                    					</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label" v-if="categtoryType.category !== '1' && upItem.item_name === 'Thread'">
-		                    					<v-select v-model="upItem.thread_brand" :options="getThreadBrand" placeholder="Choose..." id="item-thread-brand">
+		                    					<v-select v-model="upItem.thread_brand" :options="getThreadBrand" placeholder="Choose..." id="item-thread-brand" :disabled="upItem.booking_status=='0' ? false : true">
 			                                    </v-select>
 		                    					<label for="thread_brand">Thread Brand</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-		                    					<v-select v-model="upItem.unit_of_measurement" :options="data.getUom" label="measurement_name" placeholder="Choose..." required id="item-update-uom" @input="calPerValue('upItem')">
+		                    					<v-select v-model="upItem.unit_of_measurement" :options="data.getUom" label="measurement_name" placeholder="Choose..." required id="item-update-uom" @input="calPerValue('upItem')" :disabled="upItem.booking_status=='0' ? false : true">
 			                                        <template slot="option.id" slot-scope="option">
 			                                          <div style="display: flex; align-items: baseline">
 			                                            <p>{{ option.measurement_name }}</p>
@@ -622,11 +622,12 @@
 		                    					<label for="uom">UOM</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-		                    					<input type="text" class="form-control" v-model="upItem.consumption" @input="calPerValue('upItem')" :readonly="lock_status === false">
+												<input type="text" class="form-control" v-model="upItem.consumption" @input="calPerValue('upItem')"
+													:readonly="upItem.booking_status=='0' ? false : true">
 		                    					<label for="consumption">Consumption</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-		                    					<input type="text" class="form-control" v-model="upItem.extra_percent" @input="calPerValue('upItem')" :readonly="lock_status === false">
+		                    					<input type="text" class="form-control" v-model="upItem.extra_percent" @input="calPerValue('upItem')" :readonly="upItem.booking_status=='0' ? false : true">
 		                    					
 		                    					<label for="size">Extra (%)</label>
 		                    				</div>
@@ -641,16 +642,16 @@
 		                    					<label for="size">Unit Consumption</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-		                    					<input type="number" class="form-control" v-model="upItem.garments_qty" @input="calPerValue('upItem')" id="update-garment-qty" required :readonly="lock_status === false">
+		                    					<input type="number" class="form-control" v-model="upItem.garments_qty" @input="calPerValue('upItem')" id="update-garment-qty" required :readonly="upItem.booking_status=='0' ? false : true">
 		                    					<label for="update-garment-qty">Garments Qty</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label">
-		                    					<v-select v-model="upItem.bom_term" :options="getTerms" placeholder="Choose..." >
+		                    					<v-select v-model="upItem.bom_term" :options="getTerms" placeholder="Choose..." :disabled="upItem.booking_status=='0' ? false : true">
 			                                    </v-select>
 		                    					<label for="color">Terms</label>
 		                    				</div>
 		                    				
-		                    				<div v-if="lock_status">
+		                    				<div v-if="upItem.booking_status=='0'">
 		                    					<div class="form-group has-float-label" v-if="availColumn.fob || upItem.precost_fob > 0">
 			                    					<input type="text" class="form-control" v-model="upItem.precost_fob" @input="calPerValue('upItem')">
 			                    					<label for="size">FOB Price</label>
@@ -833,6 +834,7 @@
             	'1': 'Color',
             	'2': 'Size',
             	'3': 'Color & Size',
+            	'4': 'Country',
             	'0': 'None',
             },
             categtoryType:{},

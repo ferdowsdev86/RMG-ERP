@@ -352,7 +352,9 @@
                                     <br>
                                     <p>ধন্যবাদান্তে,</p>
                                     <br>
+                                    @if($info->as_unit_id == 2)
                                     <b id="firsrtManagerSignature">{{$firstManagerBan->signature??''}}</b>
+                                    @endif
                                     <br>
                                     <b id="firsrtManagerName"> {{$firstManagerBan->name??''}}</b>
                                     <p id="firsrtManagerDeg">{{$firstManagerBan->designation??''}}, {{ $firstManagerBan->department??''}}</p>
@@ -420,7 +422,9 @@
                                     <br>
                                     <p>ধন্যবাদান্তে,</p>
                                     <br>
+                                    @if($info->as_unit_id == 2)
                                     <b id="secondManagerSignature">{{ $secondManagerBan->signature??''}}</b>
+                                    @endif
                                     <br>
                                     <b id="secondManagerName"> {{ $secondManagerBan->name??''}}</b>
                                     <p id="secondManagerDeg">{{ $secondManagerBan->designation??''}},{{ $secondManagerBan->department??''}}</p>
@@ -490,7 +494,9 @@
                                     <br>
                                     <p>ধন্যবাদান্তে,</p>
                                     <br>
+                                    @if($info->as_unit_id == 2)
                                     <b id="thirdManagerSignature"></b>
+                                    @endif
                                     <br>
                                     <b id="thirdManagerName"></b>
                                     <p id="thirdManagerDeg"></p>

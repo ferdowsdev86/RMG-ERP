@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Commercial\Import\PI;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Commercial\CmPiMaster;
 use DB;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 
 class RevisionController extends Controller
 {
@@ -24,6 +26,10 @@ class RevisionController extends Controller
         ->leftJoin('hr_unit as u','bm.unit_id','=','u.hr_unit_id')
         ->where('bm.id',$id)
         ->first();
+        if($pi_master->revision_status == 0){
+            $pi_master->pi_no = $pi_master->pi_no.'R';
+            $pi_master->pi_revision_value = $pi_master->total_pi_value;
+        }
         $piDetails = DB::table('cm_pi_details as p')
             ->select('p.*','b.mr_booking_id','b.art_id','o.mr_season_se_id','s.sup_name','o.order_code','uom.measurement_short_name as uom_name')
             ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
@@ -231,18 +237,163 @@ class RevisionController extends Controller
                             });
                     }else{
                         $q->po_size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
+                        if(count($q->po_size_details) > 0){
+                            $q->po_size_details = collect($q->po_size_details)->map(function($s)use($pi_master){
+                                if($pi_master->revision_status == 0){
+                                    $s->pi_revision_price = $s->pi_price;
+                                    $s->pi_revision_value = $s->pi_value;
+                                    return $s;
+                                }
+                            }); 
+                        }
                     }
                 }
+            }
+            if($pi_master->revision_status == 0){
+                $q->pi_revision_price = $q->pi_unit_price;
+                $q->pi_revision_value = $q->pi_value;
             }
             return $q;
         })->filter();
 
         $pi_master->piDetails = $piDetails;
         $pi_master->item_name = collect($piDetails)->first()->item_name;
+
+        $pi_files = DB::table('mr_file')->where('subject_id', $id)->where('subject_type', 'PI-REVISED')->get();
+        collect($pi_files)->map(function ($q, $k) {
+            $filename = explode('-', $q->file);
+            $q->filename = $filename[array_key_last($filename)];
+            return $q;
+        });
+        $data['pi_revised_files'] = $pi_files->chunk(4);
+        
         $data['pi_data'] = $pi_master;
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         // dd($data);
         return view('commercial.import.pi.revision',compact('data'));
 
+    }
+
+    public function store(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $input = collect(json_decode($request->getdata))->toArray();
+            // process pi master
+            $pi = CmPiMaster::findOrFail($input['id']);
+            $pi_master_id = $pi->id;
+            foreach ($input['piDetails'] as $bookingdetail) {
+                $bookingdetail = collect($bookingdetail)->toArray();
+                DB::table('cm_pi_details')
+                ->where('id', $bookingdetail['id'])
+                ->update([
+                    'pi_revision_value'=> $bookingdetail['pi_revision_value']
+                ]);
+
+                if($bookingdetail['depends_on'] == '1' || $bookingdetail['depends_on'] == '2'){
+                    foreach ($bookingdetail['po_size_details'] as $key => $po) {
+                        if($po['pi_qty'] > 0){
+                            DB::table('cm_pi_size_details')
+                            ->where('id', $po['id'])
+                            ->update([
+                                'pi_revision_price' => $po['pi_revision_price'],
+                                'pi_revision_value' => $po['pi_revision_value'],
+                                'updated_at' => date('Y-m-d H:i:s')
+                            ]);
+                        }
+
+                    }
+                }
+                else if($bookingdetail['depends_on'] == '3'){
+                    foreach ($bookingdetail['po_size_details'] as $key => $po) {
+                        foreach ($po as $key => $value) {
+                            DB::table('cm_pi_size_details')
+                            ->where('id', $value['id'])
+                            ->update([
+                                'pi_revision_price' => $value['pi_revision_price'],
+                                'pi_revision_value' => $value['pi_revision_value'],
+                                'updated_at' => date('Y-m-d H:i:s')
+                            ]);
+
+                        }
+
+                    }
+                }
+            }
+
+            $pi->update([
+                "revision_status" => 1,
+                "total_pi_value" => $input['pi_revision_value'],
+                "pi_no" => $input['pi_no'],
+                'updated_by' => auth()->user()->id
+            ]);
+
+            foreach ($request->files as $files) {
+                $mr_file_data = [];
+                foreach ($files as $file) {
+                    $filename = time() . "-" . $file->getClientOriginalName();
+
+                    $directory = 'assets/files/pi/' . date("Y") . '/' . date("m") . '/' . date("d") . '/';
+                    if (!is_dir($directory)) {
+                        mkdir($directory, 0755, true);
+                    }
+                    $directory = '/' . $directory;
+                    $file->move(public_path($directory), $filename);
+
+                    $dir = $directory . $filename;
+
+                    $mr_file_data[] = [
+                        'subject_id' => $input['id'],
+                        'subject_type' => 'PI-REVISED',
+                        'file' => $dir,
+                    ];
+
+                }
+                DB::table('mr_file')->insert($mr_file_data);
+            }
+            
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'][] = 'Successfully Update';
+            $data['url'] = url("commercial/import/pi/pi_forwarding_list");
+            return response($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'][] = $e->getMessage();
+            return response($data);
+        }
+    }
+    public function downloadFile($id)
+    {
+        $fileName = DB::table('mr_file')->where('id', $id)->first()->file ?? '';
+
+        if (File::exists(public_path($fileName))) {
+            return response()->download(public_path($fileName));
+        }
+        toastr()->error('File not Found');
+        return back();
+    }
+    public function deleteFile($id)
+    {
+        DB::beginTransaction();
+        try {
+            $pi_file = DB::table('mr_file')->where('id', $id)->first();
+            if (File::exists(public_path($pi_file->file))) {
+                File::delete(public_path($pi_file->file));
+            }
+
+            DB::table('mr_file')->where('id', $id)->delete();
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully File delete';
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
     }
 }

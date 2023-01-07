@@ -19,130 +19,26 @@ class ReportBuilderController extends Controller
 
     public function index(Request $request)
     {
-        $data['lastSegment']                = request()->segment(count(request()->segments()));
-        $data['input']                      = $request->all();
-        $data['export_report_from_date']    = date('Y-m-d',strtotime('-180 days',strtotime(date('Y-m-d'))));
-        $data['export_report_to_date']      = date('Y-m-d');
-        $data['units']                      = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get();
-        $data['erp_banks']                  = DB::table('bank')->select('id','bank_name')->get();
-        $data['banks']                      = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
-        $data['export_master']              = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
-        $data['lc_no']                      = DB::table('mbmcomm.btb_master')->select('lc_number','id')->whereNotNull('lc_number')->get();
-        $data['oracle_files']               = DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
-        $data['erp_files']                  = DB::table('cm_file')->select('id','file_no')->get();
+        $data['lastSegment'] = request()->segment(count(request()->segments()));
+        $data['input'] = $request->all();
+        $data['export_report_from_date'] = date('Y-m-d',strtotime('-180 days',strtotime(date('Y-m-d'))));
+        $data['export_report_to_date'] = date('Y-m-d');
+        $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get();
+        $data['erp_banks'] = DB::table('bank')->select('id','bank_name')->get();
+        $data['export_master'] = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
+        $data['lc_no'] = DB::table('mbmcomm.btb_master')->select('lc_number','id')->whereNotNull('lc_number')->get();
+
+        $data['erp_files'] = DB::table('cm_file')->select('id','file_no')->get();
         $data['from_month_year'] = date('Y-m-d');
         $data['to_month_year']   = date("Y-m-d", strtotime("+4 month", strtotime($data['from_month_year'])));
-        // dd(DB::connection('oracle')->select(DB::raw("SELECT a.* FROM expected_recevable AS a WHERE to_char(gdd+10+ NUMTODSINTERVAL((SELECT n.AGEING
-        //  FROM byer_payment_plan AS n WHERE n.BUYER_NAME=a.byr),'DAY'),'yyyy-mm-dd') BETWEEN '2023-01-01' AND '2023-01-31'")));
+        // try {
 
-    //     dd(DB::connection('oracle')
-    //     ->table('V_EXPORT_PMT_REC as a')
-    //     ->select('a.*')
-    //     ->whereRaw("to_char(nvl(a.EX_FTY,a.INVDT) + NUMTODSINTERVAL(a.EXPECTED_BL_DATE,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",['2023-01-01','2023-01-31'])
-    //     ->get()
-    // );
-    //     dd(DB::connection('oracle')->select(
-    //         DB::raw("SELECT A.*, to_char(nvl(a.EX_FTY,a.INVDT) + NUMTODSINTERVAL(a.EXPECTED_BL_DATE,'DAY'),'yyyy-mm-dd') AS EXPECTED_PMT_DATE FROM V_EXPORT_PMT_REC A")));
-
-        // $mbm_order_list =  DB::connection('oracle')->table('mbm_order as a')
-        //         ->join('byer_payment_plan as b','a.byr','b.buyer_name')
-        //         ->select('a.*')
-        //         ->whereRaw("to_char(a.gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",['2023-01-01','2023-01-31'])
-        //         ->get();
-
-        // $mbm_erp_orders = DB::table('mr_order_entry')->select('order_id','mr_style_stl_id as stl_id','order_code','order_qty')
-        // ->whereIn('order_code',collect($mbm_order_list)->pluck('mbm_order')->all())->get();
-
-        // $mbmOrderFob = DB::table('mr_order_bom_other_costing')->select('mr_order_entry_order_id', 'cm as orderCM', 'agent_fob as orderFob')
-        // ->whereIn('mr_order_entry_order_id', collect($mbm_erp_orders)->pluck('order_id')->all())->get()->keyBy('mr_order_entry_order_id');
-
-        // $mbmErpOrders = collect($mbm_order_list)->map(function($q) use ($mbmOrderFob){
-        //     $q->fob = $mbmOrderFob[$q->erp_id]->orderFob ?? 0;
-        //     $q->total_order_fob = $q->qty * $q->fob;
-        //     return $q;
-        // });
-        //77777
-        // dd(DB::connection('oracle')->table('BYER_PAYMENT_PLAN')->get());
-        // $expected_orders = DB::connection('oracle')->table('v_exp_recevible as a')
-        // ->select('a.*',DB::raw("to_char(a.gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
-        // ->leftjoin('BYER_PAYMENT_PLAN as b','a.byr','=','b.buyer_name')
-        // ->whereRaw("to_char(a.gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",['2023-01-01','2023-01-31'])
-        // ->get();
-        //     // dd($expected_orders);
-        // // $erp_orders = DB::table('mr_order_entry')->select('order_id','mr_style_stl_id as stl_id','order_code','order_qty')
-        // // ->whereIn('order_code',collect($expected_orders)->pluck('mbm_order')->all())->get();
-
-        // $orderFob = DB::table('mr_order_bom_other_costing as bm')
-        // ->join('mr_order_entry as o','bm.mr_order_entry_order_id','o.order_id')
-        // ->select('bm.mr_order_entry_order_id', 'o.order_code','bm.cm as orderCM', 'bm.agent_fob as orderFob')
-        // ->whereIn('o.order_code', collect($expected_orders)->pluck('mbm_order')->all())->get()->keyBy('order_code');
-
-        // $erp_orders = collect($expected_orders)->map(function($q) use ($orderFob){
-        //     $q->fob = $orderFob[$q->mbm_order]->orderFob ?? 0;
-        //     $q->total_order_fob = $q->qty * $q->fob;
-        //     return $q;
-        // });
-        // // dd(collect($erp_orders)->sum('total_order_fob'));
-        // // // dd(collect($expected_orders)->where('mbm_order','23WISAN002'),
-        // // DB::connection('oracle')
-        // // ->table('V_EXPORT_PMT_REC as a')
-        // // ->select('a.*')
-        // // ->where('a.mbm_order','23WISAN002')
-        // // ->whereRaw("to_char(nvl(a.EX_FTY,a.INVDT) + NUMTODSINTERVAL(a.EXPECTED_BL_DATE,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",['2023-01-01','2023-01-31'])
-        // // ->get();
-
-        // // dd(DB::connection('oracle')
-        // // ->table('V_EXPORT_PMT_REC as a')
-        // // ->select('a.*')
-        // // ->whereRaw("to_char(nvl(a.EX_FTY,a.INVDT) + NUMTODSINTERVAL(a.EXPECTED_BL_DATE,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",['2023-01-01','2023-01-31'])
-        // // ->get());
-
-        // $comm_orders = collect(
-        //     DB::connection('oracle')
-        // ->table('V_EXPORT_PMT_REC as a')
-        // ->select('a.*')
-        // ->whereRaw("to_char(nvl(a.EX_FTY,a.INVDT) + NUMTODSINTERVAL(a.EXPECTED_BL_DATE,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",['2023-01-01','2023-01-31'])
-        // ->get()
-        // )->pluck('mbm_order')->unique()->all();
-
-        // $merch_orders = collect($expected_orders)->pluck('mbm_order')->unique()->all();
-
-        // $missing_com_orders = array_diff($merch_orders,$comm_orders);
-
-        // $com_missing_orders = collect($erp_orders)->whereNotIn('mbm_order',$comm_orders);
-
-        // dd($com_missing_orders);
-        // // dd(array_diff($merch_orders,$comm_orders));
-
-        // // dd(
-        // //     collect($mbm_order_list)->count(),
-        // // collect($expected_orders)->pluck('mbm_order')->unique()->count(),
-        // // collect($mbmErpOrders)->whereIn('mbm_order',collect($expected_orders)->pluck('mbm_order')->unique()->all())->count(),
-
-        // // collect($mbm_order_list)->whereNotIn('mbm_order',collect($expected_orders)->pluck('mbm_order')->unique()->all())->count(),
-
-        // // collect($erp_orders)->sum('total_order_fob'),
-        // // collect($mbmErpOrders)->whereIn('mbm_order',collect($expected_orders)->pluck('mbm_order')->unique()->all())->sum('total_order_fob'),
-        // // collect($mbmErpOrders)->whereNotIn('mbm_order',collect($expected_orders)->pluck('mbm_order')->unique()->all())->sum('total_order_fob'),
-        // // array_diff(collect($mbm_order_list)->pluck('mbm_order')->all(),collect($expected_orders)->pluck('mbm_order')->unique()->all()),
-        // // );
-
-
-        // $expected = DB::connection('oracle')->select(DB::raw("SELECT SUBSTR(a.fno,1,1) UNIT , a.BNK ,
-        // sum(a.VALUE) export_proble_amount,a.EX_FTY,a.EXPECTED_BL_DATE,
-        // to_char(nvl(a.EX_FTY,a.INVDT) + NUMTODSINTERVAL(a.EXPECTED_BL_DATE,'DAY'),'yyyy-mm-dd') AS exp_date
-        // FROM buyer_payment_plan a
-        // WHERE  to_char(nvl(a.EX_FTY,a.INVDT) + NUMTODSINTERVAL(a.EXPECTED_BL_DATE,'DAY'),'yyyy-mm-dd') BETWEEN '2023-01-01' AND '2023-01-31'
-        // GROUP BY to_char(nvl(a.EX_FTY,a.INVDT) + NUMTODSINTERVAL(a.EXPECTED_BL_DATE,'DAY'),'yyyy-mm-dd'),
-        // SUBSTR(a.fno,1,1),a.BNK,a.EX_FTY,a.EXPECTED_BL_DATE"));
-        // dd(
-        //     collect($erp_orders)->sum('total_order_fob'),
-        //     collect($com_missing_orders)->sum('total_order_fob'),
-        //     collect($expected)->sum('export_proble_amount'),
-        //     (collect($com_missing_orders)->sum('total_order_fob') + collect($expected)->sum('export_proble_amount'))
-        // );
-        // //9999
-
+        // } catch (\Exception $e) {
+        //     $data['oracle_files']  = [];
+        //     $data['banks'] = [];
+        // }
+        $data['oracle_files']  = DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
+        $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
         return view('commercial.reports.index', compact('data'));
     }
 

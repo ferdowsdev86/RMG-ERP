@@ -475,7 +475,6 @@ class OrderBookingController extends Controller
                     $b->booking_value = number_format($b->booking_unit_price * $b->booking_qty, 4, '.', '');
                     return $b;
                 });
-
         }else{
 
             $purchaseOrder = DB::table('mr_purchase_order')
@@ -669,7 +668,7 @@ class OrderBookingController extends Controller
                                     $cs->req_qty = collect($bd_data->poSize)->sum('req_qty');
                                 }
 
-                                $cs->booking_qty = $cs->req_qty;
+                                $cs->booking_qty = $bdetails->qty??$cs->req_qty;
                                 $cs->booking_max_qty = $cs->req_qty;
 
 
@@ -1194,7 +1193,9 @@ class OrderBookingController extends Controller
             $getItems = $this->bookingPiService->filteredOrderItemsList($request);
             // $getItems = $this->bookingPiService->filteredOrderList($request);
             $getItems = collect($getItems)->where('order_type',1)->where('precost_req_qty', '>', 0);
-            $data['getItems'] = collect($getItems)->sortBy('mr_material_category_mcat_id');
+            //$data['getItems'] = collect($getItems)->sortBy('mr_material_category_mcat_id');
+            $data['getItems'] = collect($getItems)->SortByDesc('order_delivery_date');
+          
             return response()->json($data);
         } catch (\Exception $e) {
             $data['type'] = 'error';
@@ -2650,9 +2651,11 @@ class OrderBookingController extends Controller
                     $total_booking_value += $details['orderBom']['total_booking_value']??0;
                 }
             }
-
-
-
+            if(isset($request->cal_summary['value'])){
+                $total_booking_qty = $request->cal_summary['qty'];
+                $total_booking_value = $request->cal_summary['value'];
+            }
+            
             $bookingID = $randOrder.date('ymd').$request->booking_supplier_id;
             $costingSupplier = is_array($request->supplier_id)?implode(",",$request->supplier_id):$request->supplier_id;
             // dd($request->data);
@@ -2838,7 +2841,11 @@ class OrderBookingController extends Controller
                 }
             }
 
-
+            if(isset($request->cal_summary['value'])){
+                $total_booking_qty = $request->cal_summary['qty'];
+                $total_booking_value = $request->cal_summary['value'];
+            }
+            
             $booking_master = MrBookingMaster::findOrFail($request->booking_master['id']);
             if($booking_master)
             {

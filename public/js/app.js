@@ -27063,8 +27063,9 @@ __webpack_require__.r(__webpack_exports__);
     this.getCountryWisePortData();
     this.inputField.port = this.resultData.import_master.port_id != 0 ? this.resultData.import_master.port_id : "";
     this.inputField.last_shipment_date = this.resultData.last_shipment_date;
-    console.log('insurance_covernote_no', this.resultData.insurance_covernote_no);
-    this.inputField.insurance_covernote_no = this.resultData.insurance_covernote_no ? this.resultData.btb_list[0].insurance_cover_no.split(",") : null; // console.log('last_shipment_date',this.resultData.last_shipment_date);
+    this.inputField.insurance_covernote = this.resultData.insurance_covernote;
+    console.log('insurance_covernote_no', this.resultData.insurance_covernote); // this.inputField.insurance_covernote_no = this.resultData.insurance_covernote_no ? this.resultData.btb_list[0].insurance_cover_no.split(",") : null;
+    // console.log('last_shipment_date',this.resultData.last_shipment_date);
     // console.log('insurance_covernote_no',this.resultData.insurance_covernote_no);
 
     this.inputField.container_unstaff_date = this.resultData.import_master.container_unstaff_date;
@@ -141844,26 +141845,26 @@ var render = function render() {
       height: "25px !important",
       width: "50%"
     }
-  }, [_vm._v("\n                                    " + _vm._s(_vm.inputField.insurance_covernote_no[0] != null ? _vm.inputField.insurance_covernote_no[0] : "") + "\n                                ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                    " + _vm._s(_vm.inputField.insurance_covernote[0] != null ? _vm.inputField.insurance_covernote[0].covernote_no : "") + "\n                                ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "text-align": "center",
       border: "1px solid #b7b5b5 !important",
       height: "25px !important",
       width: "50%"
     }
-  }, [_vm._v("\n                                    " + _vm._s(_vm.inputField.insurance_covernote_no[1] != null ? _vm.inputField.insurance_covernote_no[1] : "") + "\n                                ")])]), _vm._v(" "), _c("tr", [_c("th", {
+  }, [_vm._v("\n                                    " + _vm._s(_vm.inputField.insurance_covernote[1] != null ? _vm.inputField.insurance_covernote[1].covernote_no : "") + "\n                                ")])]), _vm._v(" "), _c("tr", [_c("th", {
     staticStyle: {
       "text-align": "center",
       border: "1px solid #b7b5b5 !important",
       height: "25px !important"
     }
-  }, [_vm._v(_vm._s(_vm.inputField.insurance_covernote_no[2] != null ? _vm.inputField.insurance_covernote_no[2] : ""))]), _vm._v(" "), _c("th", {
+  }, [_vm._v(_vm._s(_vm.inputField.insurance_covernote[2] != null ? _vm.inputField.insurance_covernote[2].covernote_no : ""))]), _vm._v(" "), _c("th", {
     staticStyle: {
       "text-align": "center",
       border: "1px solid #b7b5b5 !important",
       height: "25px !important"
     }
-  }, [_vm._v(_vm._s(_vm.inputField.insurance_covernote_no[3] != null ? _vm.inputField.insurance_covernote_no[3] : ""))])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.inputField.insurance_covernote[3] != null ? _vm.inputField.insurance_covernote[3].covernote_no : ""))])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_vm._m(4), _vm._v(" "), _c("div", {
     staticClass: "col-12"
@@ -225566,7 +225567,7 @@ var render = function render() {
     staticClass: "text-left"
   }, [_vm._m(0), _vm._v(" "), _c("div", {
     staticClass: "row"
-  }, [_c("div", {
+  }, [_vm.attributes.supplier_name_edit ? _c("div", {
     staticClass: "col-3 p-1"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
@@ -225586,6 +225587,44 @@ var render = function render() {
       id: "o_i_name",
       placeholder: "Name",
       autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.sup_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "sup_name", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "name"
+    }
+  }, [_vm._v("Name")]), _vm._v(" "), _vm.errors.sup_name ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.sup_name[0]))]) : _vm._e()])]) : _c("div", {
+    staticClass: "col-3 p-1"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.sup_name,
+      expression: "fields.sup_name"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "o_i_name",
+      placeholder: "Name",
+      autocomplete: "off",
+      readonly: ""
     },
     domProps: {
       value: _vm.fields.sup_name

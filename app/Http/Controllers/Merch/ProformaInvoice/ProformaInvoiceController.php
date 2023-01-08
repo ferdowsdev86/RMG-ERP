@@ -159,7 +159,7 @@ class ProformaInvoiceController extends Controller
         $view_booking = auth()->user()->can("View Booking");
         $order_list = auth()->user()->can("Order List");
         $delete_pi = auth()->user()->can("Delete PI");
-       
+
         $data = DB::table("cm_pi_master as a")
             ->leftJoin(
                 "mbmcomm.setup_shipping_mode as sm",
@@ -191,21 +191,33 @@ class ProformaInvoiceController extends Controller
         $order_ids = collect($order_ids)
             ->groupBy("pi_id", true)
             ->map(function ($q) {
-                return collect($q)->pluck("order_id");
+                return collect($q)->first()->order_id;
             });
 
-        $sales_contract = DB::table("cm_sales_contract_order as sco")
-            ->leftJoin(
-                "cm_sales_contract as sc",
-                "sco.cm_sales_contract_id",
-                "sc.id"
-            )
-            ->select(
-                "sc.lc_contract_no",
-                "sc.id",
-                "sco.mr_order_entry_order_id"
-            )
-            ->get();
+        $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+        ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+        ->orderBy('a.amend_no', 'desc')
+        ->get();
+        $sales_contact_amend = collect($sales_contact_amend)
+        ->groupBy('cm_sales_contract_id', true)
+        ->map(function($q){
+            return $q->pluck('id')->first();
+        });
+
+        $file_info = DB::table('cm_file')->get()->pluck('file_no','id');
+
+        $sales_contact_info = DB::table('cm_sales_contract_order as a')
+        ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
+        ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
+        ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+        ->get();
+        $sales_contract = collect($sales_contact_info)
+        ->groupBy('mr_order_entry_order_id', true)
+        ->map(function($q) use($file_info){
+            $p = $q->first();
+            $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
+            return $p;
+        });
 
         $supplier = supplier_by_id();
 
@@ -234,23 +246,9 @@ class ProformaInvoiceController extends Controller
             ->editColumn("total_pi_value", function ($data) {
                 return number_format((float) $data->total_pi_value, 2, ".", "");
             })
-            ->addColumn("sales_contract_no", function ($data) use (
-                $order_ids,
-                $sales_contract
-            ) {
-                $order_ids = $order_ids[$data->id] ?? [];
-                $sales_contract_no = "";
-                if (count($order_ids) > 0) {
-                    $sales_contract = collect($sales_contract)->whereIn(
-                        "mr_order_entry_order_id",
-                        $order_ids
-                    );
-                    if ($sales_contract->count() > 0) {
-                        $sales_contract_no = collect($sales_contract)->first()
-                            ->lc_contract_no;
-                        $sc_id = collect($sales_contract)->first()->id;
-                    }
-                }
+            ->addColumn("sales_contract_no", function ($data) use ($order_ids,$sales_contract) {
+                $order_id = $order_ids[$data->id] ?? "";
+                $sales_contract_no = isset($sales_contract[$order_id]->lc_contract_no) ? $sales_contract[$order_id]->lc_contract_no : '';
 
                 return $sales_contract_no;
             })
@@ -293,11 +291,11 @@ class ProformaInvoiceController extends Controller
                 $view_pi,
                 $send_to_commercial,
                 $new_pi,
-                $view_sales_contract, 
+                $view_sales_contract,
                 $view_booking,
                 $order_list,
                 $delete_pi
-               
+
             ) {
                 $action_buttons = "<center><div class=\"btn-group \">
 
@@ -326,18 +324,12 @@ class ProformaInvoiceController extends Controller
 
 							</a>";
                         }
-                $order_ids = $order_ids[$data->id] ?? [];
+                $order_id = $order_ids[$data->id] ?? [];
                 $sc_id = "";
-                if (count($order_ids) > 0) {
-                    $sales_contract = collect($sales_contract)->whereIn(
-                        "mr_order_entry_order_id",
-                        $order_ids
-                    );
-                    if ($sales_contract->count() > 0) {
-                        $sc_id = collect($sales_contract)->first()->id;
-                    }
+                if ($order_id) {
+                    $sc_id = isset($sales_contract[$order_id]->lc_contract_no) ? $sales_contract[$order_id]->lc_contract_no : '';
                 }
-                
+
                 if ($sc_id != "" && $send_to_commercial) {
                     $action_buttons .= "<a onClick='sendToCommercial($data->id)' class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Send to Commercial\">
 	                            <center><i class=\"ace-icon fa fa-share-square-o text-success\"></i></center>
@@ -353,22 +345,16 @@ class ProformaInvoiceController extends Controller
                 $view_pi,
                 $send_to_commercial,
                 $new_pi,
-                $view_sales_contract, 
+                $view_sales_contract,
                 $view_booking,
                 $order_list,
                 $delete_pi
             ) {
                 $return ='';
-                $order_ids = $order_ids[$data->id] ?? [];
+                $order_id = $order_ids[$data->id] ?? [];
                 $sc_id = "";
-                if (count($order_ids) > 0) {
-                    $sales_contract = collect($sales_contract)->whereIn(
-                        "mr_order_entry_order_id",
-                        $order_ids
-                    );
-                    if ($sales_contract->count() > 0) {
-                        $sc_id = collect($sales_contract)->first()->id;
-                    }
+                if ($order_id) {
+                    $sc_id = isset($sales_contract[$order_id]->lc_contract_no) ? $sales_contract[$order_id]->lc_contract_no : '';
                 }
                 if ($new_pi) {
                     $return =
@@ -440,7 +426,7 @@ class ProformaInvoiceController extends Controller
                 }
                 // $return .= '<a onClick="showPOList('.$data->id.')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  PO List</a>';
 
-                
+
                     return $return;
                 })
 				->rawColumns(['pi_no','booking_no','action','supplier','btb_status','consignment_status','status','hidden_action'])

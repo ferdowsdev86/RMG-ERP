@@ -43849,11 +43849,16 @@ __webpack_require__.r(__webpack_exports__);
       var price = parseFloat(this.singleBom.standard_price) > 0 ? parseFloat(this.singleBom.standard_price) : 0;
       Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
         Object.values(po.poSize).forEach(function (size) {
-          size.booking_price = parseFloat(price).toFixed(2);
-          // console.log(`Size: ${size.size_length} = ${size.booking_price}`);
-          size.total_booking_price = parseFloat((parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0)).toFixed(2);
-          size.price_variation = parseFloat((_this.singleBom.orderDetails[0].orderBom.total_price > 0 ? parseFloat(_this.singleBom.orderDetails[0].orderBom.total_price) : 0) - (size.total_booking_price > 0 ? parseFloat(size.total_booking_price) : 0)).toFixed(2);
-          size.booking_value = parseFloat(parseFloat(size.booking_price) * parseInt(size.booking_qty)).toFixed(2);
+          if (size.size_length) {
+            if (parseFloat(size.unit_consumption) > 0) {
+              if (parseFloat(size.size_length) === parseFloat(_this.singleBom.standard_size)) {
+                size.booking_price = parseFloat(price).toFixed(2);
+                size.total_booking_price = parseFloat((parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0)).toFixed(2);
+                size.price_variation = parseFloat((_this.singleBom.orderDetails[0].orderBom.total_price > 0 ? parseFloat(_this.singleBom.orderDetails[0].orderBom.total_price) : 0) - (size.total_booking_price > 0 ? parseFloat(size.total_booking_price) : 0)).toFixed(2);
+                size.booking_value = parseFloat(parseFloat(size.booking_price) * parseInt(size.booking_qty)).toFixed(2);
+              }
+            }
+          }
         });
       });
       this.calculateAllData();
@@ -44116,10 +44121,16 @@ __webpack_require__.r(__webpack_exports__);
       var price = parseFloat(this.singleBom.standard_price) > 0 ? parseFloat(this.singleBom.standard_price) : 0;
       Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
         Object.values(po.poSize).forEach(function (size) {
-          size.booking_price = parseFloat(price).toFixed(2);
-          size.total_booking_price = parseFloat((parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0)).toFixed(2);
-          size.price_variation = parseFloat((_this.singleBom.orderDetails[0].orderBom.total_price > 0 ? parseFloat(_this.singleBom.orderDetails[0].orderBom.total_price) : 0) - (size.total_booking_price > 0 ? parseFloat(size.total_booking_price) : 0)).toFixed(2);
-          size.booking_value = parseFloat(parseFloat(size.booking_price) * parseInt(size.booking_qty)).toFixed(2);
+          if (size.size_length) {
+            if (parseFloat(size.unit_consumption) > 0) {
+              if (parseFloat(size.size_length) === parseFloat(_this.singleBom.standard_size)) {
+                size.booking_price = parseFloat(price).toFixed(2);
+                size.total_booking_price = parseFloat((parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0)).toFixed(2);
+                size.price_variation = parseFloat((_this.singleBom.orderDetails[0].orderBom.total_price > 0 ? parseFloat(_this.singleBom.orderDetails[0].orderBom.total_price) : 0) - (size.total_booking_price > 0 ? parseFloat(size.total_booking_price) : 0)).toFixed(2);
+                size.booking_value = parseFloat(parseFloat(size.booking_price) * parseInt(size.booking_qty)).toFixed(2);
+              }
+            }
+          }
         });
       });
       this.calculateAllData();
@@ -44373,17 +44384,24 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     setSizeWiseStandardPrice: function setSizeWiseStandardPrice() {
+      var _this = this;
       var price = parseFloat(this.singleBom.standard_price) > 0 ? parseFloat(this.singleBom.standard_price) : 0;
       Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
         Object.values(po.poSize).forEach(function (size) {
-          size.booking_price = parseFloat(price).toFixed(4);
-          size.total_booking_price = (parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0);
+          if (size.size_length) {
+            if (parseFloat(size.unit_consumption) > 0) {
+              if (parseFloat(size.size_length) === parseFloat(_this.singleBom.standard_size)) {
+                size.booking_price = parseFloat(price).toFixed(4);
+                size.total_booking_price = (parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0);
+              }
+            }
+          }
         });
       });
       this.calculateAllData();
     },
     setSizeWiseIncreasePrice: function setSizeWiseIncreasePrice() {
-      var _this = this;
+      var _this2 = this;
       if (parseFloat(this.singleBom.standard_price) > 0 && this.singleBom.standard_size) {
         var increment_value = parseFloat(this.singleBom.increase_price) > 0 ? parseFloat(this.singleBom.increase_price).toFixed(4) : 0;
         var price = parseFloat(this.singleBom.standard_price) > 0 ? parseFloat(this.singleBom.standard_price) : 0;
@@ -44392,8 +44410,8 @@ __webpack_require__.r(__webpack_exports__);
             Object.values(po.poSize).forEach(function (size) {
               if (size.size_length) {
                 if (parseFloat(size.unit_consumption) > 0) {
-                  if (parseFloat(size.size_length) !== parseFloat(_this.singleBom.standard_size) && parseFloat(size.size_length) > parseFloat(_this.singleBom.standard_size)) {
-                    var size_difference = (parseFloat(size.size_length) - parseFloat(_this.singleBom.standard_size)).toFixed(4);
+                  if (parseFloat(size.size_length) !== parseFloat(_this2.singleBom.standard_size) && parseFloat(size.size_length) > parseFloat(_this2.singleBom.standard_size)) {
+                    var size_difference = (parseFloat(size.size_length) - parseFloat(_this2.singleBom.standard_size)).toFixed(4);
                     // console.log('size_length = '+size_difference);
                     // console.log('booking_price = '+size.booking_price);
                     // console.log('increment = '+parseFloat(size_difference) * parseFloat(increment_value));
@@ -44411,41 +44429,41 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     setTeethColor: function setTeethColor() {
-      var _this2 = this;
+      var _this3 = this;
       if (this.singleBom.teeth_color) {
         Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
           Object.values(po.poSize).forEach(function (size) {
-            size.teeth_color = _this2.singleBom.teeth_color;
+            size.teeth_color = _this3.singleBom.teeth_color;
           });
         });
       }
     },
     setTeethColorReference: function setTeethColorReference() {
-      var _this3 = this;
+      var _this4 = this;
       if (this.singleBom.teeth_color_reference) {
         Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
           Object.values(po.poSize).forEach(function (size) {
-            size.teeth_color_reference = _this3.singleBom.teeth_color_reference;
+            size.teeth_color_reference = _this4.singleBom.teeth_color_reference;
           });
         });
       }
     },
     setPullerColor: function setPullerColor() {
-      var _this4 = this;
+      var _this5 = this;
       if (this.singleBom.puller_color) {
         Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
           Object.values(po.poSize).forEach(function (size) {
-            size.puller_color = _this4.singleBom.puller_color;
+            size.puller_color = _this5.singleBom.puller_color;
           });
         });
       }
     },
     setPullerColorReference: function setPullerColorReference() {
-      var _this5 = this;
+      var _this6 = this;
       if (this.singleBom.puller_color_reference) {
         Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
           Object.values(po.poSize).forEach(function (size) {
-            size.puller_color_reference = _this5.singleBom.puller_color_reference;
+            size.puller_color_reference = _this6.singleBom.puller_color_reference;
           });
         });
       }

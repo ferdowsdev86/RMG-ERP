@@ -301,25 +301,48 @@ class PiForwardingController extends Controller
 
       $piFile = DB::table('mr_file')->whereIn('subject_type', ['PI','PI-REVISED'])->groupBy('subject_id')->get();
 
-      $data = collect($data)->map(function ($q) use ($piFile) {
+      $order_ids = DB::table("cm_pi_details")
+            ->select("order_id", "pi_id")
+            ->get();
+    $order_ids = collect($order_ids)
+        ->groupBy("pi_id", true)
+        ->map(function ($q) {
+            return collect($q)->first()->order_id;
+        });
+
+    $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+    ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+    ->orderBy('a.amend_no', 'desc')
+    ->get();
+    $sales_contact_amend = collect($sales_contact_amend)
+    ->groupBy('cm_sales_contract_id', true)
+    ->map(function($q){
+        return $q->pluck('id')->first();
+    });
+
+    $file_info = DB::table('cm_file')->get()->pluck('file_no','id');
+
+    $sales_contact_info = DB::table('cm_sales_contract_order as a')
+    ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
+    ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
+    ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+    ->get();
+    $sales_contract = collect($sales_contact_info)
+    ->groupBy('mr_order_entry_order_id', true)
+    ->map(function($q) use($file_info){
+        $p = $q->first();
+        $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
+        return $p;
+    });
+
+      $data = collect($data)->map(function ($q) use ($piFile,$order_ids,$sales_contract) {
 
         $q->file_exists = false;
         if ($piFile->where('subject_id', $q->id)->first()) {
           $q->file_exists = true;
         }
-
-        $order_ids = DB::table('cm_pi_details')->where('pi_id', $q->id)->pluck('order_id');
-        $q->sales_contract_no = '';
-        if (count($order_ids) > 0) {
-          $sales_contract = DB::table('cm_sales_contract_order as sco')
-            ->leftJoin('cm_sales_contract as sc', 'sco.cm_sales_contract_id', 'sc.id')
-            ->whereIn('sco.mr_order_entry_order_id', $order_ids)
-            ->select('sc.lc_contract_no')
-            ->get();
-          if (!$sales_contract->isEmpty()) {
-            $q->sales_contract_no = collect($sales_contract)->first()->lc_contract_no;
-          }
-        }
+        $order_id = $order_ids[$q->id] ?? "";
+        $q->sales_contract_no  = isset($sales_contract[$order_id]->lc_contract_no) ? $sales_contract[$order_id]->lc_contract_no : '';
 
         $q->btb_status = DB::table('mbmcomm.btb_child_pi')->where('cm_pi_master_id', $q->id)->exists() ? true : false;
 

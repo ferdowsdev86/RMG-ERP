@@ -298,8 +298,8 @@
                             <a
                                 class="font-weight-bold"
                                 :class="
-                                      parseFloat(orderDeta.orderBom.total_price) <
-                                      parseFloat(orderDeta.orderBom.total_booking_price)
+                                      parseFloat(orderDeta.orderBom.total_price).toFixed(2) <
+                                      parseFloat(orderDeta.orderBom.total_booking_price).toFixed(2)
                                         ? 'text-danger'
                                         : 'text-dark'
                                     "

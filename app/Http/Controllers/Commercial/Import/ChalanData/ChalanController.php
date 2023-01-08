@@ -72,9 +72,9 @@ class ChalanController extends Controller
             $i = 0;
             foreach ($btb_child->where('btb_master_id', $q->id) as $btb_child_item) {
                 $marine_cover_date = explode('-', $btb_child_item->marine_cover_date) ?? [];
-                $q->insurance_cover_no .= $btb_child_item->mc_code ?? '' . '-';
+                $q->insurance_cover_no .= $btb_child_item->mc_code . '-' ?? '';
                 $q->insurance_cover_no .= $btb_child_item->marine_cover_no ?? '';
-                $q->insurance_cover_no .= isset($btb_child_item->marine_cover_date) ? '/' . $marine_cover_date[1] ?? '' . '/' . $marine_cover_date[0] ?? '' : '';
+                $q->insurance_cover_no .= isset($btb_child_item->marine_cover_date) ? '/' . $marine_cover_date[1]  . '/' . $marine_cover_date[0]  : '';
 
                 if (++$i != $numItems) {
                     $q->insurance_cover_no .= ', ';
@@ -195,7 +195,7 @@ class ChalanController extends Controller
                 'freight' => $inputField->freight ?? null,
                 'fcl' => $inputField->fcl ?? null,
                 'doc_type' => $inputField->doc_type ?? null,
-                'doc_recv_date' => $inputField->rcv_date ?? null,
+                'doc_entry_date' => $inputField->doc_entry_date ?? null,
                 'transp_doc_no1' => $inputField->transport_doc_no ?? null,
                 'transp_doc_no2' => $inputField->transport_doc_ref ?? null,
                 'transp_doc_date' => $inputField->transport_doc_date ?? null,
@@ -362,7 +362,7 @@ class ChalanController extends Controller
             ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
             ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
             ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
-            ->join('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
             ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
             ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
             ->leftjoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
@@ -538,9 +538,9 @@ class ChalanController extends Controller
                 $i = 0;
                 foreach ($btb_child->where('btb_master_id', $q->id) as $btb_child_item) {
                     $marine_cover_date = explode('-', $btb_child_item->marine_cover_date) ?? [];
-                    $q->insurance_cover_no .= $btb_child_item->mc_code ?? '' . '-';
+                    $q->insurance_cover_no .= $btb_child_item->mc_code . '-' ?? '';
                     $q->insurance_cover_no .= $btb_child_item->marine_cover_no ?? '';
-                    $q->insurance_cover_no .= isset($btb_child_item->marine_cover_date) ? '/' . $marine_cover_date[1] ?? '' . '/' . $marine_cover_date[0] ?? '' : '';
+                    $q->insurance_cover_no .= isset($btb_child_item->marine_cover_date) ? '/' . $marine_cover_date[1]  . '/' . $marine_cover_date[0]  : '';
                     if (++$i != $numItems) {
                         $q->insurance_cover_no .= ', ';
                     }
@@ -669,7 +669,7 @@ class ChalanController extends Controller
                 ->first();
 
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
-                ->select('btb.*', 'bc.marine_cover_no', 'bc.marine_cover_date','bc.amend_date','bc.mc_code', 's.sup_name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
+                ->select('btb.*', 'bc.marine_cover_no', 'bc.marine_cover_date', 'bc.amend_date', 'bc.mc_code', 's.sup_name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
                 ->join('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
                 ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
                 ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
@@ -689,21 +689,18 @@ class ChalanController extends Controller
                 ->sortByDesc("id")
                 ->take(4) : null;
 
-           
+
             $data['insurance_covernote'] = collect($data['insurance_covernote'])->map(function ($item, $key) {
-                        
+
                 $marine_cover_date = explode('-', $item->marine_cover_date);
 
-                if($item->marine_cover_no)
-                {
-                    $item->covernote_no = isset($item->marine_cover_date) ? $item->mc_code .'-'.$item->marine_cover_no.'/' . $marine_cover_date[1] . '/' . $marine_cover_date[0] : '';
+                if ($item->marine_cover_no) {
+                    $item->covernote_no = isset($item->marine_cover_date) ? $item->mc_code . '-' . $item->marine_cover_no . '/' . $marine_cover_date[1] . '/' . $marine_cover_date[0] : '';
+                } else {
+                    $item->covernote_no = '';
                 }
-                else{
-                    $item->covernote_no ='';
-                }
-               
+
                 return $item;
-            
             });
 
             // master ids
@@ -726,9 +723,9 @@ class ChalanController extends Controller
                 $i = 0;
                 foreach ($btb_child->where('btb_master_id', $q->id) as $btb_child_item) {
                     $marine_cover_date = explode('-', $btb_child_item->marine_cover_date) ?? [];
-                    $q->insurance_cover_no .= $btb_child_item->mc_code ?? '' . '-';
+                    $q->insurance_cover_no .= $btb_child_item->mc_code . '-' ?? '';
                     $q->insurance_cover_no .= $btb_child_item->marine_cover_no ?? '';
-                    $q->insurance_cover_no .= isset($btb_child_item->marine_cover_date) ? '/' . $marine_cover_date[1] ?? '' . '/' . $marine_cover_date[0] ?? '' : '';
+                    $q->insurance_cover_no .= isset($btb_child_item->marine_cover_date) ? '/' . $marine_cover_date[1]  . '/' . $marine_cover_date[0]  : '';
                     if (++$i != $numItems) {
                         $q->insurance_cover_no .= ', ';
                     }
@@ -940,7 +937,7 @@ class ChalanController extends Controller
                 'freight' => $inputField->freight ?? null,
                 'fcl' => $inputField->fcl ?? null,
                 'doc_type' => $inputField->doc_type ?? null,
-                'doc_recv_date' => $inputField->rcv_date ?? null,
+                'doc_entry_date' => $inputField->doc_entry_date ?? null,
                 'transp_doc_no1' => $inputField->transport_doc_no ?? null,
                 'transp_doc_no2' => $inputField->transport_doc_ref ?? null,
                 'transp_doc_date' => $inputField->transport_doc_date ?? null,

@@ -168,9 +168,9 @@
                         </div>
                         <div class="col-6 pl-1">
                             <div class="form-group has-float-label">
-                                <input type="date" v-model="inputField.rcv_date" class="datepicker form-control"
-                                    id="rcv_date" autocomplete="off" />
-                                <label for="rcv_date">Doc Receive Date :</label>
+                                <input type="date" v-model="inputField.doc_entry_date" class="datepicker form-control"
+                                    id="doc_entry_date" autocomplete="off" readonly />
+                                <label for="doc_entry_date">Doc Entry Date :</label>
                             </div>
                             <div class="form-group has-required has-float-label">
                                 <input type="text" id="doc_no" v-model="inputField.transport_doc_no"
@@ -897,7 +897,7 @@ export default {
                 doc_type: "",
                 mother_vessel1: "",
                 mother_vessel: "",
-                rcv_date: "",
+                doc_entry_date: "",
                 transport_doc_no: "",
                 transport_doc_ref: "",
                 transport_doc_date: "",
@@ -944,7 +944,7 @@ export default {
     created() {
         this.resultData = this.data;
         this.inputField.import_code = this.resultData.importCode;
-        this.inputField.rcv_date = new Date().toISOString().slice(0, 10);
+        this.inputField.doc_entry_date = new Date().toISOString().slice(0, 10);
     },
     computed: {
         filteredOptions() {

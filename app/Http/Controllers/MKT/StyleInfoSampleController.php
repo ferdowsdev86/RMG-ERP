@@ -7,14 +7,17 @@ use App\Http\Requests\mkt\StyleInfoSampleRequest;
 use App\Http\Requests\mkt\StyleInfoSampleUpdateRequest;
 use App\Models\MKT\StyleInfoSample;
 use App\Models\MKT\StyleInfoSampleFeature;
-use Illuminate\Http\Client\Request;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class StyleInfoSampleController extends Controller
 {
-    public function getStyleSample()
+    public function getStyleSample(Request $request)
     {
-        $styleSamples = StyleInfoSample::with('styleInfoSampleFeatures')->where('status', 1)->orderBy('sl', 'asc')->paginate(1000);
+        $styleSamples = StyleInfoSample::query();
+        if ($request->filled('category')) $styleSamples->where('category', 'like', '%' . $request->category . '%');
+        if ($request->filled('style_number')) $styleSamples->where('style_number', 'like', '%' . $request->style_number . '%');
+        $styleSamples = $styleSamples->with('styleInfoSampleFeatures')->where('status', 1)->orderBy('sl', 'asc')->paginate(10000);
         return response()->json($styleSamples);
     }
 

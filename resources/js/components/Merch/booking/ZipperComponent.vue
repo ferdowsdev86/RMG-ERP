@@ -298,8 +298,8 @@
                             <a
                                 class="font-weight-bold"
                                 :class="
-                                      parseFloat(orderDeta.orderBom.total_price) <
-                                      parseFloat(orderDeta.orderBom.total_booking_price)
+                                      parseFloat(orderDeta.orderBom.total_price).toFixed(2) <
+                                      parseFloat(orderDeta.orderBom.total_booking_price).toFixed(2)
                                         ? 'text-danger'
                                         : 'text-dark'
                                     "
@@ -420,10 +420,10 @@
                     $.notify("The booking consumption can't exceed the unit consumption!", "error");
                     flag = 1;
                 }
-                if (this.priceFlag) {
-                    $.notify("The booking price can't exceed the unit price!", "error");
-                    flag = 1;
-                }
+                // if (this.priceFlag) {
+                //     $.notify("The booking price can't exceed the unit price!", "error");
+                //     flag = 1;
+                // }
                 // if (this.qtyFlag || (parseInt(Math.round( this.singleBom.orderDetails[0].orderBom.total_booking_actual_qty)) > parseInt(Math.round(this.singleBom.precost_req_qty)))) {
                 //     $.notify("The booking qty can't exceed the costing required qty!", "error");
                 //     flag = 1;

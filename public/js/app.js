@@ -23118,6 +23118,7 @@ __webpack_require__.r(__webpack_exports__);
       editIndex: '',
       editRowData: {},
       errorsRow: {},
+      searchValue: "",
       bank_terms_conditions: {
         bank_name: '',
         unit_image: '',
@@ -23154,6 +23155,21 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       return this.tableData;
+    },
+    piList: function piList() {
+      var _this = this;
+
+      var resultArray = this.pi_list;
+
+      if (this.searchValue != "" && this.searchValue) {
+        resultArray = resultArray.filter(function (item) {
+          var _item$pi_no;
+
+          return (_item$pi_no = item.pi_no) === null || _item$pi_no === void 0 ? void 0 : _item$pi_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim());
+        });
+      }
+
+      return resultArray;
     }
   },
   methods: {
@@ -23347,22 +23363,22 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.total_amend_amount = parseFloat(sum_value).toFixed(2);
     },
     onSearch: function onSearch(search, loading) {
-      var _this = this;
+      var _this2 = this;
 
       if (search.length) {
         loading(true);
         axios.get("/commercial/import/btb/file_list/".concat(search)).then(function (response) {
-          _this.files = response.data;
+          _this2.files = response.data;
         })["catch"](function (error) {
           console.log(error);
-          _this.errors = true;
+          _this2.errors = true;
         })["finally"](function () {
           loading(false);
         });
       }
     },
     getFileData: function getFileData() {
-      var _this2 = this;
+      var _this3 = this;
 
       this.fields.lc_status = "Foreign";
       this.fields.bank = "";
@@ -23423,19 +23439,19 @@ __webpack_require__.r(__webpack_exports__);
       this.amend_index = 0;
       axios.get("/commercial/import/btb/file_information/".concat(this.fields.file_id)).then(function (response) {
         if (response.data.bank_id) {
-          _this2.selectdFileData = response.data;
-          _this2.fields.bank_id = response.data.bank_id;
-          _this2.fields.bank = response.data.bank_name;
-          _this2.fields.bank_branch_id = response.data.bank_branch_id;
-          _this2.fields.branch_name = response.data.branch_name;
-          _this2.suppliers = response.data.supplier_list;
-          _this2.supplier_dialog = true;
+          _this3.selectdFileData = response.data;
+          _this3.fields.bank_id = response.data.bank_id;
+          _this3.fields.bank = response.data.bank_name;
+          _this3.fields.bank_branch_id = response.data.bank_branch_id;
+          _this3.fields.branch_name = response.data.branch_name;
+          _this3.suppliers = response.data.supplier_list;
+          _this3.supplier_dialog = true;
         } else {
           $.notify('No Data Found', 'error');
         }
       })["catch"](function (error) {
         console.log(error);
-        _this2.errors = true;
+        _this3.errors = true;
       });
     },
     // getItemData(){
@@ -23453,27 +23469,23 @@ __webpack_require__.r(__webpack_exports__);
     //     this.fields.lc_period  = supplier.tenor_day;
     //     this.pi_list = supplier.pi_list;
     // },
-    // showPIList(index)
-    // {
-    //     if(this.fields.mr_supplier_id)
-    //     {
-    //         if(this.fields.btb_child[index].amend_value == '')
-    //         {
-    //             this.pi_dialog = true;
-    //             this.amend_index = index;
-    //         }
-    //     }else{
-    //         $.notify('Please select supplier','error');
-    //     }
-    // },
-    // selectPI(pi,index)
-    // {
-    //     this.fields.btb_child[this.amend_index].pi_id = pi.pi_id;
-    //     this.fields.btb_child[this.amend_index].amend_value = pi.pi_value;
-    //     this.fields.btb_child[this.amend_index].last_ship_date = pi.pi_date;
-    //     this.fields.btb_child[this.amend_index].expiry_date = pi.pi_expiry_date;
-    //     this.pi_dialog = false;
-    // },
+    showPIList: function showPIList(index) {
+      if (this.fields.mr_supplier_id) {
+        if (this.fields.btb_child[index].amend_value == '') {
+          this.pi_dialog = true;
+          this.amend_index = index;
+        }
+      } else {
+        $.notify('Please select supplier', 'error');
+      }
+    },
+    selectPI: function selectPI(pi, index) {
+      this.fields.btb_child[this.amend_index].pi_id = pi.pi_id;
+      this.fields.btb_child[this.amend_index].amend_value = pi.pi_value;
+      this.fields.btb_child[this.amend_index].last_ship_date = pi.pi_date;
+      this.fields.btb_child[this.amend_index].expiry_date = pi.pi_expiry_date;
+      this.pi_dialog = false;
+    },
     selectSupplier: function selectSupplier(supplier) {
       this.fields.mr_supplier_id = supplier.supplier_id;
       this.fields.mr_supplier = supplier.supplier_name;
@@ -23495,17 +23507,17 @@ __webpack_require__.r(__webpack_exports__);
       this.calculateTotalValue();
     },
     save: function save() {
-      var _this3 = this;
+      var _this4 = this;
 
       if (this.fields.btb_child[0].currency_id && this.fields.btb_child[0].expiry_date) {
         axios.post('btb/store', this.fields).then(function (res) {
           if (res.data.status === true) {
-            _this3.filteredData.unshift(res.data.value);
+            _this4.filteredData.unshift(res.data.value);
 
             $.notify(res.data.message, res.data.status === true ? 'success' : 'error');
-            _this3.dialog = false;
+            _this4.dialog = false;
           } else {
-            _this3.errors = res.data.errors;
+            _this4.errors = res.data.errors;
           }
         })["catch"](function (err) {
           console.log(err);
@@ -23515,14 +23527,14 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     editBTB: function editBTB(data, k) {
-      var _this4 = this;
+      var _this5 = this;
 
       try {
         axios.get('btb/edit/' + data.id).then(function (response) {
           if (response.data.status === true) {
-            _this4.editData = response.data.data;
-            _this4.editIndex = k;
-            _this4.editModal = true;
+            _this5.editData = response.data.data;
+            _this5.editIndex = k;
+            _this5.editModal = true;
           }
         });
       } catch (e) {
@@ -23555,15 +23567,15 @@ __webpack_require__.r(__webpack_exports__);
       // });
     },
     viewBTB: function viewBTB(data) {
-      var _this5 = this;
+      var _this6 = this;
 
       this.viewData = [];
 
       try {
         axios.get('btb/show/' + data.id).then(function (response) {
           if (response.data.status === true) {
-            _this5.viewData = response.data.data;
-            _this5.viewModal = true;
+            _this6.viewData = response.data.data;
+            _this6.viewModal = true;
           }
         });
       } catch (e) {
@@ -23571,15 +23583,15 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     viewODCFromBank: function viewODCFromBank(data) {
-      var _this6 = this;
+      var _this7 = this;
 
       this.viewODCFromBankData = [];
 
       try {
         axios.get('btb/odcfrom-bank/' + data.id).then(function (response) {
           if (response.data.status === true) {
-            _this6.viewODCFromBankData = response.data.data;
-            _this6.ODCFromBankModal = true;
+            _this7.viewODCFromBankData = response.data.data;
+            _this7.ODCFromBankModal = true;
           }
         });
       } catch (e) {
@@ -23587,15 +23599,15 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     viewODCCopyFromBank: function viewODCCopyFromBank(data) {
-      var _this7 = this;
+      var _this8 = this;
 
       this.viewODCCopyFromBankData = [];
 
       try {
         axios.get('btb/odcfrom-bank/' + data.id).then(function (response) {
           if (response.data.status === true) {
-            _this7.viewODCCopyFromBankData = response.data.data;
-            _this7.ODCCopyFromBankModal = true;
+            _this8.viewODCCopyFromBankData = response.data.data;
+            _this8.ODCCopyFromBankModal = true;
           }
         });
       } catch (e) {
@@ -23609,16 +23621,16 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.index = k;
     },
     deleteConfirm: function deleteConfirm() {
-      var _this8 = this;
+      var _this9 = this;
 
       try {
         axios["delete"]('btb/delete/' + this.fields.id).then(function (response) {
           if (response.data.status === true) {
-            var k = _this8.fields.index;
+            var k = _this9.fields.index;
 
-            _this8.filteredData.splice(k, 1);
+            _this9.filteredData.splice(k, 1);
 
-            _this8.dialogDelete = false;
+            _this9.dialogDelete = false;
           }
 
           $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
@@ -23628,7 +23640,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     viewBankTermsConditions: function viewBankTermsConditions(item, index) {
-      var _this9 = this;
+      var _this10 = this;
 
       this.bank_terms_conditions = {
         bank_name: '',
@@ -23642,7 +23654,7 @@ __webpack_require__.r(__webpack_exports__);
       try {
         axios.get('btb/bank_terms_conditions/' + item.id).then(function (response) {
           if (response.data.terms_conditions.length > 0) {
-            _this9.bank_terms_conditions = {
+            _this10.bank_terms_conditions = {
               bank_name: response.data.bank_name,
               unit_image: window.location.origin + response.data.hr_unit_logo,
               hr_unit_name: response.data.hr_unit_name,
@@ -23650,7 +23662,7 @@ __webpack_require__.r(__webpack_exports__);
               hr_unit_address: response.data.hr_unit_address,
               terms_conditions: response.data.terms_conditions
             };
-            _this9.bankTermsConditionsViewModal = true;
+            _this10.bankTermsConditionsViewModal = true;
           } else {
             $.notify('No terms & condition found!', 'error');
           }
@@ -45661,11 +45673,16 @@ __webpack_require__.r(__webpack_exports__);
       var price = parseFloat(this.singleBom.standard_price) > 0 ? parseFloat(this.singleBom.standard_price) : 0;
       Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
         Object.values(po.poSize).forEach(function (size) {
-          size.booking_price = parseFloat(price).toFixed(2); // console.log(`Size: ${size.size_length} = ${size.booking_price}`);
-
-          size.total_booking_price = parseFloat((parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0)).toFixed(2);
-          size.price_variation = parseFloat((_this.singleBom.orderDetails[0].orderBom.total_price > 0 ? parseFloat(_this.singleBom.orderDetails[0].orderBom.total_price) : 0) - (size.total_booking_price > 0 ? parseFloat(size.total_booking_price) : 0)).toFixed(2);
-          size.booking_value = parseFloat(parseFloat(size.booking_price) * parseInt(size.booking_qty)).toFixed(2);
+          if (size.size_length) {
+            if (parseFloat(size.unit_consumption) > 0) {
+              if (parseFloat(size.size_length) === parseFloat(_this.singleBom.standard_size)) {
+                size.booking_price = parseFloat(price).toFixed(2);
+                size.total_booking_price = parseFloat((parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0)).toFixed(2);
+                size.price_variation = parseFloat((_this.singleBom.orderDetails[0].orderBom.total_price > 0 ? parseFloat(_this.singleBom.orderDetails[0].orderBom.total_price) : 0) - (size.total_booking_price > 0 ? parseFloat(size.total_booking_price) : 0)).toFixed(2);
+                size.booking_value = parseFloat(parseFloat(size.booking_price) * parseInt(size.booking_qty)).toFixed(2);
+              }
+            }
+          }
         });
       });
       this.calculateAllData();
@@ -45941,10 +45958,16 @@ __webpack_require__.r(__webpack_exports__);
       var price = parseFloat(this.singleBom.standard_price) > 0 ? parseFloat(this.singleBom.standard_price) : 0;
       Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
         Object.values(po.poSize).forEach(function (size) {
-          size.booking_price = parseFloat(price).toFixed(2);
-          size.total_booking_price = parseFloat((parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0)).toFixed(2);
-          size.price_variation = parseFloat((_this.singleBom.orderDetails[0].orderBom.total_price > 0 ? parseFloat(_this.singleBom.orderDetails[0].orderBom.total_price) : 0) - (size.total_booking_price > 0 ? parseFloat(size.total_booking_price) : 0)).toFixed(2);
-          size.booking_value = parseFloat(parseFloat(size.booking_price) * parseInt(size.booking_qty)).toFixed(2);
+          if (size.size_length) {
+            if (parseFloat(size.unit_consumption) > 0) {
+              if (parseFloat(size.size_length) === parseFloat(_this.singleBom.standard_size)) {
+                size.booking_price = parseFloat(price).toFixed(2);
+                size.total_booking_price = parseFloat((parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0)).toFixed(2);
+                size.price_variation = parseFloat((_this.singleBom.orderDetails[0].orderBom.total_price > 0 ? parseFloat(_this.singleBom.orderDetails[0].orderBom.total_price) : 0) - (size.total_booking_price > 0 ? parseFloat(size.total_booking_price) : 0)).toFixed(2);
+                size.booking_value = parseFloat(parseFloat(size.booking_price) * parseInt(size.booking_qty)).toFixed(2);
+              }
+            }
+          }
         });
       });
       this.calculateAllData();
@@ -46211,17 +46234,25 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     setSizeWiseStandardPrice: function setSizeWiseStandardPrice() {
+      var _this = this;
+
       var price = parseFloat(this.singleBom.standard_price) > 0 ? parseFloat(this.singleBom.standard_price) : 0;
       Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
         Object.values(po.poSize).forEach(function (size) {
-          size.booking_price = parseFloat(price).toFixed(4);
-          size.total_booking_price = (parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0);
+          if (size.size_length) {
+            if (parseFloat(size.unit_consumption) > 0) {
+              if (parseFloat(size.size_length) === parseFloat(_this.singleBom.standard_size)) {
+                size.booking_price = parseFloat(price).toFixed(4);
+                size.total_booking_price = (parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0);
+              }
+            }
+          }
         });
       });
       this.calculateAllData();
     },
     setSizeWiseIncreasePrice: function setSizeWiseIncreasePrice() {
-      var _this = this;
+      var _this2 = this;
 
       if (parseFloat(this.singleBom.standard_price) > 0 && this.singleBom.standard_size) {
         var increment_value = parseFloat(this.singleBom.increase_price) > 0 ? parseFloat(this.singleBom.increase_price).toFixed(4) : 0;
@@ -46232,8 +46263,8 @@ __webpack_require__.r(__webpack_exports__);
             Object.values(po.poSize).forEach(function (size) {
               if (size.size_length) {
                 if (parseFloat(size.unit_consumption) > 0) {
-                  if (parseFloat(size.size_length) !== parseFloat(_this.singleBom.standard_size) && parseFloat(size.size_length) > parseFloat(_this.singleBom.standard_size)) {
-                    var size_difference = (parseFloat(size.size_length) - parseFloat(_this.singleBom.standard_size)).toFixed(4); // console.log('size_length = '+size_difference);
+                  if (parseFloat(size.size_length) !== parseFloat(_this2.singleBom.standard_size) && parseFloat(size.size_length) > parseFloat(_this2.singleBom.standard_size)) {
+                    var size_difference = (parseFloat(size.size_length) - parseFloat(_this2.singleBom.standard_size)).toFixed(4); // console.log('size_length = '+size_difference);
                     // console.log('booking_price = '+size.booking_price);
                     // console.log('increment = '+parseFloat(size_difference) * parseFloat(increment_value));
 
@@ -46251,45 +46282,45 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     setTeethColor: function setTeethColor() {
-      var _this2 = this;
+      var _this3 = this;
 
       if (this.singleBom.teeth_color) {
         Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
           Object.values(po.poSize).forEach(function (size) {
-            size.teeth_color = _this2.singleBom.teeth_color;
+            size.teeth_color = _this3.singleBom.teeth_color;
           });
         });
       }
     },
     setTeethColorReference: function setTeethColorReference() {
-      var _this3 = this;
+      var _this4 = this;
 
       if (this.singleBom.teeth_color_reference) {
         Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
           Object.values(po.poSize).forEach(function (size) {
-            size.teeth_color_reference = _this3.singleBom.teeth_color_reference;
+            size.teeth_color_reference = _this4.singleBom.teeth_color_reference;
           });
         });
       }
     },
     setPullerColor: function setPullerColor() {
-      var _this4 = this;
+      var _this5 = this;
 
       if (this.singleBom.puller_color) {
         Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
           Object.values(po.poSize).forEach(function (size) {
-            size.puller_color = _this4.singleBom.puller_color;
+            size.puller_color = _this5.singleBom.puller_color;
           });
         });
       }
     },
     setPullerColorReference: function setPullerColorReference() {
-      var _this5 = this;
+      var _this6 = this;
 
       if (this.singleBom.puller_color_reference) {
         Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
           Object.values(po.poSize).forEach(function (size) {
-            size.puller_color_reference = _this5.singleBom.puller_color_reference;
+            size.puller_color_reference = _this6.singleBom.puller_color_reference;
           });
         });
       }
@@ -130116,7 +130147,179 @@ var render = function render() {
         }
       }
     })])]);
-  })], 2)])])])])])]) : _vm._e(), _vm._v(" "), _c("v-dialog", {
+  })], 2)])])])])])]) : _vm._e(), _vm._v(" "), _vm.pi_dialog ? _c("div", {
+    staticClass: "modal fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0, 0, 0, 0.5)",
+      overflow: "scroll"
+    },
+    attrs: {
+      id: "splTrack-modal",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "sizeLabel",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-xl",
+    staticStyle: {
+      width: "1050px !important"
+    },
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header row m-0"
+  }, [_c("div", {
+    staticClass: "col-md-12 px-0"
+  }, [_c("h4", {
+    staticClass: "modal-title text-primary"
+  }, [_vm._v("\n                         " + _vm._s(_vm.fields.mr_supplier) + " PI List\n                        ")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-8"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "icon-input col-md-4 p-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.searchValue,
+      expression: "searchValue"
+    }],
+    staticClass: "form-control float-right",
+    staticStyle: {
+      width: "250px"
+    },
+    attrs: {
+      type: "text",
+      placeholder: "Search..."
+    },
+    domProps: {
+      value: _vm.searchValue
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.searchValue = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("i", {
+    staticClass: "fa fa-search"
+  })])]), _vm._v(" "), _c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "0px",
+      height: "50vh",
+      overflow: "scroll"
+    }
+  }, [_c("div", {
+    staticClass: "container p-o"
+  }, [_c("table", {
+    staticClass: "table table-bordered m-0 c-table"
+  }, [_vm._m(4), _vm._v(" "), _c("tbody", [_c("tr", {
+    directives: [{
+      name: "show",
+      rawName: "v-show",
+      value: !_vm.pi_list.length,
+      expression: "!pi_list.length"
+    }]
+  }, [_c("td", {
+    staticClass: "text-center text-danger",
+    attrs: {
+      colspan: "10"
+    }
+  }, [_vm._v("\n                                            No Records Found\n                                        ")])]), _vm._v(" "), _vm._l(_vm.piList, function (pi, i) {
+    return _c("tr", {
+      directives: [{
+        name: "show",
+        rawName: "v-show",
+        value: _vm.pi_list.length,
+        expression: "pi_list.length"
+      }],
+      key: i
+    }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                            " + _vm._s(i + 1) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-left"
+    }, [_vm._v("\n                                            " + _vm._s(pi.pi_no) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-left"
+    }, [_vm._v("\n                                            " + _vm._s(pi.total_pi_qty) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-left"
+    }, [_vm._v("\n                                            " + _vm._s(pi.total_pi_value) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.checkedPI,
+        expression: "checkedPI"
+      }],
+      attrs: {
+        type: "checkbox",
+        name: "pi_no",
+        id: "pi_no_".concat(pi.pi_id)
+      },
+      domProps: {
+        value: pi.pi_id,
+        checked: Array.isArray(_vm.checkedPI) ? _vm._i(_vm.checkedPI, pi.pi_id) > -1 : _vm.checkedPI
+      },
+      on: {
+        change: function change($event) {
+          var $$a = _vm.checkedPI,
+              $$el = $event.target,
+              $$c = $$el.checked ? true : false;
+
+          if (Array.isArray($$a)) {
+            var $$v = pi.pi_id,
+                $$i = _vm._i($$a, $$v);
+
+            if ($$el.checked) {
+              $$i < 0 && (_vm.checkedPI = $$a.concat([$$v]));
+            } else {
+              $$i > -1 && (_vm.checkedPI = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+            }
+          } else {
+            _vm.checkedPI = $$c;
+          }
+        }
+      }
+    })])]);
+  })], 2)])])]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      "border-top": "1px solid #d7dbda",
+      padding: "10px",
+      "text-align": "right"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-danger btn-sm text-white mr-2",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal"
+    },
+    on: {
+      click: function click($event) {
+        _vm.pi_dialog = false;
+      }
+    }
+  }, [_vm._v("\n                            Close\n                        ")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-primary btn-sm text-white",
+    attrs: {
+      type: "button",
+      id: "splTrackDone"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.confirmSelectedPI();
+      }
+    }
+  }, [_vm._v("\n                            Confirm\n                        ")])])])])])]) : _vm._e(), _vm._v(" "), _c("v-dialog", {
     attrs: {
       "max-width": "500px"
     },
@@ -130317,7 +130520,7 @@ var render = function render() {
     staticClass: "row footer-address-section"
   }, [_c("div", {
     staticClass: "col br-2"
-  }, [_c("p", [_vm._v("Factory:" + _vm._s(_vm.bank_terms_conditions.hr_unit_address))]), _vm._v(" "), _c("p", [_vm._v(_vm._s(_vm.bank_terms_conditions.hr_unit_telephone))]), _vm._v(" "), _c("p", [_vm._v("Email:mbmcomm@mbmdhaka.com")])]), _vm._v(" "), _vm._m(4)])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_vm._v("Factory:" + _vm._s(_vm.bank_terms_conditions.hr_unit_address))]), _vm._v(" "), _c("p", [_vm._v(_vm._s(_vm.bank_terms_conditions.hr_unit_telephone))]), _vm._v(" "), _c("p", [_vm._v("Email:mbmcomm@mbmdhaka.com")])]), _vm._v(" "), _vm._m(5)])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -130421,6 +130624,24 @@ var staticRenderFns = [function () {
   }, [_vm._v("Supplier")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Item")]), _vm._v(" "), _c("th")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-center sticky-head",
+    attrs: {
+      width: "25px"
+    }
+  }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("PI No.")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("PI Qty")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("PI Value")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Check")])])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

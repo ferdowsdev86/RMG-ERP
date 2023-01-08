@@ -565,8 +565,8 @@ class PoService
                     }
 
                     if ($l != ' ') {
-                        // $nwExplode = array_diff(explode(PHP_EOL, $l), array(' '));
-                        $nwExplode = preg_split('/\n|\t\n|\r\n?/', $l);
+                        $nwExplode = array_diff(explode(PHP_EOL, $l), array(' '));
+                        // $nwExplode = preg_split('/\n|\t\n|\r\n?/', $l);
                         $reFirstS = array_filter(array_map('ltrim', $nwExplode)); // remove string first space;
                         $sizeQtyInfo = array();
                         

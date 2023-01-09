@@ -79,19 +79,18 @@ class InitialInventoryController extends Controller
                 $total_roll_qty += $item['receive_qty'];
                 $total_receive_qty += $item['receive_qty'];
             }
-
+            $cat_id = $request->mr_cat_id == 1 ? 1 : 2;
             $inspection = InspectionMaster::updateOrCreate(
                 ['gi_id' => $request->id],
                 [
                     'inspection_date' => date('Y-m-d'),
-                    'type' => $request->mr_cat_id,
+                    'type' => $cat_id,
                     'qty' => $total_receive_qty,
                     'uom' => $request->pkg_uom_id,
                     'package_qty' => $total_roll_qty,
                     'width' => $request->width,
                 ]);
             $insId = $inspection->id;
-
             foreach ($request->pi_data as $details) {
 
                     $st_child_data = GateInDetails::updateOrCreate(
@@ -106,7 +105,7 @@ class InitialInventoryController extends Controller
                             'receive_qty' => $details['receive_qty'] ?? 0,
                             'pi_uom_id' => $details['pi_uom_id'],
                             'roll_qty' => $details['receive_qty'] ?? 0,
-                            'mr_cat_item_id' => $item['mr_cat_item_id'],
+                            'mr_cat_item_id' => $details['mr_cat_item_id'],
                             'order_id' => $details['order_id'],
                         ]);
                     if ($request->mr_cat_id != 1) {
@@ -387,9 +386,10 @@ class InitialInventoryController extends Controller
             $item_list = ['Zipper','Hidden Zipper','Thread'];
             $items = DB::table('mbm_store_inventory.gate_in_details as a')
             ->leftJoin('mbm_store_inventory.st_accessories_inspection as acc', 'a.id', 'acc.gi_child_id')
-            ->leftJoin('mr_cat_item as j', 'a.mr_cat_item_id', 'j.id')
+
             ->leftJoin('mbm_store_inventory.gate_in as g', 'a.gate_in_id', 'g.id')
             ->leftJoin('mbmcomm.import_child_item_details as pid', 'a.import_child_details_id', 'pid.id')
+            ->leftJoin('mr_cat_item as j', 'pid.mr_cat_item_id', 'j.id')
             ->leftJoin('mr_material_color as c', 'pid.clr_id', 'c.clr_id')
             // ->leftJoin('mr_article as k', 'pid.art_id', 'k.id')
             ->leftJoin('uom as i', 'a.pi_uom_id', 'i.id')
@@ -397,7 +397,7 @@ class InitialInventoryController extends Controller
             'c.clr_name','i.measurement_short_name as uom','pid.pi_qty','pid.depends_on','acc.received_qty','pid.garment_qty','pid.consumption')
             ->where([['a.gate_in_id', $gate_id],['acc.received_qty','>',0]])
             ->get();
-            // dd(collect($items)->pluck('import_child_details_id')->all());
+            // dd($items);
             $size_data = DB::table('mbmcomm.import_child_pi as zd')
                             ->leftJoin('mr_material_color as c', 'zd.clr_id', 'c.clr_id')
                             ->leftJoin('mbm_store_inventory.st_accessories_details as acc', 'zd.id', 'acc.import_child_pi_id')

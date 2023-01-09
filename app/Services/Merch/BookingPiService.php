@@ -742,7 +742,7 @@ class BookingPiService
                 "pi_status" => "Active",
                 'created_by'=>auth()->user()->id])->all();
             $getUom = uom_by_id();
-            
+
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
             // $pi_master_id = 1;
@@ -932,7 +932,7 @@ class BookingPiService
 
             $total_pi_qty = 0.00;
             $total_pi_value = 0.00;
-            
+
             // process pi master
             $pi = CmPiMaster::findOrFail($input['id']);
 
@@ -1045,7 +1045,7 @@ class BookingPiService
             ]);
             // pi history
             DB::table('cm_pi_history')->insertOrIgnore($piHistory);
-            
+
             DB::commit();
             $data['type'] = 'success';
             $data['message'][] = 'Successfully Update';
@@ -1334,7 +1334,9 @@ class BookingPiService
                     $bd->total_price_variation = number_format((float)($bd->total_price - $bd->total_booking_price), 4, '.', '');
                     $bd->total_booking_require_qty = $bd->booking_quantity;//Arman
                     $bd->total_booking_qty = $bd->booking_quantity;//Arman
-                    $bd->total_booking_value = $bd->item_name == 'Thread' ? $bd->booking_value : number_format((float)$bd->total_booking_qty * $bd->booking_unit_price, 4, '.', '');
+                    $bd->total_booking_value = $bd->booking_value;
+                    // $bd->total_booking_value = $bd->item_name == 'Thread' ? $bd->booking_value : number_format((float)$bd->total_booking_qty * $bd->booking_unit_price, 4, '.', '');
+                    
                     $bd->total_booking_consumption = number_format((float)$bd->booking_consumption, 4, '.', '');
                     $bd->total_pi_consumption = $bd->total_booking_consumption;
                     if($bd->item_name == 'Thread'){
@@ -1545,7 +1547,7 @@ class BookingPiService
                                 $colorPo = collect($cns)->pluck('po_id');
                                 $poSizeGroup = [];
                                 if($bd->depends_on == 3 || $bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper'){
-                                    
+
                                     if(count($colorPo->filter())>0){
                                         $getPoSized = $poSizeData->whereIn('po_id', $colorPo);
                                     }else{

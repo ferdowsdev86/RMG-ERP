@@ -15,8 +15,5 @@ class MrOrderEntry extends Model
         return $this->hasMany(MrOrderBomCostingBooking::class);
     }
 
-    public function po_list()
-    {
-        return $this->hasMany(PurchaseOrder::class,'')
-    }
+
 }

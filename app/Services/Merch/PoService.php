@@ -94,12 +94,12 @@ class PoService
     public function levisSizeBreakDownFormat($pages, $request)
     {
         // Summery for master table
-        $summery = $this->levisSummery($pages[0]);
+        $summery = $this->levisSummery($pages);
         if ($summery['type'] == 'error') {
             return $summery;
         }
         $summery['value']['order_id'] = $request->order_id;
-        
+
         // New PO format
         if (strpos($pages[0]->getText(), 'Purchase Order #') !== false) {
             // size breakdown for details table
@@ -146,8 +146,9 @@ class PoService
         return $this->po->poAutoInsert($dataFormat, $otherInfo);
     }
 
-    public function levisSummery($page)
+    public function levisSummery($pages)
     {
+        $page = $pages[0];
         $dataFormat['type'] = 'error';
         try {
             $summery = [];
@@ -272,22 +273,11 @@ class PoService
                 if(isset($incoEx[1])){
                     $summery['inco_term'] = preg_split('/\r\n|\r|\n/', $incoEx[1])[0]??'';
                 }
-                $eol = PHP_EOL;
-                $shipEx = explode('Tracking', $page->getText());
-                
-                if(strpos($page->getText(), 'ZS:') !== false){
-                    $summery['ship_mode'] = 'Sea';
-                }elseif(strpos($page->getText(), 'ZA:') !== false){
-                    $summery['ship_mode'] = 'Air';
-                }else{
-                    if(isset($shipEx[1])){
-                        $shipModeArray = array_filter(preg_split('/\r\n|\r|\n/', $shipEx[1]))??[];
-                        if(count($shipModeArray) > 0){
-                            array_shift($shipModeArray);
-                        }
-                        $summery['ship_mode'] = preg_replace("/[^a-zA-Z:]/", "",$shipModeArray[0]);
-                    }
+                $shipMode = $this->getShipMode($pages[0]);
+                if($shipMode == 'error' && isset($pages[1])){
+                    $shipMode = $this->getShipMode($pages[1]);
                 }
+                $summery['ship_mode'] = $shipMode != 'error'?$shipMode:'Sea';
             }
             if ($getRegularInfo == '') {
                 $getRegularInfo = $getRegularEx[1];
@@ -381,6 +371,30 @@ class PoService
         } catch (\Exception $e) {
             $dataFormat['message'] = $e->getMessage();
             return $dataFormat;
+        }
+    }
+
+    public function getShipMode($page)
+    {
+        try {
+            $shipEx = explode('Tracking', $page->getText());
+                
+            if(strpos($page->getText(), 'ZS:') !== false || strpos($page->getText(), 'Z2:') !== false){
+                return 'Sea';
+            }elseif(strpos($page->getText(), 'ZA:') !== false){
+                return 'Air';
+            }else{
+                if(isset($shipEx[1])){
+                    $shipModeArray = array_filter(preg_split('/\r\n|\r|\n/', $shipEx[1]))??[];
+                    if(count($shipModeArray) > 0){
+                        array_shift($shipModeArray);
+                    }
+                    return preg_replace("/[^a-zA-Z:]/", "",$shipModeArray[0]);
+                }
+            }
+            return 'error';
+        } catch (\Exception $e) {
+            return 'error';
         }
     }
 

@@ -187,9 +187,15 @@ class BookingPiRepository
     {
 
         $query = DB::table('mr_order_bom_costing_booking AS c')
-            ->select('c.*', 'o.order_code', 'o.mr_season_se_id', 'o.order_delivery_date','o.order_type',DB::raw("'order_costing' as booking_type"),'s.stl_no','s.stl_product_name')
+            ->select('c.*', 'o.order_code', 'o.mr_season_se_id', 'o.order_delivery_date','o.order_type',DB::raw("'order_costing' as booking_type"),'s.stl_no','s.stl_product_name',DB::raw('(CASE 
+            WHEN o.order_type = "1" THEN "Bulk"
+            WHEN o.order_type = "2" THEN "Sample"
+            ELSE "" 
+            END) as order_type_data'),'csc.lc_contract_no as lc_contract_no','csco.cm_sales_contract_id as cm_sales_contract_id','c.order_id as order_id')
             ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('cm_sales_contract_order as csco', 'o.order_id', '=', 'csco.mr_order_entry_order_id')
+            ->leftJoin('cm_sales_contract as csc', 'csco.cm_sales_contract_id', '=', 'csc.id')
             //->where('o.unit_id', $input['unit_id'])
             ->where('o.mr_buyer_b_id', $input['buyer_id'])
             ->where('c.mr_supplier_sup_id', $input['supplier_id'])
@@ -200,7 +206,44 @@ class BookingPiRepository
             $query->where('o.unit_id', $input['unit_id']);
         }
 
-        return $query->orderBy('c.mr_material_category_mcat_id', 'asc')->get();
+        $items = $query->orderBy('c.mr_material_category_mcat_id', 'asc')->get();
+   
+        $items = collect($items)->map(function ($item, $key) { 
+            
+            if($item->cm_sales_contract_id){
+            $sales_contact_amend = DB::table('cm_sales_contract_amend')
+            ->select('amend_no', 'cm_sales_contract_id', 'id')
+            ->where('cm_sales_contract_id',$item->cm_sales_contract_id)
+            ->orderBy('amend_no', 'desc')
+            ->first();
+            }
+            if(isset($sales_contact_amend)){
+            $sales_contact_order = DB::table('cm_sales_contract_order')
+            ->select('cm_sales_contract_id', 'id')
+            ->where('cm_sales_contract_amend_id',$sales_contact_amend->id)
+            ->where('mr_order_entry_order_id',$item->order_id)
+            ->first();
+            }
+            if(isset($sales_contact_order)){
+            $sales_contact = DB::table('cm_sales_contract')
+            ->select('lc_contract_no', 'id')
+            ->where('id',$sales_contact_order->cm_sales_contract_id)
+            ->first();
+               }
+           if(isset($sales_contact))
+           {
+            $item->lc_contract_no = $sales_contact->lc_contract_no;
+           }
+           else{
+            $item->lc_contract_no = '';
+           }
+            return $item;
+        });
+   
+        return $items;
+
+       
+   
     }
 
     public function getOrderList($input)
@@ -243,9 +286,15 @@ class BookingPiRepository
     public function getOrderPoCostingList($input)
     {
         $queryOrders = DB::table('mr_order_bom_costing_booking AS c')
-            ->select('c.*', 'o.order_code', 'o.mr_season_se_id', 'o.order_delivery_date','o.order_type',DB::raw("'order_costing' as booking_type"),'s.stl_no','s.stl_product_name')
+            ->select('c.*', 'o.order_code', 'o.mr_season_se_id', 'o.order_delivery_date','o.order_type',DB::raw("'order_costing' as booking_type"), DB::raw('(CASE 
+            WHEN o.order_type = "1" THEN "Bulk"
+            WHEN o.order_type = "2" THEN "Sample"
+            ELSE "" 
+            END) as order_type_data'),'s.stl_no','s.stl_product_name','csc.lc_contract_no as lc_contract_no','csco.cm_sales_contract_id as cm_sales_contract_id','c.order_id as order_id')
             ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('cm_sales_contract_order as csco', 'o.order_id', '=', 'csco.mr_order_entry_order_id')
+            ->leftJoin('cm_sales_contract as csc', 'csco.cm_sales_contract_id', '=', 'csc.id')
             // ->where('o.unit_id', $input['unit_id'])
             ->where('o.mr_buyer_b_id', $input['buyer_id'])
             ->where('c.booking_status','<>', 1);
@@ -281,6 +330,39 @@ class BookingPiRepository
             ->orderBy('c.mr_material_category_mcat_id', 'asc')->get();
 
         $items = collect($orders)->merge($po_wise_orders)->sortBy('mr_material_category_mcat_id');
+        
+        $items = collect($items)->map(function ($item, $key) { 
+            
+            if($item->cm_sales_contract_id){
+            $sales_contact_amend = DB::table('cm_sales_contract_amend')
+            ->select('amend_no', 'cm_sales_contract_id', 'id')
+            ->where('cm_sales_contract_id',$item->cm_sales_contract_id)
+            ->orderBy('amend_no', 'desc')
+            ->first();
+            }
+            if(isset($sales_contact_amend)){
+            $sales_contact_order = DB::table('cm_sales_contract_order')
+            ->select('cm_sales_contract_id', 'id')
+            ->where('cm_sales_contract_amend_id',$sales_contact_amend->id)
+            ->where('mr_order_entry_order_id',$item->order_id)
+            ->first();
+            }
+            if(isset($sales_contact_order)){
+            $sales_contact = DB::table('cm_sales_contract')
+            ->select('lc_contract_no', 'id')
+            ->where('id',$sales_contact_order->cm_sales_contract_id)
+            ->first();
+               }
+           if(isset($sales_contact))
+           {
+            $item->lc_contract_no = $sales_contact->lc_contract_no;
+           }
+           else{
+            $item->lc_contract_no = '';
+           }
+            return $item;
+        });
+      
         return $items;
     }
 

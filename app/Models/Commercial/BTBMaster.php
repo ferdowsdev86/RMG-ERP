@@ -23,10 +23,11 @@ class BTBMaster extends Model
     protected $fillable = [
         'file_id', 'lc_status', 'bank_id', 'lc_number', 'lc_date', 'mr_cat_id', 'mr_supplier_id', 'lc_currency',
         'lc_period', 'from_date_id', 'interest_type', 'lc_type_id', 'supplier_period', 'bbk_reference_no',
-        'remarks', 'cancel_amount', 'cancel_date', 'close_date', 'lc_open_charge', 'stamp_charge', 
+        'remarks', 'cancel_amount', 'cancel_date', 'close_date', 'lc_open_charge', 'stamp_charge',
         'credit_report_charge', 'vat_on_credit_report_charge', 'lc_clause_charge', 'dc_amendment_charge',
         'minimum_charge', 'total_amend_amount', 'created_by', 'updated_by','deleted_at',
-        'bl_date','airway_bl_date','lc_opening_amount','bank_branch_id','insurance_company','insurance_company_address'
+        // 'bl_date','airway_bl_date',
+        'lc_opening_amount','bank_branch_id','insurance_company','insurance_company_address'
 
     ];
     protected $appends = ['interest_text'];
@@ -43,15 +44,15 @@ class BTBMaster extends Model
     public function btb_child()
     {
         return $this->belongsToMany(CmPiMaster::class,'mbmcomm.btb_child','btb_master_id','cm_pi_master_id','id','id')
-        ->withPivot('id', 'amend_no', 'amend_date', 'amend_value', 'amend_reason', 
+        ->withPivot('id', 'amend_no', 'amend_date', 'amend_value', 'amend_reason',
         'amount', 'exchange_rate', 'credit_report', 'currency_id', 'marine_cover_no', 'marine_cover_date',
         'lca_no', 'last_ship_date', 'expiry_date', 'created_by', 'update_by')
-        ->withTimestamps(); 
+        ->withTimestamps();
     }
 
     public function has_btb_child()
     {
-        return $this->hasMany(BTBChild::class,'btb_master_id','id');
+        return $this->hasMany(BTBChild::class,'btb_master_id','id')->orderBy('amend_no','asc');
     }
     public function has_btb_child_pi()
     {

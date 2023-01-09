@@ -317,7 +317,7 @@
                                                     <tr>
                                                         <td>
                                                             <p>
-                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Color"  class="number fwb">
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Country"  class="number fwb">
                                                                 {{ item.country_name }}
                                                                 </a>
                                                             </p>

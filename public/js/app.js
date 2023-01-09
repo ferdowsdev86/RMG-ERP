@@ -191131,7 +191131,7 @@ var render = function render() {
           "data-toggle": "tooltip",
           "data-placement": "top",
           title: "",
-          "data-original-title": "Garments Color"
+          "data-original-title": "Country"
         }
       }, [_vm._v("\n                                                            " + _vm._s(item.country_name) + "\n                                                            ")])]), _vm._v(" "), _c("p", [item.remarks !== null && _vm.inputs.buyer_id === "68" ? _c("a", {
         staticClass: "number fwb",

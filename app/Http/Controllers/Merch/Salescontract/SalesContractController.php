@@ -3377,11 +3377,11 @@ class SalesContractController extends Controller
             $sales->total_qty = collect($sales_order)->sum("order_qty");
             $sales->total_value = collect($sales_order)->sum("contract_value");
         } 
-        elseif ($sales->mr_buyer_b_id == 44) 
-        {
-         dd('Hi...........');
+        // elseif ($sales->mr_buyer_b_id == 44) 
+        // {
+        //  dd('Hi...........');
           
-        }
+        // }
         elseif ($sales->mr_buyer_b_id == 68) {
             $sales_order = DB::table("cm_sales_contract_order AS co")
                 ->select(["co.*"])

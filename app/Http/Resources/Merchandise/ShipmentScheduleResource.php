@@ -14,6 +14,7 @@ class ShipmentScheduleResource extends JsonResource
      */
     public function toArray($request)
     {
+
         return [
             'unit' => $this->unit,
             'style' => $this->style,
@@ -36,6 +37,20 @@ class ShipmentScheduleResource extends JsonResource
             'fob' => $this->fob,
             'wash' => $this->wash,
             'smv' => $this->smv,
+            'unit_price_po' => $this->unit_price_po,
+            'ex_fty_date' => $this->ex_fty_date,
+            'cnt_name' => $this->cnt_name,
+            'article' => $this->article,
+            'sup_name' => $this->sup_name,
+            'dc_code_plant' => $this->dc_code_plant,
+            'order_month' => $this->order_month,
+            'order_year' => $this->order_year,
+            'file_no' => $this->file_no,
+            'lc_contract_no' => $this->lc_contract_no,
+            'vendor_code' => $this->vendor_code,
+            'ship_mode' => $this->ship_mode,
+            'season_code' => $this->season_code,
+            'inco_term' => $this->inco_term,
         ];
     }
 }

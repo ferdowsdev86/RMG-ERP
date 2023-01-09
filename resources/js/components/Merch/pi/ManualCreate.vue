@@ -189,6 +189,7 @@
                                                      <span v-if="parseInt(item.depends_on) === 1">Color</span>
                                                      <span v-if="parseInt(item.depends_on) === 2">Size</span>
                                                      <span v-if="parseInt(item.depends_on) === 3">Color & Size</span>
+                                                     <span v-if="parseInt(item.depends_on) === 4">Country</span>
                                                 </td>
                                                 <!-- <td> {{ item.color_name }}</td> -->
                                                 <td> {{ item.unit_consumption }}</td>
@@ -221,7 +222,7 @@
                                                 </td>
                                             </tr>
                                             <tr v-if="orderList.length === 0" >
-                                                <td colspan="12"> <h4 class="text-center"> No item found! </h4></td>
+                                                <td colspan="14"> <h4 class="text-center"> No item found! </h4></td>
                                             </tr>
                                         </tbody>
                                     </table>

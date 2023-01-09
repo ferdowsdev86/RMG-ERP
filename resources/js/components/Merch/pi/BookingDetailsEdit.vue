@@ -124,6 +124,7 @@
                                                     <th class="vertical-align" v-if="details.depends_on !== '0' && details.depends_on !== ''">
                                                         <p v-if="details.depends_on === '1' || details.depends_on === '3'">Color</p>
                                                         <p v-if="details.depends_on === '2' || details.depends_on === '3'">Size</p>
+                                                        <p v-if="details.depends_on === '4'">Country</p>
                                                     </th>
                                                     <template v-else>
                                                         <th class="vertical-align">Color</th>
@@ -311,6 +312,45 @@
                                                             <td class="text-right"> {{ item.pi_value }}</td>
                                                         </tr>
                                                     </template>
+                                                </template>
+                                                <template v-if="details.depends_on === '4'" v-for="(item,k) in details.po_size_details">
+                                                    <tr>
+                                                        <td>
+                                                            <p>
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Color"  class="number fwb">
+                                                                {{ item.country_name }}
+                                                                </a>
+                                                            </p>
+                                                            <p>
+                                                                <a v-if="item.remarks !== null && inputs.buyer_id === '68'" data-toggle="tooltip" data-placement="top" title="" data-original-title="PC9"  class="number fwb">
+                                                                {{ item.remarks }}  &nbsp; | &nbsp;
+                                                                </a>
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Color Name"  class="number fwb">
+                                                                {{ item.additional_color }}
+                                                                </a>
+                                                            </p>
+                                                        </td>
+                                                        <td class="text-right">
+                                                             <!-- {{ item.garment_qty }} -->
+                                                            <input type="number" step="any" v-model="item.garment_qty" class="form-control cursor-pointer" @input="changeGarmentQty(k,details.po_size_details, details)">
+                                                        </td>
+                                                        
+                                                        <td class="table-warning" :class="item.consumption_status">
+                                                            <input type="number" step="any" v-model="item.pi_unit_consumption" class="form-control cursor-pointer" @input="changeConsumption(k,details.po_size_details, details)">
+                                                        </td>
+
+                                                        <td class="table-warning" :class="item.price_status">
+                                                            <input type="number" step="any" v-model="item.pi_price" class="form-control cursor-pointer" @input="changePrice(k,details.po_size_details, details)">
+                                                        </td>
+                                                        <td>{{ item.total_pi_price }}</td>
+                                                        
+                                                        <td class="text-right"> {{ item.bk_qty }}</td>
+                                                        <td class="table-warning":class="item.qty_status">
+                                                            <input type="number" step="any" v-model="item.pi_qty" class="form-control cursor-pointer" @input="changeQty(k,details.po_size_details, details)">
+                                                        </td>
+
+                                                        <td class="text-right"> {{ item.pi_value }}</td>
+                                                    </tr>
                                                 </template>
                                                 <tr v-if="details.depends_on !== '' && details.depends_on > 0 ">
                                                     <td class="tsticky-bottom"><h4 class="capilize fwb">Total</h4></td>

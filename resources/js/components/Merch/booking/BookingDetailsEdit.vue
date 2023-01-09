@@ -65,6 +65,7 @@
                                                     <th class="vertical-align" v-if="details.depends_on !== '0' && details.depends_on !== ''">
                                                         <p v-if="details.depends_on === '1' || details.depends_on === '3'">Color</p> 
                                                         <p v-if="details.depends_on === '2' || details.depends_on === '3'">Size</p>
+                                                        <p v-if="details.depends_on === '4'">Country</p> 
                                                     </th>
                                                     <template v-else>
                                                         <th class="vertical-align">Color</th>
@@ -256,6 +257,45 @@
                                                         <td class="text-right"> {{ item.booking_max_qty }}</td>
                                                         <td class="table-warning":class="item.qty_status">
                                                             <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer" @input="changeQty(k,orderDeta.poSize, orderDeta.orderBom.total_booking_price, orderDeta)">
+                                                        </td>
+                                                        
+                                                        <td class="text-right"> {{ item.booking_value }}</td>
+                                                    </tr>
+                                                </template>
+                                                <template v-if="orderDeta.orderBom.depends_on === '4'" v-for="(item,k) in orderDeta.orderPo">
+                                                    <tr>
+                                                        <td>
+                                                            <p>
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Country"  class="number fwb">
+                                                                {{ item.po_delivery_country_name }}
+                                                                </a>
+                                                            </p>
+                                                            <p>
+                                                                <a v-if="item.remarks !== null && fields.buyer_id === '68'" data-toggle="tooltip" data-placement="top" title="" data-original-title="PC9"  class="number fwb">
+                                                                {{ item.remarks }}  &nbsp; | &nbsp;
+                                                                </a> 
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Color Name"  class="number fwb">
+                                                                {{ item.additional_color }} 
+                                                                </a>
+                                                            </p>
+                                                        </td>
+                                                        <td class="text-right" v-if="orderDeta.po_status === 'yes'"> {{ item.qty }}</td>
+                                                        <td v-else class="table-warning" :class="item.garment_qty_status"> 
+                                                            <input type="number" step="any" v-model="item.qty" class="form-control cursor-pointer" @input="changeGarmentQty(k,orderDeta.orderPo, orderDeta.orderBom.garments_qty, orderDeta)">
+                                                        </td>
+                                                        <td class="table-warning" :class="item.consumption_status"> 
+                                                            <input type="number" step="any" v-model="item.booking_consumption" class="form-control cursor-pointer" @input="changeConsumption(k,orderDeta.orderPo, orderDeta.orderBom.unit_consumption, orderDeta)">
+                                                        </td>
+                                                        
+                                                        <td class="table-warning" :class="item.price_status"> 
+                                                            <input type="number" step="any" v-model="item.booking_unit_price" class="form-control cursor-pointer" @input="changePrice(k,orderDeta.orderPo, orderDeta.orderBom.total_price, orderDeta)">
+                                                        </td>
+                                                        <td>{{ item.total_booking_price }}</td>
+                                                        <td>{{ item.variation_unit_price }}</td>
+                                                        
+                                                        <td class="text-right"> {{ item.booking_max_qty }}</td>
+                                                        <td class="table-warning":class="item.qty_status"> 
+                                                            <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer" @input="changeQty(k,orderDeta.orderPo, orderDeta.orderBom.total_booking_price, orderDeta)">
                                                         </td>
                                                         
                                                         <td class="text-right"> {{ item.booking_value }}</td>

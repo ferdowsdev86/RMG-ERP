@@ -59,6 +59,8 @@ class BTBController extends Controller
             {
                 $data['message'] = 'This LC Number is already exist!';
             }else{
+
+
                 $btb_master = BTBMaster::create(collect($request->validated())
                 ->except(['id','bank','item','btb_child'])
                 ->merge(['mr_cat_id'=>rtrim(implode(',',collect($request->item_id)->keys()->all()),','),'mr_supplier_id'=>$request->mr_supplier_id,
@@ -66,45 +68,29 @@ class BTBController extends Controller
                 'created_by'=>auth()->user()->id,'created_at' => date('Y-m-d H:i:s')
                 ])
                 ->all());
+
                 if($btb_master)
                 {
-                    // $file_no = DB::table('cm_file')->where('id',$request->file_id)->value('file_no');
-                    // $supplier = DB::table('mr_supplier')->where('sup_id',$request->mr_supplier_id)->value('sup_code');
-                    // $bank = DB::table('bank')->where('id',$request->bank_id)->value('short_code');
-
-                    // $oracle_btb_master = DB::connection('oracle')->table('btb_master')->insert([
-                    //     'bangladesh_bank_reference_no'=> $request->bbk_reference_no,
-                    //     'bank'=> $bank,
-                    //     'closedt'=> $request->close_date,
-                    //     'cxlamnt'=> $request->cancel_amount,
-                    //     'cxldt'=> $request->cancel_date,
-                    //     'fno'=> $file_no,
-                    //     'fol'=> $request->lc_status,
-                    //     'ilc_dt'=> $request->lc_date,
-                    //     'ilc_nbr'=> $request->lc_number,
-                    //     'inputdt'=> date('Y-m-d'),
-                    //     'interest'=> $request->interest_type == 1 ? 'With Interest' : 'Without Interest',
-                    //     'item'=> rtrim(implode(',',collect($request->item_id)->all()),','),
-                    //     'lc_type'=> DB::table('mbmcomm.setup_lc_type')->where('id',$request->lc_type_id)->value('lc_type_name'),
-                    //     'mixed_period'=> $request->supplier_period,
-                    //     'nego_accp'=> DB::table('mbmcomm.setup_btb_from_date')->where('id',$request->from_date_id)->value('name'),
-                    //     'pay_trm'=> $request->lc_currency,
-                    //     'period'=> $request->lc_period,
-                    //     'revised_value'=> '',
-                    //     'rmks'=> $request->remarks,
-                    //     'supplier'=> $supplier,
-                    //     "userid"=> auth()->user()->name,
-                    // ]);
                     if($request->has('btb_child'))
                     {
                         foreach ($request->btb_child as $key => $value) {
-                            $btb_child = BTBChild::create(collect($value)->except(['id','pi_id'])->merge(['btb_master_id' => $btb_master->id,'created_by'=>auth()->user()->id])->all());
+                            if(!empty($value['marine_cover_no']))
+                            {
+                                $value['mc_code'] = $value['amend_no'] == 0 ? 'SBIL/DIL/MC' : 'SBIL/DIL/MC/ADDN';
+                            }else{
+                                $value['mc_code'] = '';
+                            }
+                            $btb_child = BTBChild::create(collect($value)->except(['id','pi_id'])
+                            ->merge(['btb_master_id' => $btb_master->id,'created_by'=>auth()->user()->id])->all());
                             $btb_child_pi = [];
-                            foreach ($value['pi_id'] as $pi_id) {
+                            foreach ($value['pi_id'] as $pi) {
+                            
                                 $btb_child_pi[] = [
                                     'btb_master_id' => $btb_master->id,
                                     'btb_child_id' => $btb_child->id,
-                                    'cm_pi_master_id' =>$pi_id,
+                                    'cm_pi_master_id' => $pi['pi_id'],
+                                    'total_pi_qty' => $pi['total_pi_qty'],
+                                    'total_pi_value' => $pi['total_pi_value'],
                                     'created_at' => date('Y-m-d H:i:s')
                                 ];
                             }
@@ -112,42 +98,7 @@ class BTBController extends Controller
                             {
                                 BTBChildPI::insert($btb_child_pi);
                             }
-
-                            // DB::connection('oracle')->table('btb_child')->insert([
-                            //     "fno"=> $file_no,
-                            //     "bnk"=> $bank,
-                            //     "ilc_nbr"=> $request->lc_number,
-                            //     "ilc_dt"=> $request->lc_date,
-                            //     "amend_no"=> $value->amrnd_no,
-                            //     "amnd_dt"=> $value->amend_date,
-                            //     "amount"=> $value->amend_value,
-                            //     "lsdt"=> $value->last_ship_date,
-                            //     "expdt"=> $value->expiry_date,
-                            //     "item"=> rtrim(implode(',',collect($request->item_id)->all()),','),
-                            //     "mcn_no"=> $value->marine_cover_no,
-                            //     "mcn_dt"=> $value->marine_cover_date,
-                            //     "lca_no"=> $value->lca_no,
-                            //     "userid"=> auth()->user()->name,
-                            //     "inputdt"=> date('Y-m-d H:i:s'),
-                            //     "inc_dec"=> $value->amend_reason,
-                            //     "supplier"=> $supplier,
-                            //     "cur_lc_amt"=> $value->amount,
-                            //     "currency"=> DB::table('currencies')->where('id','$value->currency_id')->value('currency_name'),
-                            //     "lc_open_charge"=> $request->lc_open_charge,
-                            //     "stamp_charge"=>  $request->stamp_charge,
-                            //     "credit_report_charge"=>  $request->credit_report_charge,
-                            //     "vat_on_credit_report_charge"=>  $request->vat_on_credit_report_charge,
-                            //     "lc_clause_charge"=>  $request->lc_clause_charge,
-                            //     "dc_amendment_charge"=>  $request->dc_amendment_charge,
-                            //     "minimum_charge"=>  $request->minimum_charge,
-                            //     "exchange_rate"=> $value->exchange_rate,
-                            //     "credit_report"=> $value->credit_report
-                            // ]);
                         }
-                        // if(count($btb_child) > 0)
-                        // {
-                        //     $btb_master->btb_child()->sync($btb_child);
-                        // }
                     }
 
                     $btb_master_value = DB::table('mbmcomm.btb_master as btb')
@@ -183,6 +134,7 @@ class BTBController extends Controller
             DB::rollback();
             $data['message'] = $th->getMessage();
         }
+
         return response()->json($data);
     }
 
@@ -413,7 +365,7 @@ class BTBController extends Controller
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id',
-            'i.mcat_name as item_name','pid.order_id','sc.lc_bank_branch_id as bank_branch_id','bb.branch_name','pim.revision_pi_no',
+            'i.mcat_name as item_name','pid.order_id','sc.lc_bank_branch_id as bank_branch_id','bb.branch_name',
             'pim.revision_status','pim.pi_revision_value')
         ->get();
 
@@ -444,7 +396,8 @@ class BTBController extends Controller
                 $supplier->lc_date  = date('Y-m-d');
                 $supplier->item = collect($s)->pluck('item_name','item_id')->all();
                 $supplier->item_name = rtrim(implode(',',$supplier->item),',');
-                $supplier->pi_id = collect($s)->pluck('pi_id')->all();
+                // $supplier->pi_id = collect($s)->pluck('pi_id')->all();
+                $supplier->pi_data = collect($s);
                 $supplier->total_pi_value = number_format(collect($s)->sum('total_pi_value'),2,'.','');
                 $supplier->last_shipment_date = collect($s)->sortByDesc('pi_date')->first()->pi_date;
                 $supplier->expiry_date = date('Y-m-d',strtotime($supplier->last_shipment_date.'+20 days'));
@@ -479,7 +432,7 @@ class BTBController extends Controller
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id',
-            'i.mcat_name as item_name','pid.order_id','pim.revision_pi_no','pim.revision_status','pim.pi_revision_value')
+            'i.mcat_name as item_name','pid.order_id','pim.revision_status','pim.pi_revision_value')
         ->get();
 
         // dd($pi_data);
@@ -498,14 +451,16 @@ class BTBController extends Controller
                 return $q;
             });
             $pi->current_date  = date('Y-m-d');
-            $pi->pi_id = collect($pi_data)->pluck('pi_id')->all();
+            // $pi->pi_id = collect($pi_data)->pluck('pi_id')->all();
+            $pi->pi_data = $pi_data;
             $pi->total_pi_value = number_format(collect($pi_data)->sum('total_pi_value'),2,'.','');
             $pi->last_shipment_date = collect($pi_data)->sortByDesc('pi_date')->first()->pi_date;
-            $pi->expiry_date = date('Y-m-d',strtotime($pi->last_shipment_date.'+20 days'));
+            $pi->expiry_date = date('Y-m-d',strtotime($pi->last_shipment_date.'+15 days'));
         }else{
             $pi->total_pi_value = '';
             $pi->current_date  = date('Y-m-d');
         }
+
         return response()->json($pi);
     }
 

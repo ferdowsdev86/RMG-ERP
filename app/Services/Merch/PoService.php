@@ -107,10 +107,10 @@ class PoService
                 $summery['value']['item_description'] = '';
             }
             $sizeBreakdown = $this->levNewSizeBreakdown($pages, $summery['value']['item_description']);
-            
             if ($sizeBreakdown['type'] == 'error') {
                 return $sizeBreakdown;
             }
+            $summery['value'] = array_merge($summery['value'], $sizeBreakdown['summery']);
         } else if (strpos($pages[0]->getText(), 'Empresa') !== false && strpos($pages[0]->getText(), 'Cópia de') !== false) {
             // size breakdown for details table
             $sizeBreakdown = $this->levEmpresaSizeBreakdown($pages);
@@ -511,6 +511,8 @@ class PoService
             $flag = 0;
             $data = [];
             $sizeQty = [];
+            $ship_mode = '';
+            $inco_term = '';
             foreach ($pages as $page) {
                 if (strpos($page->getText(), 'Location Comp') !== false) {
                     $variable = $page->getText();
@@ -530,6 +532,7 @@ class PoService
                     if ($l != ' ') {
                         $l = str_replace(', - ', PHP_EOL.'W ', $l);
                         $nwExplode = array_diff(explode(PHP_EOL, $l), array(' '));
+                        // $nwExplode = preg_split('/\n|\t\n|\r\n?/', $l);
                         $reFirstS = array_filter(array_map('ltrim', $nwExplode)); // remove string first space;
 
                         if (in_array('Qty', $reFirstS)) {
@@ -538,12 +541,19 @@ class PoService
                         $sizeQtyInfo = array();
                         // check exists item description
 
-                        // dd($reFirstS, $itemDes);
+                        // dd($reFirstS);
                         if (count($reFirstS) == 1 || isset($reFirstS[1]) && strpos($reFirstS[1], $itemDes) !== false) {
+                            
                             foreach ($reFirstS as $k => $value) {
                                 $valueExp = explode(' ', $value);
                                 $keyValue = array_filter(array_splice($valueExp, 0, -3));
                                 $keyValueSpli = array_filter(array_splice($keyValue, 0, -3));
+                                if($ship_mode == ''){
+                                    $inEXV = $valueExp;
+                                    array_pop($inEXV);
+                                    $ship_mode = $inEXV[0]??'';
+                                    $inco_term = $inEXV[1]??'';
+                                }
                                 if (is_numeric($keyValue[0])) {
                                     if (count($keyValue) > 2) {
                                         $sizeQty[$keyValue[0] . 'x' . $keyValue[1]] = end($keyValue);
@@ -561,6 +571,12 @@ class PoService
                                     $value = explode(' ', $value);
                                     array_shift($value);
                                     $keyValue = array_filter(array_splice($value, 0, -3));
+                                    if($ship_mode == ''){
+                                        $inEXV = $value;
+                                        array_pop($inEXV);
+                                        $ship_mode = $inEXV[0]??'';
+                                        $inco_term = $inEXV[1]??'';
+                                    }
                                     // count > 2 mean size multiple
                                     if (count($keyValue) > 2) {
                                         $sizeQty[$keyValue[0] . 'x' . $keyValue[1]] = end($keyValue);
@@ -581,8 +597,11 @@ class PoService
                 return $dataFormat;
             }
 
+            $summery['ship_mode'] = $ship_mode;
+            $summery['inco_term'] = $inco_term;
             $dataFormat['type'] = 'success';
             $dataFormat['value'] = $result;
+            $dataFormat['summery'] = $summery;
             return $dataFormat;
         } catch (\Exception $e) {
             $dataFormat['message'] = $e->getMessage();

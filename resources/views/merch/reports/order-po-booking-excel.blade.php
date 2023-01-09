@@ -88,7 +88,7 @@
             <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Puller Color</th>
             @endif
             <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Size</th>
-            <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Mesurement <br> (in {{$zipper_uom}})</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Measurement <br> (in {{$zipper_uom}})</th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Booking qty<br> (in Piece)</th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Construction</th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">UOM</th>

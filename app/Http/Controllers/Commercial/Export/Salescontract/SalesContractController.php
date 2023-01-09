@@ -914,7 +914,7 @@ class SalesContractController extends Controller
 
     public function viewSalesContract($id)
     {
-      
+
         $data['buyer'] = Buyer::pluck('b_name', 'b_id');
         $data['country'] = Country::pluck('cnt_name', 'cnt_id');
         $data['unit'] = Unit::pluck('hr_unit_name', 'hr_unit_id');
@@ -1095,9 +1095,11 @@ class SalesContractController extends Controller
         ->leftJoin('currencies AS c','sc.currency_id','c.id')
         ->select('sc.lc_contract_no',DB::raw('DATE_FORMAT(sc.contract_issue_date,"%d-%m-%Y") as contract_date'),
         'f.file_no','bn.bank_name','bb.branch_name','bb.address as bank_address','b.b_name','b.b_country','u.hr_unit_name',
-        'u.hr_unit_short_name','u.hr_unit_address','u.hr_unit_telephone','u.hr_unit_logo','c.currency_symbol')
+        'u.hr_unit_short_name','u.hr_unit_address','u.hr_unit_telephone','u.hr_unit_logo','c.currency_symbol','sc.mr_buyer_b_id')
         ->where('sc.id',$id)
         ->first();
+
+        $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id',$sales_contract->mr_buyer_b_id)->value('address');
 
         $sales_contract_amend = DB::table('cm_sales_contract_amend')
         ->select('amend_no','contract_value')
@@ -1107,6 +1109,8 @@ class SalesContractController extends Controller
         $sales_contract->current_date = date('F d, Y');
         // $sales_contract->value = collect($sales_contract_amend)->groupBy('amend_no')->first()->sum('contract_value');
         $sales_contract->value = $sales_contract_amend->last()->contract_value??0;
+        $sales_contract->buyer_address = $buyer_address;
+
         // dd($id,$sales_contract,$sales_contract_amend);
         return response()->json($sales_contract);
     }
@@ -1135,7 +1139,7 @@ class SalesContractController extends Controller
         ->leftJoin('currencies AS c','sc.currency_id','c.id')
         ->select('sc.lc_contract_no',DB::raw('DATE_FORMAT(sc.contract_issue_date,"%d-%m-%Y") as contract_date'),
         'f.file_no','bn.bank_name','bb.branch_name','bb.address as bank_address','b.b_name','b.b_country','u.hr_unit_name',
-        'u.hr_unit_short_name','u.hr_unit_address','u.hr_unit_telephone','u.hr_unit_logo','c.currency_symbol')
+        'u.hr_unit_short_name','sc.mr_buyer_b_id','u.hr_unit_address','u.hr_unit_telephone','u.hr_unit_logo','c.currency_symbol')
         ->where('sc.id',$request->sc_id)
         ->first();
 
@@ -1144,6 +1148,8 @@ class SalesContractController extends Controller
         ->where('cm_sales_contract_id',$request->sc_id)
         ->orderBy('amend_no','asc')
         ->get();
+
+        $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id',$sales_contract->mr_buyer_b_id)->value('address');
 
         $sales_contract->code = $sales_contract->file_no.'/'.date('Y');
         $sales_contract->current_date = date('F d, Y');
@@ -1161,7 +1167,7 @@ class SalesContractController extends Controller
             $sales_contract->amends[$key]['after_amend_currenct_value'] = $amendData->count() > 0 ? number_format($amendData->sum('contract_value'),2,'.',',') : 0;
         }
         $sales_contract->amend_list = rtrim(implode(', ',collect($sales_contract->amends)->pluck('amend_no')->all()),',')  ;
-
+        $sales_contract->buyer_address = $buyer_address;
         return response()->json($sales_contract);
     }
     public function scbg_letter($id)

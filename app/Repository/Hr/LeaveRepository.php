@@ -723,7 +723,7 @@ class LeaveRepository
         // $employees = Employee::getActiveEmployeeAsId();
         $employees = Employee::getActiveEmployeeList(['as_id', 'as_emp_type_id', 'as_ot', 'as_unit_id'], 'associate_id');
 
-        $employees = collect($employees)->whereIn('as_unit_id',[2]);
+        $employees = collect($employees)->whereIn('as_unit_id',[3,8]);
 
         $getPreviousEarn = DB::table('hr_earned_leave')
             ->where('leave_year', $previousYear)

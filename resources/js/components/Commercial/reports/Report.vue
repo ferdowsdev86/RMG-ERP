@@ -1110,7 +1110,7 @@
             </div>
             <!-- End :: Fund Position Summary Report -->
 
-            <!-- Start :: Fund Position Summary Report -->
+            <!-- Start :: Budget And Forcasting Report -->
             <div v-else-if="fields.report_type === 'budgeting_and_forcasting'">
                 <div class="row" v-if="loader">
                     <div class="col">
@@ -1188,7 +1188,7 @@
                                     </div>
                                 </div>
                                 <div class="report-section-fixed" v-on:scroll="onScroll">
-                                    <table class="table table-bordered table-hover table-head" border="1" cellpadding="5">
+                                    <table class="table table-bordered table-hover table-head bfr-table" border="1" cellpadding="5">
                                         <tbody>
                                             <tr v-if="resultData.data.length === 0">
                                                 <td colspan="10">
@@ -1213,7 +1213,7 @@
                                                         <td style="text-align:center;">{{k}}</td>
                                                         <td style="text-align:right;">{{data.planed_exp_qty}} Pcs</td>
                                                         <td style="text-align:right;">$ {{data.fob_value}}</td>
-                                                        <td style="text-align:right;">$ {{data.expected_receive_amount}}</td>
+                                                        <td style="text-align:right;" @click="showOrderList(data.orders,data.start_date,data.end_date)">$ {{data.expected_receive_amount}}</td>
                                                         <td style="text-align:right;">$ {{data.payable_amount}}</td>
                                                         <td style="text-align:right;">$ {{data.opening_dad_balance}}</td>
                                                         <td style="text-align:right;">$ {{data.expense_amount}}</td>
@@ -1239,7 +1239,7 @@
                     </div>
                 </div>
             </div>
-            <!-- End :: Fund Position Summary Report -->
+            <!-- End :: Budget And Forcasting Report -->
 
             <!-- Start :: GSP -->
             <div v-else-if="fields.report_type === 'GSP'">
@@ -3015,7 +3015,10 @@
             </div>
             <!-- End :: Dynamic Report Builder-->
         </div>
+        <BFOrderReport v-if="bfOrderReport" :order_data="bf_orders"
+            @hideModal="bfOrderReport = false" />
     </div>
+
 </template>
 <script>
 import moment from "moment";
@@ -3027,6 +3030,7 @@ import BtbReport from "./BtbReport";
 import ShippingGuaranteeSubmissionReport from "./ShippingGuaranteeSubmissionReport";
 import LcafReport from "./LcafReport";
 import LcReport from "./LcReport";
+import BFOrderReport from "./BFOrderReport";
 
 export default {
     name: "filterReport",
@@ -3038,7 +3042,8 @@ export default {
         BtbReport,
         LcafReport,
         LcReport,
-        ShippingGuaranteeSubmissionReport
+        ShippingGuaranteeSubmissionReport,
+        BFOrderReport
     },
     data() {
         return {
@@ -3052,6 +3057,7 @@ export default {
                 format: "text",
                 desc: false,
             },
+            bfOrderReport:false,
             searchValue: "",
             total_carton: "",
             total_po: "",
@@ -3083,6 +3089,7 @@ export default {
             deposit_balance: 0,
             withdrawl_balance: 0,
             count: 0,
+            bf_orders:{},
         };
     },
     props: ["attributes", "fields", "availcolumn"],
@@ -3417,6 +3424,12 @@ export default {
 
             print.render(document.getElementById("printArea"));
         },
+
+        showOrderList(orders,start_date,end_date)
+        {
+            this.bf_orders = {orders:orders,start_date:start_date,end_date:end_date};
+            this.bfOrderReport = true;
+        }
     },
     mounted() {
         this.loader = true;

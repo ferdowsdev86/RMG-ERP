@@ -620,9 +620,7 @@ export default {
                         .then((response) => {
                             $.notify(response.data.message, response.data.type);
                             if (response.data.type == "success") {
-                                this.tableData[
-                                    this.selectedIndex
-                                ].po_status = 2;
+                                this.tableData[this.selectedIndex].po_status = 2;
                                 // this.tableData.splice(this.selectedIndex, 1);
                                 this.dialog = false;
                             }

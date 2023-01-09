@@ -8,7 +8,12 @@ class MrPoBomCostingBooking extends Model
 {
     //
     protected $table= 'mr_po_bom_costing_booking';
-    public $timestamps= false;
+	protected $primaryKey = 'id';
+    protected $guarded = [];
+
+    protected $dates = [
+        'created_at', 'updated_at'
+    ];
 
     public static function storeData($datas, $poId, $clrId){
 

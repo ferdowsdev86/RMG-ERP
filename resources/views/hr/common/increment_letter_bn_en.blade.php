@@ -223,17 +223,12 @@
                     <br>
                     <br>
                     ------------------------------------
-                    @if(isset($inc->employee->as_unit_id) && $inc->employee->as_unit_id == 3)
-                    <p style="margin-top:5px;">
-                    Assistant General Manager - HR
-                    </p>
-                    <p style="margin-top:10px;"> Absolute Quality Wear Limited </p>
+                    @if(isset($inc->employee->as_unit_id) && in_array($inc->employee->as_unit_id, [1,4,5]) && $inc->employee->as_location != 12)
+                    <p style="margin-top:5px;"> DEPUTY GENERAL MANAGER - HRD & M </p>                    
                     @else
-                    <p style="margin-top:5px;">
-                    General Manager - HR
-                    </p>
-                    <p style="margin-top:10px;"> MBM Group </p>
+                    <p style="margin-top:5px;"> Assistant General Manager - HR </p>
                     @endif
+                    <p style="margin-top:10px;"> {{ $unit[$inc->employee->as_unit_id]['hr_unit_name']??'MBM Group' }} </p>
                     <br>
                     <br>
                     <p style="margin-bottom:5px">Copy: Personal file, Finance & Accounts. </p>

@@ -357,8 +357,14 @@ export default {
             let price = parseFloat(this.singleBom.standard_price) > 0 ? parseFloat(this.singleBom.standard_price) : 0;
             Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
                 Object.values(po.poSize).forEach((size) => {
-                    size.booking_price = parseFloat(price).toFixed(4);
-                    size.total_booking_price = (parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0);
+                    if (size.size_length) {
+                        if (parseFloat(size.unit_consumption) > 0) {
+                            if (parseFloat(size.size_length) === parseFloat(this.singleBom.standard_size)) {
+                                size.booking_price = parseFloat(price).toFixed(4);
+                                size.total_booking_price = (parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0);
+                            }
+                        }
+                    }
                 });
             });
             this.calculateAllData();

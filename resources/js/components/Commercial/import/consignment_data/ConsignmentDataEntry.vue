@@ -168,9 +168,9 @@
                         </div>
                         <div class="col-6 pl-1">
                             <div class="form-group has-float-label">
-                                <input type="date" v-model="inputField.rcv_date" class="datepicker form-control"
-                                    id="rcv_date" autocomplete="off" />
-                                <label for="rcv_date">Doc Receive Date :</label>
+                                <input type="date" v-model="inputField.doc_entry_date" class="datepicker form-control"
+                                    id="doc_entry_date" autocomplete="off" readonly />
+                                <label for="doc_entry_date">Doc Entry Date :</label>
                             </div>
                             <div class="form-group has-required has-float-label">
                                 <input type="text" id="doc_no" v-model="inputField.transport_doc_no"
@@ -897,7 +897,7 @@ export default {
                 doc_type: "",
                 mother_vessel1: "",
                 mother_vessel: "",
-                rcv_date: "",
+                doc_entry_date: "",
                 transport_doc_no: "",
                 transport_doc_ref: "",
                 transport_doc_date: "",
@@ -917,16 +917,18 @@ export default {
                 btmafile: null,
                 mushokfile: null,
             },
-            pi_input: [
-                {
-                    // inv_no: "",
-                    // inv_date: "",
-                    pi_no: "",
-                    u_price: "",
-                    f_qty: "",
-                    value: "",
-                },
-            ],
+            pi_input: {
+
+                // inv_no: "",
+                // inv_date: "",
+                pi_no: "",
+                u_price: "",
+                f_qty: "",
+                pi_qty: "",
+                value: "",
+                total_inv_value: "",
+
+            },
             query: "",
             selected: false,
             selected_pi_no: "",
@@ -942,7 +944,7 @@ export default {
     created() {
         this.resultData = this.data;
         this.inputField.import_code = this.resultData.importCode;
-        this.inputField.rcv_date = new Date().toISOString().slice(0, 10);
+        this.inputField.doc_entry_date = new Date().toISOString().slice(0, 10);
     },
     computed: {
         filteredOptions() {
@@ -1535,8 +1537,10 @@ export default {
                     pi_qty += val.pi_qty ? parseFloat(val.pi_qty) : 0;
                     f_qty += val.qty ? parseFloat(val.qty) : 0;
                     value += val.pi_value ? parseFloat(val.pi_value) : 0;
-                    total_inv_value += parseFloat(((val.pi_unit_price ? parseFloat(val.pi_unit_price) : 0) * (val.qty ? parseFloat(val.qty) : 0)).toFixed(2));
-
+                    let tnv = parseFloat((val.pi_unit_price
+                        ? val.pi_unit_price
+                        : 0) * (val.qty ? val.qty : 0));
+                    total_inv_value += Math.round(tnv * 100) / 100;
                 });
             } else {
                 Object.values(pi_information).forEach(function (val) {
@@ -1552,7 +1556,6 @@ export default {
 
             this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
             this.pi_input.total_inv_value = value == 0 ? "" : parseFloat(value).toFixed(2);
-
         },
         calculatePiInfo(pi_information) {
             let u_price = 0;
@@ -1573,8 +1576,10 @@ export default {
                     pi_qty += val.pi_qty ? parseFloat(val.pi_qty) : 0;
                     f_qty += val.qty ? parseFloat(val.qty) : 0;
                     value += val.pi_value ? parseFloat(val.pi_value) : 0;
-                    total_inv_value += parseFloat(((val.pi_unit_price ? parseFloat(val.pi_unit_price) : 0) * (val.qty ? parseFloat(val.qty) : 0)).toFixed(2));
-
+                    let tnv = parseFloat((val.pi_unit_price
+                        ? val.pi_unit_price
+                        : 0) * (val.qty ? val.qty : 0));
+                    total_inv_value += Math.round(tnv * 100) / 100;
                 }
             });
             this.pi_input.u_price = u_price == 0 ? "" : parseFloat(u_price).toFixed(2);
@@ -1582,8 +1587,7 @@ export default {
             this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
 
             this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
-            this.pi_input.total_inv_value = value == 0 ? "" : parseFloat(value).toFixed(2);
-
+            this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
         },
         onBtmaFileChange(event) {
             this.inputField.btmafile = event.target.files[0];

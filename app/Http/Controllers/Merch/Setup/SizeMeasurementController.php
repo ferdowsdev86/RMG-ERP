@@ -124,6 +124,7 @@ class SizeMeasurementController extends Controller
                     $sizeMeasure->size = $request->size;
                     $sizeMeasure->measurement = $request->measurement;
                     $sizeMeasure->additional_measurement = $request->additional_measurement;
+                    $sizeMeasure->drawcord_measurement = $request->drawcord_measurement;
                     $sizeMeasure->style_reference = null;
                     $sizeMeasure->created_by = auth()->user()->id;
                     $sizeMeasure->created_at = date('Y-m-d H:i:s');
@@ -146,6 +147,7 @@ class SizeMeasurementController extends Controller
                     $sizeMeasure->size = $request->size;
                     $sizeMeasure->measurement = $request->measurement;
                     $sizeMeasure->additional_measurement = $request->additional_measurement;
+                    $sizeMeasure->drawcord_measurement = $request->drawcord_measurement;
                     $sizeMeasure->style_reference = $val;
                     $sizeMeasure->created_by = auth()->user()->id;
                     $sizeMeasure->created_at = date('Y-m-d H:i:s');
@@ -171,6 +173,7 @@ class SizeMeasurementController extends Controller
                     $sizeMeasure->size = $request->size;
                     $sizeMeasure->measurement = $request->measurement;
                     $sizeMeasure->additional_measurement = $request->additional_measurement;
+                    $sizeMeasure->drawcord_measurement = $request->drawcord_measurement;
                     $sizeMeasure->created_by = auth()->user()->id;
                     $sizeMeasure->created_at = date('Y-m-d H:i:s');
                     $sizeMeasure->save();
@@ -362,22 +365,20 @@ class SizeMeasurementController extends Controller
                  continue;
                 }
                 else{
-
                     $sizeMeasurement['style_id'] = $style_id;
                     $sizeMeasurement['supplier_id'] = $supplier_id;
                     $sizeMeasurement['style_reference'] =trim($getData[2]);
                     $sizeMeasurement['size'] = trim($getData[3]);
                     $sizeMeasurement['measurement'] = trim($getData[4]);
                     $sizeMeasurement['additional_measurement'] = trim($getData[5]);
+                    $sizeMeasurement['drawcord_measurement'] = trim($getData[6]);
                     $sizeMeasurement['created_by'] = auth()->user()->id;
                     $sizeMeasurement['created_at'] = date('Y-m-d H:i:s');
- 
                     $collection->push($sizeMeasurement);
                    
                 }
 
                 }
-           
                 $chunk = collect($collection)->chunk(20);
                 foreach ($chunk as $key => $n) {   
                     DB::table('mr_size_measurements')->insertOrIgnore(collect($n)->toArray());

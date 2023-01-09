@@ -304,7 +304,7 @@
                                         </div>
                                         <div class="col-sm-5">
                                             <div class="form-group file-zone">
-                                                <label for="attached-file">Po Attached File </label> 
+                                                <label for="attached-file">Po Attached File</label> 
                                                 <input type="file" name="attached_file" id="attached-file" class="">
                                                 
                                             </div>
@@ -410,17 +410,32 @@
 
             // order quantity check total PO quantity
             var orderPoQty = $("#total-po-order").val(), totalOrderQty = $("#total-order-qty").val();
-            
-            var form = $("#poForm");
+            // console.log(totalOrderQty, totalQuantity, orderPoQty)
+            // if(parseInt(totalOrderQty) < (parseInt(totalQuantity) + parseInt(orderPoQty))){
+            // if(parseInt(totalOrderQty) !== (parseInt(totalQuantity) + parseInt(orderPoQty))){
+            //     isValid = false;
+            //     var leftQty = parseInt(totalOrderQty) - parseInt(orderPoQty);
+            //     // $("#quantity").notify("There are "+leftQty+" order qty", 'error');
+            //     $("#quantity").notify("The total Quantity of\nPO Quantity\n does not match!", 'error');
+            //     $(".app-loader").hide();
+            //     return false;
+            // }
+
+            var form = $("#poForm")[0];
             
             if (isValid){
                 $.ajax({
                     type: "POST",
                     url: '{{ route("po.store") }}',
+
                     headers: {
                         'X-CSRF-TOKEN': '{{ csrf_token() }}',
                     },
-                    data: form.serialize(), // serializes the form's elements.
+                   // data: form.serialize(), // serializes the form's elements.
+                   processData: false,
+                   contentType: false,
+                   data: new FormData(form),
+                  
                     success: function(response)
                     {
                         // console.log(response)

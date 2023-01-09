@@ -92,19 +92,28 @@
                 </table>-->
         <div class="row">
             <div class="col-3">
-                <label class="ml-3 font-weight-bold">Image</label>
+                <h5 class="ml-4 font-weight-bold">Image</h5>
             </div>
             <div class="col-7">
                 <div class="row">
                     <div class="col-4">
-                        <label class="ml-3 font-weight-bold">Style Number</label>
+                        <div class="form-group">
+                            <input @input="searchHandaler()" v-model="search.style_number" type="text" id="style_number"
+                                   name="style_number"
+                                   placeholder="Style Number"
+                                   class="col-xs-12 form-control" autocomplete="off"/>
+                        </div>
                     </div>
                     <div class="col-8">
-                        <label class="font-weight-bold pl-4">Category</label>
+                        <input @input="searchHandaler()" v-model="search.category" type="text" id="category"
+                               name="category"
+                               placeholder="Category"
+                               class="col-xs-12 form-control" autocomplete="off"/>
                     </div>
                 </div>
             </div>
-            <div v-if="attr.editable || attr.deleteable" class="col-2 text-center"><label class="font-weight-bold ml-2">Action</label>
+            <div v-if="attr.editable || attr.deleteable" class="col-2 text-center"><h5 class="font-weight-bold ml-2">
+                Action</h5>
             </div>
         </div>
         <div class="px-3 rounded"
@@ -164,6 +173,7 @@ export default {
     data() {
         return {
             url: window.location.origin,
+            timer: null,
             activeStyleInfo: {},
             styleInfoSamples: [],
             updateImage: {
@@ -172,8 +182,11 @@ export default {
             },
             editableStyleSample: {},
             deleteId: "",
-            flxColor: ['dark', 'warning', 'danger']
-
+            flxColor: ['dark', 'warning', 'danger'],
+            search: {
+                category: "",
+                style_number: ""
+            }
         }
     },
     created() {
@@ -181,9 +194,20 @@ export default {
     },
     methods: {
         getStyleSample() {
-            axios.get(this.url + '/mkt/style-sample/get').then(({data}) => {
+            $('.app-loader').show();
+            const url = `${this.url}/mkt/style-sample/get?category=${this.search.category}&style_number=${this.search.style_number}`
+            axios.get(url).then(({data}) => {
                 this.styleInfoSamples = data.data
-            })
+            }).catch(error => console.log(error))
+                .finally(() => {
+                    $('.app-loader').hide();
+                })
+        },
+        searchHandaler() {
+            clearTimeout(this.timer)
+            this.timer = setTimeout(() => {
+                this.getStyleSample();
+            }, 400)
         },
 
         showStyleSampleModal(content) {

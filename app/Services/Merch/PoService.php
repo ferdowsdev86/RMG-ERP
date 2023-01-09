@@ -99,7 +99,7 @@ class PoService
             return $summery;
         }
         $summery['value']['order_id'] = $request->order_id;
-
+        
         // New PO format
         if (strpos($pages[0]->getText(), 'Purchase Order #') !== false) {
             // size breakdown for details table
@@ -107,14 +107,13 @@ class PoService
                 $summery['value']['item_description'] = '';
             }
             $sizeBreakdown = $this->levNewSizeBreakdown($pages, $summery['value']['item_description']);
-
+            
             if ($sizeBreakdown['type'] == 'error') {
                 return $sizeBreakdown;
             }
         } else if (strpos($pages[0]->getText(), 'Empresa') !== false && strpos($pages[0]->getText(), 'Cópia de') !== false) {
             // size breakdown for details table
             $sizeBreakdown = $this->levEmpresaSizeBreakdown($pages);
-
             if ($sizeBreakdown['type'] == 'error') {
                 return $sizeBreakdown;
             }
@@ -125,6 +124,9 @@ class PoService
             if ($sizeBreakdown['type'] == 'error') {
                 return $sizeBreakdown;
             }
+            $sizeBreakdown['carton_qty'] = $sizeBreakdown['carton_qty']??0;
+            $summery['value']['selling_fob'] = $sizeBreakdown['carton_qty'] > 0?$summery['value']['selling_fob']/$sizeBreakdown['carton_qty']:$summery['value']['selling_fob'];
+            $summery['value']['carton_qty'] = $sizeBreakdown['carton_qty'];
         } else {
             // size breakdown for details table
             $sizeBreakdown = $this->levOldSizeBreakdown($pages);
@@ -132,7 +134,6 @@ class PoService
                 return $sizeBreakdown;
             }
         }
-
         $input = $request->all();
         $fname = $summery['value']['po_no'] . '-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
         $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
@@ -150,9 +151,14 @@ class PoService
         $dataFormat['type'] = 'error';
         try {
             $summery = [];
+            $summery['vendor_code'] = '';
+            $summery['season_code'] = '';
+            $summery['inco_term'] = '';
+            $summery['ship_mode'] = '';
             $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
             $summery['selling_fob'] = 0;
             // basic info
+            
             if (strpos($page->getText(), 'Purchase Order #') !== false) {
                 $getPoExplode = explode('Purchase Order # ', $page->getText());
                 $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "Brand"));
@@ -177,15 +183,32 @@ class PoService
                     array_pop($headExpl);
                     $summery['selling_fob'] = (float)end($headExpl);
                 }
-
+                // additional info vendor, season code
+                if(strpos($page->getText(), 'PO Value') !== false){
+                    $additionInfoEx = explode('Season', $page->getText());
+                    $additionIndex = preg_split('/\r\n|\r|\n/', $additionInfoEx[0]);
+                    array_pop($additionIndex);
+                    array_pop($additionIndex);
+                    $seasonEx = explode(" ", end($additionIndex));
+                    $summery['season_code'] = end($seasonEx);
+                    array_pop($additionIndex);
+                    $summery['vendor_code'] = substr(end($additionIndex), -4);
+                }
             } else if (strpos($page->getText(), 'Empresa') !== false && strpos($page->getText(), 'Cópia de') !== false) {
 
                 $getPoExplode = explode('approval in advance.', $page->getText());
 
                 $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "LEVIS"));
-
                 $summery['po_no'] = preg_replace('/([\r\n\t\s])/', '', $poNo);
-
+                // additional info vendor, season code
+                $additionExp = explode('LEVIS', $getPoExplode[1]);
+                $additionIndex = array_values(array_filter(preg_split('/\r\n|\r|\n/', $additionExp[1])));
+                if(count($additionIndex) > 7){
+                    $vendorEx = array_filter(preg_split('/\t/', $additionIndex[0]));
+                    $summery['vendor_code'] = end($vendorEx);
+                    $summery['season_code'] = $additionIndex[1];
+                    $summery['inco_term'] = $additionIndex[6];
+                }
                 // get address, country code
                 $getRegularEx = explode('LEVI STRAUSS DO ', $page->getText());
                 $getRegularInfo = $getRegularEx[1];
@@ -233,6 +256,38 @@ class PoService
                 $headExlopdePrice = explode(' ', $poHeadLast);
                 array_pop($headExlopdePrice);
                 $summery['selling_fob'] = (float)end($headExlopdePrice);
+                // additional info manufacturer, season code, info terms and ship mode
+                $manufacturerEx = explode('MANUFACTURER ', $page->getText());
+                
+                if(isset($manufacturerEx[1])){
+                    $summery['vendor_code'] = preg_split('/\r\n|\r|\n/', $manufacturerEx[1])[0]??'';
+                }
+                $seasonEx = explode('SEASON CODE ', $page->getText());
+                
+                if(isset($seasonEx[1])){
+                    $summery['season_code'] = preg_split('/\r\n|\r|\n/', $seasonEx[1])[0]??'';
+                }
+                $incoEx = explode('INCO TERMS ', $page->getText());
+                
+                if(isset($incoEx[1])){
+                    $summery['inco_term'] = preg_split('/\r\n|\r|\n/', $incoEx[1])[0]??'';
+                }
+                $eol = PHP_EOL;
+                $shipEx = explode('Tracking', $page->getText());
+                
+                if(strpos($page->getText(), 'ZS:') !== false){
+                    $summery['ship_mode'] = 'Sea';
+                }elseif(strpos($page->getText(), 'ZA:') !== false){
+                    $summery['ship_mode'] = 'Air';
+                }else{
+                    if(isset($shipEx[1])){
+                        $shipModeArray = array_filter(preg_split('/\r\n|\r|\n/', $shipEx[1]))??[];
+                        if(count($shipModeArray) > 0){
+                            array_shift($shipModeArray);
+                        }
+                        $summery['ship_mode'] = preg_replace("/[^a-zA-Z:]/", "",$shipModeArray[0]);
+                    }
+                }
             }
             if ($getRegularInfo == '') {
                 $getRegularInfo = $getRegularEx[1];
@@ -547,6 +602,7 @@ class PoService
             $sizeQty = [];
             $exFactory = '';
             $color = '';
+            $ship_mode = '';
             foreach ($pages as $page) {
                 if (strpos($page->getText(), 'Tarif Code') !== false) {
 
@@ -560,13 +616,15 @@ class PoService
 
                     if (strpos($d, 'Pg: ') !== false && strpos($d, 'TRANS MODE') !== false) {
                         $l = substr($d, 0, strpos($d, "TRANS MODE"));
+                        $shipEx = array_values(array_filter(preg_split('/\t|\n/', $d)));
+                        $ship_mode = $shipEx[2]??'';
                     } else {
                         $l = substr($d, 0, strpos($d, "Pg: "));
                     }
 
                     if ($l != ' ') {
-                        // $nwExplode = array_diff(explode(PHP_EOL, $l), array(' '));
-                        $nwExplode = preg_split('/\n|\t\n|\r\n?/', $l);
+                        $nwExplode = array_diff(explode(PHP_EOL, $l), array(' '));
+                        // $nwExplode = preg_split('/\n|\t\n|\r\n?/', $l);
                         $reFirstS = array_filter(array_map('ltrim', $nwExplode)); // remove string first space;
                         $sizeQtyInfo = array();
                         
@@ -595,6 +653,7 @@ class PoService
             $summery['po_ex_fty'] = $exFactory;
             $summery['color_code'] = $color;
             $summery['remarks'] = $color;
+            $summery['ship_mode'] = $ship_mode;
             $summery['others'] = '';
             if ($color != '') {
                 $colorId = $getColor[$color] ?? '';
@@ -628,6 +687,7 @@ class PoService
         $dataFormat['type'] = 'error';
         try {
             $sizeQty = [];
+            $cartQty = 0;
             foreach ($pages as $page) {
                 if (strpos($page->getText(), 'Comp Sizes Comp Qty') !== false) {
 
@@ -648,6 +708,14 @@ class PoService
                         $dataReplace = preg_replace('~-{2,}~', '--', $l);
                         $dataExlode = explode('--', $dataReplace);
                         $dataFilter = array_filter(array_map('trim', $dataExlode));
+                        $sar = $dataFilter;
+                        array_pop($sar);
+                        array_pop($sar);
+                        $cartonQty = end($sar);
+                        $cartData = array_filter(preg_split('/\n?/', $cartonQty));
+                        foreach ($cartData as $key => $cartQ) {
+                            $cartQty += (int)$cartQ??0;
+                        }
                         $lastIndex = end($dataFilter);
                         $firstIndex = substr($lastIndex, 0, strpos($lastIndex, "Total:"));
                         $trimData = array_diff(explode(PHP_EOL, $firstIndex), array(' '));
@@ -679,6 +747,7 @@ class PoService
             }
             $dataFormat['type'] = 'success';
             $dataFormat['value'] = $result;
+            $dataFormat['carton_qty'] = $cartQty;
             return $dataFormat;
         } catch (\Exception $e) {
             $dataFormat['message'] = $e->getMessage();

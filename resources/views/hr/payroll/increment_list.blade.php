@@ -168,6 +168,8 @@ function printEnLetter(letter)
     $('#inType').text(letter.inType);
     $('#pro_designation').text(letter.pro_designation);
     $('#pro_head').text(letter.pro_head);
+    $('#unit_name').text(letter.unit_name);
+    $('#head_deg_name').text(letter.head_deg_name);
 
     printDiv1('increment_letter_en');
 }

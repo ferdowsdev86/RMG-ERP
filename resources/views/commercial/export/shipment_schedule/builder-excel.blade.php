@@ -7,14 +7,14 @@
                     <table style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1">
 
                         <tr>
-                            <td colspan="17" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;font-weight:bold;">Shipment Schedule</h4> </td>
+                            <td colspan="34" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;font-weight:bold;">Shipment Schedule</h4> </td>
                         </tr>
                         <tr>
-                            <td style="text-align: left;" colspan="4"><b>Unit: {{ $data['unit'] }}</b></td>
-                            <td style="text-align: center;" colspan="3"><b>Total PO Qty: {{ $data['total_po_qty'] }}</b></td>
-                            <td style="text-align: center;" colspan="3"><b>Total CM: {{ $data['total_cm'] > 0 ? number_format($data['total_cm'],4,'.','') : '0' }}</b></td>
-                            <td style="text-align: center;" colspan="3"><b>Total Wash: {{ $data['total_wash'] > 0 ? number_format($data['total_wash'],4,'.','') : '0' }}</b></td>
-                            <td style="text-align: right;" colspan="4"><b>Total Fob: {{ $data['total_fob'] > 0 ? number_format($data['total_fob'],4,'.','') : '0' }}</b></td>
+                            <td style="text-align: left;" colspan="7"><b>Unit: {{ $data['unit'] }}</b></td>
+                            <td style="text-align: center;" colspan="7"><b>Total PO Qty: {{ $data['total_po_qty'] }}</b></td>
+                            <td style="text-align: center;" colspan="6"><b>Total CM: {{ $data['total_cm'] > 0 ? number_format($data['total_cm'],4,'.','') : '0' }}</b></td>
+                            <td style="text-align: center;" colspan="7"><b>Total Wash: {{ $data['total_wash'] > 0 ? number_format($data['total_wash'],4,'.','') : '0' }}</b></td>
+                            <td style="text-align: right;" colspan="7"><b>Total Fob: {{ $data['total_fob'] > 0 ? number_format($data['total_fob'],4,'.','') : '0' }}</b></td>
                         </tr>
                         
                     </table>
@@ -41,7 +41,23 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">final inspection date</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">PO Ex Fty</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">TOD</th>
-                           
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Month</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Year</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Mill&nbsp;Name</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Article</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Mill&nbsp;Country</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Season&nbsp;Code</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">RFID&nbsp;Requirement</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Sales&nbsp;Contract</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">File&nbsp;Number</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Ship&nbsp;Mode</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Inco&nbsp;Term</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Tier&nbsp;Position</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Unit&nbsp;Price</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Vendor&nbsp;Code</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Remarks</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -65,7 +81,23 @@
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->final_inspection_date }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->po_ex_fty }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->tod }}</td>
-                            
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->order_month}}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->order_year}}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->dc_code_plant }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->sup_name  }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->article }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->cnt_name }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->season_code }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;"></td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->lc_contract_no }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->file_no }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->ship_mode }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->inco_term }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;"></td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->unit_price_po }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{$item->vendor_code }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->ex_fty_date }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;"></td>
                         </tr>
                         @endforeach
                         @endif

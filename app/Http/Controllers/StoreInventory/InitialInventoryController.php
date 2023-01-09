@@ -79,19 +79,18 @@ class InitialInventoryController extends Controller
                 $total_roll_qty += $item['receive_qty'];
                 $total_receive_qty += $item['receive_qty'];
             }
-
+            $cat_id = $request->mr_cat_id == 1 ? 1 : 2;
             $inspection = InspectionMaster::updateOrCreate(
                 ['gi_id' => $request->id],
                 [
                     'inspection_date' => date('Y-m-d'),
-                    'type' => $request->mr_cat_id,
+                    'type' => $cat_id,
                     'qty' => $total_receive_qty,
                     'uom' => $request->pkg_uom_id,
                     'package_qty' => $total_roll_qty,
                     'width' => $request->width,
                 ]);
             $insId = $inspection->id;
-
             foreach ($request->pi_data as $details) {
 
                     $st_child_data = GateInDetails::updateOrCreate(
@@ -106,7 +105,7 @@ class InitialInventoryController extends Controller
                             'receive_qty' => $details['receive_qty'] ?? 0,
                             'pi_uom_id' => $details['pi_uom_id'],
                             'roll_qty' => $details['receive_qty'] ?? 0,
-                            'mr_cat_item_id' => $item['mr_cat_item_id'],
+                            'mr_cat_item_id' => $details['mr_cat_item_id'],
                             'order_id' => $details['order_id'],
                         ]);
                     if ($request->mr_cat_id != 1) {
@@ -387,18 +386,18 @@ class InitialInventoryController extends Controller
             $item_list = ['Zipper','Hidden Zipper','Thread'];
             $items = DB::table('mbm_store_inventory.gate_in_details as a')
             ->leftJoin('mbm_store_inventory.st_accessories_inspection as acc', 'a.id', 'acc.gi_child_id')
-            ->leftJoin('mr_cat_item as j', 'a.mr_cat_item_id', 'j.id')
+
             ->leftJoin('mbm_store_inventory.gate_in as g', 'a.gate_in_id', 'g.id')
             ->leftJoin('mbmcomm.import_child_item_details as pid', 'a.import_child_details_id', 'pid.id')
+            ->leftJoin('mr_cat_item as j', 'pid.mr_cat_item_id', 'j.id')
             ->leftJoin('mr_material_color as c', 'pid.clr_id', 'c.clr_id')
             // ->leftJoin('mr_article as k', 'pid.art_id', 'k.id')
             ->leftJoin('uom as i', 'a.pi_uom_id', 'i.id')
             ->select('a.*','acc.id as acc_inspection_id','acc.acc_code','j.item_name','g.challan_no','g.mr_buyer_b_id',
             'c.clr_name','i.measurement_short_name as uom','pid.pi_qty','pid.depends_on','acc.received_qty','pid.garment_qty','pid.consumption')
-            ->where('a.gate_in_id', $gate_id)
+            ->where([['a.gate_in_id', $gate_id],['acc.received_qty','>',0]])
             ->get();
-
-
+            // dd($items);
             $size_data = DB::table('mbmcomm.import_child_pi as zd')
                             ->leftJoin('mr_material_color as c', 'zd.clr_id', 'c.clr_id')
                             ->leftJoin('mbm_store_inventory.st_accessories_details as acc', 'zd.id', 'acc.import_child_pi_id')
@@ -409,10 +408,18 @@ class InitialInventoryController extends Controller
                             ->leftJoin('mr_product_size as si', 'zd.mr_product_size_id', 'si.id')
                             ->leftJoin('uom', 'zd.uom', 'uom.id')
                             ->whereIn('zd.import_child_item_details_id', collect($items)->pluck('import_child_details_id')->all())
-                            ->select('zd.*','uom.measurement_short_name as uom_name','c.clr_name','t.tape_color','s.shade_name','tx.tex_name','tx.length','acc.receive_qty','si.mr_product_pallete_name as size_name')
+                            ->select('zd.*','uom.measurement_short_name as uom_name',
+                            'c.clr_name',
+                            't.tape_color',
+                            's.shade_name',
+                            'tx.tex_name',
+                            'tx.length',
+                            'acc.receive_qty',
+                            'si.mr_product_pallete_name as size_name')
                             ->get();
-
+            // dd(collect($size_data)->where('import_child_item_details_id',83));
             foreach ($items as $item) {
+
                 if(in_array($item->item_name,$item_list))
                 {
                     if($item->item_name == 'Thread')
@@ -421,7 +428,7 @@ class InitialInventoryController extends Controller
                         $with_color  = collect($size_data)->where('clr_id','<>',0);
                         if(count($with_color) > 0)
                         {
-                            $with_color = collect($with_color)->groupBy('clr_id')->map(function($q){
+                            $with_color = collect($with_color)->where('import_child_item_details_id',$item->import_child_details_id)->groupBy('clr_id')->map(function($q){
                                 $sd = (object)[];
                                 $sd->clr_id = collect($q)->first()->clr_id;
                                 $sd->clr_name = collect($q)->first()->clr_name;
@@ -450,7 +457,7 @@ class InitialInventoryController extends Controller
                         $without_color = collect($size_data)->where('clr_id',0);
                         if(count($without_color) > 0)
                         {
-                            $without_color = collect($without_color)->groupBy('garment_qty')->map(function($q){
+                            $without_color = collect($without_color)->where('import_child_item_details_id',$item->import_child_details_id)->groupBy('garment_qty')->map(function($q){
                                 $sd = (object)[];
                                 $sd->clr_id ='';
                                 $sd->clr_name = '';
@@ -479,7 +486,7 @@ class InitialInventoryController extends Controller
                     }else{
 
 
-                        $size_details = collect($size_data)->groupBy('clr_id')->map(function($q){
+                        $size_details = collect($size_data)->where('import_child_item_details_id',$item->import_child_details_id)->groupBy('clr_id')->map(function($q){
                             $color = (object)[];
                             $color->clr_id = collect($q)->first()->clr_id;
                             $color->clr_name = collect($q)->first()->clr_name;
@@ -518,12 +525,13 @@ class InitialInventoryController extends Controller
                         })->values();
 
                     }
+
                     $item->size_details = $size_details;
                 }else{
                     if($item->depends_on == 2)
                     {
 
-                        $item->size_details = collect($size_data)->map(function($s){
+                        $item->size_details = collect($size_data)->where('import_child_item_details_id',$item->import_child_details_id)->map(function($s){
                             $s->receive_qty = $s->receive_qty ? $s->receive_qty : $s->pi_qty;
                             return $s;
                         });
@@ -533,87 +541,10 @@ class InitialInventoryController extends Controller
                         $item->receive_qty = $acc_details ? $acc_details->receive_qty : $item->received_qty;
                         $item->size_details = [];
                     }
-                    // $acc_details = DB::table('mbm_store_inventory.st_accessories_details')->where([['st_acc_inspection_id',$item->acc_inspection_id],['cm_pi_details_id',$item->cm_pi_details_id]])->first();
-                    // if($acc_details)
-                    // {
-                    //     $item->receive_qty = $acc_details->receive_qty ? $acc_details->receive_qty : $item->received_qty;
-                    // }
-                    // $size_details = DB::table('cm_pi_size_details as zd')
-                    //         ->leftJoin('mr_material_color as c', 'zd.clr_id', 'c.clr_id')
-                    //         ->leftJoin('mbm_store_inventory.st_accessories_details as acc', 'zd.id', 'acc.cm_pi_size_details_id')
-                    //         ->leftJoin('cm_pi_details as j', 'zd.cm_pi_details_id', 'j.id')
-                    //         ->leftJoin('mr_product_size as s', 'zd.size_id', 's.id')
-                    //         ->leftJoin('mr_article as k', 'j.art_id', 'k.id')
-                    //         ->leftJoin('mr_purchase_order as mpo', 'zd.po_id', '=','mpo.po_id')
-                    //         ->where('zd.cm_pi_details_id', $item->cm_pi_details_id)
-                    //         ->select('zd.*','c.clr_name','k.art_name','acc.receive_qty','mpo.remarks as pc_nine','s.mr_product_pallete_name as size')
-                    //         ->get();
-                    // if(count($size_details) > 0)
-                    // {
-                    //     $size_details = collect($size_details)->map(function($q){
-                    //         $q->receive_qty = $q->receive_qty ? $q->receive_qty : $q->pi_qty;
-                    //         return $q;
-                    //     });
-                    // }
 
                 }
             }
-            // dd($items);
-            // DB::statement(DB::raw('set @type_one=1'));
-            // $data1 = DB::table('mbm_store_inventory.gate_in_details as a')
-            //     ->join('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
-            //     ->join('mr_booking_details as c', 'b.booking_id', 'c.booking_id')
-            //     ->leftJoin('mr_material_color as d', 'a.clr_id', 'd.clr_id')
-            //     ->leftJoin('mr_tape_color as e', 'c.tape_id', 'e.id')
-            //     ->leftJoin('mr_tex_count as f', 'c.tex_id', 'f.id')
-            //     ->leftJoin('mr_supplier_shades as g', 'c.shade_id', 'g.id')
-            //     ->leftJoin('mr_product_size as h', 'c.size_id', 'h.id')
-            //     ->leftJoin('uom as i', 'a.pi_uom_id', 'i.id')
-            //     ->leftJoin('mr_cat_item as j', 'a.mr_cat_item_id', 'j.id')
-            //     ->leftJoin('mr_article as k', 'a.art_id', 'k.id')
-            //     ->where('a.gate_in_id', $gate_id)
-            //     ->distinct()
-            //     ->select('a.*', 'b.booking_id', 'c.id as booking_details_id', DB::raw('@type_one := @type_one AS type'), 'c.tape_id', 'c.shade_id', 'c.tex_id', 'c.qty', 'd.clr_name', 'e.tape_color', 'f.tex_name', 'g.shade_name', 'h.mr_product_pallete_name as size', 'i.measurement_short_name', 'j.item_name', 'k.art_name')
-            //     ->get()->toArray();
 
-            // DB::statement(DB::raw('set @type_two=2'));
-            // DB::statement(DB::raw('set @default=null'));
-            // $data2 = DB::table('mbm_store_inventory.gate_in_details as a')
-            //     ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
-            //     ->leftJoin('mr_booking_size_details as c', 'b.booking_id', 'c.booking_id')
-            //     ->leftJoin('mr_material_color as d', 'a.clr_id', 'd.clr_id')
-            //     ->leftJoin('mr_tape_color as e', 'c.tape_id', 'e.id')
-            //     ->leftJoin('uom as i', 'a.pi_uom_id', 'i.id')
-            //     ->leftJoin('mr_cat_item as j', 'a.mr_cat_item_id', 'j.id')
-            //     ->leftJoin('mr_article as k', 'a.art_id', 'k.id')
-            //     ->where('a.gate_in_id', $gate_id)
-            //     ->select('a.*', 'b.booking_id', 'c.id as booking_details_id', DB::raw('@type_two := @type_two AS type'), 'c.tape_id', DB::raw('@default := @default AS shade_id'), DB::raw('@default := @default AS tex_id'), 'c.size_name as size', 'c.qty', 'd.clr_name', 'e.tape_color', DB::raw('@default := @default AS tex_name'), DB::raw('@default := @default AS shade_name'), 'i.measurement_short_name', 'j.item_name', 'k.art_name')
-            //     ->get()->toArray();
-
-            // $data['value'] = collect(array_merge($data1, $data2));
-
-            // $inserted_data = DB::table('mbm_store_inventory.st_accessories_details')->where('gate_in_id', $gate_id)->get();
-
-            // collect($data['value'])->map(function ($q) use ($inserted_data) {
-            //     $ins_data = $inserted_data->where('type', $q->type)->where('booking_details_id', $q->booking_details_id)->where('booking_id', $q->booking_id)->where('booking_details_id', $q->booking_details_id)->where('gate_in_details_id', $q->id)->first();
-
-            //     $q->receive_qty = null;
-            //     $q->barcode = null;
-
-            //     if ($ins_data) {
-            //         $q->receive_qty = $ins_data->receive_qty ?? null;
-            //         $q->barcode = $ins_data->barcode ?? null;
-            //     }
-            //     return $q;
-            // });
-            // $gateChildId = null;
-            // if(count($data['value']) > 0){
-            //     $gateChildId = $data['value'][0]->id;
-            // }
-            // $data['acc_inspection'] = DB::table('mbm_store_inventory.st_accessories_inspection')
-            //     ->select('id','acc_code', 'inspection_id')
-            //     ->where('gi_child_id', $gateChildId)
-            //     ->first();
             $data['items']  = $items;
             $data['type'] = 'success';
 

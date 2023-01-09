@@ -33,7 +33,7 @@ class GateInController extends Controller
             ->join('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
             ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
             ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
-            ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', 's.sup_id')            
+            ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', 's.sup_id')
             ->where('a.delivery', '<>', null)
             ->where('a.store_receive_status', '<>', 1)
         // ->orderBy('gi.id', 'DESC')
@@ -164,26 +164,26 @@ class GateInController extends Controller
                 // ->leftJoin('mr_style as g', 'f.mr_style_stl_id', 'g.stl_id')
                 // ->leftJoin('mr_article as h', 'e.art_id', 'h.id')
 
-                ->select('a.*', 'b.mr_supplier_id', 'b.mr_cat_id', 
-                // 'c.inv_no', 
-                // 'c.inv_date', 
-                // 'e.pi_id', 
-                // 'f.mr_style_stl_id', 
-                'f.mr_buyer_b_id', 
-                'f.unit_id', 
-                // 'g.stl_description', 
+                ->select('a.*', 'b.mr_supplier_id', 'b.mr_cat_id',
+                // 'c.inv_no',
+                // 'c.inv_date',
+                // 'e.pi_id',
+                // 'f.mr_style_stl_id',
+                'f.mr_buyer_b_id',
+                'f.unit_id',
+                // 'g.stl_description',
                 // 'h.construction'
                 )
                 ->where('a.id', $id)->first();
             $gate_in_code = date('ymd') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
-
+            $cat_id = $master_data->mr_cat_id == 1 ? 1 : 2;
             $sData = GateIn::updateOrCreate(
                 ['id' => $request->gate_in_id],
                 [
                     'challan_no' => $request->challan_no,
                     'gate_in_code' => $gate_in_code,
                     'import_master_id' => $id,
-                    'mr_cat_id' => $master_data->mr_cat_id ?? null,
+                    'mr_cat_id' => $cat_id,
                     'mr_supplier_id' => $master_data->mr_supplier_id ?? null,
                     // 'mr_style_stl_id' => $master_data->mr_style_stl_id ?? null,
                     'mr_buyer_b_id' => $master_data->mr_buyer_b_id ?? null,

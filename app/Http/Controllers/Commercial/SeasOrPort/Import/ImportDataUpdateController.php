@@ -255,6 +255,8 @@ class ImportDataUpdateController extends Controller
                 'vessel_id_1' => $request->feeder_vessel,
                 'cnf_agent_child_id' => $request->cnf_agent_child_id ?? null,
                 'epz_id' => $request->epz_id ?? null,
+                'orig_doc_recv_date' => $request->orig_doc_recv_date ?? null,
+                'doc_recv_date' => $request->doc_recv_date ?? null,
 
             ]);
 
@@ -303,12 +305,12 @@ class ImportDataUpdateController extends Controller
                 's.sup_name'
             )
             ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
-            ->join('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
+            ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
             ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
             ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
-            ->join('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
             ->leftJoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
-            ->join('cm_file as g', 'b.file_id', 'g.id')
+            ->leftJoin('cm_file as g', 'b.file_id', 'g.id')
             ->orderByDesc('a.id')
             ->get();
         return view('commercial/import/import_data_update/consignment_list', compact('data'));

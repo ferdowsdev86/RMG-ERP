@@ -178,9 +178,9 @@
                         </div>
                         <div class="col-6 pl-1">
                             <div class="form-group has-float-label">
-                                <input type="date" v-model="inputField.rcv_date" class="datepicker form-control"
-                                    id="rcv_date" autocomplete="off" />
-                                <label for="rcv_date">Doc Receive Date :</label>
+                                <input type="date" v-model="inputField.doc_entry_date" class="datepicker form-control"
+                                    id="doc_entry_date" autocomplete="off" readonly />
+                                <label for="doc_entry_date">Doc Entry Date :</label>
                             </div>
                             <div class="form-group has-required has-float-label">
                                 <input type="text" id="doc_no" v-model="inputField.transport_doc_no"
@@ -900,7 +900,7 @@ export default {
                 doc_type: "",
                 mother_vessel1: "",
                 mother_vessel: "",
-                rcv_date: "",
+                doc_entry_date: "",
                 transport_doc_no: "",
                 transport_doc_ref: "",
                 transport_doc_date: "",
@@ -919,16 +919,18 @@ export default {
                 btmafile: null,
                 mushokfile: null,
             },
-            pi_input: [
-                {
-                    // inv_no: "",
-                    // inv_date: "",
-                    pi_no: "",
-                    u_price: "",
-                    f_qty: "",
-                    value: "",
-                },
-            ],
+            pi_input:
+            {
+                // inv_no: "",
+                // inv_date: "",
+                pi_no: "",
+                u_price: "",
+                f_qty: "",
+                pi_qty: "",
+                value: "",
+                total_inv_value: "",
+            },
+
             query: "",
             selected: false,
             selected_pi_no: "",
@@ -979,7 +981,7 @@ export default {
             .pkg_currency_id
             ? parseInt(this.resultData.import_master.pkg_currency_id)
             : "";
-        this.inputField.rcv_date = this.resultData.import_master.doc_recv_date;
+        this.inputField.doc_entry_date = this.resultData.import_master.doc_entry_date;
         this.inputField.transport_doc_no =
             this.resultData.import_master.transp_doc_no1;
         this.inputField.transport_doc_ref =
@@ -1609,10 +1611,10 @@ export default {
                     pi_qty += val.pi_qty ? parseFloat(val.pi_qty) : 0;
                     f_qty += val.qty ? parseFloat(val.qty) : 0;
                     value += val.pi_value ? parseFloat(val.pi_value) : 0;
-                    total_inv_value +=
-                        (val.pi_unit_price
-                            ? parseFloat(val.pi_unit_price)
-                            : 0) * (val.qty ? parseFloat(val.qty) : 0);
+                    let tnv = parseFloat((val.pi_unit_price
+                        ? val.pi_unit_price
+                        : 0) * (val.qty ? val.qty : 0));
+                    total_inv_value += Math.round(tnv * 100) / 100;
                 }
             });
 
@@ -1620,7 +1622,7 @@ export default {
             this.pi_input.pi_qty = pi_qty == 0 ? "" : pi_qty;
             this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
 
-            this.pi_input.value = total_inv_value == 0 ? "" : total_inv_value.toFixed(2);
+            this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
             this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
         },
         onBtmaFileChange(event) {

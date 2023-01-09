@@ -37,7 +37,8 @@ class NonCountableInspectionController extends Controller
             }
             $query = DB::table('mbm_store_inventory.st_accessories_inspection as a')
             ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
-            ->leftJoin('mr_cat_item as i','gd.mr_cat_item_id','i.id')
+            ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
+            ->leftJoin('mr_cat_item as i','pid.mr_cat_item_id','i.id')
             ->leftJoin('mr_order_entry as o','gd.order_id','o.order_id')
             ->leftJoin('mbm_store_inventory.st_inspection_master as m','a.inspection_id','m.id')
             ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
@@ -47,7 +48,10 @@ class NonCountableInspectionController extends Controller
             ->leftJoin('uom AS um', 'gd.pi_uom_id', 'um.id')
             ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
             ->leftJoin('users as u','a.nc_inspected_by','u.id')
-            ->where('m.type','LIKE',"%2%")
+            ->where(function($q){
+                $q->where('m.type','LIKE',"%2%")
+                  ->orWhere('m.type','LIKE',"%3%");
+            })
             ->when($challan_no,function($q) use ($challan_no){
                 $q->where('g.id',$challan_no);
             })
@@ -72,20 +76,21 @@ class NonCountableInspectionController extends Controller
             $query = $query->paginate($limit);
             return AccNonCountableResource::collection($query);
         }catch (\Throwable $th) {
-            $data['message'] = $th->getMessage();     
+            $data['message'] = $th->getMessage();
             return response()->json($data);
         }
-        
+
     }
 
     public function inspection_data($barcode)
     {
-    
+
         $data['type'] = 'error';
         try {
             $inspection_data =  DB::table('mbm_store_inventory.st_accessories_inspection as a')
             ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
-            ->leftJoin('mr_cat_item as i','gd.mr_cat_item_id','i.id')
+            ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
+            ->leftJoin('mr_cat_item as i','pid.mr_cat_item_id','i.id')
             ->leftJoin('mr_order_entry as o','gd.order_id','o.order_id')
             ->leftJoin('mbm_store_inventory.st_inspection_master as m','a.inspection_id','m.id')
             ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
@@ -95,7 +100,10 @@ class NonCountableInspectionController extends Controller
             ->leftJoin('uom AS um', 'gd.pi_uom_id', 'um.id')
             ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
             ->leftJoin('users as u','a.nc_inspected_by','u.id')
-            ->where('m.type','LIKE',"%2%")
+            ->where(function($q){
+                $q->where('m.type','LIKE',"%2%")
+                  ->orWhere('m.type','LIKE',"%3%");
+            })
             ->where('a.acc_code',$barcode)
             ->select('a.id','a.acc_code','a.inspection_id','a.nc_checked_qty','a.nc_defect_qty','a.nc_defect_percentage','o.order_code','b.b_shortname as buyer','sp.sup_name as supplier', 'a.nc_inspection_result',
             DB::raw("CASE WHEN a.nc_inspection_result = '1' THEN 'bg-success'  WHEN a.nc_inspection_result = '2' THEN 'bg-danger' ELSE '' END AS nc_inspection_result_bg"),
@@ -146,7 +154,7 @@ class NonCountableInspectionController extends Controller
         DB::beginTransaction();
         try {
             $inspected_data = AccessoriesInspection::with('check_points')->findOrFail($request->id);
-            
+
             if($inspected_data)
             {
                 $inspected_data->update(

@@ -274,8 +274,27 @@ class PoRepository implements PoInterface
                 'po_delivery_country' => $params['summery']['po_delivery_country'],
                 'others' => $params['summery']['others'],
                 'country_address' => $params['summery']['country_address'],
-                'po_ex_fty' => $params['summery']['po_ex_fty']
+                'po_ex_fty' => $params['summery']['po_ex_fty'],
+                'vendor_code' => $params['summery']['vendor_code']??'',
+                'season_code' => $params['summery']['season_code']??'',
+                'inco_term' => $params['summery']['inco_term']??'',
+                'ship_mode' => $params['summery']['ship_mode']??''
             ]);
+
+            // purchase file update
+            if (isset($params['input']['files']) && count($params['input']['files']) > 0) {
+                foreach ($params['input']['files'] as $key => $value) {
+                    DB::table('mr_po_file')
+                    ->updateOrInsert(
+                        [
+                            'po_id' => $poId
+                        ],
+                        [
+                            'file' => $value,
+                            'name' => $key
+                        ]);
+                }
+            }
 
             // oracle update
             if(config('app.env') != 'local'){

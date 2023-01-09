@@ -36,7 +36,8 @@ class OnePointFiveInspectionController extends Controller
             }
             $query = DB::table('mbm_store_inventory.st_accessories_inspection as a')
             ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
-            ->leftJoin('mr_cat_item as i','gd.mr_cat_item_id','i.id')
+            ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
+            ->leftJoin('mr_cat_item as i','pid.mr_cat_item_id','i.id')
             ->leftJoin('mr_order_entry as o','gd.order_id','o.order_id')
             ->leftJoin('mbm_store_inventory.st_inspection_master as m','a.inspection_id','m.id')
             ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
@@ -46,7 +47,10 @@ class OnePointFiveInspectionController extends Controller
             ->leftJoin('uom AS um', 'gd.pi_uom_id', 'um.id')
             ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
             ->leftJoin('users as u','a.inspected_by','u.id')
-            ->where('m.type','LIKE',"%2%")
+            ->where(function($q){
+                $q->where('m.type','LIKE',"%2%")
+                  ->orWhere('m.type','LIKE',"%3%");
+            })
             ->when($challan_no,function($q) use ($challan_no){
                 $q->where('g.id',$challan_no);
             })
@@ -70,10 +74,10 @@ class OnePointFiveInspectionController extends Controller
             $query = $query->paginate($limit);
             return AccessoriesListResource::collection($query);
         }catch (\Throwable $th) {
-            $data['message'] = $th->getMessage();     
+            $data['message'] = $th->getMessage();
             return response()->json($data);
         }
-        
+
     }
 
     protected function sample_plan_qty($qty){
@@ -121,12 +125,13 @@ class OnePointFiveInspectionController extends Controller
 
     public function inspection_data($barcode)
     {
-    
+
         $data['type'] = 'error';
         try {
             $inspection_data =  DB::table('mbm_store_inventory.st_accessories_inspection as a')
             ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
-            ->leftJoin('mr_cat_item as i','gd.mr_cat_item_id','i.id')
+            ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
+            ->leftJoin('mr_cat_item as i','pid.mr_cat_item_id','i.id')
             ->leftJoin('mr_order_entry as o','gd.order_id','o.order_id')
             ->leftJoin('mbm_store_inventory.st_inspection_master as m','a.inspection_id','m.id')
             ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
@@ -139,7 +144,10 @@ class OnePointFiveInspectionController extends Controller
             ->leftJoin('mbmcomm.import_master as im','g.import_master_id','im.id')
             ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
             ->leftJoin('cm_file as file','btb.file_id','file.id')
-            ->where('m.type','LIKE',"%2%")
+            ->where(function($q){
+                $q->where('m.type','LIKE',"%2%")
+                  ->orWhere('m.type','LIKE',"%3%");
+            })
             ->where('a.acc_code',$barcode)
             ->select('a.id','a.acc_code','a.inspection_id','a.checked_qty','a.total_one_pt_five','o.order_code','b.b_shortname as buyer','sp.sup_name as supplier', 'a.inspection_result',
             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),
@@ -153,7 +161,7 @@ class OnePointFiveInspectionController extends Controller
             {
                 $inspection_data->inspection_date = $inspection_data->inspection_date ?? date('Y-m-d');
 
-                
+
                 $sample_plan_data = $this->sample_plan_qty($inspection_data->receive_qty);
 
                 if($inspection_data->inspection_result == 0)
@@ -161,8 +169,8 @@ class OnePointFiveInspectionController extends Controller
                     $inspection_data->checked_qty = $sample_plan_data['checked_qty'];
                 }
                 $inspection_data->accept_point = $sample_plan_data['accept_point'];
-                
-                
+
+
                 $checked_points = DB::table('mbm_store_inventory.st_acc_one_pt_five_points')
                 ->selectRaw('id, inspection_id, ins_acc_id, check_point_id, critical, major, minor,description')
                 ->where('ins_acc_id',$inspection_data->id)
@@ -174,7 +182,7 @@ class OnePointFiveInspectionController extends Controller
                 ->select('id','name')->where('status',1)->orderBy('id','asc')->get())
                 ->map(function($q) use ($checked_points,$inspection_data){
                     $fd = (object)[];
-                    
+
                     $fd->id = isset($checked_points[$q->id]) ? $checked_points[$q->id][0]->id : '';
                     $fd->name = $q->name;
                     $fd->inspection_id = $inspection_data->inspection_id;
@@ -207,7 +215,7 @@ class OnePointFiveInspectionController extends Controller
         DB::beginTransaction();
         try {
             $inspected_data = AccessoriesInspection::with('check_points')->findOrFail($request->id);
-            
+
             if($inspected_data)
             {
                 // dd($request->all());

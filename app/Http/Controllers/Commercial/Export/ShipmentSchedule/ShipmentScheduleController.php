@@ -80,17 +80,60 @@ class ShipmentScheduleController extends Controller
                 'd.b_name as buyer','b.mr_buyer_b_id as b_id',
                 'c.stl_no as style',
                 'a.po_no',
+                'b.order_year',
                 'cnt.cnt_name as country',
                 'a.po_qty','a.country_address',
                 'mc.clr_name as color_name',
                 'f.br_name as brand',
+                'cf.file_no as file_no',
+                'csc.lc_contract_no as lc_contract_no',
                 'a.po_qty as color_qty',
+                'a.season_code as season_code',
+                'a.vendor_code as vendor_code',
+                'a.ship_mode as ship_mode',
+                'a.inco_term as inco_term',
                 'a.po_ex_fty as final_inspection_date',
                 DB::raw('DATE_ADD(a.po_ex_fty, INTERVAL 1 DAY) as tod'),
+                DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
+                DB::raw('(CASE 
+                WHEN a.selling_fob < "0" THEN a.country_fob 
+                ELSE a.selling_fob 
+                END) as unit_price_po'),
+                DB::raw('(CASE 
+                WHEN d.b_id = "68" THEN a.remarks 
+                ELSE "" 
+                END) as dc_code_plant'),
                 'a.po_ex_fty','a.carton_qty','a.carton_size',
                 'g.cm',
                 'g.buyer_fob as fob',
                 'c.stl_smv as smv',
+                DB::raw('(CASE 
+                WHEN mro.mr_material_category_mcat_id = "1" THEN ar.art_name 
+                ELSE "" 
+                END) as article'),
+                DB::raw('(CASE 
+                WHEN mro.mr_material_category_mcat_id = "1" THEN mrs.sup_name 
+                ELSE "" 
+                END) as sup_name'),
+                DB::raw('(CASE 
+                WHEN mro.mr_material_category_mcat_id = "1" THEN mrc.cnt_name 
+                ELSE "" 
+                END) as cnt_name'),
+                DB::raw('(CASE 
+                WHEN b.order_month = "1" THEN "January"
+				WHEN b.order_month = "2" THEN "February"
+				WHEN b.order_month = "3" THEN "March"
+				WHEN b.order_month = "4" THEN "April"
+				WHEN b.order_month = "5" THEN "May"
+				WHEN b.order_month = "6" THEN "June"
+			    WHEN b.order_month = "7" THEN "July"
+			    WHEN b.order_month = "8" THEN "August"
+			    WHEN b.order_month = "9" THEN "September"
+				WHEN b.order_month = "10" THEN "October"
+				WHEN b.order_month = "11" THEN "November"
+				WHEN b.order_month = "12" THEN "December"
+                ELSE "" 
+                END) as order_month'),
                 'wsh.unit_price as wash')
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
@@ -100,7 +143,14 @@ class ShipmentScheduleController extends Controller
             ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
             ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
             ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
+            ->leftJoin('mr_order_bom_costing_booking as mro', 'b.order_id', '=', 'mro.order_id')
+            ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
+            ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
+            ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
             ->leftJoin('users as u', 'a.sent_by', '=', 'u.id')
+            ->leftJoin('cm_sales_contract_order as csco', 'b.order_id', '=', 'csco.mr_order_entry_order_id')
+            ->leftJoin('cm_sales_contract as csc', 'csco.cm_sales_contract_id', '=', 'csc.id')
+            ->leftJoin('cm_file as cf', 'csc.file_no_id', '=', 'cf.id')
             ->leftJoin('mr_order_operation_n_cost as wsh', function ($join) {
                 $join->on('b.order_id', '=', 'wsh.mr_order_entry_order_id')
                     ->where('wsh.mr_operation_opr_id', 9)
@@ -134,6 +184,7 @@ class ShipmentScheduleController extends Controller
             if($limit == -1)
             {
                 $po_data = $po_data->get();
+             
                 $data['total_po_qty'] = collect($po_data)->sum('po_qty');
                 $data['total_cm'] = collect($po_data)->sum('cm');
                 $data['total_wash'] = collect($po_data)->sum('wash');
@@ -141,7 +192,7 @@ class ShipmentScheduleController extends Controller
                 $data['unit'] = count($po_data) > 0 ? rtrim(implode(', ',collect($po_data)->pluck('unit')->unique()->all()),',') : '';
             }else{
                 $po_data = $po_data->paginate($limit);
-
+               
                 $poData = tap($po_data,function($q){
                     $collection = $q->getCollection();
                     $q->total_po_qty =  collect($collection)->sum('po_qty');

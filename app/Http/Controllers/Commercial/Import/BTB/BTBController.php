@@ -84,7 +84,7 @@ class BTBController extends Controller
                             ->merge(['btb_master_id' => $btb_master->id,'created_by'=>auth()->user()->id])->all());
                             $btb_child_pi = [];
                             foreach ($value['pi_id'] as $pi) {
-                            
+
                                 $btb_child_pi[] = [
                                     'btb_master_id' => $btb_master->id,
                                     'btb_child_id' => $btb_child->id,
@@ -413,56 +413,42 @@ class BTBController extends Controller
 
     public function file_and_supplier_wise_pi_data(Request $request)
     {
-        // dd($request->item_id);
-        // if($request->item_id == 1){
-        //     $item = ['1'];
-        // }else{
-        //     $item = ['2','3'];
-        // }
         $pi_data = DB::table('cm_sales_contract_order as o')
-        ->leftJoin('cm_pi_details as pid','o.mr_order_entry_order_id','=','pid.order_id')
-        ->leftJoin('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
-        ->leftJoin('cm_pi_master as pim','pid.pi_id','=','pim.id')
-        ->leftJoin('cm_sales_contract as sc','o.cm_sales_contract_id','=','sc.id')
-        ->leftJoin('bank as b','sc.lc_open_bank_id','=','b.id')
-        ->leftJoin('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
-        ->where([['sc.file_no_id',$request->file_id],['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.status',1]])
-        // ->whereIn('pid.mr_cat_item_mcat_id',$request->item_id)
+        ->join('cm_pi_details as pid','o.mr_order_entry_order_id','=','pid.order_id')
+        ->join('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
+        ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')
+        ->join('cm_sales_contract as sc','o.cm_sales_contract_id','=','sc.id')
+        ->join('bank as b','sc.lc_open_bank_id','=','b.id')
+        ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
+        ->where([['sc.file_no_id',$request->file_id],['pim.mr_supplier_sup_id',$request->mr_supplier_id]])
+        ->whereIn('pid.mr_cat_item_mcat_id',$request->item_id)
         ->orderBy('o.mr_order_entry_order_id')
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
-            'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id',
-            'i.mcat_name as item_name','pid.order_id','pim.revision_status','pim.pi_revision_value')
+            'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id','i.mcat_name as item_name','pid.order_id')
         ->get();
-
-        // dd($pi_data);
 
         $btb_master_pi = collect(DB::table('mbmcomm.btb_child_pi as pi')
         ->join('mbmcomm.btb_master as m','pi.btb_master_id','m.id')
         ->where('m.file_id',$request->file_id)->whereNull('m.deleted_at')
         ->pluck('pi.cm_pi_master_id'))->all();
         $pi_data = collect($pi_data)->whereNotIn('pi_id',$btb_master_pi)->unique('pi_id');
-        // dd($pi_data);
         $pi = new stdClass;
         if(!$pi_data->isEmpty())
         {
-            $pi_data = collect($pi_data)->map(function($q){
-                $q->total_pi_value =  $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;
-                return $q;
-            });
             $pi->current_date  = date('Y-m-d');
-            // $pi->pi_id = collect($pi_data)->pluck('pi_id')->all();
-            $pi->pi_data = $pi_data;
-            $pi->total_pi_value = number_format(collect($pi_data)->sum('total_pi_value'),2,'.','');
+            $pi->pi_id = collect($pi_data)->pluck('pi_id')->all();
+            $pi->total_pi_value = collect($pi_data)->sum('total_pi_value');
             $pi->last_shipment_date = collect($pi_data)->sortByDesc('pi_date')->first()->pi_date;
-            $pi->expiry_date = date('Y-m-d',strtotime($pi->last_shipment_date.'+15 days'));
+            $pi->expiry_date = date('Y-m-d',strtotime($pi->last_shipment_date.'+20 days'));
         }else{
             $pi->total_pi_value = '';
             $pi->current_date  = date('Y-m-d');
         }
-
         return response()->json($pi);
     }
+
+
 
     public function update_supplier_code()
     {

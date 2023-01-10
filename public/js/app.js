@@ -22826,10 +22826,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _ViewModal__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./ViewModal */ "./resources/js/components/Commercial/import/BTB/ViewModal.vue");
-/* harmony import */ var _ODCFromBankModal__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ODCFromBankModal */ "./resources/js/components/Commercial/import/BTB/ODCFromBankModal.vue");
-/* harmony import */ var _ODCCopyFromBankModal__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./ODCCopyFromBankModal */ "./resources/js/components/Commercial/import/BTB/ODCCopyFromBankModal.vue");
-/* harmony import */ var _EditModal__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./EditModal */ "./resources/js/components/Commercial/import/BTB/EditModal.vue");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _ViewModal__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ViewModal */ "./resources/js/components/Commercial/import/BTB/ViewModal.vue");
+/* harmony import */ var _ODCFromBankModal__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./ODCFromBankModal */ "./resources/js/components/Commercial/import/BTB/ODCFromBankModal.vue");
+/* harmony import */ var _ODCCopyFromBankModal__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./ODCCopyFromBankModal */ "./resources/js/components/Commercial/import/BTB/ODCCopyFromBankModal.vue");
+/* harmony import */ var _EditModal__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./EditModal */ "./resources/js/components/Commercial/import/BTB/EditModal.vue");
+
 
 
 
@@ -22837,10 +22840,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BTB",
   components: {
-    ViewModal: _ViewModal__WEBPACK_IMPORTED_MODULE_0__["default"],
-    EditModal: _EditModal__WEBPACK_IMPORTED_MODULE_3__["default"],
-    ODCFromBankModal: _ODCFromBankModal__WEBPACK_IMPORTED_MODULE_1__["default"],
-    ODCCopyFromBankModal: _ODCCopyFromBankModal__WEBPACK_IMPORTED_MODULE_2__["default"]
+    ViewModal: _ViewModal__WEBPACK_IMPORTED_MODULE_1__["default"],
+    EditModal: _EditModal__WEBPACK_IMPORTED_MODULE_4__["default"],
+    ODCFromBankModal: _ODCFromBankModal__WEBPACK_IMPORTED_MODULE_2__["default"],
+    ODCCopyFromBankModal: _ODCCopyFromBankModal__WEBPACK_IMPORTED_MODULE_3__["default"]
   },
   data: function data() {
     return {
@@ -23505,12 +23508,12 @@ __webpack_require__.r(__webpack_exports__);
 
       if (this.checkedPI.length > 0) {
         Object.values(this.checkedPI).forEach(function (item) {
-          var po_data = _this5.pi_list.filter(function (pi) {
+          var pi_data = _this5.pi_list.filter(function (pi) {
             return parseInt(pi.pi_id) == parseInt(item);
           })[0];
 
-          _this5.total_pi_qty += parseFloat(po_data.total_pi_qty);
-          _this5.total_pi_value += parseFloat(po_data.total_pi_value);
+          _this5.total_pi_qty += parseFloat(pi_data.total_pi_qty);
+          _this5.total_pi_value += parseFloat(pi_data.total_pi_value);
         });
       }
     },
@@ -23521,28 +23524,22 @@ __webpack_require__.r(__webpack_exports__);
         this.fields.btb_child[0].pi_id = [];
         var amount = 0;
         Object.values(this.checkedPI).forEach(function (item) {
-          var po_data = _this6.pi_list.filter(function (pi) {
+          var pi_data = _this6.pi_list.filter(function (pi) {
             return parseInt(pi.pi_id) == parseInt(item);
           })[0];
 
-          _this6.fields.btb_child[0].pi_id.push(po_data);
+          _this6.fields.btb_child[0].pi_id.push(pi_data);
 
-          amount += parseFloat(po_data.total_pi_value);
+          amount += parseFloat(pi_data.total_pi_value);
         });
         this.fields.btb_child[0].amend_value = parseFloat(amount).toFixed(2);
         this.fields.btb_child[0].amount = parseFloat(amount).toFixed(2);
         this.calculateTotalValue();
         this.pi_dialog = false;
       } else {
-        this.po_list = [];
+        this.pi_list = [];
         $.notify("Please checked at least one PI!", "error");
       }
-    },
-    selectPI: function selectPI(pi, index) {// this.fields.btb_child[this.amend_index].pi_id = pi.pi_id;
-      // this.fields.btb_child[this.amend_index].amend_value = pi.pi_value;
-      // this.fields.btb_child[this.amend_index].last_ship_date = pi.pi_date;
-      // this.fields.btb_child[this.amend_index].expiry_date = pi.pi_expiry_date;
-      // this.pi_dialog = false;
     },
     calculateTotalValue: function calculateTotalValue() {
       var sum_value = 0;
@@ -238959,7 +238956,9 @@ var render = function render() {
       "overflow-x": "scroll"
     }
   }, [_c("div", {
-    staticClass: "col-md-12 pb-3 text-right"
+    staticClass: "col-md-6 pb-3"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6 pb-3 text-right"
   }, [_vm.po_id.length ? _c("button", {
     staticClass: "btn btn-primary btn-sm",
     attrs: {
@@ -298039,7 +298038,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-812195b8] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.report-header[data-v-812195b8]{display: none;}\n.wd100[data-v-812195b8]{width: 100px !important;}\n.form-control[data-v-812195b8]{\r\n    height: 35px !important;\n}\n.form-group label[data-v-812195b8]{\r\n    color:black !important;\n}\n.vs__search[data-v-812195b8]{\r\n    height: 20px !important;\n}\n.modal-header[data-v-812195b8] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-812195b8] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-812195b8] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-812195b8] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\n#amendment_section td[data-v-812195b8]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-812195b8],#charge_section td[data-v-812195b8]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-812195b8]{border: 1px solid #eee;}\n.cursor-pointer[data-v-812195b8]{\r\n    cursor: pointer;\n}\n.font12[data-v-812195b8]{\r\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-812195b8],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-812195b8],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-812195b8]{\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-812195b8]{\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-812195b8]::after\r\n{\r\n    display: none !important;\n}\n.card[data-v-812195b8] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-812195b8] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-812195b8] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-812195b8] {\r\n  position: absolute;\r\n  top: -13px;\r\n  left: 15px;\r\n  background: white;\r\n  padding: 0px 5px 5px 5px;\r\n  font-weight: 500;\n}\n.form-group[data-v-812195b8]{\r\n    margin-bottom: 0px !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-812195b8] {\n  position: -webkit-sticky;\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n.report-header[data-v-812195b8]{display: none;}\n.wd100[data-v-812195b8]{width: 100px !important;}\n.form-control[data-v-812195b8]{\n    height: 35px !important;\n}\n.form-group label[data-v-812195b8]{\n    color:black !important;\n}\n.vs__search[data-v-812195b8]{\n    height: 20px !important;\n}\n.modal-header[data-v-812195b8] {\n  position: -webkit-sticky;\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n.modal-header[data-v-812195b8] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-812195b8] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-812195b8] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 99999;\n}\n#amendment_section td[data-v-812195b8]{\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-812195b8],#charge_section td[data-v-812195b8]{\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-812195b8]{border: 1px solid #eee;}\n.cursor-pointer[data-v-812195b8]{\n    cursor: pointer;\n}\n.font12[data-v-812195b8]{\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-812195b8],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-812195b8],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-812195b8]{\n    font-size: 12px !important;\n}\n.delete_title[data-v-812195b8]{\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-812195b8]::after\n{\n    display: none !important;\n}\n.card[data-v-812195b8] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-812195b8] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-812195b8] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-812195b8] {\n  position: absolute;\n  top: -13px;\n  left: 15px;\n  background: white;\n  padding: 0px 5px 5px 5px;\n  font-weight: 500;\n}\n.form-group[data-v-812195b8]{\n    margin-bottom: 0px !important;\n}\n", ""]);
 
 // exports
 

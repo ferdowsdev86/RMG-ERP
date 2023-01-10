@@ -102,7 +102,7 @@ class ShipmentScheduleController extends Controller
                 ELSE a.selling_fob 
                 END) as unit_price_po'),
                 DB::raw('(CASE 
-                WHEN d.b_id = "68" THEN a.remarks 
+                WHEN d.b_id = "68" THEN a.others 
                 ELSE "" 
                 END) as dc_code_plant'),
                 'a.po_ex_fty','a.carton_qty','a.carton_size',

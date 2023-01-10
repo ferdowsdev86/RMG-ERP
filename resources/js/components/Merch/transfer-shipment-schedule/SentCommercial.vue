@@ -393,4 +393,7 @@
     .form-control {
         height: 40px !important;
     }
+    .custom-table td{
+    white-space:nowrap;
+}
 </style>

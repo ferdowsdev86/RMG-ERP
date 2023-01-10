@@ -122830,11 +122830,11 @@ var staticRenderFns = [function () {
     staticClass: "cursor-pointer text-center"
   }, [_vm._v("Unit Price")]), _vm._v(" "), _c("th", {
     staticClass: "cursor-pointer text-center"
+  }, [_vm._v("Remarks")]), _vm._v(" "), _c("th", {
+    staticClass: "cursor-pointer text-center"
   }, [_vm._v("Vendor Code")]), _vm._v(" "), _c("th", {
     staticClass: "cursor-pointer text-center"
-  }, [_vm._v("Ex-fty date"), _c("br"), _vm._v("(7 days earlier)")]), _vm._v(" "), _c("th", {
-    staticClass: "cursor-pointer text-center"
-  }, [_vm._v("Remarks")])])]);
+  }, [_vm._v("Ex-fty date"), _c("br"), _vm._v("(7 days earlier)")])])]);
 }];
 render._withStripped = true;
 
@@ -301065,7 +301065,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.form-control[data-v-cbfcc8c4] {\n    height: 40px !important;\n}\n", ""]);
+exports.push([module.i, "\n.form-control[data-v-cbfcc8c4] {\n        height: 40px !important;\n}\n.custom-table td[data-v-cbfcc8c4]{\n    white-space:nowrap;\n}\n", ""]);
 
 // exports
 

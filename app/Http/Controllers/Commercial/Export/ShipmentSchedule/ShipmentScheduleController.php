@@ -192,7 +192,7 @@ class ShipmentScheduleController extends Controller
 
       
  
-            if($limit == -1)
+            if($limit == -1 || $request->excel == 'download')
             {
            $po_data = $po_data->get();
            $po_data = collect($po_data)->map(function ($q, $key)use($sales_contact_info) {

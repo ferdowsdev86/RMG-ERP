@@ -373,7 +373,7 @@ export default {
             }else{
                 let shade_booking_price = 0;
                 let shade_total_value = 0;
-                let total_order_price = orderDeta.orderBom.total_price;
+                // let total_order_price = orderDeta.orderBom.total_price;
                 let total_booking_price = 0;
                 let total_booking_qty = 0;
                 let total_garments_qty = 0;
@@ -394,7 +394,7 @@ export default {
                     $.notify('Total booking garments quantity must be less than or equal to total order garments quantity!','error');
                 }
                 Object.values(d.shades).forEach((s) => {
-                    Object.values(s.tex).forEach((t) => {
+                    Object.values(s.texes).forEach((t) => {
                         if(parseFloat(t.unit_consumption) > 0 && s.shade_id){
                             let qty = d.qty > 0 ? d.qty : 0;
                             let len = parseInt(t.length);
@@ -503,13 +503,13 @@ export default {
                     let shade_booking_price = 0;
                     let shade_total_value = 0;
                     let shade_booking_qty = 0;
-                    let total_order_price = orderDeta.orderBom.total_price;
+                    // let total_order_price = orderDeta.orderBom.total_price;
                     let total_booking_price = 0;
                     let total_booking_qty = 0;
                     let total_item = 0;
 
                     //Shade
-                    Object.values(s.tex).forEach((tex) => {
+                    Object.values(s.texes).forEach((tex) => {
                         if(parseFloat(tex.pi_unit_consumption) > 0){
 
                             if(parseFloat(tex.pi_value) > 0)
@@ -555,7 +555,7 @@ export default {
             Object.values(this.pidata.piDetails[0].po_size_details).forEach((po) => {
                     Object.values(po.shades).forEach((shade) => {
                         let shade_total_value = 0;
-                        Object.values(shade.texex).forEach((tex) => {
+                        Object.values(shade.texes).forEach((tex) => {
                             if(parseFloat(tex.pi_qty) > 0)
                             {
                                 total_booking_qty += parseFloat(tex.pi_qty);

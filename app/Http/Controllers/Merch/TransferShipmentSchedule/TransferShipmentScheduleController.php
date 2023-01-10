@@ -105,7 +105,7 @@ class TransferShipmentScheduleController extends Controller
                 END) as order_month'),
                 'b.order_year',
                 DB::raw('(CASE 
-                WHEN d.b_id = "68" THEN a.remarks 
+                WHEN d.b_id = "68" THEN a.others 
                 ELSE "" 
                 END) as dc_code_plant'),
                 DB::raw('false as checked'))
@@ -150,7 +150,6 @@ class TransferShipmentScheduleController extends Controller
             ->orderByDesc('a.po_ex_fty')
             ->get();
 
-           // dd(count($po_data));
 
            $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
            ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
@@ -197,7 +196,7 @@ class TransferShipmentScheduleController extends Controller
             $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
             return $q;
         });
-            //   dd( count($po_data));
+            
             $data['value'] = $po_data;
             $data['type'] = 'success';
         } catch (\Throwable $th) {
@@ -385,7 +384,7 @@ class TransferShipmentScheduleController extends Controller
                 END) as order_month'),
                 'b.order_year',
                 DB::raw('(CASE 
-                WHEN d.b_id = "68" THEN a.remarks 
+                WHEN d.b_id = "68" THEN a.others 
                 ELSE "" 
                 END) as dc_code_plant'),
                 DB::raw('false as checked'))

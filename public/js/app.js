@@ -238959,7 +238959,9 @@ var render = function render() {
       "overflow-x": "scroll"
     }
   }, [_c("div", {
-    staticClass: "col-md-12 pb-3 text-right"
+    staticClass: "col-md-6 pb-3"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6 pb-3 text-right"
   }, [_vm.po_id.length ? _c("button", {
     staticClass: "btn btn-primary btn-sm",
     attrs: {

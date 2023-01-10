@@ -277,7 +277,20 @@
                         </div>
                     </div>
                     <div v-else class="row mx-1" style="overflow-x:scroll;">
-                        <div class="col-md-12 pb-3 text-right">
+                        <div class="col-md-6 pb-3">
+                            <!-- <a
+                            :href="urldata"
+                            target="_blank"
+                            class="btn btn-sm btn-info hidden-print"
+                            id="excel"
+                            data-toggle="tooltip"
+                            data-placement="top"
+                            title=""
+                            data-original-title="Excel Download"
+                            ><i class="fa fa-file-excel-o"></i
+                        ></a> -->
+                        </div>
+                        <div class="col-md-6 pb-3 text-right">
                             <button v-if="po_id.length" type="button" @click="dialogConfirm = true" class="btn btn-primary btn-sm" ><i class="ace-icon fa fa-share-square-o "></i> Send To Commercial</button>
                         </div>
                         

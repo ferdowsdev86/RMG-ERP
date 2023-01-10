@@ -420,7 +420,7 @@ class POController extends Controller
      */
     public function store(Request $request)
     {
-        //dd($request->all() , $request->file("attached_file"));
+      //  dd($request->all() , $request->file("attached_file"));
         $input = $request->all();
         $data["type"] = "error";
         $data["value"] = [];
@@ -445,9 +445,9 @@ class POController extends Controller
             $poId = PurchaseOrder::create($input)->po_id;
             // purchase order file
             if ($request->file("attached_file")) {
-                $filePath = $this->poService->fileSore(
-                    $request->file("attached_file")
-                );
+                $poName = str_replace('/','', $input['po_no']);
+                $fname = $poName . '-size-color-breakdown.' . pathinfo($request->file("attached_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+                $filePath = $this->poService->fileSore($request->file("attached_file"), $fname);
                 DB::table("mr_po_file")->insert([
                     "po_id" => $poId,
                     "file" => $filePath,

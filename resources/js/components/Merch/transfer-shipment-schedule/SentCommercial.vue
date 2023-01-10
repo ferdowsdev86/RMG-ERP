@@ -67,7 +67,7 @@
                                 <div class="col-md-12">
                                     <!-- Start :: Style Select Box -->
                                     <div class="form-group has-float-label select-search-group">
-                                        <v-select v-model="search_params.style" multiple :options="attributes.styles" label="stl_no" :reduce="(style) => style.stl_id" placeholder="Choose Style..."></v-select>
+                                        <v-select v-model="search_params.style" multiple :options="attributes.styles" label="full_name" :reduce="(style) => style.stl_id" placeholder="Choose Style..."></v-select>
                                         <label for="style">Style</label>
                                     </div>
                                     <!-- End :: Style Select Box -->
@@ -176,9 +176,14 @@
                             <button v-if="po_id.length" type="button" @click="dialogConfirm = true" class="btn btn-primary btn-sm"><i class="ace-icon fa fa-share-square-o"></i> Send To Commercial</button>
                         </div>
                         <div class="col-md-12 px-0">
+                            <div
+                              
+                              class="table-responsive"
+                              style="max-height: calc(100vh - 190px)"
+                          >
                             <table class="table table-bordered table-sm">
                                 <thead>
-                                    <tr>
+                                    <tr class="bg-primary sticky-top">
                                         <th class="capitalize cursor-pointer text-center">unit</th>
                                         <th class="capitalize cursor-pointer text-center">order no</th>
                                         <th class="capitalize cursor-pointer text-center">buyer</th>
@@ -193,14 +198,32 @@
                                         <th class="capitalize cursor-pointer text-center">po ex fty</th>
                                         <th class="capitalize cursor-pointer text-center">tod</th>
                                         <th class="capitalize cursor-pointer text-center">cm</th>
+                                        <th class="capitalize cursor-pointer text-center">Unit Price</th>
+                                        <th class="capitalize cursor-pointer text-center">Remarks</th>
                                         <th class="capitalize cursor-pointer text-center">Carton Qty</th>
                                         <th class="capitalize cursor-pointer text-center">Carton Size</th>
+                                        <th class="capitalize cursor-pointer text-center">Month</th>
+                                        <th class="capitalize cursor-pointer text-center">Year</th>
+                                        <th class="capitalize cursor-pointer text-center">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
+                                        <th class="capitalize cursor-pointer text-center">Mill&nbsp;Name</th>
+                                        <th class="capitalize cursor-pointer text-center">Article</th>
+                                        <th class="capitalize cursor-pointer text-center">Mill&nbsp;Country</th>
+                                        <th class="capitalize cursor-pointer text-center">Season&nbsp;Code</th>
+                                        <th class="capitalize cursor-pointer text-center">RFID&nbsp;Requirement</th>
+                                        <th class="capitalize cursor-pointer text-center">Sales&nbsp;Contract</th>
+                                        <th class="capitalize cursor-pointer text-center">File&nbsp;Number</th>
+                                        <th class="capitalize cursor-pointer text-center">Ship&nbsp;Mode</th>
+                                        <th class="capitalize cursor-pointer text-center">Inco&nbsp;Term</th>
+                                        <th class="capitalize cursor-pointer text-center">Tier&nbsp;Position</th>
+                                        <th class="capitalize cursor-pointer text-center">Vendor&nbsp;Code</th>
+                                        <th class="capitalize cursor-pointer text-center">Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
+                                       
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <template v-if="!tableData.length">
                                         <tr>
-                                            <td colspan="18" class="text-center">No Records</td>
+                                            <td colspan="34" class="text-center">No Records</td>
                                         </tr>
                                     </template>
                                     <template v-if="tableData.length">
@@ -219,12 +242,31 @@
                                             <td class="text-center">{{ item.po_ex_fty }}</td>
                                             <td class="text-center">{{ item.tod }}</td>
                                             <td class="text-center">{{ item.cm }}</td>
+                                            <td class="text-center">{{item.unit_price_po }}</td>
+                                            <td class="text-center">{{ item.comments }}</td>
                                             <td class="text-center">{{ item.carton_qty }}</td>
                                             <td class="text-center">{{ item.carton_size }}</td>
+                                            <td class="text-center">{{ item.order_month }}</td>
+                                            <td class="text-center">{{ item.order_year }}</td>
+                                            <td class="text-center">{{item.dc_code_plant }}</td>
+                                            <td class="text-center">{{item.sup_name }}</td>
+                                            <td class="text-center">{{item.article}}</td>
+                                            <td class="text-center">{{item.cnt_name}}</td>
+                                            <td class="text-center">{{item.season_code }}</td>
+                                            <td class="text-center"></td>
+                                            <td class="text-center">{{item.lc_contract_no}}</td>
+                                            <td class="text-center">{{item.file_no}}</td>
+                                            <td class="text-center">{{item.ship_mode }}</td>
+                                            <td class="text-center">{{item.inco_term }}</td>
+                                            <td class="text-center"></td>
+                                            <td class="text-center">{{item.vendor_code }}</td>
+                                            <td class="text-center">{{ item.ex_fty_date }}</td>
+                                         
                                         </tr>
                                     </template>
                                 </tbody>
                             </table>
+                        </div>
                         </div>
                     </div>
                 </div>
@@ -359,4 +401,7 @@
     .form-control {
         height: 40px !important;
     }
+    .custom-table td{
+    white-space:nowrap;
+}
 </style>

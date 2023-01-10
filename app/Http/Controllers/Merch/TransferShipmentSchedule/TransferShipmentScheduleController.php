@@ -20,7 +20,18 @@ class TransferShipmentScheduleController extends Controller
                                     return collect($buyer)->only(['b_id', 'b_name']);
                                 })->values();
         $data['brands']         = DB::table('mr_brand')->select('br_id', 'br_name')->get();
-        $data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
+        //$data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
+
+        $data['styles']  = DB::table('mr_style as s')
+        ->select([
+            "s.stl_id",
+            "s.stl_no",
+            DB::raw('CONCAT(s.stl_no,"-",se.se_name,"-",s.stl_year) AS full_name'),
+        ])
+        ->join('mr_season as se', 'mr_season_se_id', '=', 'se.se_id')
+        ->orderBy('s.stl_id', 'desc')
+        ->get();
+
         $data['orders']         = DB::table('mr_order_entry')
                                     ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
                                     ->select('order_id','order_code')
@@ -75,7 +86,40 @@ class TransferShipmentScheduleController extends Controller
                 'g.cm',
                 'g.buyer_fob as fob',
                 'c.stl_smv as smv',
-                'wsh.unit_price as wash','a.carton_qty','a.carton_size',DB::raw('false as checked'))
+                'wsh.unit_price as wash',
+                'a.carton_qty',
+                'a.carton_size',
+                'a.season_code as season_code',
+                'a.vendor_code as vendor_code',
+                'a.ship_mode as ship_mode',
+                'a.inco_term as inco_term',
+                'b.order_id',
+                DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
+                DB::raw('(CASE 
+                WHEN a.selling_fob < "0" THEN a.country_fob 
+                ELSE a.selling_fob 
+                END) as unit_price_po'),
+                DB::raw('(CASE 
+                WHEN b.order_month = "1" THEN "January"
+				WHEN b.order_month = "2" THEN "February"
+				WHEN b.order_month = "3" THEN "March"
+				WHEN b.order_month = "4" THEN "April"
+				WHEN b.order_month = "5" THEN "May"
+				WHEN b.order_month = "6" THEN "June"
+			    WHEN b.order_month = "7" THEN "July"
+			    WHEN b.order_month = "8" THEN "August"
+			    WHEN b.order_month = "9" THEN "September"
+				WHEN b.order_month = "10" THEN "October"
+				WHEN b.order_month = "11" THEN "November"
+				WHEN b.order_month = "12" THEN "December"
+                ELSE "" 
+                END) as order_month'),
+                'b.order_year',
+                DB::raw('(CASE 
+                WHEN d.b_id = "68" THEN a.others 
+                ELSE "" 
+                END) as dc_code_plant'),
+                DB::raw('false as checked'))
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
             ->leftJoin('mr_material_color as mc', 'a.clr_id','=','mc.clr_id')
@@ -116,7 +160,54 @@ class TransferShipmentScheduleController extends Controller
             })
             ->orderByDesc('a.po_ex_fty')
             ->get();
-    
+
+
+           $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+           ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+           ->orderBy('a.amend_no', 'desc')
+           ->get();
+           $sales_contact_amend = collect($sales_contact_amend)
+           ->groupBy('cm_sales_contract_id', true)
+           ->map(function($q){
+               return $q->pluck('id')->first();
+           });
+   
+           $file_info = DB::table('cm_file')->get()->pluck('file_no','id');
+   
+           $sales_contact_info = DB::table('cm_sales_contract_order as a')
+           ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
+           ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
+           ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+           ->get();
+           $sales_contact_info = collect($sales_contact_info)
+           ->groupBy('mr_order_entry_order_id', true)
+           ->map(function($q) use($file_info){
+               $p = $q->first();
+               $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
+               return $p;
+           });	
+         
+          $po_data = collect($po_data)->map(function ($q, $key)use($sales_contact_info) {
+
+            $order_bom_costing_booking = DB::table('mr_order_bom_costing_booking as mro')
+            ->select('ar.art_name','mrs.sup_name','mrc.cnt_name')
+            ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
+            ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
+            ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
+            ->where('order_id',$q->order_id)
+            ->where('mr_material_category_mcat_id',1)
+            ->orderBy('order_id', 'asc')
+            ->first();
+
+            $q->article = $order_bom_costing_booking->art_name;
+            $q->sup_name = $order_bom_costing_booking->sup_name;
+            $q->cnt_name = $order_bom_costing_booking->cnt_name;
+            
+            $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
+            $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
+            return $q;
+        });
+            
             $data['value'] = $po_data;
             $data['type'] = 'success';
         } catch (\Throwable $th) {
@@ -133,6 +224,7 @@ class TransferShipmentScheduleController extends Controller
         try {
             
             $collection = collect($request->po_data)->where('checked','1');
+           
             $input = $request->search_data;
             if($input['date_type'] == 'week')
             {
@@ -154,9 +246,11 @@ class TransferShipmentScheduleController extends Controller
                         'sent_commercial' => 1,
                         'carton_qty' => $value['carton_qty'],
                         'carton_size' => $value['carton_size'],
+                        'comments' => $value['comments'],
                         'sent_date'       => date('Y-m-d'),
                         'sent_by'         => auth()->user()->id
                     ]);
+                   
                 }
                 DB::commit();
                 $buyer_name = '';
@@ -208,6 +302,11 @@ class TransferShipmentScheduleController extends Controller
         $ret['week_end'] = $dto->format('Y-m-d');
         return $ret;
     }
+    public function shipment_schedule_excel(Request $request)
+    {
+       
+    }
+    
     public function sent_commercial()
     {
         $data['unitList']       = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
@@ -215,8 +314,17 @@ class TransferShipmentScheduleController extends Controller
                                     return collect($buyer)->only(['b_id', 'b_name']);
                                 })->values();
         $data['brands']         = DB::table('mr_brand')->select('br_id', 'br_name')->get();
-        $data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
-        $data['orders']         = DB::table('mr_order_entry')
+       // $data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
+       $data['styles']  = DB::table('mr_style as s')
+        ->select([
+            "s.stl_id",
+            "s.stl_no",
+            DB::raw('CONCAT(s.stl_no,"-",se.se_name,"-",s.stl_year) AS full_name'),
+        ])
+        ->join('mr_season as se', 'mr_season_se_id', '=', 'se.se_id')
+        ->orderBy('s.stl_id', 'desc')
+        ->get();
+       $data['orders']         = DB::table('mr_order_entry')
                                     ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
                                     ->select('order_id','order_code')
                                     ->get();
@@ -270,7 +378,41 @@ class TransferShipmentScheduleController extends Controller
                 'g.cm',
                 'g.buyer_fob as fob',
                 'c.stl_smv as smv',
-                'wsh.unit_price as wash','a.carton_qty','a.carton_size',DB::raw('false as checked'))
+                'wsh.unit_price as wash',
+                'a.carton_qty',
+                'a.carton_size',
+                'a.comments',
+                'a.season_code as season_code',
+                'a.vendor_code as vendor_code',
+                'a.ship_mode as ship_mode',
+                'a.inco_term as inco_term',
+                'b.order_id',
+                DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
+                DB::raw('(CASE 
+                WHEN a.selling_fob < "0" THEN a.country_fob 
+                ELSE a.selling_fob 
+                END) as unit_price_po'),
+                DB::raw('(CASE 
+                WHEN b.order_month = "1" THEN "January"
+				WHEN b.order_month = "2" THEN "February"
+				WHEN b.order_month = "3" THEN "March"
+				WHEN b.order_month = "4" THEN "April"
+				WHEN b.order_month = "5" THEN "May"
+				WHEN b.order_month = "6" THEN "June"
+			    WHEN b.order_month = "7" THEN "July"
+			    WHEN b.order_month = "8" THEN "August"
+			    WHEN b.order_month = "9" THEN "September"
+				WHEN b.order_month = "10" THEN "October"
+				WHEN b.order_month = "11" THEN "November"
+				WHEN b.order_month = "12" THEN "December"
+                ELSE "" 
+                END) as order_month'),
+                'b.order_year',
+                DB::raw('(CASE 
+                WHEN d.b_id = "68" THEN a.others 
+                ELSE "" 
+                END) as dc_code_plant'),
+                DB::raw('false as checked'))
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
             ->leftJoin('mr_material_color as mc', 'a.clr_id','=','mc.clr_id')
@@ -311,6 +453,52 @@ class TransferShipmentScheduleController extends Controller
             })
             ->orderByDesc('a.po_ex_fty')
             ->get();
+
+            $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+            ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+            ->orderBy('a.amend_no', 'desc')
+            ->get();
+            $sales_contact_amend = collect($sales_contact_amend)
+            ->groupBy('cm_sales_contract_id', true)
+            ->map(function($q){
+                return $q->pluck('id')->first();
+            });
+    
+            $file_info = DB::table('cm_file')->get()->pluck('file_no','id');
+    
+            $sales_contact_info = DB::table('cm_sales_contract_order as a')
+            ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
+            ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
+            ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+            ->get();
+            $sales_contact_info = collect($sales_contact_info)
+            ->groupBy('mr_order_entry_order_id', true)
+            ->map(function($q) use($file_info){
+                $p = $q->first();
+                $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
+                return $p;
+            });	
+          
+           $po_data = collect($po_data)->map(function ($q, $key)use($sales_contact_info) {
+ 
+             $order_bom_costing_booking = DB::table('mr_order_bom_costing_booking as mro')
+             ->select('ar.art_name','mrs.sup_name','mrc.cnt_name')
+             ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
+             ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
+             ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
+             ->where('order_id',$q->order_id)
+             ->where('mr_material_category_mcat_id',1)
+             ->orderBy('order_id', 'asc')
+             ->first();
+ 
+             $q->article = $order_bom_costing_booking->art_name;
+             $q->sup_name = $order_bom_costing_booking->sup_name;
+             $q->cnt_name = $order_bom_costing_booking->cnt_name;
+             
+             $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
+             $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
+             return $q;
+         });
     
             $data['value'] = $po_data;
             $data['type'] = 'success';

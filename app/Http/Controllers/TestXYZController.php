@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->aqlBillCheck();
+        // return $this->earnLeaveProcessByYear();
         return "";
     }
 
@@ -4191,37 +4191,7 @@ class TestXYZController extends Controller
 
     public function incrementEntryManual()
     {
-        $data = array(
-            0 => array('associate_id' => '13E500453O', 'current_salary' => '10799', 'promotion' => '', 'increment_amount' => '448.00'),
-            1 => array('associate_id' => '18D102734N', 'current_salary' => '9259', 'promotion' => '', 'increment_amount' => '371.00'),
-            2 => array('associate_id' => '18J102743N', 'current_salary' => '9318', 'promotion' => '', 'increment_amount' => '374.00'),
-            3 => array('associate_id' => '18K102780N', 'current_salary' => '9318', 'promotion' => '', 'increment_amount' => '374.00'),
-            4 => array('associate_id' => '14M102978N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
-            5 => array('associate_id' => '18J102985N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
-            6 => array('associate_id' => '16D103006N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
-            7 => array('associate_id' => '18J103642N', 'current_salary' => '10059', 'promotion' => '', 'increment_amount' => '411.00'),
-            8 => array('associate_id' => '17L104154N', 'current_salary' => '10179', 'promotion' => 'OPERATOR', 'increment_amount' => '417.00'),
-            9 => array('associate_id' => '15K104388N', 'current_salary' => '10619', 'promotion' => '', 'increment_amount' => '439.00'),
-            10 => array('associate_id' => '17G104598N', 'current_salary' => '10659', 'promotion' => '', 'increment_amount' => '441.00'),
-            11 => array('associate_id' => '17L104607N', 'current_salary' => '10059', 'promotion' => '', 'increment_amount' => '411.00'),
-            12 => array('associate_id' => '16C104719N', 'current_salary' => '10679', 'promotion' => 'SENIOR OPERATOR', 'increment_amount' => '442.00'),
-            13 => array('associate_id' => '16J104764N', 'current_salary' => '9818', 'promotion' => '', 'increment_amount' => '399.00'),
-            14 => array('associate_id' => '16A104850N', 'current_salary' => '10059', 'promotion' => 'OPERATOR', 'increment_amount' => '411.00'),
-            15 => array('associate_id' => '15K104859N', 'current_salary' => '10659', 'promotion' => '', 'increment_amount' => '441.00'),
-            16 => array('associate_id' => '17A104863N', 'current_salary' => '9959', 'promotion' => '', 'increment_amount' => '406.00'),
-            17 => array('associate_id' => '14C104873N', 'current_salary' => '10479', 'promotion' => '', 'increment_amount' => '432.00'),
-            18 => array('associate_id' => '14H105023N', 'current_salary' => '10759', 'promotion' => '', 'increment_amount' => '446.00'),
-            19 => array('associate_id' => '13J105044N', 'current_salary' => '10079', 'promotion' => '', 'increment_amount' => '412.00'),
-            20 => array('associate_id' => '08A105208N', 'current_salary' => '10619', 'promotion' => '', 'increment_amount' => '439.00'),
-            21 => array('associate_id' => '17L105468N', 'current_salary' => '9399', 'promotion' => '', 'increment_amount' => '378.00'),
-            22 => array('associate_id' => '18G105656N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
-            23 => array('associate_id' => '16H065153K', 'current_salary' => '9038', 'promotion' => '', 'increment_amount' => '360.00'),
-            24 => array('associate_id' => '19M107381N', 'current_salary' => '9639', 'promotion' => '', 'increment_amount' => '390.00'),
-            25 => array('associate_id' => '19M107444N', 'current_salary' => '9639', 'promotion' => '', 'increment_amount' => '390.00'),
-            26 => array('associate_id' => '19M107457N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
-            27 => array('associate_id' => '20M108410N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
-            28 => array('associate_id' => '20M108714N', 'current_salary' => '9358', 'promotion' => '', 'increment_amount' => '376.00'),
-        );
+        $data = [];
         $insert = [];
         $designation = collect(designation_by_id())->pluck('hr_designation_id', 'hr_designation_name');
         foreach ($data as $key => $value) {
@@ -4319,7 +4289,7 @@ class TestXYZController extends Controller
 
     public function earnLeaveProcessByYear()
     {
-        return $this->leave->processEarnLeave(2022);
+        // return $this->leave->processEarnLeave(2022);
         return $this->leave->earnLeaveCarrie();
     }
 

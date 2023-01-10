@@ -267,9 +267,9 @@
                                                                 <label for="insurance_company" >Insurance Company</label>
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-3 px-1 py-0 pb-3">
+                                                        <div class="col-md-7 px-1 py-0 pb-3">
                                                             <div class="form-group has-float-label">
-                                                                <textarea id="insurance_company_address" class="form-control" v-model="fields.insurance_company_address"  style="height:80px !important;"></textarea>
+                                                                <input type="text" id="insurance_company_address" class="form-control" v-model="fields.insurance_company_address" >
                                                                 <label for="insurance_company_address" >Insurance Company Address</label>
                                                             </div>
                                                         </div>
@@ -291,14 +291,6 @@
                                                                     <th class="text-center">TOT L/C Amount<sup class="text-danger">*</sup></th>
                                                                     <th class="text-center">Increase/Decrease<sup class="text-danger">*</sup></th>
                                                                     <th class="text-center">Amount<sup class="text-danger">*</sup></th>
-                                                                    <!-- <th class="text-center">Exchange Rate<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">Credit Report<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">Currency<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">Marine Cover No.<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">Marine Cover Date<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">LCA No.<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">Last Ship. Date<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center">Expiry Date<sup class="text-danger">*</sup></th> -->
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
@@ -339,51 +331,22 @@
                                                                     <td>
                                                                         <input type="text" v-model="btb_child.amount" :disabled="!btb_child.amend_no" @keyup="calculateTotalValue()" class="form-control text-right"  :class="errors[`btb_child.${i}.amount`] ? 'is-invalid' : ''" />
                                                                     </td>
-                                                                    <!-- <td>
-                                                                        <input type="text" v-model="btb_child.exchange_rate" class="form-control wd100 text-right"  :class="errors[`btb_child.${i}.exchange_rate`] ? 'is-invalid' : ''" />
-                                                                    </td>
-                                                                    <td>
-                                                                        <v-select v-model="btb_child.credit_report" :options="credit_report" class="wd100">
 
-                                                                        </v-select>
-                                                                        <small v-if="errors[`btb_child.${i}.credit_report`]" class="text-danger">{{ errors[`btb_child.${i}.credit_report`][0] }}</small>
-                                                                    </td>
-                                                                    <td>
-                                                                        <v-select v-model="btb_child.currency_id" :options="amend_currencies"  label="currency_name" :reduce="currency=>currency.id" placeholder="Select Currency" class="wd100">
-
-                                                                        </v-select>
-                                                                        <small v-if="errors[`btb_child.${i}.currency_id`]" class="text-danger">{{ errors[`btb_child.${i}.currency_id`][0] }}</small>
-                                                                    </td>
-                                                                    <td>
-                                                                        <input type="text" v-model="btb_child.marine_cover_no" class="form-control wd100"  :class="errors[`btb_child.${i}.marine_cover_no`] ? 'is-invalid' : ''" />
-                                                                    </td>
-                                                                    <td>
-                                                                        <input type="date" v-model="btb_child.marine_cover_date" class="form-control"  style="width: 115px;"  :class="errors[`btb_child.${i}.marine_cover_date`] ? 'is-invalid' : ''" />
-                                                                    </td>
-                                                                    <td>
-                                                                        <input type="text" v-model="btb_child.lca_no" class="form-control wd100"  :class="errors[`btb_child.${i}.lca_no`] ? 'is-invalid' : ''" />
-                                                                    </td>
-                                                                    <td>
-                                                                        <input type="date" v-model="btb_child.last_ship_date" class="form-control" style="width:110px"  :class="errors[`btb_child.${i}.last_ship_date`] ? 'is-invalid' : ''" />
-                                                                    </td>
-                                                                    <td>
-                                                                        <input type="date" v-model="btb_child.expiry_date" class="form-control"  :class="errors[`btb_child.${i}.expiry_date`] ? 'is-invalid' : ''" />
-                                                                    </td> -->
                                                                 </tr>
                                                                 <tr>
-                                                                    <!-- <td>
-                                                                        <button type="button"
+                                                                    <td>
+                                                                        <button type="button" :disabled="fields.mr_supplier_id ? false : true"
                                                                         class="btn btn-xs btn-success"
-                                                                        @click="addMoreChild"
+                                                                        @click="pi_dialog = true"
                                                                         data-toggle="tooltip"
                                                                         data-placement="top"
-                                                                        title="Add More"
-                                                                        data-original-title="Add More"
+                                                                        title="Show PI List"
+                                                                        data-original-title="Show PI List"
                                                                         >
-                                                                        <i class="ace-icon fa fa-plus"></i>
+                                                                        <i class="ace-icon fa fa-th-list"></i>
                                                                         </button>
-                                                                    </td> -->
-                                                                    <td colspan="5"></td>
+                                                                    </td>
+                                                                    <td colspan="4"></td>
                                                                     <td><input type="text" v-model="fields.total_amend_amount" class="form-control text-right" readonly /></td>
                                                                     <!-- <td colspan="8"></td> -->
                                                                 </tr>
@@ -552,27 +515,27 @@
         </div>
 
         <div id="splTrack-modal" v-if="supplier_dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg">
+            <div role="document" class="modal-dialog modal-lg" style="width: 800px !important">
                 <div class="modal-content">
-                    <div class="modal-header ">
-                        <h4 class="modal-title text-primary">Supplier</h4>
+                    <div class="modal-header bg-primary">
+                        <h4 class="modal-title text-white">Supplier</h4>
                         <a data-toggle="tooltip"
                             data-dismiss="modal"
                             data-placement="top"
                             title=""
                             data-original-title="Back"
                             class="btn btn-danger btn-sm"
-                            @click="supplier_dialog = false"><i class="fa fa-window-close"></i></a>
+                            @click="supplier_dialog = false"><i class="fa fa-window-close text-white"></i></a>
                     </div>
                     <div class="modal-body" style="padding: 0px 15px;">
                         <div class="container">
-                                <table class="table table-bordered">
+                                <table class="table table-bordered table-sm">
                                     <thead>
                                         <tr>
-                                            <th class="text-center">SL</th>
-                                            <th class="text-center">Supplier</th>
-                                            <th class="text-center">Item</th>
-                                            <th></th>
+                                            <th class="text-center bg-primary">SL</th>
+                                            <th class="text-center bg-primary">Supplier</th>
+                                            <th class="text-center bg-primary">Item</th>
+                                            <th class="text-center bg-primary"></th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -596,6 +559,121 @@
                 </div>
             </div>
         </div>
+
+        <!-- Start :: PI List Modal -->
+        <div id="splTrack-modal" v-if="pi_dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="
+                display: block;
+                padding-left: 0px;
+                background: rgba(0, 0, 0, 0.5);
+                overflow: scroll;
+            " aria-modal="true">
+            <div role="document" class="modal-dialog modal-xl" style="width: 1050px !important">
+                <div class="modal-content">
+                    <div class="modal-header row m-0 bg-primary">
+                        <div class="col-md-8 p-0 m-0">
+                            <h4 class="modal-title text-white">
+                             {{ fields.mr_supplier }} PI List
+                            </h4>
+                        </div>
+                        <div class="icon-input col-md-4 p-0 m-0">
+                            <input class="form-control float-right bg-white" style="width: 250px" type="text"
+                                v-model="searchValue" placeholder="Search..." />
+                            <i class="fa fa-search"></i>
+                        </div>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="
+                                padding: 0px;
+                               height: 50vh;overflow: scroll;
+                            ">
+                            <div class="container p-o">
+                                <table class="table table-bordered m-0 c-table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center sticky-head bg-primary" width="25px">SL</th>
+                                            <th class="text-center sticky-head bg-primary">PI No.</th>
+                                            <th class="text-center sticky-head bg-primary">PI Qty</th>
+                                            <th class="text-center sticky-head bg-primary">PI Value</th>
+                                            <th class="text-center sticky-head bg-primary" style="padding-bottom: 0px;display: flex;justify-content: center;">
+                                                <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll()' />
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-show="!pi_list.length">
+                                            <td colspan="10" class="text-center text-danger">
+                                                No Records Found
+                                            </td>
+                                        </tr>
+                                        <tr v-show="pi_list.length" v-for="(pi, i) in piList" :key="i">
+                                            <td class="text-center">
+                                                {{ i + 1 }}
+                                            </td>
+                                            <td class="text-left">
+                                                {{ pi.pi_no }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ pi.total_pi_qty }}
+                                            </td>
+                                            <td class="text-right">
+                                                {{ pi.total_pi_value }}
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="checkbox" v-model="checkedPI" :value="pi.pi_id" @change="updateCheckAll"
+                                                    name="pi_no" :id="`pi_no_${pi.pi_id}`" />
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div style="border-top: 1px solid #d7dbda;padding: 10px;text-align: right;">
+                            <table class="table table-borderless m-0 c-table table-sm">
+                                <tbody>
+                                    <tr>
+                                        <td width="25%"></td>
+                                        <td width="50%">
+                                            <div class="col-md-12 p-0">
+                                                <div class="row">
+                                                    <div class="col-md-5">
+                                                        <div class="form-group has-float-label m-0">
+                                                            <label for="total_qty" >Total Qty</label>
+                                                            <input type="text" id="total_qty" class="form-control text-right" v-model="total_pi_qty" autocomplete="off" readonly />
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-2"></div>
+                                                    <div class="col-md-5">
+                                                        <div class="form-group has-float-label m-0">
+                                                            <label for="total_qty" >Total Value</label>
+                                                            <input type="text" id="total_qty" class="form-control text-right" v-model="total_pi_value" autocomplete="off" readonly />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td width="25%">
+                                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                                @click="pi_dialog = false">
+                                                Close
+                                            </button>
+                                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                                @click="confirmSelectedPI()">
+                                                Confirm
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- End :: PI List Modal -->
+
+
 
         <!-- delete modal -->
         <v-dialog v-model="dialogDelete" max-width="500px">
@@ -717,6 +795,7 @@
 </template>
 
 <script>
+import moment from 'moment';
 import ViewModal from './ViewModal';
 import ODCFromBankModal from './ODCFromBankModal';
 import ODCCopyFromBankModal from './ODCCopyFromBankModal';
@@ -745,6 +824,9 @@ export default {
             bankTermsConditionsViewModal:false,
             editModal:false,
             editRowDataModal:false,
+            isCheckAll: false,
+            total_pi_qty:0,
+            total_pi_value:0,
             fields:{
                 id:"",
                 file_id:"",
@@ -762,8 +844,6 @@ export default {
                 lc_currency:'USD',
                 lc_period:"",
                 from_date_id:"",
-                bl_date:"",
-                airway_bl_date:"",
                 interest_type:2,
                 lc_type_id:"",
                 supplier_period:"",
@@ -799,6 +879,7 @@ export default {
             items:[],
             suppliers:[],
             pi_list:[],
+            checkedPI: [],
             amend_currencies:[],
             amend_index:0,
             errors:{},
@@ -996,6 +1077,7 @@ export default {
             editIndex:'',
             editRowData:{},
             errorsRow:{},
+            searchValue: "",
             bank_terms_conditions:{
                 bank_name:'',
                 unit_image:'',
@@ -1019,6 +1101,7 @@ export default {
 
     },
     computed: {
+
         filteredData() {
             let conditions = [];
 
@@ -1035,6 +1118,19 @@ export default {
             }
 
             return this.tableData;
+        },
+        piList() {
+            let resultArray = this.pi_list;
+            if (this.searchValue != "" && this.searchValue) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.pi_no
+                            ?.toLowerCase()
+                            .includes(this.searchValue.toLowerCase().trim())
+                    );
+                });
+            }
+            return resultArray;
         },
     },
 
@@ -1077,8 +1173,6 @@ export default {
                 lc_currency:'USD',
                 lc_period:"",
                 from_date_id:"",
-                bl_date:"",
-                airway_bl_date:"",
                 interest_type:2,
                 lc_type_id:"",
                 supplier_period:"",
@@ -1204,14 +1298,7 @@ export default {
             }
         },
 
-        calculateTotalValue()
-        {
-            let sum_value = 0;
-            Object.values(this.fields.btb_child).forEach((item) => {
-                sum_value += item.amount ? parseFloat(item.amount) : 0;
-            });
-            this.fields.total_amend_amount = parseFloat(sum_value).toFixed(2);
-        },
+
         onSearch(search, loading){
             if(search.length) {
                 loading(true);
@@ -1255,8 +1342,8 @@ export default {
             this.fields.cancel_amount="";
             this.fields.cancel_date="";
             this.fields.close_date="";
-            this.fields.insurance_company="";
-            this.fields.insurance_company_address="";
+            this.fields.insurance_company="SONAR BANGLA INSURANCE LIMITED";
+            this.fields.insurance_company_address="Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000";
             this.fields.btb_child=[{
                 id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
                 amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
@@ -1299,46 +1386,6 @@ export default {
         },
 
 
-
-        // getItemData(){
-        //     this.suppliers = this.items.filter((item) => {
-        //         return parseInt(item.item_id) == parseInt(this.fields.item)
-        //     })[0].supplier_list;
-        // },
-        // setSupllierData()
-        // {
-        //     let supplier = this.suppliers.filter((supplier) => {
-        //         return parseInt(supplier.supplier_id) == parseInt(this.fields.mr_supplier_id)
-        //     })[0];
-        //     this.fields.lc_number = supplier.lc_no;
-        //     this.fields.lc_date = supplier.lc_date;
-        //     this.fields.lc_period  = supplier.tenor_day;
-        //     this.pi_list = supplier.pi_list;
-
-        // },
-        // showPIList(index)
-        // {
-        //     if(this.fields.mr_supplier_id)
-        //     {
-        //         if(this.fields.btb_child[index].amend_value == '')
-        //         {
-        //             this.pi_dialog = true;
-        //             this.amend_index = index;
-        //         }
-        //     }else{
-        //         $.notify('Please select supplier','error');
-        //     }
-        // },
-        // selectPI(pi,index)
-        // {
-        //     this.fields.btb_child[this.amend_index].pi_id = pi.pi_id;
-        //     this.fields.btb_child[this.amend_index].amend_value = pi.pi_value;
-        //     this.fields.btb_child[this.amend_index].last_ship_date = pi.pi_date;
-        //     this.fields.btb_child[this.amend_index].expiry_date = pi.pi_expiry_date;
-        //     this.pi_dialog = false;
-        // },
-
-
         selectSupplier(supplier){
             this.fields.mr_supplier_id = supplier.supplier_id;
             this.fields.mr_supplier = supplier.supplier_name;
@@ -1347,17 +1394,88 @@ export default {
             this.fields.lc_number = supplier.lc_no;
             this.fields.lc_date = supplier.lc_date;
             this.fields.supplier_period  = supplier.tenor_day;
-            this.fields.btb_child[0].pi_id = supplier.pi_id;
+            // this.fields.btb_child[0].pi_id = supplier.pi_id;
             this.fields.btb_child[0].amend_no = '0';
             this.fields.btb_child[0].amend_date = supplier.lc_date;
-            this.fields.btb_child[0].amend_value = parseFloat(supplier.total_pi_value).toFixed(2);
+            // this.fields.btb_child[0].amend_value = parseFloat(supplier.total_pi_value).toFixed(2);
             this.fields.btb_child[0].amend_reason = 'New';
-            this.fields.btb_child[0].amount = parseFloat(supplier.total_pi_value).toFixed(2);
+            // this.fields.btb_child[0].amount = parseFloat(supplier.total_pi_value).toFixed(2);
             this.fields.btb_child[0].credit_report = 'No';
             this.fields.btb_child[0].last_ship_date = supplier.last_shipment_date;
             // this.fields.btb_child[0].expiry_date = supplier.expiry_date;
+            this.pi_list = supplier.pi_data;
             this.supplier_dialog = false;
-            this.calculateTotalValue();
+            this.pi_dialog = true;
+            // this.calculateTotalValue();
+        },
+
+        checkAll(){
+            this.isCheckAll = !this.isCheckAll;
+            this.checkedPI = [];
+            if(this.isCheckAll){ // Check all
+                Object.values(this.pi_list).forEach((item) => {
+                    this.checkedPI.push(item.pi_id);
+                });
+            }else{
+                Object.values(this.pi_list).forEach((item) => {
+                    this.checkedPI = [];
+                });
+            }
+            this.calculateCheckedPIValue();
+        },
+        updateCheckAll()
+        {
+            if(this.pi_list.length === this.checkedPI.length){
+                this.isCheckAll = true;
+            }else{
+                this.isCheckAll = false;
+            }
+            this.calculateCheckedPIValue();
+        },
+        calculateCheckedPIValue()
+        {
+            this.total_pi_qty = 0;
+            this.total_pi_value = 0;
+            if (this.checkedPI.length > 0) {
+                Object.values(this.checkedPI).forEach((item) => {
+                    let pi_data = this.pi_list.filter((pi) => {
+                        return parseInt(pi.pi_id) == parseInt(item);
+                    })[0];
+                    this.total_pi_qty += parseFloat(pi_data.total_pi_qty);
+                    this.total_pi_value += parseFloat(pi_data.total_pi_value);
+                });
+            }
+        },
+        confirmSelectedPI() {
+
+            if (this.checkedPI.length > 0) {
+                this.fields.btb_child[0].pi_id = [];
+                let amount = 0;
+                Object.values(this.checkedPI).forEach((item) => {
+                    let pi_data = this.pi_list.filter((pi) => {
+                        return parseInt(pi.pi_id) == parseInt(item);
+                    })[0];
+                    this.fields.btb_child[0].pi_id.push(pi_data);
+                    amount += parseFloat(pi_data.total_pi_value);
+                });
+                this.fields.btb_child[0].amend_value = parseFloat(amount).toFixed(2);
+                this.fields.btb_child[0].amount = parseFloat(amount).toFixed(2);
+                this.calculateTotalValue();
+                this.pi_dialog = false;
+            } else {
+                this.pi_list = [];
+                $.notify("Please checked at least one PI!", "error");
+            }
+        },
+
+
+        calculateTotalValue()
+        {
+            let sum_value = 0;
+            Object.values(this.fields.btb_child).forEach((item) => {
+                sum_value += item.amount ? parseFloat(item.amount) : 0;
+            });
+            this.fields.total_amend_amount = parseFloat(sum_value).toFixed(2);
         },
         save(){
             if(this.fields.btb_child[0].currency_id && this.fields.btb_child[0].expiry_date)
@@ -1371,6 +1489,7 @@ export default {
                         this.dialog=false;
                     }else{
                         this.errors = res.data.errors;
+                        $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
                     }
                 })
                 .catch(err=>{
@@ -1676,6 +1795,25 @@ export default {
   height:800px !important;
   min-height:800px !important;
 }
-
-
+.icon-input {
+    position: relative;
+}
+.icon-input i {
+    position: absolute;
+    top: 0;
+    right: 0px;
+    width: 30px;
+    height: 35px;
+    background: #0796a5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0 6px 6px 0;
+    color: white;
+}
+.sticky-head{
+    position:sticky;
+    top:0;
+    background: #fff;
+}
 </style>

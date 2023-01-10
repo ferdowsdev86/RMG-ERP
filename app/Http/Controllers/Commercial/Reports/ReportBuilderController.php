@@ -1258,6 +1258,7 @@ class ReportBuilderController extends Controller
         GROUP BY to_char(nvl(a.EX_FTY,a.INVDT) + NUMTODSINTERVAL(a.EXPECTED_BL_DATE,'DAY'),'yyyy-mm-dd'),
         SUBSTR(a.fno,1,1),a.BNK,a.EX_FTY,a.EXPECTED_BL_DATE"));
 
+        // dd(collect($expected)->pluck('exp_date')->all());
         // dd(collect($erpOrders)->sum('total_order_fob'),collect($com_missing_orders)->sum('total_order_fob'),collect($expected)->sum('export_proble_amount'));
 
         $opening_dad_balance = 0;
@@ -1284,8 +1285,6 @@ class ReportBuilderController extends Controller
             ->whereRaw("to_char(a.gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
             ->get();
 
-
-
             $orderFob = DB::table('mr_order_bom_other_costing as bm')
             ->join('mr_order_entry as o','bm.mr_order_entry_order_id','o.order_id')
             ->select('bm.mr_order_entry_order_id', 'o.order_code','bm.cm as orderCM', 'bm.agent_fob as orderFob')
@@ -1302,7 +1301,9 @@ class ReportBuilderController extends Controller
             ->select('a.*')
             ->whereRaw("to_char(nvl(a.EX_FTY,a.INVDT) + NUMTODSINTERVAL(a.EXPECTED_BL_DATE,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
             ->get();
+
             $comm_orders = count($comm_orders) > 0 ? collect($comm_orders)->pluck('mbm_order')->unique()->all() : [];
+
             $com_missing_orders = count($comm_orders) > 0 ? collect($erpOrders)->whereNotIn('mbm_order',$comm_orders) : [];
             // dd($comm_orders);
             if(count($com_missing_orders) > 0)
@@ -1310,7 +1311,7 @@ class ReportBuilderController extends Controller
                 $com_missing_order_value = collect($com_missing_orders)->sum('total_order_fob');
                 $com_missing_order_qty = collect($com_missing_orders)->sum('qty');
                 // dd($com_missing_order_qty,$com_missing_order_value);
-                $comm_orders = array_merge([],collect($com_missing_orders)->pluck('mbm_order')->unique()->all());
+                $comm_orders = array_merge($comm_orders,collect($com_missing_orders)->pluck('mbm_order')->unique()->all());
                 // $comm_orders = $com_missing_orders->pluck('mbm_order')->unique()->all();
             }else{
                 $com_missing_order_value = 0;
@@ -1319,6 +1320,7 @@ class ReportBuilderController extends Controller
             $planed_exp_qty = count($mbm_orders) > 0 ? collect($mbm_orders)->whereBetween('ex_factory_date',[$from_date,$to_date])->sum('order_qty') : 0;
             $fob_value = count($mbm_orders) > 0 ? collect($mbm_orders)->whereBetween('ex_factory_date',[$from_date,$to_date])->sum('total_fob') : 0;
             $expected_receive_amount = count($expected) > 0 ? collect($expected)->whereBetween('exp_date',[$from_date,$to_date])->sum('export_proble_amount') : 0;
+            // dd($expected_receive_amount);
             $expected_receive_amount += $com_missing_order_value;
             // $expected_receive_amount += $expected_receive_amount + (count($com_missing_orders) > 0 ? collect($com_missing_orders)->whereBetween('expected_date',[$from_date,$to_date])->sum('total_order_fob') : 0);
             $btb_payable_amount = count($payable_amount) > 0 ? collect($payable_amount)->whereBetween('due_date',[$from_date,$to_date])->sum('btb_due') : 0;

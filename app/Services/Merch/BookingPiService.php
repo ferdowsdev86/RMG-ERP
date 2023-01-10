@@ -1121,6 +1121,7 @@ class BookingPiService
     {
         $input = $request->all();
         if($input['booking_category'] == 'Greige'){
+         
             $items = $this->bookingPiRepository->getOrderCostingList($input);
         }else{
             $items = $this->bookingPiRepository->getOrderPoCostingList($input);

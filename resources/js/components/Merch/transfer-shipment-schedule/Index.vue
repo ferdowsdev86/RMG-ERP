@@ -280,6 +280,7 @@
                         <div class="col-md-12 pb-3 text-right">
                             <button v-if="po_id.length" type="button" @click="dialogConfirm = true" class="btn btn-primary btn-sm" ><i class="ace-icon fa fa-share-square-o "></i> Send To Commercial</button>
                         </div>
+                        
                         <div class="col-md-12 px-0">
                             <div
                               

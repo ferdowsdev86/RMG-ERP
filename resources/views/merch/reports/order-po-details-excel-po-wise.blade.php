@@ -107,6 +107,7 @@
             <td style="font-size:11px;border:1px solid black;">{{'-'}}</td>
             <td style="font-size:11px;border:1px solid black;">{{'-'}}</td>
             <td style="font-size:11px;border:1px solid black;">{{'-'}}</td>
+            <td style="font-size:11px;border:1px solid black;">{{'-'}}</td>
             @foreach ($wash_columns as $value)
             <td style="font-size:11px;border:1px solid black;">
                 @if(isset($item->wash_type_data[$value]))

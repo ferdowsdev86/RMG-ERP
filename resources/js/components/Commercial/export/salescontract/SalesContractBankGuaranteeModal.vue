@@ -19,7 +19,7 @@
                         title=""
                         data-original-title="Back to BTB List"
                     >
-                        <i class="las la-chevron-right"></i>
+                        <i class="las la-chevron-left"></i>
                     </a>
                     <h5
                         class="modal-title right-modal-title text-center capitalize"

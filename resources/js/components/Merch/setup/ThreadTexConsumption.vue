@@ -122,10 +122,14 @@
                                                 </div>
                                                 <div class="col-3">
                                                     <div class="form-group has-float-label">
-                                                        <textarea id="remarks" v-model="c_item.remarks"
+                                                        <v-select v-model="c_item.remarks"
+                                                            :options="['BODY THD', 'BUTTON THD', 'POCKETING THD', 'PATCH THD', 'CONTRAST THD', 'L-TAB THD', 'BUTTON HOLE THD']"
+                                                            placeholder="Choose remarks..." id="remarks">
+                                                        </v-select>
+                                                        <!-- <textarea id="remarks" v-model="c_item.remarks"
                                                             placeholder="Enter Remarks..."
                                                             style="  border-radius: 6px; border: 1px solid #d7dbda;  height: 35px; border-color: #d7dbda; width: 100%; padding: 5px 12px; "
-                                                            autocomplete="off" rows="1"></textarea>
+                                                            autocomplete="off" rows="1"></textarea> -->
                                                         <label for="remarks">Remarks</label>
                                                     </div>
                                                 </div>
@@ -182,8 +186,8 @@
                                                             </td>
                                                             <td>
                                                                 <a class="btn btn-xs btn-outline-danger" @click="
-    removeCommonRow(c_index, index, 1)
-">
+                                                                    removeCommonRow(c_index, index, 1)
+                                                                ">
                                                                     <i class="ace-icon fa fa-trash">
                                                                     </i>
                                                                 </a>
@@ -219,10 +223,14 @@
                                                 </div>
                                                 <div class="col-3">
                                                     <div class="form-group has-float-label">
-                                                        <textarea id="remarks" v-model="a_item.remarks"
+                                                        <v-select v-model="a_item.remarks"
+                                                            :options="['BODY THD', 'BUTTON THD', 'POCKETING THD', 'PATCH THD', 'CONTRAST THD', 'L-TAB THD', 'BUTTON HOLE THD']"
+                                                            placeholder="Choose remarks..." id="remarks">
+                                                        </v-select>
+                                                        <!-- <textarea id="remarks" v-model="a_item.remarks"
                                                             placeholder="Enter Remarks..."
                                                             style="  border-radius: 6px; border: 1px solid #d7dbda;  height: 35px; border-color: #d7dbda; width: 100%; padding: 5px 12px; "
-                                                            autocomplete="off" rows="1"></textarea>
+                                                            autocomplete="off" rows="1"></textarea> -->
                                                         <label for="remarks">Remarks</label>
                                                     </div>
                                                 </div>
@@ -279,8 +287,8 @@
                                                             </td>
                                                             <td>
                                                                 <a class="btn btn-xs btn-outline-danger" @click="
-    removeCommonRow(a_index, index, 2)
-">
+                                                                    removeCommonRow(a_index, index, 2)
+                                                                ">
                                                                     <i class="ace-icon fa fa-trash">
                                                                     </i>
                                                                 </a>

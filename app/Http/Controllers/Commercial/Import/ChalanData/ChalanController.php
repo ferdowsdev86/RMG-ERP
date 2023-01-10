@@ -36,6 +36,7 @@ class ChalanController extends Controller
         $data['vesselList'] = Vessel::get();
         $data['currencyList'] = Currency::get();
         $data['uomList'] = DB::table('uom')->get();
+        $data['uom_conversion'] = DB::table('uom_conversion')->get();
         $data['btb_list'] = [];
         return view('commercial/import/consignment_data/consignment_data_entry', compact('data'));
     }
@@ -257,6 +258,7 @@ class ChalanController extends Controller
                             'qty' => $final_pi_info['qty'] ?? null,
                             'mr_cat_item_mcat_id' => $final_pi_info['mr_cat_item_mcat_id'] ?? null,
                             'uom' => $final_pi_info['uom'] ?? null,
+                            'imp_uom' => $final_pi_info['imp_uom'] ?? null,
                             'depends_on' => $final_pi_info['depends_on'] ?? null,
                             'order_id' => $final_pi_info['order_id'] ?? null,
                             'consumption' => $final_pi_info['consumption'] ?? null,
@@ -315,6 +317,7 @@ class ChalanController extends Controller
                                 'qty' => $pi_item['qty'] ?? null,
                                 'mr_cat_item_mcat_id' => $pi_item['mr_cat_item_mcat_id'] ?? null,
                                 'uom' => $pi_item['uom'] ?? null,
+                                'imp_uom' => $pi_item['imp_uom'] ?? null,
                                 'depends_on' => $pi_item['depends_on'] ?? null,
                                 'order_id' => $pi_item['order_id'] ?? null,
                                 'consumption' => $pi_item['consumption'] ?? null,
@@ -509,6 +512,7 @@ class ChalanController extends Controller
 
             $data['currencyList'] = Currency::get();
             $data['uomList'] = DB::table('uom')->get();
+            $data['uom_conversion'] = DB::table('uom_conversion')->get();
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
                 ->select('btb.*', 's.sup_name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
                 ->join('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
@@ -1017,6 +1021,7 @@ class ChalanController extends Controller
                         'qty' => $final_pi_info['qty'] ?? null,
                         'mr_cat_item_mcat_id' => $final_pi_info['mr_cat_item_mcat_id'] ?? null,
                         'uom' => $final_pi_info['uom'] ?? null,
+                        'imp_uom' => $final_pi_info['imp_uom'] ?? null,
                         'depends_on' => $final_pi_info['depends_on'] ?? null,
                         'order_id' => $final_pi_info['order_id'] ?? null,
                         'consumption' => $final_pi_info['consumption'] ?? null,
@@ -1082,6 +1087,7 @@ class ChalanController extends Controller
                                 'qty' => $pi_item['qty'] ?? null,
                                 'mr_cat_item_mcat_id' => $pi_item['mr_cat_item_mcat_id'] ?? null,
                                 'uom' => $pi_item['uom'] ?? null,
+                                'imp_uom' => $pi_item['imp_uom'] ?? null,
                                 'depends_on' => $pi_item['depends_on'] ?? null,
                                 'order_id' => $pi_item['order_id'] ?? null,
                                 'consumption' => $pi_item['consumption'] ?? null,
@@ -1162,8 +1168,8 @@ class ChalanController extends Controller
     public function getPiInformation(Request $request)
     {
         try {
-
             $pi = DB::table('cm_pi_master as a')
+                ->join('mbmcomm.btb_child_pi as bcp', 'a.id', 'bcp.cm_pi_master_id')
                 ->join('cm_pi_details as b', 'a.id', 'b.pi_id')
                 ->join('mr_order_entry as f', 'b.order_id', 'f.order_id')
                 ->leftJoin('mr_style as h', 'f.mr_style_stl_id', 'h.stl_id')
@@ -1189,12 +1195,14 @@ class ChalanController extends Controller
                     'b.garments_qty as garment_qty',
                     // 'c.clr_name',
                     DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
+                    DB::raw('false AS imp_uom'),
                     'd.item_name',
                     'e.mr_product_pallete_name as mr_product_size_name',
                     'g.measurement_short_name',
                     'h.stl_description',
                     'i.construction',
                 ])
+                ->where('bcp.btb_master_id', $request->btb_id)
                 ->where('a.pi_no', $request->pi_no)
                 ->orderBy('a.pi_no', 'ASC')
                 ->get();

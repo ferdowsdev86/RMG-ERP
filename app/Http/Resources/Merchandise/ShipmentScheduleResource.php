@@ -51,6 +51,7 @@ class ShipmentScheduleResource extends JsonResource
             'ship_mode' => $this->ship_mode,
             'season_code' => $this->season_code,
             'inco_term' => $this->inco_term,
+            'comments' => $this->comments,
         ];
     }
 }

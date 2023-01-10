@@ -332,7 +332,7 @@
                             </thead>
                             <tbody>
                                 <tr v-show="!tableData.length"><td class="text-center text-danger" colspan="34">No Data Found</td></tr>
-                                <tr v-show="tableData.length" v-for="(item, i) in tableData" :key="i">
+                                <tr v-show="tableData.length" v-for="(item, i) in tableData" :key="i" >
                                 <td class="text-center">{{ i+1 }}</td>
                                 <td class="text-left">{{ item.unit }}</td>
                                 <td class="text-left">{{ item.style }}</td>
@@ -364,9 +364,10 @@
                                 <td class="text-center">{{item.inco_term }}</td>
                                 <td class="text-center"></td>
                                 <td class="text-center">{{item.unit_price_po }}</td>
+                                <td class="text-center"  v-bind:style= "[item.comments=='Price Ok' ? {} : {'background-color': 'lightyellow'}]"><b>{{item.comments}}</b></td>
                                 <td class="text-center">{{item.vendor_code }}</td>
-                                <td class="text-center">{{ item.ex_fty_date }}</td>
-                                <td class="text-center"></td>
+                                <td class="text-center" >{{ item.ex_fty_date }}</td>
+                                
                                 <!-- <td class="text-center">{{ item.cm }}</td>
                                 <td class="text-center">{{ item.fob }}</td>
                                 <td class="text-center">{{ item.wash }}</td>

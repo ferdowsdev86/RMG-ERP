@@ -795,6 +795,7 @@
 </template>
 
 <script>
+import moment from 'moment';
 import ViewModal from './ViewModal';
 import ODCFromBankModal from './ODCFromBankModal';
 import ODCCopyFromBankModal from './ODCCopyFromBankModal';
@@ -1100,6 +1101,7 @@ export default {
 
     },
     computed: {
+
         filteredData() {
             let conditions = [];
 
@@ -1436,11 +1438,11 @@ export default {
             this.total_pi_value = 0;
             if (this.checkedPI.length > 0) {
                 Object.values(this.checkedPI).forEach((item) => {
-                    let po_data = this.pi_list.filter((pi) => {
+                    let pi_data = this.pi_list.filter((pi) => {
                         return parseInt(pi.pi_id) == parseInt(item);
                     })[0];
-                    this.total_pi_qty += parseFloat(po_data.total_pi_qty);
-                    this.total_pi_value += parseFloat(po_data.total_pi_value);
+                    this.total_pi_qty += parseFloat(pi_data.total_pi_qty);
+                    this.total_pi_value += parseFloat(pi_data.total_pi_value);
                 });
             }
         },
@@ -1450,30 +1452,23 @@ export default {
                 this.fields.btb_child[0].pi_id = [];
                 let amount = 0;
                 Object.values(this.checkedPI).forEach((item) => {
-                    let po_data = this.pi_list.filter((pi) => {
+                    let pi_data = this.pi_list.filter((pi) => {
                         return parseInt(pi.pi_id) == parseInt(item);
                     })[0];
-                    this.fields.btb_child[0].pi_id.push(po_data);
-                    amount += parseFloat(po_data.total_pi_value);
+                    this.fields.btb_child[0].pi_id.push(pi_data);
+                    amount += parseFloat(pi_data.total_pi_value);
                 });
                 this.fields.btb_child[0].amend_value = parseFloat(amount).toFixed(2);
                 this.fields.btb_child[0].amount = parseFloat(amount).toFixed(2);
                 this.calculateTotalValue();
                 this.pi_dialog = false;
             } else {
-                this.po_list = [];
+                this.pi_list = [];
                 $.notify("Please checked at least one PI!", "error");
             }
         },
 
-        selectPI(pi,index)
-        {
-            // this.fields.btb_child[this.amend_index].pi_id = pi.pi_id;
-            // this.fields.btb_child[this.amend_index].amend_value = pi.pi_value;
-            // this.fields.btb_child[this.amend_index].last_ship_date = pi.pi_date;
-            // this.fields.btb_child[this.amend_index].expiry_date = pi.pi_expiry_date;
-            // this.pi_dialog = false;
-        },
+
         calculateTotalValue()
         {
             let sum_value = 0;

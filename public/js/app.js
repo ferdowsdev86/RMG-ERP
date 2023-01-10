@@ -66920,6 +66920,7 @@ __webpack_require__.r(__webpack_exports__);
       isCheckAll: false,
       dialogConfirm: false,
       search: "",
+      urldata: "",
       comments: [{
         'key': 1,
         'value': 'Price Ok'
@@ -67063,6 +67064,7 @@ __webpack_require__.r(__webpack_exports__);
       var _this3 = this;
 
       var flag = false;
+      var query = $.param(this.search_params);
 
       if (this.search_params.buyer.length > 0) {
         if (this.search_params.date_type === 'week') {
@@ -67091,6 +67093,7 @@ __webpack_require__.r(__webpack_exports__);
           if (response.data.type === 'success') {
             _this3.tableData = response.data.value;
             _this3.loader = false;
+            _this3.urldata = "/merch/transfer-shipment-schedule/report-data-excel?&" + query + '&sent_commercial=2';
           } else {
             $.notify(response.data.message, response.data.type);
           }
@@ -238682,7 +238685,7 @@ var render = function render() {
     attrs: {
       multiple: "",
       options: _vm.attributes.styles,
-      label: "stl_no",
+      label: "full_name",
       reduce: function reduce(style) {
         return style.stl_id;
       },
@@ -239569,7 +239572,7 @@ var render = function render() {
     attrs: {
       multiple: "",
       options: _vm.attributes.styles,
-      label: "stl_no",
+      label: "full_name",
       reduce: function reduce(style) {
         return style.stl_id;
       },

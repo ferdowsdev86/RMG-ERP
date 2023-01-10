@@ -67,7 +67,7 @@
                                 <div class="col-md-12">
                                     <!-- Start :: Style Select Box -->
                                     <div class="form-group has-float-label select-search-group">
-                                        <v-select v-model="search_params.style" multiple :options="attributes.styles" label="stl_no" :reduce="(style) => style.stl_id" placeholder="Choose Style..."></v-select>
+                                        <v-select v-model="search_params.style" multiple :options="attributes.styles" label="full_name" :reduce="(style) => style.stl_id" placeholder="Choose Style..."></v-select>
                                         <label for="style">Style</label>
                                     </div>
                                     <!-- End :: Style Select Box -->

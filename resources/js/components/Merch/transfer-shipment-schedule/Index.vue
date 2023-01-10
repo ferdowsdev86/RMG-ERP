@@ -281,9 +281,14 @@
                             <button v-if="po_id.length" type="button" @click="dialogConfirm = true" class="btn btn-primary btn-sm" ><i class="ace-icon fa fa-share-square-o "></i> Send To Commercial</button>
                         </div>
                         <div class="col-md-12 px-0">
+                            <div
+                              
+                              class="table-responsive"
+                              style="max-height: calc(100vh - 190px)"
+                          >
                             <table class="table table-bordered table-sm custom-table">
                                 <thead>
-                                    <tr>
+                                    <tr class="bg-primary sticky-top">
                                         <th class="capitalize cursor-pointer text-center">
                                             <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll()'>
                                         </th>
@@ -302,6 +307,9 @@
                                         <th class="capitalize cursor-pointer text-center">tod</th>
                                         <th class="capitalize cursor-pointer text-center">cm</th>
                                         <th class="capitalize cursor-pointer text-center">Unit Price</th>
+                                        <th class="capitalize cursor-pointer text-center">Remarks</th>
+                                        <th class="capitalize cursor-pointer text-center">Carton Qty</th>
+                                        <th class="capitalize cursor-pointer text-center">Carton Size</th>
                                         <th class="capitalize cursor-pointer text-center">Month</th>
                                         <th class="capitalize cursor-pointer text-center">Year</th>
                                         <th class="capitalize cursor-pointer text-center">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
@@ -317,9 +325,7 @@
                                         <th class="capitalize cursor-pointer text-center">Tier&nbsp;Position</th>
                                         <th class="capitalize cursor-pointer text-center">Vendor&nbsp;Code</th>
                                         <th class="capitalize cursor-pointer text-center">Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
-                                        <th class="capitalize cursor-pointer text-center">Remarks</th>
-                                        <th class="capitalize cursor-pointer text-center">Carton Qty</th>
-                                        <th class="capitalize cursor-pointer text-center">Carton Size</th>
+                                       
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -344,6 +350,14 @@
                                             <td class="text-center">{{ item.tod }}</td>
                                             <td class="text-center">{{ item.cm }}</td>
                                             <td class="text-center">{{item.unit_price_po }}</td>
+                                            <td class="text-center">
+                                                <v-select v-model="item.comments" :options="comments" :class="errors[`po_data.${i}.comments`] ? 'is-invalid' : ''"  label="value" :reduce="comment=>comment.value"    :id="'comment_'+i" style="width:200px;" :disabled="item.checked === '1' ? false : true"> </v-select>
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="text" :class="errors[`po_data.${i}.carton_qty`] ? 'is-invalid' : ''" v-model="item.carton_qty" :disabled="item.checked === '1' ? false : true" class="form-control text-right"  :id="'carton_qty_'+i" style="width:80px;" />
+                                                
+                                            </td>
+                                            <td class="text-center"><input type="text" :class="errors[`po_data.${i}.carton_size`] ? 'is-invalid' : ''" v-model="item.carton_size"  :disabled="item.checked === '1' ? false : true" class="form-control text-right"   :id="'carton_size_'+i" style="width:80px;" /></td>
                                             <td class="text-center">{{ item.order_month }}</td>
                                             <td class="text-center">{{ item.order_year }}</td>
                                             <td class="text-center">{{item.dc_code_plant }}</td>
@@ -359,18 +373,12 @@
                                             <td class="text-center"></td>
                                             <td class="text-center">{{item.vendor_code }}</td>
                                             <td class="text-center">{{ item.ex_fty_date }}</td>
-                                            <td class="text-center">
-                                                <v-select v-model="item.comments" :options="comments" :class="errors[`po_data.${i}.comments`] ? 'is-invalid' : ''"  label="value" :reduce="comment=>comment.value"    :id="'comment_'+i" style="width:200px;" :disabled="item.checked === '1' ? false : true"> </v-select>
-                                            </td>
-                                            <td class="text-center">
-                                                <input type="text" :class="errors[`po_data.${i}.carton_qty`] ? 'is-invalid' : ''" v-model="item.carton_qty" :disabled="item.checked === '1' ? false : true" class="form-control text-right"  :id="'carton_qty_'+i" style="width:80px;" />
-                                                
-                                            </td>
-                                            <td class="text-center"><input type="text" :class="errors[`po_data.${i}.carton_size`] ? 'is-invalid' : ''" v-model="item.carton_size"  :disabled="item.checked === '1' ? false : true" class="form-control text-right"   :id="'carton_size_'+i" style="width:80px;" /></td>
+                                          
                                         </tr>
                                     </template>
                                 </tbody>
                             </table>
+                        </div>
                         </div>
                     </div>
                 </div>

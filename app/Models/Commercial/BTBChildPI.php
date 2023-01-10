@@ -2,6 +2,7 @@
 
 namespace App\Models\Commercial;
 
+use App\Models\Commercial\CmPiMaster;
 use Illuminate\Database\Eloquent\Model;
 
 class BTBChildPI extends Model
@@ -13,4 +14,9 @@ class BTBChildPI extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    public function cm_pi()
+    {
+        return $this->belongsTo(CmPiMaster::class,'cm_pi_master_id','id');
+    }
 }

@@ -442,7 +442,9 @@ class POController extends Controller
             $input["country_fob"] = $orderOtherCosting->agent_fob;
             $input["selling_fob"] = $orderOtherCosting->agent_fob;
             $input["mr_order_entry_order_id"] = $input["order_id"];
+            $input['entry_status'] = 0;
             $poId = PurchaseOrder::create($input)->po_id;
+            
             // purchase order file
             if ($request->file("attached_file")) {
                 $poName = str_replace('/','', $input['po_no']);

@@ -190,7 +190,7 @@ class ProductsizeController extends Controller
 
         #-----------------------------------------------------------#
         ProductSizeGroup::where('id', $id)->delete();
-        productsize::where('mr_product_size_group_id', $id)->delete();
+        //productsize::where('mr_product_size_group_id', $id)->delete();
 
         $this->logFileWrite("Product Size Deleted", $id);
         if (Cache::has('size_by_id')) {
@@ -304,7 +304,7 @@ class ProductsizeController extends Controller
                 'updated_at' => date('Y-m-d H:i:s')
             ]);
 
-            productsize::where('mr_product_size_group_id', $request->prod_id)->delete();
+            //productsize::where('mr_product_size_group_id', $request->prod_id)->delete();
             if (isset($request->seleted_sizes)) {
 
 

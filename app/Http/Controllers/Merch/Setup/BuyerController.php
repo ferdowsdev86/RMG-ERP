@@ -495,7 +495,7 @@ class BuyerController extends BaseController
             DB::table("mr_sample_type")->where('b_id', $id)->delete();
             $getSize = DB::table('mr_product_size_group')->where('b_id', $id)->get();
             foreach ($getSize as $size) {
-                DB::table('mr_product_size')->where('mr_product_size_group_id', $size->id)->delete();
+                // DB::table('mr_product_size')->where('mr_product_size_group_id', $size->id)->delete();
             }
             DB::table('mr_product_size_group')->where('b_id', $id)->delete();
             $this->logFileWrite("Buyer Deleted", $id);

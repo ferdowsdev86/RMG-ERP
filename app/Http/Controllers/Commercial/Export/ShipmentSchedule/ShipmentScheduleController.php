@@ -192,7 +192,7 @@ class ShipmentScheduleController extends Controller
 
       
  
-            if($limit == -1)
+            if($limit == -1 || $request->excel == 'download')
             {
            $po_data = $po_data->get();
            $po_data = collect($po_data)->map(function ($q, $key)use($sales_contact_info) {
@@ -224,7 +224,6 @@ class ShipmentScheduleController extends Controller
             }else{
                $po_data = $po_data->paginate($limit);
                $po_data->getCollection()->transform(function ($q, $key)use($sales_contact_info) {
- 
                 $order_bom_costing_booking = DB::table('mr_order_bom_costing_booking as mro')
                 ->select('ar.art_name','mrs.sup_name','mrc.cnt_name')
                 ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')

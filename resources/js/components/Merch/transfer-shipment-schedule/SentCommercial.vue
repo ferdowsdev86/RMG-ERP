@@ -176,9 +176,14 @@
                             <button v-if="po_id.length" type="button" @click="dialogConfirm = true" class="btn btn-primary btn-sm"><i class="ace-icon fa fa-share-square-o"></i> Send To Commercial</button>
                         </div>
                         <div class="col-md-12 px-0">
+                            <div
+                              
+                              class="table-responsive"
+                              style="max-height: calc(100vh - 190px)"
+                          >
                             <table class="table table-bordered table-sm">
                                 <thead>
-                                    <tr>
+                                    <tr class="bg-primary sticky-top">
                                         <th class="capitalize cursor-pointer text-center">unit</th>
                                         <th class="capitalize cursor-pointer text-center">order no</th>
                                         <th class="capitalize cursor-pointer text-center">buyer</th>
@@ -194,6 +199,9 @@
                                         <th class="capitalize cursor-pointer text-center">tod</th>
                                         <th class="capitalize cursor-pointer text-center">cm</th>
                                         <th class="capitalize cursor-pointer text-center">Unit Price</th>
+                                        <th class="capitalize cursor-pointer text-center">Remarks</th>
+                                        <th class="capitalize cursor-pointer text-center">Carton Qty</th>
+                                        <th class="capitalize cursor-pointer text-center">Carton Size</th>
                                         <th class="capitalize cursor-pointer text-center">Month</th>
                                         <th class="capitalize cursor-pointer text-center">Year</th>
                                         <th class="capitalize cursor-pointer text-center">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
@@ -209,15 +217,13 @@
                                         <th class="capitalize cursor-pointer text-center">Tier&nbsp;Position</th>
                                         <th class="capitalize cursor-pointer text-center">Vendor&nbsp;Code</th>
                                         <th class="capitalize cursor-pointer text-center">Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
-                                        <th class="capitalize cursor-pointer text-center">Remarks</th>
-                                        <th class="capitalize cursor-pointer text-center">Carton Qty</th>
-                                        <th class="capitalize cursor-pointer text-center">Carton Size</th>
+                                       
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <template v-if="!tableData.length">
                                         <tr>
-                                            <td colspan="18" class="text-center">No Records</td>
+                                            <td colspan="34" class="text-center">No Records</td>
                                         </tr>
                                     </template>
                                     <template v-if="tableData.length">
@@ -237,6 +243,9 @@
                                             <td class="text-center">{{ item.tod }}</td>
                                             <td class="text-center">{{ item.cm }}</td>
                                             <td class="text-center">{{item.unit_price_po }}</td>
+                                            <td class="text-center">{{ item.comments }}</td>
+                                            <td class="text-center">{{ item.carton_qty }}</td>
+                                            <td class="text-center">{{ item.carton_size }}</td>
                                             <td class="text-center">{{ item.order_month }}</td>
                                             <td class="text-center">{{ item.order_year }}</td>
                                             <td class="text-center">{{item.dc_code_plant }}</td>
@@ -252,13 +261,12 @@
                                             <td class="text-center"></td>
                                             <td class="text-center">{{item.vendor_code }}</td>
                                             <td class="text-center">{{ item.ex_fty_date }}</td>
-                                            <td class="text-center">{{ item.comments }}</td>
-                                            <td class="text-center">{{ item.carton_qty }}</td>
-                                            <td class="text-center">{{ item.carton_size }}</td>
+                                         
                                         </tr>
                                     </template>
                                 </tbody>
                             </table>
+                        </div>
                         </div>
                     </div>
                 </div>
@@ -393,4 +401,7 @@
     .form-control {
         height: 40px !important;
     }
+    .custom-table td{
+    white-space:nowrap;
+}
 </style>

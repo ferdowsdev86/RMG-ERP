@@ -320,9 +320,10 @@
                                     <th class="cursor-pointer text-center">Inco&nbsp;Term</th>
                                     <th class="cursor-pointer text-center">Tier&nbsp;Position</th>
                                     <th class="cursor-pointer text-center">Unit&nbsp;Price</th>
+                                    <th class="cursor-pointer text-center">Remarks</th>
                                     <th class="cursor-pointer text-center">Vendor&nbsp;Code</th>
                                     <th class="cursor-pointer text-center">Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
-                                    <th class="cursor-pointer text-center">Remarks</th>
+                                    
                                     <!-- <th class="cursor-pointer text-center">CM</th>
                                     <th class="cursor-pointer text-center">FOB</th>
                                     <th class="cursor-pointer text-center">Wash</th>

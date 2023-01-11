@@ -74870,15 +74870,28 @@ __webpack_require__.r(__webpack_exports__);
         value: "index",
         divider: true,
         "class": "custom-header-sl"
-      }, // {
-      //     text: "Invoice Roll",
-      //     value: "supplier.sup_name",
-      //     align: "center",
-      //     filterable: true,
-      //     divider: true,
-      //     sortable: false
-      // },
-      {
+      }, {
+        text: "Invoice No.",
+        value: "imp_code",
+        align: "center",
+        filterable: true,
+        divider: true,
+        sortable: false
+      }, {
+        text: "Challan No.",
+        value: "inv_no",
+        align: "center",
+        filterable: true,
+        divider: true,
+        sortable: false
+      }, {
+        text: "Supplier",
+        value: "sup_name",
+        align: "center",
+        filterable: true,
+        divider: true,
+        sortable: false
+      }, {
         text: "Factory Roll",
         value: "roll_no",
         align: "center",
@@ -256389,7 +256402,15 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                            Challan Qty\n                                                        ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                            Challan Qty\n                                                        ")]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
+    staticClass: "text-center",
+    staticStyle: {
+      width: "120px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                            Receive Qty\n                                                        ")]) : _vm._e(), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     attrs: {
       scope: "col"
@@ -256417,7 +256438,35 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v(" " + _vm._s(item.clr_name))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(" " + _vm._s(item.pi_qty))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(" " + _vm._s(item.pi_qty))]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("td", {
+      "class": item.act_qty ? "table-warning" : "table-danger"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.act_qty,
+        expression: "item.act_qty"
+      }],
+      staticClass: "form-control text-center bg-white",
+      staticStyle: {
+        "text-align": "center",
+        width: "120px"
+      },
+      attrs: {
+        type: "text",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: item.act_qty
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(item, "act_qty", $event.target.value);
+        }
+      }
+    })]) : _vm._e(), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.pi_uom))]), _vm._v(" "), _c("td", {
       "class": item.receive_qty ? "table-warning" : "table-danger"

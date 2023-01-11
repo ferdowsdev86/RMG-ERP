@@ -22536,6 +22536,19 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
   data: function data() {
     return {
       editRowDataModal: false,
+      amend_pi_modal: false,
+      supplier_pi_modal: false,
+      isCheckAll: false,
+      amend_pi_list: [],
+      pi_list: [],
+      checkedPI: [],
+      amend_no: "",
+      amend_index: "",
+      searchValue: "",
+      total_amend_pi_qty: 0,
+      total_amend_pi_value: 0,
+      total_pi_qty: 0,
+      total_pi_value: 0,
       fields: {
         id: "",
         file_id: "",
@@ -22610,10 +22623,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }],
       amend_reason: ['New', 'Increase', 'Decrease', 'Others'],
       credit_report: ['Yes', 'No'],
-      periods: ['30', '90', '120', '180', '360'],
+      periods: ['0', '30', '90', '120', '180', '360'],
       errors: {},
       editRowData: {},
-      errorsRow: {}
+      errorsRow: {},
+      amendCloseBtn: false,
+      amendConfirmBtn: false
     };
   },
   created: function created() {
@@ -22657,6 +22672,26 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     this.fields.insurance_company_address = this.item.insurance_company_address;
     this.setInsuranceCompanyInfo();
   },
+  computed: {
+    piList: function piList() {
+      var _this = this;
+
+      var resultArray = this.pi_list;
+
+      if (this.searchValue != "" && this.searchValue) {
+        resultArray = resultArray.filter(function (item) {
+          var _item$pi_no;
+
+          return (_item$pi_no = item.pi_no) === null || _item$pi_no === void 0 ? void 0 : _item$pi_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim());
+        });
+      }
+
+      return resultArray;
+    },
+    amendPIList: function amendPIList() {
+      return this.amend_pi_list;
+    }
+  },
   methods: (_methods = {
     setInsuranceCompanyInfo: function setInsuranceCompanyInfo() {
       if (this.fields.lc_status === "Foreign") {
@@ -22667,8 +22702,71 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         this.fields.insurance_company_address = "";
       }
     },
+    showAmendPIList: function showAmendPIList(index) {
+      this.amend_pi_list = [];
+      this.amend_no = this.fields.btb_child[index].amend_no;
+      this.amend_index = index;
+      this.amend_pi_list = this.fields.btb_child[index].pi_id;
+      this.amend_pi_modal = true;
+      this.calculateCheckedAmendPIValue();
+    },
+    changeAmendPICheckedStatus: function changeAmendPICheckedStatus(pi) {
+      pi.checked = !pi.checked;
+      var total_checked = 0;
+      Object.values(this.amend_pi_list).forEach(function (item) {
+        if (item.checked) {
+          total_checked++;
+        }
+      });
+
+      if (parseInt(total_checked) < 1) {
+        this.amendCloseBtn = true;
+        this.amendConfirmBtn = true;
+        $.notify("At least one PI should be checked!", "error");
+      } else {
+        this.amendCloseBtn = false;
+        this.amendConfirmBtn = false;
+      }
+
+      this.calculateCheckedAmendPIValue();
+    },
+    calculateCheckedAmendPIValue: function calculateCheckedAmendPIValue() {
+      var _this2 = this;
+
+      this.total_amend_pi_qty = 0;
+      this.total_amend_pi_value = 0;
+
+      if (this.amend_pi_list.length > 0) {
+        Object.values(this.amend_pi_list).forEach(function (item) {
+          if (item.checked) {
+            _this2.total_amend_pi_qty += parseFloat(item.total_pi_qty);
+            _this2.total_amend_pi_value += parseFloat(item.total_pi_value);
+          }
+        });
+        this.total_amend_pi_value = this.total_amend_pi_value.toFixed(2);
+      }
+    },
+    confirmSelectedAmendPI: function confirmSelectedAmendPI() {
+      if (this.amend_pi_list.length > 0) {
+        var total_checked = 0;
+        Object.values(this.amend_pi_list).forEach(function (item) {
+          if (item.checked) {
+            total_checked++;
+          }
+        });
+
+        if (total_checked > 0) {
+          this.fields.btb_child[this.amend_index].amend_value = parseFloat(this.total_amend_pi_value).toFixed(2);
+          this.fields.btb_child[this.amend_index].amount = parseFloat(this.total_amend_pi_value).toFixed(2);
+          this.calculateTotalValue();
+          this.amend_pi_modal = false;
+        } else {
+          $.notify("Please checked at least one PI!", "error");
+        }
+      }
+    },
     addMoreChild: function addMoreChild() {
-      var _this = this;
+      var _this3 = this;
 
       this.fields.btb_child.push({
         id: '',
@@ -22696,33 +22794,102 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       };
       axios.post('btb/file-and-supplier-wise-pi-data', params).then(function (res) {
         if (res.data.total_pi_value) {
-          _this.fields.btb_child[amend_index].pi_id = res.data.pi_id;
-          _this.fields.btb_child[amend_index].amend_no = amend_index;
-          _this.fields.btb_child[amend_index].amend_date = res.data.current_date;
-          _this.fields.btb_child[amend_index].amend_value = res.data.total_pi_value;
-          _this.fields.btb_child[amend_index].amount = res.data.total_pi_value;
-          _this.fields.btb_child[amend_index].credit_report = 'No';
-          _this.fields.btb_child[amend_index].last_ship_date = res.data.last_shipment_date; // this.fields.btb_child[amend_index].expiry_date = res.data.expiry_date;
-
-          _this.fields.btb_child[amend_index].amend_reason = 'Increase';
-
-          _this.calculateTotalValue();
+          _this3.pi_list = [];
+          _this3.checkedPI = [];
+          _this3.fields.btb_child[amend_index].amend_no = amend_index > 0 ? parseInt(_this3.fields.btb_child[amend_index - 1].amend_no) + 1 : 0;
+          _this3.fields.btb_child[amend_index].amend_date = res.data.current_date;
+          _this3.fields.btb_child[amend_index].credit_report = 'No';
+          _this3.fields.btb_child[amend_index].last_ship_date = res.data.last_shipment_date;
+          _this3.fields.btb_child[amend_index].amend_reason = 'Increase';
+          _this3.pi_list = res.data.pi_data;
+          _this3.supplier_pi_modal = true;
         } else {
           // $.notify('No PI Data Found','error');
           // this.fields.btb_child.splice(amend_index, 1);
-          _this.fields.btb_child[amend_index].amend_no = amend_index;
-          _this.fields.btb_child[amend_index].amend_date = res.data.current_date;
-          _this.fields.btb_child[amend_index].amend_reason = 'Decrease';
-          _this.fields.btb_child[amend_index].credit_report = 'No';
+          _this3.fields.btb_child[amend_index].amend_no = amend_index > 0 ? parseInt(_this3.fields.btb_child[amend_index - 1].amend_no) + 1 : 0;
+          _this3.fields.btb_child[amend_index].amend_date = res.data.current_date;
+          _this3.fields.btb_child[amend_index].amend_reason = 'Decrease';
+          _this3.fields.btb_child[amend_index].credit_report = 'No';
         }
       })["catch"](function (err) {
         console.log(err);
       });
     },
     removeChild: function removeChild(index) {
-      if (this.fields.btb_child.length !== 1) {
-        this.fields.btb_child.splice(index, 1);
+      // if (this.fields.btb_child.length !== 1) {
+      this.fields.btb_child.splice(index, 1);
+      this.calculateTotalValue(); // }
+    },
+    checkAll: function checkAll() {
+      var _this4 = this;
+
+      this.isCheckAll = !this.isCheckAll;
+      this.checkedPI = [];
+
+      if (this.isCheckAll) {
+        // Check all
+        Object.values(this.pi_list).forEach(function (item) {
+          _this4.checkedPI.push(item.pi_id);
+        });
+      } else {
+        Object.values(this.pi_list).forEach(function (item) {
+          _this4.checkedPI = [];
+        });
+      }
+
+      this.calculateCheckedPIValue();
+    },
+    updateCheckAll: function updateCheckAll() {
+      if (this.pi_list.length === this.checkedPI.length) {
+        this.isCheckAll = true;
+      } else {
+        this.isCheckAll = false;
+      }
+
+      this.calculateCheckedPIValue();
+    },
+    calculateCheckedPIValue: function calculateCheckedPIValue() {
+      var _this5 = this;
+
+      this.total_pi_qty = 0;
+      this.total_pi_value = 0;
+
+      if (this.checkedPI.length > 0) {
+        Object.values(this.checkedPI).forEach(function (item) {
+          var pi_data = _this5.pi_list.filter(function (pi) {
+            return parseInt(pi.pi_id) == parseInt(item);
+          })[0];
+
+          _this5.total_pi_qty += parseFloat(pi_data.total_pi_qty);
+          _this5.total_pi_value += parseFloat(pi_data.total_pi_value);
+        });
+        this.total_pi_value = this.total_pi_value.toFixed(2);
+      }
+    },
+    confirmSelectedPI: function confirmSelectedPI() {
+      var _this6 = this;
+
+      if (this.checkedPI.length > 0) {
+        this.fields.btb_child[this.fields.btb_child.length - 1].pi_id = [];
+        var amount = 0;
+        Object.values(this.checkedPI).forEach(function (item) {
+          var pi_data = _this6.pi_list.filter(function (pi) {
+            return parseInt(pi.pi_id) == parseInt(item);
+          })[0];
+
+          pi_data.checked = true;
+
+          _this6.fields.btb_child[_this6.fields.btb_child.length - 1].pi_id.push(pi_data);
+
+          amount += parseFloat(pi_data.total_pi_value);
+        });
+        this.fields.btb_child[this.fields.btb_child.length - 1].amend_value = parseFloat(amount).toFixed(2);
+        this.fields.btb_child[this.fields.btb_child.length - 1].amount = parseFloat(amount).toFixed(2);
         this.calculateTotalValue();
+        this.supplier_pi_modal = false;
+      } else {
+        this.po_list = [];
+        $.notify("Please checked at least one PI!", "error");
       }
     },
     setAmendAmount: function setAmendAmount(i) {
@@ -22743,15 +22910,15 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.fields.total_amend_amount = parseFloat(sum_value).toFixed(2);
     },
     updateData: function updateData() {
-      var _this2 = this;
+      var _this7 = this;
 
       axios.post('btb/update', this.fields).then(function (res) {
         if (res.data.status === true) {
           $.notify(res.data.message, res.data.status === true ? 'success' : 'error');
 
-          _this2.$emit('update', res.data);
+          _this7.$emit('update', res.data);
         } else {
-          _this2.errors = res.data.errors;
+          _this7.errors = res.data.errors;
         }
       })["catch"](function (err) {
         console.log(err);
@@ -22761,15 +22928,16 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     this.fields.btb_child[i].amount = parseFloat(this.fields.btb_child[i].amend_value).toFixed(2);
     this.calculateTotalValue();
   }), _defineProperty(_methods, "editRow", function editRow(btb_child, index) {
-    if (btb_child.amend_no && btb_child.amend_date && btb_child.amend_value && btb_child.amend_reason && btb_child.amount) {
-      this.errorsRow = {};
-      this.editRowData = {};
-      this.editRowData = btb_child;
-      this.editRowData.index = index;
-      this.editRowDataModal = true;
-    } else {
-      $.notify('Fill up amendmend information first!', 'error');
-    }
+    // console.log(btb_child);
+    // if(btb_child.amend_no && btb_child.amend_date && btb_child.amend_value && btb_child.amend_reason && btb_child.amount)
+    // {
+    this.errorsRow = {};
+    this.editRowData = {};
+    this.editRowData = btb_child;
+    this.editRowData.index = index;
+    this.editRowDataModal = true; // }else{
+    //     $.notify('Fill up amendmend information first!','error');
+    // }
   }), _defineProperty(_methods, "updateRowData", function updateRowData() {
     this.errorsRow = {
       credit_report: '',
@@ -23468,6 +23636,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.btb_child[0].credit_report = 'No';
       this.fields.btb_child[0].last_ship_date = supplier.last_shipment_date; // this.fields.btb_child[0].expiry_date = supplier.expiry_date;
 
+      this.pi_list = [];
       this.pi_list = supplier.pi_data;
       this.supplier_dialog = false;
       this.pi_dialog = true; // this.calculateTotalValue();
@@ -23516,6 +23685,8 @@ __webpack_require__.r(__webpack_exports__);
           _this5.total_pi_value += parseFloat(pi_data.total_pi_value);
         });
       }
+
+      this.total_pi_value = this.total_pi_value.toFixed(2);
     },
     confirmSelectedPI: function confirmSelectedPI() {
       var _this6 = this;
@@ -23600,6 +23771,7 @@ __webpack_require__.r(__webpack_exports__);
       this.filteredData[k].supplier_period = data.value.supplier_period;
       this.filteredData[k].bbk_reference_no = data.value.bbk_reference_no;
       this.filteredData[k].close_date = data.value.close_date;
+      this.filteredData[k].total_amend_amount = data.value.total_amend_amount;
       this.editModal = false; // $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
       // }else{
       //     this.errors = res.data.errors;
@@ -127550,10 +127722,10 @@ var render = function render() {
       "for": "insurance_company"
     }
   }, [_vm._v("Insurance Company")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3 px-1 py-0 pb-3"
+    staticClass: "col-md-7 px-1 py-0 pb-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
-  }, [_c("textarea", {
+  }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
@@ -127561,10 +127733,8 @@ var render = function render() {
       expression: "fields.insurance_company_address"
     }],
     staticClass: "form-control",
-    staticStyle: {
-      height: "80px !important"
-    },
     attrs: {
+      type: "text",
       id: "insurance_company_address",
       autocomplete: "off"
     },
@@ -127604,6 +127774,23 @@ var render = function render() {
     return _c("tr", {
       key: i
     }, [_c("td", [_c("button", {
+      staticClass: "btn btn-xs btn-warning mr-2",
+      attrs: {
+        type: "button",
+        disabled: _vm.fields.mr_supplier_id ? false : true,
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "Show Amend ".concat(btb_child.amend_no, " PI List"),
+        "data-original-title": "Show PI List"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.showAmendPIList(i);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-th-list"
+    })]), _vm._v(" "), _c("button", {
       staticClass: "btn btn-xs btn-primary text-white mr-2",
       attrs: {
         type: "button",
@@ -127618,7 +127805,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "ace-icon fa fa-pencil bigger-120"
-    })]), _vm._v(" "), i !== 0 ? _c("button", {
+    })]), _vm._v(" "), _c("button", {
       staticClass: "btn btn-xs btn-danger",
       attrs: {
         type: "button",
@@ -127634,7 +127821,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "ace-icon fa fa-trash"
-    })]) : _vm._e()]), _vm._v(" "), _c("td", [_c("input", {
+    })])]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -127789,8 +127976,24 @@ var render = function render() {
         }
       }
     })])]);
-  }), _vm._v(" "), _c("tr", [_c("td", [_c("button", {
-    staticClass: "btn btn-xs btn-success",
+  }), _vm._v(" "), _c("tr", [_c("td", [_vm.pi_list.length > 0 ? _c("button", {
+    staticClass: "btn btn-xs btn-success mr-2",
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "Show PI List",
+      "data-original-title": "Show PI List"
+    },
+    on: {
+      click: function click($event) {
+        _vm.supplier_pi_modal = true;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "ace-icon fa fa-th-list"
+  })]) : _vm._e(), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-xs btn-primary",
     attrs: {
       type: "button",
       "data-toggle": "tooltip",
@@ -128146,7 +128349,7 @@ var render = function render() {
     staticClass: "modal-header"
   }, [_c("h4", {
     staticClass: "modal-title text-primary"
-  }, [_vm._v("Enter " + _vm._s(_vm.editRowData.amend_no) + " Amendmend Information")])]), _vm._v(" "), _c("form", {
+  }, [_vm._v("Amend " + _vm._s(_vm.editRowData.amend_no) + " Information")])]), _vm._v(" "), _c("form", {
     attrs: {
       id: "sampleModal"
     }
@@ -128253,7 +128456,7 @@ var render = function render() {
     }
   }, [_vm._v("Currency")])], 1), _vm._v(" "), _vm.errorsRow.currency_id ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errorsRow.currency_id))]) : _vm._e()]), _vm._v(" "), _vm.fields.lc_status === "Foreign" ? _c("div", {
+  }, [_vm._v(_vm._s(_vm.errorsRow.currency_id))]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 col-sm-4 pt-0 pb-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -128284,7 +128487,7 @@ var render = function render() {
     attrs: {
       "for": "marine_cover_no"
     }
-  }, [_vm._v("Marine Cover No.")])])]) : _vm._e(), _vm._v(" "), _vm.fields.lc_status === "Foreign" ? _c("div", {
+  }, [_vm._v("Marine Cover No.")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 col-sm-4 pt-0 pb-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -128315,7 +128518,7 @@ var render = function render() {
     attrs: {
       "for": "marine_cover_date"
     }
-  }, [_vm._v("Marine Cover Date")])])]) : _vm._e(), _vm._v(" "), _c("div", {
+  }, [_vm._v("Marine Cover Date")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 col-sm-4 pt-0 pb-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -128440,7 +128643,528 @@ var render = function render() {
         return _vm.updateRowData();
       }
     }
-  }, [_vm._v("Save")])])])])])]) : _vm._e()]);
+  }, [_vm._v("Save")])])])])])]) : _vm._e(), _vm._v(" "), _vm.amend_pi_modal ? _c("div", {
+    staticClass: "modal fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0, 0, 0, 0.5)",
+      overflow: "scroll"
+    },
+    attrs: {
+      id: "splTrack-modal",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "sizeLabel",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-xl",
+    staticStyle: {
+      width: "1050px !important",
+      margin: "50px auto",
+      left: "0"
+    },
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content",
+    staticStyle: {
+      height: "auto !important"
+    }
+  }, [_c("div", {
+    staticClass: "modal-header row m-0 bg-primary"
+  }, [_c("div", {
+    staticClass: "col-md-12 p-0 m-0"
+  }, [_c("h4", {
+    staticClass: "modal-title text-white"
+  }, [_vm._v("\n                           Amend " + _vm._s(_vm.amend_no) + " PI List\n                          ")])])]), _vm._v(" "), _c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "0px",
+      height: "50vh",
+      overflow: "scroll"
+    }
+  }, [_c("div", {
+    staticClass: "container p-o"
+  }, [_c("table", {
+    staticClass: "table table-bordered m-0 c-table table-sm"
+  }, [_vm._m(2), _vm._v(" "), _c("tbody", [_c("tr", {
+    directives: [{
+      name: "show",
+      rawName: "v-show",
+      value: !_vm.amend_pi_list.length,
+      expression: "!amend_pi_list.length"
+    }]
+  }, [_c("td", {
+    staticClass: "text-center text-danger",
+    attrs: {
+      colspan: "10"
+    }
+  }, [_vm._v("\n                                              No Records Found\n                                          ")])]), _vm._v(" "), _vm._l(_vm.amendPIList, function (pi, i) {
+    return _c("tr", {
+      directives: [{
+        name: "show",
+        rawName: "v-show",
+        value: _vm.amend_pi_list.length,
+        expression: "amend_pi_list.length"
+      }],
+      key: i
+    }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                              " + _vm._s(i + 1) + "\n                                          ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-left"
+    }, [_vm._v("\n                                              " + _vm._s(pi.pi_no) + "\n                                          ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                              " + _vm._s(pi.total_pi_qty) + "\n                                          ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v("\n                                              " + _vm._s(pi.total_pi_value) + "\n                                          ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      attrs: {
+        type: "checkbox",
+        name: "pi_no",
+        id: "pi_no_".concat(pi.pi_id)
+      },
+      domProps: {
+        checked: pi.checked
+      },
+      on: {
+        change: function change($event) {
+          return _vm.changeAmendPICheckedStatus(pi);
+        }
+      }
+    })])]);
+  })], 2)])])]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      "border-top": "1px solid #d7dbda",
+      padding: "10px",
+      "text-align": "right"
+    }
+  }, [_c("table", {
+    staticClass: "table table-borderless m-0 c-table table-sm"
+  }, [_c("tbody", [_c("tr", [_c("td", {
+    attrs: {
+      width: "25%"
+    }
+  }), _vm._v(" "), _c("td", {
+    attrs: {
+      width: "50%"
+    }
+  }, [_c("div", {
+    staticClass: "col-md-12 p-0"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-5"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label m-0"
+  }, [_c("label", {
+    attrs: {
+      "for": "total_qty"
+    }
+  }, [_vm._v("Total Qty")]), _vm._v(" "), _c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.total_amend_pi_qty,
+      expression: "total_amend_pi_qty"
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "text",
+      id: "total_qty",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.total_amend_pi_qty
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.total_amend_pi_qty = $event.target.value;
+      }
+    }
+  })])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-md-5"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label m-0"
+  }, [_c("label", {
+    attrs: {
+      "for": "total_qty"
+    }
+  }, [_vm._v("Total Value")]), _vm._v(" "), _c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.total_amend_pi_value,
+      expression: "total_amend_pi_value"
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "text",
+      id: "total_qty",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.total_amend_pi_value
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.total_amend_pi_value = $event.target.value;
+      }
+    }
+  })])])])])]), _vm._v(" "), _c("td", {
+    attrs: {
+      width: "25%"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-danger btn-sm text-white mr-2",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal",
+      disabled: _vm.amendCloseBtn
+    },
+    on: {
+      click: function click($event) {
+        _vm.amend_pi_modal = false;
+      }
+    }
+  }, [_vm._v("\n                                              Close\n                                          ")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-primary btn-sm text-white",
+    attrs: {
+      type: "button",
+      id: "splTrackDone",
+      disabled: _vm.amendConfirmBtn
+    },
+    on: {
+      click: function click($event) {
+        return _vm.confirmSelectedAmendPI();
+      }
+    }
+  }, [_vm._v("\n                                              Confirm\n                                          ")])])])])])])])])])]) : _vm._e(), _vm._v(" "), _vm.supplier_pi_modal ? _c("div", {
+    staticClass: "modal fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0, 0, 0, 0.5)",
+      overflow: "scroll"
+    },
+    attrs: {
+      id: "splTrack-modal",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "sizeLabel",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-xl",
+    staticStyle: {
+      width: "1050px !important",
+      margin: "50px auto",
+      left: "0"
+    },
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content",
+    staticStyle: {
+      height: "auto !important"
+    }
+  }, [_c("div", {
+    staticClass: "modal-header row m-0 bg-primary"
+  }, [_c("div", {
+    staticClass: "col-md-8 p-0 m-0"
+  }, [_c("h4", {
+    staticClass: "modal-title text-white"
+  }, [_vm._v("\n                           " + _vm._s(_vm.fields.mr_supplier) + " PI List\n                          ")])]), _vm._v(" "), _c("div", {
+    staticClass: "icon-input col-md-4 p-0 m-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.searchValue,
+      expression: "searchValue"
+    }],
+    staticClass: "form-control float-right bg-white",
+    staticStyle: {
+      width: "250px"
+    },
+    attrs: {
+      type: "text",
+      placeholder: "Search..."
+    },
+    domProps: {
+      value: _vm.searchValue
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.searchValue = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("i", {
+    staticClass: "fa fa-search"
+  })])]), _vm._v(" "), _c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "0px",
+      height: "50vh",
+      overflow: "scroll"
+    }
+  }, [_c("div", {
+    staticClass: "container p-o"
+  }, [_c("table", {
+    staticClass: "table table-bordered m-0 c-table table-sm"
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-center sticky-head bg-primary",
+    attrs: {
+      width: "25px"
+    }
+  }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head bg-primary"
+  }, [_vm._v("PI No.")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head bg-primary"
+  }, [_vm._v("PI Qty")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head bg-primary"
+  }, [_vm._v("PI Value")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head bg-primary",
+    staticStyle: {
+      "padding-bottom": "0px",
+      display: "flex",
+      "justify-content": "center"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.isCheckAll,
+      expression: "isCheckAll"
+    }],
+    attrs: {
+      type: "checkbox",
+      id: "check_all"
+    },
+    domProps: {
+      checked: Array.isArray(_vm.isCheckAll) ? _vm._i(_vm.isCheckAll, null) > -1 : _vm.isCheckAll
+    },
+    on: {
+      click: function click($event) {
+        return _vm.checkAll();
+      },
+      change: function change($event) {
+        var $$a = _vm.isCheckAll,
+            $$el = $event.target,
+            $$c = $$el.checked ? true : false;
+
+        if (Array.isArray($$a)) {
+          var $$v = null,
+              $$i = _vm._i($$a, $$v);
+
+          if ($$el.checked) {
+            $$i < 0 && (_vm.isCheckAll = $$a.concat([$$v]));
+          } else {
+            $$i > -1 && (_vm.isCheckAll = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+          }
+        } else {
+          _vm.isCheckAll = $$c;
+        }
+      }
+    }
+  })])])]), _vm._v(" "), _c("tbody", [_c("tr", {
+    directives: [{
+      name: "show",
+      rawName: "v-show",
+      value: !_vm.pi_list.length,
+      expression: "!pi_list.length"
+    }]
+  }, [_c("td", {
+    staticClass: "text-center text-danger",
+    attrs: {
+      colspan: "10"
+    }
+  }, [_vm._v("\n                                              No Records Found\n                                          ")])]), _vm._v(" "), _vm._l(_vm.piList, function (pi, i) {
+    return _c("tr", {
+      directives: [{
+        name: "show",
+        rawName: "v-show",
+        value: _vm.pi_list.length,
+        expression: "pi_list.length"
+      }],
+      key: i
+    }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                              " + _vm._s(i + 1) + "\n                                          ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-left"
+    }, [_vm._v("\n                                              " + _vm._s(pi.pi_no) + "\n                                          ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                              " + _vm._s(pi.total_pi_qty) + "\n                                          ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v("\n                                              " + _vm._s(pi.total_pi_value) + "\n                                          ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.checkedPI,
+        expression: "checkedPI"
+      }],
+      attrs: {
+        type: "checkbox",
+        name: "pi_no",
+        id: "pi_no_".concat(pi.pi_id)
+      },
+      domProps: {
+        value: pi.pi_id,
+        checked: Array.isArray(_vm.checkedPI) ? _vm._i(_vm.checkedPI, pi.pi_id) > -1 : _vm.checkedPI
+      },
+      on: {
+        change: [function ($event) {
+          var $$a = _vm.checkedPI,
+              $$el = $event.target,
+              $$c = $$el.checked ? true : false;
+
+          if (Array.isArray($$a)) {
+            var $$v = pi.pi_id,
+                $$i = _vm._i($$a, $$v);
+
+            if ($$el.checked) {
+              $$i < 0 && (_vm.checkedPI = $$a.concat([$$v]));
+            } else {
+              $$i > -1 && (_vm.checkedPI = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+            }
+          } else {
+            _vm.checkedPI = $$c;
+          }
+        }, _vm.updateCheckAll]
+      }
+    })])]);
+  })], 2)])])]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      "border-top": "1px solid #d7dbda",
+      padding: "10px",
+      "text-align": "right"
+    }
+  }, [_c("table", {
+    staticClass: "table table-borderless m-0 c-table table-sm"
+  }, [_c("tbody", [_c("tr", [_c("td", {
+    attrs: {
+      width: "25%"
+    }
+  }), _vm._v(" "), _c("td", {
+    attrs: {
+      width: "50%"
+    }
+  }, [_c("div", {
+    staticClass: "col-md-12 p-0"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-5"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label m-0"
+  }, [_c("label", {
+    attrs: {
+      "for": "total_qty"
+    }
+  }, [_vm._v("Total Qty")]), _vm._v(" "), _c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.total_pi_qty,
+      expression: "total_pi_qty"
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "text",
+      id: "total_qty",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.total_pi_qty
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.total_pi_qty = $event.target.value;
+      }
+    }
+  })])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-md-5"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label m-0"
+  }, [_c("label", {
+    attrs: {
+      "for": "total_qty"
+    }
+  }, [_vm._v("Total Value")]), _vm._v(" "), _c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.total_pi_value,
+      expression: "total_pi_value"
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "text",
+      id: "total_qty",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.total_pi_value
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.total_pi_value = $event.target.value;
+      }
+    }
+  })])])])])]), _vm._v(" "), _c("td", {
+    attrs: {
+      width: "25%"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-danger btn-sm text-white mr-2",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal"
+    },
+    on: {
+      click: function click($event) {
+        _vm.supplier_pi_modal = false;
+      }
+    }
+  }, [_vm._v("\n                                              Close\n                                          ")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-primary btn-sm text-white",
+    attrs: {
+      type: "button",
+      id: "splTrackDone"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.confirmSelectedPI();
+      }
+    }
+  }, [_vm._v("\n                                              Confirm\n                                          ")])])])])])])])])])]) : _vm._e()]);
 };
 
 var staticRenderFns = [function () {
@@ -128489,6 +129213,24 @@ var staticRenderFns = [function () {
   }, [_vm._v("Increase/Decrease")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Amount")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-center sticky-head bg-primary",
+    attrs: {
+      width: "25px"
+    }
+  }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head bg-primary"
+  }, [_vm._v("PI No.")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head bg-primary"
+  }, [_vm._v("PI Qty")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head bg-primary"
+  }, [_vm._v("PI Value")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head bg-primary"
+  }, [_vm._v("Check")])])]);
 }];
 render._withStripped = true;
 
@@ -129967,7 +130709,7 @@ var render = function render() {
     staticClass: "modal-header"
   }, [_c("h4", {
     staticClass: "modal-title text-primary"
-  }, [_vm._v("Enter " + _vm._s(_vm.editRowData.amend_no) + " Amendmend Information")])]), _vm._v(" "), _c("form", {
+  }, [_vm._v("Amend " + _vm._s(_vm.editRowData.amend_no) + " Information")])]), _vm._v(" "), _c("form", {
     attrs: {
       id: "sampleModal"
     }

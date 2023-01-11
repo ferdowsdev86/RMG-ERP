@@ -228,7 +228,7 @@
                                                         </td>
                                                     </tr>
                                                     <tr v-if="orderList.length === 0">
-                                                        <td colspan="12">
+                                                        <td colspan="14">
                                                             <h4 class="text-center"> No item found! </h4>
                                                         </td>
                                                     </tr>

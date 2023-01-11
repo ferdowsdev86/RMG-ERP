@@ -420,11 +420,12 @@
         </div>
         <!-- edit-modal -->
 
+        <!-- Start :: PI Amend Info Modal -->
         <div id="splTrack-modal" v-if="editRowDataModal" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
             <div role="document" class="modal-dialog modal-lg" style="width: 800px;">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title text-primary">Enter {{ editRowData.amend_no }} Amendmend Information</h4>
+                        <h4 class="modal-title text-primary">Amend {{ editRowData.amend_no }} Information</h4>
                     </div>
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">
@@ -513,7 +514,9 @@
                 </div>
             </div>
         </div>
+        <!-- End :: PI Amend Info Modal -->
 
+        <!-- Start :: Supplier Modal -->
         <div id="splTrack-modal" v-if="supplier_dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
             <div role="document" class="modal-dialog modal-lg" style="width: 800px !important">
                 <div class="modal-content">
@@ -559,6 +562,7 @@
                 </div>
             </div>
         </div>
+        <!-- End :: Supplier Modal -->
 
         <!-- Start :: PI List Modal -->
         <div id="splTrack-modal" v-if="pi_dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
@@ -595,7 +599,7 @@
                                             <th class="text-center sticky-head bg-primary">PI No.</th>
                                             <th class="text-center sticky-head bg-primary">PI Qty</th>
                                             <th class="text-center sticky-head bg-primary">PI Value</th>
-                                            <th class="text-center sticky-head bg-primary" style="padding-bottom: 0px;display: flex;justify-content: center;">
+                                            <th class="text-center sticky-head bg-primary" style="padding-bottom: 0px;">
                                                 <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll()' />
                                             </th>
                                         </tr>
@@ -672,8 +676,6 @@
             </div>
         </div>
         <!-- End :: PI List Modal -->
-
-
 
         <!-- delete modal -->
         <v-dialog v-model="dialogDelete" max-width="500px">
@@ -795,6 +797,7 @@
 </template>
 
 <script>
+import moment from 'moment';
 import ViewModal from './ViewModal';
 import ODCFromBankModal from './ODCFromBankModal';
 import ODCCopyFromBankModal from './ODCCopyFromBankModal';
@@ -1100,6 +1103,7 @@ export default {
 
     },
     computed: {
+
         filteredData() {
             let conditions = [];
 
@@ -1401,6 +1405,7 @@ export default {
             this.fields.btb_child[0].credit_report = 'No';
             this.fields.btb_child[0].last_ship_date = supplier.last_shipment_date;
             // this.fields.btb_child[0].expiry_date = supplier.expiry_date;
+            this.pi_list = [];
             this.pi_list = supplier.pi_data;
             this.supplier_dialog = false;
             this.pi_dialog = true;
@@ -1436,13 +1441,14 @@ export default {
             this.total_pi_value = 0;
             if (this.checkedPI.length > 0) {
                 Object.values(this.checkedPI).forEach((item) => {
-                    let po_data = this.pi_list.filter((pi) => {
+                    let pi_data = this.pi_list.filter((pi) => {
                         return parseInt(pi.pi_id) == parseInt(item);
                     })[0];
-                    this.total_pi_qty += parseFloat(po_data.total_pi_qty);
-                    this.total_pi_value += parseFloat(po_data.total_pi_value);
+                    this.total_pi_qty += parseFloat(pi_data.total_pi_qty);
+                    this.total_pi_value += parseFloat(pi_data.total_pi_value);
                 });
             }
+            this.total_pi_value = (this.total_pi_value).toFixed(2);
         },
         confirmSelectedPI() {
 
@@ -1450,30 +1456,23 @@ export default {
                 this.fields.btb_child[0].pi_id = [];
                 let amount = 0;
                 Object.values(this.checkedPI).forEach((item) => {
-                    let po_data = this.pi_list.filter((pi) => {
+                    let pi_data = this.pi_list.filter((pi) => {
                         return parseInt(pi.pi_id) == parseInt(item);
                     })[0];
-                    this.fields.btb_child[0].pi_id.push(po_data);
-                    amount += parseFloat(po_data.total_pi_value);
+                    this.fields.btb_child[0].pi_id.push(pi_data);
+                    amount += parseFloat(pi_data.total_pi_value);
                 });
                 this.fields.btb_child[0].amend_value = parseFloat(amount).toFixed(2);
                 this.fields.btb_child[0].amount = parseFloat(amount).toFixed(2);
                 this.calculateTotalValue();
                 this.pi_dialog = false;
             } else {
-                this.po_list = [];
+                this.pi_list = [];
                 $.notify("Please checked at least one PI!", "error");
             }
         },
 
-        selectPI(pi,index)
-        {
-            // this.fields.btb_child[this.amend_index].pi_id = pi.pi_id;
-            // this.fields.btb_child[this.amend_index].amend_value = pi.pi_value;
-            // this.fields.btb_child[this.amend_index].last_ship_date = pi.pi_date;
-            // this.fields.btb_child[this.amend_index].expiry_date = pi.pi_expiry_date;
-            // this.pi_dialog = false;
-        },
+
         calculateTotalValue()
         {
             let sum_value = 0;
@@ -1536,6 +1535,7 @@ export default {
                     this.filteredData[k].supplier_period = data.value.supplier_period;
                     this.filteredData[k].bbk_reference_no = data.value.bbk_reference_no;
                     this.filteredData[k].close_date = data.value.close_date;
+                    this.filteredData[k].total_amend_amount = data.value.total_amend_amount;
                     this.editModal=false;
                     // $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
 

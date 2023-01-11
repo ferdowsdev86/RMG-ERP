@@ -84,7 +84,7 @@ class BTBController extends Controller
                             ->merge(['btb_master_id' => $btb_master->id,'created_by'=>auth()->user()->id])->all());
                             $btb_child_pi = [];
                             foreach ($value['pi_id'] as $pi) {
-                            
+
                                 $btb_child_pi[] = [
                                     'btb_master_id' => $btb_master->id,
                                     'btb_child_id' => $btb_child->id,
@@ -170,13 +170,24 @@ class BTBController extends Controller
         }
         $btb_master->item_id = explode(',',$btb_master->mr_cat_id);
         $btb_master->item = $item_name;
+
         $btb_master->btb_child = collect($btb_master->has_btb_child)->map(function($q) use ($btb_master){
-            $q->pi_id = collect($btb_master->has_btb_child_pi)->where('btb_child_id',$q->id)->pluck('cm_pi_master_id')->all();
+            $q->pi_id = collect($btb_master->has_btb_child_pi)->where('btb_child_id',$q->id)->map(function($pi){
+                $pi->pi_id = $pi->cm_pi_master_id;
+                $pi->pi_no = $pi->cm_pi->pi_no;
+                $pi->total_pi_qty = $pi->total_pi_qty ? $pi->total_pi_qty : $pi->cm_pi->total_pi_qty;
+                $pi->total_pi_value = $pi->total_pi_value ? $pi->total_pi_value : $pi->cm_pi->total_pi_value;
+                $pi->checked = true;
+                unset($pi->cm_pi_master_id,$pi->created_at,$pi->updated_at,$pi->cm_pi);
+                return $pi;
+            })->values()->all();
+            // dd($q->pi_id);
+            // ->pluck('cm_pi_master_id')->all();
             // $q->currency_id = (int) $q->currency_id;
             unset($q->created_by,$q->update_by,$q->created_at,$q->updated_at,$q->currency);
             return $q;
         });
-        // dd(collect($btb_master->btb_child)->all());
+        // dd(collect($btb_master->btb_child));
         if($btb_master)
         {
             $data['status'] = true;
@@ -197,8 +208,9 @@ class BTBController extends Controller
                 $data['message'] = 'This LC Number is already used!';
             }else{
                 // dd($request->all());
+
                 $collection = collect($request->validated())->only(["lc_number","lc_date","lc_status",
-                    "lc_currency","lc_period","from_date_id","bl_date","airway_bl_date","interest_type","lc_type_id","supplier_period","remarks","bbk_reference_no",
+                    "lc_currency","lc_period","from_date_id","interest_type","lc_type_id","supplier_period","remarks","bbk_reference_no",
                     "cancel_amount","cancel_date","close_date","total_amend_amount","lc_open_charge","stamp_charge","credit_report_charge",
                     "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge","insurance_company","insurance_company_address"
                 ])->merge(['updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
@@ -213,39 +225,35 @@ class BTBController extends Controller
                         $btb_remove_child = array_diff($btb_old_child,$btb_new_child);
 
                         foreach ($request->btb_child as $key => $value) {
+                            if(!empty($value['marine_cover_no']))
+                            {
+                                $value['mc_code'] = $value['amend_no'] == 0 ? 'SBIL/DIL/MC' : 'SBIL/DIL/MC/ADDN';
+                            }else{
+                                $value['mc_code'] = '';
+                            }
                             if(!empty($value['id']))
                             {
-                                BTBChild::find($value['id'])->update(collect($value)->except(['id','pi_id','btb_master_id'])->merge(['updated_by'=>auth()->user()->id])->all());
-                                if(count($value['pi_id']) > 0){
-                                    foreach ($value['pi_id'] as $pi_id) {
-                                        BTBChildPI::updateOrCreate([
-                                            'btb_master_id' => $request->id,
-                                            'btb_child_id' => $value['id'],
-                                            'cm_pi_master_id' =>$pi_id
-                                        ],[
-                                            'btb_master_id' => $request->id,
-                                            'btb_child_id' => $value['id'],
-                                            'cm_pi_master_id' =>$pi_id
-                                        ]);
-                                    }
-                                }
-
+                                $amend = BTBChild::with('amend_pi')->find($value['id']);
+                                $amend->update(collect($value)->except(['id','pi_id','btb_master_id'])->merge(['updated_by'=>auth()->user()->id])->all());
                             }else{
                                 $btb_child = BTBChild::create(collect($value)->except(['id','pi_id'])->merge(['btb_master_id' => $request->id,'created_by'=>auth()->user()->id])->all());
+                                $amend = BTBChild::with('amend_pi')->find($btb_child->id);
+                            }
+                            if(count($value['pi_id']) > 0){
                                 $btb_child_pi = [];
-                                if(count($value['pi_id']) > 0){
-                                    foreach ($value['pi_id'] as $pi_id) {
-                                        $btb_child_pi[] = [
+                                foreach ($value['pi_id'] as $pi) {
+                                    if($pi['checked'] == true){
+                                        $btb_child_pi[$pi['pi_id']] = [
                                             'btb_master_id' => $request->id,
-                                            'btb_child_id' => $btb_child->id,
-                                            'cm_pi_master_id' =>$pi_id,
-                                            'created_at' => date('Y-m-d H:i:s')
+                                            'total_pi_qty' => $pi['total_pi_qty'],
+                                            'total_pi_value' => $pi['total_pi_value']
                                         ];
                                     }
+
                                 }
                                 if(count($btb_child_pi) > 0)
                                 {
-                                    BTBChildPI::insert($btb_child_pi);
+                                    $amend->amend_pi()->sync($btb_child_pi);
                                 }
                             }
                         }
@@ -269,13 +277,6 @@ class BTBController extends Controller
                     ->where('btb.id',$request->id)
                     ->first();
 
-                    // $item_name = "";
-                    // $items = DB::table('mr_material_category')->whereIn('mcat_id',explode(',',$btb_master_value->mr_cat_id))->pluck('mcat_name');
-                    // if(count($items) > 0)
-                    // {
-                    //     $item_name = rtrim(implode(',',collect($items)->all()),',');
-                    // }
-                    // $data['value'] = collect($btb_master_value)->merge(['item_name'=>$item_name]);
                     $data['status']=true;
                     $data['message'] = 'BTB Entry Data Has Been Updated Successfully';
                     $this->logFileWrite("BTB Entry Data Updated", $request->id);
@@ -397,7 +398,7 @@ class BTBController extends Controller
                 $supplier->item = collect($s)->pluck('item_name','item_id')->all();
                 $supplier->item_name = rtrim(implode(',',$supplier->item),',');
                 // $supplier->pi_id = collect($s)->pluck('pi_id')->all();
-                $supplier->pi_data = collect($s);
+                $supplier->pi_data = collect($s)->values()->all();
                 $supplier->total_pi_value = number_format(collect($s)->sum('total_pi_value'),2,'.','');
                 $supplier->last_shipment_date = collect($s)->sortByDesc('pi_date')->first()->pi_date;
                 $supplier->expiry_date = date('Y-m-d',strtotime($supplier->last_shipment_date.'+20 days'));
@@ -452,7 +453,7 @@ class BTBController extends Controller
             });
             $pi->current_date  = date('Y-m-d');
             // $pi->pi_id = collect($pi_data)->pluck('pi_id')->all();
-            $pi->pi_data = $pi_data;
+            $pi->pi_data = collect($pi_data)->values()->all();
             $pi->total_pi_value = number_format(collect($pi_data)->sum('total_pi_value'),2,'.','');
             $pi->last_shipment_date = collect($pi_data)->sortByDesc('pi_date')->first()->pi_date;
             $pi->expiry_date = date('Y-m-d',strtotime($pi->last_shipment_date.'+15 days'));
@@ -463,6 +464,8 @@ class BTBController extends Controller
 
         return response()->json($pi);
     }
+
+
 
     public function update_supplier_code()
     {

@@ -67,7 +67,7 @@
                                 <div class="col-md-12">
                                     <!-- Start :: Style Select Box -->
                                     <div class="form-group has-float-label select-search-group">
-                                        <v-select v-model="search_params.style" multiple :options="attributes.styles" label="stl_no" :reduce="(style) => style.stl_id" placeholder="Choose Style..."></v-select>
+                                        <v-select v-model="search_params.style" multiple :options="attributes.styles" label="full_name" :reduce="(style) => style.stl_id" placeholder="Choose Style..."></v-select>
                                         <label for="style">Style</label>
                                     </div>
                                     <!-- End :: Style Select Box -->
@@ -148,7 +148,7 @@
             </div>
         </div>
         <br />
-        <div class="col-md-12">
+        <div class="col-md-12" id="shipmentSchedule">
             <div class="panel panel-info">
                 <div class="panel-body pb-0" style="min-height: 250px;">
                     <div class="row" v-if="loader">
@@ -172,100 +172,144 @@
                         </div>
                     </div>
                     <div v-else class="row mx-1" style="overflow-x: scroll;">
-                        <div class="col-md-12 pb-3 text-right">
-                            <button v-if="po_id.length" type="button" @click="dialogConfirm = true" class="btn btn-primary btn-sm"><i class="ace-icon fa fa-share-square-o"></i> Send To Commercial</button>
+                        <div class="col-md-6 pb-3">
+                            <a v-if="tableData.length" :href="urldata" target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                <i class="fa fa-file-excel-o"></i>
+                            </a>
                         </div>
+                        <div class="col-md-6 pb-3 text-right"></div>
                         <div class="col-md-12 px-0">
-                            <table class="table table-bordered table-sm">
-                                <thead>
-                                    <tr>
-                                        <th class="capitalize cursor-pointer text-center">unit</th>
-                                        <th class="capitalize cursor-pointer text-center">order no</th>
-                                        <th class="capitalize cursor-pointer text-center">buyer</th>
-                                        <th class="capitalize cursor-pointer text-center">brand</th>
-                                        <th class="capitalize cursor-pointer text-center">style</th>
-                                        <th class="capitalize cursor-pointer text-center">po no</th>
-                                        <th class="capitalize cursor-pointer text-center">country</th>
-                                        <th class="capitalize cursor-pointer text-center">po qty</th>
-                                        <th class="capitalize cursor-pointer text-center">color name</th>
-                                        <th class="capitalize cursor-pointer text-center">color qty</th>
-                                        <th class="capitalize cursor-pointer text-center">final inspection date</th>
-                                        <th class="capitalize cursor-pointer text-center">po ex fty</th>
-                                        <th class="capitalize cursor-pointer text-center">tod</th>
-                                        <th class="capitalize cursor-pointer text-center">cm</th>
-                                        <th class="capitalize cursor-pointer text-center">Unit Price</th>
-                                        <th class="capitalize cursor-pointer text-center">Month</th>
-                                        <th class="capitalize cursor-pointer text-center">Year</th>
-                                        <th class="capitalize cursor-pointer text-center">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
-                                        <th class="capitalize cursor-pointer text-center">Mill&nbsp;Name</th>
-                                        <th class="capitalize cursor-pointer text-center">Article</th>
-                                        <th class="capitalize cursor-pointer text-center">Mill&nbsp;Country</th>
-                                        <th class="capitalize cursor-pointer text-center">Season&nbsp;Code</th>
-                                        <th class="capitalize cursor-pointer text-center">RFID&nbsp;Requirement</th>
-                                        <th class="capitalize cursor-pointer text-center">Sales&nbsp;Contract</th>
-                                        <th class="capitalize cursor-pointer text-center">File&nbsp;Number</th>
-                                        <th class="capitalize cursor-pointer text-center">Ship&nbsp;Mode</th>
-                                        <th class="capitalize cursor-pointer text-center">Inco&nbsp;Term</th>
-                                        <th class="capitalize cursor-pointer text-center">Tier&nbsp;Position</th>
-                                        <th class="capitalize cursor-pointer text-center">Vendor&nbsp;Code</th>
-                                        <th class="capitalize cursor-pointer text-center">Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
-                                        <th class="capitalize cursor-pointer text-center">Remarks</th>
-                                        <th class="capitalize cursor-pointer text-center">Carton Qty</th>
-                                        <th class="capitalize cursor-pointer text-center">Carton Size</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <template v-if="!tableData.length">
-                                        <tr>
-                                            <td colspan="18" class="text-center">No Records</td>
-                                        </tr>
-                                    </template>
-                                    <template v-if="tableData.length">
-                                        <tr v-for="(item,i) in tableData" :key="i">
-                                            <td class="text-center">{{ item.unit }}</td>
-                                            <td class="text-center">{{ item.order_no }}</td>
-                                            <td class="text-center">{{ item.buyer }}</td>
-                                            <td class="text-center">{{ item.brand }}</td>
-                                            <td class="text-center">{{ item.style }}</td>
-                                            <td class="text-center">{{ item.po_no }}</td>
-                                            <td class="text-center">{{ item.country }}</td>
-                                            <td class="text-center">{{ item.po_qty }}</td>
-                                            <td class="text-center">{{ item.color_name }}</td>
-                                            <td class="text-center">{{ item.color_qty }}</td>
-                                            <td class="text-center">{{ item.final_inspection_date }}</td>
-                                            <td class="text-center">{{ item.po_ex_fty }}</td>
-                                            <td class="text-center">{{ item.tod }}</td>
-                                            <td class="text-center">{{ item.cm }}</td>
-                                            <td class="text-center">{{item.unit_price_po }}</td>
-                                            <td class="text-center">{{ item.order_month }}</td>
-                                            <td class="text-center">{{ item.order_year }}</td>
-                                            <td class="text-center">{{item.dc_code_plant }}</td>
-                                            <td class="text-center">{{item.sup_name }}</td>
-                                            <td class="text-center">{{item.article}}</td>
-                                            <td class="text-center">{{item.cnt_name}}</td>
-                                            <td class="text-center">{{item.season_code }}</td>
-                                            <td class="text-center"></td>
-                                            <td class="text-center">{{item.lc_contract_no}}</td>
-                                            <td class="text-center">{{item.file_no}}</td>
-                                            <td class="text-center">{{item.ship_mode }}</td>
-                                            <td class="text-center">{{item.inco_term }}</td>
-                                            <td class="text-center"></td>
-                                            <td class="text-center">{{item.vendor_code }}</td>
-                                            <td class="text-center">{{ item.ex_fty_date }}</td>
-                                            <td class="text-center">{{ item.comments }}</td>
-                                            <td class="text-center">{{ item.carton_qty }}</td>
-                                            <td class="text-center">{{ item.carton_size }}</td>
-                                        </tr>
-                                    </template>
-                                </tbody>
+                            <table class="table table-borderless" style="width: 100%;">
+                                <tr>
+                                    <td>
+                                        <div class="form-group has-float-label select-search-group" style="margin-bottom: 0 !important;">
+                                            <input id="orderSearch" type="text" class="text form-control" placeholder="Order" v-model="searchOrder" @input="updateCheckall" />
+                                            <label for="orderSearch">Order No : </label>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="form-group has-float-label select-search-group" style="margin-bottom: 0 !important;">
+                                            <input id="searchBrand" type="text" class="text form-control" placeholder="Brand" v-model="searchBrand" @input="updateCheckall" />
+                                            <label for="searchBrand">Brand : </label>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="form-group has-float-label select-search-group" style="margin-bottom: 0 !important;">
+                                            <input id="searchStyle" type="text" class="text form-control" placeholder="Style" v-model="searchStyle" @input="updateCheckall" />
+                                            <label for="searchStyle">Style: </label>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="form-group has-float-label select-search-group" style="margin-bottom: 0 !important;">
+                                            <input id="seasonPO" type="text" class="text form-control" placeholder="Season" v-model="searchPO" @input="updateCheckall" />
+                                            <label for="seasonPO">PO No: </label>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="form-group has-float-label select-search-group" style="margin-bottom: 0 !important;">
+                                            <input id="searchSalesContract" type="text" class="text form-control" placeholder="Sales Contract" v-model="searchSalesContract" @input="updateCheckall" />
+                                            <label for="searchSalesContract">Sales Contract : </label>
+                                        </div>
+                                    </td>
+
+                                    <td></td>
+                                </tr>
                             </table>
+                            <div class="table-responsive" style="max-height: calc(100vh - 190px);">
+                                <table class="table table-bordered table-sm">
+                                    <thead>
+                                        <tr class="bg-primary sticky-top">
+                                            <th class="capitalize cursor-pointer text-center">unit</th>
+                                            <th class="capitalize cursor-pointer text-center">order no</th>
+                                            <th class="capitalize cursor-pointer text-center">buyer</th>
+                                            <th class="capitalize cursor-pointer text-center">brand</th>
+                                            <th class="capitalize cursor-pointer text-center">style</th>
+                                            <th class="capitalize cursor-pointer text-center">po no</th>
+                                            <th class="capitalize cursor-pointer text-center">country</th>
+                                            <th class="capitalize cursor-pointer text-center">po qty</th>
+                                            <th class="capitalize cursor-pointer text-center">color name</th>
+                                            <th class="capitalize cursor-pointer text-center">color qty</th>
+                                            <th class="capitalize cursor-pointer text-center">final inspection date</th>
+                                            <th class="capitalize cursor-pointer text-center">po ex fty</th>
+                                            <th class="capitalize cursor-pointer text-center">tod</th>
+                                            <th class="capitalize cursor-pointer text-center">cm</th>
+                                            <th class="capitalize cursor-pointer text-center">Unit Price</th>
+                                            <th class="capitalize cursor-pointer text-center">Remarks</th>
+                                            <th class="capitalize cursor-pointer text-center">Carton Qty</th>
+                                            <th class="capitalize cursor-pointer text-center">Carton Size</th>
+                                            <th class="capitalize cursor-pointer text-center">Month</th>
+                                            <th class="capitalize cursor-pointer text-center">Year</th>
+                                            <th class="capitalize cursor-pointer text-center">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
+                                            <th class="capitalize cursor-pointer text-center">Mill&nbsp;Name</th>
+                                            <th class="capitalize cursor-pointer text-center">Article</th>
+                                            <th class="capitalize cursor-pointer text-center">Mill&nbsp;Country</th>
+                                            <th class="capitalize cursor-pointer text-center">Season&nbsp;Code</th>
+                                            <th class="capitalize cursor-pointer text-center">RFID&nbsp;Requirement</th>
+                                            <th class="capitalize cursor-pointer text-center">Sales&nbsp;Contract</th>
+                                            <th class="capitalize cursor-pointer text-center">File&nbsp;Number</th>
+                                            <th class="capitalize cursor-pointer text-center">Ship&nbsp;Mode</th>
+                                            <th class="capitalize cursor-pointer text-center">Inco&nbsp;Term</th>
+                                            <th class="capitalize cursor-pointer text-center">Tier&nbsp;Position</th>
+                                            <th class="capitalize cursor-pointer text-center">Vendor&nbsp;Code</th>
+                                            <th class="capitalize cursor-pointer text-center">
+                                                Ex-fty&nbsp;date<br />
+                                                (7&nbsp;days&nbsp;earlier)
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="!tableData.length">
+                                            <tr>
+                                                <td colspan="34" class="text-center">No Records</td>
+                                            </tr>
+                                        </template>
+                                        <template v-if="tableData.length">
+                                            <tr v-for="(item,i) in tableDataList" :key="i">
+                                                <td class="text-center">{{ item.unit }}</td>
+                                                <td class="text-center">{{ item.order_no }}</td>
+                                                <td class="text-center">{{ item.buyer }}</td>
+                                                <td class="text-center">{{ item.brand }}</td>
+                                                <td class="text-center">{{ item.style }}</td>
+                                                <td class="text-center">{{ item.po_no }}</td>
+                                                <td class="text-center">{{ item.country }}</td>
+                                                <td class="text-center">{{ item.po_qty }}</td>
+                                                <td class="text-center">{{ item.color_name }}</td>
+                                                <td class="text-center">{{ item.color_qty }}</td>
+                                                <td class="text-center">{{ item.final_inspection_date }}</td>
+                                                <td class="text-center">{{ item.po_ex_fty }}</td>
+                                                <td class="text-center">{{ item.tod }}</td>
+                                                <td class="text-center">{{ item.cm }}</td>
+                                                <td class="text-center">{{item.unit_price_po }}</td>
+                                                <td class="text-center">{{ item.comments }}</td>
+                                                <td class="text-center">{{ item.carton_qty }}</td>
+                                                <td class="text-center">{{ item.carton_size }}</td>
+                                                <td class="text-center">{{ item.order_month }}</td>
+                                                <td class="text-center">{{ item.order_year }}</td>
+                                                <td class="text-center">{{item.dc_code_plant }}</td>
+                                                <td class="text-center">{{item.sup_name }}</td>
+                                                <td class="text-center">{{item.article}}</td>
+                                                <td class="text-center">{{item.cnt_name}}</td>
+                                                <td class="text-center">{{item.season_code }}</td>
+                                                <td class="text-center"></td>
+                                                <td class="text-center">{{item.lc_contract_no}}</td>
+                                                <td class="text-center">{{item.file_no}}</td>
+                                                <td class="text-center">{{item.ship_mode }}</td>
+                                                <td class="text-center">{{item.inco_term }}</td>
+                                                <td class="text-center"></td>
+                                                <td class="text-center">{{item.vendor_code }}</td>
+                                                <td class="text-center">{{ item.ex_fty_date }}</td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-
-        
     </div>
 </template>
 
@@ -277,6 +321,7 @@
                 loader: false,
                 dialogConfirm: false,
                 search: "",
+                urldata: "",
                 tableData: [],
                 showAttributes: {
                     unit: { show: false },
@@ -297,11 +342,41 @@
                 po_id: [],
                 crtn_qty: [],
                 crtn_size: [],
+                searchOrder: "",
+                searchStyle: "",
+                searchBrand: "",
+                searchPO: "",
+                searchSalesContract: "",
                 errors: {},
             };
         },
         props: ["attributes"],
-        computed: {},
+        computed: {
+            tableDataList() {
+                let resultArray = $.map(this.tableData, function (value, index) {
+                    return [value];
+                });
+
+                if (
+                    (this.searchOrder && this.searchOrder.lenght != 0) ||
+                    (this.searchStyle && this.searchStyle.lenght != 0) ||
+                    (this.searchBrand && this.searchBrand.lenght != 0) ||
+                    (this.searchPO && this.searchPO.lenght != 0) ||
+                    (this.searchSalesContract && this.searchSalesContract.lenght != 0)
+                ) {
+                    resultArray = resultArray.filter((item) => {
+                        return (
+                            item.order_no?.toLowerCase().includes(this.searchOrder.toLowerCase().trim()) &&
+                            item.style?.toLowerCase().includes(this.searchStyle.toLowerCase().trim()) &&
+                            item.brand?.toLowerCase().includes(this.searchBrand.toLowerCase().trim()) &&
+                            item.po_no?.toLowerCase().includes(this.searchPO.toLowerCase().trim()) &&
+                            item.lc_contract_no?.toLowerCase().includes(this.searchSalesContract.toLowerCase().trim())
+                        );
+                    });
+                }
+                return resultArray;
+            },
+        },
 
         methods: {
             openNav(type, category) {
@@ -347,6 +422,7 @@
             },
             filter() {
                 let flag = false;
+                const query = $.param(this.search_params);
                 if (this.search_params.buyer.length > 0) {
                     if (this.search_params.date_type === "week") {
                         if (this.search_params.week) {
@@ -369,12 +445,22 @@
                     this.loader = true;
                     this.tableData = [];
                     this.po_id = [];
+                    this.isCheckAll = false;
                     axios
                         .post("/merch/transfer-shipment-schedule/sent-commercial-report", this.search_params)
                         .then((response) => {
                             if (response.data.type === "success") {
                                 this.tableData = response.data.value;
                                 this.loader = false;
+                                this.urldata = "/merch/transfer-shipment-schedule/report-data-excel?&" + query + "&sent_commercial=1";
+                                setTimeout(function () {
+                                    $("html, body").animate(
+                                        {
+                                            scrollTop: $("#shipmentSchedule").offset().top,
+                                        },
+                                        2000
+                                    );
+                                }, 400);
                             } else {
                                 $.notify(response.data.message, response.data.type);
                             }
@@ -392,5 +478,8 @@
 <style scoped>
     .form-control {
         height: 40px !important;
+    }
+    .custom-table td {
+        white-space: nowrap;
     }
 </style>

@@ -3,6 +3,7 @@
 namespace App\Models\Commercial;
 
 use App\Models\Currency;
+use App\Models\Commercial\CmPiMaster;
 use Illuminate\Database\Eloquent\Model;
 
 class BTBChild extends Model
@@ -23,5 +24,12 @@ class BTBChild extends Model
     public function currency()
     {
         return $this->belongsTo(Currency::class,'currency_id','id');
+    }
+
+    public function amend_pi()
+    {
+        return $this->belongsToMany(CmPiMaster::class,'mbmcomm.btb_child_pi','btb_child_id','cm_pi_master_id','id','id')
+        ->withPivot('id', 'btb_master_id', 'btb_child_id', 'cm_pi_master_id','total_pi_qty', 'total_pi_value')
+        ->withTimestamps();
     }
 }

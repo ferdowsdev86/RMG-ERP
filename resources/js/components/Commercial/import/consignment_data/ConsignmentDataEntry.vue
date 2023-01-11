@@ -307,7 +307,7 @@
                                 </div> -->
                             </div>
 
-                            <div v-if="Accessories_field">
+                            <!-- <div v-if="Accessories_field">
                                 <div class="row my-0">
                                     <div class="col-6 py-0 pr-1">
                                         <div class="form-group has-float-label">
@@ -327,46 +327,8 @@
                                             <label for="acc_uom">UOM</label>
                                         </div>
                                     </div>
-                                </div>
-                                <!-- <div class="row my-0">
-                                    <div class="col-6 py-0 pr-1">
-                                        <div class="form-group has-float-label">
-                                            <input
-                                                type="number"
-                                                v-model="inputField.acc_value"
-                                                class="form-control"
-                                                autocomplete="off"
-                                            />
-                                            <label for="f_value"
-                                                >Acc Value</label
-                                            >
-                                        </div>
-                                    </div>
-                                    <div class="col-6 py-0 pl-1">
-                                        <div class="form-group has-float-label">
-                                            <v-select
-                                                class="select-data"
-                                                v-model="
-                                                    inputField.acc_currency
-                                                "
-                                                :options="
-                                                    resultData.currencyList
-                                                "
-                                                label="currency_name"
-                                                :reduce="
-                                                    (currency_name) =>
-                                                        currency_name.id
-                                                "
-                                                placeholder="Currency"
-                                            ></v-select>
-
-                                            <label for="f_currency"
-                                                >Currency</label
-                                            >
-                                        </div>
-                                    </div>
-                                </div> -->
-                            </div>
+                                </div>                                
+                            </div> -->
                             <div class="form-group has-float-label">
                                 <input type="text" id="inv_no" v-model="inputField.inv_no" class="form-control"
                                     autocomplete="off" />
@@ -525,7 +487,7 @@
                                 <tr v-if="inputField.pi.length > 0">
                                     <td colspan="2">Total</td>
                                     <td :style="totalPiInputedQtyCheck ? 'background: red;' : ''">
-                                        {{ totalPiQuantity }}
+                                        {{ totalPiQuantity }} (Fab)
                                     </td>
                                     <td :style="totalPiInputedValueCheck ? 'background: red;' : ''">
                                         {{ totalPiValue }}
@@ -748,6 +710,9 @@
                                                 <th scope="col" style="width: 80px">
                                                     QTY
                                                 </th>
+                                                <th scope="col" style="width: 80px">
+                                                    UOM
+                                                </th>
                                             </tr>
                                         </thead>
 
@@ -820,6 +785,15 @@
                                                         v-model="pi_info_data.qty" class="form-control"
                                                         autocomplete="off"
                                                         :readonly="pi_info_data.check ? false : true" />
+                                                </td>
+                                                <td>
+                                                    <v-select class="select-data " v-model="pi_info_data.imp_uom"
+                                                        :options="resultData.uomList" label="measurement_short_name"
+                                                        :reduce="(measurement_short_name) => measurement_short_name.id"
+                                                        placeholder="UOM" @input="calculatePiInfo(pi_information)"
+                                                        :disabled="pi_info_data.check ? false : true"
+                                                        autocomplete="off">
+                                                    </v-select>
                                                 </td>
                                             </tr>
                                         </tbody>
@@ -935,6 +909,8 @@ export default {
             suggestions: { data: [] },
             Fabric_field: false,
             Accessories_field: false,
+            from_uom: null,
+            to_uom: null,
         };
     },
 
@@ -959,6 +935,20 @@ export default {
                     }),
                 },
             ];
+        },
+        uomConversion() {
+            let value = null;
+            if (this.from_uom != null && this.to_uom != null) {
+                let uom_con = this.resultData.uom_conversion.filter((option) => {
+                    return (option.from_uom_id == this.from_uom && option.to_uom_id == this.to_uom);
+                });
+                if (uom_con.length == 0) {
+                    $.notify("Please UOM conversion library!", "error");
+                } else {
+                    value = uom_con[0].value;
+                }
+            }
+            return parseFloat(value);
         },
     },
     methods: {
@@ -1055,11 +1045,6 @@ export default {
             this.pi_dialog = true;
         },
         savePiInfo(pi_information) {
-            // if (
-            //     this.pi_input.inv_no.trim() != "" &&
-            //     this.pi_input.pi_no.trim() != "" &&
-            //     this.pi_input.f_qty != ""
-            // )
             if (
                 this.pi_input.pi_no.trim() != "" &&
                 this.pi_input.f_qty != ""
@@ -1067,14 +1052,24 @@ export default {
                 var totalQty = 0;
                 var totalValue = 0;
                 this.inputField.pi.forEach((val) => {
-                    totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
+                    Object.values(val.final_pi_info).forEach((val2) => {
+                        if (val2.check == true && val2.mr_cat_item_mcat_id == '1') {
+                            totalQty += val2.qty ? parseFloat(val2.qty) : 0;
+                        }
+                    });
+                    // totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
                     totalValue += val.value ? parseFloat(val.value) : 0;
                 });
-                totalQty += parseFloat(this.pi_input.f_qty);
+                Object.values(pi_information).forEach((val) => {
+                    if (val.check == true && val.mr_cat_item_mcat_id == '1') {
+                        totalQty += val.qty ? parseFloat(val.qty) : 0;
+                    }
+                });
+                // totalQty += parseFloat(this.pi_input.f_qty);
                 totalValue += parseFloat(this.pi_input.value);
                 if (totalQty > this.total_inputed_qty) {
                     $.notify(
-                        "Quantity must be less than or equal total inputed Quantity!total Qty=" +
+                        "Fab Quantity must be less than or equal total inputted Fabric Quantity!total Fab Qty=" +
                         this.total_inputed_qty,
                         "error"
                     );
@@ -1127,15 +1122,25 @@ export default {
                 var piFieldIndex = this.pi_field_edit_index;
                 this.inputField.pi.forEach(function callback(val, index) {
                     if (index != piFieldIndex) {
-                        totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
+                        Object.values(val.final_pi_info).forEach((val2) => {
+                            if (val2.check == true && val2.mr_cat_item_mcat_id == '1') {
+                                totalQty += val2.qty ? parseFloat(val2.qty) : 0;
+                            }
+                        });
+                        // totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
                         totalValue += val.value ? parseFloat(val.value) : 0;
                     }
                 });
-                totalQty += parseFloat(this.pi_input.f_qty);
+                Object.values(pi_information).forEach((val) => {
+                    if (val.check == true && val.mr_cat_item_mcat_id == '1') {
+                        totalQty += val.qty ? parseFloat(val.qty) : 0;
+                    }
+                });
+                // totalQty += parseFloat(this.pi_input.f_qty);
                 totalValue += parseFloat(this.pi_input.value);
                 if (totalQty > this.total_inputed_qty) {
                     $.notify(
-                        "Quantity must be less than or equal total inputed Quantity!total Qty=" +
+                        "Fab Quantity must be less than or equal total inputted Fab Quantity!total Fab Qty=" +
                         this.total_inputed_qty,
                         "error"
                     );
@@ -1187,7 +1192,12 @@ export default {
             var totalQty = 0;
             var totalValue = 0;
             this.inputField.pi.forEach((val) => {
-                totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
+                Object.values(val.final_pi_info).forEach((val2) => {
+                    if (val2.check == true && val2.mr_cat_item_mcat_id == '1') {
+                        totalQty += val2.qty ? parseFloat(val2.qty) : 0;
+                    }
+                });
+                // totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
                 totalValue += val.value ? parseFloat(val.value) : 0;
             });
             this.totalPiQuantity = totalQty;
@@ -1224,6 +1234,7 @@ export default {
                 .get("/commercial/import/local_chalan/getPiInformation", {
                     params: {
                         pi_no: pi_no,
+                        btb_id: this.inputField.ilc_nbr,
                     },
                 })
                 .then((response) => {
@@ -1521,12 +1532,15 @@ export default {
             let f_qty = 0;
             let value = 0;
             let total_inv_value = 0;
+            let self = this;
 
             if (this.check_all_pi) {
                 Object.values(pi_information).forEach(function (val) {
 
                     val.check = true;
-
+                    if (val.imp_uom == "0") {
+                        val.imp_uom = val.uom;
+                    }
 
                     if (val.qty == null) {
                         val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
@@ -1537,10 +1551,22 @@ export default {
                     pi_qty += val.pi_qty ? parseFloat(val.pi_qty) : 0;
                     f_qty += val.qty ? parseFloat(val.qty) : 0;
                     value += val.pi_value ? parseFloat(val.pi_value) : 0;
-                    let tnv = parseFloat((val.pi_unit_price
-                        ? val.pi_unit_price
-                        : 0) * (val.qty ? val.qty : 0));
+                    let tnv = 0;
+                    if (val.imp_uom == val.uom || val.imp_uom == null || val.imp_uom == "0") {
+                        tnv = parseFloat((val.pi_unit_price
+                            ? val.pi_unit_price
+                            : 0) * (val.qty ? val.qty : 0));
+                    } else {
+                        self.from_uom = val.imp_uom;
+                        self.to_uom = val.uom;
+                        let uom_con = isNaN(self.uomConversion) ? 1 : self.uomConversion;
+                        tnv = parseFloat((val.pi_unit_price
+                            ? val.pi_unit_price
+                            : 0) * (val.qty ? val.qty : 0) * uom_con)
+                    }
                     total_inv_value += Math.round(tnv * 100) / 100;
+                    self.from_uom = null;
+                    self.to_uom = null;
                 });
             } else {
                 Object.values(pi_information).forEach(function (val) {
@@ -1563,12 +1589,15 @@ export default {
             let f_qty = 0;
             let value = 0;
             let total_inv_value = 0;
-
+            let self = this;
 
             Object.values(pi_information).forEach(function (val) {
                 if (val.check) {
                     if (val.qty == null) {
                         val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
+                    }
+                    if (val.imp_uom == "0") {
+                        val.imp_uom = val.uom;
                     }
                     u_price += val.pi_unit_price
                         ? parseFloat(val.pi_unit_price)
@@ -1576,10 +1605,22 @@ export default {
                     pi_qty += val.pi_qty ? parseFloat(val.pi_qty) : 0;
                     f_qty += val.qty ? parseFloat(val.qty) : 0;
                     value += val.pi_value ? parseFloat(val.pi_value) : 0;
-                    let tnv = parseFloat((val.pi_unit_price
-                        ? val.pi_unit_price
-                        : 0) * (val.qty ? val.qty : 0));
+                    let tnv = 0;
+                    if (val.imp_uom == val.uom || val.imp_uom == null || val.imp_uom == "0") {
+                        tnv = parseFloat((val.pi_unit_price
+                            ? val.pi_unit_price
+                            : 0) * (val.qty ? val.qty : 0));
+                    } else {
+                        self.from_uom = val.imp_uom;
+                        self.to_uom = val.uom;
+                        let uom_con = isNaN(self.uomConversion) ? 1 : self.uomConversion;
+                        tnv = parseFloat((val.pi_unit_price
+                            ? val.pi_unit_price
+                            : 0) * (val.qty ? val.qty : 0) * uom_con)
+                    }
                     total_inv_value += Math.round(tnv * 100) / 100;
+                    self.from_uom = null;
+                    self.to_uom = null;
                 }
             });
             this.pi_input.u_price = u_price == 0 ? "" : parseFloat(u_price).toFixed(2);

@@ -24602,6 +24602,7 @@ __webpack_require__.r(__webpack_exports__);
       totalPiInputedQtyCheck: false,
       totalPiInputedValueCheck: false,
       totalPiValue: "",
+      check_all_pi: false,
       totalPiQuantity: 0,
       total_inputed_qty: 0,
       total_inputed_value: 0,
@@ -24800,6 +24801,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     addPiInfo: function addPiInfo() {
+      this.check_all_pi = false;
       // this.pi_input.inv_no = "";
       // this.pi_input.inv_date = "";
       this.pi_input.pi_no = "";
@@ -25182,6 +25184,50 @@ __webpack_require__.r(__webpack_exports__);
       } catch (e) {
         console.log(e);
       }
+    },
+    check_all_pi_data: function check_all_pi_data(pi_information) {
+      var u_price = 0;
+      var pi_qty = 0;
+      var f_qty = 0;
+      var value = 0;
+      var total_inv_value = 0;
+      var self = this;
+      if (this.check_all_pi) {
+        Object.values(pi_information).forEach(function (val) {
+          val.check = true;
+          if (val.imp_uom == "0") {
+            val.imp_uom = val.uom;
+          }
+          if (val.qty == null) {
+            val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
+          }
+          u_price += val.pi_unit_price ? parseFloat(val.pi_unit_price) : 0;
+          pi_qty += val.pi_qty ? parseFloat(val.pi_qty) : 0;
+          f_qty += val.qty ? parseFloat(val.qty) : 0;
+          value += val.pi_value ? parseFloat(val.pi_value) : 0;
+          var tnv = 0;
+          if (val.imp_uom == val.uom || val.imp_uom == null || val.imp_uom == "0") {
+            tnv = parseFloat((val.pi_unit_price ? val.pi_unit_price : 0) * (val.qty ? val.qty : 0));
+          } else {
+            self.from_uom = val.imp_uom;
+            self.to_uom = val.uom;
+            var uom_con = isNaN(self.uomConversion) ? 1 : self.uomConversion;
+            tnv = parseFloat((val.pi_unit_price ? val.pi_unit_price : 0) * (val.qty ? val.qty : 0) * uom_con);
+          }
+          total_inv_value += Math.round(tnv * 100) / 100;
+          self.from_uom = null;
+          self.to_uom = null;
+        });
+      } else {
+        Object.values(pi_information).forEach(function (val) {
+          val.check = false;
+        });
+      }
+      this.pi_input.u_price = u_price == 0 ? "" : parseFloat(u_price).toFixed(2);
+      this.pi_input.pi_qty = pi_qty == 0 ? "" : pi_qty;
+      this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
+      this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
+      this.pi_input.total_inv_value = value == 0 ? "" : parseFloat(value).toFixed(2);
     },
     calculatePiInfo: function calculatePiInfo(pi_information) {
       var u_price = 0;
@@ -135239,7 +135285,42 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }), _vm._v(" "), _c("th", {
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.check_all_pi,
+      expression: "check_all_pi"
+    }],
+    attrs: {
+      type: "checkbox",
+      id: "check"
+    },
+    domProps: {
+      value: false,
+      checked: Array.isArray(_vm.check_all_pi) ? _vm._i(_vm.check_all_pi, false) > -1 : _vm.check_all_pi
+    },
+    on: {
+      change: [function ($event) {
+        var $$a = _vm.check_all_pi,
+          $$el = $event.target,
+          $$c = $$el.checked ? true : false;
+        if (Array.isArray($$a)) {
+          var $$v = false,
+            $$i = _vm._i($$a, $$v);
+          if ($$el.checked) {
+            $$i < 0 && (_vm.check_all_pi = $$a.concat([$$v]));
+          } else {
+            $$i > -1 && (_vm.check_all_pi = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+          }
+        } else {
+          _vm.check_all_pi = $$c;
+        }
+      }, function ($event) {
+        return _vm.check_all_pi_data(_vm.pi_information);
+      }]
+    }
+  })]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }

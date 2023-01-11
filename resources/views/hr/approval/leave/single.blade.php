@@ -49,7 +49,8 @@
 			@endif
 			@if($page_type != 'acknowledge')
 			@php
-				$diff_in_days = \Carbon\Carbon::parse($getApproval->leave_from)->diffInDays($getApproval->leave_to)+1;
+				$diff_in_days = \Carbon\Carbon::parse($getApproval->start_date)->diffInDays($getApproval->end_date)+1;
+				$diffIn = count(json_decode($getApproval->properties))??1;
 				$dear = 'Sir/Madam';
 				$to = ''; $toDesignation = ''; $toDepartment = ''; $toUnit = '';
 				if(isset(auth()->user()->employee)){
@@ -77,7 +78,7 @@
 					
 					<p>Dear {{ $dear }},</p>
 					
-					<p>I humbly request you to grant me the leave applied for <b>{{ $diff_in_days }}</b> @if($diff_in_days > 1) day’s @else day @endif from <b><br>{{ date('Y-m-d', strtotime($getApproval->start_date)) }}</b> to <b>{{ date('Y-m-d', strtotime($getApproval->end_date)) }}</b> @if($getApproval->comment != null && $getApproval->comment != '')because of {{ $getApproval->comment }} issue @endif </p>
+					<p>I humbly request you to grant me the leave applied for <b>{{ $diffIn }}</b> @if($diffIn > 1) day’s @else day @endif from <b><br>{{ date('Y-m-d', strtotime($getApproval->start_date)) }}</b> to <b>{{ date('Y-m-d', strtotime($getApproval->end_date)) }}</b> @if($getApproval->comment != null && $getApproval->comment != '')because of {{ $getApproval->comment }} issue @endif </p>
 					<p>Please grant my leave request. I will be obliged if you accept my leave application.</p>
 					<span>&nbsp;</span>
 					<p>Yours sincerely,</p>

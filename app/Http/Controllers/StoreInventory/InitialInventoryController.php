@@ -107,7 +107,9 @@ class InitialInventoryController extends Controller
                             'roll_qty' => $details['receive_qty'] ?? 0,
                             'mr_cat_item_id' => $details['mr_cat_item_id'],
                             'order_id' => $details['order_id'],
+                            'act_qty'  => $details['act_qty']
                         ]);
+
                     if ($request->mr_cat_id != 1) {
                         DB::table('mbm_store_inventory.st_accessories_inspection')->updateOrInsert(
                             ['gi_child_id' => $st_child_data->id],
@@ -167,11 +169,13 @@ class InitialInventoryController extends Controller
             ->get())->map(function($q) use ($gate_in_data,$gate_in_details){
                 $receive_data = collect($gate_in_details)->where('import_master_id',$gate_in_data->import_master_id)
                         ->where('import_child_details_id',$q->id);
-                if($q->mr_cat_item_id == 1)
+                if($q->mr_cat_item_mcat_id == 1)
                 {
+                    $q->act_qty = count($receive_data) > 0 ? $receive_data->first()->act_qty : '';
                     $q->receive_qty = count($receive_data) > 0 ? $receive_data->first()->roll_qty : '';
                 }else{
                     $q->receive_qty = count($receive_data) > 0 ? $receive_data->first()->receive_qty : '';
+                    $q->act_qty = '';
                 }
                 $q->pi_uom_id = $gate_in_data->fab_uom_id ?? $gate_in_data->acc_uom_id;
                 $q->pkg_uom_id = $gate_in_data->pkg_uom_id;
@@ -179,7 +183,6 @@ class InitialInventoryController extends Controller
                 $q->pkg_uom = $gate_in_data->pkg_uom;
                 return $q;
             });
-
             $gate_in_data->pi_data = $pi_data;
 
 

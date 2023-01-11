@@ -344,8 +344,6 @@ class AccessoriesController extends Controller
 
                 $prev_stock_qty = 0;
 
-                dd($accesories_detail_info);
-
                 $accesories_detail_info = collect($accesories_detail_info)->map(function($q) use($input){
                    
                     $current_stock_data = StStocks::where('order_id',$input['inspection_data']['order_id'])

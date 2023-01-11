@@ -446,15 +446,12 @@ class BOMController extends Controller
             //dd($request->costingExport);
         
             if (isset($request->export)) {
-                $filename = 'Style-Bom';
-                $filename .= '.xlsx';
-                return Excel::download(new StyleBomExport($data), $filename);
-            }
-            if (isset($request->costingExport)) {
                 $filename = 'Style-Costing';
                 $filename .= '.xlsx';
                 return Excel::download(new StyleCostingExport($data), $filename);
+                
             }
+           
 
             return view('merch.style_bom.style_bom_single_view', $data);
         } catch (\Exception $e) {

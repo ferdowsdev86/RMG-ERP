@@ -17,7 +17,7 @@ class TransferShipmentScheduleController extends Controller
 {
     public function index()
     {
-        $data['unitList']       = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data['unitList']       = collect(unit_authorization_by_id())->whereNotIn('hr_unit_id', [4,5,9])->pluck('hr_unit_short_name', 'hr_unit_id');
         $data['buyers']         = collect(buyer_by_id())->map(function ($buyer) {
                                     return collect($buyer)->only(['b_id', 'b_name']);
                                 })->values();

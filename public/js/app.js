@@ -64179,19 +64179,16 @@ __webpack_require__.r(__webpack_exports__);
       urldata: "",
       comments: [{
         'key': 1,
-        'value': 'Price Ok'
+        'value': 'Price OK'
       }, {
         'key': 2,
-        'value': 'Price Not Ok'
+        'value': 'Price Not OK'
       }, {
         'key': 3,
         'value': 'PO Split'
       }, {
         'key': 4,
         'value': 'PO Actual Shipment'
-      }, {
-        'key': 5,
-        'value': 'PO 7 Days Early Shipment'
       }],
       tableData: [],
       showAttributes: {
@@ -64212,7 +64209,8 @@ __webpack_require__.r(__webpack_exports__);
         date_type: "week",
         week: "",
         from_date: "",
-        to_date: ""
+        to_date: "",
+        report_type: ""
       },
       po_id: [],
       crtn_qty: [],
@@ -64222,7 +64220,14 @@ __webpack_require__.r(__webpack_exports__);
       searchBrand: "",
       searchPO: "",
       searchSalesContract: "",
-      errors: {}
+      errors: {},
+      getType: [{
+        key: "Not Sent To Commercial",
+        value: "not_sent"
+      }, {
+        key: "Already Sent To Commercial",
+        value: "sent_commercial"
+      }]
     };
   },
   props: ['attributes'],
@@ -233016,7 +233021,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-md-7 report-top-section pb-3"
+    staticClass: "col-md-6 report-top-section pb-3"
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
@@ -233118,112 +233123,8 @@ var render = function render() {
     attrs: {
       "for": "buyer"
     }
-  }, [_vm._v("Buyer")])], 1)])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-5"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col-md-12"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label select-search-group"
-  }, [_c("v-select", {
-    attrs: {
-      multiple: "",
-      options: _vm.attributes.brands,
-      label: "br_name",
-      reduce: function reduce(brand) {
-        return brand.br_id;
-      },
-      placeholder: "Choose Brand..."
-    },
-    model: {
-      value: _vm.search_params.brand,
-      callback: function callback($$v) {
-        _vm.$set(_vm.search_params, "brand", $$v);
-      },
-      expression: "search_params.brand"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "brand"
-    }
-  }, [_vm._v("Brand")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-12"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label select-search-group"
-  }, [_c("v-select", {
-    attrs: {
-      multiple: "",
-      options: _vm.attributes.styles,
-      label: "full_name",
-      reduce: function reduce(style) {
-        return style.stl_id;
-      },
-      placeholder: "Choose Style..."
-    },
-    model: {
-      value: _vm.search_params.style,
-      callback: function callback($$v) {
-        _vm.$set(_vm.search_params, "style", $$v);
-      },
-      expression: "search_params.style"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "style"
-    }
-  }, [_vm._v("Style")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-12"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label select-search-group"
-  }, [_c("v-select", {
-    attrs: {
-      multiple: "",
-      options: _vm.attributes.orders,
-      label: "order_code",
-      reduce: function reduce(order) {
-        return order.order_id;
-      },
-      placeholder: "Choose Order..."
-    },
-    model: {
-      value: _vm.search_params.order,
-      callback: function callback($$v) {
-        _vm.$set(_vm.search_params, "order", $$v);
-      },
-      expression: "search_params.order"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "order"
-    }
-  }, [_vm._v("Order")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-12"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label select-search-group"
-  }, [_c("v-select", {
-    attrs: {
-      multiple: "",
-      options: _vm.attributes.po_list,
-      label: "po_no",
-      reduce: function reduce(po) {
-        return po.po_id;
-      },
-      placeholder: "Choose PO..."
-    },
-    model: {
-      value: _vm.search_params.po_no,
-      callback: function callback($$v) {
-        _vm.$set(_vm.search_params, "po_no", $$v);
-      },
-      expression: "search_params.po_no"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "po_no"
-    }
-  }, [_vm._v("PO No.")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-12"
+  }, [_vm._v("Buyer")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
@@ -233391,7 +233292,111 @@ var render = function render() {
     attrs: {
       "for": "to_date"
     }
-  }, [_vm._v("To Delivery Date")])])])])]) : _vm._e()])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("To Delivery Date")])])])])]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      multiple: "",
+      options: _vm.attributes.brands,
+      label: "br_name",
+      reduce: function reduce(brand) {
+        return brand.br_id;
+      },
+      placeholder: "Choose Brand..."
+    },
+    model: {
+      value: _vm.search_params.brand,
+      callback: function callback($$v) {
+        _vm.$set(_vm.search_params, "brand", $$v);
+      },
+      expression: "search_params.brand"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "brand"
+    }
+  }, [_vm._v("Brand")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      multiple: "",
+      options: _vm.attributes.styles,
+      label: "full_name",
+      reduce: function reduce(style) {
+        return style.stl_id;
+      },
+      placeholder: "Choose Style..."
+    },
+    model: {
+      value: _vm.search_params.style,
+      callback: function callback($$v) {
+        _vm.$set(_vm.search_params, "style", $$v);
+      },
+      expression: "search_params.style"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "style"
+    }
+  }, [_vm._v("Style")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      multiple: "",
+      options: _vm.attributes.orders,
+      label: "order_code",
+      reduce: function reduce(order) {
+        return order.order_id;
+      },
+      placeholder: "Choose Order..."
+    },
+    model: {
+      value: _vm.search_params.order,
+      callback: function callback($$v) {
+        _vm.$set(_vm.search_params, "order", $$v);
+      },
+      expression: "search_params.order"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "order"
+    }
+  }, [_vm._v("Order")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      multiple: "",
+      options: _vm.attributes.po_list,
+      label: "po_no",
+      reduce: function reduce(po) {
+        return po.po_id;
+      },
+      placeholder: "Choose PO..."
+    },
+    model: {
+      value: _vm.search_params.po_no,
+      callback: function callback($$v) {
+        _vm.$set(_vm.search_params, "po_no", $$v);
+      },
+      expression: "search_params.po_no"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "po_no"
+    }
+  }, [_vm._v("PO No.")])], 1)])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col"

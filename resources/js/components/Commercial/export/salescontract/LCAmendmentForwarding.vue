@@ -19,7 +19,7 @@
                         title=""
                         data-original-title="FOC Certificate"
                     >
-                        <i class="las la-chevron-right"></i>
+                        <i class="las la-chevron-left"></i>
                     </a>
                     <h5
                         class="modal-title right-modal-title text-center capitalize"
@@ -169,14 +169,12 @@
                                                             <td style="text-align:center;"><p style="text-decoration:underline;">Total Valued</p></td>
                                                         </tr>
                                                         <tr v-for="(amend,i) in report_data.amends" :key="i">
-                                                            <td>
+                                                            <td  style="vertical-align: top;">
                                                                 {{ amend.amend_no }}  Dated {{ amend.amend_date }}
                                                             </td>
-                                                            <td>
-                                                                {{ report_data.b_name }}<br> {{ report_data.b_country }}
-                                                            </td>
-                                                            <td style="text-align:center;">{{ report_data.currency_symbol ? report_data.currency_symbol : '$' }} {{ amend.amend_value }}</td>
-                                                            <td style="text-align:center;">{{ report_data.currency_symbol ? report_data.currency_symbol : '$' }} {{ amend.after_amend_currenct_value }}</td>
+                                                            <td v-html="report_data.buyer_address" style="vertical-align: top;"></td>
+                                                            <td style="text-align:center;vertical-align: top;">{{ report_data.currency_symbol ? report_data.currency_symbol : '$' }} {{ amend.amend_value }}</td>
+                                                            <td style="text-align:center;vertical-align: top;">{{ report_data.currency_symbol ? report_data.currency_symbol : '$' }} {{ amend.after_amend_currenct_value }}</td>
                                                         </tr>
                                                     </tbody>
                                                </table>
@@ -244,7 +242,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    
+
                                     </div>
                                 </div>
                             </div>
@@ -259,7 +257,7 @@
                         @click="$emit('hideModal')"
                         ><i class="las la-times"></i> Cancel
                     </a>
-                    <button 
+                    <button
                         type="button"
                         class="btn btn-primary btn-sm"
                         @click="printFunction()"
@@ -296,7 +294,7 @@ export default {
         this.fields.sc_id = this.item.id;
         this.fields.lc_contract_no = this.item.lc_contract_no;
         this.amendListData();
-        
+
     },
     methods: {
         amendListData(){
@@ -333,7 +331,7 @@ export default {
             }else{
                 $.notify('Please select amend no.','error');
             }
-            
+
         },
         printFunction() {
             var base_url = window.location.origin;

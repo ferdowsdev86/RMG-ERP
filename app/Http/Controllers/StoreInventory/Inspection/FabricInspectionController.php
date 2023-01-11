@@ -25,14 +25,14 @@ class FabricInspectionController extends Controller
     public function index()
     {
         $data['color'] = material_color_by_id();
-        return view('store_inventory.inspection.fabric.index', compact('data'));    
+        return view('store_inventory.inspection.fabric.index', compact('data'));
     }
 
     public function list()
     {
         $getBuyer = buyer_by_id();
         $getSupplier = supplier_by_id();
-        
+
         $queryData = DB::table('mbm_store_inventory.gate_in AS g')
             ->select(['g.id', 'g.challan_no', 'g.inv_no', 'g.receive_date', 'stl.stl_no', 'p.pi_no', 'g.mr_supplier_id', 'g.mr_buyer_b_id', 'g.total_receive_qty', 'i.package_qty'])
             ->where('g.mr_cat_id', 'like', '%1%')
@@ -58,14 +58,19 @@ class FabricInspectionController extends Controller
                 return $action_buttons;
             })
             ->rawColumns(['pi_no', 'challan_no', 'inv_no', 'sup_name', 'b_name', 'stl_no', 'total_receive_qty', 'package_qty', 'action'])
-            ->make(true);   
+            ->make(true);
     }
 
     public function rollList(Request $request)
     {
-        $query = DB::table('mbm_store_inventory.st_inspection_fabric');
+        $query = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
+        ->select('f.*','im.imp_code','im.inv_no','s.sup_name')
+        ->leftJoin('mbm_store_inventory.gate_in_details AS g','f.gi_child_id','g.id')
+        ->leftJoin('mbmcomm.import_master AS im','g.import_master_id','im.id')
+        ->leftJoin('mbmcomm.btb_master AS btb','im.btb_master_id','btb.id')
+        ->leftJoin('mr_supplier AS s','btb.mr_supplier_id','s.sup_id');
         return $this->commService->sortPaginate($query, $request);
-        
+
     }
 
     /**
@@ -192,6 +197,6 @@ class FabricInspectionController extends Controller
             $data['message'] = $e->getMessage();
             return $data;
         }
-        
+
     }
 }

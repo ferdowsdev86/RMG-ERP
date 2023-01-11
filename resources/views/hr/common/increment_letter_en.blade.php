@@ -99,12 +99,12 @@
 
         <br>
         <br>
-        ------------------------------------
+        ----------------------------------------------------
         
-        <p style="margin-top:5px;">
-        General Manager - HR
+        <p style="margin-top:5px;" id="head_deg_name">
+        Assistant General Manager - HR
         </p>
-        <p style="margin-top:10px;"> MBM Group </p>
+        <p style="margin-top:10px;" id="unit_name"> MBM Group </p>
         <br>
         <br>
         <p style="margin-bottom:5px">Copy: Personal file, Finance & Accounts. </p>

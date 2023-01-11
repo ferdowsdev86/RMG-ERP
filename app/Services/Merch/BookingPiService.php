@@ -872,6 +872,30 @@ class BookingPiService
                             }
 
                         }
+                    }else if($bookingdetail->depends_on == '4'){
+                        foreach ($bookItemdetails->orderPo as $key => $po) {
+                            if($po->booking_qty > 0){
+                                DB::table('cm_pi_size_details')
+                                ->insert([
+                                    'cm_pi_master_id' => $pi_master_id,
+                                    'cm_pi_details_id'=>$pi_details_id,
+                                    'po_id' => $po->po_id,
+                                    'clr_id' => $po->clr_id,
+                                    'country_id' => $po->po_delivery_country_id,
+                                    'bk_unit_consumption' => $po->bk_unit_consumption,
+                                    'pi_unit_consumption' => $po->booking_consumption,
+                                    'garment_qty' => $po->qty,
+                                    'bk_unit_price' => $po->bk_unit_price,
+                                    'pi_price' => $po->booking_unit_price,
+                                    'bk_qty' => $po->bk_qty,
+                                    'pi_qty' => $po->booking_qty,
+                                    'bk_value' => $po->bk_value,
+                                    'pi_value' => $po->booking_value,
+                                    'created_at' => date('Y-m-d H:i:s')
+                                ]);
+                            }
+
+                        }
                     }
 
 
@@ -986,6 +1010,21 @@ class BookingPiService
                         }
 
                     }
+                }else if($bookingdetail['depends_on'] == '4'){
+                    foreach ($bookingdetail['po_size_details'] as $key => $po) {
+                        if($po['pi_qty'] > 0){
+                            DB::table('cm_pi_size_details')
+                            ->where('id', $po['id'])
+                            ->update([
+                                'pi_unit_consumption' => $po['pi_unit_consumption'],
+                                'pi_price' => $po['pi_price'],
+                                'pi_qty' => $po['pi_qty'],
+                                'pi_value' => $po['pi_value'],
+                                'updated_at' => date('Y-m-d H:i:s')
+                            ]);
+                        }
+
+                    }
                 }
             }
 
@@ -1082,6 +1121,7 @@ class BookingPiService
     {
         $input = $request->all();
         if($input['booking_category'] == 'Greige'){
+         
             $items = $this->bookingPiRepository->getOrderCostingList($input);
         }else{
             $items = $this->bookingPiRepository->getOrderPoCostingList($input);
@@ -1147,7 +1187,7 @@ class BookingPiService
             $article = article_by_id();
             $season = season_by_id();
             $getSize = size_by_id();
-
+            $countries = country_by_id();
 
             $orders = DB::table('mr_booking as b')
             ->select('b.id as booking_id', 'b.mr_cat_item_mcat_id', 'b.mr_material_color_id', 'b.size',
@@ -1209,9 +1249,16 @@ class BookingPiService
             $itemDetails = collect($getItems)->sortBy('category_name');
 
             $purchaseOrder = DB::table('mr_purchase_order')
-                ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'remarks')
+                ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'po_delivery_country', 'remarks')
                 ->get()
                 ->groupBy('mr_order_entry_order_id', true);
+            collect($purchaseOrder)->map(function ($q) use ($countries) {
+                collect($q)->map(function($r) use ($countries){
+                    $r->po_delivery_country_name = $countries[$r->po_delivery_country]->cnt_name ?? null;
+                    return $r;
+                });
+                return $q;
+            });
             $poSizes = DB::table('mr_po_size_qty')
                 ->select('id', 'po_id', 'mr_product_size_id', 'qty')
                 ->get();
@@ -1331,6 +1378,8 @@ class BookingPiService
                                 $op->additional_color = $getColor[$op->clr_id]->clr_addt_name??'';
                                 $op->shade_id = '';
                                 $op->brand = '';
+                                $op->po_delivery_country = '';
+                                $op->po_delivery_country_name = '';
                                 return $op;
                             });
                         }else{
@@ -1357,8 +1406,12 @@ class BookingPiService
                             $bd_data->poSize = (object)[];
                         }
 
-                        $bd_data->orderPo = collect($orderPo)->groupBy('color_name', true)
-                            ->map(function ($cn, $ck)use($booking_details,$zipper_details,$bd, $getTexCount, $booking_supplier_id,$bd_data,$b,$poSizeData,$size_measurements, $byrItems){
+                        if($bd->depends_on=='4'){
+                            $orderPo =collect($orderPo)->groupBy('po_delivery_country_name', true);
+                        }else{
+                            $orderPo =collect($orderPo)->groupBy('color_name', true);
+                        }
+                        $bd_data->orderPo = collect($orderPo)->map(function ($cn, $ck)use($booking_details,$zipper_details,$bd, $getTexCount, $booking_supplier_id,$bd_data,$b,$poSizeData,$size_measurements, $byrItems){
 
 
                                 $cs = (object)[];
@@ -1384,7 +1437,9 @@ class BookingPiService
                                     $cs->details_id = $bdetails ? $bdetails->id : '';
                                 }
 
-                                $cs->color_name = $ck;
+                                $cs->po_delivery_country_name = $cns[0]->po_delivery_country_name;
+                                $cs->po_delivery_country_id = $cns[0]->po_delivery_country;
+                                $cs->color_name = $cns[0]->color_name;
 
                                 $cs->clr_id =  $cns[0]->clr_id;
                                 $cs->remarks =  $cns[0]->remarks;

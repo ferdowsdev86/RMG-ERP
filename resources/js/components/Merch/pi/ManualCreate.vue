@@ -98,39 +98,51 @@
                                     <tr>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="orderSearch" type="text" class="text form-control " placeholder="Search Order" v-model="searchOrder" @input="allItemChecked">
-                                            <label for="orderSearch" >Search Order: </label>
+                                            <input id="orderSearch" type="text" class="text form-control " placeholder="Order" v-model="searchOrder" @input="allItemChecked">
+                                            <label for="orderSearch" >Order: </label>
                                         </div>
                                         </td>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="styleSearch" type="text" class="text form-control " placeholder="Search Delivery Date" v-model="searchDeliveryDate" @input="allItemChecked">
-                                            <label for="styleSearch" >Search Delivery Date: </label>
+                                            <input id="styleSearch" type="text" class="text form-control " placeholder="Delivery Date" v-model="searchDeliveryDate" @input="allItemChecked">
+                                            <label for="styleSearch" >Delivery Date: </label>
                                         </div>
                                         </td>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="brandSearch" type="text" class="text form-control " placeholder="Search Style" v-model="searchStyle" @input="allItemChecked">
-                                            <label for="brandSearch" >Search Style: </label>
+                                            <input id="brandSearch" type="text" class="text form-control " placeholder="Style" v-model="searchStyle" @input="allItemChecked">
+                                            <label for="brandSearch" >Style: </label>
                                         </div>
                                         </td>
                                     
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="seasonSearch" type="text" class="text form-control" placeholder="Search Season" v-model="searchSeason" @input="allItemChecked">
-                                            <label for="seasonSearch" >Search Season: </label>
+                                            <input id="seasonSearch" type="text" class="text form-control" placeholder="Season" v-model="searchSeason" @input="allItemChecked">
+                                            <label for="seasonSearch" >Season: </label>
                                         </div>
                                         </td>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Item" v-model="searchItem" @input="allItemChecked">
-                                            <label for="deliverySearch" >Search Item: </label>
+                                            <input id="deliverySearch" type="text" class="text form-control" placeholder="Item" v-model="searchItem" @input="allItemChecked">
+                                            <label for="deliverySearch" >Item: </label>
                                         </div>
                                         </td>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Article" v-model="searchArticle" @input="allItemChecked">
-                                            <label for="deliverySearch" >Search Article: </label>
+                                            <input id="searchArticle" type="text" class="text form-control" placeholder="Article" v-model="searchArticle" @input="allItemChecked">
+                                            <label for="searchArticle" >Article: </label>
+                                        </div>
+                                        </td>
+                                        <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="searchSalesContract" type="text" class="text form-control" placeholder="Sales Contract" v-model="searchSalesContract" @input="allItemChecked" >
+                                            <label for="searchSalesContract" >Sales Contract: </label>
+                                        </div>
+                                        </td>
+                                        <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="searchOrderType" type="text" class="text form-control" placeholder="Order Type" v-model="searchOrderType" @input="allItemChecked" >
+                                            <label for="searchOrderType" >Order Type: </label>
                                         </div>
                                         </td>
                                         <td>
@@ -140,66 +152,40 @@
                                         </td>
                                     </tr>
                                     </table>
-
-                                    <table class="table table-bordered table-fixed table-head table-quick" id="itemList">
+                                    <div class="table-responsive"  style="max-height: calc(100vh - 190px)">
+                                    <table class="table table-bordered table-fixed table-head table-quick" id="itemList" style= "width:100%">
                                         <thead>
-                                            <tr class="text-center active">
-                                                <th class="vertical-align">Order No </th>
-                                                <th class="vertical-align">Order Delivery</th>
-                                                <th class="vertical-align">Style</th>
-                                                <th class="vertical-align">Season </th>
-                                                <th class="vertical-align">Item </th>
-                                                <th class="vertical-align">Item Description </th>
-                                                <th class="vertical-align">Supplier</th>
-                                                <th class="vertical-align">Article</th>
-                                                <!-- <th class="vertical-align">Color</th> -->
-                                                <th class="vertical-align">Depends On</th>
-                                                <th class="vertical-align">Unit Consumption</th>
-                                                <th class="vertical-align">UOM</th>
-
-                                                <!-- <th class="vertical-align">Currency</th> -->
-                                                <th class="vertical-align">Unit Price</th>
-                                                <th class="vertical-align">Required Qty</th>
-                                                <th  style="width: 50px; text-align: center;"> 
+                                            <tr class="text-center sticky-top active">
+                                                <th style= " width:2% !important"> 
                                                     <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                             <input type="checkbox" class="custom-control-input" :id="'itemAll'" v-model="fields.all_checked" @input="allChecked($event)">
                                                             <label class="custom-control-label" :for="'itemAll'" ></label>
                                                     </div>
-                                                </th>
+                                               </th>
+                                                <th class="vertical-align" style= " width:6% !important">Order No </th>
+                                                <th class="vertical-align" style= " width:6% !important">Order Delivery</th>
+                                                <th class="vertical-align" style= " width:6% !important">Style</th>
+                                                <th class="vertical-align" style= " width:6% !important">Season </th>
+                                                <th class="vertical-align" style= " width:6% !important">Item </th>
+                                                <th class="vertical-align" style= " width:6% !important">Item Description </th>
+                                                <th class="vertical-align" style= " width:6% !important">Supplier</th>
+                                                <th class="vertical-align" style= " width:6% !important">Article</th>
+                                                <!-- <th class="vertical-align">Color</th> -->
+                                                <th class="vertical-align" style= " width:6% !important">Depends On</th>
+                                                <th class="vertical-align" style= " width:6% !important">Unit Consumption</th>
+                                                <th class="vertical-align" style= " width:6% !important">UOM</th>
+                                                <th class="vertical-align" style= " width:6% !important">Order Type</th>
+                                                <th class="vertical-align" style= " width:6% !important">Sales Contract</th>
+
+                                                <!-- <th class="vertical-align">Currency</th> -->
+                                                <th class="vertical-align" style= " width:6% !important">Unit Price</th>
+                                                <th class="vertical-align" style= " width:6% !important">Required Qty</th>
+                                               
                                             </tr>
                                         </thead>
 
                                         <tbody class="xyz-body">
                                             <tr v-for="(item, f) in orderList" :key="f" class="">
-
-                                                <td> {{ item.order_code }} </td>
-                                                <td> {{ item.order_delivery_date }} </td>
-                                                <td> {{ item.stl_no }} </td>
-                                                <td> {{ item.season_name }} </td>
-                                                <td> {{ item.item_name }}</td>
-                                                <td>
-                                                    {{ item .item_description }}
-                                                    <br>
-                                                    {{ item.composition }}, {{ item.construction }}
-                                                </td>
-                                                <td> {{ item.supplier_name }} </td>
-                                                <td> {{ item.article_name }}</td>
-                                                <td class="text-center">
-                                                    <span v-if="parseInt(item.depends_on) === 0">None</span>
-                                                     <span v-if="parseInt(item.depends_on) === 1">Color</span>
-                                                     <span v-if="parseInt(item.depends_on) === 2">Size</span>
-                                                     <span v-if="parseInt(item.depends_on) === 3">Color & Size</span>
-                                                </td>
-                                                <!-- <td> {{ item.color_name }}</td> -->
-                                                <td> {{ item.unit_consumption }}</td>
-                                                <td> {{ item.uom }}</td>
-                                                <!-- <td>
-                                                    {{ item.tex_count }} - <br>
-                                                    {{ item.size }}
-                                                </td> -->
-                                                <!-- <td> {{ item.currency }}</td> -->
-                                                <td> {{ item.precost_unit_price }}</td>
-                                                <td> {{ item.precost_req_qty }}</td>
                                                 <td class="text-center">
                                                     <template v-if="item.item_name === 'Thread' || item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'">
                                                         <div v-if="item.item_name === 'Thread'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
@@ -219,12 +205,45 @@
                                                     </template>
 
                                                 </td>
+                                                <td> {{ item.order_code }} </td>
+                                                <td> {{ item.order_delivery_date }} </td>
+                                                <td> {{ item.stl_no }} </td>
+                                                <td> {{ item.season_name }} </td>
+                                                <td> {{ item.item_name }}</td>
+                                                <td>
+                                                    {{ item .item_description }}
+                                                    <br>
+                                                    {{ item.composition }}, {{ item.construction }}
+                                                </td>
+                                                <td> {{ item.supplier_name }} </td>
+                                                <td> {{ item.article_name }}</td>
+                                                <td class="text-center">
+                                                    <span v-if="parseInt(item.depends_on) === 0">None</span>
+                                                     <span v-if="parseInt(item.depends_on) === 1">Color</span>
+                                                     <span v-if="parseInt(item.depends_on) === 2">Size</span>
+                                                     <span v-if="parseInt(item.depends_on) === 3">Color & Size</span>
+                                                     <span v-if="parseInt(item.depends_on) === 4">Country</span>
+                                                </td>
+                                                <!-- <td> {{ item.color_name }}</td> -->
+                                                <td> {{ item.unit_consumption }}</td>
+                                                <td> {{ item.uom }}</td>
+                                                <!-- <td>
+                                                    {{ item.tex_count }} - <br>
+                                                    {{ item.size }}
+                                                </td> -->
+                                                <!-- <td> {{ item.currency }}</td> -->
+                                                <td> {{ item.order_type_data}}</td>
+                                                <td> {{ item.lc_contract_no}}</td>
+                                                <td> {{ item.precost_unit_price }}</td>
+                                                <td> {{ item.precost_req_qty }}</td>
+                                     
                                             </tr>
                                             <tr v-if="orderList.length === 0" >
-                                                <td colspan="12"> <h4 class="text-center"> No item found! </h4></td>
+                                                <td colspan="14"> <h4 class="text-center"> No item found! </h4></td>
                                             </tr>
                                         </tbody>
                                     </table>
+                                </div>
                                 </div>
                             </div>
                         </div>
@@ -322,6 +341,8 @@ export default {
             searchItem:"",
             searchArticle:"",
             selectedItems:[],
+            searchSalesContract:"",
+            searchOrderType:"",
             errors: {},
             shades:[],
             thread_brands:[],
@@ -400,6 +421,18 @@ export default {
                         .includes(
                             this.searchValue.toLowerCase().trim()
                         )
+                        ||
+                        JSON.stringify(item.order_type_data)
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
+                        )
+                        ||
+                        JSON.stringify(item.lc_contract_no)
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
+                        )
                     );
                 });
             }
@@ -409,6 +442,8 @@ export default {
 		 (this.searchSeason && this.searchSeason.lenght != 0) ||
 		 (this.searchItem && this.searchItem.lenght != 0) ||
 		 (this.searchArticle && this.searchArticle.lenght != 0) ||
+         (this.searchOrderType && this.searchOrderType.lenght != 0) ||
+         (this.searchSalesContract && this.searchSalesContract.lenght != 0) ||
 		 (this.searchDeliveryDate && this.searchDeliveryDate.lenght != 0) ) {
 
             resultArray = resultArray.filter((item) => {
@@ -440,6 +475,16 @@ export default {
                             ?.toLowerCase()
                             .includes(
                                 this.searchDeliveryDate.toLowerCase().trim()))
+                                &&
+                                (item.lc_contract_no
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchSalesContract.toLowerCase().trim()))
+                                &&
+                                (item.order_type_data
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchOrderType.toLowerCase().trim()))
 
                         );
 		 });

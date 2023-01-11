@@ -278,28 +278,52 @@
                     </div>
                 </div>
                 
-                <div class="row" v-else  style="overflow:scroll;">
+                <div class="row" v-else>
                     <div class="col-md-12" id="printArea">
+                        <div
+                              
+                                class="table-responsive"
+                                style="max-height: calc(100vh - 190px)"
+                            >
                         <table class="table table-hover table-bordered table-striped table-sm" style="width:100%;">
                             <thead>
-                                <tr class="bg-primary">
+                                <tr class="sticky-top bg-primary"
+                                >
                                     <th scope="col" class="text-center">SL</th>
-                                    <th class="capitalize cursor-pointer text-center">unit</th>
-                                    <th class="capitalize cursor-pointer text-center">style</th>
-                                    <th class="capitalize cursor-pointer text-center">order no</th>
-                                    <th class="capitalize cursor-pointer text-center">buyer</th>
-                                    <th class="capitalize cursor-pointer text-center">brand</th>
-                                    <th class="capitalize cursor-pointer text-center">po no</th>
-                                    <th class="capitalize cursor-pointer text-center">country</th>
-                                    <th class="capitalize cursor-pointer text-center">Storage Location</th>
-                                    <th class="capitalize cursor-pointer text-center">po qty</th>
-                                    <th class="capitalize cursor-pointer text-center">color name</th>
-                                    <th class="capitalize cursor-pointer text-center">color qty</th>
-                                    <th class="capitalize cursor-pointer text-center">Carton Qty</th>
-                                    <th class="capitalize cursor-pointer text-center">Carton Size</th>
-                                    <th class="capitalize cursor-pointer text-center">final inspection <br>date</th>
-                                    <th class="capitalize cursor-pointer text-center">po ex fty</th>
-                                    <th class="cursor-pointer text-center">Time Of<br>Delivery</th>
+                                    <th class="capitalize cursor-pointer text-center">Unit</th>
+                                    <th class="capitalize cursor-pointer text-center">Style</th>
+                                    <th class="capitalize cursor-pointer text-center">Order&nbsp;No</th>
+                                    <th class="capitalize cursor-pointer text-center">Buyer</th>
+                                    <th class="capitalize cursor-pointer text-center">Brand</th>
+                                    <th class="capitalize cursor-pointer text-center">PO&nbsp;No</th>
+                                    <th class="capitalize cursor-pointer text-center">Country</th>
+                                    <th class="capitalize cursor-pointer text-center">Storage&nbsp;Location</th>
+                                    <th class="capitalize cursor-pointer text-center">PO&nbsp;QTY</th>
+                                    <th class="capitalize cursor-pointer text-center">Color&nbsp;Name</th>
+                                    <th class="capitalize cursor-pointer text-center">Color&nbsp;Qty</th>
+                                    <th class="capitalize cursor-pointer text-center">Carton&nbsp;Qty</th>
+                                    <th class="capitalize cursor-pointer text-center">Carton&nbsp;Size</th>
+                                    <th class="capitalize cursor-pointer text-center">Final&nbsp;inspection&nbsp;<br>Date</th>
+                                    <th class="capitalize cursor-pointer text-center">PO&nbsp;<br>Ex-fty</th>
+                                    <th class="cursor-pointer text-center">Time&nbsp;Of&nbsp;Delivery</th>
+                                    <th class="cursor-pointer text-center">Month</th>
+                                    <th class="cursor-pointer text-center">Year</th>
+                                    <th class="cursor-pointer text-center">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
+                                    <th class="cursor-pointer text-center">Mill&nbsp;Name</th>
+                                    <th class="cursor-pointer text-center">Article</th>
+                                    <th class="cursor-pointer text-center">Mill&nbsp;Country</th>
+                                    <th class="cursor-pointer text-center">Season&nbsp;Code</th>
+                                    <th class="cursor-pointer text-center">RFID&nbsp;Requirement</th>
+                                    <th class="cursor-pointer text-center">Sales&nbsp;Contract</th>
+                                    <th class="cursor-pointer text-center">File&nbsp;Number</th>
+                                    <th class="cursor-pointer text-center">Ship&nbsp;Mode</th>
+                                    <th class="cursor-pointer text-center">Inco&nbsp;Term</th>
+                                    <th class="cursor-pointer text-center">Tier&nbsp;Position</th>
+                                    <th class="cursor-pointer text-center">Unit&nbsp;Price</th>
+                                    <th class="cursor-pointer text-center">Remarks</th>
+                                    <th class="cursor-pointer text-center">Vendor&nbsp;Code</th>
+                                    <th class="cursor-pointer text-center">Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
+                                    
                                     <!-- <th class="cursor-pointer text-center">CM</th>
                                     <th class="cursor-pointer text-center">FOB</th>
                                     <th class="cursor-pointer text-center">Wash</th>
@@ -308,8 +332,8 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-show="!tableData.length"><td class="text-center text-danger" colspan="16">No Data Found</td></tr>
-                                <tr v-show="tableData.length" v-for="(item, i) in tableData" :key="i">
+                                <tr v-show="!tableData.length"><td class="text-center text-danger" colspan="34">No Data Found</td></tr>
+                                <tr v-show="tableData.length" v-for="(item, i) in tableData" :key="i" >
                                 <td class="text-center">{{ i+1 }}</td>
                                 <td class="text-left">{{ item.unit }}</td>
                                 <td class="text-left">{{ item.style }}</td>
@@ -327,6 +351,24 @@
                                 <td class="text-center">{{ item.final_inspection_date }}</td>
                                 <td class="text-center">{{ item.po_ex_fty }}</td>
                                 <td class="text-center">{{ item.tod }}</td>
+                                <td class="text-center">{{ item.order_month }}</td>
+                                <td class="text-center">{{ item.order_year}}</td>
+                                <td class="text-center">{{item.dc_code_plant }}</td>
+                                <td class="text-center">{{item.sup_name }}</td>
+                                <td class="text-center">{{item.article}}</td>
+                                <td class="text-center">{{item.cnt_name}}</td>
+                                <td class="text-center">{{item.season_code }}</td>
+                                <td class="text-center"></td>
+                                <td class="text-center">{{item.lc_contract_no}}</td>
+                                <td class="text-center">{{item.file_no}}</td>
+                                <td class="text-center">{{item.ship_mode }}</td>
+                                <td class="text-center">{{item.inco_term }}</td>
+                                <td class="text-center"></td>
+                                <td class="text-center">{{item.unit_price_po }}</td>
+                                <td class="text-center"  v-bind:style= "[item.comments=='Price Ok' ? {} : {'background-color': 'lightyellow'}]"><b>{{item.comments}}</b></td>
+                                <td class="text-center">{{item.vendor_code }}</td>
+                                <td class="text-center" >{{ item.ex_fty_date }}</td>
+                                
                                 <!-- <td class="text-center">{{ item.cm }}</td>
                                 <td class="text-center">{{ item.fob }}</td>
                                 <td class="text-center">{{ item.wash }}</td>
@@ -334,6 +376,7 @@
                                 </tr>
                             </tbody>
                         </table>
+                    </div>
                     </div>
                 </div>
                 <div class="row">
@@ -386,6 +429,7 @@ export default {
     props: ["attributes"],
     created() {
         this.getData();
+        
     },
     methods: {
         getData() {
@@ -398,6 +442,7 @@ export default {
                 .get("shipment_schedule_data?page=" + this.pagination.current_page + "&limit="+limit+"&"+ query)
                 .then(res => {
                     this.tableData = res.data.data;
+                    console.log(res.data);
                     if(res.data.meta)
                     {
                         this.pagination = res.data.meta;

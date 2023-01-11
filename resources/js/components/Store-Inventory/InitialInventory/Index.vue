@@ -205,6 +205,9 @@
                                                             <th scope="col" class="text-center">
                                                                 Challan Qty
                                                             </th>
+                                                            <th scope="col" class="text-center" style="width:120px;"  v-if="parseInt(fields.mr_cat_id) === 1">
+                                                                Receive Qty
+                                                            </th>
                                                             <th scope="col" class="text-center">
                                                                 UOM
                                                             </th>
@@ -234,6 +237,13 @@
                                                                     <td>{{ item.item_name }}</td>
                                                                     <td class="text-center"> {{ item.clr_name }}</td>
                                                                     <td class="text-center"> {{ item.pi_qty }}</td>
+                                                                    <td :class="item.act_qty ? 'table-warning' : 'table-danger'"  v-if="parseInt(fields.mr_cat_id) === 1">
+                                                                        <input type="text" v-model="item.act_qty"
+                                                                            class="form-control text-center bg-white"
+                                                                            autocomplete="off"
+                                                                            style="text-align: center;width:120px;"
+                                                                        />
+                                                                    </td>
                                                                     <td class="text-center">{{ item.pi_uom }}</td>
                                                                     <td :class="item.receive_qty ? 'table-warning' : 'table-danger'">
                                                                         <input type="text" v-model="item.receive_qty"

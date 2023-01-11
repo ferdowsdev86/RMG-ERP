@@ -5,11 +5,12 @@ namespace App\Models\Merch;
 use App\Models\Merch\ProductSize;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use DB;
 
 class ProductSize extends Model
 {
-    use LogsActivity;
+    use SoftDeletes, LogsActivity;
     protected $table= 'mr_product_size';
     protected $fillable = ['mr_product_size_group_id', 'mr_product_pallete_name', 'mr_product_size_serial'];
     public $timestamps= true;

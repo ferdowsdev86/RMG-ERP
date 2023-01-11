@@ -90,6 +90,7 @@ class IncrementController extends Controller
                     'b.as_department_id',
                     'b.as_designation_id',
                     'b.as_unit_id',
+                    'b.as_location',
                     'bn.hr_bn_associate_name',
                     'ben.ben_current_salary',
                     'ben.ben_basic',
@@ -140,7 +141,7 @@ class IncrementController extends Controller
             ->addColumn('effective_date', function($data){
                 return date('Y-m-d', strtotime($data->effective_date));
             })
-            ->addColumn('action', function ($data) use ($perm, $designation,$section,$department, $incrementHistory, $promotionHistory) {
+            ->addColumn('action', function ($data) use ($perm, $designation,$section,$department, $incrementHistory, $promotionHistory, $unit) {
                 $button = '<div class=\"btn-group\">';
                 if($perm){
 
@@ -165,6 +166,16 @@ class IncrementController extends Controller
                             }
                         }
                         $nLakh = new NumberLakh;
+                        if(in_array($data->as_unit_id, [1,2,4,5]) && $data->as_location != 12){
+                            $head_deg_name = 'DEPUTY GENERAL MANAGER - HRD & M';
+                        }else{
+                            $head_deg_name = 'Assistant General Manager - HR';
+                        }
+                        if($data->as_location == 12){
+                            $unitName = 'MBM Group'
+                        }else{
+                            $unitName = $unit[$data->as_unit_id]['hr_unit_name']??'';
+                        }
                         $letter = array(
                             'name' => $data->as_name,
                             'designation' => $pre_desg_name,
@@ -187,7 +198,9 @@ class IncrementController extends Controller
                             'grand_total' => bn_money($data->ben_current_salary),
                             'inType' => $inType,
                             'pro_designation' => $promotionContent,
-                            'pro_head' => $pro_head
+                            'pro_head' => $pro_head,
+                            'unit_name' => $unitName,
+                            'head_deg_name' => $head_deg_name,
                             
                         );
                         $cur_desg_name='';

@@ -524,7 +524,7 @@ export default {
             }else{
                 let shade_booking_price = 0;
                 let shade_total_value = 0;
-                let total_order_price = orderDeta.orderBom.total_price;
+                // let total_order_price = orderDeta.orderBom.total_price;
                 let total_booking_price = 0;
                 let total_booking_qty = 0;
                 let total_garments_qty = 0;
@@ -654,7 +654,7 @@ export default {
                     let shade_booking_price = 0;
                     let shade_total_value = 0;
                     let shade_booking_qty = 0;
-                    let total_order_price = orderDeta.orderBom.total_price;
+                    // let total_order_price = orderDeta.orderBom.total_price;
                     let total_booking_price = 0;
                     let total_booking_qty = 0;
                     let total_item = 0;

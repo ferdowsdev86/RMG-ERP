@@ -4,8 +4,8 @@
             <div class="panel panel-info">
                 <div class="panel-body pb-0">
                     <div class="row">
-                        <!-- Left Side Start:: Search Input Fileds -->
-                        <div class="col-md-7 report-top-section pb-3">
+                        <!-- Left Side Start:: Search Input Fields -->
+                        <div class="col-md-6 report-top-section pb-3">
                             <div class="row">
                                 <div class="col-md-2">
                                     <button
@@ -70,74 +70,7 @@
                                         <label for="buyer">Buyer</label>
                                     </div>
                                 </div>
-                                
-                            </div>
-                        </div>
-
-                        <!-- Left Side End:: Search Input Fileds -->
-
-                        <!-- Right Side Start:: Report Type & Table Column Selection -->
-                        <div class="col-md-5">
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <!-- Start :: Brand Select Box -->
-                                    <div class="form-group has-float-label select-search-group">
-                                        <v-select
-                                            v-model="search_params.brand"
-                                            multiple
-                                            :options="attributes.brands"
-                                            label="br_name"
-                                            :reduce="(brand) => brand.br_id"
-                                            placeholder="Choose Brand..."
-                                        ></v-select>
-                                        <label for="brand">Brand</label>
-                                    </div>
-                                    <!-- End :: Brand Select Box -->
-                                </div>
-                                <div class="col-md-12">
-                                    <!-- Start :: Style Select Box -->
-                                    <div class="form-group has-float-label select-search-group">
-                                        <v-select
-                                            v-model="search_params.style"
-                                            multiple
-                                            :options="attributes.styles"
-                                            label="stl_no"
-                                            :reduce="(style) => style.stl_id"
-                                            placeholder="Choose Style..."
-                                        ></v-select>
-                                        <label for="style">Style</label>
-                                    </div>
-                                    <!-- End :: Style Select Box -->
-                                </div>
-                                <div class="col-md-12">
-                                    <!-- Start :: Order Select Box -->
-                                    <div class="form-group has-float-label select-search-group">
-                                        <v-select
-                                            v-model="search_params.order" multiple
-                                            :options="attributes.orders"
-                                            label="order_code"
-                                            :reduce="(order) => order.order_id"
-                                            placeholder="Choose Order..."
-                                        ></v-select>
-                                        <label for="order">Order</label>
-                                    </div>
-                                    <!-- End :: Order Select Box -->
-                                </div>
-                                <div class="col-md-12">
-                                    <!-- Start :: PO Number Input Box -->
-                                    <div class="form-group has-float-label select-search-group">
-                                        <v-select
-                                            v-model="search_params.po_no" multiple
-                                            :options="attributes.po_list"
-                                            label="po_no"
-                                            :reduce="(po) => po.po_id"
-                                            placeholder="Choose PO..."
-                                        ></v-select>
-                                        <label for="po_no">PO No.</label>
-                                    </div>
-                                    <!-- End :: PO Number Input Box -->
-                                </div>
-                                <div class="col-md-12">
+                                <div class="col-md-6">
                                     <div class="row">
                                         <div class="col-md-12">
                                             <div class="form-inline mb-3 mt-10">
@@ -223,27 +156,111 @@
                                             </div>
                                         </div>
                                     </div>
-                                    
-                                    
                                 </div>
+                                <!-- <div class="col-md-6">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="form-inline mb-4 mt-10">
+                                                <div class="">
+                                                    <label class="">
+                                                        &nbsp;
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="form-group has-float-label has-required select-search-group capitalize">
+                                                <v-select
+                                                    v-model="search_params.report_type"
+                                                    :options="getType"
+                                                    label="key"
+                                                    :reduce="(report_type) => report_type.value"
+                                                    placeholder="Choose report type..."
+                                                >
+                                                </v-select>
+                                                <label for="report_type">Report Type </label>
+                                            </div>
+                                            
+                                        </div>
+                                    </div>
+                                </div> -->
                             </div>
                         </div>
-                        
 
-                       
-                        
-                        
+                        <!-- Left Side End:: Search Input Fileds -->
 
+                        <!-- Right Side Start:: Report Type & Table Column Selection -->
+                        <div class="col-md-6">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <!-- Start :: Brand Select Box -->
+                                    <div class="form-group has-float-label select-search-group">
+                                        <v-select
+                                            v-model="search_params.brand"
+                                            multiple
+                                            :options="attributes.brands"
+                                            label="br_name"
+                                            :reduce="(brand) => brand.br_id"
+                                            placeholder="Choose Brand..."
+                                        ></v-select>
+                                        <label for="brand">Brand</label>
+                                    </div>
+                                    <!-- End :: Brand Select Box -->
+                                </div>
+                                <div class="col-md-12">
+                                    <!-- Start :: Style Select Box -->
+                                    <div class="form-group has-float-label select-search-group">
+                                        <v-select
+                                            v-model="search_params.style"
+                                            multiple
+                                            :options="attributes.styles"
+                                            label="full_name"
+                                            :reduce="(style) => style.stl_id"
+                                            placeholder="Choose Style..."
+                                        ></v-select>
+                                        <label for="style">Style</label>
+                                    </div>
+                                    <!-- End :: Style Select Box -->
+                                </div>
+                                <div class="col-md-12">
+                                    <!-- Start :: Order Select Box -->
+                                    <div class="form-group has-float-label select-search-group">
+                                        <v-select
+                                            v-model="search_params.order" multiple
+                                            :options="attributes.orders"
+                                            label="order_code"
+                                            :reduce="(order) => order.order_id"
+                                            placeholder="Choose Order..."
+                                        ></v-select>
+                                        <label for="order">Order</label>
+                                    </div>
+                                    <!-- End :: Order Select Box -->
+                                </div>
+                                <div class="col-md-12">
+                                    <!-- Start :: PO Number Input Box -->
+                                    <div class="form-group has-float-label select-search-group">
+                                        <v-select
+                                            v-model="search_params.po_no" multiple
+                                            :options="attributes.po_list"
+                                            label="po_no"
+                                            :reduce="(po) => po.po_id"
+                                            placeholder="Choose PO..."
+                                        ></v-select>
+                                        <label for="po_no">PO No.</label>
+                                    </div>
+                                    <!-- End :: PO Number Input Box -->
+                                </div>
+                                
+                            </div>
+                        </div>
                     </div>
 
                     <div class="row">
                         <div class="col">
                             <div class="form-group text-center pull-right">
-                                <button
-                                    type="button"
+                                <button type="button"
                                     class="btn btn-success"
-                                    @click="filter()"
-                                >
+                                    @click="filter()">
                                     <i class="fa fa-search"></i> Generate
                                 </button>
                             </div>
@@ -253,9 +270,9 @@
             </div>
         </div>
         <br>
-        <div class="col-md-12">
+        <div class="col-md-12" id="shipmentSchedule">
             <div class="panel panel-info">
-                <div class="panel-body pb-0" style="min-height:250px;">
+                <div class="panel-body pb-0" style="min-height:250px;" >
                     <div class="row" v-if="loader">
                         <div class="col">
                             <div class="panel">
@@ -277,13 +294,69 @@
                         </div>
                     </div>
                     <div v-else class="row mx-1" style="overflow-x:scroll;">
-                        <div class="col-md-12 pb-3 text-right">
+                        <div class="col-md-6 pb-3">
+                            <a v-if="tableData.length"
+                            :href="urldata"
+                            target="_blank"
+                            class="btn btn-sm btn-info hidden-print"
+                            id="excel"
+                            data-toggle="tooltip"
+                            data-placement="top"
+                            title=""
+                            data-original-title="Excel Download"
+                            ><i class="fa fa-file-excel-o"></i
+                           ></a>
+                        </div>
+                        <div class="col-md-6 pb-3 text-right">
                             <button v-if="po_id.length" type="button" @click="dialogConfirm = true" class="btn btn-primary btn-sm" ><i class="ace-icon fa fa-share-square-o "></i> Send To Commercial</button>
                         </div>
+                        
                         <div class="col-md-12 px-0">
-                            <table class="table table-bordered table-sm">
+
+                            <table class="table table-borderless "  style= "width:100%;">
+                                <tr>
+                                    <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="orderSearch" type="text" class="text form-control " placeholder="Order" v-model="searchOrder" @input="updateCheckall" >
+                                            <label for="orderSearch" >Order No : </label>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="searchBrand" type="text" class="text form-control " placeholder="Brand" v-model="searchBrand" @input="updateCheckall" >
+                                            <label for="searchBrand" >Brand : </label>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="searchStyle" type="text" class="text form-control " placeholder="Style" v-model="searchStyle" @input="updateCheckall">
+                                            <label for="searchStyle" >Style: </label>
+                                        </div>
+                                    </td>
+                                    
+                                    <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="seasonPO" type="text" class="text form-control" placeholder="Season" v-model="searchPO" @input="updateCheckall">
+                                            <label for="seasonPO" >PO No: </label>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                            <input id="searchSalesContract" type="text" class="text form-control" placeholder="Sales Contract" v-model="searchSalesContract" @input="updateCheckall">
+                                            <label for="searchSalesContract" >Sales Contract : </label>
+                                        </div>
+                                    </td>
+
+                                    <td>
+
+                                    </td>
+                                </tr>
+                            </table>
+                            <div class="table-responsive" style="max-height: calc(100vh - 190px)">
+                            <table class="table table-bordered table-sm custom-table">
                                 <thead>
-                                    <tr>
+                                    <tr class="bg-primary sticky-top">
                                         <th class="capitalize cursor-pointer text-center">
                                             <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll()'>
                                         </th>
@@ -301,16 +374,34 @@
                                         <th class="capitalize cursor-pointer text-center">po ex fty</th>
                                         <th class="capitalize cursor-pointer text-center">tod</th>
                                         <th class="capitalize cursor-pointer text-center">cm</th>
+                                        <th class="capitalize cursor-pointer text-center">Unit Price</th>
+                                        <th class="capitalize cursor-pointer text-center">Remarks</th>
                                         <th class="capitalize cursor-pointer text-center">Carton Qty</th>
                                         <th class="capitalize cursor-pointer text-center">Carton Size</th>
+                                        <th class="capitalize cursor-pointer text-center">Month</th>
+                                        <th class="capitalize cursor-pointer text-center">Year</th>
+                                        <th class="capitalize cursor-pointer text-center">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
+                                        <th class="capitalize cursor-pointer text-center">Mill&nbsp;Name</th>
+                                        <th class="capitalize cursor-pointer text-center">Article</th>
+                                        <th class="capitalize cursor-pointer text-center">Mill&nbsp;Country</th>
+                                        <th class="capitalize cursor-pointer text-center">Season&nbsp;Code</th>
+                                        <th class="capitalize cursor-pointer text-center">RFID&nbsp;Requirement</th>
+                                        <th class="capitalize cursor-pointer text-center">Sales&nbsp;Contract</th>
+                                        <th class="capitalize cursor-pointer text-center">File&nbsp;Number</th>
+                                        <th class="capitalize cursor-pointer text-center">Ship&nbsp;Mode</th>
+                                        <th class="capitalize cursor-pointer text-center">Inco&nbsp;Term</th>
+                                        <th class="capitalize cursor-pointer text-center">Tier&nbsp;Position</th>
+                                        <th class="capitalize cursor-pointer text-center">Vendor&nbsp;Code</th>
+                                        <th class="capitalize cursor-pointer text-center">Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
+                                       
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <template v-if="!tableData.length">
-                                        <tr><td colspan="18" class="text-center">No Records</td></tr>
+                                        <tr><td colspan="34" class="text-center">No Records</td></tr>
                                     </template>
                                     <template v-if="tableData.length">
-                                        <tr v-for="(item,i) in tableData" :key="i">
+                                        <tr v-for="(item,i) in tableDataList" :key="i">
                                             <td class="text-center"><input type="checkbox" v-model="po_id" :id="'checkbox_'+i" :value="item.po_id" @change='updateCheckall()'></td>
                                             <td class="text-center">{{ item.unit }}</td>
                                             <td class="text-center">{{ item.order_no }}</td>
@@ -326,15 +417,36 @@
                                             <td class="text-center">{{ item.po_ex_fty }}</td>
                                             <td class="text-center">{{ item.tod }}</td>
                                             <td class="text-center">{{ item.cm }}</td>
+                                            <td class="text-center">{{item.unit_price_po }}</td>
+                                            <td class="text-center">
+                                                <v-select v-model="item.comments" :options="comments" :class="errors[`po_data.${i}.comments`] ? 'is-invalid' : ''"  label="value" :reduce="comment=>comment.value"    :id="'comment_'+i" style="width:200px;" :disabled="item.checked === '1' ? false : true"> </v-select>
+                                            </td>
                                             <td class="text-center">
                                                 <input type="text" :class="errors[`po_data.${i}.carton_qty`] ? 'is-invalid' : ''" v-model="item.carton_qty" :disabled="item.checked === '1' ? false : true" class="form-control text-right"  :id="'carton_qty_'+i" style="width:80px;" />
                                                 
                                             </td>
                                             <td class="text-center"><input type="text" :class="errors[`po_data.${i}.carton_size`] ? 'is-invalid' : ''" v-model="item.carton_size"  :disabled="item.checked === '1' ? false : true" class="form-control text-right"   :id="'carton_size_'+i" style="width:80px;" /></td>
+                                            <td class="text-center">{{ item.order_month }}</td>
+                                            <td class="text-center">{{ item.order_year }}</td>
+                                            <td class="text-center">{{item.dc_code_plant }}</td>
+                                            <td class="text-center">{{item.sup_name }}</td>
+                                            <td class="text-center">{{item.article}}</td>
+                                            <td class="text-center">{{item.cnt_name}}</td>
+                                            <td class="text-center">{{item.season_code }}</td>
+                                            <td class="text-center"></td>
+                                            <td class="text-center">{{item.lc_contract_no}}</td>
+                                            <td class="text-center">{{item.file_no}}</td>
+                                            <td class="text-center">{{item.ship_mode }}</td>
+                                            <td class="text-center">{{item.inco_term }}</td>
+                                            <td class="text-center"></td>
+                                            <td class="text-center">{{item.vendor_code }}</td>
+                                            <td class="text-center">{{ item.ex_fty_date }}</td>
+                                          
                                         </tr>
                                     </template>
                                 </tbody>
                             </table>
+                        </div>
                         </div>
                     </div>
                 </div>
@@ -371,11 +483,19 @@ export default {
             isCheckAll: false,
             dialogConfirm: false,
             search:"",
+            urldata:"",
+            comments:[
+                {'key':1,'value':'Price OK'},
+                {'key':2,'value':'Price Not OK'},
+                {'key':3,'value':'PO Split'},
+                {'key':4,'value':'PO Actual Shipment'},
+            ],
             tableData:[],
             showAttributes: {
                 unit: { show: false },
                 buyer: { show: false },
             },
+            
             search_params: {
                 unit: [],
                 buyer: [],
@@ -387,15 +507,74 @@ export default {
                 week: "",
                 from_date: "",
                 to_date: "",
+                report_type: "",
             },
             po_id:[],
             crtn_qty:[],
             crtn_size:[],
-            errors:{}
+            searchOrder:"",
+            searchStyle:"",
+            searchBrand:"",
+            searchPO:"",
+            searchSalesContract:"",
+            errors:{},
+            getType: [
+                { key: "Not Sent To Commercial", value: "not_sent" },
+                { key: "Already Sent To Commercial", value: "sent_commercial" },
+            ],
         };
     },
     props: ['attributes'],
     computed: {
+
+        tableDataList()
+            {
+
+                let resultArray = $.map(
+                    this.tableData,
+                    function (value, index) {
+                        return [value];
+                    }
+                );
+            
+        if ((this.searchOrder && this.searchOrder.lenght != 0) ||
+		 (this.searchStyle && this.searchStyle.lenght != 0)  ||
+		 (this.searchBrand && this.searchBrand.lenght != 0) ||
+		 (this.searchPO && this.searchPO.lenght != 0) ||
+         (this.searchSalesContract && this.searchSalesContract.lenght != 0) ) {
+		 
+          
+            resultArray = resultArray.filter((item) => {
+                return ( (item.order_no
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchOrder.toLowerCase().trim())) &&
+                                (item.style
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchStyle.toLowerCase().trim()))
+                                &&
+                                (item.brand
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchBrand.toLowerCase().trim()))
+                                &&
+                                (item.po_no
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchPO.toLowerCase().trim()))
+                                &&
+                                (item.lc_contract_no
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchSalesContract.toLowerCase().trim()))
+                               
+                        );
+		    });
+        
+        }  
+                return resultArray;
+            },
 
     },
 
@@ -403,31 +582,32 @@ export default {
         checkAll(){
             this.isCheckAll = !this.isCheckAll;
             this.po_id = [];
-            if(this.isCheckAll && this.tableData.length > 0){ // Check all
-                Object.values(this.tableData).forEach((item) => {
+            if(this.isCheckAll && this.tableDataList.length > 0){ // Check all
+                Object.values(this.tableDataList).forEach((item) => {
                     this.po_id.push(item.po_id);
                     item.checked = "1";
                 });
             }else{
-                Object.values(this.tableData).forEach((item) => {
+                Object.values(this.tableDataList).forEach((item) => {
                     item.checked = "0";
                 });
             }
         },
         updateCheckall(){
-            if(this.po_id.length === this.tableData.length){
-                
+            if(this.po_id.length === this.tableDataList.length){
+
                 this.isCheckAll = true;
             }else{
                 this.isCheckAll = false;
             }
-            (this.po_id.length > 0)
+            if(this.po_id.length > 0)
             {
-                 Object.values(this.tableData).forEach((item) => {
+                 Object.values(this.tableDataList).forEach((item) => {
                     if(this.po_id.includes(item.po_id))
                     {
                         item.checked = "1";
-                    }else{
+                    }
+                    else{
                         item.checked = "0";
                     }
                  });
@@ -500,6 +680,7 @@ export default {
         },
         filter() {
             let flag = false;
+            const query = $.param(this.search_params);
             if(this.search_params.buyer.length > 0)
             {
                 if(this.search_params.date_type === 'week')
@@ -521,6 +702,7 @@ export default {
             }else{
                 $.notify('Select buyer first','error');
             }
+          
             
             if(flag === true)
             {
@@ -534,6 +716,13 @@ export default {
                     {
                         this.tableData = response.data.value;
                         this.loader = false;
+                        this.urldata = "/merch/transfer-shipment-schedule/report-data-excel?&"+query+'&sent_commercial=2';
+                      setTimeout(function(){
+	                  		$('html, body').animate({
+			                    scrollTop: $("#shipmentSchedule").offset().top
+			                }, 2000);
+	                  	}, 400);
+                    
                     }else{
                         $.notify(response.data.message, response.data.type);
                     }
@@ -565,6 +754,11 @@ export default {
                         from_date: "",
                         to_date: "",
                     };
+                    this.searchOrder = "",
+                    this.searchStyle = "",
+                    this.searchBrand = "",
+                    this.searchPO = "",
+                    this.searchSalesContract = ""
                 }else{
                     this.errors = response.data.errors;
                     console.log(this.errors);
@@ -587,5 +781,8 @@ export default {
 <style scoped>
 .form-control{
     height: 40px !important;
+}
+.custom-table td{
+    white-space:nowrap;
 }
 </style>

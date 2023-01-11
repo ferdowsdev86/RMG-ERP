@@ -19,7 +19,7 @@
                         title=""
                         data-original-title="FOC Certificate"
                     >
-                        <i class="las la-chevron-right"></i>
+                        <i class="las la-chevron-left"></i>
                     </a>
                     <h5
                         class="modal-title right-modal-title text-center capitalize"
@@ -86,7 +86,7 @@
                                                 <p style="text-align:justify;">
                                                     We are submitting here with the following Contract:
                                                 </p>
-                                                
+
                                                <table class="table table-borderless amend" style="width:100%;">
                                                     <tbody>
                                                         <tr>
@@ -95,13 +95,11 @@
                                                             <td style="text-align:center;"><p style="text-decoration:underline;">Total Valued</p></td>
                                                         </tr>
                                                         <tr>
-                                                            <td style="padding-left:0  !important;">
+                                                            <td style="padding-left:0  !important;vertical-align: top;">
                                                                 {{ item.lc_contract_no }} <br> Dated {{ item.contract_date }}
                                                             </td>
-                                                            <td>
-                                                                {{ item.b_name }}<br> {{ item.b_country }}
-                                                            </td>
-                                                            <td style="text-align:center;">{{ item.currency_symbol ? item.currency_symbol : '$' }} {{ item.value }}</td>
+                                                            <td v-html="item.buyer_address" style="vertical-align: top;"></td>
+                                                            <td style="text-align:center;vertical-align: top;">{{ item.currency_symbol ? item.currency_symbol : '$' }} {{ parseFloat(item.value).toFixed(2) }}</td>
                                                         </tr>
                                                     </tbody>
                                                </table>
@@ -169,7 +167,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                   
+
                                 </div>
                             </div>
                         </div>
@@ -183,7 +181,7 @@
                         @click="$emit('hideModal')"
                         ><i class="las la-times"></i> Cancel
                     </a>
-                    <button 
+                    <button
                         type="button"
                         class="btn btn-primary btn-sm"
                         @click="printFunction()"
@@ -221,7 +219,7 @@ export default {
     },
     props: ["item"],
     created() {
-        this.image_src =  + this.item.hr_unit_logo;
+        this.image_src = window.location.origin + this.item.hr_unit_logo;
     },
     methods: {
         printFunction() {

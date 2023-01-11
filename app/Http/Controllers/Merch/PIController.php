@@ -149,6 +149,7 @@ class PIController extends Controller
         $article = article_by_id();
         $season = season_by_id();
         $getSize = size_by_id();
+        $countries = country_by_id();
         $pi_master = DB::table('cm_pi_master as bm')
         ->select('bm.*','s.sup_name','b.b_shortname as buyer','u.hr_unit_short_name as unit_name')
         ->leftJoin('mr_supplier as s','bm.mr_supplier_sup_id','=','s.sup_id')
@@ -184,7 +185,10 @@ class PIController extends Controller
         's.mr_product_pallete_name as size','t.shade_name','b.name as brand','tx.tex_name','tx.length')
         ->where('sd.cm_pi_master_id',$id)
         ->get();
-
+        collect($pi_size_details)->map(function ($q) use ($countries) {
+            $q->country_name = $countries[$q->country_id]->cnt_name ?? null;
+            return $q;
+        });
         if(!$pi_size_details->isEmpty())
         {
             $pi_size_details = collect($pi_size_details)->groupBy('cm_pi_details_id',true);
@@ -223,7 +227,7 @@ class PIController extends Controller
             }
             unset($q->created_at, $q->updated_at, $q->created_by, $q->updated_by);
 
-            if(in_array($q->depends_on,[1,2,3]))
+            if(in_array($q->depends_on,[1,2,3,4]))
             {
                 if(in_array($q->item_name,['Zipper','Hidden Zipper']))
                 {
@@ -360,6 +364,13 @@ class PIController extends Controller
                         $q->po_size_details = collect($size_details)->groupBy('clr_name', true)
                             ->map(function($z){
                                 return $z;
+                            });
+                    } else if ($q->depends_on == 4) {
+                        
+                        $size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
+                        $q->po_size_details = collect($size_details)->groupBy('country_name')
+                            ->map(function ($z) {
+                                return $z->first();
                             });
                     }else{
                         $q->po_size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];

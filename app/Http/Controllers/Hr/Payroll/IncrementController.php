@@ -166,10 +166,15 @@ class IncrementController extends Controller
                             }
                         }
                         $nLakh = new NumberLakh;
-                        if(in_array($data->as_unit_id, [1,4,5]) && $data->as_location != 12){
+                        if(in_array($data->as_unit_id, [1,2,4,5]) && $data->as_location != 12){
                             $head_deg_name = 'DEPUTY GENERAL MANAGER - HRD & M';
                         }else{
                             $head_deg_name = 'Assistant General Manager - HR';
+                        }
+                        if($data->as_location == 12){
+                            $unitName = 'MBM Group'
+                        }else{
+                            $unitName = $unit[$data->as_unit_id]['hr_unit_name']??'';
                         }
                         $letter = array(
                             'name' => $data->as_name,
@@ -194,7 +199,7 @@ class IncrementController extends Controller
                             'inType' => $inType,
                             'pro_designation' => $promotionContent,
                             'pro_head' => $pro_head,
-                            'unit_name' => $unit[$data->as_unit_id]['hr_unit_name']??'',
+                            'unit_name' => $unitName,
                             'head_deg_name' => $head_deg_name,
                             
                         );

@@ -223,12 +223,16 @@
                     <br>
                     <br>
                     ------------------------------------
-                    @if(isset($inc->employee->as_unit_id) && in_array($inc->employee->as_unit_id, [1,4,5]) && $inc->employee->as_location != 12)
+                    @if(isset($inc->employee->as_unit_id) && in_array($inc->employee->as_unit_id, [1,2,4,5]) && $inc->employee->as_location != 12)
                     <p style="margin-top:5px;"> DEPUTY GENERAL MANAGER - HRD & M </p>                    
                     @else
                     <p style="margin-top:5px;"> Assistant General Manager - HR </p>
                     @endif
-                    <p style="margin-top:10px;"> {{ $unit[$inc->employee->as_unit_id]['hr_unit_name']??'MBM Group' }} </p>
+                    @if(isset($inc->employee->as_location) && $inc->employee->as_location == 12)
+                        <p style="margin-top:10px;"> MBM Group</p>
+                    @else
+                        <p style="margin-top:10px;"> {{ $unit[$inc->employee->as_unit_id]['hr_unit_name']??'MBM Group' }} </p>
+                    @endif
                     <br>
                     <br>
                     <p style="margin-bottom:5px">Copy: Personal file, Finance & Accounts. </p>

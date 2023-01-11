@@ -4,8 +4,8 @@
             <div class="panel panel-info">
                 <div class="panel-body pb-0">
                     <div class="row">
-                        <!-- Left Side Start:: Search Input Fileds -->
-                        <div class="col-md-7 report-top-section pb-3">
+                        <!-- Left Side Start:: Search Input Fields -->
+                        <div class="col-md-6 report-top-section pb-3">
                             <div class="row">
                                 <div class="col-md-2">
                                     <button
@@ -70,74 +70,7 @@
                                         <label for="buyer">Buyer</label>
                                     </div>
                                 </div>
-                                
-                            </div>
-                        </div>
-
-                        <!-- Left Side End:: Search Input Fileds -->
-
-                        <!-- Right Side Start:: Report Type & Table Column Selection -->
-                        <div class="col-md-5">
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <!-- Start :: Brand Select Box -->
-                                    <div class="form-group has-float-label select-search-group">
-                                        <v-select
-                                            v-model="search_params.brand"
-                                            multiple
-                                            :options="attributes.brands"
-                                            label="br_name"
-                                            :reduce="(brand) => brand.br_id"
-                                            placeholder="Choose Brand..."
-                                        ></v-select>
-                                        <label for="brand">Brand</label>
-                                    </div>
-                                    <!-- End :: Brand Select Box -->
-                                </div>
-                                <div class="col-md-12">
-                                    <!-- Start :: Style Select Box -->
-                                    <div class="form-group has-float-label select-search-group">
-                                        <v-select
-                                            v-model="search_params.style"
-                                            multiple
-                                            :options="attributes.styles"
-                                            label="full_name"
-                                            :reduce="(style) => style.stl_id"
-                                            placeholder="Choose Style..."
-                                        ></v-select>
-                                        <label for="style">Style</label>
-                                    </div>
-                                    <!-- End :: Style Select Box -->
-                                </div>
-                                <div class="col-md-12">
-                                    <!-- Start :: Order Select Box -->
-                                    <div class="form-group has-float-label select-search-group">
-                                        <v-select
-                                            v-model="search_params.order" multiple
-                                            :options="attributes.orders"
-                                            label="order_code"
-                                            :reduce="(order) => order.order_id"
-                                            placeholder="Choose Order..."
-                                        ></v-select>
-                                        <label for="order">Order</label>
-                                    </div>
-                                    <!-- End :: Order Select Box -->
-                                </div>
-                                <div class="col-md-12">
-                                    <!-- Start :: PO Number Input Box -->
-                                    <div class="form-group has-float-label select-search-group">
-                                        <v-select
-                                            v-model="search_params.po_no" multiple
-                                            :options="attributes.po_list"
-                                            label="po_no"
-                                            :reduce="(po) => po.po_id"
-                                            placeholder="Choose PO..."
-                                        ></v-select>
-                                        <label for="po_no">PO No.</label>
-                                    </div>
-                                    <!-- End :: PO Number Input Box -->
-                                </div>
-                                <div class="col-md-12">
+                                <div class="col-md-6">
                                     <div class="row">
                                         <div class="col-md-12">
                                             <div class="form-inline mb-3 mt-10">
@@ -223,9 +156,101 @@
                                             </div>
                                         </div>
                                     </div>
-                                    
-                                    
                                 </div>
+                                <!-- <div class="col-md-6">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="form-inline mb-4 mt-10">
+                                                <div class="">
+                                                    <label class="">
+                                                        &nbsp;
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="form-group has-float-label has-required select-search-group capitalize">
+                                                <v-select
+                                                    v-model="search_params.report_type"
+                                                    :options="getType"
+                                                    label="key"
+                                                    :reduce="(report_type) => report_type.value"
+                                                    placeholder="Choose report type..."
+                                                >
+                                                </v-select>
+                                                <label for="report_type">Report Type </label>
+                                            </div>
+                                            
+                                        </div>
+                                    </div>
+                                </div> -->
+                            </div>
+                        </div>
+
+                        <!-- Left Side End:: Search Input Fileds -->
+
+                        <!-- Right Side Start:: Report Type & Table Column Selection -->
+                        <div class="col-md-6">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <!-- Start :: Brand Select Box -->
+                                    <div class="form-group has-float-label select-search-group">
+                                        <v-select
+                                            v-model="search_params.brand"
+                                            multiple
+                                            :options="attributes.brands"
+                                            label="br_name"
+                                            :reduce="(brand) => brand.br_id"
+                                            placeholder="Choose Brand..."
+                                        ></v-select>
+                                        <label for="brand">Brand</label>
+                                    </div>
+                                    <!-- End :: Brand Select Box -->
+                                </div>
+                                <div class="col-md-12">
+                                    <!-- Start :: Style Select Box -->
+                                    <div class="form-group has-float-label select-search-group">
+                                        <v-select
+                                            v-model="search_params.style"
+                                            multiple
+                                            :options="attributes.styles"
+                                            label="full_name"
+                                            :reduce="(style) => style.stl_id"
+                                            placeholder="Choose Style..."
+                                        ></v-select>
+                                        <label for="style">Style</label>
+                                    </div>
+                                    <!-- End :: Style Select Box -->
+                                </div>
+                                <div class="col-md-12">
+                                    <!-- Start :: Order Select Box -->
+                                    <div class="form-group has-float-label select-search-group">
+                                        <v-select
+                                            v-model="search_params.order" multiple
+                                            :options="attributes.orders"
+                                            label="order_code"
+                                            :reduce="(order) => order.order_id"
+                                            placeholder="Choose Order..."
+                                        ></v-select>
+                                        <label for="order">Order</label>
+                                    </div>
+                                    <!-- End :: Order Select Box -->
+                                </div>
+                                <div class="col-md-12">
+                                    <!-- Start :: PO Number Input Box -->
+                                    <div class="form-group has-float-label select-search-group">
+                                        <v-select
+                                            v-model="search_params.po_no" multiple
+                                            :options="attributes.po_list"
+                                            label="po_no"
+                                            :reduce="(po) => po.po_id"
+                                            placeholder="Choose PO..."
+                                        ></v-select>
+                                        <label for="po_no">PO No.</label>
+                                    </div>
+                                    <!-- End :: PO Number Input Box -->
+                                </div>
+                                
                             </div>
                         </div>
                     </div>
@@ -233,11 +258,9 @@
                     <div class="row">
                         <div class="col">
                             <div class="form-group text-center pull-right">
-                                <button
-                                    type="button"
+                                <button type="button"
                                     class="btn btn-success"
-                                    @click="filter()"
-                                >
+                                    @click="filter()">
                                     <i class="fa fa-search"></i> Generate
                                 </button>
                             </div>
@@ -291,50 +314,46 @@
                         <div class="col-md-12 px-0">
 
                             <table class="table table-borderless "  style= "width:100%;">
-                                    <tr>
-                                        <td>
+                                <tr>
+                                    <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
                                             <input id="orderSearch" type="text" class="text form-control " placeholder="Order" v-model="searchOrder" @input="updateCheckall" >
                                             <label for="orderSearch" >Order No : </label>
                                         </div>
-                                        </td>
-                                        <td>
+                                    </td>
+                                    <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
                                             <input id="searchBrand" type="text" class="text form-control " placeholder="Brand" v-model="searchBrand" @input="updateCheckall" >
                                             <label for="searchBrand" >Brand : </label>
                                         </div>
-                                        </td>
-                                        <td>
+                                    </td>
+                                    <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
                                             <input id="searchStyle" type="text" class="text form-control " placeholder="Style" v-model="searchStyle" @input="updateCheckall">
                                             <label for="searchStyle" >Style: </label>
                                         </div>
-                                        </td>
+                                    </td>
                                     
-                                        <td>
+                                    <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
                                             <input id="seasonPO" type="text" class="text form-control" placeholder="Season" v-model="searchPO" @input="updateCheckall">
                                             <label for="seasonPO" >PO No: </label>
                                         </div>
-                                        </td>
-                                      
-                                        <td>
+                                    </td>
+
+                                    <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
                                             <input id="searchSalesContract" type="text" class="text form-control" placeholder="Sales Contract" v-model="searchSalesContract" @input="updateCheckall">
                                             <label for="searchSalesContract" >Sales Contract : </label>
                                         </div>
-                                        </td>
-                                       
-                                        <td>
-                                       
-                                        </td>
-                                    </tr>
-                                    </table>
-                            <div
-                              
-                              class="table-responsive"
-                              style="max-height: calc(100vh - 190px)"
-                          >
+                                    </td>
+
+                                    <td>
+
+                                    </td>
+                                </tr>
+                            </table>
+                            <div class="table-responsive" style="max-height: calc(100vh - 190px)">
                             <table class="table table-bordered table-sm custom-table">
                                 <thead>
                                     <tr class="bg-primary sticky-top">
@@ -466,12 +485,11 @@ export default {
             search:"",
             urldata:"",
             comments:[
-            {'key':1,'value':'Price Ok'},
-            {'key':2,'value':'Price Not Ok'},
-            {'key':3,'value':'PO Split'},
-            {'key':4,'value':'PO Actual Shipment'},
-            {'key':5,'value':'PO 7 Days Early Shipment'},
-        ],
+                {'key':1,'value':'Price OK'},
+                {'key':2,'value':'Price Not OK'},
+                {'key':3,'value':'PO Split'},
+                {'key':4,'value':'PO Actual Shipment'},
+            ],
             tableData:[],
             showAttributes: {
                 unit: { show: false },
@@ -489,6 +507,7 @@ export default {
                 week: "",
                 from_date: "",
                 to_date: "",
+                report_type: "",
             },
             po_id:[],
             crtn_qty:[],
@@ -498,7 +517,11 @@ export default {
             searchBrand:"",
             searchPO:"",
             searchSalesContract:"",
-            errors:{}
+            errors:{},
+            getType: [
+                { key: "Not Sent To Commercial", value: "not_sent" },
+                { key: "Already Sent To Commercial", value: "sent_commercial" },
+            ],
         };
     },
     props: ['attributes'],

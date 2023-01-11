@@ -1121,7 +1121,7 @@ class BookingPiService
     {
         $input = $request->all();
         if($input['booking_category'] == 'Greige'){
-         
+
             $items = $this->bookingPiRepository->getOrderCostingList($input);
         }else{
             $items = $this->bookingPiRepository->getOrderPoCostingList($input);
@@ -1337,7 +1337,7 @@ class BookingPiService
                     $bd->total_booking_qty = $bd->booking_quantity;//Arman
                     $bd->total_booking_value = $bd->booking_value;
                     // $bd->total_booking_value = $bd->item_name == 'Thread' ? $bd->booking_value : number_format((float)$bd->total_booking_qty * $bd->booking_unit_price, 4, '.', '');
-                    
+
                     $bd->total_booking_consumption = number_format((float)$bd->booking_consumption, 4, '.', '');
                     $bd->total_pi_consumption = $bd->total_booking_consumption;
                     if($bd->item_name == 'Thread'){
@@ -1792,14 +1792,14 @@ class BookingPiService
                 $style_reference = DB::table('mr_style')->where('stl_id',$bd->mr_style_stl_id)->value('stl_product_name');
                 if($style_reference)
                 {
-                    $measurement = $k ? collect($size_measurements)->where('style_reference',$style_reference)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                    $measurement = $k == '0' ? collect($size_measurements)->where('style_reference',$style_reference)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : ($k ? collect($size_measurements)->where('style_reference',$style_reference)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '');
                     if(!$measurement)
                     {
-                        $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                        $measurement = $k == '0' ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() :  ($k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '');
                     }
                     if(!$measurement)
                     {
-                        $measurement = $k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                        $measurement = $k == '0' ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() :  ($k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '');
                     }
                     if($bd->item_name == 'Hidden Zipper')
                     {
@@ -1808,10 +1808,10 @@ class BookingPiService
                         $ps->size_length = $measurement ? $measurement->measurement : '';
                     }
                 }else{
-                    $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                    $measurement = $k == '0' ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() :  ($k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '');
                     if(!$measurement)
                     {
-                        $measurement = $k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                        $measurement = $k == '0' ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() :  ($k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '');
                     }
                     if($bd->item_name == 'Hidden Zipper')
                     {

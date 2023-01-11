@@ -1863,7 +1863,12 @@ class ProformaInvoiceController extends Controller
             )
             ->first();
 
-        $booking_no = $mr_booking_info->mr_booking_id;
+       // $booking_no = $mr_booking_info->mr_booking_id;
+
+        $booking_no = isset($mr_booking_info->mr_booking_id)
+        ? $mr_booking_info->mr_booking_id
+        : '';
+        
 
         $booking_master_info = DB::table("mr_booking_masters")
             ->where("mr_booking_id", $booking_no)

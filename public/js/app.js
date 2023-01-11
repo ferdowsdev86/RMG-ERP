@@ -134527,14 +134527,7 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                QTY\n                                            ")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      width: "80px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                UOM\n                                            ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.pi_information, function (pi_info_data, index) {
+  }, [_vm._v("\n                                                QTY\n                                            ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.pi_information, function (pi_info_data, index) {
     return _c("tr", {
       key: index
     }, [_c("td", [_c("input", {
@@ -134596,31 +134589,7 @@ var render = function render() {
           return _vm.calculatePiInfo(_vm.pi_information);
         }]
       }
-    })]), _vm._v(" "), _c("td", [_c("v-select", {
-      staticClass: "select-data",
-      attrs: {
-        options: _vm.resultData.uomList,
-        label: "measurement_short_name",
-        reduce: function reduce(measurement_short_name) {
-          return measurement_short_name.id;
-        },
-        placeholder: "UOM",
-        disabled: pi_info_data.check ? false : true,
-        autocomplete: "off"
-      },
-      on: {
-        input: function input($event) {
-          return _vm.calculatePiInfo(_vm.pi_information);
-        }
-      },
-      model: {
-        value: pi_info_data.imp_uom,
-        callback: function callback($$v) {
-          _vm.$set(pi_info_data, "imp_uom", $$v);
-        },
-        expression: "pi_info_data.imp_uom"
-      }
-    })], 1)]);
+    })])]);
   }), 0)])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
@@ -136485,14 +136454,7 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                QTY\n                                            ")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      width: "80px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                UOM\n                                            ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.pi_information, function (pi_info_data, index) {
+  }, [_vm._v("\n                                                QTY\n                                            ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.pi_information, function (pi_info_data, index) {
     return _c("tr", {
       key: index
     }, [_c("td", [_c("input", {
@@ -136554,31 +136516,7 @@ var render = function render() {
           return _vm.calculatePiInfo(_vm.pi_information);
         }]
       }
-    })]), _vm._v(" "), _c("td", [_c("v-select", {
-      staticClass: "select-data",
-      attrs: {
-        options: _vm.resultData.uomList,
-        label: "measurement_short_name",
-        reduce: function reduce(measurement_short_name) {
-          return measurement_short_name.id;
-        },
-        placeholder: "UOM",
-        disabled: pi_info_data.check ? false : true,
-        autocomplete: "off"
-      },
-      on: {
-        input: function input($event) {
-          return _vm.calculatePiInfo(_vm.pi_information);
-        }
-      },
-      model: {
-        value: pi_info_data.imp_uom,
-        callback: function callback($$v) {
-          _vm.$set(pi_info_data, "imp_uom", $$v);
-        },
-        expression: "pi_info_data.imp_uom"
-      }
-    })], 1)]);
+    })])]);
   }), 0)])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",

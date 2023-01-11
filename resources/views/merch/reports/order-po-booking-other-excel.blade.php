@@ -143,12 +143,32 @@
                     @if ($booking->greige_size != '') {{$booking->greige_size}} @else @if (isset($booking->size_id)) @if ($booking->size_id != null) {{ $size[$booking->size_id]->mr_product_pallete_name??'' }} @else {{
                     $booking->assort_size??'' }} @endif @endif @endif
                 </td>
-                <td style="font-size: 11px; border: 1px solid black;">
-                    {{-- @if ($buyer_id == 68) {{$details->pc_nine}} <br />
-                    @endif --}} @if (isset($booking->crl_id) && $booking->crl_id != '') @if ($color[$booking->crl_id]->clr_addt_name != '') {{$color[$booking->crl_id]->clr_addt_name??''}} @else {{ $color[$booking->crl_id]->clr_name??'' }}
-                    @endif @else @if (isset($booking->mr_material_color_id) && $booking->mr_material_color_id != 0) @if ($color[$booking->mr_material_color_id]->clr_addt_name != '')
-                    {{$color[$booking->mr_material_color_id]->clr_addt_name??''}} @else {{ $color[$booking->mr_material_color_id]->clr_name??'' }} @endif @endif @endif
-                </td>
+                <td>
+                    @if (isset($booking->crl_id) && $booking->crl_id != '')
+                        @if ($color[$booking->crl_id]->clr_addt_name != '')
+                            @if ($buyer_id == 68)
+                            {{$color[$booking->crl_id]->clr_addt_name??''}}
+                            @endif
+                            {{ $color[$booking->crl_id]->clr_name??'' }}
+                        @else
+                            {{ $color[$booking->crl_id]->clr_name??'' }}
+                        @endif 
+                        
+                    @else
+                        @if (isset($booking->mr_material_color_id) && $booking->mr_material_color_id != 0)
+                            @if ($color[$booking->mr_material_color_id]->clr_addt_name != '')
+                                @if ($buyer_id == 68)
+                                {{$color[$booking->mr_material_color_id]->clr_addt_name??''}}
+                                @endif
+                                
+                                {{ $color[$booking->mr_material_color_id]->clr_name??'' }}
+                            @else
+                                {{ $color[$booking->mr_material_color_id]->clr_name??'' }}
+                            @endif
+                        @endif
+                    @endif
+                    
+                </td>  
 
                 <td style="font-size: 11px; border: 1px solid black;">
                     @if ($booking->qty != '') {{ $booking->qty??0 }} @else {{ $booking->booking_qty??0 }} @endif

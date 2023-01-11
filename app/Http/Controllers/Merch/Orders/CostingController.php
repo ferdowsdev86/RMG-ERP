@@ -540,12 +540,7 @@ $term = "FOB";
                     ->orderBy('b.sl', 'asc')
                     ->get();
 
-                // ,'f.art_name'
-
-                // $data['costexcelview']=DB::table(mr_order_bom_costing_booking)
-                // dd($data['excelView']);
-
-                // dd($request->export);
+                
                 /// For Order download
              
                 if ($request->export == 'excel') {
@@ -554,11 +549,7 @@ $term = "FOB";
                     return Excel::download(new OrderCostingExport($data), $filename);
                 }
 
-                // if($request->export=='excel'){
-                //             $filename = 'Order-Costing';
-                //             $filename .= '.xlsx';
-                //             return Excel::download(new OrderCostingExport($data), $filename);
-                //         }
+
 
                 //dd($getColor);
                 return view('merch.order_bom.orderSingleView', $data);

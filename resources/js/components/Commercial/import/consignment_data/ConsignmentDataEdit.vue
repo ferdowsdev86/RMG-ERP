@@ -714,9 +714,9 @@
                                                 <th scope="col" style="width: 80px">
                                                     QTY
                                                 </th>
-                                                <th scope="col" style="width: 80px">
+                                                <!-- <th scope="col" style="width: 80px">
                                                     UOM
-                                                </th>
+                                                </th> -->
                                             </tr>
                                         </thead>
 
@@ -788,7 +788,7 @@
                                                         autocomplete="off"
                                                         :readonly="pi_info_data.check ? false : true" />
                                                 </td>
-                                                <td>
+                                                <!-- <td>
                                                     <v-select class="select-data " v-model="pi_info_data.imp_uom"
                                                         :options="resultData.uomList" label="measurement_short_name"
                                                         :reduce="(measurement_short_name) => measurement_short_name.id"
@@ -796,7 +796,7 @@
                                                         :disabled="pi_info_data.check ? false : true"
                                                         autocomplete="off">
                                                     </v-select>
-                                                </td>
+                                                </td> -->
                                             </tr>
                                         </tbody>
                                     </table>

@@ -83,7 +83,7 @@
         
         <div class="row">
             <div class="col">
-              <form role="form" method="get" action="{{ url("hr/timeattendance/leave-approval-list") }}" id="formReport">
+              <form role="form" method="get" action="{{ url('hr/timeattendance/leave-approval-list') }}" id="formReport">
                 
                 <div class="iq-card m-0" id="result-section"></div>
               </form>

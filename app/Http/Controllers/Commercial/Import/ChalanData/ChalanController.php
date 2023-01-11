@@ -1205,6 +1205,7 @@ class ChalanController extends Controller
                 ->where('bcp.btb_master_id', $request->btb_id)
                 ->where('a.pi_no', $request->pi_no)
                 ->orderBy('a.pi_no', 'ASC')
+                ->distinct('a.id')
                 ->get();
             $details_size = DB::table('cm_pi_size_details as a')
                 ->leftJoin('mr_material_color as b', 'a.clr_id', 'b.clr_id')

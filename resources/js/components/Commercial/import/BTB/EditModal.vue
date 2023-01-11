@@ -184,9 +184,9 @@
                                                           <label for="insurance_company" >Insurance Company</label>
                                                       </div>
                                                   </div>
-                                                  <div class="col-md-3 px-1 py-0 pb-3">
+                                                  <div class="col-md-7 px-1 py-0 pb-3">
                                                       <div class="form-group has-float-label">
-                                                          <textarea id="insurance_company_address" class="form-control" v-model="fields.insurance_company_address" autocomplete="off" style="height:80px !important;"></textarea>
+                                                          <input type="text" id="insurance_company_address" class="form-control" v-model="fields.insurance_company_address" autocomplete="off" />
                                                           <label for="insurance_company_address" >Insurance Company Address</label>
                                                       </div>
                                                   </div>
@@ -208,33 +208,31 @@
                                                               <th class="text-center">TOT L/C Amount<sup class="text-danger">*</sup></th>
                                                               <th class="text-center">Increase/Decrease<sup class="text-danger">*</sup></th>
                                                               <th class="text-center">Amount<sup class="text-danger">*</sup></th>
-                                                              <!-- <th class="text-center">Exchange Rate<sup class="text-danger">*</sup></th>
-                                                              <th class="text-center">Credit Report<sup class="text-danger">*</sup></th>
-                                                              <th class="text-center">Currency<sup class="text-danger">*</sup></th>
-                                                              <th class="text-center">Marine Cover No.<sup class="text-danger">*</sup></th>
-                                                              <th class="text-center">Marine Cover Date<sup class="text-danger">*</sup></th>
-                                                              <th class="text-center">LCA No.<sup class="text-danger">*</sup></th>
-                                                              <th class="text-center">Last Ship. Date<sup class="text-danger">*</sup></th>
-                                                              <th class="text-center">Expiry Date<sup class="text-danger">*</sup></th> -->
                                                           </tr>
                                                       </thead>
                                                       <tbody>
                                                           <tr  v-for="(btb_child,i) in fields.btb_child" :key="i">
                                                               <td>
+                                                                  <button type="button" :disabled="fields.mr_supplier_id ? false : true"
+                                                                          class="btn btn-xs btn-warning mr-2"
+                                                                          @click="showAmendPIList(i)"
+                                                                          data-toggle="tooltip"
+                                                                          data-placement="top"
+                                                                          :title="`Show Amend ${btb_child.amend_no} PI List`"
+                                                                          data-original-title="Show PI List"
+                                                                          >
+                                                                          <i class="ace-icon fa fa-th-list"></i>
+                                                                  </button>
                                                                   <button type="button" class="btn btn-xs btn-primary text-white mr-2"
                                                                       data-toggle="tooltip" data-placement="top" :title="`Add ${btb_child.amend_no} Amendmend Information`"
-                                                                      @click="editRow(btb_child,i)"
-                                                                      ><i
-                                                                          class="ace-icon fa fa-pencil bigger-120"
-                                                                      ></i
+                                                                      @click="editRow(btb_child,i)"><i class="ace-icon fa fa-pencil bigger-120"></i
                                                                   ></button>
-                                                                  <button type="button" v-if="i !== 0"  data-toggle="tooltip"
+                                                                  <button type="button"  data-toggle="tooltip"
                                                                   data-placement="top"
                                                                   title="Remove"
                                                                   data-original-title="Remove" class="btn btn-xs btn-danger" @click="removeChild(i)">
                                                                   <i class="ace-icon fa fa-trash"> </i>
                                                                   </button>
-
                                                               </td>
                                                               <td>
                                                                   <input type="hidden" v-model="btb_child.id" class="form-control" />
@@ -260,49 +258,30 @@
                                                                   <input type="text" v-model="btb_child.amount" @keyup="calculateTotalValue()" class="form-control text-right"  :class="errors[`btb_child.${i}.amount`] ? 'is-invalid' : ''" />
                                                                   <!-- <small v-if="errors[`btb_child.${i}.amount`]" class="text-danger">{{ errors[`btb_child.${i}.amount`][0] }}</small> -->
                                                               </td>
-                                                              <!-- <td>
-                                                                  <input type="text" v-model="btb_child.exchange_rate" class="form-control wd100 text-right"  :class="errors[`btb_child.${i}.exchange_rate`] ? 'is-invalid' : ''" />
-                                                              </td>
-                                                              <td>
-                                                                  <v-select v-model="btb_child.credit_report" :options="credit_report" class="wd100">
 
-                                                                  </v-select>
-                                                                  <small v-if="errors[`btb_child.${i}.credit_report`]" class="text-danger">{{ errors[`btb_child.${i}.credit_report`][0] }}</small>
-                                                              </td>
-                                                              <td>
-                                                                  <v-select v-model="btb_child.currency_id" :options="amend_currencies"  label="currency_name" :reduce="currency=>currency.id" placeholder="Select Currency" class="wd100">
-
-                                                                  </v-select>
-                                                                  <small v-if="errors[`btb_child.${i}.currency_id`]" class="text-danger">{{ errors[`btb_child.${i}.currency_id`][0] }}</small>
-                                                              </td>
-                                                              <td>
-                                                                  <input type="text" v-model="btb_child.marine_cover_no" class="form-control" style="width: 115px;"  :class="errors[`btb_child.${i}.marine_cover_no`] ? 'is-invalid' : ''" />
-                                                              </td>
-                                                              <td>
-                                                                  <input type="date" v-model="btb_child.marine_cover_date" class="form-control"  :class="errors[`btb_child.${i}.marine_cover_date`] ? 'is-invalid' : ''" />
-                                                                  </td>
-                                                              <td>
-                                                                  <input type="text" v-model="btb_child.lca_no" class="form-control wd100"  :class="errors[`btb_child.${i}.lca_no`] ? 'is-invalid' : ''" />
-                                                                  </td>
-                                                              <td>
-                                                                  <input type="date" v-model="btb_child.last_ship_date" class="form-control" style="width:110px"  :class="errors[`btb_child.${i}.last_ship_date`] ? 'is-invalid' : ''" />
-                                                              </td>
-                                                              <td>
-                                                                  <input type="date" v-model="btb_child.expiry_date" class="form-control"  :class="errors[`btb_child.${i}.expiry_date`] ? 'is-invalid' : ''" />
-                                                              </td> -->
                                                           </tr>
                                                           <tr>
                                                               <td>
-                                                                  <button type="button"
-                                                                  class="btn btn-xs btn-success"
-                                                                  @click="addMoreChild"
-                                                                  data-toggle="tooltip"
-                                                                  data-placement="top"
-                                                                  title="Add More"
-                                                                  data-original-title="Add More"
-                                                                  >
-                                                                  <i class="ace-icon fa fa-plus"></i>
-                                                                  </button>
+                                                                    <button type="button" v-if="pi_list.length > 0"
+                                                                        class="btn btn-xs btn-success mr-2"
+                                                                        @click="supplier_pi_modal = true"
+                                                                        data-toggle="tooltip"
+                                                                        data-placement="top"
+                                                                        title="Show PI List"
+                                                                        data-original-title="Show PI List"
+                                                                        >
+                                                                        <i class="ace-icon fa fa-th-list"></i>
+                                                                    </button>
+                                                                    <button type="button"
+                                                                        class="btn btn-xs btn-primary"
+                                                                        @click="addMoreChild"
+                                                                        data-toggle="tooltip"
+                                                                        data-placement="top"
+                                                                        title="Add More"
+                                                                        data-original-title="Add More"
+                                                                        >
+                                                                        <i class="ace-icon fa fa-plus"></i>
+                                                                    </button>
                                                               </td>
                                                               <td colspan="4"></td>
                                                               <td><input type="text" v-model="fields.total_amend_amount" class="form-control text-right" readonly /></td>
@@ -381,7 +360,7 @@
                   left: 0;">
                   <div class="modal-content" style="height: auto !important;">
                       <div class="modal-header">
-                          <h4 class="modal-title text-primary">Enter {{ editRowData.amend_no }} Amendmend Information</h4>
+                          <h4 class="modal-title text-primary">Amend {{ editRowData.amend_no }} Information</h4>
                       </div>
                       <form id="sampleModal">
                           <div class="modal-body" style="padding: 0px 15px;">
@@ -427,13 +406,13 @@
                                           </div>
                                           <small v-if="errorsRow.currency_id" class="text-danger">{{ errorsRow.currency_id }}</small>
                                       </div>
-                                     <div class="col-md-3 col-sm-4 pt-0 pb-3" v-if="fields.lc_status === 'Foreign'">
+                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                           <div class="form-group has-float-label">
                                               <input type="text" id="marine_cover_no" class="form-control" v-model="editRowData.marine_cover_no" autocomplete="off"  />
                                               <label for="marine_cover_no">Marine Cover No.</label>
                                           </div>
                                       </div>
-                                     <div class="col-md-3 col-sm-4 pt-0 pb-3" v-if="fields.lc_status === 'Foreign'">
+                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                           <div class="form-group has-float-label">
                                               <input type="date" id="marine_cover_date" class="form-control" v-model="editRowData.marine_cover_date" autocomplete="off"  />
                                               <label for="marine_cover_date">Marine Cover Date</label>
@@ -470,272 +449,657 @@
                   </div>
               </div>
           </div>
+
+          <!-- Start :: Old Amend PI List -->
+          <div id="splTrack-modal" v-if="amend_pi_modal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+              class="modal fade show" style="
+                  display: block;
+                  padding-left: 0px;
+                  background: rgba(0, 0, 0, 0.5);
+                  overflow: scroll;
+              " aria-modal="true">
+              <div role="document" class="modal-dialog modal-xl" style="width: 1050px !important;margin: 50px auto;
+                  left: 0;">
+                  <div class="modal-content" style="height: auto !important;">
+                      <div class="modal-header row m-0 bg-primary">
+                          <div class="col-md-12 p-0 m-0">
+                              <h4 class="modal-title text-white">
+                               Amend {{ amend_no }} PI List
+                              </h4>
+                          </div>
+                      </div>
+                      <form id="sampleModal">
+                          <div class="modal-body" style="
+                                  padding: 0px;
+                                 height: 50vh;overflow: scroll;
+                              ">
+                              <div class="container p-o">
+                                  <table class="table table-bordered m-0 c-table table-sm">
+                                      <thead>
+                                          <tr>
+                                              <th class="text-center sticky-head bg-primary" width="25px">SL</th>
+                                              <th class="text-center sticky-head bg-primary">PI No.</th>
+                                              <th class="text-center sticky-head bg-primary">PI Qty</th>
+                                              <th class="text-center sticky-head bg-primary">PI Value</th>
+                                              <th class="text-center sticky-head bg-primary">Check</th>
+                                          </tr>
+                                      </thead>
+                                      <tbody>
+                                          <tr v-show="!amend_pi_list.length">
+                                              <td colspan="10" class="text-center text-danger">
+                                                  No Records Found
+                                              </td>
+                                          </tr>
+                                          <tr v-show="amend_pi_list.length" v-for="(pi, i) in amendPIList" :key="i">
+                                              <td class="text-center">
+                                                  {{ i + 1 }}
+                                              </td>
+                                              <td class="text-left">
+                                                  {{ pi.pi_no }}
+                                              </td>
+                                              <td class="text-center">
+                                                  {{ pi.total_pi_qty }}
+                                              </td>
+                                              <td class="text-right">
+                                                  {{ pi.total_pi_value }}
+                                              </td>
+                                              <td class="text-center">
+                                                  <input type="checkbox" :checked="pi.checked" @change="changeAmendPICheckedStatus(pi)"
+                                                      name="pi_no" :id="`pi_no_${pi.pi_id}`" />
+                                              </td>
+                                          </tr>
+                                      </tbody>
+                                  </table>
+                              </div>
+                          </div>
+                          <div style="border-top: 1px solid #d7dbda;padding: 10px;text-align: right;">
+                              <table class="table table-borderless m-0 c-table table-sm">
+                                  <tbody>
+                                      <tr>
+                                          <td width="25%"></td>
+                                          <td width="50%">
+                                              <div class="col-md-12 p-0">
+                                                  <div class="row">
+                                                      <div class="col-md-5">
+                                                          <div class="form-group has-float-label m-0">
+                                                              <label for="total_qty" >Total Qty</label>
+                                                              <input type="text" id="total_qty" class="form-control text-right" v-model="total_amend_pi_qty" autocomplete="off" readonly />
+                                                          </div>
+                                                      </div>
+                                                      <div class="col-md-2"></div>
+                                                      <div class="col-md-5">
+                                                          <div class="form-group has-float-label m-0">
+                                                              <label for="total_qty" >Total Value</label>
+                                                              <input type="text" id="total_qty" class="form-control text-right" v-model="total_amend_pi_value" autocomplete="off" readonly />
+                                                          </div>
+                                                      </div>
+                                                  </div>
+                                              </div>
+                                          </td>
+                                          <td width="25%">
+                                              <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                                :disabled="amendCloseBtn"  @click="amend_pi_modal = false">
+                                                  Close
+                                              </button>
+                                              <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                                 :disabled="amendConfirmBtn"  @click="confirmSelectedAmendPI()">
+                                                  Confirm
+                                              </button>
+                                          </td>
+                                      </tr>
+                                  </tbody>
+                              </table>
+                          </div>
+                      </form>
+                  </div>
+              </div>
+          </div>
+          <!-- End :: Old Amend PI List -->
+
+          <!-- Start :: New Amend PI List -->
+          <div id="splTrack-modal" v-if="supplier_pi_modal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+              class="modal fade show" style="
+                  display: block;
+                  padding-left: 0px;
+                  background: rgba(0, 0, 0, 0.5);
+                  overflow: scroll;
+              " aria-modal="true">
+              <div role="document" class="modal-dialog modal-xl" style="width: 1050px !important;margin: 50px auto;
+                  left: 0;">
+                  <div class="modal-content" style="height: auto !important;">
+                      <div class="modal-header row m-0 bg-primary">
+                          <div class="col-md-8 p-0 m-0">
+                              <h4 class="modal-title text-white">
+                               {{ fields.mr_supplier }} PI List
+                              </h4>
+                          </div>
+                          <div class="icon-input col-md-4 p-0 m-0">
+                              <input class="form-control float-right bg-white" style="width: 250px" type="text"
+                                  v-model="searchValue" placeholder="Search..." />
+                              <i class="fa fa-search"></i>
+                          </div>
+                      </div>
+                      <form id="sampleModal">
+                          <div class="modal-body" style="
+                                  padding: 0px;
+                                 height: 50vh;overflow: scroll;
+                              ">
+                              <div class="container p-o">
+                                  <table class="table table-bordered m-0 c-table table-sm">
+                                      <thead>
+                                          <tr>
+                                              <th class="text-center sticky-head bg-primary" width="25px">SL</th>
+                                              <th class="text-center sticky-head bg-primary">PI No.</th>
+                                              <th class="text-center sticky-head bg-primary">PI Qty</th>
+                                              <th class="text-center sticky-head bg-primary">PI Value</th>
+                                              <th class="text-center sticky-head bg-primary" style="padding-bottom: 0px;display: flex;justify-content: center;">
+                                                  <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll()' />
+                                              </th>
+                                          </tr>
+                                      </thead>
+                                      <tbody>
+                                          <tr v-show="!pi_list.length">
+                                              <td colspan="10" class="text-center text-danger">
+                                                  No Records Found
+                                              </td>
+                                          </tr>
+                                          <tr v-show="pi_list.length" v-for="(pi, i) in piList" :key="i">
+                                              <td class="text-center">
+                                                  {{ i + 1 }}
+                                              </td>
+                                              <td class="text-left">
+                                                  {{ pi.pi_no }}
+                                              </td>
+                                              <td class="text-center">
+                                                  {{ pi.total_pi_qty }}
+                                              </td>
+                                              <td class="text-right">
+                                                  {{ pi.total_pi_value }}
+                                              </td>
+                                              <td class="text-center">
+                                                  <input type="checkbox" v-model="checkedPI" :value="pi.pi_id" @change="updateCheckAll"
+                                                      name="pi_no" :id="`pi_no_${pi.pi_id}`" />
+                                              </td>
+                                          </tr>
+                                      </tbody>
+                                  </table>
+                              </div>
+                          </div>
+                          <div style="border-top: 1px solid #d7dbda;padding: 10px;text-align: right;">
+                              <table class="table table-borderless m-0 c-table table-sm">
+                                  <tbody>
+                                      <tr>
+                                          <td width="25%"></td>
+                                          <td width="50%">
+                                              <div class="col-md-12 p-0">
+                                                  <div class="row">
+                                                      <div class="col-md-5">
+                                                          <div class="form-group has-float-label m-0">
+                                                              <label for="total_qty" >Total Qty</label>
+                                                              <input type="text" id="total_qty" class="form-control text-right" v-model="total_pi_qty" autocomplete="off" readonly />
+                                                          </div>
+                                                      </div>
+                                                      <div class="col-md-2"></div>
+                                                      <div class="col-md-5">
+                                                          <div class="form-group has-float-label m-0">
+                                                              <label for="total_qty" >Total Value</label>
+                                                              <input type="text" id="total_qty" class="form-control text-right" v-model="total_pi_value" autocomplete="off" readonly />
+                                                          </div>
+                                                      </div>
+                                                  </div>
+                                              </div>
+                                          </td>
+                                          <td width="25%">
+                                              <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                                  @click="supplier_pi_modal = false">
+                                                  Close
+                                              </button>
+                                              <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                                  @click="confirmSelectedPI()">
+                                                  Confirm
+                                              </button>
+                                          </td>
+                                      </tr>
+                                  </tbody>
+                              </table>
+
+                          </div>
+                      </form>
+                  </div>
+              </div>
+          </div>
+          <!-- End :: New Amend PI List -->
       </div>
   </template>
 
   <script>
-  export default {
-      name:"EditModal",
-      props:['item','amend_currencies','btb_from_dates','lc_types','index'],
-      data(){
-          return {
-              editRowDataModal:false,
-              fields:{
-                  id:"",
-                  file_id:"",
-                  file_no:"",
-                  lc_status:"Foreign",
-                  bank:"",
-                  bank_id:"",
-                  branch_name:"",
-                  bank_branch_id:"",
-                  lc_number:"",
-                  lc_date:"",
-                  item_id:[],
-                  item:"",
-                  mr_supplier_id:"",
-                  mr_supplier:"",
-                  lc_currency:'USD',
-                  lc_period:"",
-                  from_date_id:"",
-                  bl_date:"",
-                  airway_bl_date:"",
-                  interest_type:2,
-                  lc_type_id:"",
-                  supplier_period:"",
-                  remarks:"",
-                  bbk_reference_no:"",
-                  cancel_amount:"",
-                  cancel_date:"",
-                  close_date:"",
-                  insurance_company:"",
-                  insurance_company_address:"",
-                  btb_child:[{
-                      id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
-                      amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
-                      marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
-                      }],
-                  total_amend_amount:"",
-                  lc_open_charge:"",
-                  stamp_charge:"",
-                  credit_report_charge:"",
-                  vat_on_credit_report_charge:"",
-                  lc_clause_charge:"",
-                  dc_amendment_charge:"",
-                  minimum_charge:""
-              },
-              lc_currencies:['USD','BDT'],
-              lc_interest:[{'key':1,'value':'With Interest'},{'key':2,'value':'Without Interest'}],
-              lcStatus:[{'key':'Local','value':'Local'},{'key':'Foreign','value':'Foreign'}],
-              amend_reason:['New','Increase','Decrease','Others'],
-              credit_report:['Yes','No'],
-              periods:['30','90','120','180','360'],
-              errors:{},
-              editRowData:{},
-              errorsRow:{}
-          }
-      },
-      created(){
-          this.fields.id= this.item.id;
-          this.fields.file_id= this.item.file_id;
-          this.fields.file_no= this.item.file.file_no;
-          this.fields.lc_status= this.item.lc_status;
-          this.fields.bank= this.item.bank.bank_name;
-          this.fields.bank_id= this.item.bank_id;
-          this.fields.branch_name= this.item.bank_branch ? this.item.bank_branch.branch_name : '';
-          this.fields.bank_branch_id= this.item.bank_branch_id;
-          this.fields.lc_number= this.item.lc_number;
-          this.fields.lc_date= this.item.lc_date;
-          this.fields.item_id = this.item.item_id;
-          this.fields.item= this.item.item;
-          this.fields.mr_supplier_id= this.item.mr_supplier_id;
-          this.fields.mr_supplier= this.item.supplier.sup_name;
-          this.fields.lc_currency= this.item.lc_currency;
-          this.fields.lc_period= this.item.lc_period;
-          this.fields.from_date_id= this.item.from_date_id;
-          this.fields.bl_date= this.item.bl_date;
-          this.fields.airway_bl_date= this.item.airway_bl_date;
-          this.fields.interest_type= parseInt(this.item.interest_type);
-          this.fields.lc_type_id= this.item.lc_type_id;
-          this.fields.supplier_period= this.item.supplier_period;
-          this.fields.remarks= this.item.remarks;
-          this.fields.bbk_reference_no= this.item.bbk_reference_no;
-          this.fields.cancel_amount= this.item.cancel_amount;
-          this.fields.cancel_date= this.item.cancel_date;
-          this.fields.close_date= this.item.close_date;
-          this.fields.btb_child = this.item.btb_child;
-          this.fields.total_amend_amount= this.item.total_amend_amount;
-          this.fields.lc_open_charge= this.item.lc_open_charge;
-          this.fields.stamp_charge= this.item.stamp_charge;
-          this.fields.credit_report_charge= this.item.credit_report_charge;
-          this.fields.vat_on_credit_report_charge= this.item.vat_on_credit_report_charge;
-          this.fields.lc_clause_charge= this.item.lc_clause_charge;
-          this.fields.dc_amendment_charge= this.item.dc_amendment_charge;
-          this.fields.minimum_charge = this.item.minimum_charge;
-          this.fields.insurance_company=this.item.insurance_company;
-          this.fields.insurance_company_address=this.item.insurance_company_address;
-          this.setInsuranceCompanyInfo();
-      },
-      methods:{
-          setInsuranceCompanyInfo()
-          {
-              if(this.fields.lc_status === "Foreign")
-              {
-                  this.fields.insurance_company = "SONAR BANGLA INSURANCE LIMITED";
-                  this.fields.insurance_company_address = "Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000";
-              }else{
-                  this.fields.insurance_company = "";
-                  this.fields.insurance_company_address = "";
-              }
-          },
-          addMoreChild()
-          {
+    export default {
+        name:"EditModal",
+        props:['item','amend_currencies','btb_from_dates','lc_types','index'],
+        data(){
+            return {
+                editRowDataModal:false,
+                amend_pi_modal:false,
+                supplier_pi_modal:false,
+                isCheckAll: false,
+                amend_pi_list:[],
+                pi_list:[],
+                checkedPI: [],
+                amend_no:"",
+                amend_index:"",
+                searchValue: "",
+                total_amend_pi_qty:0,
+                total_amend_pi_value:0,
+                total_pi_qty:0,
+                total_pi_value:0,
+                fields:{
+                    id:"",
+                    file_id:"",
+                    file_no:"",
+                    lc_status:"Foreign",
+                    bank:"",
+                    bank_id:"",
+                    branch_name:"",
+                    bank_branch_id:"",
+                    lc_number:"",
+                    lc_date:"",
+                    item_id:[],
+                    item:"",
+                    mr_supplier_id:"",
+                    mr_supplier:"",
+                    lc_currency:'USD',
+                    lc_period:"",
+                    from_date_id:"",
+                    bl_date:"",
+                    airway_bl_date:"",
+                    interest_type:2,
+                    lc_type_id:"",
+                    supplier_period:"",
+                    remarks:"",
+                    bbk_reference_no:"",
+                    cancel_amount:"",
+                    cancel_date:"",
+                    close_date:"",
+                    insurance_company:"",
+                    insurance_company_address:"",
+                    btb_child:[{
+                        id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
+                        amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
+                        marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
+                        }],
+                    total_amend_amount:"",
+                    lc_open_charge:"",
+                    stamp_charge:"",
+                    credit_report_charge:"",
+                    vat_on_credit_report_charge:"",
+                    lc_clause_charge:"",
+                    dc_amendment_charge:"",
+                    minimum_charge:""
+                },
+                lc_currencies:['USD','BDT'],
+                lc_interest:[{'key':1,'value':'With Interest'},{'key':2,'value':'Without Interest'}],
+                lcStatus:[{'key':'Local','value':'Local'},{'key':'Foreign','value':'Foreign'}],
+                amend_reason:['New','Increase','Decrease','Others'],
+                credit_report:['Yes','No'],
+                periods:['0','30','90','120','180','360'],
+                errors:{},
+                editRowData:{},
+                errorsRow:{},
+                amendCloseBtn:false,
+                amendConfirmBtn:false,
+            }
+        },
+        created(){
+            this.fields.id= this.item.id;
+            this.fields.file_id= this.item.file_id;
+            this.fields.file_no= this.item.file.file_no;
+            this.fields.lc_status= this.item.lc_status;
+            this.fields.bank= this.item.bank.bank_name;
+            this.fields.bank_id= this.item.bank_id;
+            this.fields.branch_name= this.item.bank_branch ? this.item.bank_branch.branch_name : '';
+            this.fields.bank_branch_id= this.item.bank_branch_id;
+            this.fields.lc_number= this.item.lc_number;
+            this.fields.lc_date= this.item.lc_date;
+            this.fields.item_id = this.item.item_id;
+            this.fields.item= this.item.item;
+            this.fields.mr_supplier_id= this.item.mr_supplier_id;
+            this.fields.mr_supplier= this.item.supplier.sup_name;
+            this.fields.lc_currency= this.item.lc_currency;
+            this.fields.lc_period= this.item.lc_period;
+            this.fields.from_date_id= this.item.from_date_id;
+            this.fields.bl_date= this.item.bl_date;
+            this.fields.airway_bl_date= this.item.airway_bl_date;
+            this.fields.interest_type= parseInt(this.item.interest_type);
+            this.fields.lc_type_id= this.item.lc_type_id;
+            this.fields.supplier_period= this.item.supplier_period;
+            this.fields.remarks= this.item.remarks;
+            this.fields.bbk_reference_no= this.item.bbk_reference_no;
+            this.fields.cancel_amount= this.item.cancel_amount;
+            this.fields.cancel_date= this.item.cancel_date;
+            this.fields.close_date= this.item.close_date;
+            this.fields.btb_child = this.item.btb_child;
+            this.fields.total_amend_amount= this.item.total_amend_amount;
+            this.fields.lc_open_charge= this.item.lc_open_charge;
+            this.fields.stamp_charge= this.item.stamp_charge;
+            this.fields.credit_report_charge= this.item.credit_report_charge;
+            this.fields.vat_on_credit_report_charge= this.item.vat_on_credit_report_charge;
+            this.fields.lc_clause_charge= this.item.lc_clause_charge;
+            this.fields.dc_amendment_charge= this.item.dc_amendment_charge;
+            this.fields.minimum_charge = this.item.minimum_charge;
+            this.fields.insurance_company=this.item.insurance_company;
+            this.fields.insurance_company_address=this.item.insurance_company_address;
+            this.setInsuranceCompanyInfo();
+        },
+        computed:{
+            piList() {
+                let resultArray = this.pi_list;
+                if (this.searchValue != "" && this.searchValue) {
+                    resultArray = resultArray.filter((item) => {
+                        return (
+                            item.pi_no
+                                ?.toLowerCase()
+                                .includes(this.searchValue.toLowerCase().trim())
+                        );
+                    });
+                }
+                return resultArray;
+            },
+            amendPIList()
+            {
+                return this.amend_pi_list;
+            }
+        },
+        methods:{
+            setInsuranceCompanyInfo()
+            {
+                if(this.fields.lc_status === "Foreign")
+                {
+                    this.fields.insurance_company = "SONAR BANGLA INSURANCE LIMITED";
+                    this.fields.insurance_company_address = "Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000";
+                }else{
+                    this.fields.insurance_company = "";
+                    this.fields.insurance_company_address = "";
+                }
+            },
+            showAmendPIList(index)
+            {
+                this.amend_pi_list = [];
+                this.amend_no      = this.fields.btb_child[index].amend_no;
+                this.amend_index   = index;
+                this.amend_pi_list = this.fields.btb_child[index].pi_id;
+                this.amend_pi_modal = true;
+                this.calculateCheckedAmendPIValue();
+            },
+            changeAmendPICheckedStatus(pi)
+            {
+                    pi.checked = !pi.checked;
+                    let total_checked = 0;
+                    Object.values(this.amend_pi_list).forEach((item) => {
+                        if(item.checked)
+                        {
+                            total_checked++;
+                        }
+                    });
+                    if(parseInt(total_checked) < 1)
+                    {
+                        this.amendCloseBtn = true;
+                        this.amendConfirmBtn = true;
+                        $.notify("At least one PI should be checked!", "error");
+                    }else{
+                        this.amendCloseBtn = false;
+                        this.amendConfirmBtn = false;
+                    }
 
-              this.fields.btb_child.push({id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
-                      amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
-                      marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""});
-              const amend_index = this.fields.btb_child.length - 1;
-              const params = {
-                  file_id:this.fields.file_id,
-                  mr_supplier_id:this.fields.mr_supplier_id,
-                  item_id:this.fields.item_id,
-              }
-              axios.post('btb/file-and-supplier-wise-pi-data',params)
-              .then(res => {
-                  if(res.data.total_pi_value)
-                  {
-                      this.fields.btb_child[amend_index].pi_id = res.data.pi_id;
-                      this.fields.btb_child[amend_index].amend_no = amend_index;
-                      this.fields.btb_child[amend_index].amend_date = res.data.current_date;
-                      this.fields.btb_child[amend_index].amend_value = res.data.total_pi_value;
-                      this.fields.btb_child[amend_index].amount = res.data.total_pi_value;
-                      this.fields.btb_child[amend_index].credit_report = 'No';
-                      this.fields.btb_child[amend_index].last_ship_date = res.data.last_shipment_date;
-                      // this.fields.btb_child[amend_index].expiry_date = res.data.expiry_date;
-                      this.fields.btb_child[amend_index].amend_reason = 'Increase';
-                      this.calculateTotalValue();
-                  }else{
-                      // $.notify('No PI Data Found','error');
-                      // this.fields.btb_child.splice(amend_index, 1);
-                      this.fields.btb_child[amend_index].amend_no = amend_index;
-                      this.fields.btb_child[amend_index].amend_date = res.data.current_date;
-                      this.fields.btb_child[amend_index].amend_reason = 'Decrease';
-                      this.fields.btb_child[amend_index].credit_report = 'No';
-                  }
-              })
-              .catch(err=>{
-                  console.log(err);
-              });
-          },
-          removeChild(index)
-          {
-              if (this.fields.btb_child.length !== 1) {
-                  this.fields.btb_child.splice(index, 1);
-                  this.calculateTotalValue();
-              }
-          },
+                    this.calculateCheckedAmendPIValue();
+            },
+            calculateCheckedAmendPIValue()
+            {
 
-          setAmendAmount(i){
-              if (this.fields.btb_child[i].amend_reason) {
-                  this.fields.btb_child[i].amount = parseFloat(this.fields.btb_child[i].amend_value).toFixed(2);
-                  this.calculateTotalValue();
-              }
-          },
-          calculateTotalValue()
-          {
-              let sum_value = 0;
-              Object.values(this.fields.btb_child).forEach((item) => {
-                  if(item.amend_reason === 'Decrease')
-                  {
-                      sum_value -= item.amount ? parseFloat(item.amount) : 0;
-                  }else{
-                      sum_value += item.amount ? parseFloat(item.amount) : 0;
-                  }
+                this.total_amend_pi_qty = 0;
+                this.total_amend_pi_value = 0;
+                if (this.amend_pi_list.length > 0) {
+                    Object.values(this.amend_pi_list).forEach((item) => {
+                            if(item.checked)
+                            {
+                                this.total_amend_pi_qty += parseFloat(item.total_pi_qty);
+                                this.total_amend_pi_value += parseFloat(item.total_pi_value);
+                            }
+                    });
+                    this.total_amend_pi_value = (this.total_amend_pi_value).toFixed(2);
+                }
+            },
+            confirmSelectedAmendPI()
+            {
+                if (this.amend_pi_list.length > 0) {
+                    let total_checked = 0;
+                    Object.values(this.amend_pi_list).forEach((item) => {
+                        if(item.checked)
+                        {
+                            total_checked++;
+                        }
+                    });
+                    if(total_checked > 0)
+                    {
+                        this.fields.btb_child[this.amend_index].amend_value = parseFloat(this.total_amend_pi_value).toFixed(2);
+                        this.fields.btb_child[this.amend_index].amount = parseFloat(this.total_amend_pi_value).toFixed(2);
+                        this.calculateTotalValue();
+                        this.amend_pi_modal = false;
+                    }else {
+                        $.notify("Please checked at least one PI!", "error");
+                    }
 
-              });
-              this.fields.total_amend_amount = parseFloat(sum_value).toFixed(2);
-          },
+                }
+            },
 
-          updateData(){
-              axios.post('btb/update',this.fields)
-              .then(res => {
-                  if(res.data.status === true)
-                  {
+            addMoreChild()
+            {
 
-                      $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
-                      this.$emit('update',res.data);
-                  }else{
-                      this.errors = res.data.errors;
-                  }
-              })
-              .catch(err=>{
-                  console.log(err);
-              });
-          },
-          setAmendAmount(i)
-          {
-              this.fields.btb_child[i].amount = parseFloat(this.fields.btb_child[i].amend_value).toFixed(2);
-              this.calculateTotalValue();
-          },
-          editRow(btb_child,index)
-          {
-              if(btb_child.amend_no && btb_child.amend_date && btb_child.amend_value && btb_child.amend_reason && btb_child.amount)
-              {
-                  this.errorsRow = {};
-                  this.editRowData={};
-                  this.editRowData = btb_child;
-                  this.editRowData.index = index;
-                  this.editRowDataModal = true;
-              }else{
-                   $.notify('Fill up amendmend information first!','error');
-              }
+                this.fields.btb_child.push({id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
+                        amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
+                        marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""});
+                const amend_index = this.fields.btb_child.length - 1;
+                const params = {
+                    file_id:this.fields.file_id,
+                    mr_supplier_id:this.fields.mr_supplier_id,
+                    item_id:this.fields.item_id,
+                }
+                axios.post('btb/file-and-supplier-wise-pi-data',params)
+                .then(res => {
+                    if(res.data.total_pi_value)
+                    {
+                        this.pi_list = [];
+                        this.checkedPI = [];
+                        this.fields.btb_child[amend_index].amend_no = amend_index > 0 ? parseInt(this.fields.btb_child[amend_index - 1].amend_no) + 1 : 0;
+                        this.fields.btb_child[amend_index].amend_date = res.data.current_date;
+                        this.fields.btb_child[amend_index].credit_report = 'No';
+                        this.fields.btb_child[amend_index].last_ship_date = res.data.last_shipment_date;
+                        this.fields.btb_child[amend_index].amend_reason = 'Increase';
+                        this.pi_list = res.data.pi_data;
+                        this.supplier_pi_modal = true;
+                    }else{
+                        // $.notify('No PI Data Found','error');
+                        // this.fields.btb_child.splice(amend_index, 1);
+                        this.fields.btb_child[amend_index].amend_no = amend_index > 0 ? parseInt(this.fields.btb_child[amend_index - 1].amend_no) + 1 : 0;
+                        this.fields.btb_child[amend_index].amend_date = res.data.current_date;
+                        this.fields.btb_child[amend_index].amend_reason = 'Decrease';
+                        this.fields.btb_child[amend_index].credit_report = 'No';
+                    }
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+            },
+            removeChild(index)
+            {
+                // if (this.fields.btb_child.length !== 1) {
+                    this.fields.btb_child.splice(index, 1);
+                    this.calculateTotalValue();
+                // }
+            },
 
-          },
-          updateRowData()
-          {
-              this.errorsRow = {
-                  credit_report:'',
-                  currency_id:'',
-                  last_ship_date:'',
-                  expiry_date:'',
-              };
-              if(!this.editRowData.credit_report)
-              {
-                  this.errorsRow.credit_report = "The field is required";
-              }
-              if(!this.editRowData.currency_id)
-              {
-                  this.errorsRow.currency_id = "The field is required";
-              }
-              if(!this.editRowData.last_ship_date)
-              {
-                  this.errorsRow.last_ship_date = "The field is required";
-              }
-              if(!this.editRowData.expiry_date)
-              {
-                  this.errorsRow.expiry_date = "The field is required";
-              }
-              if(this.editRowData.credit_report && this.editRowData.currency_id && this.editRowData.last_ship_date && this.editRowData.expiry_date)
-              {
-                  this.errorsRow = {};
-                  const index = this.editRowData.index;
-                  this.fields.btb_child[index].credit_report = this.editRowData.credit_report;
-                  this.fields.btb_child[index].currency_id = this.editRowData.currency_id;
-                  if(this.fields.lc_status === 'Foreign')
-                  {
-                      this.fields.btb_child[index].marine_cover_no = this.editRowData.marine_cover_no;
-                      this.fields.btb_child[index].marine_cover_date = this.editRowData.marine_cover_date;
-                  }
-                  this.fields.btb_child[index].lca_no = this.editRowData.lca_no;
-                  this.fields.btb_child[index].last_ship_date = this.editRowData.last_ship_date;
-                  this.fields.btb_child[index].expiry_date = this.editRowData.expiry_date;
-                  this.editRowDataModal = false;
-              }else{
-                  $.notify('Fill up the required field!','error');
-              }
+            checkAll(){
+                this.isCheckAll = !this.isCheckAll;
+                this.checkedPI = [];
+                if(this.isCheckAll){ // Check all
+                    Object.values(this.pi_list).forEach((item) => {
+                        this.checkedPI.push(item.pi_id);
+                    });
+                }else{
+                    Object.values(this.pi_list).forEach((item) => {
+                        this.checkedPI = [];
+                    });
+                }
+                this.calculateCheckedPIValue();
+            },
+            updateCheckAll()
+            {
+                if(this.pi_list.length === this.checkedPI.length){
+                    this.isCheckAll = true;
+                }else{
+                    this.isCheckAll = false;
+                }
+                this.calculateCheckedPIValue();
+            },
+            calculateCheckedPIValue()
+            {
+                this.total_pi_qty = 0;
+                this.total_pi_value = 0;
+                if (this.checkedPI.length > 0) {
+                    Object.values(this.checkedPI).forEach((item) => {
+                        let pi_data = this.pi_list.filter((pi) => {
+                            return parseInt(pi.pi_id) == parseInt(item);
+                        })[0];
+                        this.total_pi_qty += parseFloat(pi_data.total_pi_qty);
+                        this.total_pi_value += parseFloat(pi_data.total_pi_value);
+                    });
+                    this.total_pi_value = (this.total_pi_value).toFixed(2);
+                }
+            },
+            confirmSelectedPI() {
 
-          },
-      }
+                if (this.checkedPI.length > 0) {
+                    this.fields.btb_child[this.fields.btb_child.length - 1].pi_id = [];
+                    let amount = 0;
+                    Object.values(this.checkedPI).forEach((item) => {
+                        let pi_data = this.pi_list.filter((pi) => {
+                            return parseInt(pi.pi_id) == parseInt(item);
+                        })[0];
+                        pi_data.checked = true;
+                        this.fields.btb_child[this.fields.btb_child.length - 1].pi_id.push(pi_data);
+                        amount += parseFloat(pi_data.total_pi_value);
+                    });
+                    this.fields.btb_child[this.fields.btb_child.length - 1].amend_value = parseFloat(amount).toFixed(2);
+                    this.fields.btb_child[this.fields.btb_child.length - 1].amount = parseFloat(amount).toFixed(2);
+                    this.calculateTotalValue();
+                    this.supplier_pi_modal = false;
+                } else {
+                    this.po_list = [];
+                    $.notify("Please checked at least one PI!", "error");
+                }
+            },
+
+            setAmendAmount(i){
+                if (this.fields.btb_child[i].amend_reason) {
+                    this.fields.btb_child[i].amount = parseFloat(this.fields.btb_child[i].amend_value).toFixed(2);
+                    this.calculateTotalValue();
+                }
+            },
+            calculateTotalValue()
+            {
+                let sum_value = 0;
+                Object.values(this.fields.btb_child).forEach((item) => {
+                    if(item.amend_reason === 'Decrease')
+                    {
+                        sum_value -= item.amount ? parseFloat(item.amount) : 0;
+                    }else{
+                        sum_value += item.amount ? parseFloat(item.amount) : 0;
+                    }
+
+                });
+                this.fields.total_amend_amount = parseFloat(sum_value).toFixed(2);
+            },
+
+            updateData(){
+                axios.post('btb/update',this.fields)
+                .then(res => {
+                    if(res.data.status === true)
+                    {
+
+                        $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
+                        this.$emit('update',res.data);
+                    }else{
+                        this.errors = res.data.errors;
+                    }
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+            },
+            setAmendAmount(i)
+            {
+                this.fields.btb_child[i].amount = parseFloat(this.fields.btb_child[i].amend_value).toFixed(2);
+                this.calculateTotalValue();
+            },
+            editRow(btb_child,index)
+            {
+                // console.log(btb_child);
+                // if(btb_child.amend_no && btb_child.amend_date && btb_child.amend_value && btb_child.amend_reason && btb_child.amount)
+                // {
+                    this.errorsRow = {};
+                    this.editRowData={};
+                    this.editRowData = btb_child;
+                    this.editRowData.index = index;
+                    this.editRowDataModal = true;
+                // }else{
+                //     $.notify('Fill up amendmend information first!','error');
+                // }
+
+            },
+            updateRowData()
+            {
+                this.errorsRow = {
+                    credit_report:'',
+                    currency_id:'',
+                    last_ship_date:'',
+                    expiry_date:'',
+                };
+                if(!this.editRowData.credit_report)
+                {
+                    this.errorsRow.credit_report = "The field is required";
+                }
+                if(!this.editRowData.currency_id)
+                {
+                    this.errorsRow.currency_id = "The field is required";
+                }
+                if(!this.editRowData.last_ship_date)
+                {
+                    this.errorsRow.last_ship_date = "The field is required";
+                }
+                if(!this.editRowData.expiry_date)
+                {
+                    this.errorsRow.expiry_date = "The field is required";
+                }
+                if(this.editRowData.credit_report && this.editRowData.currency_id && this.editRowData.last_ship_date && this.editRowData.expiry_date)
+                {
+                    this.errorsRow = {};
+                    const index = this.editRowData.index;
+                    this.fields.btb_child[index].credit_report = this.editRowData.credit_report;
+                    this.fields.btb_child[index].currency_id = this.editRowData.currency_id;
+                    if(this.fields.lc_status === 'Foreign')
+                    {
+                        this.fields.btb_child[index].marine_cover_no = this.editRowData.marine_cover_no;
+                        this.fields.btb_child[index].marine_cover_date = this.editRowData.marine_cover_date;
+                    }
+                    this.fields.btb_child[index].lca_no = this.editRowData.lca_no;
+                    this.fields.btb_child[index].last_ship_date = this.editRowData.last_ship_date;
+                    this.fields.btb_child[index].expiry_date = this.editRowData.expiry_date;
+                    this.editRowDataModal = false;
+                }else{
+                    $.notify('Fill up the required field!','error');
+                }
+
+            },
+        }
 
   }
   </script>

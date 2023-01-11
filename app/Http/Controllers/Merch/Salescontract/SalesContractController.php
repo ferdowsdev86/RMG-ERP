@@ -1708,6 +1708,7 @@ class SalesContractController extends Controller
     //amendment store
     public function amendmentStore(Request $request)
     {
+        // dd($request->all());
         $validator = Validator::make($request->all(), [
             "total_contract_qty" => "required|max:45",
             "total_contract_value" => "required|max:45",
@@ -2146,6 +2147,11 @@ class SalesContractController extends Controller
                                                             $i
                                                         ]
                                                         : 0,
+                                                        "order_exfactory_date" =>
+                                                        $request
+                                                            ->order_delivery_date[
+                                                            $i
+                                                        ],
                                                 "cm_sales_contract_amend_id" =>
                                                     $request->amendment_id,
                                             ]

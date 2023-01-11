@@ -592,7 +592,7 @@
                                               <th class="text-center sticky-head bg-primary">PI No.</th>
                                               <th class="text-center sticky-head bg-primary">PI Qty</th>
                                               <th class="text-center sticky-head bg-primary">PI Value</th>
-                                              <th class="text-center sticky-head bg-primary" style="padding-bottom: 0px;display: flex;justify-content: center;">
+                                              <th class="text-center sticky-head bg-primary" style="padding-bottom: 0px;">
                                                   <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll()' />
                                               </th>
                                           </tr>

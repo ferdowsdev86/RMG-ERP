@@ -129078,9 +129078,7 @@ var render = function render() {
   }, [_vm._v("PI Value")]), _vm._v(" "), _c("th", {
     staticClass: "text-center sticky-head bg-primary",
     staticStyle: {
-      "padding-bottom": "0px",
-      display: "flex",
-      "justify-content": "center"
+      "padding-bottom": "0px"
     }
   }, [_c("input", {
     directives: [{
@@ -131305,9 +131303,7 @@ var render = function render() {
   }, [_vm._v("PI Value")]), _vm._v(" "), _c("th", {
     staticClass: "text-center sticky-head bg-primary",
     staticStyle: {
-      "padding-bottom": "0px",
-      display: "flex",
-      "justify-content": "center"
+      "padding-bottom": "0px"
     }
   }, [_c("input", {
     directives: [{

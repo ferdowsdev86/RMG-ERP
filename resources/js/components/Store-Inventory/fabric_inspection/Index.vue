@@ -2,7 +2,7 @@
     <div class="row">
         <div class="col-sm-12">
             <div class="panel panel-info">
-                
+
                 <v-app>
                     <v-main>
                         <!-- <v-container> -->
@@ -29,7 +29,7 @@
                                             <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Fabric Inspection" @click="inspectionAction(item, tableData.indexOf(item))">
                                                 <i class="las la-clipboard-list f-25" :class="item.shade && item.shrinkage_group ?'text-green':'text-yellow'"></i>
                                             </a>
-                                            
+
                                         </template>
 
                                     </v-data-table>
@@ -55,15 +55,15 @@
                                 <tbody>
                                     <tr>
                                         <td width="30%"><b>Roll No:</b> {{fields.roll_no}}</td>
-                                        
+
                                     </tr>
                                     <tr>
                                         <td width="70%"><b>Color:</b> {{fields.clr_id ?attributes.color[fields.clr_id].clr_name: ''}}</td>
-                                        
+
                                     </tr>
                                     <!-- <tr>
                                         <td width="70%" ><b>Style: </b></td>
-                                        
+
                                     </tr> -->
                                 </tbody>
                             </table>
@@ -94,7 +94,7 @@
                                     </div>
                                 </div>
                             </div>
-                         
+
                             <div class="row">
                                 <div class="col-3">
                                     <div class="form-group has-float-label " style="margin-bottom: 0px;">
@@ -148,7 +148,7 @@
                                     </div>
                                 </div>
                             </div>
-                        
+
                             <div class="row">
                                 <div class="col-3">
                                     <div class="form-group has-float-label " style="margin-bottom: 0px;">
@@ -168,7 +168,7 @@
                                         <label for="remarks">Remarks</label>
                                     </div>
                                 </div>
-                                
+
                             </div>
                         </div>
                         <hr class="">
@@ -178,7 +178,7 @@
                             </div>
                             <div class="col-sm-3">
                                 <div class="submit-invoice invoice-save-btn pull-right">
-                                    <button type="button" class="btn btn-outline-success" @click="save()"> <i class="fa fa-save"></i> Save </button> 
+                                    <button type="button" class="btn btn-outline-success" @click="save()"> <i class="fa fa-save"></i> Save </button>
                                 </div>
                             </div>
                         </div>
@@ -209,14 +209,30 @@
                         divider: true,
                         class: "custom-header-sl",
                     },
-                    // {
-                    //     text: "Invoice Roll",
-                    //     value: "supplier.sup_name",
-                    //     align: "center",
-                    //     filterable: true,
-                    //     divider: true,
-                    //     sortable: false
-                    // },
+                    {
+                        text: "Invoice No.",
+                        value: "imp_code",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                        sortable: false
+                    },
+                    {
+                        text: "Challan No.",
+                        value: "inv_no",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                        sortable: false
+                    },
+                    {
+                        text: "Supplier",
+                        value: "sup_name",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                        sortable: false
+                    },
                     {
                         text: "Factory Roll",
                         value: "roll_no",
@@ -283,7 +299,7 @@
                         filterable: true,
                         divider: true,
                     },
-                    
+
                     {
                         text: "Shrinkage Length",
                         value: "shrinkage_length",
@@ -380,11 +396,11 @@
             inspectionAction(item, key){
                 this.fields = item;
                 $("#inspectionDialog").modal('show');
-            }, 
+            },
             inputOnChange(item, type){
                 let beforeType = item['before_wash_'+type] !== ''?parseFloat(item['before_wash_'+type]):0;
                 let actWidth = item.act_width !== ''?parseFloat(item.act_width):0;
-                let type1 = item[type+'_1'] != ''?parseFloat(item[type+'_1']):0; 
+                let type1 = item[type+'_1'] != ''?parseFloat(item[type+'_1']):0;
                 let type2 = item[type+'_2'] != ''?parseFloat(item[type+'_2']):0;
                 let type3 = item[type+'_3'] != ''?parseFloat(item[type+'_3']):0;
                 let typeSum = parseFloat(parseFloat(type1) + parseFloat(type2) + parseFloat(type3));
@@ -419,9 +435,9 @@
             onSearchInput(){
                 // let roll = this.search;
                 // if(roll.length === 9){
-                    
+
                 // }
-                
+
             },
             row_classes(item){
                 // if(typeof item.editable !== 'undefined'){

@@ -20,7 +20,18 @@ class TransferShipmentScheduleController extends Controller
                                     return collect($buyer)->only(['b_id', 'b_name']);
                                 })->values();
         $data['brands']         = DB::table('mr_brand')->select('br_id', 'br_name')->get();
-        $data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
+        //$data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
+
+        $data['styles']  = DB::table('mr_style as s')
+        ->select([
+            "s.stl_id",
+            "s.stl_no",
+            DB::raw('CONCAT(s.stl_no,"-",se.se_name,"-",s.stl_year) AS full_name'),
+        ])
+        ->join('mr_season as se', 'mr_season_se_id', '=', 'se.se_id')
+        ->orderBy('s.stl_id', 'desc')
+        ->get();
+
         $data['orders']         = DB::table('mr_order_entry')
                                     ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
                                     ->select('order_id','order_code')
@@ -105,7 +116,7 @@ class TransferShipmentScheduleController extends Controller
                 END) as order_month'),
                 'b.order_year',
                 DB::raw('(CASE 
-                WHEN d.b_id = "68" THEN a.remarks 
+                WHEN d.b_id = "68" THEN a.others 
                 ELSE "" 
                 END) as dc_code_plant'),
                 DB::raw('false as checked'))
@@ -150,7 +161,6 @@ class TransferShipmentScheduleController extends Controller
             ->orderByDesc('a.po_ex_fty')
             ->get();
 
-           // dd(count($po_data));
 
            $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
            ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
@@ -197,7 +207,7 @@ class TransferShipmentScheduleController extends Controller
             $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
             return $q;
         });
-            //   dd( count($po_data));
+            
             $data['value'] = $po_data;
             $data['type'] = 'success';
         } catch (\Throwable $th) {
@@ -292,6 +302,11 @@ class TransferShipmentScheduleController extends Controller
         $ret['week_end'] = $dto->format('Y-m-d');
         return $ret;
     }
+    public function shipment_schedule_excel(Request $request)
+    {
+       
+    }
+    
     public function sent_commercial()
     {
         $data['unitList']       = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
@@ -299,8 +314,17 @@ class TransferShipmentScheduleController extends Controller
                                     return collect($buyer)->only(['b_id', 'b_name']);
                                 })->values();
         $data['brands']         = DB::table('mr_brand')->select('br_id', 'br_name')->get();
-        $data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
-        $data['orders']         = DB::table('mr_order_entry')
+       // $data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
+       $data['styles']  = DB::table('mr_style as s')
+        ->select([
+            "s.stl_id",
+            "s.stl_no",
+            DB::raw('CONCAT(s.stl_no,"-",se.se_name,"-",s.stl_year) AS full_name'),
+        ])
+        ->join('mr_season as se', 'mr_season_se_id', '=', 'se.se_id')
+        ->orderBy('s.stl_id', 'desc')
+        ->get();
+       $data['orders']         = DB::table('mr_order_entry')
                                     ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
                                     ->select('order_id','order_code')
                                     ->get();
@@ -385,7 +409,7 @@ class TransferShipmentScheduleController extends Controller
                 END) as order_month'),
                 'b.order_year',
                 DB::raw('(CASE 
-                WHEN d.b_id = "68" THEN a.remarks 
+                WHEN d.b_id = "68" THEN a.others 
                 ELSE "" 
                 END) as dc_code_plant'),
                 DB::raw('false as checked'))

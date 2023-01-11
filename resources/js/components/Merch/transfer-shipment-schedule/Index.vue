@@ -101,7 +101,7 @@
                                             v-model="search_params.style"
                                             multiple
                                             :options="attributes.styles"
-                                            label="stl_no"
+                                            label="full_name"
                                             :reduce="(style) => style.stl_id"
                                             placeholder="Choose Style..."
                                         ></v-select>
@@ -277,7 +277,20 @@
                         </div>
                     </div>
                     <div v-else class="row mx-1" style="overflow-x:scroll;">
-                        <div class="col-md-12 pb-3 text-right">
+                        <div class="col-md-6 pb-3">
+                            <!-- <a v-if="urldata"
+                            :href="urldata"
+                            target="_blank"
+                            class="btn btn-sm btn-info hidden-print"
+                            id="excel"
+                            data-toggle="tooltip"
+                            data-placement="top"
+                            title=""
+                            data-original-title="Excel Download"
+                            ><i class="fa fa-file-excel-o"></i
+                           ></a> -->
+                        </div>
+                        <div class="col-md-6 pb-3 text-right">
                             <button v-if="po_id.length" type="button" @click="dialogConfirm = true" class="btn btn-primary btn-sm" ><i class="ace-icon fa fa-share-square-o "></i> Send To Commercial</button>
                         </div>
                         
@@ -416,6 +429,7 @@ export default {
             isCheckAll: false,
             dialogConfirm: false,
             search:"",
+            urldata:"",
             comments:[
             {'key':1,'value':'Price Ok'},
             {'key':2,'value':'Price Not Ok'},
@@ -428,6 +442,7 @@ export default {
                 unit: { show: false },
                 buyer: { show: false },
             },
+            
             search_params: {
                 unit: [],
                 buyer: [],
@@ -552,6 +567,7 @@ export default {
         },
         filter() {
             let flag = false;
+            const query = $.param(this.search_params);
             if(this.search_params.buyer.length > 0)
             {
                 if(this.search_params.date_type === 'week')
@@ -584,8 +600,11 @@ export default {
                 .then(response => { 
                     if(response.data.type === 'success')
                     {
+
                         this.tableData = response.data.value;
+
                         this.loader = false;
+                        this.urldata = "/merch/transfer-shipment-schedule/report-data-excel?&"+query+'&sent_commercial=2';
                     }else{
                         $.notify(response.data.message, response.data.type);
                     }

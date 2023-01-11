@@ -128,7 +128,23 @@ class FabricInspectionController extends Controller
         try {
             DB::table('mbm_store_inventory.st_inspection_fabric')
             ->where('id', $request->id)
-            ->update($request->all());
+            ->update([
+                "before_wash_width" => $request->before_wash_width,
+                "before_wash_length" => $request->before_wash_length,
+                "length_1" => $request->length_1,
+                "length_2" => $request->length_2,
+                "length_3" => $request->length_3,
+                "width_1" => $request->width_1,
+                "width_2" => $request->width_2,
+                "width_3" => $request->width_3,
+                "avg_length" => $request->avg_length,
+                "avg_width" => $request->avg_width,
+                "shrinkage_length" => $request->shrinkage_length,
+                "shrinkage_width" => $request->shrinkage_width,
+                "shrinkage_group" => $request->shrinkage_group,
+                "shade" => $request->shade,
+                "remarks" => $request->remarks
+            ]);
             $data['type'] = 'success';
             $data['message'] = 'Successfully Updated inspection';
             return $data;

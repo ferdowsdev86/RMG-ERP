@@ -219,6 +219,15 @@ class ProformaInvoiceController extends Controller
             return $p;
         });
 
+        $import_child_info = DB::table("mbmcomm.import_child_pi as i")
+                        ->leftJoin(
+                            "cm_pi_details as pid",
+                            "i.cm_pi_details_id",
+                            "pid.id"
+                        )
+                        ->leftJoin("cm_pi_master as pi", "pid.pi_id", "pi.id")
+                        ->get()->groupBy('id',true);
+
         $supplier = supplier_by_id();
 
         return DataTables::of($data)
@@ -261,18 +270,12 @@ class ProformaInvoiceController extends Controller
                 }
                 return $status;
             })
-            ->addColumn("consignment_status", function ($data) {
+            ->addColumn("consignment_status", function ($data) use($import_child_info){
                 $status = "";
                 if ($data->status == 1 && $data->btb_child_pi) {
-                    $consignment = DB::table("mbmcomm.import_child_pi as i")
-                        ->leftJoin(
-                            "cm_pi_details as pid",
-                            "i.cm_pi_details_id",
-                            "pid.id"
-                        )
-                        ->leftJoin("cm_pi_master as pi", "pid.pi_id", "pi.id")
-                        ->where("pi.id", $data->id)
-                        ->exists();
+                    
+
+                    $consignment = $import_child_info[$data->id]??false;
                     $status = $consignment
                         ? '<span class="label bg-primary">Done</span>'
                         : '<span class="label bg-danger">Pending</span>';

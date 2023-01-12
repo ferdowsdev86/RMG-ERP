@@ -3,7 +3,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
-                    <button class="btn btn-primary btn-sm" @click="addbank"><i class="las la-plus-circle"></i> Add New</button>
+                    <button v-if="attributes.bank_add" class="btn btn-primary btn-sm" @click="addbank"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
                 <v-app>
                     <v-main>
@@ -150,10 +150,10 @@
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
                                     <template v-slot:item.actions="{ item }">  
-                                    <a  class='btn btn-xs btn-info text-white' @click="editBank(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                    <a v-if="permission" class='btn btn-xs btn-danger text-white' @click="deleteBank(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
-                                    <a  class='btn btn-xs btn-success text-white' @click="bankBranch(item, tableData.indexOf(item))" ><i class="fa fa-university"></i></a>
-                                    <a  class='btn btn-xs btn-primary text-white'  @click="editBankTermsConditions(item, tableData.indexOf(item))" ><i class="fa fa-info-circle"></i></a>
+                                    <a v-if="attributes.bank_edit" class='btn btn-xs btn-info text-white' @click="editBank(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                    <a v-if="permission || attributes.bank_delete" class='btn btn-xs btn-danger text-white' @click="deleteBank(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
+                                    <a v-if="attributes.bank_view" class='btn btn-xs btn-success text-white' @click="bankBranch(item, tableData.indexOf(item))" ><i class="fa fa-university"></i></a>
+                                    <a v-if="attributes.bank_tc" class='btn btn-xs btn-primary text-white'  @click="editBankTermsConditions(item, tableData.indexOf(item))" ><i class="fa fa-info-circle"></i></a>
                                    
                                     </template>
                                     <template v-slot:item.type="{ item }">
@@ -189,8 +189,6 @@
                                                 <div class="col-sm-12">
                                                     <div class="col-md-12 p-0">
                                                         <div class=" text-left pb-3">
-                                                            
-
                                                                          <div class="row">
                                                                 <div class="col-12">
                                                                     <h3 class="border-left-heading">
@@ -253,7 +251,9 @@
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
                                                                             :id="'branch_name-'+i" v-model="branch.branch_name"
-                                                                            placeholder="Branch Name" autocomplete="off" />
+                                                                            placeholder="Branch Name" autocomplete="off" 
+                                                                            :readonly="attributes.bank_branch == false"
+                                                                            />
                                                                         <label :for="'branch_name-'+i">Branch Name</label>
                                                                     
                                                                     </div>
@@ -264,7 +264,10 @@
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
                                                                             :id="'branch_code-'+i" v-model="branch.branch_code"
-                                                                            placeholder="Branch Code" autocomplete="off" />
+                                                                            placeholder="Branch Code" autocomplete="off" 
+                                                                            :readonly="attributes.bank_branch == false"
+                                                                            />
+                                                                            
                                                                         <label :for="'branch_code-'+i">Branch Code</label>
                                                                         
                                                                     </div>
@@ -275,7 +278,9 @@
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
                                                                             :id="'routing_no-'+i" v-model="branch.routing_no"
-                                                                            placeholder="Routing No" autocomplete="off" />
+                                                                            placeholder="Routing No" autocomplete="off"
+                                                                            :readonly="attributes.bank_branch == false"
+                                                                             />
                                                                         <label :for="'routing_no-'+i">Routing No</label>
                                                                         
                                                                     </div>
@@ -286,7 +291,9 @@
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
                                                                              :id="'swift_code-'+i" v-model="branch.swift_code"
-                                                                            placeholder="Swift Code" autocomplete="off" />
+                                                                            placeholder="Swift Code" autocomplete="off" 
+                                                                            :readonly="attributes.bank_branch == false"
+                                                                            />
                                                                         <label :for="'swift_code-'+i">Swift Code</label>
                                                                          
                                                                     </div>
@@ -298,7 +305,9 @@
                                                                         <input type="text" class="form-control"
                                                                             :id="'address-'+i"
                                                                              v-model="branch.address"
-                                                                            placeholder="Address" autocomplete="off" />
+                                                                            placeholder="Address" autocomplete="off"
+                                                                            :readonly="attributes.bank_branch == false"
+                                                                            />
                                                                         <label :for="'address-'+i">Address</label>
                                                                          
                                                                     </div>
@@ -547,7 +556,9 @@
                                                                         <input type="text" class="form-control"
                                                                             :id="'branch_name-'+i"
                                                                             v-model="branch.branch_name"
-                                                                            placeholder="Branch Name" autocomplete="off" />
+                                                                            placeholder="Branch Name" autocomplete="off" 
+                                                                            :readonly="attributes.bank_branch == false"
+                                                                            />
                                                                         <label :for="'branch_name-'+i">Branch Name</label>
                                                                         <small v-if="errors[`branch_informtion.${i}.branch_name`]" class="text-danger">{{ errors[`branch_informtion.${i}.branch_name`][0] }}</small>
                                                                     </div>
@@ -559,7 +570,9 @@
                                                                         <input type="text" class="form-control"
                                                                             :id="'branch_code-'+i"
                                                                              v-model="branch.branch_code"
-                                                                            placeholder="Branch Code" autocomplete="off" />
+                                                                            placeholder="Branch Code" autocomplete="off"
+                                                                            :readonly="attributes.bank_branch == false"
+                                                                            />
                                                                         <label :for="'branch_code-'+i">Branch Code</label>
                                                                          <small v-if="errors[`branch_informtion.${i}.branch_code`]" class="text-danger">{{ errors[`branch_informtion.${i}.branch_code`][0] }}</small>
                                                                     </div>
@@ -571,7 +584,9 @@
                                                                         <input type="text" class="form-control"
                                                                            :id="'routing_no-'+i"
                                                                             v-model="branch.routing_no"
-                                                                            placeholder="Routing No" autocomplete="off" />
+                                                                            placeholder="Routing No" autocomplete="off"
+                                                                            :readonly="attributes.bank_branch == false"
+                                                                            />
                                                                         <label :for="'routing_no-'+i">Routing No</label>
                                                                          <small v-if="errors[`branch_informtion.${i}.routing_no`]" class="text-danger">{{ errors[`branch_informtion.${i}.routing_no`][0] }}</small>
                                                                     </div>
@@ -583,7 +598,9 @@
                                                                         <input type="text" class="form-control"
                                                                            :id="'swift_code-'+i"
                                                                             v-model="branch.swift_code"
-                                                                            placeholder="Swift Code" autocomplete="off" />
+                                                                            placeholder="Swift Code" autocomplete="off"
+                                                                            :readonly="attributes.bank_branch == false"
+                                                                            />
                                                                         <label :for="'swift_code-'+i">Swift Code</label>
                                                                          <small v-if="errors[`branch_informtion.${i}.swift_code`]" class="text-danger">{{ errors[`branch_informtion.${i}.swift_code`][0] }}</small>
                                                                     </div>
@@ -595,7 +612,9 @@
                                                                         <input type="text" class="form-control"
                                                                             :id="'address-'+i"
                                                                              v-model="branch.address"
-                                                                            placeholder="Address" autocomplete="off" />
+                                                                            placeholder="Address" autocomplete="off" 
+                                                                            :readonly="attributes.bank_branch == false"
+                                                                            />
                                                                         <label :for="'address-'+i">Address</label>
                                                                           <small v-if="errors[`branch_informtion.${i}.address`]" class="text-danger">{{ errors[`branch_informtion.${i}.address`][0] }}</small>
                                                                     </div>

@@ -62,6 +62,7 @@ Route::group(['middleware' => 'auth'], function(){
 
 	//global setting
 	Route::resource('bank_account','BankController');
+	Route::resource('uom_convertion','UOMConversionController');
 	Route::get('bank_terms_conditions/{id}','BankController@bank_terms_conditions');
 	Route::post('bank_terms_conditions/store','BankController@bank_terms_conditions_store');
 	Route::resource('port','PortController');

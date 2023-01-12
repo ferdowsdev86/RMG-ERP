@@ -72,6 +72,7 @@ class FabricInspectionController extends Controller
         $sup_roll_no = $request->has('supplier_roll_no') && !empty($request->supplier_roll_no) ? $request->supplier_roll_no : '';
         $inv_no = $request->has('inv_no') && !empty($request->inv_no) ? $request->inv_no : '';
         $challan_no = $request->has('challan_no') && !empty($request->challan_no) ? $request->challan_no : '';
+        $package_qty = $request->has('package_qty') && !empty($request->package_qty) ? $request->package_qty : '';
 
         $query = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
         ->select('f.*','im.imp_code','im.inv_no','s.sup_name','b.b_name','g.package')
@@ -97,6 +98,9 @@ class FabricInspectionController extends Controller
         })
         ->when($supplier_id,function($q) use ($supplier_id){
             $q->where('g.mr_supplier_id',$supplier_id);
+        })
+        ->when($package_qty,function($q) use ($package_qty){
+            $q->where('g.package',$package_qty);
         });
         return $this->commService->sortPaginate($query, $request);
 

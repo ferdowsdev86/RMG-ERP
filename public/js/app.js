@@ -74930,14 +74930,9 @@ __webpack_require__.r(__webpack_exports__);
       supplier_roll_no: "",
       factory_roll_no: "",
       challan_no: "",
+      package_qty: "",
       inv_no: "",
       headers: [{
-        text: "Actions",
-        value: "actions",
-        align: "center",
-        sortable: false,
-        divider: true
-      }, {
         text: "SL",
         align: "center",
         sortable: false,
@@ -75072,6 +75067,12 @@ __webpack_require__.r(__webpack_exports__);
         align: "center",
         filterable: true,
         divider: true
+      }, {
+        text: "Actions",
+        value: "actions",
+        align: "center",
+        sortable: false,
+        divider: true
       }],
       tableData: []
     };
@@ -75115,6 +75116,7 @@ __webpack_require__.r(__webpack_exports__);
           factory_roll_no: self.factory_roll_no,
           challan_no: self.challan_no,
           inv_no: self.inv_no,
+          package_qty: self.package_qty,
           columns: self.headers,
           sortBy: sortBy[0],
           sortDesc: sortDesc[0],
@@ -75148,6 +75150,7 @@ __webpack_require__.r(__webpack_exports__);
       this.factory_roll_no = "";
       this.challan_no = "";
       this.inv_no = "";
+      this.package_qty = "";
       this.getDataLoad();
     },
     inspectionAction: function inspectionAction(item, key) {
@@ -261951,6 +261954,34 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
+      value: _vm.package_qty,
+      expression: "package_qty"
+    }],
+    staticClass: "form-control float-right",
+    attrs: {
+      type: "text"
+    },
+    domProps: {
+      value: _vm.package_qty
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.package_qty = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "buyer"
+    }
+  }, [_vm._v("Package Qty")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4 col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
       value: _vm.supplier_roll_no,
       expression: "supplier_roll_no"
     }],
@@ -262056,7 +262087,7 @@ var render = function render() {
       "for": "buyer"
     }
   }, [_vm._v("Invoice No.")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-4 col-md-12"
+    staticClass: "col-sm-4 col-md-10"
   }, [_c("div", {
     staticClass: "form-group m-0 text-center pull-right"
   }, [_c("button", {

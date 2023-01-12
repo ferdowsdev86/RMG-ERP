@@ -74921,7 +74921,19 @@ __webpack_require__.r(__webpack_exports__);
       options: {},
       search: "",
       fields: {},
+      buyer_id: "",
+      supplier_id: "",
+      supplier_roll_no: "",
+      factory_roll_no: "",
+      challan_no: "",
+      inv_no: "",
       headers: [{
+        text: "Actions",
+        value: "actions",
+        align: "center",
+        sortable: false,
+        divider: true
+      }, {
         text: "SL",
         align: "center",
         sortable: false,
@@ -74929,26 +74941,47 @@ __webpack_require__.r(__webpack_exports__);
         divider: true,
         "class": "custom-header-sl"
       }, {
+        text: "Buyer",
+        value: "b_name",
+        align: "center",
+        filterable: false,
+        divider: true,
+        sortable: false
+      }, // {
+      //     text: "Style No.",
+      //     value: "stl_no",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      //     sortable: false
+      // },
+      {
         text: "Invoice No.",
         value: "imp_code",
         align: "center",
-        filterable: true,
+        filterable: false,
         divider: true,
         sortable: false
       }, {
         text: "Challan No.",
         value: "inv_no",
         align: "center",
-        filterable: true,
+        filterable: false,
         divider: true,
         sortable: false
       }, {
         text: "Supplier",
         value: "sup_name",
         align: "center",
-        filterable: true,
+        filterable: false,
         divider: true,
         sortable: false
+      }, {
+        text: "Supplier Roll",
+        value: "sup_roll_no",
+        align: "center",
+        filterable: true,
+        divider: true
       }, {
         text: "Factory Roll",
         value: "roll_no",
@@ -74961,6 +74994,13 @@ __webpack_require__.r(__webpack_exports__);
         align: "center",
         filterable: false,
         divider: true
+      }, {
+        text: "Package Qty",
+        value: "package",
+        align: "center",
+        filterable: false,
+        divider: true,
+        sortable: false
       }, {
         text: "Invoice Yds",
         value: "inv_yds",
@@ -75028,12 +75068,6 @@ __webpack_require__.r(__webpack_exports__);
         align: "center",
         filterable: true,
         divider: true
-      }, {
-        text: "Actions",
-        value: "actions",
-        align: "center",
-        sortable: false,
-        divider: true
       }],
       tableData: []
     };
@@ -75071,6 +75105,12 @@ __webpack_require__.r(__webpack_exports__);
       axios.get(this.url + "/store_inventory/inspection/fabric-inspection-roll", {
         params: {
           search: self.search,
+          buyer_id: self.buyer_id,
+          supplier_id: self.supplier_id,
+          supplier_roll_no: self.supplier_roll_no,
+          factory_roll_no: self.factory_roll_no,
+          challan_no: self.challan_no,
+          inv_no: self.inv_no,
           columns: self.headers,
           sortBy: sortBy[0],
           sortDesc: sortDesc[0],
@@ -75095,6 +75135,16 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("Something wrong, please try again!", "error");
         console.log(error);
       });
+    },
+    reload: function reload() {
+      this.search = "";
+      this.buyer_id = "";
+      this.supplier_id = "";
+      this.supplier_roll_no = "";
+      this.factory_roll_no = "";
+      this.challan_no = "";
+      this.inv_no = "";
+      this.getDataLoad();
     },
     inspectionAction: function inspectionAction(item, key) {
       this.fields = item;
@@ -261734,6 +261784,206 @@ var render = function render() {
   return _c("div", {
     staticClass: "row"
   }, [_c("div", {
+    staticClass: "col-md-12"
+  }, [_c("div", {
+    staticClass: "panel panel-info"
+  }, [_c("div", {
+    staticClass: "panel-body pb-0"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-4 col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      id: "buyer_id",
+      options: _vm.attributes.buyers,
+      label: "b_name",
+      reduce: function reduce(buyer) {
+        return buyer.b_id;
+      },
+      placeholder: "Choose Buyer ..."
+    },
+    model: {
+      value: _vm.buyer_id,
+      callback: function callback($$v) {
+        _vm.buyer_id = $$v;
+      },
+      expression: "buyer_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "buyer_id"
+    }
+  }, [_vm._v("Buyer")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4 col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      id: "supplier_id",
+      options: _vm.attributes.suppliers,
+      label: "sup_name",
+      reduce: function reduce(supplier) {
+        return supplier.sup_id;
+      },
+      placeholder: "Choose Supplier ..."
+    },
+    model: {
+      value: _vm.supplier_id,
+      callback: function callback($$v) {
+        _vm.supplier_id = $$v;
+      },
+      expression: "supplier_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "supplier_id"
+    }
+  }, [_vm._v("Supplier")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4 col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.supplier_roll_no,
+      expression: "supplier_roll_no"
+    }],
+    staticClass: "form-control float-right",
+    attrs: {
+      type: "text"
+    },
+    domProps: {
+      value: _vm.supplier_roll_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.supplier_roll_no = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "buyer"
+    }
+  }, [_vm._v("Supplier Roll No.")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4 col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.factory_roll_no,
+      expression: "factory_roll_no"
+    }],
+    staticClass: "form-control float-right",
+    attrs: {
+      type: "text"
+    },
+    domProps: {
+      value: _vm.factory_roll_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.factory_roll_no = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "buyer"
+    }
+  }, [_vm._v("Factory Roll No.")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4 col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.challan_no,
+      expression: "challan_no"
+    }],
+    staticClass: "form-control float-right",
+    attrs: {
+      type: "text"
+    },
+    domProps: {
+      value: _vm.challan_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.challan_no = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "buyer"
+    }
+  }, [_vm._v("Challan No.")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4 col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inv_no,
+      expression: "inv_no"
+    }],
+    staticClass: "form-control float-right",
+    attrs: {
+      type: "text"
+    },
+    domProps: {
+      value: _vm.inv_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.inv_no = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "buyer"
+    }
+  }, [_vm._v("Invoice No.")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4 col-md-12"
+  }, [_c("div", {
+    staticClass: "form-group m-0 text-center pull-right"
+  }, [_c("button", {
+    staticClass: "btn btn-success btn-sm mr-3",
+    attrs: {
+      type: "button",
+      title: "Search"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.getDataLoad();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-search"
+  })]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-danger btn-sm",
+    attrs: {
+      type: "button",
+      title: "Reset"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.reload();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-refresh"
+  })])])])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12"
   }, [_c("div", {
     staticClass: "panel panel-info"
@@ -303407,7 +303657,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-bab4a152] {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.editable_color[data-v-bab4a152] {\n    background: #acffac;\n}\n.vs__search[data-v-bab4a152],\n.vs__search[data-v-bab4a152]:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.modal-main-containers[data-v-bab4a152]{\n    height:238px;\n    overflow:auto;\n}\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-bab4a152] {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.editable_color[data-v-bab4a152] {\n    background: #acffac;\n}\n.vs__search[data-v-bab4a152],\n.vs__search[data-v-bab4a152]:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.modal-main-containers[data-v-bab4a152]{\n    height:238px;\n    overflow:auto;\n}\ntable td[data-v-bab4a152] {\n    white-space: nowrap !important;\n}\n", ""]);
 
 // exports
 

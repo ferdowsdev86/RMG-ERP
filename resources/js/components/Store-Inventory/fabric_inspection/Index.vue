@@ -1,8 +1,99 @@
 <template>
     <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-body pb-0">
+                    <div class="row">
+
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <v-select
+                                    v-model="buyer_id"
+                                    id="buyer_id"
+                                    :options="attributes.buyers"
+                                    label="b_name"
+                                    :reduce="(buyer) => buyer.b_id"
+                                    placeholder="Choose Buyer ..."
+                                ></v-select>
+                                <label for="buyer_id">Buyer</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <v-select
+                                    v-model="supplier_id"
+                                    id="supplier_id"
+                                    :options="attributes.suppliers"
+                                    label="sup_name"
+                                    :reduce="(supplier) => supplier.sup_id"
+                                    placeholder="Choose Supplier ..."
+                                ></v-select>
+                                <label for="supplier_id">Supplier</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                 <input class="form-control float-right" type="text"
+                                v-model="package_qty" />
+                                <label for="buyer">Package Qty</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                 <input class="form-control float-right" type="text"
+                                v-model="supplier_roll_no" />
+                                <label for="buyer">Supplier Roll No.</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                 <input class="form-control float-right" type="text"
+                                v-model="factory_roll_no" />
+                                <label for="buyer">Factory Roll No.</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                 <input class="form-control float-right" type="text"
+                                v-model="challan_no" />
+                                <label for="buyer">Challan No.</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                 <input class="form-control float-right" type="text"
+                                v-model="inv_no" />
+                                <label for="buyer">Invoice No.</label>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4 col-md-10">
+                            <div class="form-group m-0 text-center pull-right">
+                                <button
+                                    type="button"
+                                    class="btn btn-success btn-sm mr-3" title="Search"
+                                    @click="getDataLoad()"
+                                >
+                                    <i class="fa fa-search"></i>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn btn-danger btn-sm" title="Reset"
+                                    @click="reload()"
+                                >
+                                    <i class="fa fa-refresh"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br>
         <div class="col-sm-12">
             <div class="panel panel-info">
-                
+
                 <v-app>
                     <v-main>
                         <!-- <v-container> -->
@@ -29,7 +120,7 @@
                                             <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Fabric Inspection" @click="inspectionAction(item, tableData.indexOf(item))">
                                                 <i class="las la-clipboard-list f-25" :class="item.shade && item.shrinkage_group ?'text-green':'text-yellow'"></i>
                                             </a>
-                                            
+
                                         </template>
 
                                     </v-data-table>
@@ -55,15 +146,15 @@
                                 <tbody>
                                     <tr>
                                         <td width="30%"><b>Roll No:</b> {{fields.roll_no}}</td>
-                                        
+
                                     </tr>
                                     <tr>
                                         <td width="70%"><b>Color:</b> {{fields.clr_id ?attributes.color[fields.clr_id].clr_name: ''}}</td>
-                                        
+
                                     </tr>
                                     <!-- <tr>
                                         <td width="70%" ><b>Style: </b></td>
-                                        
+
                                     </tr> -->
                                 </tbody>
                             </table>
@@ -94,7 +185,7 @@
                                     </div>
                                 </div>
                             </div>
-                         
+
                             <div class="row">
                                 <div class="col-3">
                                     <div class="form-group has-float-label " style="margin-bottom: 0px;">
@@ -148,7 +239,7 @@
                                     </div>
                                 </div>
                             </div>
-                        
+
                             <div class="row">
                                 <div class="col-3">
                                     <div class="form-group has-float-label " style="margin-bottom: 0px;">
@@ -168,7 +259,7 @@
                                         <label for="remarks">Remarks</label>
                                     </div>
                                 </div>
-                                
+
                             </div>
                         </div>
                         <hr class="">
@@ -178,7 +269,7 @@
                             </div>
                             <div class="col-sm-3">
                                 <div class="submit-invoice invoice-save-btn pull-right">
-                                    <button type="button" class="btn btn-outline-success" @click="save()"> <i class="fa fa-save"></i> Save </button> 
+                                    <button type="button" class="btn btn-outline-success" @click="save()"> <i class="fa fa-save"></i> Save </button>
                                 </div>
                             </div>
                         </div>
@@ -200,7 +291,15 @@
                 options: {},
                 search: "",
                 fields: {},
+                buyer_id:"",
+                supplier_id:"",
+                supplier_roll_no:"",
+                factory_roll_no:"",
+                challan_no:"",
+                package_qty:"",
+                inv_no:"",
                 headers: [
+
                     {
                         text: "SL",
                         align: "center",
@@ -209,14 +308,53 @@
                         divider: true,
                         class: "custom-header-sl",
                     },
+                    {
+                        text: "Buyer",
+                        value: "b_name",
+                        align: "center",
+                        filterable: false,
+                        divider: true,
+                        sortable: false
+                    },
                     // {
-                    //     text: "Invoice Roll",
-                    //     value: "supplier.sup_name",
+                    //     text: "Style No.",
+                    //     value: "stl_no",
                     //     align: "center",
                     //     filterable: true,
                     //     divider: true,
                     //     sortable: false
                     // },
+                    {
+                        text: "Invoice No.",
+                        value: "imp_code",
+                        align: "center",
+                        filterable: false,
+                        divider: true,
+                        sortable: false
+                    },
+                    {
+                        text: "Challan No.",
+                        value: "inv_no",
+                        align: "center",
+                        filterable: false,
+                        divider: true,
+                        sortable: false
+                    },
+                    {
+                        text: "Supplier",
+                        value: "sup_name",
+                        align: "center",
+                        filterable: false,
+                        divider: true,
+                        sortable: false
+                    },
+                    {
+                        text: "Supplier Roll",
+                        value: "sup_roll_no",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                    },
                     {
                         text: "Factory Roll",
                         value: "roll_no",
@@ -232,6 +370,14 @@
                         divider: true,
                     },
 
+                    {
+                        text: "Package Qty",
+                        value: "package",
+                        align: "center",
+                        filterable: false,
+                        divider: true,
+                        sortable: false
+                    },
                     {
                         text: "Invoice Yds",
                         value: "inv_yds",
@@ -283,7 +429,7 @@
                         filterable: true,
                         divider: true,
                     },
-                    
+
                     {
                         text: "Shrinkage Length",
                         value: "shrinkage_length",
@@ -312,7 +458,6 @@
                         filterable: true,
                         divider: true,
                     },
-
                     {
                         text: "Actions",
                         value: "actions",
@@ -352,6 +497,13 @@
                 axios.get(this.url + "/store_inventory/inspection/fabric-inspection-roll", {
                     params: {
                         search: self.search,
+                        buyer_id:self.buyer_id,
+                        supplier_id:self.supplier_id,
+                        supplier_roll_no:self.supplier_roll_no,
+                        factory_roll_no:self.factory_roll_no,
+                        challan_no:self.challan_no,
+                        inv_no:self.inv_no,
+                        package_qty:self.package_qty,
                         columns: self.headers,
                         sortBy: sortBy[0],
                         sortDesc: sortDesc[0],
@@ -377,14 +529,25 @@
                     console.log(error);
                 });
             },
+            reload(){
+                this.search = "";
+                this.buyer_id = "";
+                this.supplier_id = "";
+                this.supplier_roll_no = "";
+                this.factory_roll_no = "";
+                this.challan_no = "";
+                this.inv_no = "";
+                this.package_qty = "";
+                this.getDataLoad();
+            },
             inspectionAction(item, key){
                 this.fields = item;
                 $("#inspectionDialog").modal('show');
-            }, 
+            },
             inputOnChange(item, type){
                 let beforeType = item['before_wash_'+type] !== ''?parseFloat(item['before_wash_'+type]):0;
                 let actWidth = item.act_width !== ''?parseFloat(item.act_width):0;
-                let type1 = item[type+'_1'] != ''?parseFloat(item[type+'_1']):0; 
+                let type1 = item[type+'_1'] != ''?parseFloat(item[type+'_1']):0;
                 let type2 = item[type+'_2'] != ''?parseFloat(item[type+'_2']):0;
                 let type3 = item[type+'_3'] != ''?parseFloat(item[type+'_3']):0;
                 let typeSum = parseFloat(parseFloat(type1) + parseFloat(type2) + parseFloat(type3));
@@ -419,9 +582,9 @@
             onSearchInput(){
                 // let roll = this.search;
                 // if(roll.length === 9){
-                    
+
                 // }
-                
+
             },
             row_classes(item){
                 // if(typeof item.editable !== 'undefined'){
@@ -465,5 +628,8 @@
     .modal-main-containers{
         height:238px;
         overflow:auto;
+    }
+    table td {
+        white-space: nowrap !important;
     }
 </style>

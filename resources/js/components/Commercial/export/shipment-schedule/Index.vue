@@ -184,8 +184,17 @@
                                     
                                     
                                 </div>
-                                
                                 <div class="col-md-2">
+                                    <div class="form-group m-0 has-float-label select-search-group">
+                                        <v-select
+                                            v-model="query.request_status" label="value" :reduce="comment=>comment.key" 
+                                            :options="requesting"
+                                            placeholder="Choose Status..."
+                                        ></v-select>
+                                        <label for="requesting">Request status</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
                                     <div class="form-group m-0 text-center pull-right">
                                         <button
                                             type="button"
@@ -333,7 +342,7 @@
                             </thead>
                             <tbody>
                                 <tr v-show="!tableData.length"><td class="text-center text-danger" colspan="34">No Data Found</td></tr>
-                                <tr v-show="tableData.length" v-for="(item, i) in tableData" :key="i" >
+                                <tr v-show="tableData.length" v-for="(item, i) in tableData" :key="i" :class="item.request_status === '1'?'table-warning':''">
                                 <td class="text-center">{{ i+1 }}</td>
                                 <td class="text-left">{{ item.unit }}</td>
                                 <td class="text-left">{{ item.style }}</td>
@@ -406,6 +415,10 @@ export default {
             loader:true,
             tableData:[],
             urldata:"",
+            requesting:[
+                {'key':1,'value':'Yes'},
+                {'key':0,'value':'No'},
+            ],
             query: {
                 unit: [],
                 buyer: [],
@@ -417,6 +430,7 @@ export default {
                 week: "",
                 from_date: "",
                 to_date: "",
+                request_status: '',
             },
             pagination: {
                 current_page: 1

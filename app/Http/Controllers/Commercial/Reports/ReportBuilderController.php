@@ -1401,7 +1401,7 @@ class ReportBuilderController extends Controller
 
                 return $q;
             });
-            dd($orders->take(5)->all());
+            // dd($orders->take(5)->all());
             $result['data'] = $orders;
             $result['total_value'] = number_format(collect($orders)->sum('total_order_fob'),2,'.',',');
             $result['total_qty'] = collect($orders)->sum('order_qty');

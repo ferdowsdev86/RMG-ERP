@@ -95,9 +95,7 @@
                         </div>
                         <div class="col-sm-3 px-1">
                             <!-- Start :: PO Number Input Box -->
-                            <div
-                                class="form-group m-0 has-float-label select-search-group"
-                            >
+                            <div class="form-group m-0 has-float-label select-search-group">
                                 <v-select
                                     v-model="search_params.po_no"
                                     multiple
@@ -157,6 +155,16 @@
                             <!-- End :: Order Delivery Date -->
                         </div>
                         <div class="col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <v-select
+                                    v-model="search_params.request_status" label="value" :reduce="comment=>comment.key" 
+                                    :options="requesting"
+                                    placeholder="Choose Status..."
+                                ></v-select>
+                                <label for="requesting">Request status</label>
+                            </div>
+                        </div>
+                        <div class="col-md-12 px-1 pull-right">
                             <div class="form-group m-0 text-center pull-right">
                                 <button
                                     type="button"
@@ -301,6 +309,23 @@
                                         >
                                             smv
                                         </th>
+                                        <th class="capitalize cursor-pointer text-center">Unit Price</th>
+                                        <th class="capitalize cursor-pointer text-center">Remarks</th>
+                                        <th class="capitalize cursor-pointer text-center">Carton Qty</th>
+                                        <th class="capitalize cursor-pointer text-center">Carton Size</th>
+                                        <th class="capitalize cursor-pointer text-center">Month</th>
+                                        <th class="capitalize cursor-pointer text-center">Year</th>
+                                        <th class="capitalize cursor-pointer text-center">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
+                                        <th class="capitalize cursor-pointer text-center">Mill&nbsp;Name</th>
+                                        <th class="capitalize cursor-pointer text-center">Article</th>
+                                        <th class="capitalize cursor-pointer text-center">Mill&nbsp;Country</th>
+                                        <th class="capitalize cursor-pointer text-center">Season&nbsp;Code</th>
+                                        <th class="capitalize cursor-pointer text-center">RFID&nbsp;Requirement</th>
+                                        <th class="capitalize cursor-pointer text-center">Ship&nbsp;Mode</th>
+                                        <th class="capitalize cursor-pointer text-center">Inco&nbsp;Term</th>
+                                        <th class="capitalize cursor-pointer text-center">Tier&nbsp;Position</th>
+                                        <th class="capitalize cursor-pointer text-center">Vendor&nbsp;Code</th>
+                                        <th class="capitalize cursor-pointer text-center">Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -431,6 +456,28 @@
                                             <td class="text-center">
                                                 {{ item.smv }}
                                             </td>
+                                            <td class="text-center">{{item.unit_price_po }}</td>
+                                            <td class="text-center">
+                                               {{ item.comments }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ item.carton_qty }}
+                                                
+                                            </td>
+                                            <td class="text-center">{{ item.carton_size }}</td>
+                                            <td class="text-center">{{ item.order_month }}</td>
+                                            <td class="text-center">{{ item.order_year }}</td>
+                                            <td class="text-center">{{item.dc_code_plant }}</td>
+                                            <td class="text-center">{{item.sup_name }}</td>
+                                            <td class="text-center">{{item.article}}</td>
+                                            <td class="text-center">{{item.cnt_name}}</td>
+                                            <td class="text-center">{{item.season_code }}</td>
+                                            <td class="text-center"></td>
+                                            <td class="text-center">{{item.ship_mode }}</td>
+                                            <td class="text-center">{{item.inco_term }}</td>
+                                            <td class="text-center"></td>
+                                            <td class="text-center">{{item.vendor_code }}</td>
+                                            <td class="text-center">{{ item.ex_fty_date }}</td>
                                         </tr>
                                     </template>
                                 </tbody>
@@ -499,6 +546,10 @@ export default {
             dialog: false,
             tableData: [],
             selectedIndex: "",
+            requesting:[
+                {'key':1,'value':'Yes'},
+                {'key':0,'value':'No'},
+            ],
             inputField: {
                 comment: "",
                 selected_po_id: null,
@@ -516,6 +567,7 @@ export default {
                 po_no: [],
                 from_date: "",
                 to_date: "",
+                request_status: '',
             },
             units: [],
         };

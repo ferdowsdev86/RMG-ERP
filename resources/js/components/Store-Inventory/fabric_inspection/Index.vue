@@ -1,5 +1,89 @@
 <template>
     <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-body pb-0">
+                    <div class="row">
+
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <v-select
+                                    v-model="buyer_id"
+                                    id="buyer_id"
+                                    :options="attributes.buyers"
+                                    label="b_name"
+                                    :reduce="(buyer) => buyer.b_id"
+                                    placeholder="Choose Buyer ..."
+                                ></v-select>
+                                <label for="buyer_id">Buyer</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <v-select
+                                    v-model="supplier_id"
+                                    id="supplier_id"
+                                    :options="attributes.suppliers"
+                                    label="sup_name"
+                                    :reduce="(supplier) => supplier.sup_id"
+                                    placeholder="Choose Supplier ..."
+                                ></v-select>
+                                <label for="supplier_id">Supplier</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                 <input class="form-control float-right" type="text"
+                                v-model="supplier_roll_no" />
+                                <label for="buyer">Supplier Roll No.</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                 <input class="form-control float-right" type="text"
+                                v-model="factory_roll_no" />
+                                <label for="buyer">Factory Roll No.</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                 <input class="form-control float-right" type="text"
+                                v-model="challan_no" />
+                                <label for="buyer">Challan No.</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                 <input class="form-control float-right" type="text"
+                                v-model="inv_no" />
+                                <label for="buyer">Invoice No.</label>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4 col-md-12">
+                            <div class="form-group m-0 text-center pull-right">
+                                <button
+                                    type="button"
+                                    class="btn btn-success btn-sm mr-3" title="Search"
+                                    @click="getDataLoad()"
+                                >
+                                    <i class="fa fa-search"></i>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn btn-danger btn-sm" title="Reset"
+                                    @click="reload()"
+                                >
+                                    <i class="fa fa-refresh"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br>
         <div class="col-sm-12">
             <div class="panel panel-info">
 
@@ -200,7 +284,20 @@
                 options: {},
                 search: "",
                 fields: {},
+                buyer_id:"",
+                supplier_id:"",
+                supplier_roll_no:"",
+                factory_roll_no:"",
+                challan_no:"",
+                inv_no:"",
                 headers: [
+                    {
+                        text: "Actions",
+                        value: "actions",
+                        align: "center",
+                        sortable: false,
+                        divider: true,
+                    },
                     {
                         text: "SL",
                         align: "center",
@@ -210,10 +307,26 @@
                         class: "custom-header-sl",
                     },
                     {
+                        text: "Buyer",
+                        value: "b_name",
+                        align: "center",
+                        filterable: false,
+                        divider: true,
+                        sortable: false
+                    },
+                    // {
+                    //     text: "Style No.",
+                    //     value: "stl_no",
+                    //     align: "center",
+                    //     filterable: true,
+                    //     divider: true,
+                    //     sortable: false
+                    // },
+                    {
                         text: "Invoice No.",
                         value: "imp_code",
                         align: "center",
-                        filterable: true,
+                        filterable: false,
                         divider: true,
                         sortable: false
                     },
@@ -221,7 +334,7 @@
                         text: "Challan No.",
                         value: "inv_no",
                         align: "center",
-                        filterable: true,
+                        filterable: false,
                         divider: true,
                         sortable: false
                     },
@@ -229,9 +342,16 @@
                         text: "Supplier",
                         value: "sup_name",
                         align: "center",
-                        filterable: true,
+                        filterable: false,
                         divider: true,
                         sortable: false
+                    },
+                    {
+                        text: "Supplier Roll",
+                        value: "sup_roll_no",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
                     },
                     {
                         text: "Factory Roll",
@@ -248,6 +368,14 @@
                         divider: true,
                     },
 
+                    {
+                        text: "Package Qty",
+                        value: "package",
+                        align: "center",
+                        filterable: false,
+                        divider: true,
+                        sortable: false
+                    },
                     {
                         text: "Invoice Yds",
                         value: "inv_yds",
@@ -328,14 +456,6 @@
                         filterable: true,
                         divider: true,
                     },
-
-                    {
-                        text: "Actions",
-                        value: "actions",
-                        align: "center",
-                        sortable: false,
-                        divider: true,
-                    },
                 ],
                 tableData: [],
             };
@@ -368,6 +488,12 @@
                 axios.get(this.url + "/store_inventory/inspection/fabric-inspection-roll", {
                     params: {
                         search: self.search,
+                        buyer_id:self.buyer_id,
+                        supplier_id:self.supplier_id,
+                        supplier_roll_no:self.supplier_roll_no,
+                        factory_roll_no:self.factory_roll_no,
+                        challan_no:self.challan_no,
+                        inv_no:self.inv_no,
                         columns: self.headers,
                         sortBy: sortBy[0],
                         sortDesc: sortDesc[0],
@@ -392,6 +518,16 @@
                     $.notify("Something wrong, please try again!", "error");
                     console.log(error);
                 });
+            },
+            reload(){
+                this.search = "";
+                this.buyer_id = "";
+                this.supplier_id = "";
+                this.supplier_roll_no = "";
+                this.factory_roll_no = "";
+                this.challan_no = "";
+                this.inv_no = "";
+                this.getDataLoad();
             },
             inspectionAction(item, key){
                 this.fields = item;
@@ -481,5 +617,8 @@
     .modal-main-containers{
         height:238px;
         overflow:auto;
+    }
+    table td {
+        white-space: nowrap !important;
     }
 </style>

@@ -41,6 +41,30 @@
                     </div>
                     <a type="button" class="btn btn-sm btn-primary text-white col-12" @click="dialog = true">Container
                         <i class="ace-icon fa fa-plus bigger-120"></i></a>
+                    <table v-if="Object.values(inputField.container).length > 0"
+                        class="mt-1 table table-hover table-sm table-bordered" style="text-align: center">
+                        <thead>
+                            <tr>
+                                <th scope="col">
+                                    Container
+                                    <span v-if="inputField.fcl_lcl == 1">
+                                        (FCL)
+                                    </span>
+                                    <span v-if="inputField.fcl_lcl == 0">
+                                        (LCL)
+                                    </span>
+                                </th>
+                                <th scope="col">Size</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr v-for="( container_data, index ) in inputField.container" :key="index">
+                                <td style="height: 26px;">{{ container_data.container_name }}</td>
+                                <td style="height: 26px;">{{ container_data.container_size }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
                 <div class="col-sm-3">
                     <div class="form-group has-float-label">
@@ -64,7 +88,7 @@
                     <div class="form-group has-float-label">
                         <input type="date" v-model="inputField.bank_sub_date" class="datepicker form-control"
                             id="doc_date" autocomplete="off" />
-                        <label for="doc_date">Bank Sub. Date</label>
+                        <label for="doc_date">NN Doc/Acceptance Sub Dt</label>
                     </div>
                     <div class="form-group has-float-label">
                         <input type="date" v-model="inputField.orig_doc_recv_date" class="datepicker form-control"
@@ -228,14 +252,14 @@
                             placeholder="Choose Priority..."></v-select>
                         <label for="priority">Priority</label>
                     </div>
-                </div>
-            </div>
-            <div class="row my-0">
-                <div class="col-sm-12 py-0">
-                    <div class="submit-invoice invoice-save-btn pull-right">
-                        <button type="button" class="btn btn-outline-success" @click="save">
-                            <i class="fa fa-save"></i> Update
-                        </button>
+                    <div class="row my-0">
+                        <div class="col-sm-12 py-0">
+                            <div class="submit-invoice invoice-save-btn pull-right">
+                                <button type="button" class="btn btn-outline-success" @click="save">
+                                    <i class="fa fa-save"></i> Update
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -450,7 +474,7 @@ export default {
                             setTimeout(function () {
                                 window.location.href =
                                     window.location.origin +
-                                    "/comm/import/import-data-update/consignment/list";
+                                    "/commercial/import/local_chalan/list";
                             }, 500);
                         }
 

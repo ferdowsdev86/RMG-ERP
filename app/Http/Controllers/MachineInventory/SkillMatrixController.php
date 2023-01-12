@@ -73,9 +73,10 @@ class SkillMatrixController extends Controller
             }
 
             $query = $query->paginate($limit);
-            // dd($query);
-            $query = tap($query, function ($q) use ($name,$contact_no,$unit_id,$designation_id,$from_date,$to_date){
-                return $q->getCollection()->transform(function ($value) use ($name,$contact_no,$unit_id,$designation_id,$from_date,$to_date){
+
+            $data = tap($query, function ($q) use ($name,$contact_no,$unit_id,$designation_id,$from_date,$to_date){
+
+                $q->getCollection()->transform(function ($value) use ($name,$contact_no,$unit_id,$designation_id,$from_date,$to_date){
                     if($value->employee_id)
                     {
                         $data = DB::table('hr_as_basic_info as h')
@@ -103,7 +104,7 @@ class SkillMatrixController extends Controller
                             $q->whereBetween('h.as_doj',[$from_date,$to_date]);
                         })
                         ->first();
-                        
+
                     }else{
                         $data = DB::table('hr_worker_recruitment as h')
                         ->leftJoin('hr_section as s','h.worker_section_id','s.hr_section_id')
@@ -143,13 +144,14 @@ class SkillMatrixController extends Controller
                         return $value;
                     }
                     return null;
-                    
-                })->filter();
-            })->filter();
+
+                })->filter()->values();
+                return $q;
+            })->filter()->values();
             // dd($query);
             return SkillMatrixResource::collection($query);
         }catch (\Throwable $th) {
-            $data['message'] = $th->getMessage();     
+            $data['message'] = $th->getMessage();
             return response()->json($data);
         }
 
@@ -194,7 +196,7 @@ class SkillMatrixController extends Controller
             ->where('h.as_status',1)
             ->get();
         }
-        
+
         return response()->json($employees);
     }
 
@@ -223,7 +225,7 @@ class SkillMatrixController extends Controller
 
             if(!$flag)
             {
-               
+
                 $master = SkillMatrixMaster::create($collection);
                 if($master)
                 {
@@ -248,7 +250,7 @@ class SkillMatrixController extends Controller
             }else{
                 $data['message'] = 'This employee skill matrix data already submitted for this month!';
             }
-            
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -315,7 +317,7 @@ class SkillMatrixController extends Controller
                 ->merge(['updated_by'=>auth()->user()->id])
                 ->all();
             }
-            
+
             $master = SkillMatrixMaster::find($id)->update($collection);
             if($master)
             {
@@ -325,7 +327,7 @@ class SkillMatrixController extends Controller
                     $new_details    = collect($request->skills)->pluck('id')->all();
                     $remove_details = array_diff($old_details,$new_details);
                     foreach ($request->skills as $key => $value) {
-                        $details_collection = collect($value)->except(['id','master_id',"created_by", 
+                        $details_collection = collect($value)->except(['id','master_id',"created_by",
                         "updated_by","created_at","updated_at"])->merge(['master_id'=>$id]);
                         if(isset($value['id']) && !empty($value['id']))
                         {
@@ -451,7 +453,7 @@ class SkillMatrixController extends Controller
             }else{
                 $data['message'] = "Invalid QR Code!";
             }
-            
+
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }

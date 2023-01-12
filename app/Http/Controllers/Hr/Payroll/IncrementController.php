@@ -172,7 +172,7 @@ class IncrementController extends Controller
                             $head_deg_name = 'Assistant General Manager - HR';
                         }
                         if($data->as_location == 12){
-                            $unitName = 'MBM Group'
+                            $unitName = 'MBM Group';
                         }else{
                             $unitName = $unit[$data->as_unit_id]['hr_unit_name']??'';
                         }

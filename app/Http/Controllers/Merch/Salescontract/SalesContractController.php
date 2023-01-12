@@ -1708,6 +1708,7 @@ class SalesContractController extends Controller
     //amendment store
     public function amendmentStore(Request $request)
     {
+        // dd($request->all());
         $validator = Validator::make($request->all(), [
             "total_contract_qty" => "required|max:45",
             "total_contract_value" => "required|max:45",
@@ -2146,6 +2147,11 @@ class SalesContractController extends Controller
                                                             $i
                                                         ]
                                                         : 0,
+                                                        "order_exfactory_date" =>
+                                                        $request
+                                                            ->order_delivery_date[
+                                                            $i
+                                                        ],
                                                 "cm_sales_contract_amend_id" =>
                                                     $request->amendment_id,
                                             ]
@@ -2823,8 +2829,10 @@ class SalesContractController extends Controller
             $p = $q->first();
             $p["color_name"] = $p['clr_id'] != null ? $colorList[$p['clr_id']]->clr_name:'';
             $p["total_po_qty"] = $q->sum("po_qty");
-            $p["contract_value"] =
-                $p["total_po_qty"] * $p["contract_fob"];
+            // $p["contract_value"] =
+            //     $p["total_po_qty"] * $p["contract_fob"];
+            $p["contract_fob"] = isset($q->first()['po_fob']) ? $q->first()['po_fob'] : $p["contract_fob"];
+            $p["contract_value"] = $p["total_po_qty"] * $p["contract_fob"];
             return $p;
         })
         ->sortBy("id");

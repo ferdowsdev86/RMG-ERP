@@ -21,6 +21,48 @@ class BankController extends Controller
     {
         $data['bank'] = Bank::with('branch')->orderByDesc('id')->get();
         $data['superAdmin'] = (auth()->user()->hasRole('Super Admin')) ? true : false;
+        
+        $data['bank_add'] = false;
+        $data['bank_edit'] = false;
+        $data['bank_delete'] = false;
+        $data['bank_view'] = false;
+        $data['bank_tc'] = false;
+        $data['bank_branch'] = false;
+		
+        if(auth()->user()->hasRole('Super Admin'))
+        {
+			$data['bank_add'] = true;
+            $data['bank_edit'] = true;
+            $data['bank_delete'] = true;
+            $data['bank_view'] = true;
+            $data['bank_tc'] = true;
+            $data['bank_branch'] = true;
+        }
+		
+        if(auth()->user()->canany(['Bank Add']))
+        {
+            $data['bank_add'] = true;
+        }
+        if(auth()->user()->canany(['Bank Edit']))
+        {
+            $data['bank_edit'] = true;
+        }
+		 if(auth()->user()->canany(['Bank Delete']))
+        {
+            $data['bank_delete'] = true;
+        }
+        if(auth()->user()->canany(['Bank View']))
+        {
+            $data['bank_view'] = true;
+        }
+        if(auth()->user()->canany(['Bank TC']))
+        {
+            $data['bank_tc'] = true;
+        }
+        if(auth()->user()->canany(['Bank Branch']))
+        {
+            $data['bank_branch'] = true;
+        }			
         return view('general_setting.bank-account', compact('data'));
     }
 

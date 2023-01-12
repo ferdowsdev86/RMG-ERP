@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers\StoreInventory\Inspection;
 
+use DB, DataTables;
+use Illuminate\Http\Request;
 use App\Helpers\PaginationHelper;
 use App\Http\Controllers\Controller;
 use App\Services\Common\CommonService;
-use DB, DataTables;
-use Illuminate\Http\Request;
+use App\Http\Resources\StoreInventory\FabricInspectionResource;
 
 class FabricInspectionController extends Controller
 {
@@ -25,6 +26,8 @@ class FabricInspectionController extends Controller
     public function index()
     {
         $data['color'] = material_color_by_id();
+        $data['buyers'] = DB::table('mr_buyer')->select('b_name','b_id')->get();
+        $data['suppliers'] = DB::table('mr_supplier')->select('sup_name','sup_id')->get();
         return view('store_inventory.inspection.fabric.index', compact('data'));
     }
 
@@ -63,12 +66,42 @@ class FabricInspectionController extends Controller
 
     public function rollList(Request $request)
     {
+        $buyer_id = $request->has('buyer_id') && !empty($request->buyer_id) ? $request->buyer_id : '';
+        $supplier_id = $request->has('supplier_id') && !empty($request->supplier_id) ? $request->supplier_id : '';
+        $roll_no = $request->has('factory_roll_no') && !empty($request->factory_roll_no) ? $request->factory_roll_no : '';
+        $sup_roll_no = $request->has('supplier_roll_no') && !empty($request->supplier_roll_no) ? $request->supplier_roll_no : '';
+        $inv_no = $request->has('inv_no') && !empty($request->inv_no) ? $request->inv_no : '';
+        $challan_no = $request->has('challan_no') && !empty($request->challan_no) ? $request->challan_no : '';
+        $package_qty = $request->has('package_qty') && !empty($request->package_qty) ? $request->package_qty : '';
+
         $query = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
-        ->select('f.*','im.imp_code','im.inv_no','s.sup_name')
-        ->leftJoin('mbm_store_inventory.gate_in_details AS g','f.gi_child_id','g.id')
-        ->leftJoin('mbmcomm.import_master AS im','g.import_master_id','im.id')
-        ->leftJoin('mbmcomm.btb_master AS btb','im.btb_master_id','btb.id')
-        ->leftJoin('mr_supplier AS s','btb.mr_supplier_id','s.sup_id');
+        ->select('f.*','im.imp_code','im.inv_no','s.sup_name','b.b_name','g.package')
+        ->leftJoin('mbm_store_inventory.gate_in_details AS gid','f.gi_child_id','gid.id')
+        ->leftJoin('mbm_store_inventory.gate_in AS g','gid.gate_in_id','g.id')
+        ->leftJoin('mbmcomm.import_master AS im','gid.import_master_id','im.id')
+        ->leftJoin('mr_supplier AS s','g.mr_supplier_id','s.sup_id')
+        ->leftJoin('mr_buyer AS b','g.mr_buyer_b_id','b.b_id')
+        ->when($inv_no,function($q) use ($inv_no){
+            $q->where('im.imp_code','LIKE',"%{$inv_no}%");
+        })
+        ->when($challan_no,function($q) use ($challan_no){
+            $q->where('im.inv_no','LIKE',"%{$challan_no}%");
+        })
+        ->when($roll_no,function($q) use ($roll_no){
+            $q->where('f.roll_no','LIKE',"%{$roll_no}%");
+        })
+        ->when($sup_roll_no,function($q) use ($sup_roll_no){
+            $q->where('f.sup_roll_no','LIKE',"%{$sup_roll_no}%");
+        })
+        ->when($buyer_id,function($q) use ($buyer_id){
+            $q->where('g.mr_buyer_b_id',$buyer_id);
+        })
+        ->when($supplier_id,function($q) use ($supplier_id){
+            $q->where('g.mr_supplier_id',$supplier_id);
+        })
+        ->when($package_qty,function($q) use ($package_qty){
+            $q->where('g.package',$package_qty);
+        });
         return $this->commService->sortPaginate($query, $request);
 
     }
@@ -128,7 +161,23 @@ class FabricInspectionController extends Controller
         try {
             DB::table('mbm_store_inventory.st_inspection_fabric')
             ->where('id', $request->id)
-            ->update($request->all());
+            ->update([
+                "before_wash_width" => $request->before_wash_width,
+                "before_wash_length" => $request->before_wash_length,
+                "length_1" => $request->length_1,
+                "length_2" => $request->length_2,
+                "length_3" => $request->length_3,
+                "width_1" => $request->width_1,
+                "width_2" => $request->width_2,
+                "width_3" => $request->width_3,
+                "avg_length" => $request->avg_length,
+                "avg_width" => $request->avg_width,
+                "shrinkage_length" => $request->shrinkage_length,
+                "shrinkage_width" => $request->shrinkage_width,
+                "shrinkage_group" => $request->shrinkage_group,
+                "shade" => $request->shade,
+                "remarks" => $request->remarks
+            ]);
             $data['type'] = 'success';
             $data['message'] = 'Successfully Updated inspection';
             return $data;

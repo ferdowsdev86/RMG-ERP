@@ -11,6 +11,81 @@
                         <label for="file"> File </label>
                     </div>
                     <div class="form-group has-float-label">
+                        <input type="text" v-model="resultData.btb_list.sup_name" class="form-control"
+                            autocomplete="off" readonly="readonly" />
+                        <label for="supplier">Supplier</label>
+                    </div>
+                    <div v-if="epz_ship_mode" class="form-group has-float-label">
+                        <v-select class="select-data" v-model="inputField.epz_id" :options="resultData.epz_list"
+                            label="name" :reduce="(name) => name.id" placeholder="Choose EPZ..."></v-select>
+
+                        <label for="epz_id"> EPZ </label>
+                    </div>
+                    <div v-else class="form-group has-float-label">
+                        <v-select class="select-data" v-model="inputField.loading_port" :options="resultData.portList"
+                            label="port_name" :reduce="(port_name) => port_name.id"
+                            placeholder="Choose Port of Loading..."></v-select>
+
+                        <label for="port_name">Port of Loading</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <input type="text" id="inv_no" v-model="inputField.inv_no" class="form-control"
+                            autocomplete="off" />
+                        <label for="inv_no">Invoice No.</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <input type="text" id="doc_no" v-model="inputField.transp_doc_no1" class="form-control"
+                            autocomplete="off" placeholder="Enter BL No." />
+                        <label for="doc_no"> BL NO </label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <input type="date" v-model="inputField.doc_date" class="datepicker form-control" id="doc_date"
+                            autocomplete="off" />
+                        <label for="doc_date">BL Date :</label>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group has-float-label">
+                        <input type="text" v-model="inputField.bank" class="form-control" autocomplete="off"
+                            readonly="readonly" />
+                        <label for="bank">Bank</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <input type="date" v-model="inputField.bank_sub_date" class="datepicker form-control"
+                            id="doc_date" autocomplete="off" />
+                        <label for="doc_date">NN Doc/Acceptance Sub Dt</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <v-select class="select-data" v-model="inputField.orig_s_g" :options="[
+                            { label: 'Original', value: 1 },
+                            { label: 'S.G.', value: 0 },
+                        ]" label="label" :reduce="(label) => label.value"
+                            placeholder="Choose Orig/Shipping Guarantee...."></v-select>
+
+                        <label for="orig_s_g">Orig/Shipping Guarantee</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <input type="text" v-model="inputField.sg_no" class="form-control" autocomplete="off" />
+                        <label for="s_g">Shipping Guarantee No</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <input type="date" v-model="inputField.sg_date" class="datepicker form-control" id="s_g_date"
+                            autocomplete="off" />
+                        <label for="s_g_date">Shipping Guarantee Date</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <input type="date" v-model="inputField.orig_doc_recv_date" class="datepicker form-control"
+                            id="orig_doc_recv_date" autocomplete="off" />
+                        <label for="orig_doc_recv_date">Original Doc Received Date :</label>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group has-float-label">
+                        <input type="text" v-model="inputField.lc" class="form-control" autocomplete="off"
+                            readonly="readonly" />
+                        <label for="lc">LC #</label>
+                    </div>
+                    <div class="form-group has-float-label">
                         <v-select class="select-data" v-model="inputField.feeder_vessel"
                             :options="resultData.vesselList" label="vessel_name"
                             :reduce="(vessel_name) => vessel_name.id" placeholder="Choose Feeder Vessel..."></v-select>
@@ -21,36 +96,9 @@
                         <input type="date" v-model="inputField.eta_ctg" class="form-control" autocomplete="off" />
                         <label for="eta_ctg">ETA. Bangladesh</label>
                     </div>
-                    <div class="form-group has-float-label">
-                        <input type="date" v-model="inputField.doc_sub_date" class="datepicker form-control"
-                            id="doc_date" autocomplete="off" />
-                        <label for="doc_sub_date">Document Submission To Bank:</label>
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <div class="form-group has-float-label">
-                        <input type="text" v-model="inputField.lc" class="form-control" autocomplete="off"
-                            readonly="readonly" />
-                        <label for="lc">LC #</label>
-                    </div>
-                    <div class="form-group has-float-label">
-                        <input type="date" v-model="inputField.document_dsp" class="form-control" autocomplete="off" />
-                        <label for="document_dsp">Document Dsp</label>
-                    </div>
                     <div class="form-group  has-float-label">
                         <input type="date" v-model="inputField.vsl_berth" class="form-control" autocomplete="off" />
                         <label for="value">Vessel Berth</label>
-                    </div>
-                    <div class="form-group has-float-label">
-                        <input type="date" v-model="inputField.noting" class="form-control" autocomplete="off" />
-                        <label for="noting">Noting</label>
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <div class="form-group has-float-label">
-                        <input type="text" v-model="inputField.value" class="form-control" autocomplete="off"
-                            readonly="readonly" />
-                        <label for="value">Value</label>
                     </div>
                     <div class="form-group has-float-label">
                         <input type="date" v-model="inputField.container_unstaff_date" class="form-control"
@@ -62,16 +110,24 @@
                             autocomplete="off" />
                         <label for="goods_unstaff_date">Goods Unstaff Date</label>
                     </div>
-                    <div class="form-group has-float-label">
-                        <input type="date" v-model="inputField.assessment" class="form-control" autocomplete="off" />
-                        <label for="assessment">Assessment</label>
-                    </div>
                 </div>
                 <div class="col-sm-3">
                     <div class="form-group has-float-label">
-                        <input type="text" v-model="inputField.bank" class="form-control" autocomplete="off"
+                        <input type="text" v-model="inputField.value" class="form-control" autocomplete="off"
                             readonly="readonly" />
-                        <label for="bank">Bank</label>
+                        <label for="value">Value</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <input type="date" v-model="inputField.document_dsp" class="form-control" autocomplete="off" />
+                        <label for="document_dsp">Document Dsp DT</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <input type="date" v-model="inputField.noting" class="form-control" autocomplete="off" />
+                        <label for="noting">Noting</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                        <input type="date" v-model="inputField.assessment" class="form-control" autocomplete="off" />
+                        <label for="assessment">Assessment</label>
                     </div>
                     <div class="form-group has-float-label">
                         <input type="date" v-model="inputField.examine" class="form-control" autocomplete="off" />
@@ -98,61 +154,26 @@
             </div>
             <hr />
             <div class="row">
-                <div class="col-sm-3">
+                <!-- <div class="col-sm-3">
                     <div class="form-group has-float-label">
                         <v-select class="select-data" v-model="inputField.doc_type" :options="resultData.document_type"
                             placeholder="Choose Doc Type..."></v-select>
 
                         <label for="doc_type">Doc Type </label>
                     </div>
-                    <div class="form-group has-float-label">
-                        <input type="date" v-model="inputField.doc_date" class="datepicker form-control" id="doc_date"
-                            autocomplete="off" />
-                        <label for="doc_date">Doc. Date :</label>
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <div class="form-group has-float-label">
-                        <input type="text" v-model="inputField.sg_no" class="form-control" autocomplete="off" />
-                        <label for="s_g">Shipping Guarantee No</label>
-                    </div>
-                    <div class="form-group has-float-label">
-                        <input type="date" v-model="inputField.sg_date" class="datepicker form-control" id="s_g_date"
-                            autocomplete="off" />
-                        <label for="s_g_date">Shipping Guarantee Date</label>
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <div class="form-group has-float-label">
-                        <v-select class="select-data" v-model="inputField.orig_s_g" :options="[
-                            { label: 'Original', value: 1 },
-                            { label: 'S.G.', value: 0 },
-                        ]" label="label" :reduce="(label) => label.value"
-                            placeholder="Choose Orig/Shipping Guarantee...."></v-select>
+                </div> -->
+                <!-- <div class="col-sm-3">
 
-                        <label for="orig_s_g">Orig/Shipping Guarantee</label>
-                    </div>
+                </div> -->
+                <!-- <div class="col-sm-3">
                     <div class="form-group has-float-label">
                         <v-select class="select-data" v-model="inputField.priority" :options="[1, 2, 3]"
                             placeholder="Choose Priority..."></v-select>
 
                         <label for="priority">Priority</label>
                     </div>
-                </div>
-                <div class="col-sm-3">
-                    <div v-if="epz_ship_mode" class="form-group has-float-label">
-                        <v-select class="select-data" v-model="inputField.epz_id" :options="resultData.epz_list"
-                            label="name" :reduce="(name) => name.id" placeholder="Choose EPZ..."></v-select>
-
-                        <label for="epz_id"> EPZ </label>
-                    </div>
-                    <div v-else class="form-group has-float-label">
-                        <v-select class="select-data" v-model="inputField.loading_port" :options="resultData.portList"
-                            label="port_name" :reduce="(port_name) => port_name.id"
-                            placeholder="Choose Port of Loading..."></v-select>
-
-                        <label for="port_name">Port of Loading</label>
-                    </div>
+                </div> -->
+                <div class="col">
                     <div class="row my-0">
                         <div class="col-sm-12 py-0">
                             <div class="submit-invoice invoice-save-btn pull-right">
@@ -224,8 +245,8 @@ export default {
                 ? parseInt(this.resultData.import_master.port_id)
                 : "";
         this.inputField.sg_date = this.resultData.import_master.sg_date;
-        this.inputField.doc_sub_date =
-            this.resultData.import_master.doc_sub_date;
+        this.inputField.bank_sub_date =
+            this.resultData.import_master.bank_sub_date;
         this.inputField.container_unstaff_date =
             this.resultData.import_master.container_unstaff_date;
         this.inputField.goods_unstaff_date =
@@ -249,6 +270,9 @@ export default {
             this.epz_ship_mode = true;
             this.inputField.epz_id = parseInt(this.resultData.import_master.epz_id);
         }
+        this.inputField.inv_no = this.resultData.import_master.inv_no;
+        this.inputField.transp_doc_no1 = this.resultData.import_master.transp_doc_no1;
+        this.inputField.orig_doc_recv_date = this.resultData.import_master.orig_doc_recv_date;
     },
     computed: {},
     methods: {
@@ -265,7 +289,7 @@ export default {
                             setTimeout(function () {
                                 window.location.href =
                                     window.location.origin +
-                                    "/comm/import/import-data-update/consignment/list";
+                                    "/commercial/import/local_chalan/list";
                             }, 500);
                         }
 

@@ -11,9 +11,9 @@
                     <a href="#"> Merchandising </a>
                 </li> 
                 <li class="active"> Export Shipment Schedule </li>
-                <li class="top-nav-btn">
+                <!-- <li class="top-nav-btn">
                     <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Sent Commercial List"  class="btn btn-sm btn-primary text-white" href="{{ url('merch/transfer-shipment-schedule/sent-commercial') }}"><i class="las la-list"></i>Sent Commercial List</a>
-                </li>
+                </li> -->
             </ul>
         </div>
         <transfer-shipment-schedule :attributes="{{ json_encode($data) }}" />

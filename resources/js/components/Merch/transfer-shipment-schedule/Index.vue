@@ -157,9 +157,9 @@
                                         </div>
                                     </div>
                                 </div>
-                                <!-- <div class="col-md-6">
-                                    <div class="row">
-                                        <div class="col-md-12">
+                                <div class="col-md-6">
+                                    <div class="mr-3">
+                                        <div class="">
                                             <div class="form-inline mb-4 mt-10">
                                                 <div class="">
                                                     <label class="">
@@ -168,22 +168,21 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-md-12">
+                                        <div class="">
                                             <div class="form-group has-float-label has-required select-search-group capitalize">
                                                 <v-select
                                                     v-model="search_params.report_type"
                                                     :options="getType"
                                                     label="key"
                                                     :reduce="(report_type) => report_type.value"
-                                                    placeholder="Choose report type..."
-                                                >
+                                                    placeholder="Choose report type..." @input="reportType">
                                                 </v-select>
                                                 <label for="report_type">Report Type </label>
                                             </div>
                                             
                                         </div>
                                     </div>
-                                </div> -->
+                                </div>
                             </div>
                         </div>
 
@@ -308,11 +307,11 @@
                            ></a>
                         </div>
                         <div class="col-md-6 pb-3 text-right">
-                            <button v-if="po_id.length" type="button" @click="dialogConfirm = true" class="btn btn-primary btn-sm" ><i class="ace-icon fa fa-share-square-o "></i> Send To Commercial</button>
+                            <button v-if="search_params.report_type === 2 && po_id.length > 0" type="button" @click="dialogConfirm = true" class="btn btn-primary btn-sm" ><i class="ace-icon fa fa-share-square-o "></i> Send To Commercial</button>
+                            <button v-if="search_params.report_type === 1 && po_id.length > 0" type="button" @click="dialogRequest" class="btn btn-primary btn-sm" ><i class="ace-icon fa fa-share-square-o "></i> Request To Commercial</button>
                         </div>
                         
                         <div class="col-md-12 px-0">
-
                             <table class="table table-borderless "  style= "width:100%;">
                                 <tr>
                                     <td>
@@ -336,7 +335,7 @@
                                     
                                     <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="seasonPO" type="text" class="text form-control" placeholder="Season" v-model="searchPO" @input="updateCheckall">
+                                            <input id="seasonPO" type="text" class="text form-control" placeholder="PO No" v-model="searchPO" @input="updateCheckall">
                                             <label for="seasonPO" >PO No: </label>
                                         </div>
                                     </td>
@@ -401,8 +400,10 @@
                                         <tr><td colspan="34" class="text-center">No Records</td></tr>
                                     </template>
                                     <template v-if="tableData.length">
-                                        <tr v-for="(item,i) in tableDataList" :key="i">
-                                            <td class="text-center"><input type="checkbox" v-model="po_id" :id="'checkbox_'+i" :value="item.po_id" @change='updateCheckall()'></td>
+                                        <tr v-for="(item,i) in tableDataList" :key="i" :class="item.request_status === '1'?'table-warning':''">
+                                            <td class="text-center">
+                                                <input type="checkbox" v-model="po_id" :id="'checkbox_'+i" :value="item.po_id" @change='updateCheckall()' v-if="item.request_status === '0'">
+                                            </td>
                                             <td class="text-center">{{ item.unit }}</td>
                                             <td class="text-center">{{ item.order_no }}</td>
                                             <td class="text-center">{{ item.buyer }}</td>
@@ -454,7 +455,7 @@
         </div>
 
         <div id="splTrack-modal" v-if="dialogConfirm" tabindex="-1" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-md">
+            <div role="document" class="modal-dialog modal-md ">
                 <div class="modal-content">
                     <div class="modal-body" style="padding: 0px 15px;">
                         <div class="container text-center py-5">
@@ -471,6 +472,29 @@
                 </div>
             </div>
         </div>
+        <div class="modal fade apps-modal" id="requestModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+            <div class="modal-dialog modal-dialog-centered request-dialog" role="document">
+                <div class="modal-content" style="height:auto;width: 380px;left: 40%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area p-4">
+                        <h4 class="font-weight-bold text-center">Request To Commercial</h4>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-12 ml-auto mr-auto">
+                                <p class="font-weight-bold mb-2">  </p>
+                                <div class="form-group has-float-label has-required ">
+                                    <textarea v-model="search_params.reason" class="form-control" :id="'request'" rows="3"></textarea>
+                                    <label :for="'request'">Reason</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <button type="button" class="btn btn-outline-primary" @click="sendToCommercial()"><i class="fa fa-save"></i> Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -482,6 +506,7 @@ export default {
             loader:false,
             isCheckAll: false,
             dialogConfirm: false,
+            dialogRequestConfirm: false,
             search:"",
             urldata:"",
             comments:[
@@ -507,7 +532,8 @@ export default {
                 week: "",
                 from_date: "",
                 to_date: "",
-                report_type: "",
+                report_type: 2,
+                reason: ''
             },
             po_id:[],
             crtn_qty:[],
@@ -519,63 +545,56 @@ export default {
             searchSalesContract:"",
             errors:{},
             getType: [
-                { key: "Not Sent To Commercial", value: "not_sent" },
-                { key: "Already Sent To Commercial", value: "sent_commercial" },
+                { key: "Not Sent To Commercial", value: 2 },
+                { key: "Already Sent To Commercial", value: 1 },
             ],
         };
     },
     props: ['attributes'],
     computed: {
-
         tableDataList()
-            {
-
-                let resultArray = $.map(
-                    this.tableData,
-                    function (value, index) {
-                        return [value];
-                    }
-                );
+        {
+            let resultArray = $.map(
+                this.tableData,
+                function (value, index) {
+                    return [value];
+                }
+            );
             
-        if ((this.searchOrder && this.searchOrder.lenght != 0) ||
-		 (this.searchStyle && this.searchStyle.lenght != 0)  ||
-		 (this.searchBrand && this.searchBrand.lenght != 0) ||
-		 (this.searchPO && this.searchPO.lenght != 0) ||
-         (this.searchSalesContract && this.searchSalesContract.lenght != 0) ) {
-		 
-          
-            resultArray = resultArray.filter((item) => {
-                return ( (item.order_no
-                            ?.toLowerCase()
-                            .includes(
-                                this.searchOrder.toLowerCase().trim())) &&
-                                (item.style
-                            ?.toLowerCase()
-                            .includes(
-                                this.searchStyle.toLowerCase().trim()))
-                                &&
-                                (item.brand
-                            ?.toLowerCase()
-                            .includes(
-                                this.searchBrand.toLowerCase().trim()))
-                                &&
-                                (item.po_no
-                            ?.toLowerCase()
-                            .includes(
-                                this.searchPO.toLowerCase().trim()))
-                                &&
-                                (item.lc_contract_no
-                            ?.toLowerCase()
-                            .includes(
-                                this.searchSalesContract.toLowerCase().trim()))
-                               
-                        );
-		    });
-        
-        }  
-                return resultArray;
-            },
-
+            if ((this.searchOrder && this.searchOrder.lenght != 0) ||
+             (this.searchStyle && this.searchStyle.lenght != 0)  ||
+             (this.searchBrand && this.searchBrand.lenght != 0) ||
+             (this.searchPO && this.searchPO.lenght != 0) ||
+             (this.searchSalesContract && this.searchSalesContract.lenght != 0) ) {
+                resultArray = resultArray.filter((item) => {
+                    return ( (item.order_no
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchOrder.toLowerCase().trim())) &&
+                    (item.style
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchStyle.toLowerCase().trim()))
+                    &&
+                    (item.brand
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchBrand.toLowerCase().trim()))
+                    &&
+                    (item.po_no
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchPO.toLowerCase().trim()))
+                    &&
+                    (item.lc_contract_no
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchSalesContract.toLowerCase().trim()))
+                    );
+                });
+            }  
+            return resultArray;
+        },
     },
 
     methods: {
@@ -584,8 +603,10 @@ export default {
             this.po_id = [];
             if(this.isCheckAll && this.tableDataList.length > 0){ // Check all
                 Object.values(this.tableDataList).forEach((item) => {
-                    this.po_id.push(item.po_id);
-                    item.checked = "1";
+                    if(item.request_status === '0'){
+                        this.po_id.push(item.po_id);
+                        item.checked = "1";
+                    }
                 });
             }else{
                 Object.values(this.tableDataList).forEach((item) => {
@@ -595,14 +616,13 @@ export default {
         },
         updateCheckall(){
             if(this.po_id.length === this.tableDataList.length){
-
                 this.isCheckAll = true;
             }else{
                 this.isCheckAll = false;
             }
             if(this.po_id.length > 0)
             {
-                 Object.values(this.tableDataList).forEach((item) => {
+                Object.values(this.tableDataList).forEach((item) => {
                     if(this.po_id.includes(item.po_id))
                     {
                         item.checked = "1";
@@ -610,21 +630,10 @@ export default {
                     else{
                         item.checked = "0";
                     }
-                 });
-                // Object.values(this.po_id).forEach((item) => {
-                //     const index = this.tableData.findIndex((po) => parseInt(item) === parseInt(po.po_id));
-                //     if(index > -1)
-                //     {
-                //         this.tableData[index].checked = true;
-                //     }
-                //     // const index = this.tableData.filter((po) => {
-                //     //     return parseInt(item) === parseInt(po.po_id)
-                //     // });
-                //     console.log(index);
-                // });
+                });
             }
         },
-         openNav(type, category) {
+        openNav(type, category) {
             let flag = 0;
             let set = 0;
             if (category === "click") {
@@ -678,6 +687,12 @@ export default {
                 }
             }
         },
+        reportType(){
+            // console.log('hi')
+        },
+        dialogRequest(){
+            $("#requestModal").modal('show')
+        },
         filter() {
             let flag = false;
             const query = $.param(this.search_params);
@@ -716,7 +731,7 @@ export default {
                     {
                         this.tableData = response.data.value;
                         this.loader = false;
-                        this.urldata = "/merch/transfer-shipment-schedule/report-data-excel?&"+query+'&sent_commercial=2';
+                        this.urldata = "/merch/transfer-shipment-schedule/report-data-excel?&"+query+'&sent_commercial='+this.search_params.report_type;
                       setTimeout(function(){
 	                  		$('html, body').animate({
 			                    scrollTop: $("#shipmentSchedule").offset().top
@@ -736,53 +751,61 @@ export default {
         },
 
         sendToCommercial(){
-            axios.post('/merch/transfer-shipment-schedule/update-status',{po_data:this.tableData,search_data:this.search_params})
-            .then(response => { 
-                if(response.data.status === true)
-                {
-                    this.tableData = [];
-                    this.po_id = [];
-                    this.dialogConfirm = false;
-                    this.isCheckAll = false;
-                    this.search_params = {
-                        unit: [],
-                        buyer: [],
-                        brand: [],
-                        style: [],
-                        order: [],
-                        po_no: [],
-                        from_date: "",
-                        to_date: "",
-                    };
-                    this.searchOrder = "",
-                    this.searchStyle = "",
-                    this.searchBrand = "",
-                    this.searchPO = "",
-                    this.searchSalesContract = ""
-                }else{
-                    this.errors = response.data.errors;
-                    console.log(this.errors);
-                    this.dialogConfirm = false;
-                }
-                $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
-                
-            })
-            .catch(error => {
-                console.log(error);
-                this.errors = true;
-            });
-        }
-
-
+            let flag = 0;
+            if(this.search_params.report_type === 1 && this.search_params.reason === null){
+                flag = 1;
+                $.notify('Reason field is required!', 'error');
+            }
+            if(flag === 0){
+                axios.post('/merch/transfer-shipment-schedule/update-status',{po_data:this.tableData,search_data:this.search_params})
+                .then(response => { 
+                    // console.log(response.data)
+                    if(response.data.status === true)
+                    {
+                        this.tableData = [];
+                        this.po_id = [];
+                        this.dialogConfirm = false;
+                        this.isCheckAll = false;
+                        this.search_params = {
+                            style: [],
+                            order: [],
+                            po_no: [],
+                            from_date: "",
+                            to_date: "",
+                        };
+                        this.searchOrder = "",
+                        this.searchStyle = "",
+                        this.searchBrand = "",
+                        this.searchPO = "",
+                        this.searchSalesContract = ""
+                    }else{
+                        this.errors = response.data.errors;
+                        console.log(this.errors);
+                        this.dialogConfirm = false;
+                    }
+                    $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+                    
+                })
+                .catch(error => {
+                    console.log(error);
+                    this.errors = true;
+                });
+            }
+        },
+        
     }
 };
 </script>
 
 <style scoped>
-.form-control{
-    height: 40px !important;
-}
 .custom-table td{
     white-space:nowrap;
+}
+.modal-open .apps-modal .request-dialog {
+    max-width: 100%;
+    width: 100%;
+    left: 0;
+    top: 10px;
+    border-radius: 15px;
 }
 </style>

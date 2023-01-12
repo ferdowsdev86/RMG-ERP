@@ -34,6 +34,13 @@
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                  <input class="form-control float-right" type="text"
+                                v-model="package_qty" />
+                                <label for="buyer">Package Qty</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                 <input class="form-control float-right" type="text"
                                 v-model="supplier_roll_no" />
                                 <label for="buyer">Supplier Roll No.</label>
                             </div>
@@ -60,7 +67,7 @@
                             </div>
                         </div>
 
-                        <div class="col-sm-4 col-md-12">
+                        <div class="col-sm-4 col-md-10">
                             <div class="form-group m-0 text-center pull-right">
                                 <button
                                     type="button"
@@ -289,15 +296,10 @@
                 supplier_roll_no:"",
                 factory_roll_no:"",
                 challan_no:"",
+                package_qty:"",
                 inv_no:"",
                 headers: [
-                    {
-                        text: "Actions",
-                        value: "actions",
-                        align: "center",
-                        sortable: false,
-                        divider: true,
-                    },
+
                     {
                         text: "SL",
                         align: "center",
@@ -456,6 +458,13 @@
                         filterable: true,
                         divider: true,
                     },
+                    {
+                        text: "Actions",
+                        value: "actions",
+                        align: "center",
+                        sortable: false,
+                        divider: true,
+                    },
                 ],
                 tableData: [],
             };
@@ -494,6 +503,7 @@
                         factory_roll_no:self.factory_roll_no,
                         challan_no:self.challan_no,
                         inv_no:self.inv_no,
+                        package_qty:self.package_qty,
                         columns: self.headers,
                         sortBy: sortBy[0],
                         sortDesc: sortDesc[0],
@@ -527,6 +537,7 @@
                 this.factory_roll_no = "";
                 this.challan_no = "";
                 this.inv_no = "";
+                this.package_qty = "";
                 this.getDataLoad();
             },
             inspectionAction(item, key){

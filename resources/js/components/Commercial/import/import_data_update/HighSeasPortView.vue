@@ -340,7 +340,7 @@
                     axios.post("/comm/import/import-data-update/consignment/port/" + this.inputField.import_master_id, this.inputField).then(function (response) {
                         if (response.data.type === "success") {
                             setTimeout(function () {
-                                window.location.href = window.location.origin + "/comm/import/import-data-update/consignment/list";
+                                window.location.href = window.location.origin + "/commercial/import/local_chalan/list";
                             }, 500);
                         }
 

@@ -446,7 +446,7 @@ class ImportDataUpdateController extends Controller
                 'sg_no' => $request->sg_no,
                 'orig_s_g' => $request->orig_s_g,
                 'sg_date' => $request->sg_date,
-                'doc_sub_date' => $request->doc_sub_date,
+                'bank_sub_date' => $request->bank_sub_date,
                 'container_unstaff_date' => $request->container_unstaff_date,
                 'goods_unstaff_date' => $request->goods_unstaff_date,
                 'noting' => $request->noting,
@@ -458,7 +458,9 @@ class ImportDataUpdateController extends Controller
                 'port_id' => $request->loading_port,
                 'priority' => $request->priority,
                 'epz_id' => $request->epz_id ?? null,
-
+                'inv_no' => $request->inv_no,
+                'transp_doc_no1' => $request->transp_doc_no1,
+                'orig_doc_recv_date' => $request->orig_doc_recv_date,
             ]);
 
 

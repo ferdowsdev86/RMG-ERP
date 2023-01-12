@@ -57,11 +57,45 @@ class POController extends Controller
                 // 'b.order_delivery_date as final_inspection_date',
                 // DB::raw('DATE_ADD(b.order_delivery_date, INTERVAL 1 DAY) as tod'),
                 'a.po_ex_fty',
+                'a.selling_fob',
+                'a.carton_qty',
+                'a.carton_size',
+                'a.season_code',
+                'a.vendor_code',
+                'a.ship_mode',
+                'a.inco_term',
+                'a.comments',
+                'a.request_status',
                 'g.cm',
                 'g.buyer_fob as fob',
                 'c.stl_smv as smv',
                 'wsh.unit_price as wash',
-                'a.po_status','a.mr_order_entry_order_id as order_id')
+                'a.po_status','a.mr_order_entry_order_id as order_id',
+                DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
+                DB::raw('(CASE 
+                WHEN a.selling_fob < "0" THEN a.country_fob 
+                ELSE a.selling_fob 
+                END) as unit_price_po'),
+                DB::raw('(CASE 
+                WHEN b.order_month = "1" THEN "January"
+                WHEN b.order_month = "2" THEN "February"
+                WHEN b.order_month = "3" THEN "March"
+                WHEN b.order_month = "4" THEN "April"
+                WHEN b.order_month = "5" THEN "May"
+                WHEN b.order_month = "6" THEN "June"
+                WHEN b.order_month = "7" THEN "July"
+                WHEN b.order_month = "8" THEN "August"
+                WHEN b.order_month = "9" THEN "September"
+                WHEN b.order_month = "10" THEN "October"
+                WHEN b.order_month = "11" THEN "November"
+                WHEN b.order_month = "12" THEN "December"
+                ELSE "" 
+                END) as order_month'),
+                'b.order_year',
+                DB::raw('(CASE 
+                WHEN d.b_id = "68" THEN a.others 
+                ELSE "" 
+                END) as dc_code_plant'))
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
             ->leftJoin('mr_material_color as mc', 'a.clr_id','=','mc.clr_id')
@@ -79,6 +113,9 @@ class POController extends Controller
             // ->whereNotNull('a.po_no')
             // ->whereNotNull('a.po_qty')
             ->where('a.sent_commercial',1)
+            ->when($request->request_status != '', function($q) use ($request){
+                $q->where('a.request_status',$request->request_status);
+            })
             ->when(count($unit) > 0, function($q) use ($unit){
                 $q->whereIn('b.unit_id',$unit);
             })
@@ -127,6 +164,19 @@ class POController extends Controller
                 return $p;
             });
             $data['value'] = collect($po_data)->map(function ($q) use ($sales_contact_info){
+                $order_bom_costing_booking = DB::table('mr_order_bom_costing_booking as mro')
+                 ->select('ar.art_name','mrs.sup_name','mrc.cnt_name')
+                 ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
+                 ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
+                 ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
+                 ->where('order_id',$q->order_id)
+                 ->where('mr_material_category_mcat_id',1)
+                 ->orderBy('order_id', 'asc')
+                 ->first();
+     
+                 $q->article = $order_bom_costing_booking->art_name;
+                 $q->sup_name = $order_bom_costing_booking->sup_name;
+                 $q->cnt_name = $order_bom_costing_booking->cnt_name;
                 $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
                 $q->sales_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
                 $q->file_no = !empty($erp_file_no)  ? $erp_file_no : '';
@@ -175,7 +225,7 @@ class POController extends Controller
                 'comment' => $request->comment,
                 'returned_by' => $user->id,
             ]);
-            DB::table('mr_purchase_order')->where('po_id', $request->selected_po_id)->update(['po_status' => 2, 'sent_commercial' => 2]);
+            DB::table('mr_purchase_order')->where('po_id', $request->selected_po_id)->update(['po_status' => 2, 'sent_commercial' => 2, 'comments' => null]);
 
             $userName = $user->name;
             // Notification

@@ -66,7 +66,6 @@ class TransferShipmentScheduleController extends Controller
             $style = $request->style;
             $order = $request->order;
             $po_id = $request->po_no;
-            
             $po_data = DB::table('mr_purchase_order as a')
             ->select('a.po_id',
                 'e.hr_unit_short_name as unit',
@@ -76,6 +75,7 @@ class TransferShipmentScheduleController extends Controller
                 'a.po_no',
                 'cnt.cnt_name as country',
                 'a.po_qty',
+                'a.request_status',
                 'mc.clr_name as color_name',
                 'f.br_name as brand',
                 'a.po_qty as color_qty',
@@ -95,6 +95,7 @@ class TransferShipmentScheduleController extends Controller
                 'a.vendor_code as vendor_code',
                 'a.ship_mode as ship_mode',
                 'a.inco_term as inco_term',
+                'a.comments',
                 'b.order_id',
                 DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
                 DB::raw('(CASE 
@@ -138,7 +139,7 @@ class TransferShipmentScheduleController extends Controller
             // ->whereNotIn('b.order_code',$oracleOrders)
             ->whereNotNull('a.po_no')
             ->whereNotNull('a.po_qty')
-            ->where('a.sent_commercial',2)
+            ->where('a.sent_commercial', $request->report_type)
             ->when(count($unit) > 0, function($q) use ($unit){
                 $q->whereIn('b.unit_id',$unit);
             })
@@ -204,7 +205,7 @@ class TransferShipmentScheduleController extends Controller
             $q->article = $order_bom_costing_booking->art_name;
             $q->sup_name = $order_bom_costing_booking->sup_name;
             $q->cnt_name = $order_bom_costing_booking->cnt_name;
-            
+            $q->comments = $q->comments != null?$q->comments:'Price OK';
             $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
             $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
             return $q;
@@ -224,7 +225,6 @@ class TransferShipmentScheduleController extends Controller
         $data['status'] = false;
         DB::beginTransaction();
         try {
-            
             $collection = collect($request->po_data)->where('checked','1');
            
             $input = $request->search_data;
@@ -243,17 +243,29 @@ class TransferShipmentScheduleController extends Controller
 
             if($collection->count() > 0)
             {
-                foreach ($collection as $value) {
-                    PurchaseOrder::findOrFail($value['po_id'])->update([
-                        'sent_commercial' => 1,
-                        'carton_qty' => $value['carton_qty'],
-                        'carton_size' => $value['carton_size'],
-                        'comments' => $value['comments'],
-                        'sent_date'       => date('Y-m-d'),
-                        'sent_by'         => auth()->user()->id
-                    ]);
-                   
+                if($request->search_data['report_type'] == 2){
+                    foreach ($collection as $value) {
+                        PurchaseOrder::findOrFail($value['po_id'])->update([
+                            'sent_commercial' => 1,
+                            'request_status' => 0,
+                            'carton_qty' => $value['carton_qty'],
+                            'carton_size' => $value['carton_size'],
+                            'comments' => $value['comments'],
+                            'sent_date'       => date('Y-m-d'),
+                            'sent_by'         => auth()->user()->id
+                        ]);
+                    }
+                }else if($request->search_data['report_type'] == 1){
+                    foreach ($collection as $value) {
+                        PurchaseOrder::findOrFail($value['po_id'])->update([
+                            'request_status' => 1,
+                            'comments' => $request->search_data['reason'],
+                            'sent_date' => date('Y-m-d'),
+                            'sent_by'   => auth()->user()->id
+                        ]);
+                    }
                 }
+                
                 DB::commit();
                 $buyer_name = '';
                 if(isset($input['buyer']) && count($input['buyer']) > 0)
@@ -265,16 +277,22 @@ class TransferShipmentScheduleController extends Controller
                     }
                 }
                 // dd($buyer_name);
-                
-                if($buyer_name)
-                {
-                    $data['subject'] = $buyer_name.' Export Shipment Schedule Date From '.$from_date.' To '. $to_date;
-                    $data['body'] = 'This is to inform you that buyer <b>'.$buyer_name.'</b> new export shipment schedule date from '.$from_date.' to '. $to_date.' sent by '.auth()->user()->name.'.';
+                if($request->search_data['report_type'] == 1){
+                    $data['subject'] = $buyer_name.' Request to return Export Shipment Schedule Date From '.$from_date.' To '. $to_date;
+                    $data['body'] = 'This is to inform you that buyer <b>'.$buyer_name.'</b> is requesting to return export shipment schedule PO, from '.$from_date.' to '. $to_date.' sent by '.auth()->user()->name.'.';
                     
                 }else{
-                    $data['subject'] = 'Export Shipment Schedule Date From '.$from_date.' To '. $to_date;
-                    $data['body'] = 'This is to inform you that new export shipment schedule list date from '.$from_date.' to '. $to_date.' sent by '.auth()->user()->name.'.';
+                    if($buyer_name)
+                    {
+                        $data['subject'] = $buyer_name.' Export Shipment Schedule Date From '.$from_date.' To '. $to_date;
+                        $data['body'] = 'This is to inform you that buyer <b>'.$buyer_name.'</b> new export shipment schedule date from '.$from_date.' to '. $to_date.' sent by '.auth()->user()->name.'.';
+                        
+                    }else{
+                        $data['subject'] = 'Export Shipment Schedule Date From '.$from_date.' To '. $to_date;
+                        $data['body'] = 'This is to inform you that new export shipment schedule list date from '.$from_date.' to '. $to_date.' sent by '.auth()->user()->name.'.';
+                    }
                 }
+                
 
                 $data['btn_link'] = url('commercial/export/shipment_schedule');
                 
@@ -310,18 +328,18 @@ class TransferShipmentScheduleController extends Controller
        $data['type'] = 'error';
        try {
            
-        if($request->date_type == 'week')
-        {
-            $year = (int) explode('-W',$request->week)[0];
-            $week = (int) explode('-W',$request->week)[1];
-            
-            $week_dates = $this->getStartAndEndDate($week,$year);
-            $from_date = $week_dates['week_start'];
-            $to_date = $week_dates['week_end'];
-        }else{
-            $from_date = $request->from_date;
-            $to_date = $request->to_date;
-        }
+            if($request->date_type == 'week')
+            {
+                $year = (int) explode('-W',$request->week)[0];
+                $week = (int) explode('-W',$request->week)[1];
+                
+                $week_dates = $this->getStartAndEndDate($week,$year);
+                $from_date = $week_dates['week_start'];
+                $to_date = $week_dates['week_end'];
+            }else{
+                $from_date = $request->from_date;
+                $to_date = $request->to_date;
+            }
 
             $unit = $request->has('unit') && !empty($request->unit) ? $request->unit : [];
             $buyer = $request->has('buyer') && !empty($request->buyer) ? $request->buyer : [];
@@ -431,9 +449,6 @@ class TransferShipmentScheduleController extends Controller
            })
            ->orderByDesc('a.po_ex_fty')
            ->get();
-
-          
-
 
           $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
           ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')

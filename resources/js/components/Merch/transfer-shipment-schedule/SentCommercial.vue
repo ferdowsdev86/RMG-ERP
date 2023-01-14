@@ -220,8 +220,7 @@
                             <div class="table-responsive" style="max-height: calc(100vh - 190px);">
                                 <table class="table table-bordered table-sm">
                                     <thead>
-                                        <tr class="bg-primary sticky-top">
-                                            
+                                        <tr class="bg-primary sticky-top">                                      
                                             <th class="capitalize cursor-pointer text-center">unit</th>
                                             <th class="capitalize cursor-pointer text-center">order no</th>
                                             <th class="capitalize cursor-pointer text-center">buyer</th>

@@ -701,12 +701,12 @@
                                                 <th scope="col">PI QTY</th>
                                                 <th scope="col">UOM</th>
                                                 <th scope="col">PI VALUE</th>
-                                                <!-- <th scope="col">
-                                                    Previous Inv. Qty
+                                                <th scope="col">
+                                                    Previous Imp Qty
                                                 </th>
                                                 <th scope="col">
                                                     Remaining qty
-                                                </th> -->
+                                                </th>
                                                 <th scope="col" style="width: 80px">
                                                     QTY
                                                 </th>
@@ -769,17 +769,16 @@
                                                 <td>
                                                     {{ pi_info_data.pi_value }}
                                                 </td>
-                                                <!-- <td>
+                                                <td>
                                                     {{
-                                                        pi_info_data.previous_calan_qty
+                                                        pi_info_data.pre_imp_qty
                                                     }}
                                                 </td>
                                                 <td>
-                                                    {{
-                                                        pi_info_data.pi_qty -
-                                                        pi_info_data.previous_calan_qty
-                                                    }}
-                                                </td> -->
+                                                    {{ parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) -
+                                                    parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0) -
+                                                    parseInt(pi_info_data.qty ? pi_info_data.qty : 0) }}
+                                                </td>
                                                 <td>
                                                     <input type="number" @input="calculatePiInfo(pi_information)"
                                                         v-model="pi_info_data.qty" class="form-control"

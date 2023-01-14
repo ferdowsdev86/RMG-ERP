@@ -692,8 +692,6 @@ class ChalanController extends Controller
                 collect($data['btb_list'])
                 ->sortByDesc("id")
                 ->take(4) : null;
-
-
             $data['insurance_covernote'] = collect($data['insurance_covernote'])->map(function ($item, $key) {
 
                 $marine_cover_date = explode('-', $item->marine_cover_date);

@@ -247,6 +247,7 @@ class TransferShipmentScheduleController extends Controller
                     foreach ($collection as $value) {
                         PurchaseOrder::findOrFail($value['po_id'])->update([
                             'sent_commercial' => 1,
+                            'po_status' => 0,
                             'request_status' => 0,
                             'carton_qty' => $value['carton_qty'],
                             'carton_size' => $value['carton_size'],

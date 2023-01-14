@@ -24839,6 +24839,7 @@ __webpack_require__.r(__webpack_exports__);
     editPiInfo: function editPiInfo(pi_data, index) {
       // this.pi_input.inv_no = pi_data.inv_no;
       // this.pi_input.inv_date = pi_data.inv_date;
+      this.check_all_pi = true;
       this.pi_input.pi_no = pi_data.pi_no;
       this.pi_input.u_price = pi_data.u_price;
       this.pi_input.f_qty = pi_data.f_qty;
@@ -25230,7 +25231,8 @@ __webpack_require__.r(__webpack_exports__);
             var uom_con = isNaN(self.uomConversion) ? 1 : self.uomConversion;
             tnv = parseFloat((val.pi_unit_price ? val.pi_unit_price : 0) * (val.qty ? val.qty : 0) * uom_con);
           }
-          total_inv_value += Math.round(tnv * 100) / 100;
+          val.imp_value = Math.round(tnv * 100) / 100;
+          total_inv_value += val.imp_value;
           self.from_uom = null;
           self.to_uom = null;
         });
@@ -25273,7 +25275,8 @@ __webpack_require__.r(__webpack_exports__);
             var uom_con = isNaN(self.uomConversion) ? 1 : self.uomConversion;
             tnv = parseFloat((val.pi_unit_price ? val.pi_unit_price : 0) * (val.qty ? val.qty : 0) * uom_con);
           }
-          total_inv_value += Math.round(tnv * 100) / 100;
+          val.imp_value = Math.round(tnv * 100) / 100;
+          total_inv_value += val.imp_value;
           self.from_uom = null;
           self.to_uom = null;
         }
@@ -25283,6 +25286,15 @@ __webpack_require__.r(__webpack_exports__);
       this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
       this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
       this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
+    },
+    calculateTotalImpValue: function calculateTotalImpValue(pi_information) {
+      var total_inv_value = 0;
+      Object.values(pi_information).forEach(function (val) {
+        if (val.check) {
+          total_inv_value += parseFloat(val.imp_value);
+        }
+      });
+      this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
     },
     onBtmaFileChange: function onBtmaFileChange(event) {
       this.inputField.btmafile = event.target.files[0];
@@ -25495,6 +25507,7 @@ __webpack_require__.r(__webpack_exports__);
     editPiInfo: function editPiInfo(pi_data, index) {
       // this.pi_input.inv_no = pi_data.inv_no;
       // this.pi_input.inv_date = pi_data.inv_date;
+      this.check_all_pi = true;
       this.pi_input.pi_no = pi_data.pi_no;
       this.pi_input.u_price = pi_data.u_price;
       this.pi_input.f_qty = pi_data.f_qty;
@@ -25908,7 +25921,8 @@ __webpack_require__.r(__webpack_exports__);
             var uom_con = isNaN(self.uomConversion) ? 1 : self.uomConversion;
             tnv = parseFloat((val.pi_unit_price ? val.pi_unit_price : 0) * (val.qty ? val.qty : 0) * uom_con);
           }
-          total_inv_value += Math.round(tnv * 100) / 100;
+          val.imp_value = Math.round(tnv * 100) / 100;
+          total_inv_value += val.imp_value;
           self.from_uom = null;
           self.to_uom = null;
         });
@@ -25951,7 +25965,8 @@ __webpack_require__.r(__webpack_exports__);
             var uom_con = isNaN(self.uomConversion) ? 1 : self.uomConversion;
             tnv = parseFloat((val.pi_unit_price ? val.pi_unit_price : 0) * (val.qty ? val.qty : 0) * uom_con);
           }
-          total_inv_value += Math.round(tnv * 100) / 100;
+          val.imp_value = Math.round(tnv * 100) / 100;
+          total_inv_value += val.imp_value;
           self.from_uom = null;
           self.to_uom = null;
         }
@@ -25961,6 +25976,15 @@ __webpack_require__.r(__webpack_exports__);
       this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
       this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
       this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
+    },
+    calculateTotalImpValue: function calculateTotalImpValue(pi_information) {
+      var total_inv_value = 0;
+      Object.values(pi_information).forEach(function (val) {
+        if (val.check) {
+          total_inv_value += parseFloat(val.imp_value);
+        }
+      });
+      this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
     },
     onBtmaFileChange: function onBtmaFileChange(event) {
       this.inputField.btmafile = event.target.files[0];
@@ -133917,6 +133941,38 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-6 pr-1"
   }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "ilc_nbr",
+      filterable: false,
+      disabled: "",
+      options: _vm.resultData.btb_list,
+      label: "lc_number",
+      reduce: function reduce(lc_number) {
+        return lc_number.id;
+      },
+      placeholder: "Choose ILC Nbr..."
+    },
+    on: {
+      input: _vm.setIlcWiseBtbInfo,
+      search: _vm.onSearchBtbList
+    },
+    model: {
+      value: _vm.inputField.ilc_nbr,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "ilc_nbr", $$v);
+      },
+      expression: "inputField.ilc_nbr"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                    Type to search File No. ...\n                                ")])], 2), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ilc_nbr"
+    }
+  }, [_vm._v(" ILC NBR ")])], 1), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -135459,7 +135515,8 @@ var render = function render() {
       "get-suggestion-value": _vm.getSuggestionValue,
       "input-props": {
         id: "autosuggest__input",
-        "class": "form-control"
+        "class": "form-control",
+        disabled: _vm.pi_dialog_done_btn_for_edit
       }
     },
     on: {
@@ -135761,6 +135818,13 @@ var render = function render() {
       scope: "col"
     }
   }, [_vm._v("PI VALUE")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "100px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("IMP VALUE")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -135813,7 +135877,31 @@ var render = function render() {
           return _vm.calculatePiInfo(_vm.pi_information);
         }]
       }
-    })]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.item_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.clr_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.mr_product_size_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.tape_color) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.size_length) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pc_nine) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.shade_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.brand) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.tex_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.stl_description) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.construction) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_unit_price) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.measurement_short_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_value) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pre_imp_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) - parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0) - parseInt(pi_info_data.qty ? pi_info_data.qty : 0)) + "\n                                            ")]), _vm._v(" "), _c("td", [_c("input", {
+    })]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.item_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.clr_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.mr_product_size_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.tape_color) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.size_length) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pc_nine) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.shade_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.brand) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.tex_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.stl_description) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.construction) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_unit_price) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.measurement_short_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_value) + "\n                                            ")]), _vm._v(" "), _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: pi_info_data.imp_value,
+        expression: "pi_info_data.imp_value"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "number",
+        autocomplete: "off",
+        readonly: pi_info_data.check ? false : true
+      },
+      domProps: {
+        value: pi_info_data.imp_value
+      },
+      on: {
+        input: [function ($event) {
+          if ($event.target.composing) return;
+          _vm.$set(pi_info_data, "imp_value", $event.target.value);
+        }, function ($event) {
+          return _vm.calculateTotalImpValue(_vm.pi_information);
+        }]
+      }
+    })]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pre_imp_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) - parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0) - parseInt(pi_info_data.qty ? pi_info_data.qty : 0)) + "\n                                            ")]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -137392,7 +137480,8 @@ var render = function render() {
       "get-suggestion-value": _vm.getSuggestionValue,
       "input-props": {
         id: "autosuggest__input",
-        "class": "form-control"
+        "class": "form-control",
+        disabled: _vm.pi_dialog_done_btn_for_edit
       }
     },
     on: {
@@ -137414,7 +137503,7 @@ var render = function render() {
           staticStyle: {
             "{ display": "'flex', color: 'navyblue' }"
           }
-        }, [_vm._v("\n                                                    " + _vm._s(suggestion.item.pi_no) + "\n                                                ")])]);
+        }, [_vm._v(" " + _vm._s(suggestion.item.pi_no) + "\n                                                ")])]);
       }
     }]),
     model: {
@@ -137696,6 +137785,13 @@ var render = function render() {
       scope: "col"
     }
   }, [_vm._v("PI VALUE")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "100px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("IMP VALUE")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -137748,7 +137844,31 @@ var render = function render() {
           return _vm.calculatePiInfo(_vm.pi_information);
         }]
       }
-    })]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.item_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.clr_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.mr_product_size_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.tape_color) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.size_length) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pc_nine) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.shade_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.brand) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.tex_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.stl_description) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.construction) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_unit_price) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.measurement_short_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_value) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pre_imp_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) - parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0) - parseInt(pi_info_data.qty ? pi_info_data.qty : 0)) + "\n                                            ")]), _vm._v(" "), _c("td", [_c("input", {
+    })]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.item_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.clr_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.mr_product_size_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.tape_color) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.size_length) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pc_nine) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.shade_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.brand) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.tex_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.stl_description) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.construction) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_unit_price) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.measurement_short_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_value) + "\n                                            ")]), _vm._v(" "), _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: pi_info_data.imp_value,
+        expression: "pi_info_data.imp_value"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "number",
+        autocomplete: "off",
+        readonly: pi_info_data.check ? false : true
+      },
+      domProps: {
+        value: pi_info_data.imp_value
+      },
+      on: {
+        input: [function ($event) {
+          if ($event.target.composing) return;
+          _vm.$set(pi_info_data, "imp_value", $event.target.value);
+        }, function ($event) {
+          return _vm.calculateTotalImpValue(_vm.pi_information);
+        }]
+      }
+    })]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pre_imp_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) - parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0) - parseInt(pi_info_data.qty ? pi_info_data.qty : 0)) + "\n                                            ")]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",

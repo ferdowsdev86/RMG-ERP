@@ -80,6 +80,7 @@ class ShipmentScheduleController extends Controller
                 'd.b_name as buyer','b.mr_buyer_b_id as b_id',
                 'c.stl_no as style',
                 'a.po_no',
+                'a.request_status',
                 'b.order_year',
                 'b.order_id',
                 'a.carton_qty',
@@ -140,6 +141,9 @@ class ShipmentScheduleController extends Controller
                     ->where('wsh.opr_type', 2);
             })
             ->where('a.sent_commercial',1)
+            ->when($request->request_status != '', function($q) use ($request){
+                $q->where('a.request_status',$request->request_status);
+            })
             ->when(count($unit) > 0, function($q) use ($unit){
                 $q->whereIn('b.unit_id',$unit);
             })
@@ -194,27 +198,27 @@ class ShipmentScheduleController extends Controller
  
             if($limit == -1 || $request->excel == 'download')
             {
-           $po_data = $po_data->get();
-           $po_data = collect($po_data)->map(function ($q, $key)use($sales_contact_info) {
- 
-             $order_bom_costing_booking = DB::table('mr_order_bom_costing_booking as mro')
-             ->select('ar.art_name','mrs.sup_name','mrc.cnt_name')
-             ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
-             ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
-             ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
-             ->where('order_id',$q->order_id)
-             ->where('mr_material_category_mcat_id',1)
-             ->orderBy('order_id', 'asc')
-             ->first();
- 
-             $q->article = $order_bom_costing_booking->art_name;
-             $q->sup_name = $order_bom_costing_booking->sup_name;
-             $q->cnt_name = $order_bom_costing_booking->cnt_name;
-             
-             $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
-             $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
-             return $q;
-         });
+               $po_data = $po_data->get();
+               $po_data = collect($po_data)->map(function ($q, $key)use($sales_contact_info) {
+     
+                     $order_bom_costing_booking = DB::table('mr_order_bom_costing_booking as mro')
+                     ->select('ar.art_name','mrs.sup_name','mrc.cnt_name')
+                     ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
+                     ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
+                     ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
+                     ->where('order_id',$q->order_id)
+                     ->where('mr_material_category_mcat_id',1)
+                     ->orderBy('order_id', 'asc')
+                     ->first();
+         
+                     $q->article = $order_bom_costing_booking->art_name;
+                     $q->sup_name = $order_bom_costing_booking->sup_name;
+                     $q->cnt_name = $order_bom_costing_booking->cnt_name;
+                     
+                     $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
+                     $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
+                     return $q;
+                 });
 
                 $data['total_po_qty'] = collect($po_data)->sum('po_qty');
                 $data['total_cm'] = collect($po_data)->sum('cm');

@@ -178,8 +178,8 @@
                 <tr>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Sub#</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">PPK#</th>
-                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">STYLE & DESCRIPTION</th>
-                    <th colspan="2" style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">QTY IN PCS</th>
+                    <th style="font-size:8px; text-align: center;  width:15%; border:1px solid black;">STYLE & DESCRIPTION</th>
+                    <th colspan="2" style="font-size:8px; text-align: center;  width:5%; border:1px solid black;">QTY IN PCS</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">PRICE USD /PCS</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">TOTAL AMOUNT IN US$</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">MODE OF SHIPMENT</th>
@@ -199,8 +199,8 @@
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item['order_no']}}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item['stl_no']}}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item['stl_garment_description'] }}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item['order_qty'] }}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black; width:5%;">PCS</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black; width:10%;">{{ $item['total_po_qty'] }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black; width:3%;">PCS</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{ $item['contract_fob'] }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{number_format($item['contract_value'],2,'.',',') }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;"></td>

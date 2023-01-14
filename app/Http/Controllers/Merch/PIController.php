@@ -455,7 +455,7 @@ class PIController extends Controller
         try {
             $validatedData = $request->validate([
                 'files' => 'required',
-                'files.*' => 'mimes:csv,txt,xlx,xls,pdf'
+                'files.*' => 'mimes:csv,txt,xlx,xls,pdf,tif'
             ]);
 
             if($request->TotalFiles > 0)

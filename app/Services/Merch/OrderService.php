@@ -338,21 +338,22 @@ class OrderService
             DB::table('mr_po_bom_costing_booking')->whereIn('id', $removed_mr_po_bom_costing_booking_ids)->delete();
 
             $mr_order_operation_n_cost = DB::table('mr_order_operation_n_cost')->where('mr_order_entry_order_id', $order->order_id)->first();
-
-            DB::table('mr_po_operation_n_cost')
-            ->updateOrInsert(
-                ['mr_order_entry_order_id' => $order->order_id,],
-                [
-                    'mr_style_stl_id' => $mr_order_operation_n_cost->mr_style_stl_id ?? null,
-                    'mr_operation_opr_id' => $mr_order_operation_n_cost->mr_operation_opr_id ?? null,
-                    'opr_type' => $mr_order_operation_n_cost->opr_type ?? null,
-                    'uom' => $mr_order_operation_n_cost->uom ?? null,
-                    'unit_price' => $mr_order_operation_n_cost->unit_price ?? null,
-                    'po_id' => $po->po_id ?? null,
-                    'updated_by' => auth()->user()->id ?? null,
-                ]
-            );
-
+            if($mr_order_operation_n_cost != null){
+                DB::table('mr_po_operation_n_cost')
+                ->updateOrInsert(
+                    ['mr_order_entry_order_id' => $order->order_id,],
+                    [
+                        'mr_style_stl_id' => $mr_order_operation_n_cost->mr_style_stl_id ?? null,
+                        'mr_operation_opr_id' => $mr_order_operation_n_cost->mr_operation_opr_id ?? null,
+                        'opr_type' => $mr_order_operation_n_cost->opr_type ?? null,
+                        'uom' => $mr_order_operation_n_cost->uom ?? null,
+                        'unit_price' => $mr_order_operation_n_cost->unit_price ?? null,
+                        'po_id' => $po->po_id ?? null,
+                        'updated_by' => auth()->user()->id ?? null,
+                    ]
+                );
+            }
+            
             $mr_order_bom_other_costing = DB::table('mr_order_bom_other_costing')->where('mr_order_entry_order_id', $order->order_id)->first();
             DB::table('mr_po_bom_other_costing')
             ->updateOrInsert(

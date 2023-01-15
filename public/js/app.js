@@ -24874,6 +24874,7 @@ __webpack_require__.r(__webpack_exports__);
         });
         // totalQty += parseFloat(this.pi_input.f_qty);
         totalValue += parseFloat(this.pi_input.value);
+        totalValue = parseFloat(totalValue).toFixed(2);
         if (totalQty > this.total_inputed_qty) {
           $.notify("Fab Quantity must be less than or equal total inputted Fabric Quantity!total Fab Qty=" + this.total_inputed_qty, "error");
         } else if (totalValue > this.total_inputed_value) {
@@ -24927,6 +24928,7 @@ __webpack_require__.r(__webpack_exports__);
         });
         // totalQty += parseFloat(this.pi_input.f_qty);
         totalValue += parseFloat(this.pi_input.value);
+        totalValue = parseFloat(totalValue).toFixed(2);
         if (totalQty > this.total_inputed_qty) {
           $.notify("Fab Quantity must be less than or equal total inputted Fab Quantity!total Fab Qty=" + this.total_inputed_qty, "error");
         } else if (totalValue > this.total_inputed_value) {
@@ -24998,6 +25000,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     getPiInformation: function getPiInformation(pi_no) {
       var _this4 = this;
+      this.check_all_pi = false;
       axios.get("/commercial/import/local_chalan/getPiInformation", {
         params: {
           pi_no: pi_no,
@@ -25542,6 +25545,7 @@ __webpack_require__.r(__webpack_exports__);
         });
         // totalQty += parseFloat(this.pi_input.f_qty);
         totalValue += parseFloat(this.pi_input.value);
+        totalValue = parseFloat(totalValue).toFixed(2);
         if (totalQty > this.total_inputed_qty) {
           $.notify("Fab Quantity must be less than or equal total inputted Fabric Quantity!total Fab Qty=" + this.total_inputed_qty, "error");
         } else if (totalValue > this.total_inputed_value) {
@@ -25600,6 +25604,7 @@ __webpack_require__.r(__webpack_exports__);
         });
         // totalQty += parseFloat(this.pi_input.f_qty);
         totalValue += parseFloat(this.pi_input.value);
+        totalValue = parseFloat(totalValue).toFixed(2);
         if (totalQty > this.total_inputed_qty) {
           $.notify("Fab Quantity must be less than or equal total inputted Fab Quantity!total Fab Qty=" + this.total_inputed_qty, "error");
         } else if (totalValue > this.total_inputed_value) {
@@ -25668,6 +25673,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     getPiInformation: function getPiInformation(pi_no) {
       var _this4 = this;
+      this.check_all_pi = false;
       axios.get("/commercial/import/local_chalan/getPiInformation", {
         params: {
           pi_no: pi_no,
@@ -26166,16 +26172,14 @@ __webpack_require__.r(__webpack_exports__);
         width: "105px",
         filterable: true,
         divider: true
-      },
-      // {
-      //     text: "pkg",
-      //     value: "package",
-      //     align: "center",
-      //     // width: "60px",
-      //     filterable: true,
-      //     divider: true,
-      // },
-      {
+      }, {
+        text: "pkg",
+        value: "package",
+        align: "center",
+        // width: "60px",
+        filterable: true,
+        divider: true
+      }, {
         text: "Value",
         value: "pkg_value",
         align: "center",
@@ -26365,16 +26369,25 @@ __webpack_require__.r(__webpack_exports__);
     },
     viewCFForwardingDocument: function viewCFForwardingDocument(data) {
       var _this9 = this;
-      this.cfForwardingData = [];
-      try {
-        axios.get("/commercial/import/local_chalan/cf-forwarding/" + data.id).then(function (response) {
-          if (response.data.type === "success") {
-            _this9.cfForwardingData = response.data;
-            _this9.cfForwardingModal = true;
-          }
-        });
-      } catch (e) {
-        console.log(e);
+      if (data.cnf_agent_child_id && data.document_dsp) {
+        this.cfForwardingData = [];
+        try {
+          axios.get("/commercial/import/local_chalan/cf-forwarding/" + data.id).then(function (response) {
+            if (response.data.type === "success") {
+              _this9.cfForwardingData = response.data;
+              _this9.cfForwardingModal = true;
+            }
+          });
+        } catch (e) {
+          console.log(e);
+        }
+      } else {
+        if (!data.cnf_agent_child_id) {
+          $.notify("Insert C&F agent on High Seas stage!", "error");
+        }
+        if (!data.document_dsp) {
+          $.notify("Insert Document dispatch DT on Port Stage!", "error");
+        }
       }
     },
     viewFreightCertificateDocument: function viewFreightCertificateDocument(data) {
@@ -133512,7 +133525,21 @@ var render = function render() {
     staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col"
-  }, [_c("p", [_vm._v("\n                                                " + _vm._s(_vm.item.import_master.file_no) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _vm.item.cnf_agent ? _c("p", [_vm._v(_vm._s(_vm.item.cnf_agent.agent_name))]) : _vm._e(), _vm._v(" "), _vm.item.cnf_agent ? _c("p", [_vm._v(_vm._s(_vm.item.cnf_agent.person_name))]) : _vm._e(), _vm._v(" "), _vm.item.cnf_agent ? _c("p", [_vm._v(_vm._s(_vm.item.cnf_agent.address))]) : _vm._e(), _vm._v(" "), _vm.item.cnf_agent ? _c("p", [_vm._v(_vm._s(_vm.item.cnf_agent.contact_no))]) : _vm._e(), _vm._v(" "), _c("table", {
+  }, [_vm.item.import_master.orig_s_g ? _c("div", {
+    staticStyle: {
+      margin: "0 auto",
+      width: "210px",
+      outline: "solid 4px black"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_c("b", {
+    staticStyle: {
+      "font-size": "large"
+    }
+  }, [_vm._v(_vm._s(_vm.item.import_master.orig_s_g == 0 ? "SHIPPING GUARANTEE" : "ORIGINAL"))])])]) : _vm._e(), _vm._v(" "), _c("p", [_vm._v("\n                                                " + _vm._s(_vm.item.import_master.file_no) + "\n                                            ")]), _vm._v(" "), _vm.item.cnf_agent ? _c("p", [_vm._v(_vm._s(_vm.item.cnf_agent.agent_name))]) : _vm._e(), _vm._v(" "), _vm.item.cnf_agent ? _c("p", [_vm._v(_vm._s(_vm.item.cnf_agent.person_name))]) : _vm._e(), _vm._v(" "), _vm.item.cnf_agent ? _c("p", [_vm._v(_vm._s(_vm.item.cnf_agent.address))]) : _vm._e(), _vm._v(" "), _vm.item.cnf_agent ? _c("p", [_vm._v(_vm._s(_vm.item.cnf_agent.contact_no))]) : _vm._e(), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject"
   }, [_c("tbody", [_c("tr", {
     staticStyle: {
@@ -138212,7 +138239,7 @@ var render = function render() {
             type: "button",
             "data-toggle": "tooltip",
             "data-placement": "top",
-            title: "C&F Forwarding Latter"
+            title: item.cnf_agent_child_id && item.document_dsp ? "C&F Forwarding Latter" : "Insert C&F agent and dispatch DT first"
           },
           on: {
             click: function click($event) {
@@ -138220,7 +138247,8 @@ var render = function render() {
             }
           }
         }, [_c("i", {
-          staticClass: "text-warning fa fa-file bigger-120"
+          staticClass: "fa fa-file bigger-120",
+          "class": item.cnf_agent_child_id && item.document_dsp ? "text-warning" : "text-muted"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
         }, [_vm._v("C&F Forwarding\n                                                    Document")])]), _vm._v(" "), _c("a", {

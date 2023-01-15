@@ -1075,6 +1075,7 @@ export default {
                 });
                 // totalQty += parseFloat(this.pi_input.f_qty);
                 totalValue += parseFloat(this.pi_input.value);
+                totalValue = parseFloat(totalValue).toFixed(2);
                 if (totalQty > this.total_inputed_qty) {
                     $.notify(
                         "Fab Quantity must be less than or equal total inputted Fabric Quantity!total Fab Qty=" +
@@ -1146,6 +1147,7 @@ export default {
                 });
                 // totalQty += parseFloat(this.pi_input.f_qty);
                 totalValue += parseFloat(this.pi_input.value);
+                totalValue = parseFloat(totalValue).toFixed(2);
                 if (totalQty > this.total_inputed_qty) {
                     $.notify(
                         "Fab Quantity must be less than or equal total inputted Fab Quantity!total Fab Qty=" +
@@ -1238,6 +1240,7 @@ export default {
             this.totalPiQty();
         },
         getPiInformation(pi_no) {
+            this.check_all_pi = false;
             axios
                 .get("/commercial/import/local_chalan/getPiInformation", {
                     params: {

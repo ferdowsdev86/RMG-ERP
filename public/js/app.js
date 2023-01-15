@@ -68499,6 +68499,7 @@ __webpack_require__.r(__webpack_exports__);
     roll_entry_modal: function roll_entry_modal(gate_in_id) {
       var _this4 = this;
       this.rollEntryData = {};
+      this.fields.id = gate_in_id;
       axios.get(this.url + "/store_inventory/initial_inventory/get_roll_info/" + gate_in_id).then(function (response) {
         if (response.data.type == "success") {
           _this4.rollEntryModal = true;
@@ -68581,7 +68582,7 @@ __webpack_require__.r(__webpack_exports__);
     // this.roll = Object.values(this.data.inspection_roll);
   },
   filters: {},
-  props: ["data"],
+  props: ["data", "fields"],
   mounted: function mounted() {},
   methods: {
     setActYds: function setActYds(roll) {
@@ -68607,7 +68608,8 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
       this.loading = true;
       axios.post("/store_inventory/initial_inventory/roll_store", {
-        data: this.data
+        data: this.data,
+        fields: this.fields
       }).then(function (response) {
         if (response.data.type === "success") {
           _this.loading = false;
@@ -71790,16 +71792,14 @@ __webpack_require__.r(__webpack_exports__);
         filterable: false,
         divider: true,
         sortable: false
-      },
-      // {
-      //     text: "Style No.",
-      //     value: "stl_no",
-      //     align: "center",
-      //     filterable: true,
-      //     divider: true,
-      //     sortable: false
-      // },
-      {
+      }, {
+        text: "Style No.",
+        value: "stl_no",
+        align: "center",
+        filterable: true,
+        divider: true,
+        sortable: false
+      }, {
         text: "Invoice No.",
         value: "imp_code",
         align: "center",
@@ -71997,18 +71997,19 @@ __webpack_require__.r(__webpack_exports__);
       this.getDataLoad();
     },
     inspectionAction: function inspectionAction(item, key) {
+      // console.log(item)
       this.fields = item;
       $("#inspectionDialog").modal('show');
     },
     inputOnChange: function inputOnChange(item, type) {
       var beforeType = item['before_wash_' + type] !== '' ? parseFloat(item['before_wash_' + type]) : 0;
-      var actWidth = item.act_width !== '' ? parseFloat(item.act_width) : 0;
-      var type1 = item[type + '_1'] != '' ? parseFloat(item[type + '_1']) : 0;
-      var type2 = item[type + '_2'] != '' ? parseFloat(item[type + '_2']) : 0;
-      var type3 = item[type + '_3'] != '' ? parseFloat(item[type + '_3']) : 0;
+      var actWidth = item.act_width !== null ? parseFloat(item.act_width) : 0;
+      var type1 = item[type + '_1'] != null ? parseFloat(item[type + '_1']) : 0;
+      var type2 = item[type + '_2'] != null ? parseFloat(item[type + '_2']) : 0;
+      var type3 = item[type + '_3'] != null ? parseFloat(item[type + '_3']) : 0;
       var typeSum = parseFloat(parseFloat(type1) + parseFloat(type2) + parseFloat(type3));
       var avg = 0;
-      if (typeSum !== 0) {
+      if (parseFloat(typeSum) > 0) {
         avg = parseFloat(typeSum / 3).toFixed(2);
       }
       item['avg_' + type] = avg;
@@ -250266,7 +250267,8 @@ var render = function render() {
     }
   }, [_vm._v("\n                                Save\n                            ")])], 1)], 1)], 1)], 1)], 1)]), _vm._v(" "), _vm.rollEntryModal ? _c("RollEntryModal", {
     attrs: {
-      data: _vm.rollEntryData
+      data: _vm.rollEntryData,
+      fields: _vm.fields
     },
     on: {
       hideModal: function hideModal($event) {
@@ -255644,7 +255646,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v("Fabric Inspection")]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }, [_vm._v("Fabric Inspection - " + _vm._s(_vm.fields.inv_no))]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "item_section modal-main-containers1"
   }, [_c("table", {
     staticClass: "table table-borderless m-0 modal-table",
@@ -255654,13 +255656,21 @@ var render = function render() {
     }
   }, [_c("tbody", [_c("tr", [_c("td", {
     attrs: {
-      width: "30%"
+      width: "50%"
     }
-  }, [_c("b", [_vm._v("Roll No:")]), _vm._v(" " + _vm._s(_vm.fields.roll_no))])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("b", [_vm._v("Roll No:")]), _vm._v(" " + _vm._s(_vm.fields.roll_no))]), _vm._v(" "), _c("td", {
     attrs: {
-      width: "70%"
+      width: "50%"
     }
-  }, [_c("b", [_vm._v("Color:")]), _vm._v(" " + _vm._s(_vm.fields.clr_id ? _vm.attributes.color[_vm.fields.clr_id].clr_name : ""))])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }, [_c("b", [_vm._v("Style No:")]), _vm._v(" " + _vm._s(_vm.fields.stl_no))])]), _vm._v(" "), _c("tr", [_c("td", {
+    attrs: {
+      width: "50%"
+    }
+  }, [_c("b", [_vm._v("Color:")]), _vm._v(" " + _vm._s(_vm.fields.clr_id ? _vm.attributes.color[_vm.fields.clr_id].clr_name : ""))]), _vm._v(" "), _c("td", {
+    attrs: {
+      width: "50%"
+    }
+  }, [_c("b", [_vm._v("Invoice No:")]), _vm._v(" " + _vm._s(_vm.fields.imp_code))])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-3"
@@ -256542,7 +256552,7 @@ var render = function render() {
   }, [_vm._m(0), _vm._v(" "), _c("tbody", [_vm.data.child_data.length == 0 ? _c("tr", [_vm._m(1)]) : _vm._e(), _vm._v(" "), _vm._l(_vm.data.child_data, function (item, key) {
     return _c("tr", {
       key: key
-    }, [_c("td", [_vm._v("\n                                                " + _vm._s(_vm.data.master_data.stl_no) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_roll_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.roll_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.inv_yds))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.lot_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.inv_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.act_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.before_wash_length))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.before_wash_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.length_1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.length_2))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.length_3))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.width_1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.width_2))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.width_3))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.avg_length))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.avg_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shrinkage_length))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shrinkage_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shrinkage_group))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shade))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.remarks))])]);
+    }, [_c("td", [_vm._v("\n                                                " + _vm._s(item.stl_no) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_roll_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.roll_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.inv_yds))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.lot_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.inv_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.act_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.before_wash_length))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.before_wash_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.length_1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.length_2))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.length_3))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.width_1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.width_2))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.width_3))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.avg_length))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.avg_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shrinkage_length))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shrinkage_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shrinkage_group))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shade))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.remarks))])]);
   })], 2)])])])])])])])])]);
 };
 var staticRenderFns = [function () {
@@ -296899,7 +296909,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-bab4a152] {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.editable_color[data-v-bab4a152] {\n    background: #acffac;\n}\n.vs__search[data-v-bab4a152],\n.vs__search[data-v-bab4a152]:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.modal-main-containers[data-v-bab4a152]{\n    height:238px;\n    overflow:auto;\n}\ntable td[data-v-bab4a152] {\n    white-space: nowrap !important;\n}\n", ""]);
+exports.push([module.i, "\n.v-data-table[data-v-bab4a152] {\n    overflow: auto;\n    overflow-wrap: unset;\n}\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-bab4a152] {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.editable_color[data-v-bab4a152] {\n    background: #acffac;\n}\n.vs__search[data-v-bab4a152],\n.vs__search[data-v-bab4a152]:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.modal-main-containers[data-v-bab4a152]{\n    height:238px;\n    overflow:auto;\n}\ntable td[data-v-bab4a152] {\n    white-space: nowrap !important;\n}\n", ""]);
 
 // exports
 

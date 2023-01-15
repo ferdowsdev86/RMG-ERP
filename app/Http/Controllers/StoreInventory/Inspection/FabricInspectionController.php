@@ -75,12 +75,13 @@ class FabricInspectionController extends Controller
         $package_qty = $request->has('package_qty') && !empty($request->package_qty) ? $request->package_qty : '';
 
         $query = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
-        ->select('f.*','im.imp_code','im.inv_no','s.sup_name','b.b_name','g.package')
+        ->select('f.*','im.imp_code','im.inv_no','s.sup_name','b.b_name','g.package', 'st.stl_no')
         ->leftJoin('mbm_store_inventory.gate_in_details AS gid','f.gi_child_id','gid.id')
         ->leftJoin('mbm_store_inventory.gate_in AS g','gid.gate_in_id','g.id')
         ->leftJoin('mbmcomm.import_master AS im','gid.import_master_id','im.id')
         ->leftJoin('mr_supplier AS s','g.mr_supplier_id','s.sup_id')
         ->leftJoin('mr_buyer AS b','g.mr_buyer_b_id','b.b_id')
+        ->leftJoin('mr_style AS st','f.stl_id','st.stl_id')
         ->when($inv_no,function($q) use ($inv_no){
             $q->where('im.imp_code','LIKE',"%{$inv_no}%");
         })

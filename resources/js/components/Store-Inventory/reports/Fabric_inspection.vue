@@ -147,7 +147,7 @@
                                             </tr>
                                             <tr v-for="(item, key) in data.child_data" :key="key">
                                                 <td>
-                                                    {{ data.master_data.stl_no }}
+                                                    {{ item.stl_no }}
                                                 </td>
                                                 <td>{{item.sup_roll_no}}</td>
                                                 <td>{{item.roll_no}}</td>

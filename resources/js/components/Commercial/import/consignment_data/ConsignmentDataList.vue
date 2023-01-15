@@ -111,9 +111,10 @@
                                                 <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     data-toggle="tooltip" data-placement="top"
-                                                    title="C&F Forwarding Latter"
+                                                    :title="item.cnf_agent_child_id && item.document_dsp ? 'C&F Forwarding Latter' : 'Insert C&F agent and dispatch DT first'"
                                                     @click="viewCFForwardingDocument(item)"><i
-                                                        class="text-warning fa fa-file bigger-120"></i>
+                                                        class="fa fa-file bigger-120"
+                                                        :class="item.cnf_agent_child_id && item.document_dsp ? 'text-warning' : 'text-muted'"></i>
                                                     <span class="text-black">C&amp;F Forwarding
                                                         Document</span>
                                                 </a>
@@ -418,14 +419,14 @@ export default {
                     filterable: true,
                     divider: true,
                 },
-                // {
-                //     text: "pkg",
-                //     value: "package",
-                //     align: "center",
-                //     // width: "60px",
-                //     filterable: true,
-                //     divider: true,
-                // },
+                {
+                    text: "pkg",
+                    value: "package",
+                    align: "center",
+                    // width: "60px",
+                    filterable: true,
+                    divider: true,
+                },
                 {
                     text: "Value",
                     value: "pkg_value",
@@ -643,21 +644,31 @@ export default {
             }
         },
         viewCFForwardingDocument(data) {
-            this.cfForwardingData = [];
-            try {
-                axios
-                    .get(
-                        "/commercial/import/local_chalan/cf-forwarding/" +
-                        data.id
-                    )
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.cfForwardingData = response.data;
-                            this.cfForwardingModal = true;
-                        }
-                    });
-            } catch (e) {
-                console.log(e);
+            if (data.cnf_agent_child_id && data.document_dsp) {
+                this.cfForwardingData = [];
+                try {
+                    axios
+                        .get(
+                            "/commercial/import/local_chalan/cf-forwarding/" +
+                            data.id
+                        )
+                        .then((response) => {
+                            if (response.data.type === "success") {
+                                this.cfForwardingData = response.data;
+                                this.cfForwardingModal = true;
+                            }
+                        });
+                } catch (e) {
+                    console.log(e);
+                }
+            } else {
+                if (!data.cnf_agent_child_id) {
+                    $.notify("Insert C&F agent on High Seas stage!", "error");
+                }
+
+                if (!data.document_dsp) {
+                    $.notify("Insert Document dispatch DT on Port Stage!", "error");
+                }
             }
         },
         viewFreightCertificateDocument(data) {

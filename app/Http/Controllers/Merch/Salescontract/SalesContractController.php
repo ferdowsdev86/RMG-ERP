@@ -3715,6 +3715,7 @@ class SalesContractController extends Controller
                 $p = (array)json_decode($po);
                 if(!isset(array_values($p)[0])){
                     toastr()->error('PO Not Found for Some Order!');
+                    
                     return back();
                 }
                 if(count($po_info) > 0){
@@ -3791,9 +3792,9 @@ class SalesContractController extends Controller
                     return $p;
                 })
                 ->sortBy("id");
-
-             $sales->total_qty = collect($sales_order)->last()["total_po_qty"] ?? 0;
-             $sales->total_value = collect($sales_order)->last()["contract_value"] ?? 0;    
+               
+             $sales->total_qty = collect($sales_order)->sum('total_po_qty') ?? 0;
+             $sales->total_value = collect($sales_order)->sum('contract_value') ?? 0;    
 
             $second_last_sales_order_info = DB::table(
                 "cm_sales_contract_order AS co"

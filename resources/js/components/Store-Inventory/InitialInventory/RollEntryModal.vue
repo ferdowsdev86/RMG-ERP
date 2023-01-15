@@ -152,7 +152,7 @@ export default {
         // this.roll = Object.values(this.data.inspection_roll);
     },
     filters: {},
-    props: ["data"],
+    props: ["data", "fields"],
     mounted() {},
     methods: {
         setActYds(roll)
@@ -185,9 +185,11 @@ export default {
         save() {
             this.loading = true;
             axios
-                .post(
-                    "/store_inventory/initial_inventory/roll_store",
-                    {data:this.data}
+                .post("/store_inventory/initial_inventory/roll_store",
+                    {
+                        data:this.data,
+                        fields:this.fields
+                    }
                 )
                 .then((response) => {
                     if (response.data.type === "success") {

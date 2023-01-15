@@ -3715,6 +3715,7 @@ class SalesContractController extends Controller
                 $p = (array)json_decode($po);
                 if(!isset(array_values($p)[0])){
                     toastr()->error('PO Not Found for Some Order!');
+                    
                     return back();
                 }
                 if(count($po_info) > 0){

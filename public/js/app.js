@@ -30505,7 +30505,7 @@ __webpack_require__.r(__webpack_exports__);
       var totalGarmentQty = 0;
       Object.values(Order_wise_item).forEach(function (val) {
         Object.values(val).forEach(function (val_2) {
-          totalGarmentQty += parseFloat(val.req_garment_qty ? val.req_garment_qty : 0);
+          totalGarmentQty += parseFloat(val_2.req_garment_qty ? val_2.req_garment_qty : 0);
         });
       });
       Object.values(this.amendMentData.foc_data).forEach(function (val) {

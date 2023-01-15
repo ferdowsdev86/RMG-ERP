@@ -4,12 +4,16 @@ namespace App\Http\Controllers\Commercial\Export\ShipmentSchedule;
 
 use DateTime;
 use stdClass;
-use DB, Excel;
+use DB, Excel, Auth;
+use App\User;
 use Illuminate\Http\Request;
 use App\Models\Merch\PurchaseOrder;
 use App\Http\Controllers\Controller;
 use App\Exports\Commercial\CommercialShipmentScheduleExport;
 use App\Http\Resources\Merchandise\ShipmentScheduleResource;
+use App\Notifications\Commercial\ShipmentSchedulePoReturn;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\ShipmentSchedulePoReturnMail;
 
 class ShipmentScheduleController extends Controller
 {
@@ -268,7 +272,6 @@ class ShipmentScheduleController extends Controller
                 $data['unit'] = $poData->unit;
             }
            
-     
             
             if ($request->has('excel') && $request->excel == 'download') {
                 $data['type'] = 'success';
@@ -292,5 +295,78 @@ class ShipmentScheduleController extends Controller
         $dto->modify('+6 days');
         $ret['week_end'] = $dto->format('Y-m-d');
         return $ret;
+    }
+
+    public function returnToMerch(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+           
+            $user = Auth::user();
+            $userName = $user->name;
+            $history = [];
+            foreach($request->po_id as $x => $val) 
+            {
+                $history[] = [
+                    'master_id' => $val,
+                    'type' => 'po',
+                    'comment' => $request->comment,
+                    'returned_by' => $user->id,
+                ];
+            }
+
+            DB::table('mbmcomm.return_history')->insert($history);
+
+            DB::table('mr_purchase_order')->whereIn('po_id', $request->po_id)->update(['po_status' => 2, 'sent_commercial' => 2, 'comments' => null]);
+           
+            // Notification
+            $mr_purchase_order = DB::table('mr_purchase_order as a')
+            ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', 'o.order_id')
+            ->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')
+            ->leftJoin('users as u', 'a.created_by', 'u.id')
+            ->leftJoin('mr_style as st', 'o.mr_style_stl_id', 'st.stl_id')
+            ->leftJoin('mr_brand as br','st.mr_brand_br_id', 'br.br_id')
+            ->whereIn('a.po_id', $request->po_id)
+            ->select('a.*', 'o.order_code','o.mr_buyer_b_id','b.b_name','u.name as created_name','br.br_name')
+            ->get();
+
+            $sent_by = count($mr_purchase_order) > 0 ? collect($mr_purchase_order)->pluck('sent_by')->unique()->all() : [];
+
+            $user_wise_po = count($mr_purchase_order) > 0 ? collect($mr_purchase_order)->groupBy('sent_by') : [];
+
+            $users = User::whereIn('id', $sent_by)->get();
+         
+            if (!$users->isEmpty() && count($user_wise_po) > 0) {
+              
+                foreach ($users as $user) {
+                    $notification_data = [];
+                    
+                    $notification_data['po_list'] = isset($user_wise_po[$user->id]) ? $user_wise_po[$user->id] : [];
+                  
+                    if(count($notification_data['po_list']) > 0)
+                    {
+                        foreach ($notification_data['po_list'] as $po) {
+                            $notification_data['url'] = url('/merch/po-profile/' . $po->po_id);
+                            $notification_data['title'] = 'PO NO. <b>"'.$po->po_no.'"</b> return from commercial by ' . $userName . '. The reason is <b>"'. $request->comment.'"</b>';
+                            $user->notify((new ShipmentSchedulePoReturn($notification_data))->delay(now()->addSeconds(2)));
+                        }
+                    }
+
+                    Mail::to($user->email)
+                    ->send(new ShipmentSchedulePoReturnMail($notification_data['po_list']));
+                   
+                }
+            }
+            dd($user);
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully Return to Merchandiser';
+
+            return response($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

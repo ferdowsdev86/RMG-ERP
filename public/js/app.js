@@ -20769,8 +20769,10 @@ __webpack_require__.r(__webpack_exports__);
   data: function data() {
     return {
       loader: true,
+      returnToMerchandiser: false,
       tableData: [],
       urldata: "",
+      po_id: [],
       requesting: [{
         'key': 1,
         'value': 'Yes'
@@ -20778,6 +20780,10 @@ __webpack_require__.r(__webpack_exports__);
         'key': 0,
         'value': 'No'
       }],
+      inputField: {
+        comment: "",
+        po_id: []
+      },
       query: {
         unit: [],
         buyer: [],
@@ -20866,6 +20872,42 @@ __webpack_require__.r(__webpack_exports__);
         base_url + "/assets/css/print/commercial/shipment-schedule.css"]
       });
       print.render(document.getElementById("printArea"));
+    },
+    individualCheck: function individualCheck() {
+      var _this2 = this;
+      if (this.inputField.po_id.length > 0) {
+        Object.values(this.tableData).forEach(function (item) {
+          if (_this2.inputField.po_id.includes(item.po_id)) {
+            item.checked = "1";
+          } else {
+            item.checked = "0";
+          }
+        });
+      }
+    },
+    returnToMerch: function returnToMerch() {
+      var _this3 = this;
+      if ("return", this.inputField.comment.trim() == "") {
+        $.notify("Provide a valid Reason", "error");
+      } else {
+        try {
+          axios.post("/commercial/export/shipment_schedule_data/return_to_merch", this.inputField).then(function (response) {
+            $.notify(response.data.message, response.data.type);
+            if (response.data.type == "success") {
+              //this.tableData[this.selectedIndex].po_status = 2;
+              // this.tableData.splice(this.selectedIndex, 1);
+              _this3.returnToMerchandiser = false;
+              _this3.inputField = {
+                comment: "",
+                po_id: []
+              };
+              window.location.reload();
+            }
+          });
+        } catch (e) {
+          console.log(e);
+        }
+      }
     }
   }
 });
@@ -118998,7 +119040,24 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-file-excel-o"
-  })])]) : _vm._e()]), _vm._v(" "), _vm.loader ? _c("div", {
+  })]), _vm._v(" "), _vm.inputField.po_id.length > 0 ? _c("button", {
+    staticClass: "btn btn-primary btn-sm",
+    staticStyle: {
+      position: "absolute",
+      right: "147px",
+      top: "12px"
+    },
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        _vm.returnToMerchandiser = true;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "ace-icon fa fa-share-square-o"
+  }), _vm._v("Return to Merchandiser")]) : _vm._e()]) : _vm._e()]), _vm._v(" "), _vm.loader ? _c("div", {
     staticClass: "row"
   }, [_vm._m(0)]) : _c("div", {
     staticClass: "row"
@@ -119041,7 +119100,42 @@ var render = function render() {
       "class": item.request_status === "1" ? "table-warning" : ""
     }, [_c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.inputField.po_id,
+        expression: "inputField.po_id"
+      }],
+      attrs: {
+        type: "checkbox",
+        id: "checkbox_" + i
+      },
+      domProps: {
+        value: item.po_id,
+        checked: Array.isArray(_vm.inputField.po_id) ? _vm._i(_vm.inputField.po_id, item.po_id) > -1 : _vm.inputField.po_id
+      },
+      on: {
+        change: [function ($event) {
+          var $$a = _vm.inputField.po_id,
+            $$el = $event.target,
+            $$c = $$el.checked ? true : false;
+          if (Array.isArray($$a)) {
+            var $$v = item.po_id,
+              $$i = _vm._i($$a, $$v);
+            if ($$el.checked) {
+              $$i < 0 && _vm.$set(_vm.inputField, "po_id", $$a.concat([$$v]));
+            } else {
+              $$i > -1 && _vm.$set(_vm.inputField, "po_id", $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+            }
+          } else {
+            _vm.$set(_vm.inputField, "po_id", $$c);
+          }
+        }, function ($event) {
+          return _vm.individualCheck();
+        }]
+      }
+    })]), _vm._v(" "), _c("td", {
       staticClass: "text-left"
     }, [_vm._v(_vm._s(item.unit))]), _vm._v(" "), _c("td", {
       staticClass: "text-left"
@@ -119125,7 +119219,75 @@ var render = function render() {
         return _vm.getData();
       }
     }
-  }) : _vm._e()], 1)])])])])]);
+  }) : _vm._e()], 1)])])])]), _vm._v(" "), _c("v-app", [_c("v-dialog", {
+    attrs: {
+      persistent: "",
+      "max-width": "500px"
+    },
+    model: {
+      value: _vm.returnToMerchandiser,
+      callback: function callback($$v) {
+        _vm.returnToMerchandiser = $$v;
+      },
+      expression: "returnToMerchandiser"
+    }
+  }, [_c("v-card", [_c("v-card-title", {
+    staticClass: "modal-card-title"
+  }, [_c("h6", [_vm._v("Return to Merchandiser")]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("button", {
+    staticClass: "close",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        _vm.returnToMerchandiser = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-times"
+  })])], 1), _vm._v(" "), _c("v-card-text", {
+    staticClass: "card-padding"
+  }, [_c("v-container", [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("textarea", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.comment,
+      expression: "inputField.comment"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      height: "auto !important"
+    },
+    attrs: {
+      rows: "3",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.comment
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "comment", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "comment"
+    }
+  }, [_vm._v("Comment")])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+    staticStyle: {
+      color: "white"
+    },
+    attrs: {
+      color: "cyan darken-1"
+    },
+    on: {
+      click: _vm.returnToMerch
+    }
+  }, [_vm._v("\r\n                            Return\r\n                        ")])], 1)], 1)], 1)], 1)], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -119173,13 +119335,16 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("thead", [_c("tr", {
-    staticClass: "sticky-top bg-primary"
+    staticClass: "sticky-top bg-primary",
+    staticStyle: {
+      "z-index": "0"
+    }
   }, [_c("th", {
     staticClass: "text-center",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
+  }), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Unit")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"

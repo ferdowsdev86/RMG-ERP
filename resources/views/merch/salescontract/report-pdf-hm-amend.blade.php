@@ -142,7 +142,7 @@
                         <span style ="text-align: right;width: 15%; white-space: wrap;">=
                         </span>
                         <span style="text-align: right;width: 30%;  white-space: wrap;">
-                           <font style="" > {{ bn_money($saleOrd['order_qty']) }} Pieces</font>
+                           <font style="" > {{ bn_money($saleOrd['total_po_qty']) }} Pieces</font>
                         </span>
                         <span style ="text-align: right;width: 15%; white-space: wrap;">=
                         </span>

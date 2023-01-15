@@ -264,6 +264,7 @@
                             style="position: absolute; right: 28px; top: 12px"
                             ><i class="fa fa-file-excel-o"></i
                         ></a>
+                        <button v-if="inputField.po_id.length > 0" type="button" class="btn btn-primary btn-sm" @click="returnToMerchandiser = true" style="position: absolute; right: 147px; top: 12px"><i class="ace-icon fa fa-share-square-o "></i>Return to Merchandiser</button>
                     </div>
                 </div>
                 <div class="row" v-if="loader">
@@ -296,9 +297,9 @@
                             >
                         <table class="table table-hover table-bordered table-striped table-sm" style="width:100%;">
                             <thead>
-                                <tr class="sticky-top bg-primary"
+                                <tr class="sticky-top bg-primary" style="z-index: 0;"
                                 >
-                                    <th scope="col" class="text-center">SL</th>
+                                    <th scope="col" class="text-center"></th>
                                     <th class="capitalize cursor-pointer text-center">Unit</th>
                                     <th class="capitalize cursor-pointer text-center">Style</th>
                                     <th class="capitalize cursor-pointer text-center">Order&nbsp;No</th>
@@ -343,7 +344,10 @@
                             <tbody>
                                 <tr v-show="!tableData.length"><td class="text-center text-danger" colspan="34">No Data Found</td></tr>
                                 <tr v-show="tableData.length" v-for="(item, i) in tableData" :key="i" :class="item.request_status === '1'?'table-warning':''">
-                                <td class="text-center">{{ i+1 }}</td>
+                                <!-- <td class="text-center">{{ i+1 }}</td> -->
+                                <td class="text-center">
+	                            <input type="checkbox" v-model="inputField.po_id" :id="'checkbox_'+i" :value="item.po_id" @change='individualCheck()' >
+	                            </td>
                                 <td class="text-left">{{ item.unit }}</td>
                                 <td class="text-left">{{ item.style }}</td>
                                 <td class="text-left">{{ item.order_no }}</td>
@@ -399,8 +403,54 @@
             </div>
         </div>
     </div>
-</div>
-    
+    <v-app>
+            <!-- Return modal -->
+            <v-dialog v-model="returnToMerchandiser" persistent max-width="500px">
+                <v-card>
+                    <v-card-title class="modal-card-title">
+                        <h6>Return to Merchandiser</h6>
+                        <v-spacer></v-spacer>
+                        <button
+                            type="button"
+                            class="close"
+                            @click="returnToMerchandiser = false"
+                        >
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </v-card-title>
+
+                    <v-card-text class="card-padding">
+                        <v-container>
+                            <div
+                                class="form-group has-required has-float-label"
+                            >
+                                <textarea
+                                    rows="3"
+                                    v-model="inputField.comment"
+                                    class="form-control"
+                                    autocomplete="off"
+                                    style="height: auto !important"
+                                ></textarea>
+                                <label for="comment">Comment</label>
+                            </div>
+                        </v-container>
+                    </v-card-text>
+                    <v-card-actions>
+                        <v-spacer></v-spacer>
+
+                        <v-btn
+                            color="cyan darken-1"
+                            style="color: white"
+                            @click="returnToMerch"
+                        >
+                            Return
+                        </v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-dialog>
+            <!-- Return modal -->
+        </v-app>
+</div>  
 </template>
 
 <script>
@@ -413,12 +463,18 @@ export default {
     data() {
         return {
             loader:true,
+            returnToMerchandiser:false,
             tableData:[],
             urldata:"",
+            po_id:[],
             requesting:[
                 {'key':1,'value':'Yes'},
                 {'key':0,'value':'No'},
             ],
+            inputField: {
+                comment: "",
+                po_id:[],
+            },
             query: {
                 unit: [],
                 buyer: [],
@@ -522,7 +578,51 @@ export default {
                 ],
             });
             print.render(document.getElementById("printArea"));
-        }
+        },
+        individualCheck(){
+            if(this.inputField.po_id.length > 0)
+            {
+                Object.values(this.tableData).forEach((item) => {
+                    if(this.inputField.po_id.includes(item.po_id))
+                    {
+                        item.checked = "1";
+                    }
+                    else{
+                        item.checked = "0";
+                    }
+                });
+            }
+        },
+
+        returnToMerch() {
+            if (("return", this.inputField.comment.trim() == "")) {
+                $.notify("Provide a valid Reason", "error");
+            } else {
+                try {
+                    axios
+                        .post(
+                            "/commercial/export/shipment_schedule_data/return_to_merch",
+                            this.inputField
+                        )
+                        .then((response) => {
+                            $.notify(response.data.message, response.data.type);
+                            if (response.data.type == "success") {
+                                //this.tableData[this.selectedIndex].po_status = 2;
+                                // this.tableData.splice(this.selectedIndex, 1);
+                                this.returnToMerchandiser=false;
+                                this.inputField = {
+                                    comment: "",
+                                    po_id:[],
+                                                  };
+                              window.location.reload();                 
+                              
+                            }
+                        });
+                } catch (e) {
+                    console.log(e);
+                }
+            }
+        },
 
     },
 };

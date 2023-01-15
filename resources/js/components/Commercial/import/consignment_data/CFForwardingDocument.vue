@@ -62,12 +62,14 @@
                                         </div>
                                         <div class="row fixed-a4-height">
                                             <div class="col">
-
+                                                <div v-if="item.import_master.orig_s_g" style="margin: 0 auto; width: 210px; outline: solid 4px black;">
+                                                    <p style="text-align: center;">
+                                                        <b style="font-size: large;">{{ item.import_master.orig_s_g==0?'SHIPPING&nbsp;GUARANTEE':'ORIGINAL' }}</b>
+                                                    </p>
+                                                </div>
                                                 <p>
                                                     {{ item.import_master.file_no }}
                                                 </p>
-                                                <br />
-
                                                 <p v-if="item.cnf_agent">{{item.cnf_agent.agent_name}}</p>
                                                 <p v-if="item.cnf_agent">{{item.cnf_agent.person_name}}</p>
                                                 <p v-if="item.cnf_agent">{{item.cnf_agent.address}}</p>

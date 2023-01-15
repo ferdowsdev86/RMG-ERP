@@ -3805,10 +3805,7 @@ class SalesContractController extends Controller
                 ->where("cm_sales_contract_amend_id", $second_lastAmend_id)
                 ->get();
 
-            $second_last_po_list = array_column(
-                $second_last_sales_order_info->toArray(),
-                "po_info"
-            );
+            $second_last_po_list = array_column($second_last_sales_order_info->toArray(),"po_info");
             $second_last_po_info = [];
             foreach ($second_last_po_list as $key => $po) {
                 $p = (array) json_decode($po);

@@ -6,6 +6,17 @@
                 <div class="col-sm-5">
                     <div class="row">
                         <div class="col-6 pr-1">
+                            <div class="form-group has-required has-float-label">
+                                <v-select class="select-data" id="ilc_nbr" :filterable="false" disabled
+                                    v-model="inputField.ilc_nbr" :options="resultData.btb_list" label="lc_number"
+                                    :reduce="(lc_number) => lc_number.id" @input="setIlcWiseBtbInfo"
+                                    @search="onSearchBtbList" placeholder="Choose ILC Nbr...">
+                                    <template slot="no-options">
+                                        Type to search File No. ...
+                                    </template>
+                                </v-select>
+                                <label for="ilc_nbr"> ILC NBR </label>
+                            </div>
                             <div class="form-group has-float-label">
                                 <input type="text" v-model="inputField.lc_status" class="form-control" id="lc_status"
                                     placeholder="L/C Type" readonly />
@@ -626,11 +637,13 @@
                                             <vue-autosuggest v-model="pi_input.pi_no" :suggestions="filteredOptions"
                                                 @focus="focusMe" @click="clickHandler" @input="onInputChange"
                                                 @selected="onSelected" :get-suggestion-value="getSuggestionValue"
-                                                :input-props="{ id: 'autosuggest__input', class: 'form-control', }">
+                                                :input-props="{ id: 'autosuggest__input', class: 'form-control', disabled: pi_dialog_done_btn_for_edit }">
                                                 <div slot-scope="{ suggestion }"
                                                     style="display: flex; align-items: center;">
                                                     <div style="{ display: 'flex', color: 'navyblue' }">
-                                                        {{ suggestion.item.pi_no }}
+                                                        {{
+                                                            suggestion.item.pi_no
+                                                        }}
                                                     </div>
                                                 </div>
                                             </vue-autosuggest>
@@ -708,12 +721,13 @@
                                                 <th scope="col">PI QTY</th>
                                                 <th scope="col">UOM</th>
                                                 <th scope="col">PI VALUE</th>
-                                                <!-- <th scope="col">
+                                                <th scope="col" style="width: 100px">IMP VALUE</th>
+                                                <th scope="col">
                                                     Previous Inv. Qty
                                                 </th>
                                                 <th scope="col">
                                                     Remaining qty
-                                                </th> -->
+                                                </th>
                                                 <th scope="col" style="width: 80px">
                                                     QTY
                                                 </th>
@@ -774,17 +788,22 @@
                                                 <td>
                                                     {{ pi_info_data.pi_value }}
                                                 </td>
-                                                <!-- <td>
-                                                    {{
-                                                        pi_info_data.previous_calan_qty
-                                                    }}
+                                                <td>
+                                                    <input type="number" @input="calculateTotalImpValue(pi_information)"
+                                                        v-model="pi_info_data.imp_value" class="form-control"
+                                                        autocomplete="off"
+                                                        :readonly="pi_info_data.check ? false : true" />
                                                 </td>
                                                 <td>
                                                     {{
-                                                        pi_info_data.pi_qty -
-                                                        pi_info_data.previous_calan_qty
+                                                        pi_info_data.pre_imp_qty
                                                     }}
-                                                </td> -->
+                                                </td>
+                                                <td>
+                                                    {{ parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) -
+                                                    parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0) -
+                                                    parseInt(pi_info_data.qty ? pi_info_data.qty : 0) }}
+                                                </td>
                                                 <td>
                                                     <input type="number" @input="calculatePiInfo(pi_information)"
                                                         v-model="pi_info_data.qty" class="form-control"
@@ -1132,6 +1151,7 @@ export default {
         editPiInfo(pi_data, index) {
             // this.pi_input.inv_no = pi_data.inv_no;
             // this.pi_input.inv_date = pi_data.inv_date;
+            this.check_all_pi = true;
             this.pi_input.pi_no = pi_data.pi_no;
             this.pi_input.u_price = pi_data.u_price;
             this.pi_input.f_qty = pi_data.f_qty;
@@ -1642,7 +1662,8 @@ export default {
                             ? val.pi_unit_price
                             : 0) * (val.qty ? val.qty : 0) * uom_con)
                     }
-                    total_inv_value += Math.round(tnv * 100) / 100;
+                    val.imp_value = Math.round(tnv * 100) / 100;
+                    total_inv_value += val.imp_value;
                     self.from_uom = null;
                     self.to_uom = null;
                 });
@@ -1696,7 +1717,8 @@ export default {
                             ? val.pi_unit_price
                             : 0) * (val.qty ? val.qty : 0) * uom_con)
                     }
-                    total_inv_value += Math.round(tnv * 100) / 100;
+                    val.imp_value = Math.round(tnv * 100) / 100;
+                    total_inv_value += val.imp_value;
                     self.from_uom = null;
                     self.to_uom = null;
                 }
@@ -1708,6 +1730,15 @@ export default {
 
             this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
             this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
+        },
+        calculateTotalImpValue(pi_information) {
+            let total_inv_value = 0;
+            Object.values(pi_information).forEach(function (val) {
+                if (val.check) {
+                    total_inv_value += parseFloat(val.imp_value);
+                }
+            });
+            this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
         },
         onBtmaFileChange(event) {
             this.inputField.btmafile = event.target.files[0];

@@ -30436,6 +30436,7 @@ __webpack_require__.r(__webpack_exports__);
             _this4.amendMentData.amendData[_this4.fields.selected_amend_no].details.push(val);
             _this4.amendMentData.amend[_this4.fields.selected_amend_no].details.push(val);
           });
+          this.uniqueItemsOnChange();
           this.pi_select_dialog = false;
           this.pi_dialog = false;
           this.foc_dialog = false;
@@ -30503,19 +30504,16 @@ __webpack_require__.r(__webpack_exports__);
       }, {});
       var totalGarmentQty = 0;
       Object.values(Order_wise_item).forEach(function (val) {
-        totalGarmentQty += val.reduce(function (total, next) {
-          var _ref;
-          return (_ref = total + (next.req_garment_qty ? parseFloat(next.req_garment_qty) : 0, 0)) !== null && _ref !== void 0 ? _ref : 0;
+        Object.values(val).forEach(function (val_2) {
+          totalGarmentQty += parseFloat(val.req_garment_qty ? val.req_garment_qty : 0);
         });
-        // totalGarmentQty += val.reduce((total, next) => total + parseFloat(next.req_garment_qty), 0) / val.length ?? 0;
       });
-
       Object.values(this.amendMentData.foc_data).forEach(function (val) {
-        totalGarmentQty += val.garments_qty ? parseFloat(val.garments_qty) : 0;
+        totalGarmentQty += parseFloat(val.garments_qty ? val.garments_qty : 0);
       });
       Object.values(this.amendMentData.amendData).forEach(function (val) {
         Object.values(val.details).forEach(function (dtl) {
-          totalGarmentQty += dtl.ud_garment_qty ? parseFloat(dtl.ud_garment_qty) : 0;
+          totalGarmentQty += parseFloat(dtl.ud_garment_qty ? dtl.ud_garment_qty : 0);
         });
       });
       this.fields.garment_qty = totalGarmentQty;

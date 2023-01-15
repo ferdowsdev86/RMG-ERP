@@ -3650,8 +3650,9 @@ class SalesContractController extends Controller
         $last_amend_id = collect($amend)->last()->id;
         $sales->last_amend_no = collect($amend)->last()->amend_no ?? "";
         $sales->last_amend_date = collect($amend)->last()->elc_amend_date ?? "";
-        $sales->total_qty = collect($amend)->last()["contract_qty"] ?? 0;
-        $sales->total_value = collect($amend)->last()["contract_value"] ?? 0;
+        
+        // $sales->total_qty = collect($amend)->last()["contract_qty"] ?? 0;
+        // $sales->total_value = collect($amend)->last()["contract_value"] ?? 0;
 
         $lastPopAmend = $amend->toArray();
         array_pop($lastPopAmend);
@@ -3791,6 +3792,9 @@ class SalesContractController extends Controller
                 })
                 ->sortBy("id");
 
+             $sales->total_qty = collect($sales_order)->last()["total_po_qty"] ?? 0;
+             $sales->total_value = collect($sales_order)->last()["contract_value"] ?? 0;    
+
             $second_last_sales_order_info = DB::table(
                 "cm_sales_contract_order AS co"
             )
@@ -3801,10 +3805,7 @@ class SalesContractController extends Controller
                 ->where("cm_sales_contract_amend_id", $second_lastAmend_id)
                 ->get();
 
-            $second_last_po_list = array_column(
-                $second_last_sales_order_info->toArray(),
-                "po_info"
-            );
+            $second_last_po_list = array_column($second_last_sales_order_info->toArray(),"po_info");
             $second_last_po_info = [];
             foreach ($second_last_po_list as $key => $po) {
                 $p = (array) json_decode($po);

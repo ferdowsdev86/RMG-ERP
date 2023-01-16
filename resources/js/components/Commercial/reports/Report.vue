@@ -1154,10 +1154,9 @@
                                             >
                                                 <i class="las la-print"></i>
                                             </button>
-                                            <button
+                                            <a :href="urldata" target="_blank"
                                                 type="button"
                                                 class="btn btn-sm btn-info hidden-print"
-                                                @click="excelDownload()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
                                                 title=""
@@ -1165,7 +1164,7 @@
                                                 style="font-size: 14px"
                                             >
                                                 <i class="fa fa-file-excel-o"></i>
-                                            </button>
+                                            </a>
                                         </div>
                                         <div class="col-sm-6" style="width: 50%; float: left;text-align:center;">
                                             <h4
@@ -1213,7 +1212,7 @@
                                                         <td style="text-align:center;">{{k}}</td>
                                                         <td style="text-align:right;">{{data.planed_exp_qty}} Pcs</td>
                                                         <td style="text-align:right;">$ {{data.fob_value}}</td>
-                                                        <td style="text-align:right;" @click="showOrderList(data.orders,data.start_date,data.end_date)">$ {{data.expected_receive_amount}}</td>
+                                                        <td style="text-align:right;" @click="report_preview(data.start_date,data.end_date)">$ {{data.expected_receive_amount}}</td>
                                                         <td style="text-align:right;">$ {{data.payable_amount}}</td>
                                                         <td style="text-align:right;">$ {{data.opening_dad_balance}}</td>
                                                         <td style="text-align:right;">$ {{data.expense_amount}}</td>
@@ -1233,10 +1232,39 @@
                                             </template>
                                         </tbody>
                                     </table>
+                                    <div class="col-md-12">
+                                        <div class="row" v-if="bfloader">
+                                            <div class="col">
+                                                <div class="panel">
+                                                    <div class="panel-body pt-5">
+                                                    <div class="pageload report-section-fixed">
+                                                        <div class="animationLoading">
+                                                        <div id="container-loader">
+                                                            <div id="one"></div>
+                                                            <div id="two"></div>
+                                                            <div id="three"></div>
+                                                        </div>
+                                                        <div id="four"></div>
+                                                        <div id="five"></div>
+                                                        <div id="six"></div>
+                                                        </div>
+                                                    </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div v-else class="row m-0" >
+                                            <BFOrderReport v-if="bfOrderReport" :order_data="bf_orders" :start_date="start_date" :end_date="end_date" />
+                                        </div>
+                                    </div>
+
                                 </div>
+
+
                             </div>
                         </div>
                     </div>
+
                 </div>
             </div>
             <!-- End :: Budget And Forcasting Report -->
@@ -3015,8 +3043,7 @@
             </div>
             <!-- End :: Dynamic Report Builder-->
         </div>
-        <BFOrderReport v-if="bfOrderReport" :order_data="bf_orders"
-            @hideModal="bfOrderReport = false" />
+
     </div>
 
 </template>
@@ -3049,6 +3076,7 @@ export default {
         return {
             base_url: window.location.origin,
             loader: true,
+            bfloader: false,
             availableColumnSection: false,
             resultData: [],
             getData: [],
@@ -3089,7 +3117,9 @@ export default {
             deposit_balance: 0,
             withdrawl_balance: 0,
             count: 0,
-            bf_orders:{},
+            bf_order:[],
+            start_date:"",
+            end_date:"",
         };
     },
     props: ["attributes", "fields", "availcolumn"],
@@ -3180,6 +3210,14 @@ export default {
                             self.resultData = response.data.data;
                             self.loader = false;
                             self.dataCount = self.dataLimit;
+
+                            var query = $.param(self.fields);
+                            self.urldata =
+                                "/commercial/reports/builder/data?" +
+                                query +
+                                "&global_search=" +
+                                encodeURIComponent(this.searchValue) +
+                                "&export=excel";
 
                             if (
                                 self.staticReports.includes(
@@ -3425,11 +3463,33 @@ export default {
             print.render(document.getElementById("printArea"));
         },
 
-        showOrderList(orders,start_date,end_date)
-        {
-            this.bf_orders = {orders:orders,start_date:start_date,end_date:end_date};
-            this.bfOrderReport = true;
-        }
+        report_preview(start_date,end_date) {
+            this.start_date=start_date;
+            this.end_date=end_date;
+            this.bfOrderReport = false;
+            this.bfloader = true;
+            axios
+            .get("budget-and-costing-order-report", {params:{
+                start_date:start_date,
+                end_date: end_date,
+                excel: "",
+            }})
+            .then((response) => {
+                this.bf_orders = [];
+                if (response.data.type === "success") {
+                    console.log('ok');
+
+                    this.bf_orders = response.data;
+                    this.bfOrderReport = true;
+                    this.bfloader = false;
+                } else {
+                    $.notify(response.data.message, response.data.type);
+                }
+            })
+            .catch((error) => {
+                console.log(error);
+            });
+        },
     },
     mounted() {
         this.loader = true;

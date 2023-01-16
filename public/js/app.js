@@ -72028,7 +72028,9 @@ __webpack_require__.r(__webpack_exports__);
         value: "actions",
         align: "center",
         sortable: false,
-        divider: true
+        divider: true,
+        fixed: true,
+        width: '100px'
       }],
       tableData: []
     };

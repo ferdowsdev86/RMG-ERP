@@ -1012,7 +1012,7 @@ class PoService
                             // start size color breakdown
                             if ($row[4] != '') {
                                 $sizeQty = [];
-                                $color = $row[33]??$row[4];
+                                $color = $sizeQtyFlag == 1?$row[33]:$row[4];
                             }
 
                             if ($sizeQtyFlag == 1) {
@@ -1104,7 +1104,6 @@ class PoService
             $resultData['message'] = $request->style . ' Style Size Not Found!';;
             return $resultData;
         }
-
         $summeryValue = collect($summeryValue)->map(function($q){
             $q['po_group'] = $q['po_no'].'-'.$q['po_delivery_country'].'-'.$q['clr_id'];
             return $q;

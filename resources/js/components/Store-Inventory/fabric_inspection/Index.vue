@@ -139,17 +139,19 @@
                 <div class="modal-content" style="height:auto;width: 65%;left: 15%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 300px;">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     <div class="content-area p-4">
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Fabric Inspection</h5>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Fabric Inspection - {{ fields.inv_no }}</h5>
                         <hr>
                         <div class="item_section modal-main-containers1">
                             <table class="table table-borderless m-0 modal-table" style="width:100%; background: #eee;">
                                 <tbody>
                                     <tr>
-                                        <td width="30%"><b>Roll No:</b> {{fields.roll_no}}</td>
+                                        <td width="50%"><b>Roll No:</b> {{fields.roll_no}}</td>
+                                        <td width="50%"><b>Style No:</b> {{fields.stl_no}}</td>
 
                                     </tr>
                                     <tr>
-                                        <td width="70%"><b>Color:</b> {{fields.clr_id ?attributes.color[fields.clr_id].clr_name: ''}}</td>
+                                        <td width="50%"><b>Color:</b> {{fields.clr_id ?attributes.color[fields.clr_id].clr_name: ''}}</td>
+                                        <td width="50%"><b>Invoice No:</b> {{fields.imp_code }}</td>
 
                                     </tr>
                                     <!-- <tr>
@@ -316,14 +318,14 @@
                         divider: true,
                         sortable: false
                     },
-                    // {
-                    //     text: "Style No.",
-                    //     value: "stl_no",
-                    //     align: "center",
-                    //     filterable: true,
-                    //     divider: true,
-                    //     sortable: false
-                    // },
+                    {
+                        text: "Style No.",
+                        value: "stl_no",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                        sortable: false
+                    },
                     {
                         text: "Invoice No.",
                         value: "imp_code",
@@ -541,18 +543,19 @@
                 this.getDataLoad();
             },
             inspectionAction(item, key){
+                // console.log(item)
                 this.fields = item;
                 $("#inspectionDialog").modal('show');
             },
             inputOnChange(item, type){
                 let beforeType = item['before_wash_'+type] !== ''?parseFloat(item['before_wash_'+type]):0;
-                let actWidth = item.act_width !== ''?parseFloat(item.act_width):0;
-                let type1 = item[type+'_1'] != ''?parseFloat(item[type+'_1']):0;
-                let type2 = item[type+'_2'] != ''?parseFloat(item[type+'_2']):0;
-                let type3 = item[type+'_3'] != ''?parseFloat(item[type+'_3']):0;
+                let actWidth = item.act_width !== null?parseFloat(item.act_width):0;
+                let type1 = item[type+'_1'] != null?parseFloat(item[type+'_1']):0;
+                let type2 = item[type+'_2'] != null?parseFloat(item[type+'_2']):0;
+                let type3 = item[type+'_3'] != null?parseFloat(item[type+'_3']):0;
                 let typeSum = parseFloat(parseFloat(type1) + parseFloat(type2) + parseFloat(type3));
                 let avg = 0;
-                if(typeSum !== 0){
+                if(parseFloat(typeSum) > 0){
                     avg = parseFloat(typeSum/3).toFixed(2);
                 }
                 item['avg_'+type] = avg;
@@ -596,6 +599,10 @@
 </script>
 <style scoped>
 
+    .v-data-table {
+        overflow: auto;
+        overflow-wrap: unset;
+    }
     .v-tag-custom-style .vue-tags-input .ti-input {
         width: 102% !important;
         border-radius: 6px !important;

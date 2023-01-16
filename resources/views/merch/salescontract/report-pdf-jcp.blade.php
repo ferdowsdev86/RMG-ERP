@@ -204,7 +204,7 @@
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{ $item['contract_fob'] }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{number_format($item['contract_value'],2,'.',',') }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{date('d-M-y',strtotime($item['order_exfactory_date']))}}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{date('d-M-y',strtotime($item['po_ex_fty']))}}</td>
                       
                     </tr>
                     @endforeach

@@ -27596,6 +27596,7 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.feeder_vessel = this.resultData.feeder_vessel;
     this.inputField.mother_vessel = this.resultData.mother_vessel;
     this.inputField.rcv_date = this.resultData.import_master.doc_recv_date;
+    this.inputField.doc_entry_date = this.resultData.import_master.doc_entry_date;
     this.inputField.transport_doc_no = this.resultData.import_master.transp_doc_no1;
     this.inputField.transport_doc_ref = this.resultData.import_master.transp_doc_no2;
     this.inputField.transport_doc_date = this.resultData.import_master.transp_doc_date;
@@ -61177,27 +61178,26 @@ __webpack_require__.r(__webpack_exports__);
   name: "texCount",
   data: function data() {
     return {
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterShortCodeInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
       dialogDelete: false,
       dialog: false,
-      modalType: 'Add',
-      modalTitle: '',
-      key: '',
+      modalType: "Add",
+      modalTitle: "",
+      key: "",
       fields: {
         supplier_id: "",
+        b_id: "",
         tex_name: "",
         length: "",
-        price: ""
+        price: "",
+        decode_price: ""
       },
       fieldsEdit: {
         supplier_id: "",
+        b_id: "",
         tex_name: "",
         length: "",
-        price: ""
+        price: "",
+        decode_price: ""
       },
       search: "",
       headers: [{
@@ -61208,6 +61208,13 @@ __webpack_require__.r(__webpack_exports__);
         //   width: "7%",
         divider: true,
         "class": "custom-header"
+      }, {
+        text: "Buyer",
+        value: "buyer.b_shortname",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
       }, {
         text: "Supplier",
         value: "supplier.sup_name",
@@ -61237,6 +61244,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Decode Price",
+        value: "decode_price",
+        align: "center",
+        //   width: "25%",
+        filterable: true,
+        divider: true
+      }, {
         text: "Actions",
         value: "actions",
         //   width: "25%",
@@ -61246,6 +61260,7 @@ __webpack_require__.r(__webpack_exports__);
       }],
       tableData: [],
       supplierList: [],
+      buyerList: [],
       errors: {}
     };
   },
@@ -61253,30 +61268,11 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.tableData = this.attributes.texCount;
     this.supplierList = this.attributes.supplier;
+    this.buyerList = this.attributes.buyer;
   },
   computed: {
     filteredData: function filteredData() {
       var conditions = [];
-
-      if (this.filterNameInput) {
-        conditions.push(this.filterName);
-      }
-
-      if (this.filterPhoneInput) {
-        conditions.push(this.filterPhone);
-      }
-
-      if (this.filterShortCodeInput) {
-        conditions.push(this.filterShortCode);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
 
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
@@ -61290,38 +61286,27 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    filterName: function filterName(item) {
-      var _item$bank_name;
-
-      return (_item$bank_name = item.bank_name) === null || _item$bank_name === void 0 ? void 0 : _item$bank_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
-    },
-    filterShortCode: function filterShortCode(item) {
-      var _item$short_code;
-
-      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$type;
-
-      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
-    },
     addTexCount: function addTexCount() {
       this.fields = {
         supplier_id: "",
+        b_id: "",
         tex_name: "",
         length: "",
-        price: ""
+        price: "",
+        decode_price: ""
       };
       this.dialog = true;
-      this.modalType = 'Add';
+      this.modalType = "Add";
       this.modalTitle = "Tex Count";
     },
     deleteTexCount: function deleteTexCount(data, k) {
       this.fields = {
         supplier_id: "",
+        b_id: "",
         tex_name: "",
         length: "",
-        price: ""
+        price: "",
+        decode_price: ""
       };
       this.dialogDelete = true;
       this.fields.id = data.id;
@@ -61332,8 +61317,8 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       try {
-        axios["delete"]('/merch/setup/tex_count/' + this.fields.id).then(function (response) {
-          if (response.data.type === 'success') {
+        axios["delete"]("/merch/setup/tex_count/" + this.fields.id).then(function (response) {
+          if (response.data.type === "success") {
             var k = _this.fields.index;
 
             _this.filteredData.splice(k, 1);
@@ -61349,20 +61334,22 @@ __webpack_require__.r(__webpack_exports__);
     },
     editTexCount: function editTexCount(data, k) {
       this.fields.supplier_id = parseInt(data.supplier_id);
+      this.fields.b_id = data.b_id;
       this.fields.id = data.id;
       this.fields.tex_name = data.tex_name;
       this.fields.length = data.length;
       this.fields.price = data.price;
+      this.fields.decode_price = data.decode_price;
       this.fields.index = k;
       this.dialog = true;
-      this.modalType = 'Update';
+      this.modalType = "Update";
       this.modalTitle = "Edit";
     },
     update: function update() {
       var _this2 = this;
 
       try {
-        axios.patch('/merch/setup/tex_count/' + this.fields.id, this.fields).then(function (response) {
+        axios.patch("/merch/setup/tex_count/" + this.fields.id, this.fields).then(function (response) {
           var k = _this2.fields.index;
           console.log(response.data.value);
 
@@ -61372,17 +61359,22 @@ __webpack_require__.r(__webpack_exports__);
             _this2.filteredData[k].length = response.data.value.length;
             _this2.filteredData[k].tex_name = response.data.value.tex_name;
             _this2.filteredData[k].supplier = response.data.value.supplier;
+            _this2.filteredData[k].buyer = response.data.value.buyer;
+            _this2.filteredData[k].b_id = response.data.value.b_id;
             _this2.filteredData[k].supplier_id = response.data.value.supplier_id;
+            _this2.filteredData[k].decode_price = response.data.value.decode_price;
             _this2.fields = {
               supplier_id: "",
+              b_id: "",
               tex_name: "",
               length: "",
-              price: ""
+              price: "",
+              decode_price: ""
             };
           }
 
           _this2.dialog = false;
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -61400,7 +61392,7 @@ __webpack_require__.r(__webpack_exports__);
           _this3.dialog = false;
         }
 
-        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+        $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
     }
   }
@@ -143842,7 +143834,7 @@ var render = function render() {
       "text-align": "left",
       border: "1px solid #b7b5b5 !important"
     }
-  }, [_vm._v(" " + _vm._s(_vm.inputField.rcv_date))]), _vm._v(" "), _c("th", {
+  }, [_vm._v(" " + _vm._s(_vm.inputField.doc_entry_date))]), _vm._v(" "), _c("th", {
     staticStyle: {
       "text-align": "left",
       border: "1px solid #b7b5b5 !important"
@@ -161047,16 +161039,23 @@ var render = function render() {
     return _c("li", {
       staticClass: "nav-item"
     }, [_c("a", {
-      staticClass: "amend-active-tav nav-link disabled",
+      staticClass: "amend-active-tav nav-link",
+      "class": [item.amend_no == 0 ? "active" : ""],
       attrs: {
         "data-toggle": "tab",
         role: "tab",
         "aria-controls": "home",
-        "aria-selected": "true"
+        "aria-selected": "true",
+        href: "#tab_" + item.amend_no
+      },
+      on: {
+        click: function click($event) {
+          return _vm.setAmendId(item);
+        }
       }
     }, [_c("i", {
       staticClass: "green ace-icon fa fa-list bigger-120"
-    }), _vm._v("\n                                    Amend No:\n                                    "), _c("span", {
+    }), _vm._v("\n                Amend No:\n                "), _c("span", {
       staticStyle: {
         "font-weight": "600"
       }
@@ -227085,7 +227084,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                  Tex Count List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Tex Count List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -227114,7 +227113,7 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref) {
         var item = _ref.item;
-        return [_vm._v("\n                                    " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                ")];
+        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
@@ -227177,7 +227176,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -227227,6 +227226,33 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.buyerList,
+      label: "b_shortname",
+      reduce: function reduce(buyer) {
+        return buyer.b_id;
+      },
+      id: "buyer"
+    },
+    model: {
+      value: _vm.fields.b_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "b_id", $$v);
+      },
+      expression: "fields.b_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "buyer"
+    }
+  }, [_vm._v("Buyer")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-12"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
@@ -227358,7 +227384,42 @@ var render = function render() {
     attrs: {
       "for": "price"
     }
-  }, [_vm._v("Price")])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Price")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.decode_price,
+      expression: "fields.decode_price"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "decode_price",
+      placeholder: "Decode Price",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.decode_price
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "decode_price", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "decode_price"
+    }
+  }, [_vm._v("Decode Price")])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",
@@ -227371,7 +227432,7 @@ var render = function render() {
         _vm.modalType === "Add" ? _vm.save() : _vm.update();
       }
     }
-  }, [_vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()]);
+  }, [_vm._v(_vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()]);
 };
 
 var staticRenderFns = [];
@@ -304029,7 +304090,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 

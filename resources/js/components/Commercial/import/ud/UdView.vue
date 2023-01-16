@@ -89,17 +89,14 @@
                         <div>
                             <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
                                 <li v-for="(item, k) in amendMentData.amend" class="nav-item">
-                                    <a
-                                        data-toggle="tab"
-                                        class="amend-active-tav nav-link disabled"
-                                        role="tab"
-                                        aria-controls="home"
-                                        aria-selected="true"
-                                    >
-                                        <i class="green ace-icon fa fa-list bigger-120"></i>
-                                        Amend No:
-                                        <span style="font-weight: 600;">{{ item.amend_no }}</span>
-                                    </a>
+                                    <a data-toggle="tab" class="amend-active-tav nav-link" role="tab" @click="setAmendId(item)"
+                    aria-controls="home" aria-selected="true" :href="'#tab_' + item.amend_no"
+                    :class="[item.amend_no == 0 ? 'active' : '']">
+                    <i class="green ace-icon fa fa-list bigger-120"></i>
+                    Amend No:
+                    <span style="font-weight: 600">{{ item.amend_no }}</span>
+                   
+                  </a>
                                 </li>
                             </ul>
                             <hr />

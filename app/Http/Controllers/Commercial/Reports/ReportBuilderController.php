@@ -64,27 +64,22 @@ class ReportBuilderController extends Controller
 //     ->where('EXPORT01A_FUNDPOSITION.value','>',0)
 //     ->get();
 
-// dd(array_intersect(collect($expected_po_one)
-// ->whereNotNull('vsl_sail')
-// ->whereNull('rdt')
-// ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->pluck('po_code')->all(),collect($expected_po_one)
-// ->whereNull('vsl_sail')
-// ->whereNotNull('ex_fty')
-// ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->pluck('po_code')->all()),
-//     // collect($expected_po_one)
-//     // ->whereNotNull('vsl_sail')
-//     // ->whereNull('rdt')
-//     // ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->sum('po_value'),
+// dd(collect($expected_po_one)->whereBetween('expected_date',['2023-01-01','2023-01-31'])->count(),
 
-//     // collect($expected_po_one)
-//     // ->whereNull('vsl_sail')
-//     // ->whereNotNull('ex_fty')
-//     // ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->sum('po_value'),
+//     collect($expected_po_one)
+//     ->whereNotNull('vsl_sail')
+//     ->whereNull('rdt')
+//     ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->count(),
 
-//     // collect($expected_po_one)
-//     // ->whereNull('remrks')
-//     // ->whereNull('ex_fty')
-//     // ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->sum('po_value')
+//     collect($expected_po_one)
+//     ->whereNull('vsl_sail')
+//     ->whereNotNull('ex_fty')
+//     ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->count(),
+
+//     collect($expected_po_one)
+//     ->whereNull('remrks')
+//     ->whereNull('ex_fty')
+//     ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->count()
 // );
 // // dd($expected_po = DB::connection('oracle')->table('EXPORT01A_FUNDPOSITION')->take(5)->get());
 // dd(collect(DB::connection('oracle')->table('EXPORT01A_FUNDPOSITION')
@@ -1833,6 +1828,7 @@ class ReportBuilderController extends Controller
                     'buyer'  => $buyers[$q->mr_buyer_b_id]->b_name,
                     'po_list'  => [],
                     'total_po'  => 0,
+                    'background' => 'rgba(174, 213, 129, 0.3)',
                 ];
             });
 
@@ -1934,6 +1930,7 @@ class ReportBuilderController extends Controller
                         'exp_date'  => '',
                         'po_list'  => collect($q)->sortBy('exp_date'),
                         'total_po'  => collect($q)->count(),
+                        'background' => 'white'
                     ];
                 })->values());
 
@@ -1953,6 +1950,7 @@ class ReportBuilderController extends Controller
                             'exp_date'  => '',
                             'po_list'  => collect($q)->sortBy('exp_date'),
                             'total_po'  => collect($q)->count(),
+                            'background' => 'white'
                         ];
                     })->values());
                 $orders = $orders->merge(
@@ -1971,6 +1969,7 @@ class ReportBuilderController extends Controller
                             'exp_date'  => '',
                             'po_list'  => collect($q)->sortBy('exp_date'),
                             'total_po'  => collect($q)->count(),
+                            'background' => 'white'
                         ];
                     })->values());
             }
@@ -1988,6 +1987,7 @@ class ReportBuilderController extends Controller
                         'exp_date'  => '',
                         'po_list'  => collect($q)->sortBy('exp_date'),
                         'total_po'  => collect($q)->count(),
+                        'background' => 'rgba(206,235,238,0.7)'
                     ];
                 })->values());
             }

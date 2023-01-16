@@ -96,6 +96,7 @@ class TransferShipmentScheduleController extends Controller
                 'a.ship_mode as ship_mode',
                 'a.inco_term as inco_term',
                 'a.comments',
+                'a.created_by',
                 'b.order_id',
                 DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
                 DB::raw('(CASE 
@@ -165,51 +166,67 @@ class TransferShipmentScheduleController extends Controller
             ->get();
 
 
-           $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
-           ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
-           ->orderBy('a.amend_no', 'desc')
-           ->get();
-           $sales_contact_amend = collect($sales_contact_amend)
-           ->groupBy('cm_sales_contract_id', true)
-           ->map(function($q){
-               return $q->pluck('id')->first();
-           });
-   
-           $file_info = DB::table('cm_file')->get()->pluck('file_no','id');
-   
-           $sales_contact_info = DB::table('cm_sales_contract_order as a')
-           ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
-           ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
-           ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
-           ->get();
-           $sales_contact_info = collect($sales_contact_info)
-           ->groupBy('mr_order_entry_order_id', true)
-           ->map(function($q) use($file_info){
-               $p = $q->first();
-               $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
-               return $p;
-           });	
-         
-          $po_data = collect($po_data)->map(function ($q, $key)use($sales_contact_info) {
+            $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+               ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+               ->orderBy('a.amend_no', 'desc')
+               ->get();
+            $sales_contact_amend = collect($sales_contact_amend)
+               ->groupBy('cm_sales_contract_id', true)
+               ->map(function($q){
+                   return $q->pluck('id')->first();
+               });
+       
+            $file_info = DB::table('cm_file')->get()->pluck('file_no','id');
+       
+             $sales_contact_info = DB::table('cm_sales_contract_order as a')
+               ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
+               ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
+               ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+               ->get();
+            $sales_contact_info = collect($sales_contact_info)
+               ->groupBy('mr_order_entry_order_id', true)
+               ->map(function($q) use($file_info){
+                   $p = $q->first();
+                   $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
+                   return $p;
+               });	
 
-            $order_bom_costing_booking = DB::table('mr_order_bom_costing_booking as mro')
-            ->select('ar.art_name','mrs.sup_name','mrc.cnt_name')
-            ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
-            ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
-            ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
-            ->where('order_id',$q->order_id)
-            ->where('mr_material_category_mcat_id',1)
-            ->orderBy('order_id', 'asc')
-            ->first();
+            $users = DB::table('users')->pluck('name', 'id');
 
-            $q->article = $order_bom_costing_booking->art_name;
-            $q->sup_name = $order_bom_costing_booking->sup_name;
-            $q->cnt_name = $order_bom_costing_booking->cnt_name;
-            $q->comments = $q->comments != null?$q->comments:'Price OK';
-            $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
-            $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
-            return $q;
-        });
+            $getBom = DB::table('mr_order_bom_costing_booking as mro')
+                ->select('mro.order_id', 'ar.art_name','mrs.sup_name','mrc.cnt_name')
+                ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
+                ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
+                ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
+                ->where('mr_material_category_mcat_id',1)
+                ->orderBy('mro.order_id', 'asc')
+                ->distinct('mro.order_id')
+                ->get();
+            $getBom = collect($getBom)->groupBy('order_id', true)->map(function($q){
+                return $q->first();
+            });
+            $po_data = collect($po_data)->map(function ($q, $key)use($sales_contact_info, $getBom, $users) {
+
+                // $order_bom_costing_booking = DB::table('mr_order_bom_costing_booking as mro')
+                // ->select('ar.art_name','mrs.sup_name','mrc.cnt_name')
+                // ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
+                // ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
+                // ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
+                // ->where('order_id',$q->order_id)
+                // ->where('mr_material_category_mcat_id',1)
+                // ->orderBy('order_id', 'asc')
+                // ->first();
+                $order_bom_costing_booking = $getBom[$q->order_id]??[];
+
+                $q->article = $order_bom_costing_booking->art_name??'';
+                $q->sup_name = $order_bom_costing_booking->sup_name??'';
+                $q->cnt_name = $order_bom_costing_booking->cnt_name??'';
+                $q->comments = $q->comments != null?$q->comments:'Price OK';
+                $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
+                $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
+                $q->created_by = $users[$q->created_by]??'';
+                return $q;
+            });
             
             $data['value'] = $po_data;
             $data['type'] = 'success';

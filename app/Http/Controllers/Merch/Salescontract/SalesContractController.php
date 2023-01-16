@@ -93,7 +93,7 @@ class SalesContractController extends Controller
             ->where("m.sales_contract_status", "!=", 1)
             ->where("m.order_qty", ">", 0)
             ->orderBy("m.order_delivery_date", "ASC");
-        if ($request->buyer_id != 68) {
+        if ($request->buyer_id != 68 && $request->buyer_id != 44) {
             $query->where("m.unit_id", $request->unit_id);
         }
         $orderList = $query->get();
@@ -230,7 +230,7 @@ class SalesContractController extends Controller
                 ->where("m.sales_contract_status", "!=", 1)
                 ->where("m.order_qty", ">", 0)
                 ->orderBy("m.order_delivery_date", "ASC");
-            if ($request->buyer_id != 68) {
+            if ($request->buyer_id != 68 && $request->buyer_id != 44) {
                 $query->where("m.unit_id", $request->unit_id);
             }
 
@@ -278,7 +278,7 @@ class SalesContractController extends Controller
                 ->where("m.order_qty", ">", 0)
                 ->whereIn("m.order_id", $amendOderList)
                 ->orderBy("m.order_delivery_date", "ASC");
-            if ($request->buyer_id != 68) {
+            if ($request->buyer_id != 68 && $request->buyer_id != 44) {
                 $amendmentOrderQuery->where("m.unit_id", $request->unit_id);
             }
 
@@ -395,7 +395,7 @@ class SalesContractController extends Controller
                 ->where("m.sales_contract_status", "!=", 1)
                 ->where("m.order_qty", ">", 0)
                 ->orderBy("m.order_delivery_date", "ASC");
-            if ($request->buyer_id != 68) {
+            if ($request->buyer_id != 68 && $request->buyer_id != 44) {
                 $query->where("m.unit_id", $request->unit_id);
             }
 
@@ -445,7 +445,7 @@ class SalesContractController extends Controller
                 ->where("m.order_qty", ">", 0)
                 ->whereIn("m.order_id", $contractOrderIds)
                 ->orderBy("m.order_delivery_date", "ASC");
-            if ($request->buyer_id != 68) {
+            if ($request->buyer_id != 68 && $request->buyer_id != 44) {
                 $contractOrderQuery->where("m.unit_id", $request->unit_id);
             }
 

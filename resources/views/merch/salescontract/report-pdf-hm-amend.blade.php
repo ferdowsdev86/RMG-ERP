@@ -147,7 +147,7 @@
                         <span style ="text-align: right;width: 15%; white-space: wrap;">=
                         </span>
                         <span style="text-align: right;width: 20%; white-space: wrap;">
-                           US$ {{ $saleOrd['contract_fob'] }}
+                           US$ {{   number_format($saleOrd['contract_fob'], 2, '.', '') }}
                         </span>
                      </p>
                      

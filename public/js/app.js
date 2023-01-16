@@ -138996,10 +138996,6 @@ var render = function render() {
       },
       placeholder: "Choose ILC Nbr..."
     },
-    on: {
-      input: _vm.setIlcWiseBtbInfo,
-      search: _vm.onSearchBtbList
-    },
     model: {
       value: _vm.inputField.ilc_nbr,
       callback: function callback($$v) {

@@ -41,60 +41,19 @@
             </div>
             <div class="panel-body">
                 <div class="row">
-                    <div class="col table-responsive">
-                        <table class="table custom-font-table detailTable table-bordered" width="50%" cellpadding="0" cellspacing="0" border="0">
-                            <thead>
-                                <tr>
-                                    <th style="vertical-align: middle;" width="10%">Contact&nbsp;No</th>
-                                    <th style="vertical-align: middle;" width="10%">Contact&nbsp;Value</th>
-                                    <th style="vertical-align: middle;" width="10%">Order&nbsp;No</th>
-                                    <th style="vertical-align: middle;" width="10%">PI&nbsp;No</th>
-                                    <th style="vertical-align: middle;" width="10%">Category</th>
-                                    <th style="vertical-align: middle;" width="10%">Item</th>
-                                    <th style="vertical-align: middle;" width="10%">Supplier</th>
-                                    <th style="vertical-align: middle;" width="10%">Delivery&nbsp;Date</th>
-                                    <th style="vertical-align: middle;" width="10%">UOM</th>
-                                    <th style="vertical-align: middle;" width="10%">Garment&nbsp;Qty</th>
-                                    <th style="vertical-align: middle;" width="10%">Pi&nbsp;Qty</th>
-                                    <th style="vertical-align: middle;" width="10%">Consumption</th>
-                                    <th style="vertical-align: middle;" width="10%">Unit&nbsp;Price</th>
-                                    <th style="vertical-align: middle;" width="10%">Pi&nbsp;Value</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="(item, k) in fields.items" v-bind:key="k">
-                                    <td>{{ item.contract_no }}</td>
-                                    <td>{{ item.contact_value }}</td>
-                                    <td>{{ item.order_code }}</td>
-                                    <td>{{ item.pi_no }}</td>
-                                    <td>{{ item.mcat_name }}</td>
-                                    <td>{{ item.item_name }}</td>
-                                    <td>{{ item.sup_name }}</td>
-                                    <td>{{ item.order_delivery_date }}</td>
-                                    <td>{{ item.measurement_name }}</td>
-                                    <td>{{ item.req_garment_qty }}</td>
-                                    <td>{{ item.total_pi_qty }}</td>
-                                    <td>{{ item.consumption }}</td>
-                                    <td>{{ item.pi_unit_price }}</td>
-                                    <td>{{ item.total_pi_value }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <br />
-                <div class="row">
                     <div class="col form-horizontal">
                         <div>
                             <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
                                 <li v-for="(item, k) in amendMentData.amend" class="nav-item">
                                     <a
                                         data-toggle="tab"
-                                        class="amend-active-tav nav-link disabled"
+                                        class="amend-active-tav nav-link"
                                         role="tab"
+                                        @click="setAmendId(item)"
                                         aria-controls="home"
                                         aria-selected="true"
+                                        :href="'#tab_' + item.amend_no"
+                                        :class="[item.amend_no == 0 ? 'active' : '']"
                                     >
                                         <i class="green ace-icon fa fa-list bigger-120"></i>
                                         Amend No:
@@ -135,7 +94,7 @@
                                                         <td width="10%">{{ detailsData.total_pi_qty }}</td>
                                                         <td width="10%">{{ detailsData.ud_consumption }}</td>
                                                         <td width="10%">{{ detailsData.pi_unit_price }}</td>
-                                                        <td width="10%"> {{ detailsData.total_pi_value }}</td>
+                                                        <td width="10%">{{ detailsData.total_pi_value }}</td>
                                                     </tr>
                                                 </tbody>
 
@@ -364,11 +323,10 @@
                                         <label for="lc"> Lc No </label>
                                     </div>
                                 </div>
-                                <div class="col"> 
+                                <div class="col">
                                     <div class="form-group has-float-label">
                                         <v-select v-model="fields.selected_amend_no" :options="Object.values(amendMentData.amend)" label="amend_no" :reduce="(amend) => amend.id" placeholder="Select Lc No"> </v-select>
                                         <label for="lc">Amend No</label>
-
                                     </div>
                                 </div>
                             </div>
@@ -590,6 +548,7 @@
                         })
 
                         .then((response) => {
+                            
                             // console.log(response.data);
                             if (response.data.type === "success") {
                                 this.fields.items = [];

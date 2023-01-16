@@ -11,6 +11,7 @@ class ShipmentSchedulePoReturnMail extends Mailable
 {
     use Queueable, SerializesModels;
     protected $data;
+    protected $comment;
     /**
      * Create a new message instance.
      *
@@ -18,7 +19,9 @@ class ShipmentSchedulePoReturnMail extends Mailable
      */
     public function __construct($data)
     {
-        $this->data = $data;
+        $this->data = $data['po_list'];
+        $this->comment = $data['comment'];
+       
     }
 
     /**
@@ -29,6 +32,6 @@ class ShipmentSchedulePoReturnMail extends Mailable
     public function build()
     {
         return $this->subject('Commercial Return PO List')
-        ->markdown('mail.po.returnToMerch', ['data'=>$this->data]);
+        ->markdown('mail.po.returnToMerch', ['data'=>$this->data,'comment'=>$this->comment]);
     }
 }

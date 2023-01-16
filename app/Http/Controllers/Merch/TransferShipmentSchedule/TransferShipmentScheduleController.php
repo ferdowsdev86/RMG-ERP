@@ -59,111 +59,118 @@ class TransferShipmentScheduleController extends Controller
                 $from_date = $request->from_date;
                 $to_date = $request->to_date;
             }
-
+            $buyer_team = login_user_team();
+            $teamId = [];
+            if(count($buyer_team) > 0){
+                $teamId = collect(user_team_permission())->whereIn('mr_team_id', $buyer_team)->pluck('user_id')??[];
+            }
+            
             $unit =  $request->unit;
             $buyer = $request->buyer;
             $brand = $request->brand;
             $style = $request->style;
             $order = $request->order;
             $po_id = $request->po_no;
-            $po_data = DB::table('mr_purchase_order as a')
-            ->select('a.po_id',
-                'e.hr_unit_short_name as unit',
-                'b.order_code as order_no',
-                'd.b_name as buyer','b.mr_buyer_b_id as b_id',
-                'c.stl_no as style',
-                'a.po_no',
-                'cnt.cnt_name as country',
-                'a.po_qty',
-                'a.request_status',
-                'mc.clr_name as color_name',
-                'f.br_name as brand',
-                'a.po_qty as color_qty',
-                'a.po_ex_fty as final_inspection_date',
-                DB::raw('DATE_ADD(a.po_ex_fty, INTERVAL 1 DAY) as tod'),
-                // 'b.order_delivery_date as final_inspection_date',
-                // DB::raw('DATE_ADD(b.order_delivery_date, INTERVAL 1 DAY) as tod'),
-                'a.carton_qty','a.carton_size',
-                'a.po_ex_fty',
-                'g.cm',
-                'g.buyer_fob as fob',
-                'c.stl_smv as smv',
-                'wsh.unit_price as wash',
-                'a.carton_qty',
-                'a.carton_size',
-                'a.season_code as season_code',
-                'a.vendor_code as vendor_code',
-                'a.ship_mode as ship_mode',
-                'a.inco_term as inco_term',
-                'a.comments',
-                'a.created_by',
-                'b.order_id',
-                DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
-                DB::raw('(CASE 
-                WHEN a.selling_fob < "0" THEN a.country_fob 
-                ELSE a.selling_fob 
-                END) as unit_price_po'),
-                DB::raw('(CASE 
-                WHEN b.order_month = "1" THEN "January"
-				WHEN b.order_month = "2" THEN "February"
-				WHEN b.order_month = "3" THEN "March"
-				WHEN b.order_month = "4" THEN "April"
-				WHEN b.order_month = "5" THEN "May"
-				WHEN b.order_month = "6" THEN "June"
-			    WHEN b.order_month = "7" THEN "July"
-			    WHEN b.order_month = "8" THEN "August"
-			    WHEN b.order_month = "9" THEN "September"
-				WHEN b.order_month = "10" THEN "October"
-				WHEN b.order_month = "11" THEN "November"
-				WHEN b.order_month = "12" THEN "December"
-                ELSE "" 
-                END) as order_month'),
-                'b.order_year',
-                DB::raw('(CASE 
-                WHEN d.b_id = "68" THEN a.others 
-                ELSE "" 
-                END) as dc_code_plant'),
-                DB::raw('false as checked'))
-            ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
-            ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
-            ->leftJoin('mr_material_color as mc', 'a.clr_id','=','mc.clr_id')
-            ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
-            ->leftJoin('mr_stl_bom_other_costing as g', 'c.stl_id', '=', 'g.mr_style_stl_id')
-            ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
-            ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
-            ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
-            ->leftJoin('mr_order_operation_n_cost as wsh', function ($join) {
-                $join->on('b.order_id', '=', 'wsh.mr_order_entry_order_id')
-                    ->where('wsh.mr_operation_opr_id', 9)
-                    ->where('wsh.opr_type', 2);
-            })
-            // ->whereNotIn('b.order_code',$oracleOrders)
-            ->whereNotNull('a.po_no')
-            ->whereNotNull('a.po_qty')
-            ->where('a.sent_commercial', $request->report_type)
-            ->when(count($unit) > 0, function($q) use ($unit){
-                $q->whereIn('b.unit_id',$unit);
-            })
-            ->when(count($buyer) > 0, function($q) use ($buyer){
-                $q->whereIn('b.mr_buyer_b_id',$buyer);
-            })
-            ->when(count($brand) > 0, function($q) use ($brand){
-                $q->whereIn('b.mr_brand_br_id',$brand);
-            })
-            ->when(count($style) > 0, function($q) use ($style){
-                $q->whereIn('b.mr_style_stl_id',$style);
-            })
-            ->when(count($order) > 0, function($q) use ($order){
-                $q->whereIn('a.mr_order_entry_order_id',$order);
-            })
-            ->when(count($po_id) > 0, function($q) use ($po_id){
-                $q->whereIn('a.po_id',$po_id);
-            })
-            ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
-                $q->whereBetween('a.po_ex_fty',[$from_date,$to_date]);
-            })
-            ->orderByDesc('a.po_ex_fty')
-            ->get();
+            $poQuery = DB::table('mr_purchase_order as a')
+                ->select('a.po_id',
+                    'e.hr_unit_short_name as unit',
+                    'b.order_code as order_no',
+                    'd.b_name as buyer','b.mr_buyer_b_id as b_id',
+                    'c.stl_no as style',
+                    'a.po_no',
+                    'cnt.cnt_name as country',
+                    'a.po_qty',
+                    'a.request_status',
+                    'mc.clr_name as color_name',
+                    'f.br_name as brand',
+                    'a.po_qty as color_qty',
+                    'a.po_ex_fty as final_inspection_date',
+                    DB::raw('DATE_ADD(a.po_ex_fty, INTERVAL 1 DAY) as tod'),
+                    // 'b.order_delivery_date as final_inspection_date',
+                    // DB::raw('DATE_ADD(b.order_delivery_date, INTERVAL 1 DAY) as tod'),
+                    'a.carton_qty','a.carton_size',
+                    'a.po_ex_fty',
+                    'g.cm',
+                    'g.buyer_fob as fob',
+                    'c.stl_smv as smv',
+                    'wsh.unit_price as wash',
+                    'a.carton_qty',
+                    'a.carton_size',
+                    'a.season_code as season_code',
+                    'a.vendor_code as vendor_code',
+                    'a.ship_mode as ship_mode',
+                    'a.inco_term as inco_term',
+                    'a.comments',
+                    'a.created_by',
+                    'b.order_id',
+                    DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
+                    DB::raw('(CASE 
+                    WHEN a.selling_fob < "0" THEN a.country_fob 
+                    ELSE a.selling_fob 
+                    END) as unit_price_po'),
+                    DB::raw('(CASE 
+                    WHEN b.order_month = "1" THEN "January"
+    				WHEN b.order_month = "2" THEN "February"
+    				WHEN b.order_month = "3" THEN "March"
+    				WHEN b.order_month = "4" THEN "April"
+    				WHEN b.order_month = "5" THEN "May"
+    				WHEN b.order_month = "6" THEN "June"
+    			    WHEN b.order_month = "7" THEN "July"
+    			    WHEN b.order_month = "8" THEN "August"
+    			    WHEN b.order_month = "9" THEN "September"
+    				WHEN b.order_month = "10" THEN "October"
+    				WHEN b.order_month = "11" THEN "November"
+    				WHEN b.order_month = "12" THEN "December"
+                    ELSE "" 
+                    END) as order_month'),
+                    'b.order_year',
+                    DB::raw('(CASE 
+                    WHEN d.b_id = "68" THEN a.others 
+                    ELSE "" 
+                    END) as dc_code_plant'),
+                    DB::raw('false as checked'))
+                ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+                ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
+                ->leftJoin('mr_material_color as mc', 'a.clr_id','=','mc.clr_id')
+                ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
+                ->leftJoin('mr_stl_bom_other_costing as g', 'c.stl_id', '=', 'g.mr_style_stl_id')
+                ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
+                ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
+                ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
+                ->leftJoin('mr_order_operation_n_cost as wsh', function ($join) {
+                    $join->on('b.order_id', '=', 'wsh.mr_order_entry_order_id')
+                        ->where('wsh.mr_operation_opr_id', 9)
+                        ->where('wsh.opr_type', 2);
+                })
+                // ->whereNotIn('b.order_code',$oracleOrders)
+                ->whereNotNull('a.po_no')
+                ->whereNotNull('a.po_qty')
+                ->where('a.sent_commercial', $request->report_type)
+                ->when(count($unit) > 0, function($q) use ($unit){
+                    $q->whereIn('b.unit_id',$unit);
+                })
+                ->when(count($buyer) > 0, function($q) use ($buyer){
+                    $q->whereIn('b.mr_buyer_b_id',$buyer);
+                })
+                ->when(count($brand) > 0, function($q) use ($brand){
+                    $q->whereIn('b.mr_brand_br_id',$brand);
+                })
+                ->when(count($style) > 0, function($q) use ($style){
+                    $q->whereIn('b.mr_style_stl_id',$style);
+                })
+                ->when(count($order) > 0, function($q) use ($order){
+                    $q->whereIn('a.mr_order_entry_order_id',$order);
+                })
+                ->when(count($po_id) > 0, function($q) use ($po_id){
+                    $q->whereIn('a.po_id',$po_id);
+                })
+                ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
+                    $q->whereBetween('a.po_ex_fty',[$from_date,$to_date]);
+                });
+            if(count($teamId) > 0){
+                $poQuery->whereIn('a.created_by', $teamId);
+            }
+            $po_data = $poQuery->orderByDesc('a.po_ex_fty')->get();
 
 
             $sales_contact_amend = DB::table('cm_sales_contract_amend as a')

@@ -113,6 +113,7 @@
                                     <th width="10%">Value</th>
                                     <th width="10%">Ex-fty</th>
                                     <th width="10%">PO</th>
+                                    <th width="10%">Ship</th>
                                     <th width="8%">Action</th>
                                 </tr>
                             </thead>
@@ -268,6 +269,7 @@ $(document).ready(function(){
             { data: 'country_fob', name: 'country_fob' },
             { data: 'po_ex_fty', name: 'po_ex_fty' },
             { data: 'po_status', name: 'po_status' },
+            { data: 'ship_status', name: 'ship_status' },
             { data: 'action', name: 'action', orderable: false, searchable: false }
         ],
 

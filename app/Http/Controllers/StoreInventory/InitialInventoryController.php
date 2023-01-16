@@ -788,29 +788,31 @@ class InitialInventoryController extends Controller
                     {
                         foreach ($acc_data['size_details'] as $size) {
                             $poId = '';
-                            if(isset($size['clr_id']) && (int)$size['clr_id'] > 0){
-                                $poId = collect($purchaseOrd)->where('order_id', $size['order_id'])->where('clr_id', $size['clr_id'])->pluck('po_id')->first()??'';
+                            if(isset($size['id'])){
+                                if(isset($size['clr_id']) && (int)$size['clr_id'] > 0){
+                                    $poId = collect($purchaseOrd)->where('order_id', $size['order_id'])->where('clr_id', $size['clr_id'])->pluck('po_id')->first()??'';
+                                }
+                                $st_acc_data[] = [
+                                    'gate_in_id' => $acc_data['gate_in_id'],
+                                    'gate_in_details_id' => $acc_data['id'],
+                                    'cm_pi_details_id' => $acc_data['cm_pi_details_id'],
+                                    'import_child_pi_id' => $size['id'],
+                                    'mr_cat_item_id' => $acc_data['mr_cat_item_id'],
+                                    'st_acc_inspection_id' => $acc_data['acc_inspection_id'],
+                                    'type' => 4,
+                                    'qty' => $size['pi_qty'],
+                                    'order_id' => $size['order_id'],
+                                    'po_id' => $poId,
+                                    'stl_id' => $getOrdStl[$size['order_id']]??'',
+                                    'size_id' => $size['mr_product_size_id'],
+                                    'receive_qty' => $size['receive_qty'],
+                                    'pi_uom_id' => $size['uom'],
+                                    'depends_on' => $size['depends_on'],
+                                    'garments_qty' => $size['garment_qty'],
+                                    'consumption' => $size['consumption'],
+                                    'created_at' => date('Y-m-d H:i:s'),
+                                ];
                             }
-                            $st_acc_data[] = [
-                                'gate_in_id' => $acc_data['gate_in_id'],
-                                'gate_in_details_id' => $acc_data['id'],
-                                'cm_pi_details_id' => $acc_data['cm_pi_details_id'],
-                                'import_child_pi_id' => $size['id'],
-                                'mr_cat_item_id' => $acc_data['mr_cat_item_id'],
-                                'st_acc_inspection_id' => $acc_data['acc_inspection_id'],
-                                'type' => 4,
-                                'qty' => $size['pi_qty'],
-                                'order_id' => $size['order_id'],
-                                'po_id' => $poId,
-                                'stl_id' => $getOrdStl[$size['order_id']]??'',
-                                'size_id' => $size['mr_product_size_id'],
-                                'receive_qty' => $size['receive_qty'],
-                                'pi_uom_id' => $size['uom'],
-                                'depends_on' => $size['depends_on'],
-                                'garments_qty' => $size['garment_qty'],
-                                'consumption' => $size['consumption'],
-                                'created_at' => date('Y-m-d H:i:s'),
-                            ];
                         }
                     }else{
                         $poId = '';

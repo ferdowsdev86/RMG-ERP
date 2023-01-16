@@ -162554,15 +162554,27 @@ var render = function render() {
     staticClass: "col-md-12 px-0 pb-0"
   }, [_c("table", {
     staticClass: "table table-bordered table-sm"
-  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_c("tr", [_c("th", [_vm._v("Order Level")]), _vm._v(" "), _c("td", {
+  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_c("tr", {
+    staticStyle: {
+      background: "rgba(174, 213, 129, 0.3)"
+    }
+  }, [_c("th", [_vm._v("Order Level")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.resultData.total_order_value))]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
-  }, [_vm._v(_vm._s(_vm.resultData.total_order_value_percentage) + "%")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("PO Level")]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.resultData.total_order_value_percentage) + "%")])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      background: "rgba(206,235,238,0.7)"
+    }
+  }, [_c("th", [_vm._v("PO Level")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.resultData.total_order_po_value))]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
-  }, [_vm._v(_vm._s(_vm.resultData.total_order_po_value_percentage) + "%")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Expected Stage")]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.resultData.total_order_po_value_percentage) + "%")])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      background: "white"
+    }
+  }, [_c("th", [_vm._v("Expected Stage")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.resultData.total_expected_value))]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
@@ -162591,7 +162603,8 @@ var render = function render() {
   }, [_vm._m(1), _vm._v(" "), _c("tbody", [Object.values(_vm.resultData.data).length > 0 ? [_vm._l(Object.values(_vm.resultData.data), function (data, i) {
     return [parseInt(data.total_po) > 0 ? _vm._l(data.po_list, function (po, k) {
       return _c("tr", {
-        key: i + "_" + k
+        key: i + "_" + k,
+        style: "background:".concat(data.background)
       }, [k == 0 ? _c("td", {
         staticClass: "text-center",
         attrs: {
@@ -162633,7 +162646,8 @@ var render = function render() {
         staticClass: "text-right"
       }, [_vm._v(_vm._s(parseFloat(po.po_value).toFixed(2)))])]);
     }) : [_c("tr", {
-      key: i
+      key: i,
+      style: "background:".concat(data.background)
     }, [_c("td", [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.buyer))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.order_code))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(data.order_qty))]), _vm._v(" "), _c("td", {

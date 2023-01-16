@@ -443,6 +443,7 @@ class POController extends Controller
             $input["selling_fob"] = $orderOtherCosting->agent_fob;
             $input["mr_order_entry_order_id"] = $input["order_id"];
             $input['entry_status'] = 0;
+            $input["created_by"] = auth()->user()->id;
             $poId = PurchaseOrder::create($input)->po_id;
             
             // purchase order file

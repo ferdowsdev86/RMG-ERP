@@ -6,10 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
 use App\Models\Merch\TexCount;
+use App\Models\Merch\Buyer;
 use Validator,DB;
-
-
-
 
 class TexCountController extends Controller
 {
@@ -20,9 +18,9 @@ class TexCountController extends Controller
      */
     public function index()
     {
-    
-        $data['texCount'] = TexCount::with('supplier')->orderBy('id', 'desc')->get();
+        $data['texCount'] = TexCount::with('supplier','buyer')->orderBy('id', 'desc')->get();
         $data['supplier'] = Supplier::get();
+        $data['buyer'] = Buyer::get();
         return view('merch.setup.tex_count',compact('data'));
     }
 
@@ -52,6 +50,8 @@ class TexCountController extends Controller
             "tex_name" => "required",
             "length" => "required",
             "price" => "required",
+            "b_id" => "required",
+            "decode_price" => "required",
         
         ]);
 
@@ -62,7 +62,7 @@ class TexCountController extends Controller
             return $data;
         }
         else{
-            if(DB::table('mr_tex_count')->where([['supplier_id',$request->supplier_id],['tex_name',$request->tex_name]])->exists())
+            if(DB::table('mr_tex_count')->where([['supplier_id',$request->supplier_id],['tex_name',$request->tex_name],['b_id',$request->b_id]])->exists())
             {
                 $data["message"] = "This record already used!";
                 return $data;
@@ -81,7 +81,7 @@ class TexCountController extends Controller
             $data['message'] = 'Data Saved Successfully';
 
           
-            $data["value"] = TexCount::with('supplier')->findOrFail($textCount->id);
+            $data["value"] = TexCount::with('supplier','buyer')->findOrFail($textCount->id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -130,6 +130,8 @@ class TexCountController extends Controller
             "tex_name" => "required",
             "length" => "required",
             "price" => "required",
+            "b_id" => "required",
+            "decode_price" => "required",
         ]);
 
         if ($validator->fails()) {
@@ -139,7 +141,7 @@ class TexCountController extends Controller
             return $data;
         }
         else{
-            if(DB::table('mr_tex_count')->where([['tex_name',$request->tex_name],['supplier_id',$request->supplier_id],['id','<>',$id]])->exists())
+            if(DB::table('mr_tex_count')->where([['b_id',$request->b_id],['decode_price',$request->decode_price],['tex_name',$request->tex_name],['supplier_id',$request->supplier_id],['id','<>',$id]])->exists())
             {
                 $data["message"] = "This record already used!";
                 return $data;
@@ -157,8 +159,7 @@ class TexCountController extends Controller
 
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
-            
-            $data["value"] = TexCount::with('supplier')->findOrFail($id);
+            $data["value"] = TexCount::with('supplier','buyer')->findOrFail($id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

@@ -392,6 +392,7 @@
                                         <th class="capitalize cursor-pointer text-center">Tier&nbsp;Position</th>
                                         <th class="capitalize cursor-pointer text-center">Vendor&nbsp;Code</th>
                                         <th class="capitalize cursor-pointer text-center">Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
+                                        <th class="capitalize cursor-pointer text-center">Created By</th>
                                        
                                     </tr>
                                 </thead>
@@ -442,6 +443,7 @@
                                             <td class="text-center"></td>
                                             <td class="text-center">{{item.vendor_code }}</td>
                                             <td class="text-center">{{ item.ex_fty_date }}</td>
+                                            <td class="text-center">{{ item.created_by }}</td>
                                           
                                         </tr>
                                     </template>

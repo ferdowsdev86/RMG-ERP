@@ -2,6 +2,11 @@
 
 ## Dear Sir Or Madam,
 
+@component('mail::panel')
+This is to inform you that Commercial return PO list report.
+The reason is {{$comment}}
+@endcomponent
+
 
 @component('mail::table')
 | Order Code | PO No | Brand | Ex-fty | Created By  |

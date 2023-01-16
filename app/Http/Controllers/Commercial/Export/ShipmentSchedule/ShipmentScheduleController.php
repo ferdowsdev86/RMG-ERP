@@ -342,7 +342,7 @@ class ShipmentScheduleController extends Controller
                     $notification_data = [];
                     
                     $notification_data['po_list'] = isset($user_wise_po[$user->id]) ? $user_wise_po[$user->id] : [];
-                  
+                    $notification_data['comment'] = $request->comment;
                     if(count($notification_data['po_list']) > 0)
                     {
                         foreach ($notification_data['po_list'] as $po) {
@@ -351,13 +351,13 @@ class ShipmentScheduleController extends Controller
                             $user->notify((new ShipmentSchedulePoReturn($notification_data))->delay(now()->addSeconds(2)));
                         }
                     }
-
+             
                     Mail::to($user->email)
-                    ->send(new ShipmentSchedulePoReturnMail($notification_data['po_list']));
+                    ->send(new ShipmentSchedulePoReturnMail($notification_data));
                    
                 }
             }
-            dd($user);
+           
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully Return to Merchandiser';

@@ -62,7 +62,7 @@
 
                             <tr>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important;">DOCUMENTS&nbsp;ENTRY&nbsp;DATE</th>
-                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{inputField.rcv_date}}</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{inputField.doc_entry_date}}</th>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important;">LAST&nbsp;DATE&nbsp;OF&nbsp;SHIPMENT</th>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="3">&nbsp;{{inputField.last_shipment_date}}</th>
                             </tr>
@@ -408,6 +408,7 @@
             this.inputField.feeder_vessel = this.resultData.feeder_vessel;
             this.inputField.mother_vessel = this.resultData.mother_vessel;
             this.inputField.rcv_date = this.resultData.import_master.doc_recv_date;
+            this.inputField.doc_entry_date = this.resultData.import_master.doc_entry_date;
             this.inputField.transport_doc_no = this.resultData.import_master.transp_doc_no1;
             this.inputField.transport_doc_ref = this.resultData.import_master.transp_doc_no2;
             this.inputField.transport_doc_date = this.resultData.import_master.transp_doc_date;

@@ -111,7 +111,8 @@ class POController extends Controller
                 "country_fob",
                 "clr_id",
                 "po_id",
-                "sent_commercial"
+                "sent_commercial",
+                "po_status"
             )
             ->get();
         $getPurchase = collect($purchaseOrder)
@@ -167,7 +168,15 @@ class POController extends Controller
                     return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Completed"><i class="las la-check-circle text-green f-25"></i></a>';
                 }
             })
-
+            ->addColumn("ship_status", function ($data) {
+                if($data->sent_commercial == 1 && $data->po_status == 0) {
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Sent Commercial"><i class="las la-check-circle text-green f-25"></i></a>';
+                } elseif ($data->sent_commercial == 2 && $data->po_status == 2) {
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Commercial return for Shipment Issue"><i class="lar la-times-circle text-red f-25"></i></a>';
+                }else{
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Not Sent to Commercial for shipment"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>';
+                }
+            })
             ->addColumn("action", function ($data) use ($orderPoQty,
             $view_po_action,
             $order_wise_po_list,
@@ -309,6 +318,7 @@ class POController extends Controller
                 "order_delivery_date",
                 "action",
                 "po_status",
+                "ship_status",
                 "hidden_action",
             ])
             ->make(true);

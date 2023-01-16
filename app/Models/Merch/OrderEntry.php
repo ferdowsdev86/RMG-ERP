@@ -6,6 +6,8 @@ use App\Models\ApprovalProcess;
 use App\Models\Merch\MrCommonApproval;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Models\Merch\MrOrderBomOtherCosting;
+use App\Models\Inventory\MrOrderBomCostingBooking;
 
 class OrderEntry extends Model
 {
@@ -208,6 +210,11 @@ class OrderEntry extends Model
     {
         return $this->hasMany(PurchaseOrder::class,'mr_order_entry_order_id','order_id');
     }
+    public function bom_costing()
+    {
+        return $this->hasOne(MrOrderBomOtherCosting::class,'mr_order_entry_order_id','order_id');
+    }
+
 
     // public static function getBuyerWiseOrder($buyer)
     // {

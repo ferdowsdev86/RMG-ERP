@@ -13,7 +13,7 @@ Route::group(['prefix' => 'commercial'], function () {
             Route::get('data', 'Commercial\Reports\ReportBuilderController@report_data');
             Route::get('fund_position_details_pdf', 'Commercial\Reports\ReportBuilderController@fund_position_details_pdf');
         });
-        Route::post('budget-and-costing-order-report', 'Commercial\Reports\ReportBuilderController@budgeting_and_forcasting_orders_report');
+        Route::get('budget-and-costing-order-report', 'Commercial\Reports\ReportBuilderController@budgeting_and_forcasting_orders_report');
         // Route::get('/task', function () {
         //     return view('report');
         //  });

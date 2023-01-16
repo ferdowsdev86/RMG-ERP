@@ -5,6 +5,7 @@ namespace App\Models\Merch;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Merch\Supplier;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\Merch\Buyer;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 class TexCount extends Model
@@ -36,5 +37,10 @@ class TexCount extends Model
     public function supplier()
     {
         return $this->belongsTo(Supplier::class,'supplier_id','sup_id');
+    }
+
+    public function buyer()
+    {
+        return $this->belongsTo(Buyer::class,'b_id','b_id');
     }
 }

@@ -18,9 +18,8 @@ class ShipmentSchedulePoReturn extends Notification implements ShouldQueue
      * @return void
      */
     public function __construct($details)
-    {
-        
-        $this->data = $details['url'];
+    {  
+        $this->data = $details;
     }
 
     /**
@@ -56,7 +55,8 @@ class ShipmentSchedulePoReturn extends Notification implements ShouldQueue
     public function toArray($notifiable)
     {
         return [
-          
+            'url' => $this->data['url'],
+            'title' => $this->data['title'],
         ];
     }
 }

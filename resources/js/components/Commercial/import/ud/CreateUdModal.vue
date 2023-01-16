@@ -635,7 +635,6 @@ export default {
       Object.values(this.fields.foc_data).forEach((val) => {
         totalGarmentQty += val.garments_qty ? parseFloat(val.garments_qty) : 0;
       });
-
       this.fields.garment_qty = totalGarmentQty;
 
 

@@ -53,6 +53,7 @@ class ShipmentScheduleResource extends JsonResource
             'inco_term' => $this->inco_term,
             'comments' => $this->comments,
             'request_status' => $this->request_status,
+            'po_id' => $this->po_id,
         ];
     }
 }

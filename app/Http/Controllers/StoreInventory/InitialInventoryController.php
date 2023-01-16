@@ -564,7 +564,34 @@ class InitialInventoryController extends Controller
             $counter = 0;
             $totalPiQty = 0;
             $totalActQty = 0;
+            $importChildId = DB::table('mbm_store_inventory.gate_in_details')
+                ->where('gate_in_id', $request->fields['id'])
+                ->pluck('import_child_details_id')??[];
+            $importChild = DB::table('mbmcomm.import_child_pi as ic')
+                ->select('ic.mr_cat_item_id', 'ic.clr_id', 'ic.order_id', 'ic.qty', 'o.mr_style_stl_id as stl_id', 'o.order_delivery_date')
+                ->whereIn('import_child_item_details_id', $importChildId)
+                ->leftJoin('mr_order_entry as o', 'ic.order_id', 'o.order_id')
+                ->orderBy('o.order_delivery_date', 'asc')
+                ->get();
+            $importChild = collect($importChild)->map(function($q){
+                if($q->clr_id != '' && $q->clr_id != 0){
+                    $q->po_id = DB::table('mr_purchase_order')
+                        ->where('mr_order_entry_order_id', $q->order_id)
+                        ->where('clr_id', $q->clr_id)
+                        ->pluck('po_id')->first()??'';
+                }else{
+                    $q->po_id = '';
+                }
+                return $q;
+            });
+            // set style, order , po
+            $stlId = '';
+            $ordId = '';
+            $poId = '';
+            $da = [];
+            // dd($request->data);
             foreach ($request->data as $key => $color) {
+                // dd($importChild);
                 $totalPiQty += $color['import_child_pi_qty']??0;
                 foreach($color['rolls'] as $roll)
                 {
@@ -573,15 +600,50 @@ class InitialInventoryController extends Controller
                         'gi_child_id' => $color['color']['id'],
                         'roll_no' => $roll['roll_no'],
                     ])->first();
-                    // if($roll['roll_no'] == '221112170')
-                    // {
-                    //     dd($inspection_fabric,[
-                    //         'inspection_id' => $color['inspection_master']['id'],
-                    //         'gi_child_id' => $color['color']['id'],
-                    //         'roll_no' => $roll['roll_no'],
-                    //     ]);
-                    // }
-                    $totalActQty += $roll['act_yds'];
+                    
+                    if($roll['act_yds'] != '' && (int)$roll['act_yds'] > 0){
+                        foreach ($importChild as $key => $poInfo) {
+                            if((int)$poInfo->qty > 0){
+                                if((int)$poInfo->qty > (int)$roll['act_yds']){
+                                    $poInfo->qty = (int)$poInfo->qty - (int)$roll['act_yds'];
+                                    $stlId = $poInfo->stl_id;
+                                    $ordId = $poInfo->order_id;
+                                    $poId = $poInfo->po_id;
+                                    break;
+                                }else{
+                                    if(count($importChild) != (int)$key+1){
+                                        $checkQty = (40 / 100) * (int)$poInfo->qty;
+                                        if($checkQty >= (int)$roll['act_yds']){
+                                            $poInfo->qty = 0;
+                                            $stlId = $poInfo->stl_id;
+                                            $ordId = $poInfo->order_id;
+                                            $poId = $poInfo->po_id;
+                                            break;
+                                        }
+                                    }else{
+                                        $poInfo->qty = 0;
+                                        $stlId = $poInfo->stl_id;
+                                        $ordId = $poInfo->order_id;
+                                        $poId = $poInfo->po_id;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    
+                    $totalActQty += $roll['act_width'];
+                    // $da[] = [
+                    //     'sup_roll_no' => $roll['sup_roll_no'],
+                    //     'inv_width' => $roll['inv_width'],
+                    //     'act_width' => $roll['act_width'],
+                    //     'inv_yds' => $roll['inv_yds'],
+                    //     'act_yds' => $roll['act_yds'],
+                    //     'clr_id' => $roll['clr_id'],
+                    //     'stl_id' => $stlId,
+                    //     'order_id' => $ordId,
+                    //     'po_id' => $poId
+                    // ];
                     if($inspection_fabric)
                     {
                         $inspection_fabric->update([
@@ -591,6 +653,9 @@ class InitialInventoryController extends Controller
                             'inv_yds' => $roll['inv_yds'],
                             'act_yds' => $roll['act_yds'],
                             'clr_id' => $roll['clr_id'],
+                            'stl_id' => $stlId,
+                            'order_id' => $ordId,
+                            'po_id' => $poId
                         ]);
                     }else{
                         $inspection_fabric = InspectionFabric::create([
@@ -603,6 +668,9 @@ class InitialInventoryController extends Controller
                             'inv_yds' => $roll['inv_yds'],
                             'act_yds' => $roll['act_yds'],
                             'clr_id' => $roll['clr_id'],
+                            'stl_id' => $stlId,
+                            'order_id' => $ordId,
+                            'po_id' => $poId
                         ]);
                     }
 
@@ -611,11 +679,9 @@ class InitialInventoryController extends Controller
                         $counter++;
                     }
                 }
-
                 $total_act_yds = InspectionFabric::where('inspection_id',$color['inspection_master']['id'])->sum('act_yds');
                 InspectionMaster::findOrFail($color['inspection_master']['id'])->update(['act_qty' => $total_act_yds]);
             }
-
             if($counter > 0){
 
                 $data['type'] = 'success';
@@ -638,13 +704,18 @@ class InitialInventoryController extends Controller
     {
         $data['type'] = 'error';
         DB::beginTransaction();
+        $getOrdStl = DB::table('mr_order_entry')
+            ->select('mr_style_stl_id', 'order_id')
+            ->pluck('mr_style_stl_id', 'order_id');
+        $purchaseOrd = DB::table('mr_purchase_order')
+            ->select('po_id', 'mr_order_entry_order_id as order_id', 'clr_id')
+            ->get();
         try {
             $counter = 0;
             $item_name = $request->data[0]['item_name'];
             $st_acc_data = [];
             if($item_name == 'Zipper' || $item_name == 'Hidden Zipper')
             {
-
                 foreach ($request->data as $acc_data) {
                     foreach ($acc_data['size_details'] as $color) {
                         foreach ($color['tape'] as $tape) {
@@ -660,6 +731,8 @@ class InitialInventoryController extends Controller
                                     'clr_id' => $color['clr_id'],
                                     'tape_id' => $tape['tape_id'],
                                     'order_id' => $size['order_id'],
+                                    'po_id' => collect($purchaseOrd)->where('order_id', $size['order_id'])->where('clr_id', $color['clr_id'])->pluck('po_id')->first()??'',
+                                    'stl_id' => $getOrdStl[$size['order_id']]??'',
                                     'size_length' => $size['size_length'],
                                     'qty' => $size['pi_qty'],
                                     'receive_qty' => $size['receive_qty'],
@@ -695,6 +768,8 @@ class InitialInventoryController extends Controller
                                     'brand' => $tex['brand_id'],
                                     'tex_id' => $tex['tex_id'],
                                     'order_id' => $tex['order_id'],
+                                    'po_id' => collect($purchaseOrd)->where('order_id', $tex['order_id'])->where('clr_id', $color['clr_id'])->pluck('po_id')->first()??'',
+                                    'stl_id' => $getOrdStl[$tex['order_id']]??'',
                                     'pi_uom_id' => $tex['uom'],
                                     'depends_on' => $tex['depends_on'],
                                     'garments_qty' => $tex['garment_qty'],
@@ -712,6 +787,10 @@ class InitialInventoryController extends Controller
                     if(count($acc_data['size_details']) > 0)
                     {
                         foreach ($acc_data['size_details'] as $size) {
+                            $poId = '';
+                            if(isset($size['clr_id']) && (int)$size['clr_id'] > 0){
+                                $poId = collect($purchaseOrd)->where('order_id', $size['order_id'])->where('clr_id', $size['clr_id'])->pluck('po_id')->first()??'';
+                            }
                             $st_acc_data[] = [
                                 'gate_in_id' => $acc_data['gate_in_id'],
                                 'gate_in_details_id' => $acc_data['id'],
@@ -722,6 +801,8 @@ class InitialInventoryController extends Controller
                                 'type' => 4,
                                 'qty' => $size['pi_qty'],
                                 'order_id' => $size['order_id'],
+                                'po_id' => $poId,
+                                'stl_id' => $getOrdStl[$size['order_id']]??'',
                                 'size_id' => $size['mr_product_size_id'],
                                 'receive_qty' => $size['receive_qty'],
                                 'pi_uom_id' => $size['uom'],
@@ -732,6 +813,10 @@ class InitialInventoryController extends Controller
                             ];
                         }
                     }else{
+                        $poId = '';
+                        if(isset($acc_data['clr_id']) && (int)$acc_data['clr_id'] > 0){
+                            $poId = collect($purchaseOrd)->where('order_id', $acc_data['order_id'])->where('clr_id', $acc_data['clr_id'])->pluck('po_id')->first()??'';
+                        }
                         $st_acc_data[] = [
                             'gate_in_id' => $acc_data['gate_in_id'],
                             'gate_in_details_id' => $acc_data['id'],
@@ -744,6 +829,8 @@ class InitialInventoryController extends Controller
                             'receive_qty' => $acc_data['receive_qty'],
                             'pi_uom_id' => $acc_data['uom'],
                             'order_id' => $acc_data['order_id'],
+                            'po_id' => $poId,
+                            'stl_id' => $getOrdStl[$acc_data['order_id']]??'',
                             'garments_qty' => $acc_data['garment_qty'],
                             'consumption' => $acc_data['consumption'],
                             'created_at' => date('Y-m-d H:i:s'),

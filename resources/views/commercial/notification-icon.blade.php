@@ -44,7 +44,7 @@
                                         {{ $key+1 }}
                                     </div>
                                     <div class="media-body ml-3">
-                                        <h6 class="">{{ $notification->data['title'] }}</h6>
+                                        <h6 class="">{!! $notification->data['title'] !!}</h6>
                                         <div>
                                             @if(date('Y-m-d') == date('Y-m-d',strtotime($notification->created_at)))
                                             <small class="float-left text-muted">{{ date('h:i A',strtotime($notification->created_at)) }}</small>

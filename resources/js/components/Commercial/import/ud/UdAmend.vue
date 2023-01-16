@@ -680,6 +680,7 @@ export default {
             this.amendMentData.amendData[this.fields.selected_amend_no].details.push(val);
             this.amendMentData.amend[this.fields.selected_amend_no].details.push(val);
           });
+          this.uniqueItemsOnChange();
           this.pi_select_dialog = false;
           this.pi_dialog = false;
           this.foc_dialog = false;
@@ -751,22 +752,20 @@ export default {
       }, {});
       let totalGarmentQty = 0;
       Object.values(Order_wise_item).forEach((val) => {
-        totalGarmentQty += val.reduce((total, next) => total + (next.req_garment_qty ? parseFloat(next.req_garment_qty) : 0, 0) ?? 0);
-        // totalGarmentQty += val.reduce((total, next) => total + parseFloat(next.req_garment_qty), 0) / val.length ?? 0;
-
-      });
-
-      Object.values(this.amendMentData.foc_data).forEach((val) => {
-        totalGarmentQty += val.garments_qty ? parseFloat(val.garments_qty) : 0;
-      });
-
-
-      Object.values(this.amendMentData.amendData).forEach((val) => {
-        Object.values(val.details).forEach((dtl) => {
-          totalGarmentQty += dtl.ud_garment_qty ? parseFloat(dtl.ud_garment_qty) : 0;
+        Object.values(val).forEach((val_2) => {
+          totalGarmentQty += parseFloat(val_2.req_garment_qty ? val_2.req_garment_qty : 0);
         });
       });
 
+      Object.values(this.amendMentData.foc_data).forEach((val) => {
+        totalGarmentQty += parseFloat(val.garments_qty ? val.garments_qty : 0);
+      });
+
+      Object.values(this.amendMentData.amendData).forEach((val) => {
+        Object.values(val.details).forEach((dtl) => {
+          totalGarmentQty += parseFloat(dtl.ud_garment_qty ? dtl.ud_garment_qty : 0);
+        });
+      });
       this.fields.garment_qty = totalGarmentQty;
 
     },
@@ -775,7 +774,6 @@ export default {
       duce((acc, ele) => {
 
       }, 0);
-
       this.fields.garment_qty = totalGermentQty;
     },
 

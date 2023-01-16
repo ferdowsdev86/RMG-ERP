@@ -290,7 +290,7 @@
                 </v-app>
             </div>
         </div>
-        <RollEntryModal v-if="rollEntryModal" :data="rollEntryData"  @hideModal="rollEntryModal = false" />
+        <RollEntryModal v-if="rollEntryModal" :data="rollEntryData" :fields="fields"  @hideModal="rollEntryModal = false" />
         <AccEntryModal v-if="accEntryModal" :data="accEntryData" @hideModal="accEntryModal = false" />
         <!-- <AccEntryModal v-if="accEntryModal" :data="accEntryData" :item="accEntrySelectedItem" @hideModal="accEntryModal = false" /> -->
     </div>
@@ -632,6 +632,7 @@ export default {
         },
         roll_entry_modal(gate_in_id) {
             this.rollEntryData = {};
+            this.fields.id = gate_in_id;
             axios
                 .get(
                     this.url +

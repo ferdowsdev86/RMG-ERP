@@ -110,7 +110,8 @@ class ReportBuilderController extends Controller
         $fabric_inspection = DB::table('mbm_store_inventory.st_inspection_fabric as f')
         ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
         ->leftJoin('users as u','f.inspected_by','u.id')
-        ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
+        ->leftJoin('mr_style as st','f.stl_id','st.stl_id')
+        ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name','st.stl_no',
         DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
         WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
         'f.total_point','f.avg_point',
@@ -283,11 +284,12 @@ class ReportBuilderController extends Controller
         $fabric_inspection = DB::table('mbm_store_inventory.st_inspection_fabric as f')
         ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
         ->leftJoin('users as u','f.inspected_by','u.id')
+        ->leftJoin('mr_style as st','f.stl_id','st.stl_id')
         ->select('f.id','f.roll_no','f.sup_roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','f.before_wash_length','f.before_wash_width','f.length_1','f.length_2','f.length_3','f.avg_length','f.width_1','f.width_2','f.width_3','f.avg_width','f.shrinkage_length','f.shrinkage_width','f.shrinkage_group','f.shade','f.remarks','c.clr_name','u.name',
         DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
         WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
         'f.total_point','f.avg_point',
-        'f.inspection_id','f.inspection_date','f.fabric_length','f.total_first_pt','f.total_second_pt','f.total_third_pt','f.total_fourth_pt')
+        'f.inspection_id','f.inspection_date','f.fabric_length','f.total_first_pt','f.total_second_pt','f.total_third_pt','f.total_fourth_pt', 'st.stl_no')
         ->where([['f.inspection_id',$inspection_master->id??null]])
         ->get();
         $data['child_data']=$fabric_inspection;

@@ -9,8 +9,7 @@
                             <div class="form-group has-required has-float-label">
                                 <v-select class="select-data" id="ilc_nbr" :filterable="false" disabled
                                     v-model="inputField.ilc_nbr" :options="resultData.btb_list" label="lc_number"
-                                    :reduce="(lc_number) => lc_number.id" @input="setIlcWiseBtbInfo"
-                                    @search="onSearchBtbList" placeholder="Choose ILC Nbr...">
+                                    :reduce="(lc_number) => lc_number.id" placeholder="Choose ILC Nbr...">
                                     <template slot="no-options">
                                         Type to search File No. ...
                                     </template>

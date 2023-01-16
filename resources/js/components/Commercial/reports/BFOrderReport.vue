@@ -1,142 +1,120 @@
 <template>
-    <div
-      id="right_modal_item"
-      tabindex="-1"
-      role="dialog"
-      aria-labelledby="right_modal_item"
-      class="modal right fade show"
-      style="display: block"
-      aria-modal="true"
-    >
-      <div role="document" class="modal-dialog modal-lg right-modal-width">
-        <div class="modal-content">
-          <div class="modal-header">
-            <div class="row w-100">
-              <div class="col-md-8">
-                <a style="float:left;"
-                  data-toggle="tooltip"
-                  data-dismiss="modal"
-                  data-placement="top"
-                  title=""
-                  data-original-title="Back"
-                  class="view prev_btn"
-                  @click="$emit('hideModal', '')"
-                  ><i class="las la-chevron-left"></i
-                ></a>
-                <h5 style="float:left;"
-                  id="modal-title-right"
-                  class="modal-title right-modal-title text-center">
-                  Order Details Report
-                </h5>
+    <div class="col-md-12  hidden-print px-0">
+        <div class="col-md-12 px-0 pb-0">
+            <table class="table table-bordered table-sm">
+                <thead>
+                    <th class="bg-primary text-white text-center"><b>Level</b></th>
+                    <th class="bg-primary text-white text-center"><b>Value</b></th>
+                    <th class="bg-primary text-white text-center"><b>Percentage (%)</b></th>
+                </thead>
+                <tbody>
+                    <tr style="background: rgba(174, 213, 129, 0.3);">
+                        <th>Order Level</th>
+                        <td class="text-right">{{ resultData.total_order_value }}</td>
+                        <td class="text-center">{{ resultData.total_order_value_percentage }}%</td>
 
-              </div>
-              <div class="col-md-4">
-                <!-- <div class="icon-input">
-                  <input
-                    class="form-control float-right"
-                    style="width: 250px"
-                    type="text"
-                    v-model="searchValue"
-                    @input="setSearchBoxTextToUrlParam"
-                  />
-                  <i class="fa fa-search"></i>
-                </div> -->
-              </div>
-            </div>
-          </div>
-          <div class="modal-body">
-            <div id="content-result" class="modal-content-result">
-              <div class="panel">
-                <div class="panel-body pb-5" id="panel-body-section">
-                  <div class="row" v-if="loader">
-                    <div class="col">
-                      <div class="panel">
-                        <div class="panel-body pt-5">
-                          <div class="pageload report-section-fixed">
-                            <div class="animationLoading">
-                              <div id="container-loader">
-                                <div id="one"></div>
-                                <div id="two"></div>
-                                <div id="three"></div>
-                              </div>
-                              <div id="four"></div>
-                              <div id="five"></div>
-                              <div id="six"></div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div v-else class="row" >
-                        <div class="col-md-12 text-center">
-                            <h5 style="font-weight:bold;">Order Details Report</h5>
-                            <p style="font-weight:bold;">Date: {{ order_data.start_date }} To {{ order_data.end_date }}</p>
-                        </div>
-                        <div class="col-md-6 text-left"><b>Total Qty:</b> {{ total_qty }}</div>
-                        <div class="col-md-6 text-right"><b>Total Value:</b> {{ total_value }}</div>
-                        <div class="col-md-12">
-                            <table class="table table-bordered table-small">
-                                <thead>
-                                    <th class="bg-primary text-white">SL.</th>
-                                    <th class="bg-primary text-white">Order No.</th>
-                                    <th class="bg-primary text-white">Quantity</th>
-                                    <th class="bg-primary text-white">Exp Date</th>
-                                    <th class="bg-primary text-white">FOB</th>
-                                    <th class="bg-primary text-white">Value</th>
-                                    <th class="bg-primary text-white">PO No.</th>
-                                    <th class="bg-primary text-white">Quantity</th>
-                                    <th class="bg-primary text-white">Exp Date</th>
-                                    <th class="bg-primary text-white">Value</th>
-                                </thead>
-                                <tbody>
-                                    <template v-if="resultData.length > 0">
-                                        <template v-for="(data,i) in resultData">
-                                            <template v-if="parseInt(data.total_po) > 0">
-                                                <tr v-for="(po,k) in data.po_list" :key="i+'_'+k">
-                                                    <td :rowspan="data.total_po" v-if="k == 0">{{ i+1 }}</td>
-                                                    <td :rowspan="data.total_po" v-if="k == 0">{{ data.order_code }}</td>
-                                                    <td :rowspan="data.total_po" v-if="k == 0">{{ data.order_qty }}</td>
-                                                    <td :rowspan="data.total_po" v-if="k == 0">{{ data.order_delivery_date }}</td>
-                                                    <td :rowspan="data.total_po" v-if="k == 0">{{ data.fob }}</td>
-                                                    <td :rowspan="data.total_po" v-if="k == 0">{{ parseFloat(data.total_order_fob).toFixed(2) }}</td>
-                                                    <td>{{ po.po_no }}</td>
-                                                    <td>{{ po.po_qty }}</td>
-                                                    <td>{{ po.po_ex_fty }}</td>
-                                                    <td>{{ parseFloat(po.total_order_fob).toFixed(2) }}</td>
-                                                </tr>
-                                            </template>
-                                            <template v-else>
-                                                <tr :key="i">
-                                                    <td>{{ i+1 }}</td>
-                                                    <td>{{ data.order_code }}</td>
-                                                    <td>{{ data.order_qty }}</td>
-                                                    <td>{{ data.order_delivery_date }}</td>
-                                                    <td>{{ data.fob }}</td>
-                                                    <td>{{ parseFloat(data.total_order_fob).toFixed(2) }}</td>
-                                                    <td></td>
-                                                    <td></td>
-                                                    <td></td>
-                                                    <td></td>
-                                                </tr>
-                                            </template>
-                                        </template>
-                                    </template>
-                                    <template v-else>
-                                        <tr>
-                                            <td colspan="11" class="text-center text-danger"><b>No Data Found</b></td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                        </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+                    </tr>
+                    <tr style="background: rgba(206,235,238,0.7);">
+                        <th>PO Level</th>
+                        <td class="text-right">{{ resultData.total_order_po_value }}</td>
+                        <td class="text-center">{{ resultData.total_order_po_value_percentage }}%</td>
+                    </tr>
+                    <tr style="background: white;">
+                        <th>Expected Stage</th>
+                        <td class="text-right">{{ resultData.total_expected_value }}</td>
+                        <td class="text-center">{{ resultData.total_expected_value_percentage }}%</td>
+
+                    </tr>
+                </tbody>
+            </table>
+
         </div>
-      </div>
+        <div class="sticky-heading col-md-12 px-0 pt-0">
+            <div class="row m-0">
+                <div class="col-md-1 text-left">
+                    <!-- <a :href="`budget-and-costing-order-report?start_date=${start_date}&&end_date=${end_date}&&excel=download`" target="_blank"
+                        type="button"
+                        class="btn btn-sm btn-info hidden-print"
+                        data-toggle="tooltip"
+                        data-placement="top"
+                        title=""
+                        data-original-title="Excel Download"
+                        style="font-size: 14px"
+                    >
+                        <i class="fa fa-file-excel-o"></i>
+                    </a> -->
+                </div>
+                <div class="col-md-3 text-left"><b>Total Qty:</b> {{ total_qty }}</div>
+                <div class="col-md-4 text-center">
+                    <!-- <h5 style="font-weight:bold;">Order Details Report</h5> -->
+                    <p style="font-weight:bold;">Date: {{ start_date }} To {{ end_date }}</p>
+                </div>
+                <div class="col-md-4 text-right pr-3"><b>Total Value:</b> {{ total_value }}</div>
+            </div>
+        </div>
+        <div class="row m-0">
+            <div class="col-md-12 px-0">
+                <table class="table table-bordered table-sm">
+                    <thead>
+                        <th class="bg-primary text-white text-center sticky-head2">SL.</th>
+                        <th class="bg-primary text-white text-center sticky-head2">Buyer</th>
+                        <th class="bg-primary text-white text-center sticky-head2">Order No.</th>
+                        <th class="bg-primary text-white text-center sticky-head2">Quantity</th>
+                        <th class="bg-primary text-white text-center sticky-head2">Delivery Date</th>
+                        <th class="bg-primary text-white text-center sticky-head2">Exp Date</th>
+                        <!-- <th class="bg-primary text-white text-center sticky-head2">FOB</th> -->
+                        <th class="bg-primary text-white text-center sticky-head2">Value</th>
+                        <th class="bg-primary text-white text-center sticky-head2">PO No.</th>
+                        <th class="bg-primary text-white text-center sticky-head2">PO Quantity</th>
+                        <th class="bg-primary text-white text-center sticky-head2">Exp Date</th>
+                        <th class="bg-primary text-white text-center sticky-head2">Value</th>
+                    </thead>
+                    <tbody>
+                        <template v-if="Object.values(resultData.data).length > 0">
+                            <template v-for="(data,i) in Object.values(resultData.data)">
+                                <template v-if="parseInt(data.total_po) > 0">
+                                    <tr v-for="(po,k) in data.po_list" :key="i+'_'+k" :style="`background:${data.background}`">
+                                        <td :rowspan="data.total_po" v-if="k == 0" class="text-center">{{ i+1 }}</td>
+                                        <td :rowspan="data.total_po" v-if="k == 0">{{ data.buyer }}</td>
+                                        <td :rowspan="data.total_po" v-if="k == 0">{{ data.order_code }}</td>
+                                        <td :rowspan="data.total_po" v-if="k == 0" class="text-center">{{ data.order_qty }}</td>
+                                        <td :rowspan="data.total_po" v-if="k == 0" class="text-center">{{ data.order_delivery_date }}</td>
+                                        <td :rowspan="data.total_po" v-if="k == 0" class="text-center"></td>
+                                        <!-- <td :rowspan="data.total_po" v-if="k == 0" class="text-right">{{ data.order_fob }}</td> -->
+                                        <td :rowspan="data.total_po" v-if="k == 0" class="text-right">{{ parseFloat(data.order_value).toFixed(2) }}</td>
+                                        <td>{{ po.erp_po }}</td>
+                                        <td class="text-center">{{ po.exqty }}</td>
+                                        <td class="text-center">{{ po.exp_date }}</td>
+                                        <td class="text-right">{{ parseFloat(po.po_value).toFixed(2) }}</td>
+                                    </tr>
+                                </template>
+                                <template v-else>
+                                    <tr :key="i" :style="`background:${data.background}`">
+                                        <td>{{ i+1 }}</td>
+                                        <td>{{ data.buyer }}</td>
+                                        <td>{{ data.order_code }}</td>
+                                        <td class="text-center">{{ data.order_qty }}</td>
+                                        <td class="text-center">{{ data.order_delivery_date }}</td>
+                                        <td class="text-center">{{ data.exp_date }}</td>
+                                        <!-- <td class="text-right">{{ data.order_fob }}</td> -->
+                                        <td class="text-right">{{ parseFloat(data.order_value).toFixed(2) }}</td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                </template>
+                            </template>
+                        </template>
+                        <template v-else>
+                            <tr>
+                                <td colspan="12" class="text-center text-danger"><b>No Data Found</b></td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
   </template>
 
@@ -144,7 +122,7 @@
   import moment from "moment";
   export default {
     name: "BFOrderReport",
-    props: ["order_data"],
+    props: ["order_data","start_date","end_date"],
     data() {
       return {
         base_url: window.location.origin,
@@ -162,14 +140,16 @@
             let self = this;
             self.loader = true;
             axios
-            .post("budget-and-costing-order-report", {
-                order_data: this.order_data.orders,
-            })
+            .get("budget-and-costing-order-report", {params:{
+                start_date: this.order_data.start_date,
+                end_date: this.order_data.end_date,
+                excel: "",
+            }})
             .then((response) => {
                 self.resultData = [];
                 if (response.data.type === "success") {
                 setTimeout(function () {
-                    self.resultData = response.data.data;
+                    self.resultData = response.data;
                     self.total_qty = response.data.total_qty;
                     self.total_value = response.data.total_value;
                     $(".app-loader").hide();
@@ -184,14 +164,22 @@
             });
         },
 
+
     },
     created() {
+        // this.loader = true;
+        console.log(this.order_data);
+        this.resultData = [];
+        this.resultData = this.order_data;
+        this.total_qty = this.order_data.total_qty;
+        this.total_value = this.order_data.total_value;
+        this.loader = false;
         // console.log(this.order_data);
     //   this.fields.buyer = this.serach_params.buyer;
     //   this.fields.unit = this.serach_params.unit;
     //   this.fields.month_year = this.serach_params.month_year;
       // this.fields.columns = this.availcolumn;
-      this.report_preview();
+    //   this.report_preview();
     //   this.fields.excel = "download";
     //   this.urldata =
     //     "/merch/reports/builder/capacity_utilization_order_details_report_data?" +
@@ -240,7 +228,12 @@
       position: sticky;
       top:0;
       z-index: 999;
-
+    background: white;
+  }
+  .sticky-head2{
+    position: sticky;
+    top:50px;
+    z-index: 999;
   }
   .keeptogether {
       page-break-inside:avoid;

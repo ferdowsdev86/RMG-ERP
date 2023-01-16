@@ -482,7 +482,7 @@ class ChalanController extends Controller
             $con_imp_pi_data = DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_master_id', $import_child_pi->pluck('cm_pi_master_id'))->get();
 
             collect($import_child_pi)->map(function ($q, $k) use ($con_imp_pi_data) {
-                $q->pre_imp_qty = $con_imp_pi_data->where('cm_pi_master_id', $q->cm_pi_master_id)->where('cm_pi_details_id', $q->cm_pi_details_id)->where('cm_pi_size_details_id', $q->cm_pi_size_details_id)->where('cm_pi_zipper_details_id', $q->cm_pi_zipper_details_id)->sum('qty') ?? null;
+                $q->pre_imp_qty = $con_imp_pi_data->where('cm_pi_master_id', $q->cm_pi_master_id)->where('cm_pi_details_id', $q->cm_pi_details_id)->where('cm_pi_size_details_id', $q->cm_pi_size_details_id)->where('cm_pi_zipper_details_id', $q->cm_pi_zipper_details_id)->sum('qty') - $q->qty ?? null;
                 $q->import_child_pi_id = $q->id;
                 $q->id = $q->cm_pi_master_id;
                 $q->pi_value = round($q->pi_value, 2);

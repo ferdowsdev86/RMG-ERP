@@ -1096,6 +1096,7 @@ class SalesContractController extends Controller
                                     "po_id",
                                     "po_no",
                                     "po_qty",
+                                    "po_ex_fty",
                                     "po_delivery_country",
                                     "remarks",
                                     "port_id",
@@ -1769,6 +1770,7 @@ class SalesContractController extends Controller
                                         "po_id",
                                         "po_no",
                                         "po_qty",
+                                        "po_ex_fty",
                                         "po_delivery_country",
                                         "remarks",
                                         "port_id",
@@ -1991,6 +1993,7 @@ class SalesContractController extends Controller
                                             "po_id",
                                             "po_no",
                                             "po_qty",
+                                            "po_ex_fty",
                                             "po_delivery_country",
                                             "remarks",
                                             "port_id",
@@ -2807,7 +2810,7 @@ class SalesContractController extends Controller
         ->filter()
         ->all();
 
-    // dd($sales_order[0],$sales_order1[0]);
+    // dd($sales_order[0],$sales_order1[1]);
 
     $order_delivery_date = collect($sales_order)
         ->pluck("order_exfactory_date")
@@ -2821,6 +2824,7 @@ class SalesContractController extends Controller
         "Y-m-d",
         strtotime("+30 days", strTotime($latest_date_of_shipment))
     );
+
 
     $sales_order = collect($sales_order)
         ->groupBy("po_no", true)

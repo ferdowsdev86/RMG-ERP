@@ -24,10 +24,13 @@ class ReportBuilderExport implements FromView, WithHeadingRow
             if($fields['input']['report_type'] == 'dad_transaction')
             {
                 return view('commercial.reports.dad-transaction-excel',$fields);
+            }elseif ($fields['input']['report_type'] == 'budgeting_and_forcasting') {
+                // dd($fields);
+                return view('commercial.reports.budget-forcasting-excel',$fields);
             }else{
                 return view('commercial.reports.builder-excel',$fields);
             }
-            
+
         }
     }
     public function headingRow(): int

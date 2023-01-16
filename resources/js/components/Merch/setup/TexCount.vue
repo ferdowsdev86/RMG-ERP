@@ -63,40 +63,40 @@
                         <div class="modal-body" style="padding: 0px 15px;">
                             <div class="container">
                                 <div class="row">
-                                    <div class="col-12">
+                                    <div class="col-6">
                                         <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                             <v-select v-model="fields.b_id" :options="buyerList" label="b_shortname" :reduce="buyer=>buyer.b_id" id="buyer"> </v-select>
                                             <label for="buyer">Buyer</label>
                                         </div>
                                     </div>
-                                    <div class="col-12">
+                                    <div class="col-6">
                                         <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                             <v-select v-model="fields.supplier_id" :options="supplierList" label="sup_name" :reduce="supplier=>supplier.sup_id" id="supplier"> </v-select>
                                             <label for="supplier">Supplier</label>
                                         </div>
                                     </div>
-                                    <div class="col-12">
+                                    <div class="col-6">
                                         <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                             <input type="text" class="form-control" id="name" v-model="fields.tex_name" placeholder="Tex Name" autocomplete="off" />
                                             <label for="name">Tex Name</label>
                                         </div>
                                     </div>
 
-                                    <div class="col-12">
+                                    <div class="col-6">
                                         <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                             <input type="text" class="form-control" id="length" v-model="fields.length" placeholder="Length" autocomplete="off" />
                                             <label for="length">Length</label>
                                         </div>
                                     </div>
 
-                                    <div class="col-12">
+                                    <div class="col-6">
                                         <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                             <input type="number" class="form-control" id="price" v-model="fields.price" placeholder="Price" autocomplete="off" />
                                             <label for="price">Price</label>
                                         </div>
                                     </div>
 
-                                    <div class="col-12">
+                                    <div class="col-6">
                                         <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                             <input type="number" class="form-control" id="decode_price" v-model="fields.decode_price" placeholder="Decode Price" autocomplete="off" />
                                             <label for="decode_price">Decode Price</label>

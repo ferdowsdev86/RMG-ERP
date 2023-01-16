@@ -617,7 +617,6 @@ class ChalanController extends Controller
                 ->filter()
                 ->all();
 
-
             $previous_calan_qty = DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_details_id', ($import_child_pi->pluck('cm_pi_details_id') ?? []))->groupBy('cm_pi_details_id')->select(DB::raw('SUM(qty) as previous_calan_qty'), 'cm_pi_details_id')->get();
 
             collect($import_child_pi)->map(function ($q, $k) use ($previous_calan_qty) {

@@ -1212,7 +1212,7 @@
                                                         <td style="text-align:center;">{{k}}</td>
                                                         <td style="text-align:right;">{{data.planed_exp_qty}} Pcs</td>
                                                         <td style="text-align:right;">$ {{data.fob_value}}</td>
-                                                        <td style="text-align:right;" @click="report_preview(data.start_date,data.end_date)">$ {{data.expected_receive_amount}}</td>
+                                                        <td style="text-align:right;cursor: pointer;" title="Click To See Order Details" @click="report_preview(data.start_date,data.end_date)">$ {{data.expected_receive_amount}}</td>
                                                         <td style="text-align:right;">$ {{data.payable_amount}}</td>
                                                         <td style="text-align:right;">$ {{data.opening_dad_balance}}</td>
                                                         <td style="text-align:right;">$ {{data.expense_amount}}</td>

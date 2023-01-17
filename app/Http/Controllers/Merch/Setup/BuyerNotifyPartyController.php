@@ -36,7 +36,7 @@ class BuyerNotifyPartyController extends Controller
      ->join('mr_buyer as b','np.mr_buyer_id','=','b.b_id')
      ->join('mr_country as c','np.country_id','=','c.cnt_id')
      ->select('np.*','b.b_name','c.cnt_name')
-     ->whereNull('deleted_at');
+     ->whereNull('np.deleted_at');
 	 return $this->commService->sortPaginate($query, $request);
     }
 

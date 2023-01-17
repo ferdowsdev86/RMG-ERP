@@ -143,9 +143,9 @@ class PortController extends Controller
             }
             return $data;
         }else{
-            if(DB::table('mr_port')->where([['port_name',$request->port_name],['id','<>',$request->id]])->exists())
+            if(DB::table('mr_port')->where([['port_name',$request->port_name],['cnt_id',$request->cnt_id],['id','<>',$request->id]])->exists())
             {
-                $data["message"] = "The Port Name is already used!";
+                $data["message"] = "This data already used!";
                 return $data;
             }
         }

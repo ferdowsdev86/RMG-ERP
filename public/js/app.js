@@ -67849,13 +67849,16 @@ __webpack_require__.r(__webpack_exports__);
             _this5.dialogConfirm = false;
             _this5.isCheckAll = false;
             _this5.search_params = {
+              unit: [],
+              buyer: [],
+              brand: [],
               style: [],
               order: [],
-              po_no: [],
-              from_date: "",
-              to_date: ""
+              po_no: []
             };
             _this5.searchOrder = "", _this5.searchStyle = "", _this5.searchBrand = "", _this5.searchPO = "", _this5.searchSalesContract = "";
+            $(".close").click();
+            location.reload();
           } else {
             _this5.errors = response.data.errors;
             console.log(_this5.errors);

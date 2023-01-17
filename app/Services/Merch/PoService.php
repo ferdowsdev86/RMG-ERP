@@ -985,6 +985,8 @@ class PoService
             $itemFlag = 0;
             $sizeQtyFlag = 0;
             $styleKey = 0;
+            $colorKey = 0;
+            $qtyKey = 0;
             $exFactory = '';
             $styleValue = '';
             foreach ($multiSheets as $key => $row) {
@@ -1017,18 +1019,19 @@ class PoService
                                 // start size color breakdown
                                 if ($row[4] != '') {
                                     $sizeQty = [];
-                                    $color = $sizeQtyFlag == 1?$row[33]:$row[4];
+                                    $colorNot = $sizeQtyFlag == 1?$row[33]:$row[4];
+                                    $color = $colorKey > 0?$row[$colorKey]:$colorNot;
                                 }
 
                                 if ($sizeQtyFlag == 1) {
                                     $key = str_replace(' TALL', '', $row[34]);
                                     $key = str_replace('X', 'x', $key);
-                                    $qty = (int) $row[42];
+                                    $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[42];
                                     $others = $row[33];
                                 } else {
                                     $key = str_replace(' TALL', '', $row[24]);
                                     $key = str_replace('X', 'x', $key);
-                                    $qty = (int) $row[38];
+                                    $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[38];
                                     $others = $color;
                                 }
                                 $sizeQty[$key] = $qty;
@@ -1048,18 +1051,19 @@ class PoService
                                 // start size color breakdown
                                 if ($row[2] != '') {
                                     $sizeQty = [];
-                                    $color = $row[2];
+                                    $colorNot = $row[2];
+                                    $color = $colorKey > 0?$row[$colorKey]:$colorNot;
                                 }
 
                                 if ($sizeQtyFlag == 1) {
                                     $key = str_replace(' TALL', '', $row[34]);
                                     $key = str_replace('X', 'x', $key);
-                                    $qty = (int) $row[42];
+                                    $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[42];
                                     $others = $row[33];
                                 } else {
                                     $key = str_replace(' TALL', '', $row[22]);
                                     $key = str_replace('X', 'x', $key);
-                                    $qty = (int) $row[39];
+                                    $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[39];
                                     $others = $color;
                                 }
                                 $sizeQty[$key] = $qty;
@@ -1096,6 +1100,15 @@ class PoService
 
                 if ($row[1] == 'Item #' || $row[1] == 'Pack Item #' || $row[0] == 'Item #' || $row[0] == 'Pack Item #') {
                     $styleKey = array_search('PPK #', $row);
+                    $qtyKey = array_search('Ext Order Qty', $row);
+                    if($qtyKey == false){
+                        $qtyKey = array_search('Order Qty', $row);
+                    }
+
+                    $colorKey = array_search('Comp Color Desc', $row);
+                    if($colorKey == false){
+                        $colorKey = array_search('Color Desc', $row);
+                    }
                     if ($row[1] == 'Pack Item #' || $row[0] == 'Pack Item #') {
                         $sizeQtyFlag = 1;
                     } else {

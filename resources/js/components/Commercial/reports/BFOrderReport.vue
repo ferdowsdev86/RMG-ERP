@@ -32,7 +32,7 @@
         <div class="sticky-heading col-md-12 px-0 pt-0">
             <div class="row m-0">
                 <div class="col-md-1 text-left">
-                    <!-- <a :href="`budget-and-costing-order-report?start_date=${start_date}&&end_date=${end_date}&&excel=download`" target="_blank"
+                    <a :href="`budget-and-costing-order-report?start_date=${start_date}&&end_date=${end_date}&&excel=download`" target="_blank"
                         type="button"
                         class="btn btn-sm btn-info hidden-print"
                         data-toggle="tooltip"
@@ -42,7 +42,7 @@
                         style="font-size: 14px"
                     >
                         <i class="fa fa-file-excel-o"></i>
-                    </a> -->
+                    </a>
                 </div>
                 <div class="col-md-3 text-left"><b>Total Qty:</b> {{ total_qty }}</div>
                 <div class="col-md-4 text-center">

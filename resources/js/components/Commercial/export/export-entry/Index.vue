@@ -2044,52 +2044,52 @@
         </v-dialog>
 
 
-        <ViewModal v-if="viewModal" :item="viewData" 
+        <ViewModal v-if="viewModal" :item="viewData"
         @hideModal="viewModal = false" />
 
         <ViewWeightReportModal v-if="viewWeightReportModal" :item="weightReportData" @hideModal="viewWeightReportModal = false" />
 
-        <azoFreeCertificate v-if="azoFreeCertificateModal" 
+        <azoFreeCertificate v-if="azoFreeCertificateModal"
         :item="azoFreeCertificateData"
             @hideModal="azoFreeCertificateModal = false" />
 
-        <beneficiarysStatement v-if="beneficiarysStatementModal" 
+        <beneficiarysStatement v-if="beneficiarysStatementModal"
         :item="beneficiarysStatementData"
             @hideModal="beneficiarysStatementModal = false" />
 
-            <beneficiarysCertificateOne v-if="beneficiarysCertificateOneModal" 
+            <beneficiarysCertificateOne v-if="beneficiarysCertificateOneModal"
         :item="beneficiarysCertificateOneData"
             @hideModal="beneficiarysCertificateOneModal = false" />
 
-            <beneficiarysCertificateTwo v-if="beneficiarysCertificateTwoModal" 
+            <beneficiarysCertificateTwo v-if="beneficiarysCertificateTwoModal"
         :item="azoFreeCertificateData"
             @hideModal="beneficiarysCertificateTwoModal = false" />
 
-            <beneficiarysCertificateThree v-if="beneficiarysCertificateThreeModal" 
+            <beneficiarysCertificateThree v-if="beneficiarysCertificateThreeModal"
         :item="beneficiarysCertificateThreeData"
             @hideModal="beneficiarysCertificateThreeModal = false" />
 
-            <producerCertificate v-if="producerCertificateModal" 
+            <producerCertificate v-if="producerCertificateModal"
         :item="producerCertificateData"
             @hideModal="producerCertificateModal = false" />
-            <lodingAdvice v-if="lodingAdviceModal" 
+            <lodingAdvice v-if="lodingAdviceModal"
         :item="lodingAdviceData"
             @hideModal="lodingAdviceModal = false" />
-            <antiMoldBagsStatement v-if="antiMoldBagsStatementModal" 
+            <antiMoldBagsStatement v-if="antiMoldBagsStatementModal"
         :item="antiMoldBagsStatementData"
             @hideModal="antiMoldBagsStatementModal = false" />
 
-            <statementOfAcceptance v-if="statementOfAcceptanceModal" 
+            <statementOfAcceptance v-if="statementOfAcceptanceModal"
         :item="statementOfAcceptanceData"
             @hideModal="statementOfAcceptanceModal = false" />
 
-            <ovsAllReport v-if="ovsAllReportModal" 
+            <ovsAllReport v-if="ovsAllReportModal"
         :item="ovsAllReportData"
             @hideModal="ovsAllReportModal = false" />
 
-         
+
         </div>
-   
+
     <!-- /.page-content -->
 </template>
 
@@ -2156,7 +2156,7 @@ export default {
             lodingAdviceUploadFileModal:false,
             searchValue: "",
             fields: {},
-            
+
             files: [],
             lc_list: [],
             banks: [],
@@ -2404,7 +2404,7 @@ export default {
                 console.log(e);
             }
         },
-      
+
         viewBeneficiarysStatement(item) {
             this.azoFreeCertificateData = {};
             try {
@@ -2422,7 +2422,7 @@ export default {
                 console.log(e);
             }
         },
-       
+
         viewBeneficiarysCertificateOne(item) {
             this.beneficiarysCertificateOneData = {};
             try {
@@ -2438,7 +2438,7 @@ export default {
                 console.log(e);
             }
         },
-       
+
         viewBeneficiarysCertificateTwo(item) {
             this.beneficiarysCertificateTwoData = {};
             try {
@@ -2453,7 +2453,7 @@ export default {
                 console.log(e);
             }
         },
-       
+
         viewBeneficiarysCertificateThree(item) {
             this.beneficiarysCertificateTwoData = {};
             try {
@@ -2468,7 +2468,7 @@ export default {
                 console.log(e);
             }
         },
-       
+
         viewProducerCertificate(item) {
             this.producerCertificateData = {};
             try {
@@ -2541,7 +2541,7 @@ export default {
                 console.log(e);
             }
         },
-        
+
         addItem() {
             this.files = [];
             this.lc_list = [];
@@ -3243,19 +3243,20 @@ export default {
                             "Invoice quantity must be greater than 0",
                             "error"
                         );
-                    } else if (
-                        parseFloat(this.fields.po_list[index].invoice_qty) >
-                            0 &&
-                        parseFloat(this.fields.po_list[index].invoice_qty) >
-                            parseFloat(this.fields.po_list[index].po_qty)
-                    ) {
-                        this.fields.po_list[index].invoice_qty =
-                            this.fields.po_list[index].po_qty;
-                        $.notify(
-                            "Invoice quantity must be less than or equal to order quantity",
-                            "error"
-                        );
                     }
+                    // else if (
+                    //     parseFloat(this.fields.po_list[index].invoice_qty) >
+                    //         0 &&
+                    //     parseFloat(this.fields.po_list[index].invoice_qty) >
+                    //         parseFloat(this.fields.po_list[index].po_qty)
+                    // ) {
+                    //     this.fields.po_list[index].invoice_qty =
+                    //         this.fields.po_list[index].po_qty;
+                    //     $.notify(
+                    //         "Invoice quantity must be less than or equal to order quantity",
+                    //         "error"
+                    //     );
+                    // }
                     value =
                         (this.fields.po_list[index].upx
                             ? parseFloat(this.fields.po_list[index].upx)
@@ -3272,27 +3273,20 @@ export default {
                 this.fields.po_list[index].discount_amount = discount_amount;
             } else {
                 if (this.editRowData.invoice_qty) {
-                    if (
-                        isNaN(parseFloat(this.editRowData.invoice_qty)) ||
-                        parseFloat(this.editRowData.invoice_qty) <= 0
-                    ) {
+                    if (isNaN(parseFloat(this.editRowData.invoice_qty)) || parseFloat(this.editRowData.invoice_qty) <= 0) {
                         this.editRowData.invoice_qty = 0;
                         $.notify(
                             "Invoice quantity must be greater than 0",
                             "error"
                         );
-                    } else if (
-                        parseFloat(this.editRowData.invoice_qty) > 0 &&
-                        parseFloat(this.editRowData.invoice_qty) >
-                            parseFloat(this.editRowData.po_qty)
-                    ) {
-                        this.editRowData.invoice_qty = this.editRowData.po_qty;
-                        $.notify(
-                            "Invoice quantity must be less than or equal to order quantity"
-                        );
                     }
-                    value =
-                        (this.editRowData.upx
+                    // else if ( parseFloat(this.editRowData.invoice_qty) > 0 && parseFloat(this.editRowData.invoice_qty) >  parseFloat(this.editRowData.po_qty)) {
+                    //     this.editRowData.invoice_qty = this.editRowData.po_qty;
+                    //     $.notify(
+                    //         "Invoice quantity must be less than or equal to order quantity"
+                    //     );
+                    // }
+                    value = (this.editRowData.upx
                             ? parseFloat(this.editRowData.upx)
                             : 0) *
                         (this.editRowData.invoice_qty

@@ -20,74 +20,7 @@
                                 </div>
                                 <div class="panel-body">
                                     <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search" class="elevation-2">
-                                        <template v-slot:header.bank_name="{ header }">
-                                            {{ header.text }}
-                                            <v-menu offset-y :close-on-content-click="false">
-                                                <template v-slot:activator="{ on, attrs }">
-                                                    <v-btn icon v-bind="attrs" v-on="on">
-                                                        <v-icon small :color="filterNameInput ? '#089bab' : ''">
-                                                            mdi-filter
-                                                        </v-icon>
-                                                    </v-btn>
-                                                </template>
-                                                <div style="background-color: white; width: 280px;">
-                                                    <v-text-field v-model="filterNameInput" autofocus class="pa-4" type="text" label="Enter the bank name"></v-text-field>
-                                                    <v-btn @click="filterNameInput = ''" small text color="primary" class="ml-2 mb-2">Clean</v-btn>
-                                                </div>
-                                            </v-menu>
-                                        </template>
-
-                                        <template v-slot:header.mobile="{ header }">
-                                            {{ header.text }}
-                                            <v-menu offset-y :close-on-content-click="false">
-                                                <template v-slot:activator="{ on, attrs }">
-                                                    <v-btn icon v-bind="attrs" v-on="on">
-                                                        <v-icon small :color="filterShortCodeInput ? '#089bab' : ''">
-                                                            mdi-filter
-                                                        </v-icon>
-                                                    </v-btn>
-                                                </template>
-                                                <div style="background-color: white; width: 200px;">
-                                                    <v-text-field v-model="filterShortCodeInput" autofocus class="pa-4" type="text" label="Enter the short code"></v-text-field>
-                                                    <v-btn @click="filterShortCodeInput = ''" small text color="primary" class="ml-2 mb-2">Clean</v-btn>
-                                                </div>
-                                            </v-menu>
-                                        </template>
-                                        <template v-slot:header.bank_email="{ header }">
-                                            {{ header.text }}
-                                            <v-menu offset-y :close-on-content-click="false">
-                                                <template v-slot:activator="{ on, attrs }">
-                                                    <v-btn icon v-bind="attrs" v-on="on">
-                                                        <v-icon small :color="filterEmailInput ? '#089bab' : ''">
-                                                            mdi-filter
-                                                        </v-icon>
-                                                    </v-btn>
-                                                </template>
-                                                <div style="background-color: white; width: 280px;">
-                                                    <v-text-field v-model="filterEmailInput" autofocus class="pa-4" type="text" label="Enter the type"></v-text-field>
-                                                    <v-btn @click="filterEmailInput = ''" small text color="primary" class="ml-2 mb-2">Clean</v-btn>
-                                                </div>
-                                            </v-menu>
-                                        </template>
-
-                                        <template v-slot:header.bank_type="{ header }">
-                                            {{ header.text }}
-                                            <v-menu offset-y :close-on-content-click="false">
-                                                <template v-slot:activator="{ on, attrs }">
-                                                    <v-btn icon v-bind="attrs" v-on="on">
-                                                        <v-icon small :color="filterTypeInput ? '#089bab' : ''">
-                                                            mdi-filter
-                                                        </v-icon>
-                                                    </v-btn>
-                                                </template>
-                                                <div style="background-color: white; width: 280px;">
-                                                    <v-text-field v-model="filterTypeInput" autofocus class="pa-4" type="text" label="Enter the search term"></v-text-field>
-                                                    <v-btn @click="filterTypeInput = ''" small text color="primary" class="ml-2 mb-2">Clean</v-btn>
-                                                </div>
-                                            </v-menu>
-                                        </template>
-
-                                        <template #item.date_type="{ item }">
+                                      <template #item.date_type="{ item }">
                                             <span v-if="item.date_type==1">
                                                 {{item.week_no}}
                                             </span>
@@ -316,7 +249,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="col-3">
-                                                    <div class="form-group has-required has-float-label">
+                                                    <div class="form-group has-float-label">
                                                         <v-select v-model="inputField.po_no" multiple :options="resultData.po_list" label="po_no" :reduce="(po) => po.po_id" placeholder="Choose PO..."></v-select>
                                                         <label for="po_no">PO No.</label>
                                                     </div>
@@ -409,7 +342,7 @@
                                                                                 <!-- <input
                                                                                 type="checkbox" @input="  selectedPo(po.po_id,po, $event)" name="po_checkbox[]" /> -->
                                                                                 <input
-                                                                                      type="checkbox" @input="selectedPo(po.po_id,po, $event)" :id="'po-'+index" :value="po.po_id"  /> 
+                                                                                      type="checkbox" v-model="select_po_data" @input="selectedPo(po.po_id,po, $event)" :id="'po-'+index" :value="po"  /> 
                                                                             </td>
                                                                             </tr>
                                                                             <tr v-if="po_data.length == 0">
@@ -786,9 +719,10 @@
                     $.notify("Unit is required", "error");
                 } else if (!this.inputField.buyer) {
                     $.notify("Buyer is required", "error");
-                } else if (this.inputField.po_no.length === 0) {
-                    $.notify("PO No is required", "error");
-                }
+                } 
+                // else if (this.inputField.po_no.length === 0) {
+                //     $.notify("PO No is required", "error");
+                // }
                  else if (this.inputField.date_type == "1" && this.inputField.week_no == "") {
                     $.notify("Week is required", "error");
                 } else if (this.inputField.date_type == "2" && (this.inputField.from_date == "" || this.inputField.to_date == "")) {
@@ -864,16 +798,16 @@
                 if (element.target.checked) {
                     this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) + parseInt(po.po_qty));
                     this.fields.total_po = parseInt(parseInt(this.fields.total_po) + parseInt(1));
-                    this.select_po_data.push(po);
+                    //this.select_po_data.push(po);
                 } else {
                     this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) - parseInt(po.po_qty));
                     this.fields.total_po = parseInt(parseInt(this.fields.total_po) - parseInt(1));
 
-                    this.select_po_data.forEach((val, index) => {
-                        if (val.po_no == po.po_no) {
-                            this.select_po_data.splice(index, 1);
-                        }
-                    });
+                    // this.select_po_data.forEach((val, index) => {
+                    //     if (val.po_no == po.po_no) {
+                    //         this.select_po_data.splice(index, 1);
+                    //     }
+                    // });
                 }
             },
             update() {

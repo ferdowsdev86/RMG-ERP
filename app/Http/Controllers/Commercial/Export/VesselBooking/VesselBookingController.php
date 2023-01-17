@@ -194,6 +194,10 @@ class VesselBookingController extends Controller
         try {
             $from_date = $request->from_date;
             $to_date = $request->to_date;
+            $unit = $request->unit;
+            $buyer = $request->buyer;
+            $po_id = $request->has('po_no') && !empty($request->po_no) ? $request->po_no : [];
+
 
             if($request->date_type==1){
                 $from_date=date("Y-m-d", strtotime($request->week));
@@ -210,11 +214,23 @@ class VesselBookingController extends Controller
                 'stl.stl_no',
                 'b.order_code',
             ])
-            ->where('b.unit_id', $request->unit)
-            ->whereIn('a.po_id', $request->po_no)
+          
+            ->when(count($po_id) > 0, function($q) use ($po_id){
+                $q->whereIn('a.po_id', $po_id);
+            })
+            ->when($buyer, function($q) use ($buyer){
+                $q->where('b.mr_buyer_b_id', $buyer);
+            })
+            ->when($unit, function($q) use ($unit){
+                $q->where('b.unit_id', $unit);
+            })
+            ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
+                $q->whereBetween('a.po_ex_fty',[$from_date,$to_date]);
+            })
             ->where('a.vessel_book',0)
-            ->where('b.mr_buyer_b_id', $request->buyer)
-            ->whereBetween('a.po_ex_fty', [$from_date, $to_date])->get()->toArray();
+            ->get()
+            ->toArray();
+         
             $data['value'] = $po;
             $data['type'] = 'success';
             return $data;

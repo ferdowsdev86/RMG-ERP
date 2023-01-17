@@ -72,7 +72,7 @@ class ExportEntryController extends Controller
             $q->shipping_documents = isset($shipping_documents[$q->cnt_id]) ? collect($shipping_documents[$q->cnt_id])->all() : [];
             return $q;
         });
-        
+
         return view('commercial.export.export_data.index', compact('data'));
     }
 
@@ -258,6 +258,7 @@ class ExportEntryController extends Controller
                 , 'ord.order_id', 'ord.order_code', 'b.bank_name', 'po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
                 'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','st.stl_no','m.clr_name'
             )
+            ->distinct()
             ->get();
 
         $exp_po_sizes = [];
@@ -1395,6 +1396,7 @@ class ExportEntryController extends Controller
                     , 'ord.order_id', 'ord.order_code', 'b.bank_name', 'bb.bank_name as buyer_bank_name', 'po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
                     'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','st.stl_no','m.clr_name'
                 )
+                ->distinct()
                 ->get();
 
             // dd(collect($file_data)->groupBy('order_id'));
@@ -1563,6 +1565,7 @@ class ExportEntryController extends Controller
                 , 'ord.order_id', 'ord.order_code', 'b.bank_name', 'bb.bank_name as buyer_bank_name', 'po.carton_qty', 'po.carton_size', 'po.cbm',
                  'po.gross_weight', 'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','st.stl_no','m.clr_name'
             )
+            ->distinct()
             ->get();
         // dd(collect($file_data)->groupBy('order_id'));
         $data = new stdClass;
@@ -1789,7 +1792,7 @@ class ExportEntryController extends Controller
     }
 
     public function loding_advice_upload_file(Request $request)
-    { 
+    {
         $data['type'] = "error";
         $validator = Validator::make($request->all(), [
             'exp_file' => "mimes:docx,doc,pdf,xlsx,csv,jpeg,jpg,png|max:5000",
@@ -1804,7 +1807,7 @@ class ExportEntryController extends Controller
         try {
             // dd($request->all());
             $export_data = json_decode($request->export_data);
-           
+
             if ($request->hasFile("exp_file")) {
 
                 $folder = 'export/' . $export_data->invoice_no;
@@ -2609,12 +2612,12 @@ class ExportEntryController extends Controller
         // dd($export->packing_files);
         $export->packing_files_length = count($export->packing_files);
 
-        
-      
+
+
         // dd($export->packing_files);
 
         $export->loding_advice_file = CmUploadFile::where('subject_id', $id)->first();
-       
+
 
         return response()->json($export);
 

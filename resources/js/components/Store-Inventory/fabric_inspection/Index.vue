@@ -466,6 +466,8 @@
                         align: "center",
                         sortable: false,
                         divider: true,
+                        fixed: true,
+                        width: '100px'
                     },
                 ],
                 tableData: [],

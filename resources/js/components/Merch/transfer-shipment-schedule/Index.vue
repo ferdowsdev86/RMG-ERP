@@ -769,17 +769,20 @@ export default {
                         this.dialogConfirm = false;
                         this.isCheckAll = false;
                         this.search_params = {
+                            unit: [],
+                            buyer: [],
+                            brand: [],
                             style: [],
                             order: [],
                             po_no: [],
-                            from_date: "",
-                            to_date: "",
                         };
                         this.searchOrder = "",
                         this.searchStyle = "",
                         this.searchBrand = "",
                         this.searchPO = "",
-                        this.searchSalesContract = ""
+                        this.searchSalesContract = "";
+                        $(".close").click();
+                        location.reload();
                     }else{
                         this.errors = response.data.errors;
                         console.log(this.errors);

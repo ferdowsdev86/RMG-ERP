@@ -64,27 +64,22 @@ class ReportBuilderController extends Controller
 //     ->where('EXPORT01A_FUNDPOSITION.value','>',0)
 //     ->get();
 
-// dd(array_intersect(collect($expected_po_one)
-// ->whereNotNull('vsl_sail')
-// ->whereNull('rdt')
-// ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->pluck('po_code')->all(),collect($expected_po_one)
-// ->whereNull('vsl_sail')
-// ->whereNotNull('ex_fty')
-// ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->pluck('po_code')->all()),
-//     // collect($expected_po_one)
-//     // ->whereNotNull('vsl_sail')
-//     // ->whereNull('rdt')
-//     // ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->sum('po_value'),
+// dd(collect($expected_po_one)->whereBetween('expected_date',['2023-01-01','2023-01-31'])->count(),
 
-//     // collect($expected_po_one)
-//     // ->whereNull('vsl_sail')
-//     // ->whereNotNull('ex_fty')
-//     // ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->sum('po_value'),
+//     collect($expected_po_one)
+//     ->whereNotNull('vsl_sail')
+//     ->whereNull('rdt')
+//     ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->count(),
 
-//     // collect($expected_po_one)
-//     // ->whereNull('remrks')
-//     // ->whereNull('ex_fty')
-//     // ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->sum('po_value')
+//     collect($expected_po_one)
+//     ->whereNull('vsl_sail')
+//     ->whereNotNull('ex_fty')
+//     ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->count(),
+
+//     collect($expected_po_one)
+//     ->whereNull('remrks')
+//     ->whereNull('ex_fty')
+//     ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->count()
 // );
 // // dd($expected_po = DB::connection('oracle')->table('EXPORT01A_FUNDPOSITION')->take(5)->get());
 // dd(collect(DB::connection('oracle')->table('EXPORT01A_FUNDPOSITION')
@@ -1453,29 +1448,67 @@ class ReportBuilderController extends Controller
         GROUP BY to_char(f.DUEDT,'yyyy-mm-dd'),SUBSTR(f.fno,1,1),f.BNK"));
 
 
-        $erp_orders = DB::table('mr_order_entry')
-        ->select('order_qty','order_id','order_delivery_date as ex_factory_date','mr_style_stl_id as stl_id','order_code as order_no')
-        ->where('order_qty','>',0)
+        $erp_orders_without_po = collect(OrderEntry::whereDoesntHave('po_list')->with('bom_costing')
         ->whereBetween('order_delivery_date',[$start,$end])
-        ->get();
-
-        $oracle_orders = DB::connection('oracle')->table('MBM_ORDER')
-        ->select('qty as order_qty','mbm_order as order_no',
-        DB::raw("to_char(gdd,'yyyy-mm-dd') as ex_factory_date"),DB::raw('null as order_id'),DB::raw('null as stl_id'))
-        ->where('qty','>',0)
-        ->whereNull('erp_id')->whereBetween('gdd',[$start,$end])
-        ->get();
-
-        $mbmOrders = collect($erp_orders)->merge($oracle_orders);
-        // dd($mbmOrders);
-        $orderStlId = collect($erp_orders)->pluck('stl_id', 'order_id')->filter()->toArray();
-        $orderFob = DB::table('mr_order_bom_other_costing')->select('mr_order_entry_order_id', 'cm as orderCM', 'agent_fob as orderFob')
-            ->whereIn('mr_order_entry_order_id', array_keys($orderStlId))->get()->keyBy('mr_order_entry_order_id');
-        $mbm_orders = collect($mbmOrders)->map(function ($q) use ($orderFob) {
-            $q->fob = $orderFob[$q->order_id]->orderFob ?? 0;
-            $q->total_fob = $q->order_qty * $q->fob;
-            return $q;
+        ->where('order_qty','<>',0)
+        ->whereNotNull('order_qty')
+        ->get())->map(function($q){
+            return (object)[
+                'order_id' => $q->order_id,
+                'order_code' => $q->order_code,
+                'order_qty' => $q->order_qty,
+                'order_fob' => $q->bom_costing->agent_fob,
+                'order_value' => number_format($q->order_qty * $q->bom_costing->agent_fob,2,'.',''),
+                'order_delivery_date' => $q->order_delivery_date
+            ];
         });
+
+        $erp_orders_with_po = DB::table('mr_purchase_order as p')
+        ->leftJoin('mr_order_entry as o','p.mr_order_entry_order_id','o.order_id')
+        ->leftJoin('mr_order_bom_other_costing as b','p.mr_order_entry_order_id','b.mr_order_entry_order_id')
+        ->select('p.*','o.order_code','b.agent_fob','o.mr_buyer_b_id','o.order_delivery_date')
+        ->whereNotNull('p.po_ex_fty')
+        ->where('p.po_qty','<>',0)
+        ->whereBetween('p.po_ex_fty',[$start,$end])
+        ->get();
+        // dd(collect($erp_po)->pluck('po_no')->all(),collect($expected_po)->pluck('po_code')->all());
+        $erp_orders_with_po = collect($erp_orders_with_po)->map(function($q){
+            return (object)[
+                'order_code'=> $q->order_code,
+                'order_delivery_date' => $q->order_delivery_date,
+                'po_no'  => $q->po_no,
+                'po_ex_fty' => $q->po_ex_fty,
+                'po_qty' => $q->po_qty,
+                'order_fob' => $q->agent_fob,
+                'po_value' => number_format($q->po_qty * $q->agent_fob,2,'.',''),
+            ];
+        });
+
+        // DB::table('mr_order_entry')
+        // ->select('order_qty','order_id','order_delivery_date as ex_factory_date','mr_style_stl_id as stl_id','order_code as order_no')
+        // ->where('order_qty','>',0)
+        // ->whereBetween('order_delivery_date',[$start,$end])
+        // ->get();
+
+        // $oracle_orders = DB::connection('oracle')->table('MBM_ORDER')
+        // ->select('qty as order_qty','mbm_order as order_no',
+        // DB::raw("to_char(gdd,'yyyy-mm-dd') as ex_factory_date"),DB::raw('null as order_id'),DB::raw('null as stl_id'))
+        // ->where('qty','>',0)
+        // ->whereNull('erp_id')->whereBetween('gdd',[$start,$end])
+        // ->get();
+
+        // dd($oracle_orders);
+
+        // $mbmOrders = collect($erp_orders)->merge($oracle_orders);
+        // // dd($mbmOrders);
+        // $orderStlId = collect($erp_orders)->pluck('stl_id', 'order_id')->filter()->toArray();
+        // $orderFob = DB::table('mr_order_bom_other_costing')->select('mr_order_entry_order_id', 'cm as orderCM', 'agent_fob as orderFob')
+        //     ->whereIn('mr_order_entry_order_id', array_keys($orderStlId))->get()->keyBy('mr_order_entry_order_id');
+        // $mbm_orders = collect($mbmOrders)->map(function ($q) use ($orderFob) {
+        //     $q->fob = $orderFob[$q->order_id]->orderFob ?? 0;
+        //     $q->total_fob = $q->order_qty * $q->fob;
+        //     return $q;
+        // });
 
         // // $mbm_order_list = DB::connection('oracle')->table('mbm_order as a')
         // // ->join('byer_payment_plan as b','a.byr','b.buyer_name')
@@ -1678,8 +1711,16 @@ class ReportBuilderController extends Controller
 
         //////////////////////////////
 
-
         $opening_dad_balance = 0;
+        $bnk_btb_dad = collect(DB::table('mbmcomm.bnk_btb_dad')->select('month','year','btb_liability','dad_balance','expense')->get())->map(function($q){
+            $q->year_month = $q->year.'-'.$q->month;
+            return $q;
+        })->groupBy('year_month')->map(function($q){
+            return collect($q)->first();
+        });
+
+        $opening_dad_balance = isset($bnk_btb_dad[date('Y-m',strtotime($start))]) ? $bnk_btb_dad[date('Y-m',strtotime($start))]->dad_balance : 0;
+
         $data = [];
 
         $total_planed_exp_qty = $total_fob_value = $total_expected_receive_amount = $total_btb_payable_amount = $total_expense_amount = 0;
@@ -1696,10 +1737,13 @@ class ReportBuilderController extends Controller
                 $toDate->modify('last day of this month');
                 $to_date = $toDate->format('Y-m-d');
             }
+            $planed_exp_qty = $fob_value = 0;
+            $planed_exp_qty += count($erp_orders_without_po) > 0 ? collect($erp_orders_without_po)->whereBetween('order_delivery_date',[$from_date,$to_date])->sum('order_qty') : 0;
+            $planed_exp_qty += count($erp_orders_with_po) > 0 ? collect($erp_orders_with_po)->whereBetween('po_ex_fty',[$from_date,$to_date])->sum('po_qty') : 0;
 
+            $fob_value += count($erp_orders_without_po) > 0 ? collect($erp_orders_without_po)->whereBetween('order_delivery_date',[$from_date,$to_date])->sum('order_value') : 0;
+            $fob_value += count($erp_orders_with_po) > 0 ? collect($erp_orders_with_po)->whereBetween('po_ex_fty',[$from_date,$to_date])->sum('po_value') : 0;
 
-            $planed_exp_qty = count($mbm_orders) > 0 ? collect($mbm_orders)->whereBetween('ex_factory_date',[$from_date,$to_date])->sum('order_qty') : 0;
-            $fob_value = count($mbm_orders) > 0 ? collect($mbm_orders)->whereBetween('ex_factory_date',[$from_date,$to_date])->sum('total_fob') : 0;
             $expected_receive_amount = 0;
 
             $expected_receive_amount += count($expected_po) > 0 ? collect($expected_po)
@@ -1721,7 +1765,7 @@ class ReportBuilderController extends Controller
             $expected_receive_amount += count($comm_po) > 0 ? collect($comm_po)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_value') : 0;
 
             $btb_payable_amount = count($payable_amount) > 0 ? collect($payable_amount)->whereBetween('due_date',[$from_date,$to_date])->sum('btb_due') : 0;
-            $expense_amount = 0;
+            $expense_amount =  isset($bnk_btb_dad[date('Y-m',strtotime($from_date))]) ? $bnk_btb_dad[date('Y-m',strtotime($from_date))]->expense : 0;
 
             $data[date('M-y',strtotime($start))]['planed_exp_qty'] = number_format($planed_exp_qty,2,'.',',');
             $data[date('M-y',strtotime($start))]['fob_value'] = number_format($fob_value,2,'.',',');
@@ -1739,8 +1783,8 @@ class ReportBuilderController extends Controller
             $total_btb_payable_amount += $btb_payable_amount;
             $total_expense_amount += $expense_amount;
 
-            // $current_balance = ($expected_receive_amount + $opening_dad_balance) - ($btb_payable_amount + $expense_amount);
-            $current_balance = 0;
+            $current_balance = ($expected_receive_amount + $opening_dad_balance) - ($btb_payable_amount + $expense_amount);
+            // $current_balance = 0;
             $data[date('M-y',strtotime($start))]['current_balance']  = number_format($current_balance,2,'.',',');
             $opening_dad_balance = $current_balance;
             $startDate = date("Y-m-d", strtotime("+1 month", strtotime($start)));
@@ -1833,6 +1877,8 @@ class ReportBuilderController extends Controller
                     'buyer'  => $buyers[$q->mr_buyer_b_id]->b_name,
                     'po_list'  => [],
                     'total_po'  => 0,
+                    'background' => 'rgba(174, 213, 129, 0.3)',
+                    'bg_color' => 'yellowgreen'
                 ];
             });
 
@@ -1932,8 +1978,10 @@ class ReportBuilderController extends Controller
                         'order_value' => collect($q)->sum('po_value'),
                         'order_delivery_date' => date('Y-m-d',strtotime(collect($q)->first()->gdd)),
                         'exp_date'  => '',
-                        'po_list'  => collect($q)->sortBy('exp_date'),
+                        'po_list'  => collect($q)->sortBy('exp_date')->values(),
                         'total_po'  => collect($q)->count(),
+                        'background' => 'white',
+                        'bg_color' => 'white'
                     ];
                 })->values());
 
@@ -1951,8 +1999,10 @@ class ReportBuilderController extends Controller
                             'order_value' => collect($q)->sum('po_value'),
                             'order_delivery_date' => date('Y-m-d',strtotime(collect($q)->first()->gdd)),
                             'exp_date'  => '',
-                            'po_list'  => collect($q)->sortBy('exp_date'),
+                            'po_list'  => collect($q)->sortBy('exp_date')->values(),
                             'total_po'  => collect($q)->count(),
+                            'background' => 'white',
+                            'bg_color' => 'white'
                         ];
                     })->values());
                 $orders = $orders->merge(
@@ -1969,8 +2019,10 @@ class ReportBuilderController extends Controller
                             'order_value' => collect($q)->sum('po_value'),
                             'order_delivery_date' => date('Y-m-d',strtotime(collect($q)->first()->gdd)),
                             'exp_date'  => '',
-                            'po_list'  => collect($q)->sortBy('exp_date'),
+                            'po_list'  => collect($q)->sortBy('exp_date')->values(),
                             'total_po'  => collect($q)->count(),
+                            'background' => 'white',
+                            'bg_color' => 'white'
                         ];
                     })->values());
             }
@@ -1986,8 +2038,10 @@ class ReportBuilderController extends Controller
                         'order_value' => collect($q)->sum('po_value'),
                         'order_delivery_date' => date('Y-m-d',strtotime(collect($q)->first()->order_delivery_date)),
                         'exp_date'  => '',
-                        'po_list'  => collect($q)->sortBy('exp_date'),
+                        'po_list'  => collect($q)->sortBy('exp_date')->values(),
                         'total_po'  => collect($q)->count(),
+                        'background' => 'rgba(206,235,238,0.7)',
+                        'bg_color' => 'lightblue'
                     ];
                 })->values());
             }
@@ -2016,6 +2070,8 @@ class ReportBuilderController extends Controller
         }
 
         if ($request->excel == "download") {
+            $result['start_date'] = $request->start_date;
+            $result['end_date']   = $request->end_date;
             $filename = "Budget And Forcasting Order Details Report";
             $filename .= '.xlsx';
             return Excel::download(new BFOrderDetailsExport($result), $filename);

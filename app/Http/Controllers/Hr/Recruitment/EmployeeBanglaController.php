@@ -151,7 +151,7 @@ class EmployeeBanglaController extends Controller
                 if($request->emp_type != ""){
                     $query->where('b.as_emp_type_id', '=', $request->emp_type);
                 }
-                if($request->as_status == 6){
+                if($request->as_status != "" && $request->as_status > 0){
                     $query->where('b.as_status', '=', $request->as_status);
                 }else{
                     $query->where('b.as_status', '=', 1); 

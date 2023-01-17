@@ -19,7 +19,7 @@ class BFOrderDetailsExport implements FromView, WithHeadingRow
     public function view(): View
     {
         $fields = $this->data;
-        dd($fields);
+        // dd($fields);
         return view('commercial.reports.budget-forcasting-order-details-excel',$fields);
 
     }

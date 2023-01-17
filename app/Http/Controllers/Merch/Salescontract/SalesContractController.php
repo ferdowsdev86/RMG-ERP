@@ -93,7 +93,7 @@ class SalesContractController extends Controller
             ->where("m.sales_contract_status", "!=", 1)
             ->where("m.order_qty", ">", 0)
             ->orderBy("m.order_delivery_date", "ASC");
-        if ($request->buyer_id != 68) {
+        if ($request->buyer_id != 68 && $request->buyer_id != 44) {
             $query->where("m.unit_id", $request->unit_id);
         }
         $orderList = $query->get();
@@ -230,7 +230,7 @@ class SalesContractController extends Controller
                 ->where("m.sales_contract_status", "!=", 1)
                 ->where("m.order_qty", ">", 0)
                 ->orderBy("m.order_delivery_date", "ASC");
-            if ($request->buyer_id != 68) {
+            if ($request->buyer_id != 68 && $request->buyer_id != 44) {
                 $query->where("m.unit_id", $request->unit_id);
             }
 
@@ -278,7 +278,7 @@ class SalesContractController extends Controller
                 ->where("m.order_qty", ">", 0)
                 ->whereIn("m.order_id", $amendOderList)
                 ->orderBy("m.order_delivery_date", "ASC");
-            if ($request->buyer_id != 68) {
+            if ($request->buyer_id != 68 && $request->buyer_id != 44) {
                 $amendmentOrderQuery->where("m.unit_id", $request->unit_id);
             }
 
@@ -395,7 +395,7 @@ class SalesContractController extends Controller
                 ->where("m.sales_contract_status", "!=", 1)
                 ->where("m.order_qty", ">", 0)
                 ->orderBy("m.order_delivery_date", "ASC");
-            if ($request->buyer_id != 68) {
+            if ($request->buyer_id != 68 && $request->buyer_id != 44) {
                 $query->where("m.unit_id", $request->unit_id);
             }
 
@@ -445,7 +445,7 @@ class SalesContractController extends Controller
                 ->where("m.order_qty", ">", 0)
                 ->whereIn("m.order_id", $contractOrderIds)
                 ->orderBy("m.order_delivery_date", "ASC");
-            if ($request->buyer_id != 68) {
+            if ($request->buyer_id != 68 && $request->buyer_id != 44) {
                 $contractOrderQuery->where("m.unit_id", $request->unit_id);
             }
 
@@ -1096,6 +1096,7 @@ class SalesContractController extends Controller
                                     "po_id",
                                     "po_no",
                                     "po_qty",
+                                    "po_ex_fty",
                                     "po_delivery_country",
                                     "remarks",
                                     "port_id",
@@ -1769,6 +1770,7 @@ class SalesContractController extends Controller
                                         "po_id",
                                         "po_no",
                                         "po_qty",
+                                        "po_ex_fty",
                                         "po_delivery_country",
                                         "remarks",
                                         "port_id",
@@ -1991,6 +1993,7 @@ class SalesContractController extends Controller
                                             "po_id",
                                             "po_no",
                                             "po_qty",
+                                            "po_ex_fty",
                                             "po_delivery_country",
                                             "remarks",
                                             "port_id",
@@ -2807,7 +2810,7 @@ class SalesContractController extends Controller
         ->filter()
         ->all();
 
-    // dd($sales_order[0],$sales_order1[0]);
+    // dd($sales_order[0],$sales_order1[1]);
 
     $order_delivery_date = collect($sales_order)
         ->pluck("order_exfactory_date")
@@ -2821,6 +2824,7 @@ class SalesContractController extends Controller
         "Y-m-d",
         strtotime("+30 days", strTotime($latest_date_of_shipment))
     );
+
 
     $sales_order = collect($sales_order)
         ->groupBy("po_no", true)

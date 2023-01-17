@@ -366,7 +366,7 @@ class PIController extends Controller
                                 return $z;
                             });
                     } else if ($q->depends_on == 4) {
-                        
+
                         $size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
                         $q->po_size_details = collect($size_details)->groupBy('country_name')
                             ->map(function ($z) {

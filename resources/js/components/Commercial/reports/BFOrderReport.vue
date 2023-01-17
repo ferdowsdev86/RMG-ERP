@@ -8,18 +8,18 @@
                     <th class="bg-primary text-white text-center"><b>Percentage (%)</b></th>
                 </thead>
                 <tbody>
-                    <tr>
+                    <tr style="background: rgba(174, 213, 129, 0.3);">
                         <th>Order Level</th>
                         <td class="text-right">{{ resultData.total_order_value }}</td>
                         <td class="text-center">{{ resultData.total_order_value_percentage }}%</td>
 
                     </tr>
-                    <tr>
+                    <tr style="background: rgba(206,235,238,0.7);">
                         <th>PO Level</th>
                         <td class="text-right">{{ resultData.total_order_po_value }}</td>
                         <td class="text-center">{{ resultData.total_order_po_value_percentage }}%</td>
                     </tr>
-                    <tr>
+                    <tr style="background: white;">
                         <th>Expected Stage</th>
                         <td class="text-right">{{ resultData.total_expected_value }}</td>
                         <td class="text-center">{{ resultData.total_expected_value_percentage }}%</td>
@@ -32,7 +32,7 @@
         <div class="sticky-heading col-md-12 px-0 pt-0">
             <div class="row m-0">
                 <div class="col-md-1 text-left">
-                    <!-- <a :href="`budget-and-costing-order-report?start_date=${start_date}&&end_date=${end_date}&&excel=download`" target="_blank"
+                    <a :href="`budget-and-costing-order-report?start_date=${start_date}&&end_date=${end_date}&&excel=download`" target="_blank"
                         type="button"
                         class="btn btn-sm btn-info hidden-print"
                         data-toggle="tooltip"
@@ -42,7 +42,7 @@
                         style="font-size: 14px"
                     >
                         <i class="fa fa-file-excel-o"></i>
-                    </a> -->
+                    </a>
                 </div>
                 <div class="col-md-3 text-left"><b>Total Qty:</b> {{ total_qty }}</div>
                 <div class="col-md-4 text-center">
@@ -73,7 +73,7 @@
                         <template v-if="Object.values(resultData.data).length > 0">
                             <template v-for="(data,i) in Object.values(resultData.data)">
                                 <template v-if="parseInt(data.total_po) > 0">
-                                    <tr v-for="(po,k) in data.po_list" :key="i+'_'+k">
+                                    <tr v-for="(po,k) in data.po_list" :key="i+'_'+k" :style="`background:${data.background}`">
                                         <td :rowspan="data.total_po" v-if="k == 0" class="text-center">{{ i+1 }}</td>
                                         <td :rowspan="data.total_po" v-if="k == 0">{{ data.buyer }}</td>
                                         <td :rowspan="data.total_po" v-if="k == 0">{{ data.order_code }}</td>
@@ -89,7 +89,7 @@
                                     </tr>
                                 </template>
                                 <template v-else>
-                                    <tr :key="i">
+                                    <tr :key="i" :style="`background:${data.background}`">
                                         <td>{{ i+1 }}</td>
                                         <td>{{ data.buyer }}</td>
                                         <td>{{ data.order_code }}</td>

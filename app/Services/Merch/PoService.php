@@ -250,11 +250,13 @@ class PoService
                 $getRegularEx = explode('Line Qty U/M PO Unit Price Line Value', $page->getText());
                 $getRegularInfo = $getRegularEx[1];
 
-                $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot"));
+                if(substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot")) != ''){
+                    $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot"));
+                }
                 // po price
                 $poHead = array_filter(array_diff(explode(PHP_EOL, $getRegularInfo), array(' ')));
                 $poHeadLast = end($poHead);
-                $headExlopdePrice = explode(' ', $poHeadLast);
+                $headExlopdePrice = explode(' ', rtrim($poHeadLast));
                 array_pop($headExlopdePrice);
                 $summery['selling_fob'] = (float)end($headExlopdePrice);
                 // additional info manufacturer, season code, info terms and ship mode

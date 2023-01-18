@@ -8,6 +8,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class Port extends Model
 {
+    use SoftDeletes,LogsActivity;
 	protected $table = 'mr_port';
 	protected $primaryKey = 'id';
     protected $guarded = [];

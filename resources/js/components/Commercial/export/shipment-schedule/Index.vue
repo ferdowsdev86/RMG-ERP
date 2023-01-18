@@ -245,7 +245,7 @@
                                 <table class="table table-hover table-bordered table-striped table-sm"
                                     style="width:100%;">
                                     <thead>
-                                        <tr class="sticky-top bg-primary" style="z-index: 0;">
+                                        <tr class="sticky-top bg-primary" style="z-index: 2;">
                                             <th scope="col" class="text-center">
                                                 <input v-if="tableData.length != 0" type="checkbox"
                                                     v-model="inputField.po_all_check" @change='poAllCheck()'>
@@ -615,5 +615,13 @@ tr>th:first-child,
 tr>td:first-child {
     position: sticky !important;
     left: 0;
+}
+
+tr>td:first-child {
+    background: white;
+}
+
+tr>th:first-child {
+    background: #089eaf;
 }
 </style>

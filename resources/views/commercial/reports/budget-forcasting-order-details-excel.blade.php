@@ -48,11 +48,11 @@
                                     @if($k == 0)<td rowspan="{{$order->total_po}}" style="border:1px solid #ccc !important;text-align:center;background-color:{{$order->bg_color}};">{{ $order->order_qty }}</td>@endif
                                     @if($k == 0)<td rowspan="{{$order->total_po}}" style="border:1px solid #ccc !important;text-align:center;background-color:{{$order->bg_color}};">{{ $order->order_delivery_date }}</td>@endif
                                     @if($k == 0)<td rowspan="{{$order->total_po}}" style="border:1px solid #ccc !important;text-align:center;background-color:{{$order->bg_color}};"></td>@endif
-                                    @if($k == 0)<td rowspan="{{$order->total_po}}" style="border:1px solid #ccc !important;text-align:right;background-color:{{$order->bg_color}};">{{ number_format($order->order_value,2,'.','') }}</td>@endif
+                                    @if($k == 0)<td rowspan="{{$order->total_po}}" style="border:1px solid #ccc !important;text-align:right;background-color:{{$order->bg_color}};">$ {{ number_format($order->order_value,2,'.','') }}</td>@endif
                                     <td style="border:1px solid #ccc !important;text-align:left;background-color:{{$order->bg_color}};">{{ $po->erp_po }}</td>
                                     <td style="border:1px solid #ccc !important;text-align:center;background-color:{{$order->bg_color}};">{{ $po->exqty }}</td>
                                     <td style="border:1px solid #ccc !important;text-align:center;background-color:{{$order->bg_color}};">{{ $po->exp_date }}</td>
-                                    <td style="border:1px solid #ccc !important;text-align:right;background-color:{{$order->bg_color}};">{{ number_format($po->po_value,2,'.','') }}</td>
+                                    <td style="border:1px solid #ccc !important;text-align:right;background-color:{{$order->bg_color}};">$ {{ number_format($po->po_value,2,'.','') }}</td>
                                 </tr>
                                 @endforeach
                             @else
@@ -63,7 +63,7 @@
                                 <td style="border:1px solid #ccc !important;text-align:center;background-color:{{$order->bg_color}};">{{ $order->order_qty }}</td>
                                 <td style="border:1px solid #ccc !important;text-align:center;background-color:{{$order->bg_color}};">{{ $order->order_delivery_date }}</td>
                                 <td style="border:1px solid #ccc !important;text-align:center;background-color:{{$order->bg_color}};">{{ $order->exp_date }}</td>
-                                <td style="border:1px solid #ccc !important;text-align:right;background-color:{{$order->bg_color}};">{{ number_format($order->order_value,2,'.','') }}</td>
+                                <td style="border:1px solid #ccc !important;text-align:right;background-color:{{$order->bg_color}};">$ {{ number_format($order->order_value,2,'.','') }}</td>
                                 <td style="border:1px solid #ccc !important;background-color:{{$order->bg_color}};"></td>
                                 <td style="border:1px solid #ccc !important;background-color:{{$order->bg_color}};"></td>
                                 <td style="border:1px solid #ccc !important;background-color:{{$order->bg_color}};"></td>

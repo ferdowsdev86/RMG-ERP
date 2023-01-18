@@ -22266,6 +22266,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Country",
+        value: "country",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
+      }, {
         text: "Time",
         value: "date_type",
         align: "center",
@@ -22480,22 +22487,25 @@ __webpack_require__.r(__webpack_exports__);
     generate: function generate() {
       var _this3 = this;
 
-      if (!this.inputField.unit) {
-        $.notify("Unit is required", "error");
-      } else if (!this.inputField.buyer) {
+      // if (!this.inputField.unit) {
+      //     $.notify("Unit is required", "error");
+      // } else 
+      if (!this.inputField.buyer) {
         $.notify("Buyer is required", "error");
       } // else if (this.inputField.po_no.length === 0) {
       //     $.notify("PO No is required", "error");
       // }
-      else if (this.inputField.date_type == "1" && this.inputField.week_no == "") {
-        $.notify("Week is required", "error");
-      } else if (this.inputField.date_type == "2" && (this.inputField.from_date == "" || this.inputField.to_date == "")) {
-        if (this.inputField.from_date == "") {
-          $.notify("From Date is required", "error");
-        } else if (this.inputField.to_date == "") {
-          $.notify("To Date is required", "error");
-        }
-      } else {
+      //  else if (this.inputField.date_type == "1" && this.inputField.week_no == "") {
+      //     $.notify("Week is required", "error");
+      // }
+      //  else if (this.inputField.date_type == "2" && (this.inputField.from_date == "" || this.inputField.to_date == "")) {
+      //     if (this.inputField.from_date == "") {
+      //         $.notify("From Date is required", "error");
+      //     } else if (this.inputField.to_date == "") {
+      //         $.notify("To Date is required", "error");
+      //     }
+      // }
+      else {
         axios.get("/commercial/export/get_po_data", {
           params: {
             unit: this.inputField.unit,
@@ -126637,7 +126647,7 @@ var render = function render() {
       fn: function fn(_ref5) {
         var item = _ref5.item;
         return [_c("a", {
-          staticClass: "btn btn-xs btn-link",
+          staticClass: "b tn btn-xs btn-link",
           on: {
             click: function click($event) {
               _vm.viewVesselBooking(item, _vm.tableData.indexOf(item));
@@ -127043,7 +127053,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-2"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
@@ -127179,7 +127189,7 @@ var render = function render() {
   }, [_vm._v("\n                                                        Range\n                                                    ")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_vm.inputField.date_type === "1" ? _c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -127214,7 +127224,7 @@ var render = function render() {
       id: "range-form"
     }
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -127245,7 +127255,7 @@ var render = function render() {
       "for": "from_date"
     }
   }, [_vm._v("From Date")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",

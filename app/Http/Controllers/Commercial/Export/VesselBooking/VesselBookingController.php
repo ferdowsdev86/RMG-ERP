@@ -20,11 +20,25 @@ class VesselBookingController extends Controller
     {
         $data['unit'] = unit_by_id();
         $data['buyer'] = buyer_by_id();
-        $data['vesselBooking']  = VesselBooking::with('vessel_booking_details')->orderBy('id', 'desc')->get();
-        $data['getColor'] = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
-        $data['getCountry'] = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
-        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->get();
-        return view('commercial.export.vessel_booking.index', compact('data'));
+        $getCountry = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+        $vesselBooking  = VesselBooking::with('vessel_booking_details')->orderBy('id', 'desc')->get();
+   
+        $data['vesselBooking']  = collect($vesselBooking)->map(function ($item, $key) use ($getCountry){ 
+        $country = [];
+        foreach ($item->vessel_booking_details as $vesselBookingDetails) 
+        { 
+        $countryArray = $vesselBookingDetails->po->po_delivery_country !=null? $getCountry[$vesselBookingDetails->po->po_delivery_country]:'' ;
+        $country[] = $countryArray;
+        }
+
+        $item->country = implode(",",array_unique($country));
+        return $item;
+    });
+
+       $data['getColor'] = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+       $data['getCountry'] = $getCountry;
+       $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->get();
+       return view('commercial.export.vessel_booking.index', compact('data'));
     }
 
     /**
@@ -83,6 +97,7 @@ class VesselBookingController extends Controller
                 $VesselBookingDetails->vessel_id = $vesselBooking->id;
                 $VesselBookingDetails->po_id = $val->po_id;
                 $VesselBookingDetails->po_qty = $val->po_qty;
+                $VesselBookingDetails->cnt_id = $val->po_delivery_country;
                 $VesselBookingDetails->created_by = auth()->user()->id;
                 $VesselBookingDetails->created_at = date('Y-m-d H:i:s');
                 $VesselBookingDetails->save();

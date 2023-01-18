@@ -37,9 +37,12 @@
                                         <template #item.unit_id="{ item }">
                                             {{item.unit_id !=null?data.unit[item.unit_id].hr_unit_short_name:''}}
                                         </template>
+                                        <!-- <template #item.country="{ item }">
+                                        {{Object.values(item.country).toString()}}
+                                        </template> -->
 
                                         <template v-slot:item.booking_qty="{ item }">
-                                            <a class="btn btn-xs btn-link" @click="viewVesselBooking(item, tableData.indexOf(item))">{{item.booking_qty}}</a>
+                                            <a class="b tn btn-xs btn-link" @click="viewVesselBooking(item, tableData.indexOf(item))">{{item.booking_qty}}</a>
                                         </template>
                                         <template v-slot:item.actions="{ item }">
                                             <a class="btn btn-xs btn-info text-white" @click="editVesselBooking(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
@@ -218,7 +221,7 @@
                                         <form enctype="multipart/form-data">
                                             <div class="row ml-3">
                                                 <div class="col-2">
-                                                    <div class="form-group has-required has-float-label">
+                                                    <div class="form-group  has-float-label">
                                                         <v-select
                                                             id="unit"
                                                             class="select-data"
@@ -270,16 +273,16 @@
                                                     </div>
                                                 </div>
                                                 <div class="col-3">
-                                                    <div class="form-group has-required has-float-label" v-if="inputField.date_type === '1' ">
+                                                    <div class="form-group  has-float-label" v-if="inputField.date_type === '1' ">
                                                         <input type="week" id="week" v-model="inputField.week_no" placeholder="Enter week" required="required" autocomplete="off" class="form-control" />
                                                         <label for="week">Week</label>
                                                     </div>
                                                     <div id="range-form" v-if="inputField.date_type === '2'">
-                                                        <div class="form-group has-required has-float-label">
+                                                        <div class="form-group  has-float-label">
                                                             <input type="date" v-model="inputField.from_date" @change="setFromDate" class="report_date datepicker form-control" id="from_date" placeholder="Y-m-d" autocomplete="off" />
                                                             <label for="from_date">From Date</label>
                                                         </div>
-                                                        <div class="form-group has-required has-float-label">
+                                                        <div class="form-group has-float-label">
                                                             <input type="date" v-model="inputField.to_date" @change="setToDate" class="report_date datepicker form-control" id="to_date" placeholder="Y-m-d" autocomplete="off" />
                                                             <label for="to_date">To Date</label>
                                                         </div>
@@ -508,6 +511,14 @@
                         divider: true,
                     },
                     {
+                        text: "Country",
+                        value: "country",
+                        align: "center",
+                        //   width: "20%",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
                         text: "Time",
                         value: "date_type",
                         align: "center",
@@ -715,23 +726,26 @@
                 }
             },
             generate() {
-                if (!this.inputField.unit) {
-                    $.notify("Unit is required", "error");
-                } else if (!this.inputField.buyer) {
+                // if (!this.inputField.unit) {
+                //     $.notify("Unit is required", "error");
+                // } else 
+                if (!this.inputField.buyer) {
                     $.notify("Buyer is required", "error");
                 } 
                 // else if (this.inputField.po_no.length === 0) {
                 //     $.notify("PO No is required", "error");
                 // }
-                 else if (this.inputField.date_type == "1" && this.inputField.week_no == "") {
-                    $.notify("Week is required", "error");
-                } else if (this.inputField.date_type == "2" && (this.inputField.from_date == "" || this.inputField.to_date == "")) {
-                    if (this.inputField.from_date == "") {
-                        $.notify("From Date is required", "error");
-                    } else if (this.inputField.to_date == "") {
-                        $.notify("To Date is required", "error");
-                    }
-                } else {
+                //  else if (this.inputField.date_type == "1" && this.inputField.week_no == "") {
+                //     $.notify("Week is required", "error");
+                // }
+                //  else if (this.inputField.date_type == "2" && (this.inputField.from_date == "" || this.inputField.to_date == "")) {
+                //     if (this.inputField.from_date == "") {
+                //         $.notify("From Date is required", "error");
+                //     } else if (this.inputField.to_date == "") {
+                //         $.notify("To Date is required", "error");
+                //     }
+                // }
+                 else {
                     axios
                         .get("/commercial/export/get_po_data", {
                             params: {

@@ -2677,7 +2677,27 @@
                 ></ShippingGuaranteeSubmissionReport>
             </div>
             <!-- End :: Shipping Guarantee Submission Report -->
-
+            <div v-else-if="fields.report_type === 'consignment_import_monitoring'">
+                <template v-if="fields.monitoring_type === 'buyer_wise_report'">
+                    <BuyerWiseImportMonitoring
+                        :data="getData.data"
+                        :fields_columns="fields.columns"
+                        :fields="fields"
+                        :availcolumn="availcolumn"
+                        :monitoring_type="fields.monitoring_type"
+                    ></BuyerWiseImportMonitoring>
+                </template>
+                <template v-else>
+                    <ShipModeWiseImportMonitoring
+                        :data="getData.data"
+                        :fields_columns="fields.columns"
+                        :fields="fields"
+                        :availcolumn="availcolumn"
+                        :monitoring_type="fields.monitoring_type"
+                    >
+                    </ShipModeWiseImportMonitoring>
+                </template>
+            </div>
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
                 <div class="row" v-if="loader">
@@ -3058,10 +3078,14 @@ import ShippingGuaranteeSubmissionReport from "./ShippingGuaranteeSubmissionRepo
 import LcafReport from "./LcafReport";
 import LcReport from "./LcReport";
 import BFOrderReport from "./BFOrderReport";
+import ShipModeWiseImportMonitoring from "./ShipModeWiseImportMonitoring.vue";
+import BuyerWiseImportMonitoring from "./BuyerWiseImportMonitoring.vue";
 
 export default {
     name: "filterReport",
     components: {
+        BuyerWiseImportMonitoring,
+        ShipModeWiseImportMonitoring,
         GspReport,
         ManufacturerReport,
         B255EReport,
@@ -3110,7 +3134,8 @@ export default {
                 'lcaf',
                 'lc',
                 "Shipping_Guarantee_Submission",
-                "budgeting_and_forcasting"
+                "budgeting_and_forcasting",
+                "consignment_import_monitoring"
             ],
             previous_balance: 0,
             current_balance: 0,

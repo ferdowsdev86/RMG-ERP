@@ -12,7 +12,7 @@ class TestController extends Controller
 {
     public function check()
     {
-        // return $this->poUpdate();
+        return $this->orderPoQtyCheck();
         // $this->update_bom_id_booking();
         // $data = $this->garment_qty_update();
         //  $this->garment_qty_update();
@@ -245,5 +245,24 @@ class TestController extends Controller
             ->whereIn('mr_order_entry_order_id', $orderIds)
             ->update(['lock_status'=>1]);
         return 'done';
+    }
+
+    public function orderPoQtyCheck()
+    {
+        $order = DB::table('mr_order_entry')
+            ->pluck('order_qty', 'order_id');
+
+        $po = DB::table('mr_purchase_order')
+            ->select('mr_order_entry_order_id as order_id', DB::raw('SUM(po_qty) as qty'))
+            ->where('po_ex_fty','>=', '2022-11-01')
+            ->groupBy('mr_order_entry_order_id')
+            ->get();
+        $d = [];
+        foreach ($po as $key => $value) {
+            if(isset($order[$value->order_id]) && $value->qty > $order[$value->order_id]){
+                $d[] = $value->order_id.'-'.$value->qty.'-'.$order[$value->order_id];
+            }
+        }
+        dd($d);
     }
 }

@@ -850,6 +850,10 @@ export default {
             reportWiseColumn: [],
             getType: [
                 {
+                    key: "Budgeting And Forcasting",
+                    value: "budgeting_and_forcasting",
+                },
+                {
                     key: "Import Bill Due Monitoring",
                     value: "import_bill_due_monitoring",
                 },
@@ -871,10 +875,7 @@ export default {
                     key: "Fund Position Summary",
                     value: "fund_position_summary",
                 },
-                {
-                    key: "Budgeting And Forcasting",
-                    value: "budgeting_and_forcasting",
-                },
+
                 { key: "DAD Transaction", value: "dad_transaction" },
                 {
                     key: "LCAF",
@@ -1076,6 +1077,8 @@ export default {
             this.fields.year_month = "";
             this.fields.from_date = "";
             this.fields.to_date = "";
+            this.fields.from_month_year = "";
+            this.fields.to_month_year = "";
             this.fields.date_type = "year";
 
             if (this.fields.report_type === "import_bill_due_monitoring") {
@@ -1223,6 +1226,8 @@ export default {
             } else if (this.fields.report_type === "fund_position_summary") {
                 this.columnSection = false;
             } else if (this.fields.report_type === "budgeting_and_forcasting") {
+                this.fields.from_month_year = this.attributes.from_month_year;
+                this.fields.to_month_year = this.attributes.to_month_year;
                 this.columnSection = false;
             } else if (this.fields.report_type === "certificate_of_origin") {
                 this.columnSection = false;

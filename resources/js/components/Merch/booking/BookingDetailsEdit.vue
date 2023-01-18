@@ -7,7 +7,7 @@
                     <div class="item_section">
                         <div v-for="(details, f) in getdata" :key="f">
                             <div class="panel border-1">
-                                <div class="panel-body pb-0" :class="(details.depends_on === '2' || details.depends_on === '3')?'fixed_making':''">
+                                <div class="panel-body pb-0" :class="(details.depends_on === '2' || details.depends_on === '3' || details.depends_on === '5')?'fixed_making':''">
                                     <div class='row'>
                                         <div class="col-sm-9">
                                             <div class="row" v-for="detailSingle in details.orderDetails">
@@ -63,8 +63,8 @@
                                                 
                                                 <tr class="text-center active ">
                                                     <th class="vertical-align" v-if="details.depends_on !== '0' && details.depends_on !== ''">
-                                                        <p v-if="details.depends_on === '1' || details.depends_on === '3'">Color</p> 
-                                                        <p v-if="details.depends_on === '2' || details.depends_on === '3'">Size</p>
+                                                        <p v-if="details.depends_on === '1' || details.depends_on === '3' || details.depends_on === '5'">Color</p> 
+                                                        <p v-if="details.depends_on === '2' || details.depends_on === '3' || details.depends_on === '5'">Size</p>
                                                         <p v-if="details.depends_on === '4'">Country</p> 
                                                     </th>
                                                     <template v-else>
@@ -183,7 +183,7 @@
                                                         <td class="text-right"> {{ item.booking_value }}</td>
                                                     </tr>
                                                 </template>
-                                                <template v-if="orderDeta.orderBom.depends_on === '3'" v-for="(po,c) in orderDeta.orderPo">
+                                                <template v-if="orderDeta.orderBom.depends_on === '3' || orderDeta.orderBom.depends_on === '5'" v-for="(po,c) in orderDeta.orderPo">
                                                     <tr class="type-active top_fixed_area">
                                                         <td colspan="9">
                                                             <h4 class="capilize" >

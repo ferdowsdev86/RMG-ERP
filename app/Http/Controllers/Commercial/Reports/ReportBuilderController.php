@@ -1,15 +1,19 @@
 <?php
 namespace App\Http\Controllers\Commercial\Reports;
-
-use App\Models\Merch\Brand;
-use App\Models\Merch\Style;
-use Illuminate\Support\Arr;
-use Illuminate\Http\Request;
-use App\Models\Merch\OrderEntry;
-use App\Http\Controllers\Controller;
-use App\Exports\Commercial\ReportBuilderExport;
 use App\Exports\Commercial\BFOrderDetailsExport;
+use App\Exports\Commercial\ReportBuilderExport;
+use App\Http\Controllers\Controller;
+use App\Models\Commercial\ImportMaster;
+use App\Models\Commercial\Setup\Epz;
+use App\Models\Commercial\Setup\SetupShippingMode;
+use App\Models\Merch\Brand;
+use App\Models\Merch\Buyer;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\Style;
+use Carbon\Carbon;
 use DB, Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 class ReportBuilderController extends Controller
 {
@@ -495,6 +499,11 @@ class ReportBuilderController extends Controller
                 $result['data']     = $data;
                 $result['input']    = $input;
                 return response()->json($result);
+            }elseif ($input['report_type'] == 'consignment_import_monitoring'){
+                $data = $this->consignmentMonitoringReport($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
             }
 
             $getData = $this->getFilterAll($input, $data);
@@ -975,6 +984,235 @@ class ReportBuilderController extends Controller
         });
 
         return $exports;
+    }
+
+    public function consignmentMonitoringReport($input)
+    {
+        $monitoring_type = array_key_exists('monitoring_type', $input) ? $input['monitoring_type'] : '';
+        if ($monitoring_type == 'ship_mode_wise_report') {
+            $import_master = ImportMaster::query()
+                ->with([
+                    'btb_master.file',
+                    'btb_master.supplier',
+                    'ship_mode',
+                    'feeder_vessel',
+                    'uom',
+                    'epz',
+                    'btb_master.has_btb_child_pi.cm_pi',
+                    'import_container'
+                ])
+                ->whereHas('btb_master')
+                ->where('ship_mode_id', '!=', 5)
+                ->get()
+                ->groupBy('ship_mode_id');
+
+            return $this->makeShipModeAndEpzReportData($import_master);
+
+        }elseif ($monitoring_type == 'depz_wise_report'){
+            $import_master = ImportMaster::query()
+                ->with([
+                    'btb_master.file',
+                    'btb_master.supplier',
+                    'ship_mode',
+                    'epz',
+                    'feeder_vessel',
+                    'uom',
+                    'btb_master.has_btb_child_pi.cm_pi',
+                    'import_container'
+                ])
+                ->whereHas('btb_master')
+                ->where('ship_mode_id', '=', 5)
+                ->orderByDesc('epz_id')
+                ->get()
+                ->groupBy('epz_id');
+            return $this->makeEpzReportData($import_master);
+
+        }elseif ($monitoring_type == 'buyer_wise_report'){
+            $import_master = ImportMaster::query()
+                ->with([
+                    'btb_master.file',
+                    'btb_master.supplier',
+                    'btb_master.bank',
+                    'ship_mode',
+                    'epz',
+                    'feeder_vessel',
+                    'uom',
+                    'btb_master.has_btb_child_pi.cm_pi',
+                    'import_container'
+                ])
+                ->whereHas('btb_master')
+                ->get();
+
+            return $this->makeBuyerWiseReport($import_master);
+        }
+    }
+
+    private function makeBuyerWiseReport($queryData)
+    {
+        /*array:17 [
+            0 => "{"sl":1,"name":"file_no"}"
+            1 => "{"sl":2,"name":"bank"}"
+            2 => "{"sl":3,"name":"lc_number"}"
+            3 => "{"sl":4,"name":"supplier"}"
+            4 => "{"sl":5,"name":"consignment_value"}"
+            5 => "{"sl":6,"name":"item"}"
+            6 => "{"sl":7,"name":"pkg"}"
+            7 => "{"sl":8,"name":"mother_vessel"}"
+            8 => "{"sl":9,"name":"container_and_size"}"
+            9 => "{"sl":10,"name":"bl"}"
+            10 => "{"sl":11,"name":"bl_date"}"
+            11 => "{"sl":12,"name":"feeder_vessel"}"
+            12 => "{"sl":13,"name":"eta"}"
+            13 => "{"sl":14,"name":"outer"}"
+            14 => "{"sl":15,"name":"cbm"}"
+            15 => "{"sl":16,"name":"kg"}"
+            16 => "{"sl":17,"name":"document_dispatch"}"
+          ]*/
+
+        $report_data = [];
+        $buyer_ids = [];
+        foreach ($queryData ?? [] as $key => $import_data) {
+            $item_array = explode(',', optional($import_data->btb_master)->mr_cat_id);
+            $item = '';
+            if (count($item_array) > 1){
+                $item = $item_array[0] == 1 && $item_array[1] == 2 ? 'Fab & Acc' : 'Acc & Fab';
+            }else{
+                $item = $item_array[0] == 1 ? 'Fab' : ($item_array[0] == 2 ? 'Acc' : '');
+            }
+            $buyer_id = optional(optional(optional(optional($import_data->btb_master)->has_btb_child_pi)->first())->cm_pi_master)->mr_buyer_b_id;
+            $report_data[] = [
+                'buyer_id' => $buyer_id,
+                'file_no' => optional(optional($import_data->btb_master)->file)->file_no,
+                'bank' => optional(optional($import_data->btb_master)->bank)->short_code,
+                'lc_number' => optional($import_data->btb_master)->lc_number,
+                'supplier' => optional(optional($import_data->btb_master)->supplier)->sup_name,
+                'consignment_value' => $import_data->fab_value,
+                'item' => $item,
+                'pkg' => $import_data->package .' '.optional($import_data->uom)->measurement_short_name,
+                'mother_vessel' => $import_data->transp_doc_no1,
+                'container_and_size' => $import_data->import_container->toArray(),
+                'bl' => $import_data->transp_doc_no1,
+                'bl_date' => $import_data->transp_doc_date,
+                'feeder_vessel' => optional($import_data->feeder_vessel)->vessel_name,
+                'eta' => $import_data->eta_ctg,
+                'outer' => $import_data->outer_vsl,
+                'cbm' => $import_data->cubic_measurement,
+                'weight' => $import_data->weight,
+                'document_dispatch' => $import_data->document_dsp,
+            ];
+            array_push($buyer_ids, $buyer_id);
+        }
+
+
+        $buyers = Buyer::query()->whereIn('b_id', $buyer_ids)->select('b_id', 'b_name', 'b_shortname')->get();
+        $report_format_data = [];
+        $buyerGroup = collect($report_data)->groupBy('buyer_id')->toArray();
+        foreach ($buyerGroup as $key => $report){
+            $buyer_name = optional($buyers->where('b_id', $key)->first())->b_shortname??'';
+            $report_format_data[$buyer_name] = $report;
+        }
+        return $report_format_data;
+    }
+
+    private function makeEpzReportData($queryData)
+    {
+        $data = [];
+        $data['report_data'] = [];
+        $epzs = Epz::query()->get();
+        $buyers = Buyer::query()->get(['b_shortname', 'b_id']);
+        foreach ($queryData as $key => $epz_group){
+            foreach ($epz_group as $import_data){
+
+                $epz_name = optional($epzs->where('id', $key)->first())->name ?? '';
+                $buyer_id = optional(optional(optional(optional($import_data->btb_master)->has_btb_child_pi)->first())->cm_pi_master)->mr_buyer_b_id;
+                $buyer_info = optional($buyers->where('b_id', $buyer_id))->first()->b_shortname??''; //optional(buyer_by_id()->get($buyer_id))->b_shortname;
+                $fclInfo = ['LCL', 'FCL'];
+                $vesselBerth = $import_data->ship_mode_id == 3 ? Carbon::createFromDate($import_data->transp_doc_date) : Carbon::createFromDate($import_data->vsl_berth);
+                $today = Carbon::now();
+                $age = ($import_data->vsl_berth != '' || $import_data->transp_doc_date != '') && $vesselBerth < $today ? $vesselBerth->diffInDays($today) : 0;
+
+                $data['report_data'][$epz_name][] = [
+                    'ship_mode' => optional($import_data->ship_mode)->shipping_mode_name,
+                    'file_no' => optional(optional($import_data->btb_master)->file)->file_no,
+                    'buyer' => $buyer_info,
+                    'import_l_c_number' => optional($import_data->btb_master)->lc_number,
+                    'epz' => optional($import_data->epz)->name,
+                    'supplier_name' => optional(optional($import_data->btb_master)->supplier)->sup_name,
+                    'consignment_value' => $import_data->fab_value,
+                    'container' => $import_data->import_container->toArray(),
+                    'master_bl' => $import_data->transp_doc_no1,
+                    'house_bl' => $import_data->transp_doc_no2,
+                    'fcl' => $fclInfo[$import_data->fcl],
+                    'cmb' => $import_data->cubic_measurement,
+                    'fdr_vessel_name' => optional($import_data->feeder_vessel)->vessel_name,
+                    'package' => $import_data->package .' '.optional($import_data->uom)->measurement_short_name,
+                    'document_dispatch' => $import_data->document_dsp,
+                    'eta' => $import_data->eta_ctg,
+                    'outer' => $import_data->outer_vsl,
+                    'vsl_berth' => $import_data->vsl_berth,
+                    'bl_date' => $import_data->transp_doc_date,
+                    'container_unshift_date' => $import_data->container_unstaff_date,
+                    'goods_unshift_date' => $import_data->goods_unstaff_date,
+                    'age' => $age,
+                    'noting' => $import_data->noting,
+                    'assesment' => $import_data->assesment,
+                    'examine' => $import_data->examine,
+                    'delivery_date' => $import_data->delivery
+                ];
+            }
+        }
+
+        return $data['report_data'];
+    }
+    private function makeShipModeAndEpzReportData($queryData)
+    {
+        $data = [];
+        $data['report_data'] = [];
+        $ship_mode = SetupShippingMode::query()->get();
+        $buyers = Buyer::query()->get(['b_shortname', 'b_id']);
+        foreach ($queryData as $key => $ship_mode_group){
+            foreach ($ship_mode_group as $import_data){
+
+                $shipping_mode_name = $ship_mode->where('id', $key)->first()->shipping_mode_name;
+                $buyer_id = optional(optional(optional(optional($import_data->btb_master)->has_btb_child_pi)->first())->cm_pi_master)->mr_buyer_b_id;
+                $buyer_info = optional($buyers->where('b_id', $buyer_id))->first()->b_shortname??''; //optional(buyer_by_id()->get($buyer_id))->b_shortname;
+                $fclInfo = ['LCL', 'FCL'];
+                $vesselBerth = $import_data->ship_mode_id == 3 ? Carbon::createFromDate($import_data->transp_doc_date) : Carbon::createFromDate($import_data->vsl_berth);
+                $today = Carbon::now();
+                $age = ($import_data->vsl_berth != '' || $import_data->transp_doc_date != '') && $vesselBerth < $today ? $vesselBerth->diffInDays($today) : 0;
+
+                $data['report_data'][$shipping_mode_name][] = [
+                    'ship_mode' => optional($import_data->ship_mode)->shipping_mode_name,
+                    'file_no' => optional(optional($import_data->btb_master)->file)->file_no,
+                    'buyer' => $buyer_info,
+                    'import_l_c_number' => optional($import_data->btb_master)->lc_number,
+                    'epz' => optional($import_data->epz)->name,
+                    'supplier_name' => optional(optional($import_data->btb_master)->supplier)->sup_name,
+                    'consignment_value' => $import_data->fab_value,
+                    'container' => $import_data->import_container->toArray(),
+                    'master_bl' => $import_data->transp_doc_no1,
+                    'house_bl' => $import_data->transp_doc_no2,
+                    'fcl' => $fclInfo[$import_data->fcl],
+                    'cmb' => $import_data->cubic_measurement,
+                    'fdr_vessel_name' => optional($import_data->feeder_vessel)->vessel_name,
+                    'package' => $import_data->package .' '.optional($import_data->uom)->measurement_short_name,
+                    'document_dispatch' => $import_data->document_dsp,
+                    'eta' => $import_data->eta_ctg,
+                    'outer' => $import_data->outer_vsl,
+                    'vsl_berth' => $import_data->vsl_berth,
+                    'bl_date' => $import_data->transp_doc_date,
+                    'container_unshift_date' => $import_data->container_unstaff_date,
+                    'goods_unshift_date' => $import_data->goods_unstaff_date,
+                    'age' => $age,
+                    'noting' => $import_data->noting,
+                    'assesment' => $import_data->assesment,
+                    'examine' => $import_data->examine,
+                    'delivery_date' => $import_data->delivery
+                ];
+            }
+        }
+
+        return $data['report_data'];
     }
 
 

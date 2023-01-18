@@ -30,7 +30,6 @@ class VesselBookingController extends Controller
         $countryArray = $vesselBookingDetails->po->po_delivery_country !=null? $getCountry[$vesselBookingDetails->po->po_delivery_country]:'' ;
         $country[] = $countryArray;
         }
-
         $item->country = implode(",",array_unique($country));
         return $item;
     });

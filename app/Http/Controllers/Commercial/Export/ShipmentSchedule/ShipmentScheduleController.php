@@ -402,7 +402,7 @@ class ShipmentScheduleController extends Controller
         //   return response()->download(public_path($fileName));
             return File::get(public_path($fileName));
         }
-        toastr()->error('File not Found');
-        return back();
+        // toastr()->error('File not Found');
+        // return back();
     }
 }

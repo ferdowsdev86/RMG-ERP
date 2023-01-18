@@ -32,7 +32,7 @@
         <div class="sticky-heading col-md-12 px-0 pt-0">
             <div class="row m-0">
                 <div class="col-md-1 text-left">
-                    <!-- <a :href="`budget-and-costing-order-report?start_date=${start_date}&&end_date=${end_date}&&excel=download`" target="_blank"
+                    <a :href="`budget-and-costing-order-report?start_date=${start_date}&&end_date=${end_date}&&excel=download`" target="_blank"
                         type="button"
                         class="btn btn-sm btn-info hidden-print"
                         data-toggle="tooltip"
@@ -42,7 +42,7 @@
                         style="font-size: 14px"
                     >
                         <i class="fa fa-file-excel-o"></i>
-                    </a> -->
+                    </a>
                 </div>
                 <div class="col-md-3 text-left"><b>Total Qty:</b> {{ total_qty }}</div>
                 <div class="col-md-4 text-center">
@@ -81,11 +81,11 @@
                                         <td :rowspan="data.total_po" v-if="k == 0" class="text-center">{{ data.order_delivery_date }}</td>
                                         <td :rowspan="data.total_po" v-if="k == 0" class="text-center"></td>
                                         <!-- <td :rowspan="data.total_po" v-if="k == 0" class="text-right">{{ data.order_fob }}</td> -->
-                                        <td :rowspan="data.total_po" v-if="k == 0" class="text-right">{{ parseFloat(data.order_value).toFixed(2) }}</td>
+                                        <td :rowspan="data.total_po" v-if="k == 0" class="text-right">$ {{ parseFloat(data.order_value).toFixed(2) }}</td>
                                         <td>{{ po.erp_po }}</td>
                                         <td class="text-center">{{ po.exqty }}</td>
                                         <td class="text-center">{{ po.exp_date }}</td>
-                                        <td class="text-right">{{ parseFloat(po.po_value).toFixed(2) }}</td>
+                                        <td class="text-right">$ {{ parseFloat(po.po_value).toFixed(2) }}</td>
                                     </tr>
                                 </template>
                                 <template v-else>
@@ -97,7 +97,7 @@
                                         <td class="text-center">{{ data.order_delivery_date }}</td>
                                         <td class="text-center">{{ data.exp_date }}</td>
                                         <!-- <td class="text-right">{{ data.order_fob }}</td> -->
-                                        <td class="text-right">{{ parseFloat(data.order_value).toFixed(2) }}</td>
+                                        <td class="text-right">$ {{ parseFloat(data.order_value).toFixed(2) }}</td>
                                         <td></td>
                                         <td></td>
                                         <td></td>

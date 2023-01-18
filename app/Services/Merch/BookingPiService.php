@@ -539,7 +539,6 @@ class BookingPiService
         try {
 
             $input = json_decode($request->inputs);
-
             $item_names = ['Zipper','Hidden Zipper','Thread'];
             $itemDetail = $input->piDetails;
             $total_pi_qty = 0;
@@ -608,7 +607,7 @@ class BookingPiService
 
                                     if(!empty($value->pi_unit_consumption) && !empty($value->pi_price) && !empty($value->pi_qty))
                                     {
-                                        DB::table('cm_pi_size_details')->where('id',$value->id)
+                                        DB::table('cm_pi_size_details')->where('id',$value->details_id)
                                         ->update([
                                             'pi_unit_consumption' => $value->pi_unit_consumption,
                                             'pi_price' => $value->pi_price,

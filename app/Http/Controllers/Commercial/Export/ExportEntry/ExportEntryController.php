@@ -72,7 +72,7 @@ class ExportEntryController extends Controller
             $q->shipping_documents = isset($shipping_documents[$q->cnt_id]) ? collect($shipping_documents[$q->cnt_id])->all() : [];
             return $q;
         });
-        
+
         return view('commercial.export.export_data.index', compact('data'));
     }
 
@@ -253,11 +253,12 @@ class ExportEntryController extends Controller
             ->whereNotIn('po.po_id', $data->checked_po_list)
             ->orderBy('o.mr_order_entry_order_id', 'asc')
             ->select(
-                'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.country_fob as upx', DB::raw('(IFNULL(po.po_qty,0) - IFNULL(po.export_qty,0)) AS po_qty'),
+                'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', DB::raw('(IFNULL(po.po_qty,0) - IFNULL(po.export_qty,0)) AS po_qty'),
                 'byr.b_id as buyer_id', 'byr.b_name as buyer_name', 'sc.id as elc_id', 'sc.lc_contract_no as elc_no', 'sc.contract_issue_date as elc_date'
                 , 'ord.order_id', 'ord.order_code', 'b.bank_name', 'po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
                 'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','st.stl_no','m.clr_name'
             )
+            ->distinct()
             ->get();
 
         $exp_po_sizes = [];
@@ -1390,11 +1391,12 @@ class ExportEntryController extends Controller
                 ->where([['sc.id', $po_data->sales_contract_id], ['po.export_status', '<>', 1],['po.sent_commercial',1]])
                 ->orderBy('o.mr_order_entry_order_id', 'asc')
                 ->select('f.id as file_id', 'f.file_no',
-                    'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.country_fob as upx', DB::raw('(IFNULL(po.po_qty,0) - IFNULL(po.export_qty,0)) AS po_qty'),
+                    'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', DB::raw('(IFNULL(po.po_qty,0) - IFNULL(po.export_qty,0)) AS po_qty'),
                     'byr.b_id as buyer_id', 'byr.b_name as buyer_name', 'sc.id as elc_id', 'sc.lc_contract_no as elc_no', 'sc.contract_issue_date as elc_date'
                     , 'ord.order_id', 'ord.order_code', 'b.bank_name', 'bb.bank_name as buyer_bank_name', 'po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
                     'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','st.stl_no','m.clr_name'
                 )
+                ->distinct()
                 ->get();
 
             // dd(collect($file_data)->groupBy('order_id'));
@@ -1558,11 +1560,12 @@ class ExportEntryController extends Controller
             ->where([['sc.file_no_id', $file_id], ['po.export_status', '<>', 1],['po.sent_commercial',1]])
             ->orderBy('o.mr_order_entry_order_id', 'asc')
             ->select(
-                'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.country_fob as upx', DB::raw('(IFNULL(po.po_qty,0) - IFNULL(po.export_qty,0)) AS po_qty'),
+                'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', DB::raw('(IFNULL(po.po_qty,0) - IFNULL(po.export_qty,0)) AS po_qty'),
                 'byr.b_id as buyer_id', 'byr.b_name as buyer_name', 'sc.id as elc_id', 'sc.lc_contract_no as elc_no', 'sc.contract_issue_date as elc_date'
                 , 'ord.order_id', 'ord.order_code', 'b.bank_name', 'bb.bank_name as buyer_bank_name', 'po.carton_qty', 'po.carton_size', 'po.cbm',
                  'po.gross_weight', 'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','st.stl_no','m.clr_name'
             )
+            ->distinct()
             ->get();
         // dd(collect($file_data)->groupBy('order_id'));
         $data = new stdClass;
@@ -1789,7 +1792,7 @@ class ExportEntryController extends Controller
     }
 
     public function loding_advice_upload_file(Request $request)
-    { 
+    {
         $data['type'] = "error";
         $validator = Validator::make($request->all(), [
             'exp_file' => "mimes:docx,doc,pdf,xlsx,csv,jpeg,jpg,png|max:5000",
@@ -1804,7 +1807,7 @@ class ExportEntryController extends Controller
         try {
             // dd($request->all());
             $export_data = json_decode($request->export_data);
-           
+
             if ($request->hasFile("exp_file")) {
 
                 $folder = 'export/' . $export_data->invoice_no;
@@ -2609,12 +2612,12 @@ class ExportEntryController extends Controller
         // dd($export->packing_files);
         $export->packing_files_length = count($export->packing_files);
 
-        
-      
+
+
         // dd($export->packing_files);
 
         $export->loding_advice_file = CmUploadFile::where('subject_id', $id)->first();
-       
+
 
         return response()->json($export);
 

@@ -581,7 +581,7 @@
             let days = Math.floor((currentDate - startDate) / (24 * 60 * 60 * 1000));
             let weekNumber = Math.ceil(days / 7);
 
-            this.inputField.week_no = currentDate.getFullYear() + "-W" + weekNumber;
+           // this.inputField.week_no = currentDate.getFullYear() + "-W" + weekNumber;
         },
         computed: {
             filteredPoData: function () {

@@ -30,7 +30,6 @@ class VesselBookingController extends Controller
         $countryArray = $vesselBookingDetails->po->po_delivery_country !=null? $getCountry[$vesselBookingDetails->po->po_delivery_country]:'' ;
         $country[] = $countryArray;
         }
-
         $item->country = implode(",",array_unique($country));
         return $item;
     });
@@ -212,13 +211,13 @@ class VesselBookingController extends Controller
             $unit = $request->unit;
             $buyer = $request->buyer;
             $po_id = $request->has('po_no') && !empty($request->po_no) ? $request->po_no : [];
-
+           
 
             if($request->date_type==1){
-                $from_date=date("Y-m-d", strtotime($request->week));
-                $to_date=date( "Y-m-d", strtotime( $from_date."+ 6 day"));
+                $from_date = $request->week ? date("Y-m-d", strtotime($request->week)) : null;
+                $to_date = $from_date ? date( "Y-m-d", strtotime( $from_date."+ 6 day")) : null;
             }
-
+            
             $po = DB::table('mr_purchase_order AS a')
             ->leftJoin('mr_order_entry AS b', 'a.mr_order_entry_order_id', 'b.order_id')
             ->join('mr_season AS se', 'b.mr_season_se_id', 'se.se_id')

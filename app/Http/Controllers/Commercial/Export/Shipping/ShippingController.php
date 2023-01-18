@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Commercial\Export\Shipping;
 use App\Http\Controllers\Controller;
 use DB;
 use Illuminate\Http\Request;
+use App\Models\Commercial\Export\StuffingLocation;
 
 class ShippingController extends Controller
 {
@@ -21,8 +22,16 @@ class ShippingController extends Controller
             ->join('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
             ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
             ->orderBy('e.id', 'DESC')
-            ->select('e.*', 's.lc_contract_no as elc_no', 's.contract_issue_date as elc_date', 'f.file_no', 'b.id as bank_id', 'b.bank_name'
-                , 'byr.b_id', 'byr.b_name')
+            ->select(
+                'e.*',
+                's.lc_contract_no as elc_no',
+                's.contract_issue_date as elc_date',
+                'f.file_no',
+                'b.id as bank_id',
+                'b.bank_name',
+                'byr.b_id',
+                'byr.b_name'
+            )
             ->get();
         return view('commercial.export.shipping.index', compact('data'));
     }
@@ -77,6 +86,7 @@ class ShippingController extends Controller
             $data['type'] = 'success';
             $data['hub'] = DB::table('mbmcomm.setup_export_hub_name')->get();
             $data['container'] = DB::table('mbmcomm.export_child_container')->where('export_master_id', $id)->select('container_no as container_number', 'size as container_size', 'container_sl', 'qty as container_qty')->get();
+            $data['stuffing_location'] = StuffingLocation::get();
             return $data;
         } catch (\Exception $e) {
             $data['message'][] = $e->getMessage();

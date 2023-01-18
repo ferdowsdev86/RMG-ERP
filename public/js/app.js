@@ -21988,7 +21988,8 @@ __webpack_require__.r(__webpack_exports__);
         feeder_vessel: null,
         shipping_co: null,
         container: [],
-        feeder_mode: ""
+        feeder_mode: "",
+        staffing_location: null
       },
       feeder_modes: ["Collect", "Prepaid"],
       import_fabric_from_epz: false
@@ -22001,7 +22002,7 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.voyage = this.resultData.value.voyage;
     this.inputField.staffing_dt = this.resultData.value.staffing_date;
     this.inputField.vsl_berth = this.resultData.value.vessel_berth;
-    this.inputField.staffing_location = this.resultData.value.staffing_location;
+    this.inputField.staffing_location = this.resultData.value.staffing_location ? parseInt(this.resultData.value.staffing_location) : null;
     this.inputField.bl_no = this.resultData.value.bl_no;
     this.inputField.bl_date = this.resultData.value.bl_date;
     this.inputField.insurance_charge = this.resultData.value.insurance_charge;
@@ -22367,8 +22368,7 @@ __webpack_require__.r(__webpack_exports__);
     var currentDate = new Date();
     var startDate = new Date(currentDate.getFullYear(), 0, 1);
     var days = Math.floor((currentDate - startDate) / (24 * 60 * 60 * 1000));
-    var weekNumber = Math.ceil(days / 7);
-    this.inputField.week_no = currentDate.getFullYear() + "-W" + weekNumber;
+    var weekNumber = Math.ceil(days / 7); // this.inputField.week_no = currentDate.getFullYear() + "-W" + weekNumber;
   },
   computed: {
     filteredPoData: function filteredPoData() {
@@ -125395,43 +125395,29 @@ var render = function render() {
       "for": "shipping_co"
     }
   }, [_vm._v("Shipping Co.")])], 1), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label mb-1"
-  }, [_c("textarea", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.staffing_location,
-      expression: "inputField.staffing_location"
-    }],
-    staticStyle: {
-      "border-radius": "6px",
-      border: "1px solid  #d7dbda",
-      height: "35px",
-      "border-color": "#d7dbda",
-      width: "100%",
-      padding: "5px 12px"
-    },
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
     attrs: {
-      id: "staffing_location",
-      placeholder: "Enter Staffing Location",
-      autocomplete: "off",
-      rows: "1"
+      options: Object.values(_vm.resultData.stuffing_location),
+      label: "address",
+      reduce: function reduce(stuffing) {
+        return stuffing.id;
+      },
+      placeholder: "Choose Staffing Location...."
     },
-    domProps: {
-      value: _vm.inputField.staffing_location
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "staffing_location", $event.target.value);
-      }
+    model: {
+      value: _vm.inputField.staffing_location,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "staffing_location", $$v);
+      },
+      expression: "inputField.staffing_location"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "staffing_location"
     }
-  }, [_vm._v("Staffing Location")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Stuffing Location")])], 1), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{

@@ -144,16 +144,18 @@
                                     </div>
                                     <div class="col-md-3 px-1">
                                         <div class="form-group m-0 has-float-label select-search-group">
-                                            <v-select v-model="query.sender_ids" multiple :options="Object.values(attributes.sender_list)"
-                                                label="name" :reduce="(sender) => sender.id"
+                                            <v-select v-model="query.sender_ids" multiple
+                                                :options="Object.values(attributes.sender_list)" label="name"
+                                                :reduce="(sender) => sender.id"
                                                 placeholder="Choose Sender..."></v-select>
                                             <label for="sender_id">Sender</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 px-1">
                                         <div class="form-group m-0 has-float-label select-search-group">
-                                            <v-select v-model="query.country_ids" multiple :options="Object.values(attributes.country_list)"
-                                                label="cnt_name" :reduce="(country) => country.cnt_id"
+                                            <v-select v-model="query.country_ids" multiple
+                                                :options="Object.values(attributes.country_list)" label="cnt_name"
+                                                :reduce="(country) => country.cnt_id"
                                                 placeholder="Choose Country..."></v-select>
                                             <label for="country_id">Country</label>
                                         </div>
@@ -212,8 +214,7 @@
                                 style="position: absolute; right: 285px; top: 12px"><i
                                     class="ace-icon fa fa-share-square-o "></i>Return to Merchandiser</button>
                             <button v-if="inputField.po_id.length > 0" type="button" class="btn btn-primary btn-sm"
-                                @click="poDownload"
-                                style="position: absolute; right: 147px; top: 12px"><i
+                                @click="poDownload" style="position: absolute; right: 147px; top: 12px"><i
                                     class="ace-icon fa fa-download "></i>Download PO</button>
                         </div>
                     </div>
@@ -339,7 +340,8 @@
                                             <td class="text-center">{{ item.unit_price_po }}</td>
                                             <td class="text-center"
                                                 v-bind:style="[item.comments == 'Price Ok' ? {} : { 'background-color': 'lightyellow' }]">
-                                                <b>{{ item.comments }}</b></td>
+                                                <b>{{ item.comments }}</b>
+                                            </td>
                                             <td class="text-center">{{ item.vendor_code }}</td>
                                             <td class="text-center">{{ item.ex_fty_date }}</td>
 
@@ -454,7 +456,7 @@ export default {
     methods: {
         getData() {
             this.loader = true;
-            this.tableData=[];            
+            this.tableData = [];
             this.inputField.po_id = [];
             this.inputField.po_all_check = false;
             const query = $.param(this.query);
@@ -494,7 +496,7 @@ export default {
                 from_date: "",
                 to_date: "",
             };
-            this.tableData=[];            
+            this.tableData = [];
             this.inputField.po_id = [];
             this.inputField.po_all_check = false;
             this.pagination = {
@@ -596,20 +598,22 @@ export default {
                     this.inputField.po_id, { responseType: "blob" }
                 )
                 .then((response) => {
-                    console.log(response.data);
-                    const blob = new Blob([response.data], {type:'application/zip'});
+                    const blob = new Blob([response.data], { type: 'application/zip' });
                     const link = document.createElement("a");
                     link.href = URL.createObjectURL(blob);
                     link.download = 'po.zip';
                     link.click();
                     URL.revokeObjectURL(link.href);
-
                 });
         },
 
     },
 };
 </script>
-<style>
-
+<style scoped>
+tr>th:first-child,
+tr>td:first-child {
+    position: sticky !important;
+    left: 0;
+}
 </style>

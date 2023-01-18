@@ -20951,7 +20951,6 @@ __webpack_require__.r(__webpack_exports__);
       axios.post("/commercial/export/shipment_schedule_data/po_download", this.inputField.po_id, {
         responseType: "blob"
       }).then(function (response) {
-        console.log(response.data);
         var blob = new Blob([response.data], {
           type: 'application/zip'
         });

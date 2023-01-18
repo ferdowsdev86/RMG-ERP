@@ -67674,6 +67674,9 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         'key': 4,
         'value': 'PO Actual Shipment'
+      }, {
+        'key': 5,
+        'value': 'D8 with pack and hold'
       }],
       tableData: [],
       showAttributes: {
@@ -304307,7 +304310,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-table td[data-v-c3148634]{\r\n    white-space:nowrap;\n}\n.modal-open .apps-modal .request-dialog[data-v-c3148634] {\r\n    max-width: 100%;\r\n    width: 100%;\r\n    left: 0;\r\n    top: 10px;\r\n    border-radius: 15px;\n}\r\n", ""]);
+exports.push([module.i, "\n.custom-table td[data-v-c3148634]{\n    white-space:nowrap;\n}\n.modal-open .apps-modal .request-dialog[data-v-c3148634] {\n    max-width: 100%;\n    width: 100%;\n    left: 0;\n    top: 10px;\n    border-radius: 15px;\n}\n", ""]);
 
 // exports
 

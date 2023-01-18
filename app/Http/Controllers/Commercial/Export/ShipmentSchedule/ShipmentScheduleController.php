@@ -14,6 +14,8 @@ use App\Http\Resources\Merchandise\ShipmentScheduleResource;
 use App\Notifications\Commercial\ShipmentSchedulePoReturn;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\ShipmentSchedulePoReturnMail;
+use Illuminate\Support\Facades\File;
+use ZipArchive;
 
 class ShipmentScheduleController extends Controller
 {
@@ -29,7 +31,9 @@ class ShipmentScheduleController extends Controller
                                     ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
                                     ->select('order_id','order_code')
                                     ->get();
-        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->whereNotNull('po_no')->whereNotNull('po_qty')->where('sent_commercial',1)->get();
+        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id', 'po_no', 'sent_by')->whereNotNull('po_no')->whereNotNull('po_qty')->where('sent_commercial',1)->get();
+        $data['sender_list']=User::whereIn('id',$data['po_list']->pluck('sent_by')->unique())->get();
+        $data['country_list'] = country_by_id();
         return view('commercial.export.shipment_schedule.index', compact('data'));
     }
 
@@ -74,6 +78,8 @@ class ShipmentScheduleController extends Controller
             $style = $request->has('style') && !empty($request->style) ? $request->style : [];
             $order = $request->has('order') && !empty($request->order) ? $request->order : [];
             $po_id = $request->has('po_id') && !empty($request->po_id) ? $request->po_id : [];
+            $sender_ids = $request->has('sender_ids') && !empty($request->sender_ids) ? $request->sender_ids : [];
+            $country_ids = $request->has('country_ids') && !empty($request->country_ids) ? $request->country_ids : [];
             // dd($request->all());
             // dd($unit, $buyer,$brand,$style,$order,$po_id);
             // dd(PurchaseOrder::where('sent_commercial',1)->paginate(15));
@@ -114,6 +120,7 @@ class ShipmentScheduleController extends Controller
                 'g.cm',
                 'g.buyer_fob as fob',
                 'c.stl_smv as smv',
+                'u.name as sender_name',
                 DB::raw('(CASE 
                 WHEN b.order_month = "1" THEN "January"
 				WHEN b.order_month = "2" THEN "February"
@@ -166,12 +173,17 @@ class ShipmentScheduleController extends Controller
             ->when(count($po_id) > 0, function($q) use ($po_id){
                 $q->whereIn('a.po_id',$po_id);
             })
+            ->when(count($country_ids) > 0, function($q) use ($country_ids){
+                $q->whereIn('a.po_delivery_country',$country_ids);
+            })
+            ->when(count($sender_ids) > 0, function($q) use ($sender_ids){
+                $q->whereIn('a.sent_by',$sender_ids);
+            })
             ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                 $q->whereBetween('a.po_ex_fty',[$from_date,$to_date]);
             })
             ->orderByDesc('a.po_ex_fty')
             ->orderByDesc('a.po_id');
-
 
             $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
             ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
@@ -200,77 +212,78 @@ class ShipmentScheduleController extends Controller
 
       
  
-            if($limit == -1 || $request->excel == 'download')
-            {
-               $po_data = $po_data->get();
-               $po_data = collect($po_data)->map(function ($q, $key)use($sales_contact_info) {
-     
-                     $order_bom_costing_booking = DB::table('mr_order_bom_costing_booking as mro')
-                     ->select('ar.art_name','mrs.sup_name','mrc.cnt_name')
-                     ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
-                     ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
-                     ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
-                     ->where('order_id',$q->order_id)
-                     ->where('mr_material_category_mcat_id',1)
-                     ->orderBy('order_id', 'asc')
-                     ->first();
-         
-                     $q->article = $order_bom_costing_booking->art_name;
-                     $q->sup_name = $order_bom_costing_booking->sup_name;
-                     $q->cnt_name = $order_bom_costing_booking->cnt_name;
-                     
-                     $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
-                     $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
-                     return $q;
-                 });
-
-                $data['total_po_qty'] = collect($po_data)->sum('po_qty');
-                $data['total_cm'] = collect($po_data)->sum('cm');
-                $data['total_wash'] = collect($po_data)->sum('wash');
-                $data['total_fob'] = collect($po_data)->sum('fob');
-                $data['unit'] = count($po_data) > 0 ? rtrim(implode(', ',collect($po_data)->pluck('unit')->unique()->all()),',') : '';
-            }else{
-               $po_data = $po_data->paginate($limit);
-               $po_data->getCollection()->transform(function ($q, $key)use($sales_contact_info) {
-                $order_bom_costing_booking = DB::table('mr_order_bom_costing_booking as mro')
-                ->select('ar.art_name','mrs.sup_name','mrc.cnt_name')
-                ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
-                ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
-                ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
-                ->where('order_id',$q->order_id)
-                ->where('mr_material_category_mcat_id',1)
-                ->orderBy('order_id', 'asc')
-                ->first();
+            // if($limit == -1 || $request->excel == 'download')
+            // {
+            $po_data = $po_data->get();
+            $po_data = collect($po_data)->map(function ($q, $key)use($sales_contact_info) {
     
-                $q->article = $order_bom_costing_booking->art_name;
-                $q->sup_name = $order_bom_costing_booking->sup_name;
-                $q->cnt_name = $order_bom_costing_booking->cnt_name;
-                
-                $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
-                $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
-                return $q;
-            });
-
-               
-                $poData = tap($po_data,function($q){
-                    $collection = $q->getCollection();
-                    $q->total_po_qty =  collect($collection)->sum('po_qty');
-                    $q->total_cm =  collect($collection)->sum('cm');
-                    $q->total_wash =  collect($collection)->sum('wash');
-                    $q->total_fob =  collect($collection)->sum('fob');
-                    $q->total_fob =  collect($collection)->sum('fob');
-                    $q->unit = count($collection) > 0 ? rtrim(implode(', ',collect($collection)->pluck('unit')->unique()->all()),',') : '';
+                    $order_bom_costing_booking = DB::table('mr_order_bom_costing_booking as mro')
+                    ->select('ar.art_name','mrs.sup_name','mrc.cnt_name')
+                    ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
+                    ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
+                    ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
+                    ->where('order_id',$q->order_id)
+                    ->where('mr_material_category_mcat_id',1)
+                    ->orderBy('order_id', 'asc')
+                    ->first();
+        
+                    $q->article = $order_bom_costing_booking->art_name;
+                    $q->sup_name = $order_bom_costing_booking->sup_name;
+                    $q->cnt_name = $order_bom_costing_booking->cnt_name;
+                    
+                    $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
+                    $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
                     return $q;
                 });
 
+            $data['total_po_qty'] = collect($po_data)->sum('po_qty');
+            $data['total_cm'] = collect($po_data)->sum('cm');
+            $data['total_wash'] = collect($po_data)->sum('wash');
+            $data['total_fob'] = collect($po_data)->sum('fob');
+            $data['unit'] = count($po_data) > 0 ? rtrim(implode(', ',collect($po_data)->pluck('unit')->unique()->all()),',') : '';
+            // }
+            // else{
+            //    $po_data = $po_data->paginate($limit);
+            //    $po_data->getCollection()->transform(function ($q, $key)use($sales_contact_info) {
+            //     $order_bom_costing_booking = DB::table('mr_order_bom_costing_booking as mro')
+            //     ->select('ar.art_name','mrs.sup_name','mrc.cnt_name')
+            //     ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
+            //     ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
+            //     ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
+            //     ->where('order_id',$q->order_id)
+            //     ->where('mr_material_category_mcat_id',1)
+            //     ->orderBy('order_id', 'asc')
+            //     ->first();
+    
+            //     $q->article = $order_bom_costing_booking->art_name;
+            //     $q->sup_name = $order_bom_costing_booking->sup_name;
+            //     $q->cnt_name = $order_bom_costing_booking->cnt_name;
+                
+            //     $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
+            //     $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
+            //     return $q;
+            // });
+
+               
+            //     $poData = tap($po_data,function($q){
+            //         $collection = $q->getCollection();
+            //         $q->total_po_qty =  collect($collection)->sum('po_qty');
+            //         $q->total_cm =  collect($collection)->sum('cm');
+            //         $q->total_wash =  collect($collection)->sum('wash');
+            //         $q->total_fob =  collect($collection)->sum('fob');
+            //         $q->total_fob =  collect($collection)->sum('fob');
+            //         $q->unit = count($collection) > 0 ? rtrim(implode(', ',collect($collection)->pluck('unit')->unique()->all()),',') : '';
+            //         return $q;
+            //     });
+
               
 
-                $data['total_po_qty'] = $poData->total_po_qty;
-                $data['total_cm'] = $poData->total_cm;
-                $data['total_wash'] = $poData->total_wash;
-                $data['total_fob'] = $poData->total_fob;
-                $data['unit'] = $poData->unit;
-            }
+            //     $data['total_po_qty'] = $poData->total_po_qty;
+            //     $data['total_cm'] = $poData->total_cm;
+            //     $data['total_wash'] = $poData->total_wash;
+            //     $data['total_fob'] = $poData->total_fob;
+            //     $data['unit'] = $poData->unit;
+            // }
            
             
             if ($request->has('excel') && $request->excel == 'download') {
@@ -368,5 +381,28 @@ class ShipmentScheduleController extends Controller
             $data['message'] = $e->getMessage();
             return response($data);
         }
+    }
+    public function po_download(Request $request)
+    {
+        $poFiles=DB::table('mr_po_file')->whereIn('po_id',$request->all())->get();
+
+        $fileName = 'assets/files/po/po.zip';
+        File::delete(public_path($fileName));
+        $zip      = new ZipArchive;
+        if ($zip->open(public_path($fileName), ZipArchive::CREATE) === TRUE) {
+          foreach ($poFiles as $key => $piFile) {
+            $filepath = public_path($piFile->file);
+            if (File::exists($filepath)) {
+              $zip->addFile($filepath, ($key + 1) . '-' . last(explode("/", $filepath)));
+            }
+          }
+          $zip->close();
+        }
+        if (File::exists(public_path($fileName))) {
+        //   return response()->download(public_path($fileName));
+            return File::get(public_path($fileName));
+        }
+        // toastr()->error('File not Found');
+        // return back();
     }
 }

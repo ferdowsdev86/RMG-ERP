@@ -23,6 +23,9 @@
                             <th style="border:1px solid #ccc !important;text-align:center;"><b>FOB Value</b></th>
                             <th style="border:1px solid #ccc !important;text-align:center;"><b>Expected Payment Received Amount</b></th>
                             <th style="border:1px solid #ccc !important;text-align:center;"><b>B2B Liability</b></th>
+                            @if (auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole(['Commercial Admin']))
+                            <th style="border:1px solid #ccc !important;text-align:center;"><b>Oracle B2B Liability</b></th>
+                            @endif
                             <th style="border:1px solid #ccc !important;text-align:center;"><b>Opening DAD Balance</b></th>
                             <th style="border:1px solid #ccc !important;text-align:center;"><b>Monthly Expense</b></th>
                             <th style="border:1px solid #ccc !important;text-align:center;"><b>Month End Balance</b></th>
@@ -37,6 +40,9 @@
                                 <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d['fob_value']}}</td>
                                 <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d['expected_receive_amount']}}</td>
                                 <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d['payable_amount']}}</td>
+                                @if (auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole(['Commercial Admin']))
+                                <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d['oracle_payable_amount']}}</td>
+                                @endif
                                 <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d['opening_dad_balance']}}</td>
                                 <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d['expense_amount']}}</td>
                                 <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d['current_balance']}}</td>
@@ -48,6 +54,9 @@
                             <td style="border:1px solid #ccc !important;text-align:right;"><b>$ {{$data->total_fob_value}}</b></td>
                             <td style="border:1px solid #ccc !important;text-align:right;"><b>$ {{$data->total_expected_receive_amount}}</b></td>
                             <td style="border:1px solid #ccc !important;text-align:right;"><b>$ {{$data->total_btb_payable_amount}}</b></td>
+                            @if (auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole(['Commercial Admin']))
+                            <td style="border:1px solid #ccc !important;text-align:right;"><b>$ {{$data->total_oracle_btb_payable_amount}}</b></td>
+                            @endif
                             <td style="border:1px solid #ccc !important;"></td>
                             <td style="border:1px solid #ccc !important;text-align:right;"><b>$ {{$data->total_expense_amount}}</b></td>
                             <td style="border:1px solid #ccc !important;"></td>

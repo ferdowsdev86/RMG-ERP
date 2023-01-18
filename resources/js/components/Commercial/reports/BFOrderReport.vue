@@ -81,11 +81,11 @@
                                         <td :rowspan="data.total_po" v-if="k == 0" class="text-center">{{ data.order_delivery_date }}</td>
                                         <td :rowspan="data.total_po" v-if="k == 0" class="text-center"></td>
                                         <!-- <td :rowspan="data.total_po" v-if="k == 0" class="text-right">{{ data.order_fob }}</td> -->
-                                        <td :rowspan="data.total_po" v-if="k == 0" class="text-right">{{ parseFloat(data.order_value).toFixed(2) }}</td>
+                                        <td :rowspan="data.total_po" v-if="k == 0" class="text-right">$ {{ parseFloat(data.order_value).toFixed(2) }}</td>
                                         <td>{{ po.erp_po }}</td>
                                         <td class="text-center">{{ po.exqty }}</td>
                                         <td class="text-center">{{ po.exp_date }}</td>
-                                        <td class="text-right">{{ parseFloat(po.po_value).toFixed(2) }}</td>
+                                        <td class="text-right">$ {{ parseFloat(po.po_value).toFixed(2) }}</td>
                                     </tr>
                                 </template>
                                 <template v-else>
@@ -97,7 +97,7 @@
                                         <td class="text-center">{{ data.order_delivery_date }}</td>
                                         <td class="text-center">{{ data.exp_date }}</td>
                                         <!-- <td class="text-right">{{ data.order_fob }}</td> -->
-                                        <td class="text-right">{{ parseFloat(data.order_value).toFixed(2) }}</td>
+                                        <td class="text-right">$ {{ parseFloat(data.order_value).toFixed(2) }}</td>
                                         <td></td>
                                         <td></td>
                                         <td></td>

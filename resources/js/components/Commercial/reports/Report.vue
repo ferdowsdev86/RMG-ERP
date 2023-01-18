@@ -1190,7 +1190,7 @@
                                     <table class="table table-bordered table-hover table-head bfr-table" border="1" cellpadding="5">
                                         <tbody>
                                             <tr v-if="resultData.data.length === 0">
-                                                <td colspan="10">
+                                                <td :colspan="resultData.role ? 11 : 10">
                                                     <p class="text-center">
                                                         No Data Found!
                                                     </p>
@@ -1203,6 +1203,7 @@
                                                     <td style="text-align:center;"><b>FOB Value</b></td>
                                                     <td style="text-align:center;"><b>Expected Payment Received Amount</b></td>
                                                     <td style="text-align:center;"><b>B2B Liability</b></td>
+                                                    <td style="text-align:center;" v-if="resultData.role"><b>Oracle B2B Liability</b></td>
                                                     <td style="text-align:center;"><b>Opening DAD Balance</b></td>
                                                     <td style="text-align:center;"><b>Monthly Expense</b></td>
                                                     <td style="text-align:center;"><b>Month End Balance</b></td>
@@ -1214,6 +1215,7 @@
                                                         <td style="text-align:right;">$ {{data.fob_value}}</td>
                                                         <td style="text-align:right;cursor: pointer;" title="Click To See Order Details" @click="report_preview(data.start_date,data.end_date)">$ {{data.expected_receive_amount}}</td>
                                                         <td style="text-align:right;">$ {{data.payable_amount}}</td>
+                                                        <td style="text-align:right;" v-if="resultData.role">$ {{data.oracle_payable_amount}}</td>
                                                         <td style="text-align:right;">$ {{data.opening_dad_balance}}</td>
                                                         <td style="text-align:right;">$ {{data.expense_amount}}</td>
                                                         <td style="text-align:right;">$ {{data.current_balance}}</td>
@@ -1225,6 +1227,7 @@
                                                     <td style="text-align:right;"><b>$ {{resultData.total_fob_value}}</b></td>
                                                     <td style="text-align:right;"><b>$ {{resultData.total_expected_receive_amount}}</b></td>
                                                     <td style="text-align:right;"><b>$ {{resultData.total_btb_payable_amount}}</b></td>
+                                                    <td style="text-align:right;" v-if="resultData.role"><b>$ {{resultData.total_oracle_btb_payable_amount}}</b></td>
                                                     <td></td>
                                                     <td style="text-align:right;"><b>$ {{resultData.total_expense_amount}}</b></td>
                                                     <td></td>

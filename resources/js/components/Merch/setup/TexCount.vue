@@ -98,8 +98,8 @@
 
                                     <div class="col-6">
                                         <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                            <input type="number" class="form-control" id="decode_price" v-model="fields.decode_price" placeholder="Decode Price" autocomplete="off" />
-                                            <label for="decode_price">Decode Price</label>
+                                            <input type="number" class="form-control" id="dcore_price" v-model="fields.dcore_price" placeholder="dcore Price" autocomplete="off" />
+                                            <label for="dcore_price">dcore Price</label>
                                         </div>
                                     </div>
                                 </div>
@@ -131,7 +131,7 @@
                     tex_name: "",
                     length: "",
                     price: "",
-                    decode_price: "",
+                    dcore_price: "",
                 },
                 fieldsEdit: {
                     supplier_id: "",
@@ -139,7 +139,7 @@
                     tex_name: "",
                     length: "",
                     price: "",
-                    decode_price: "",
+                    dcore_price: "",
                 },
                 search: "",
                 headers: [
@@ -194,8 +194,8 @@
                         divider: true,
                     },
                     {
-                        text: "Decode Price",
-                        value: "decode_price",
+                        text: "dcore Price",
+                        value: "dcore_price",
                         align: "center",
                         //   width: "25%",
                         filterable: true,
@@ -243,7 +243,7 @@
                     tex_name: "",
                     length: "",
                     price: "",
-                    decode_price: "",
+                    dcore_price: "",
                 };
                 this.dialog = true;
                 this.modalType = "Add";
@@ -256,7 +256,7 @@
                     tex_name: "",
                     length: "",
                     price: "",
-                    decode_price: "",
+                    dcore_price: "",
                 };
                 this.dialogDelete = true;
                 this.fields.id = data.id;
@@ -283,12 +283,12 @@
             },
             editTexCount(data, k) {
                 this.fields.supplier_id = parseInt(data.supplier_id);
-                this.fields.b_id = data.b_id;
+                this.fields.b_id = parseInt(data.b_id);
                 this.fields.id = data.id;
                 this.fields.tex_name = data.tex_name;
                 this.fields.length = data.length;
                 this.fields.price = data.price;
-                this.fields.decode_price = data.decode_price;
+                this.fields.dcore_price = data.dcore_price;
                 this.fields.index = k;
                 this.dialog = true;
                 this.modalType = "Update";
@@ -309,14 +309,14 @@
                             this.filteredData[k].buyer = response.data.value.buyer;
                             this.filteredData[k].b_id = response.data.value.b_id;
                             this.filteredData[k].supplier_id = response.data.value.supplier_id;
-                            this.filteredData[k].decode_price = response.data.value.decode_price;
+                            this.filteredData[k].dcore_price = response.data.value.dcore_price;
                             this.fields = {
                                 supplier_id: "",
                                 b_id: "",
                                 tex_name: "",
                                 length: "",
                                 price: "",
-                                decode_price: "",
+                                dcore_price: "",
                             };
                         }
 

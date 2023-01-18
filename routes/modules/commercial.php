@@ -174,6 +174,7 @@ Route::get('commercial/export/po-download/{id}', 'Commercial\Export\PO\POControl
 Route::get('commercial/export/shipment_schedule', 'Commercial\Export\ShipmentSchedule\ShipmentScheduleController@index');
 Route::get('commercial/export/shipment_schedule_data', 'Commercial\Export\ShipmentSchedule\ShipmentScheduleController@report_data');
 Route::post('commercial/export/shipment_schedule_data/return_to_merch/', 'Commercial\Export\ShipmentSchedule\ShipmentScheduleController@returnToMerch');
+Route::post('commercial/export/shipment_schedule_data/po_download/', 'Commercial\Export\ShipmentSchedule\ShipmentScheduleController@po_download');
 
 Route::get('commercial/export/sales_contract/sales_contract_list', 'Commercial\Export\Salescontract\SalesContractController@salesContractList');
 Route::get('commercial/export/sales_contract/scbg-letter/{id}', 'Commercial\Export\Salescontract\SalesContractController@scbg_letter');

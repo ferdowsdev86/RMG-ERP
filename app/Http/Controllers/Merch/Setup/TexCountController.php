@@ -51,7 +51,7 @@ class TexCountController extends Controller
             "length" => "required",
             "price" => "required",
             "b_id" => "required",
-            "decode_price" => "required",
+            "dcore_price" => "required",
         
         ]);
 
@@ -131,7 +131,7 @@ class TexCountController extends Controller
             "length" => "required",
             "price" => "required",
             "b_id" => "required",
-            "decode_price" => "required",
+            "dcore_price" => "required",
         ]);
 
         if ($validator->fails()) {
@@ -141,7 +141,7 @@ class TexCountController extends Controller
             return $data;
         }
         else{
-            if(DB::table('mr_tex_count')->where([['b_id',$request->b_id],['decode_price',$request->decode_price],['tex_name',$request->tex_name],['supplier_id',$request->supplier_id],['id','<>',$id]])->exists())
+            if(DB::table('mr_tex_count')->where([['b_id',$request->b_id],['dcore_price',$request->dcore_price],['tex_name',$request->tex_name],['supplier_id',$request->supplier_id],['id','<>',$id]])->exists())
             {
                 $data["message"] = "This record already used!";
                 return $data;

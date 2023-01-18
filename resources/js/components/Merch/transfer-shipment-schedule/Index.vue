@@ -151,8 +151,8 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                
-                                                
+
+
                                             </div>
                                         </div>
                                     </div>
@@ -179,7 +179,7 @@
                                                 </v-select>
                                                 <label for="report_type">Report Type </label>
                                             </div>
-                                            
+
                                         </div>
                                     </div>
                                 </div>
@@ -249,7 +249,7 @@
                                     </div>
                                     <!-- End :: PO Number Input Box -->
                                 </div>
-                                
+
                             </div>
                         </div>
                     </div>
@@ -310,7 +310,7 @@
                             <button v-if="search_params.report_type === 2 && po_id.length > 0" type="button" @click="dialogConfirm = true" class="btn btn-primary btn-sm" ><i class="ace-icon fa fa-share-square-o "></i> Send To Commercial</button>
                             <button v-if="search_params.report_type === 1 && po_id.length > 0" type="button" @click="dialogRequest" class="btn btn-primary btn-sm" ><i class="ace-icon fa fa-share-square-o "></i> Request To Commercial</button>
                         </div>
-                        
+
                         <div class="col-md-12 px-0">
                             <table class="table table-borderless "  style= "width:100%;">
                                 <tr>
@@ -332,7 +332,7 @@
                                             <label for="searchStyle" >Style: </label>
                                         </div>
                                     </td>
-                                    
+
                                     <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
                                             <input id="seasonPO" type="text" class="text form-control" placeholder="PO No" v-model="searchPO" @input="updateCheckall">
@@ -375,7 +375,7 @@
                                         <th class="capitalize cursor-pointer text-center">cm</th>
                                         <th class="capitalize cursor-pointer text-center">Unit Price</th>
                                         <th class="capitalize cursor-pointer text-center">Remarks</th>
-                                        <th class="capitalize cursor-pointer text-center">Carton Qty</th>
+                                        <th class="capitalize cursor-pointer text-center">Per Carton Qty</th>
                                         <th class="capitalize cursor-pointer text-center">Carton Size</th>
                                         <th class="capitalize cursor-pointer text-center">Month</th>
                                         <th class="capitalize cursor-pointer text-center">Year</th>
@@ -393,7 +393,7 @@
                                         <th class="capitalize cursor-pointer text-center">Vendor&nbsp;Code</th>
                                         <th class="capitalize cursor-pointer text-center">Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
                                         <th class="capitalize cursor-pointer text-center">Created By</th>
-                                       
+
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -425,7 +425,7 @@
                                             </td>
                                             <td class="text-center">
                                                 <input type="text" :class="errors[`po_data.${i}.carton_qty`] ? 'is-invalid' : ''" v-model="item.carton_qty" :disabled="item.checked === '1' ? false : true" class="form-control text-right"  :id="'carton_qty_'+i" style="width:80px;" />
-                                                
+
                                             </td>
                                             <td class="text-center"><input type="text" :class="errors[`po_data.${i}.carton_size`] ? 'is-invalid' : ''" v-model="item.carton_size"  :disabled="item.checked === '1' ? false : true" class="form-control text-right"   :id="'carton_size_'+i" style="width:80px;" /></td>
                                             <td class="text-center">{{ item.order_month }}</td>
@@ -444,7 +444,7 @@
                                             <td class="text-center">{{item.vendor_code }}</td>
                                             <td class="text-center">{{ item.ex_fty_date }}</td>
                                             <td class="text-center">{{ item.created_by }}</td>
-                                          
+
                                         </tr>
                                     </template>
                                 </tbody>
@@ -516,13 +516,14 @@ export default {
                 {'key':2,'value':'Price Not OK'},
                 {'key':3,'value':'PO Split'},
                 {'key':4,'value':'PO Actual Shipment'},
+                {'key':5,'value':'D8 with pack and hold'},
             ],
             tableData:[],
             showAttributes: {
                 unit: { show: false },
                 buyer: { show: false },
             },
-            
+
             search_params: {
                 unit: [],
                 buyer: [],
@@ -562,7 +563,7 @@ export default {
                     return [value];
                 }
             );
-            
+
             if ((this.searchOrder && this.searchOrder.lenght != 0) ||
              (this.searchStyle && this.searchStyle.lenght != 0)  ||
              (this.searchBrand && this.searchBrand.lenght != 0) ||
@@ -594,7 +595,7 @@ export default {
                             this.searchSalesContract.toLowerCase().trim()))
                     );
                 });
-            }  
+            }
             return resultArray;
         },
     },
@@ -719,8 +720,8 @@ export default {
             }else{
                 $.notify('Select buyer first','error');
             }
-          
-            
+
+
             if(flag === true)
             {
                 this.loader = true;
@@ -728,7 +729,7 @@ export default {
                 this.po_id = [];
                 this.isCheckAll = false;
                 axios.post('/merch/transfer-shipment-schedule/report-data',this.search_params)
-                .then(response => { 
+                .then(response => {
                     if(response.data.type === 'success')
                     {
                         this.tableData = response.data.value;
@@ -739,7 +740,7 @@ export default {
 			                    scrollTop: $("#shipmentSchedule").offset().top
 			                }, 2000);
 	                  	}, 400);
-                    
+
                     }else{
                         $.notify(response.data.message, response.data.type);
                     }
@@ -749,7 +750,7 @@ export default {
                     this.errors = true;
                 });
             }
-            
+
         },
 
         sendToCommercial(){
@@ -760,7 +761,7 @@ export default {
             }
             if(flag === 0){
                 axios.post('/merch/transfer-shipment-schedule/update-status',{po_data:this.tableData,search_data:this.search_params})
-                .then(response => { 
+                .then(response => {
                     // console.log(response.data)
                     if(response.data.status === true)
                     {
@@ -789,7 +790,7 @@ export default {
                         this.dialogConfirm = false;
                     }
                     $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
-                    
+
                 })
                 .catch(error => {
                     console.log(error);
@@ -797,7 +798,7 @@ export default {
                 });
             }
         },
-        
+
     }
 };
 </script>

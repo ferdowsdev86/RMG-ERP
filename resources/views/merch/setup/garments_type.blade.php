@@ -68,6 +68,7 @@
                                     <th>Garment Type</th>
                                     <th>Product Type</th>
                                     <th>Remarks</th>
+                                    <th>Status</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
@@ -79,7 +80,7 @@
                                     <td id="gmt-name-{{ $garment->gmt_id }}">{!! $garment->gmt_name !!}</td>
                                     <td id="prd-type-name-{{ $garment->gmt_id }}">{{ $garment->prd_type_name }}</td>
                                     <td id="gmt-remarks-{{ $garment->gmt_id }}">{{ $garment->gmt_remarks }}</td>
-
+                                    <td>{{ $garment->status == 1?'Active':'Inactive'}}</td>
                                     <td width="20%">
                                         <div class="btn-group">
                                             <a type="button" class='btn btn-sm btn-primary text-white garments-update' title="Update" data-gmtname="{{ $garment->gmt_name }}" data-id="{{ $garment->gmt_id }}" data-prdtype="{{ $garment->prd_id }}" data-gmtremark="{{ $garment->gmt_remarks }}" id="sample-click-{{ $garment->gmt_id }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a>

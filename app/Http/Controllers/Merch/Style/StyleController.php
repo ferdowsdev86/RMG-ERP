@@ -3998,8 +3998,9 @@ class StyleController extends Controller
         ]);
         $validator = Validator::make($request->all(), [
             "style_id" => "required",
-            "stl_no" =>
-                "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
+            "prd_type_id" => "required",
+            "gmt_id" => "required",
+            "stl_no" => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
         ]);
         if ($validator->fails()) {
             $failedRules = $validator->failed();
@@ -4010,7 +4011,7 @@ class StyleController extends Controller
                     ->withInput()
                     ->with(
                         "error",
-                        "This value Buyer,Style Referance,Style Type, Product Type,Season already exists!"
+                        "This value Buyer,Style Reference,Style Type, Product Type,Season already exists!"
                     );
             } else {
                 return back()

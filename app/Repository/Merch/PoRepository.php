@@ -41,11 +41,16 @@ class PoRepository implements PoInterface
         $remark = $params['summery']['remarks']??'';
         if ($getPo != null) {
             if((int)$buyerId == 68){
-                if($getPo->sent_commercial == 1){
+                if($getPo->sent_commercial == 1 && $getPo->mr_order_entry_order_id == $params['summery']['order_id']){
                     $result['message'] = "This PO cannot be changed, because the PO has already been sent to Commercial - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $remark;
                     return $result;
                 }
-                return $this->poAutoUpdate($getPo, $params);
+                if($getPo->mr_order_entry_order_id == $params['summery']['order_id']){
+                    return $this->poAutoUpdate($getPo, $params);
+                }elseif($getPo->po_ex_fty == $params['summery']['po_ex_fty']){
+                    $result['message'] = "PO Already Exists - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'].' - '.$params['summery']['po_ex_fty']. ' - ' . $remark;
+                    return $result; 
+                }
             }else{
                $result['message'] = "PO Already Exists - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $remark;
                 return $result; 

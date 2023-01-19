@@ -114,17 +114,6 @@
                                         </template>
                                         <template v-else>
                                             <template v-for="(col, key) in columnSequence">
-<!--                                                <template v-if="col.name === 'ship_mode'">-->
-<!--                                                    <th :key="key"-->
-<!--                                                        style="background-color: #97d5dc; min-width: 180px"-->
-<!--                                                        class="capitalize text-center bg-gradient"-->
-<!--                                                        @click="sortBy(col.name)">-->
-<!--                                                        <span class="header_column">EPZ</span>-->
-<!--                                                    </th>-->
-<!--                                                </template>-->
-<!--                                                <template v-else-if="col.name === 'epz'">-->
-
-<!--                                                </template>-->
                                                 <template>
                                                     <th :key="key"
                                                         style="background-color: #97d5dc; min-width: 180px"
@@ -137,6 +126,9 @@
                                         </template>
                                         </thead>
                                         <tbody>
+
+<!--                                        Start Ship-mode Section-->
+
                                         <template v-if="monitoring_type === 'ship_mode_wise_report'">
                                             <template v-for="(ship_mode_data, ship_mode_name) in data">
                                                 <template v-for="(report_info, index) in ship_mode_data">
@@ -176,7 +168,10 @@
                                                         <tr>
                                                             <template v-for="(col, key2) in columnSequence">
                                                                 <template v-if="col.name === 'ship_mode'">
-
+                                                                    <td
+                                                                        :rowspan="countShipModeTotalContainer(ship_mode_data)"
+                                                                        v-if="(getIndexNumber(ship_mode_name) + index) === getIndexNumber(ship_mode_name)"
+                                                                    >{{ ship_mode_name }}</td>
                                                                 </template>
                                                                 <template v-else-if="col.name === 'container'">
                                                                     <td>
@@ -197,6 +192,12 @@
                                                 </template>
                                             </template>
                                         </template>
+
+<!--                                        End Ship-mode Section-->
+
+
+
+
                                         <template v-else>
                                             <template v-for="(ship_mode_data, ship_mode_name) in data">
                                                 <template v-for="(report_info, index) in ship_mode_data">

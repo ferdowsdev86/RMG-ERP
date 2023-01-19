@@ -14,9 +14,10 @@ class GarmentsTypeController extends Controller
 	// Show Style Type Form
     public function showForm()
     {
-    	$productList = ProductType::pluck("prd_type_name", "prd_type_id");
-    	$garments = GarmentsType::leftJoin("mr_product_type", "mr_product_type.prd_type_id", "=", "mr_garment_type.prd_id")
-    			->orderBy("gmt_name", "ASC")->get();
+    	$productList = ProductType::where('status', 1)->pluck("prd_type_name", "prd_type_id");
+    	$garments = GarmentsType::select('mr_garment_type.*', 'mr_product_type.prd_type_id', 'mr_product_type.prd_type_name')
+            ->leftJoin("mr_product_type", "mr_product_type.prd_type_id", "=", "mr_garment_type.prd_id")
+    		->orderBy("gmt_name", "ASC")->get();
     	return view("merch.setup.garments_type", compact("garments", "productList"));
     }
 
@@ -62,7 +63,7 @@ class GarmentsTypeController extends Controller
     // Show Edit From
     public function edit(Request $request)
     {
-    	$productList = ProductType::pluck("prd_type_name", "prd_type_id");
+    	$productList = ProductType::where('status', 1)->pluck("prd_type_name", "prd_type_id");
     	$garment = GarmentsType::where("gmt_id", $request->id)->first();
     	return view("merch.setup.garments_type_edit", compact("garment", "productList"));
     }

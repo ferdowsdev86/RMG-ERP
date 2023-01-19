@@ -217,16 +217,16 @@
                                             <label for="mr_brand_br_id">Brand</label>
                                         </div>
 
-                                        <div class="form-group has-float-label select-search-group">
+                                        <div class="form-group has-float-label select-search-group has-required">
 
-                                            {{ Form::select('prd_type_id', $productTypeList, $style->prd_type_id,
+                                            {{ Form::select('prd_type_id', $productTypeList, null,
                                             ['placeholder'=>'Select Product Type', 'class'=> 'col-xs-12 form-control',
                                             'id'=>'prd_type_id', 'data-validation' => 'required']) }}
                                             <label for="prd_type_id"> Product Type </label>
                                         </div>
 
-                                        <div class="form-group has-float-label select-search-group">
-                                            {{ Form::select('gmt_id', $garmentsTypeList, $style->gmt_id,
+                                        <div class="form-group has-float-label select-search-group has-required">
+                                            {{ Form::select('gmt_id', $garmentsTypeList, null,
                                             ['placeholder'=>'Select Garments Type', 'id'=>'gmt_id', 'class'=>
                                             'col-xs-12', 'data-validation' => 'required']) }}
                                             <label for="gmt_id"> Garments Type </label>
@@ -244,13 +244,15 @@
                                         </div>
 
                                         <div class="form-group has-float-label">
-                                            <label for="se_id"> Season </label>
-
+                                            
                                             <div class="row">
                                                 <div class="col-sm-9">
-                                                    {{ Form::select('se_id', $season, $style->mr_season_se_id,
-                                                    ['placeholder'=>'Please Select season', 'id'=>'se_id', 'class'=>
-                                                    'form-control', 'data-validation' => 'required']) }}
+                                                    <div class="form-group has-float-label select-search-group has-required">
+                                                        {{ Form::select('se_id', $season, $style->mr_season_se_id,
+                                                        ['placeholder'=>'Please Select season', 'id'=>'se_id', 'class'=>
+                                                        'form-control', 'data-validation' => 'required']) }}
+                                                        <label for="se_id"> Season </label>
+                                                    </div>
                                                 </div>
 
                                                 <div class="col-sm-3 pl-0">

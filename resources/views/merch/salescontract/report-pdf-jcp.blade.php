@@ -272,7 +272,7 @@
                   <tr>
                      <td style="width:80%">
                         <div  style="width: 100px;  height: 50px; " >
-                            <img src="{{ public_path('assets/commercial/images/signature/ceil_zahead.png')}}" width="100" height="50" alt="No Image">
+                            <img src="{{ public_path('assets/commercial/images/signature/zahead_original.png')}}" width="100" height="50" alt="No Image">
                         </div>
               
                         <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
@@ -280,7 +280,7 @@
 
                     <td style="width:20%   text-align: center; ">
                         <div  style="width: 100px;  height: 50px; " >
-                    
+                     <img src="{{ public_path('assets/commercial/images/signature/gsl_signature.png')}}" width="100" height="50" alt="No Image">
                         </div>
 
                         <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>

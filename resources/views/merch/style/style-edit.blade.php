@@ -223,8 +223,7 @@
                                                 'placeholder' =>
                                                     'Please                                                                                                                                                                            Select Garments Type',
                                                 'id' => 'gmt_id',
-                                                'class' => 'form-control',
-                                                'required' => 'required',
+                                                'class' => 'form-control'
                                             ]) }}
                                             <label for="gmt_id"> Garments Type </label>
                                             @hasanyrole('Super Admin|Merch Admin')

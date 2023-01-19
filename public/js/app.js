@@ -22229,12 +22229,7 @@ __webpack_require__.r(__webpack_exports__);
     return {
       resultData: null,
       increment: 1,
-      filterNameInput: "",
       searchValue: "",
-      filterPhoneInput: "",
-      filterShortCodeInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
       vesselBookingModal: false,
       dialogDelete: false,
       dialog: false,
@@ -22389,26 +22384,6 @@ __webpack_require__.r(__webpack_exports__);
     filteredData: function filteredData() {
       var conditions = [];
 
-      if (this.filterShortCodeInput) {
-        if (this.filterNameInput) {
-          conditions.push(this.filterName);
-        }
-
-        if (this.filterPhoneInput) {
-          conditions.push(this.filterPhone);
-        }
-
-        conditions.push(this.filterShortCode);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
-
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
           return conditions.every(function (condition) {
@@ -22421,24 +22396,9 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    filterName: function filterName(item) {
-      var _item$bank_name;
-
-      return (_item$bank_name = item.bank_name) === null || _item$bank_name === void 0 ? void 0 : _item$bank_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
-    },
-    filterShortCode: function filterShortCode(item) {
-      var _item$short_code;
-
-      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$type;
-
-      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
-    },
     closeModel: function closeModel() {
       this.fields = {
-        good_handover_date: "",
+        good_handover_date: new Date().toJSON().slice(0, 10).replace(/-/g, "-"),
         shipping_name: "",
         shipping_line: "",
         booking_qty: 0,
@@ -22559,6 +22519,14 @@ __webpack_require__.r(__webpack_exports__);
         }).then(function (response) {
           if (response.data.type === "success") {
             console.log(response.data.value);
+            _this3.fields = {
+              good_handover_date: new Date().toJSON().slice(0, 10).replace(/-/g, "-"),
+              shipping_name: "",
+              shipping_line: "",
+              booking_qty: 0,
+              total_po: 0
+            };
+            _this3.po_data = [];
             _this3.po_data = response.data.value;
 
             if (response.data.value.length == 0) {
@@ -22566,6 +22534,8 @@ __webpack_require__.r(__webpack_exports__);
             }
           } else {
             _this3.po_data = [];
+
+            _this3.closeModel();
           }
         });
       }
@@ -22598,16 +22568,14 @@ __webpack_require__.r(__webpack_exports__);
           console.log(_this4.filteredData);
 
           if (response.data.status === true) {
-            _this4.filteredData.unshift(response.data.value);
-
-            _this4.closeModel();
+            window.location.reload(); // this.filteredData.unshift(response.data.value);
+            // this.closeModel();
           }
 
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       }
     },
-    searchCheckReset: function searchCheckReset() {},
     selectedPo: function selectedPo(po_id, po, element) {
       if (element.target.checked) {
         this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) + parseInt(po.po_qty));
@@ -127462,7 +127430,9 @@ var render = function render() {
     }
   }, [_c("table", {
     staticClass: "table table-sm table-bordered table-hover text-center"
-  }, [_c("thead", [_c("tr", [_c("th", {
+  }, [_c("thead", [_c("tr", {
+    staticClass: "sticky-top"
+  }, [_c("th", {
     staticStyle: {
       "background-color": "#e5faff"
     },

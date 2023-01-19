@@ -64,8 +64,8 @@
   </style>
 <body>
   <div id="header">
-   <h2 style="margin-bottom:3px;text-align: center;">JC PENNEY PURCHASING CORPORATION</h2>
-    <h4 style="text-align: center;margin-top:1px;"><u>6501 LEGACY DRIVE,PLANO, TX, U.S.A. 75024-3698</u></h4>
+   <h1 style="margin-bottom:3px;text-align: center;">Great Synergy Limited</h1>
+    {{-- <h4 style="text-align: center;margin-top:1px;"><u>6501 LEGACY DRIVE,PLANO, TX, U.S.A. 75024-3698</u></h4> --}}
   </div>
   <div id="footer">
    
@@ -110,7 +110,7 @@
                         <p style="font-size: 8px;"><b>BUYER:</b></p>
                      </td>
                      <td class="text-left" style="height: 9px !important;">
-                     <p style="font-size: 8px;"><b>JC PENNEY PURCHASING CORPORATION</b></p>
+                     <p style="font-size: 8px;"><b>Great Synergy Limited</b></p>
                      </td>
                      <td class="text-left" style="height: 9px !important;"> 
                        
@@ -125,7 +125,8 @@
                         <p style="font-size: 8px;"></p>
                      </td>
                      <td class="text-left" style="height: 9px !important;">
-                     <p style="font-size:8px;"><b>6501 LEGACY DRIVE, PLANO, TX,  U.S.A. 75024-3698.</b></p>
+                     <p style="font-size:8px;"><b>FLAT/RM-D, 8/F, MORRISON PLAZA, 9 MORRISON HILL ROAD, WANCHAI, HONG KONG.</b> <br>
+                     </p>
                      </td>
                      <td class="text-left" style="height: 9px !important;"> 
                        
@@ -135,12 +136,13 @@
                      </td>
                   </tr>
 
+
                   <tr>
                      <td class="text-left" style="height: 9px !important;"> 
                         <p style="font-size:8px;"><b>SELLER:</b></p>
                      </td>
                      <td class="text-left" style="height: 9px !important;">
-                     <p style="font-size:8px;"><b>Great Synergy Limited</b></p>
+                     <p style="font-size:8px;"><b>CUTTING EDGE INDUSTRIES LTD.</b></p>
                      </td>
                      <td class="text-left" style="height: 9px !important;"> 
                        
@@ -155,7 +157,8 @@
                         <p style="font-size:8px;"><b></b></p>
                      </td>
                      <td class="text-left" style="height: 9px !important;">
-                     <p style="font-size:8px;"><b>Unit D, 8/F, Morrison Plaza, 9 Morrison Hill Road,Wanchai, Hong Kong</b></p>
+                     <p style="font-size:8px;"><b>1612, DAKHIN SALNA, SALNA BAZZAR, GAZIPUR SADAR, GAZIPUR, BANGLADESH</b>
+                      </p>
                      </td>
                      <td class="text-left" style="height: 9px !important;"> 
                         
@@ -203,7 +206,7 @@
                         <td style="font-size:8px; text-align: center; border:1px solid black; width:3%;">PCS</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{ $item['contract_fob'] }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{number_format($item['contract_value'],2,'.',',') }}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">Sea/Air</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{date('d-M-y',strtotime($item['po_ex_fty']))}}</td>
                       
                     </tr>
@@ -253,12 +256,12 @@
                   <tr>
                      <td  style="width:80%">
                      For and on behalf of :<br>
-                     <b>Great Synergy Limited</b>
+                     <b>CUTTING EDGE INDUSTRIES LTD.</b>
                      </td>
                 
                      <td  style="width:20%";>
                      For and on behalf of :<br>
-                     <b>{{$sales->mr_buyer->b_name}}</b>
+                     <b>Great Synergy Limited</b>
                      </td>
                   </tr>
                  
@@ -269,7 +272,7 @@
                   <tr>
                      <td style="width:80%">
                         <div  style="width: 100px;  height: 50px; " >
-                            <img src="{{ public_path('assets/commercial/images/signature/mbm_zahead.png')}}" width="100" height="50" alt="No Image">
+                            <img src="{{ public_path('assets/commercial/images/signature/ceil_zahead.png')}}" width="100" height="50" alt="No Image">
                         </div>
               
                         <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>

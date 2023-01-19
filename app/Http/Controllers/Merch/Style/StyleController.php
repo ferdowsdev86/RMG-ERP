@@ -127,6 +127,18 @@ class StyleController extends Controller
 
     public function editForm($id)
     {
+        $style = DB::table("mr_style AS s")
+            ->select("s.*", "b.b_name", "b.b_id", "p.*")
+            ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id")
+            ->leftJoin(
+                "mr_product_type AS p",
+                "p.prd_type_id",
+                "=",
+                "s.prd_type_id"
+            )
+            ->leftJoin("mr_garment_type AS g", "g.gmt_id", "=", "s.gmt_id")
+            ->where("s.stl_id", $id)
+            ->first();
         $colors = collect(material_color_by_id())
             ->map(function ($q) {
                 if ($q->clr_addt_name != "") {
@@ -141,12 +153,12 @@ class StyleController extends Controller
         $buyerList = collect(buyer_by_id())
             ->pluck("b_name", "b_id")
             ->toArray();
-        $productType = collect(product_type_by_id())->where('status', 1)->pluck(
+        $productType = collect(product_type_by_id())->pluck(
             "prd_type_name",
             "prd_type_id"
         );
 
-        $garmentsType = collect(garment_type_by_id())->where('status', 1)->pluck(
+        $garmentsType = collect(garment_type_by_id())->where('prd_id', $style->prd_type_id)->where('status', 1)->pluck(
             "gmt_name",
             "gmt_id"
         );
@@ -171,18 +183,6 @@ class StyleController extends Controller
         $operationTypeWiseSmv = collect(operation_by_id())
             ->where("opr_type", 2)
             ->pluck("opr_id");
-        $style = DB::table("mr_style AS s")
-            ->select("s.*", "b.b_name", "b.b_id", "p.*")
-            ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id")
-            ->leftJoin(
-                "mr_product_type AS p",
-                "p.prd_type_id",
-                "=",
-                "s.prd_type_id"
-            )
-            ->leftJoin("mr_garment_type AS g", "g.gmt_id", "=", "s.gmt_id")
-            ->where("s.stl_id", $id)
-            ->first();
 
         $text = $style->techpack;
         $exploded = $this->multiexplode(["/", ".", "¿"], $text);

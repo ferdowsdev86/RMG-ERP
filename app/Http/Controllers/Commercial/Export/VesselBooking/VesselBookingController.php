@@ -64,6 +64,7 @@ class VesselBookingController extends Controller
         $po = json_decode($request->po);
         $input = $request->all();
         $data['status'] = false;
+        $getCountry = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
 
 
         DB::beginTransaction();
@@ -96,7 +97,7 @@ class VesselBookingController extends Controller
                 $VesselBookingDetails->vessel_id = $vesselBooking->id;
                 $VesselBookingDetails->po_id = $val->po_id;
                 $VesselBookingDetails->po_qty = $val->po_qty;
-                $VesselBookingDetails->cnt_id = $val->po_delivery_country;
+              
                 $VesselBookingDetails->created_by = auth()->user()->id;
                 $VesselBookingDetails->created_at = date('Y-m-d H:i:s');
                 $VesselBookingDetails->save();
@@ -107,7 +108,17 @@ class VesselBookingController extends Controller
             $data['message'] = 'Data Saved Successfully';
 
 
-            $data["value"] = VesselBooking::with('vessel_booking_details')->findOrFail($vesselBooking->id);
+            // $vesselBookingData = VesselBooking::with('vessel_booking_details')->findOrFail($vesselBooking->id);
+            // $data['value']  = collect($vesselBookingData)->map(function ($item, $key) use ($getCountry){ 
+            //     $country = [];
+            //     foreach ($item->vessel_booking_details as $vesselBookingDetails) 
+            //     { 
+            //     $countryArray = $vesselBookingDetails->po->po_delivery_country !=null? $getCountry[$vesselBookingDetails->po->po_delivery_country]:'' ;
+            //     $country[] = $countryArray;
+            //     }
+            //     $item->country = implode(",",array_unique($country));
+            //     return $item;
+            // });
 
             DB::commit();
         } catch (\Throwable $th) {

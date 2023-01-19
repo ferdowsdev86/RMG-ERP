@@ -42,139 +42,139 @@ class ReportBuilderController extends Controller
         $data['oracle_files']  = DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
         $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
 
-// $expected_po_one = DB::connection('oracle')->table('EXPORT01A_FUNDPOSITION')
-//     ->select('EXPORT01A_FUNDPOSITION.*','EXPORT01B_FUNDPOSITION.*','BYER_PAYMENT_PLAN.ageing','EXPORT02.vsl_sail','EXPORT03.rdt','EXPORT02.ex_fty',
-//     DB::raw("to_char(nvl(EXPORT01A_FUNDPOSITION.expdt,EXPORT01A_FUNDPOSITION.invdt) + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_date"),
-//     DB::raw('(EXPORT01B_FUNDPOSITION.upx * EXPORT01B_FUNDPOSITION.exqty) AS po_value'))
-//     ->join('EXPORT01B_FUNDPOSITION', function($q) {
-//         $q->on('EXPORT01B_FUNDPOSITION.fno', 'EXPORT01A_FUNDPOSITION.fno')
-//         ->on('EXPORT01B_FUNDPOSITION.invno', 'EXPORT01A_FUNDPOSITION.invno')
-//         ->on('EXPORT01B_FUNDPOSITION.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
-//         })
-//     ->join('EXPORT02', function($q) {
-//         $q->on('EXPORT02.fno', 'EXPORT01A_FUNDPOSITION.fno')
-//         ->on('EXPORT02.invno', 'EXPORT01A_FUNDPOSITION.invno')
-//         ->on('EXPORT02.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
-//         })
-//     ->join('EXPORT03', function($q) {
-//         $q->on('EXPORT03.fno', 'EXPORT01A_FUNDPOSITION.fno')
-//         ->on('EXPORT03.invno', 'EXPORT01A_FUNDPOSITION.invno')
-//         ->on('EXPORT03.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
-//         })
-//     ->leftjoin('BYER_PAYMENT_PLAN','EXPORT01A_FUNDPOSITION.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-//     ->join('LAST_EXRATE','EXPORT01A_FUNDPOSITION.bnk','=','LAST_EXRATE.bnk')
-//     // ->where('EXPORT01A_FUNDPOSITION.byr','LIKE','%LVI%')
-//     ->where('EXPORT01A_FUNDPOSITION.invdt','>=','2022-12-01')
-//     ->whereNotNull('EXPORT01B_FUNDPOSITION.po_code')
-//     // ->whereNotNull('EXPORT02.vsl_sail')
-//     // ->whereNull('EXPORT03.rdt')
-//     ->where('EXPORT01A_FUNDPOSITION.value','>',0)
-//     ->get();
+        // $expected_po_one = DB::connection('oracle')->table('EXPORT01A_FUNDPOSITION')
+        //     ->select('EXPORT01A_FUNDPOSITION.*','EXPORT01B_FUNDPOSITION.*','BYER_PAYMENT_PLAN.ageing','EXPORT02.vsl_sail','EXPORT03.rdt','EXPORT02.ex_fty',
+        //     DB::raw("to_char(nvl(EXPORT01A_FUNDPOSITION.expdt,EXPORT01A_FUNDPOSITION.invdt) + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_date"),
+        //     DB::raw('(EXPORT01B_FUNDPOSITION.upx * EXPORT01B_FUNDPOSITION.exqty) AS po_value'))
+        //     ->join('EXPORT01B_FUNDPOSITION', function($q) {
+        //         $q->on('EXPORT01B_FUNDPOSITION.fno', 'EXPORT01A_FUNDPOSITION.fno')
+        //         ->on('EXPORT01B_FUNDPOSITION.invno', 'EXPORT01A_FUNDPOSITION.invno')
+        //         ->on('EXPORT01B_FUNDPOSITION.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
+        //         })
+        //     ->join('EXPORT02', function($q) {
+        //         $q->on('EXPORT02.fno', 'EXPORT01A_FUNDPOSITION.fno')
+        //         ->on('EXPORT02.invno', 'EXPORT01A_FUNDPOSITION.invno')
+        //         ->on('EXPORT02.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
+        //         })
+        //     ->join('EXPORT03', function($q) {
+        //         $q->on('EXPORT03.fno', 'EXPORT01A_FUNDPOSITION.fno')
+        //         ->on('EXPORT03.invno', 'EXPORT01A_FUNDPOSITION.invno')
+        //         ->on('EXPORT03.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
+        //         })
+        //     ->leftjoin('BYER_PAYMENT_PLAN','EXPORT01A_FUNDPOSITION.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+        //     ->join('LAST_EXRATE','EXPORT01A_FUNDPOSITION.bnk','=','LAST_EXRATE.bnk')
+        //     // ->where('EXPORT01A_FUNDPOSITION.byr','LIKE','%LVI%')
+        //     ->where('EXPORT01A_FUNDPOSITION.invdt','>=','2022-12-01')
+        //     ->whereNotNull('EXPORT01B_FUNDPOSITION.po_code')
+        //     // ->whereNotNull('EXPORT02.vsl_sail')
+        //     // ->whereNull('EXPORT03.rdt')
+        //     ->where('EXPORT01A_FUNDPOSITION.value','>',0)
+        //     ->get();
 
-// dd(collect($expected_po_one)->whereBetween('expected_date',['2023-01-01','2023-01-31'])->count(),
+        // dd(collect($expected_po_one)->whereBetween('expected_date',['2023-01-01','2023-01-31'])->count(),
 
-//     collect($expected_po_one)
-//     ->whereNotNull('vsl_sail')
-//     ->whereNull('rdt')
-//     ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->count(),
+        //     collect($expected_po_one)
+        //     ->whereNotNull('vsl_sail')
+        //     ->whereNull('rdt')
+        //     ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->count(),
 
-//     collect($expected_po_one)
-//     ->whereNull('vsl_sail')
-//     ->whereNotNull('ex_fty')
-//     ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->count(),
+        //     collect($expected_po_one)
+        //     ->whereNull('vsl_sail')
+        //     ->whereNotNull('ex_fty')
+        //     ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->count(),
 
-//     collect($expected_po_one)
-//     ->whereNull('remrks')
-//     ->whereNull('ex_fty')
-//     ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->count()
-// );
-// // dd($expected_po = DB::connection('oracle')->table('EXPORT01A_FUNDPOSITION')->take(5)->get());
-// dd(collect(DB::connection('oracle')->table('EXPORT01A_FUNDPOSITION')
-// ->select('EXPORT01A_FUNDPOSITION.*','EXPORT01B_FUNDPOSITION.*','BYER_PAYMENT_PLAN.ageing','EXPORT02.vsl_sail',
-// DB::raw("to_char(nvl(EXPORT01A_FUNDPOSITION.expdt,EXPORT01A_FUNDPOSITION.invdt) + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_date"),
-// DB::raw('(EXPORT01B_FUNDPOSITION.upx * EXPORT01B_FUNDPOSITION.exqty) AS po_value'))
-// ->join('EXPORT01B_FUNDPOSITION', function($q) {
-//     $q->on('EXPORT01B_FUNDPOSITION.fno', 'EXPORT01A_FUNDPOSITION.fno')
-//       ->on('EXPORT01B_FUNDPOSITION.invno', 'EXPORT01A_FUNDPOSITION.invno')
-//       ->on('EXPORT01B_FUNDPOSITION.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
-//     })
-// ->join('EXPORT02', function($q) {
-//     $q->on('EXPORT02.fno', 'EXPORT01A_FUNDPOSITION.fno')
-//       ->on('EXPORT02.invno', 'EXPORT01A_FUNDPOSITION.invno')
-//       ->on('EXPORT02.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
-//     })
-// ->join('EXPORT03', function($q) {
-//     $q->on('EXPORT03.fno', 'EXPORT01A_FUNDPOSITION.fno')
-//       ->on('EXPORT03.invno', 'EXPORT01A_FUNDPOSITION.invno')
-//       ->on('EXPORT03.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
-//     })
-// ->leftjoin('BYER_PAYMENT_PLAN','EXPORT01A_FUNDPOSITION.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-// ->join('LAST_EXRATE','EXPORT01A_FUNDPOSITION.bnk','=','LAST_EXRATE.bnk')
-// // ->where('EXPORT01A_FUNDPOSITION.byr','LIKE','%LVI%')
-// ->where('EXPORT01A_FUNDPOSITION.invdt','>=','2022-12-01')
-// ->whereNotNull('EXPORT01B_FUNDPOSITION.po_code')
-// ->whereNotNull('EXPORT02.vsl_sail')
-// ->whereNull('EXPORT03.rdt')
-// ->where('EXPORT01A_FUNDPOSITION.value','>',0)
-// ->get())->whereBetween('expected_date',['2023-01-01','2023-01-31'])->sum('po_value'),
+        //     collect($expected_po_one)
+        //     ->whereNull('remrks')
+        //     ->whereNull('ex_fty')
+        //     ->whereBetween('expected_date',['2023-01-01','2023-01-31'])->count()
+        // );
+        // // dd($expected_po = DB::connection('oracle')->table('EXPORT01A_FUNDPOSITION')->take(5)->get());
+        // dd(collect(DB::connection('oracle')->table('EXPORT01A_FUNDPOSITION')
+        // ->select('EXPORT01A_FUNDPOSITION.*','EXPORT01B_FUNDPOSITION.*','BYER_PAYMENT_PLAN.ageing','EXPORT02.vsl_sail',
+        // DB::raw("to_char(nvl(EXPORT01A_FUNDPOSITION.expdt,EXPORT01A_FUNDPOSITION.invdt) + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_date"),
+        // DB::raw('(EXPORT01B_FUNDPOSITION.upx * EXPORT01B_FUNDPOSITION.exqty) AS po_value'))
+        // ->join('EXPORT01B_FUNDPOSITION', function($q) {
+        //     $q->on('EXPORT01B_FUNDPOSITION.fno', 'EXPORT01A_FUNDPOSITION.fno')
+        //       ->on('EXPORT01B_FUNDPOSITION.invno', 'EXPORT01A_FUNDPOSITION.invno')
+        //       ->on('EXPORT01B_FUNDPOSITION.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
+        //     })
+        // ->join('EXPORT02', function($q) {
+        //     $q->on('EXPORT02.fno', 'EXPORT01A_FUNDPOSITION.fno')
+        //       ->on('EXPORT02.invno', 'EXPORT01A_FUNDPOSITION.invno')
+        //       ->on('EXPORT02.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
+        //     })
+        // ->join('EXPORT03', function($q) {
+        //     $q->on('EXPORT03.fno', 'EXPORT01A_FUNDPOSITION.fno')
+        //       ->on('EXPORT03.invno', 'EXPORT01A_FUNDPOSITION.invno')
+        //       ->on('EXPORT03.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
+        //     })
+        // ->leftjoin('BYER_PAYMENT_PLAN','EXPORT01A_FUNDPOSITION.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+        // ->join('LAST_EXRATE','EXPORT01A_FUNDPOSITION.bnk','=','LAST_EXRATE.bnk')
+        // // ->where('EXPORT01A_FUNDPOSITION.byr','LIKE','%LVI%')
+        // ->where('EXPORT01A_FUNDPOSITION.invdt','>=','2022-12-01')
+        // ->whereNotNull('EXPORT01B_FUNDPOSITION.po_code')
+        // ->whereNotNull('EXPORT02.vsl_sail')
+        // ->whereNull('EXPORT03.rdt')
+        // ->where('EXPORT01A_FUNDPOSITION.value','>',0)
+        // ->get())->whereBetween('expected_date',['2023-01-01','2023-01-31'])->sum('po_value'),
 
-// collect(DB::connection('oracle')->table('EXPORT01A_FUNDPOSITION')
-// ->select('EXPORT01A_FUNDPOSITION.*','EXPORT01B_FUNDPOSITION.*','BYER_PAYMENT_PLAN.ageing','EXPORT02.vsl_sail',
-// DB::raw("to_char(nvl(EXPORT01A_FUNDPOSITION.expdt,EXPORT01A_FUNDPOSITION.invdt) + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_date"),
-// DB::raw('(EXPORT01B_FUNDPOSITION.upx * EXPORT01B_FUNDPOSITION.exqty) AS po_value'))
-// ->join('EXPORT01B_FUNDPOSITION', function($q) {
-//     $q->on('EXPORT01B_FUNDPOSITION.fno', 'EXPORT01A_FUNDPOSITION.fno')
-//       ->on('EXPORT01B_FUNDPOSITION.invno', 'EXPORT01A_FUNDPOSITION.invno')
-//       ->on('EXPORT01B_FUNDPOSITION.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
-//     })
-// ->join('EXPORT02', function($q) {
-//     $q->on('EXPORT02.fno', 'EXPORT01A_FUNDPOSITION.fno')
-//       ->on('EXPORT02.invno', 'EXPORT01A_FUNDPOSITION.invno')
-//       ->on('EXPORT02.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
-//     })
-// ->join('EXPORT03', function($q) {
-//     $q->on('EXPORT03.fno', 'EXPORT01A_FUNDPOSITION.fno')
-//       ->on('EXPORT03.invno', 'EXPORT01A_FUNDPOSITION.invno')
-//       ->on('EXPORT03.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
-//     })
-// ->leftjoin('BYER_PAYMENT_PLAN','EXPORT01A_FUNDPOSITION.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-// ->join('LAST_EXRATE','EXPORT01A_FUNDPOSITION.bnk','=','LAST_EXRATE.bnk')
-// // ->where('EXPORT01A_FUNDPOSITION.byr','LIKE','%LVI%')
-// ->where('EXPORT01A_FUNDPOSITION.invdt','>=','2022-12-01')
-// ->whereNotNull('EXPORT01B_FUNDPOSITION.po_code')
-// ->whereNull('EXPORT02.vsl_sail')
-// ->whereNotNull('EXPORT02.ex_fty')
-// ->where('EXPORT01A_FUNDPOSITION.value','>',0)
-// ->get())->whereBetween('expected_date',['2023-01-01','2023-01-31'])->sum('po_value'),
-// collect(DB::connection('oracle')->table('EXPORT01A_FUNDPOSITION')
-// ->select('EXPORT01A_FUNDPOSITION.*','EXPORT01B_FUNDPOSITION.*','BYER_PAYMENT_PLAN.ageing','EXPORT02.vsl_sail',
-// DB::raw("to_char(nvl(EXPORT01A_FUNDPOSITION.expdt,EXPORT01A_FUNDPOSITION.invdt) + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_date"),
-// DB::raw('(EXPORT01B_FUNDPOSITION.upx * EXPORT01B_FUNDPOSITION.exqty) AS po_value'))
-// ->join('EXPORT01B_FUNDPOSITION', function($q) {
-//     $q->on('EXPORT01B_FUNDPOSITION.fno', 'EXPORT01A_FUNDPOSITION.fno')
-//       ->on('EXPORT01B_FUNDPOSITION.invno', 'EXPORT01A_FUNDPOSITION.invno')
-//       ->on('EXPORT01B_FUNDPOSITION.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
-//     })
-// ->join('EXPORT02', function($q) {
-//     $q->on('EXPORT02.fno', 'EXPORT01A_FUNDPOSITION.fno')
-//       ->on('EXPORT02.invno', 'EXPORT01A_FUNDPOSITION.invno')
-//       ->on('EXPORT02.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
-//     })
-// ->join('EXPORT03', function($q) {
-//     $q->on('EXPORT03.fno', 'EXPORT01A_FUNDPOSITION.fno')
-//       ->on('EXPORT03.invno', 'EXPORT01A_FUNDPOSITION.invno')
-//       ->on('EXPORT03.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
-//     })
-// ->leftjoin('BYER_PAYMENT_PLAN','EXPORT01A_FUNDPOSITION.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-// ->join('LAST_EXRATE','EXPORT01A_FUNDPOSITION.bnk','=','LAST_EXRATE.bnk')
-// // ->where('EXPORT01A_FUNDPOSITION.byr','LIKE','%LVI%')
-// ->where('EXPORT01A_FUNDPOSITION.invdt','>=','2022-12-01')
-// ->whereNotNull('EXPORT01B_FUNDPOSITION.po_code')
-// ->whereNull('EXPORT01A_FUNDPOSITION.remrks')
-// ->whereNull('EXPORT02.ex_fty')
-// ->where('EXPORT01A_FUNDPOSITION.value','>',0)
-// ->get())->whereBetween('expected_date',['2023-01-01','2023-01-31'])->sum('po_value')
-// );
+        // collect(DB::connection('oracle')->table('EXPORT01A_FUNDPOSITION')
+        // ->select('EXPORT01A_FUNDPOSITION.*','EXPORT01B_FUNDPOSITION.*','BYER_PAYMENT_PLAN.ageing','EXPORT02.vsl_sail',
+        // DB::raw("to_char(nvl(EXPORT01A_FUNDPOSITION.expdt,EXPORT01A_FUNDPOSITION.invdt) + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_date"),
+        // DB::raw('(EXPORT01B_FUNDPOSITION.upx * EXPORT01B_FUNDPOSITION.exqty) AS po_value'))
+        // ->join('EXPORT01B_FUNDPOSITION', function($q) {
+        //     $q->on('EXPORT01B_FUNDPOSITION.fno', 'EXPORT01A_FUNDPOSITION.fno')
+        //       ->on('EXPORT01B_FUNDPOSITION.invno', 'EXPORT01A_FUNDPOSITION.invno')
+        //       ->on('EXPORT01B_FUNDPOSITION.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
+        //     })
+        // ->join('EXPORT02', function($q) {
+        //     $q->on('EXPORT02.fno', 'EXPORT01A_FUNDPOSITION.fno')
+        //       ->on('EXPORT02.invno', 'EXPORT01A_FUNDPOSITION.invno')
+        //       ->on('EXPORT02.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
+        //     })
+        // ->join('EXPORT03', function($q) {
+        //     $q->on('EXPORT03.fno', 'EXPORT01A_FUNDPOSITION.fno')
+        //       ->on('EXPORT03.invno', 'EXPORT01A_FUNDPOSITION.invno')
+        //       ->on('EXPORT03.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
+        //     })
+        // ->leftjoin('BYER_PAYMENT_PLAN','EXPORT01A_FUNDPOSITION.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+        // ->join('LAST_EXRATE','EXPORT01A_FUNDPOSITION.bnk','=','LAST_EXRATE.bnk')
+        // // ->where('EXPORT01A_FUNDPOSITION.byr','LIKE','%LVI%')
+        // ->where('EXPORT01A_FUNDPOSITION.invdt','>=','2022-12-01')
+        // ->whereNotNull('EXPORT01B_FUNDPOSITION.po_code')
+        // ->whereNull('EXPORT02.vsl_sail')
+        // ->whereNotNull('EXPORT02.ex_fty')
+        // ->where('EXPORT01A_FUNDPOSITION.value','>',0)
+        // ->get())->whereBetween('expected_date',['2023-01-01','2023-01-31'])->sum('po_value'),
+        // collect(DB::connection('oracle')->table('EXPORT01A_FUNDPOSITION')
+        // ->select('EXPORT01A_FUNDPOSITION.*','EXPORT01B_FUNDPOSITION.*','BYER_PAYMENT_PLAN.ageing','EXPORT02.vsl_sail',
+        // DB::raw("to_char(nvl(EXPORT01A_FUNDPOSITION.expdt,EXPORT01A_FUNDPOSITION.invdt) + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_date"),
+        // DB::raw('(EXPORT01B_FUNDPOSITION.upx * EXPORT01B_FUNDPOSITION.exqty) AS po_value'))
+        // ->join('EXPORT01B_FUNDPOSITION', function($q) {
+        //     $q->on('EXPORT01B_FUNDPOSITION.fno', 'EXPORT01A_FUNDPOSITION.fno')
+        //       ->on('EXPORT01B_FUNDPOSITION.invno', 'EXPORT01A_FUNDPOSITION.invno')
+        //       ->on('EXPORT01B_FUNDPOSITION.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
+        //     })
+        // ->join('EXPORT02', function($q) {
+        //     $q->on('EXPORT02.fno', 'EXPORT01A_FUNDPOSITION.fno')
+        //       ->on('EXPORT02.invno', 'EXPORT01A_FUNDPOSITION.invno')
+        //       ->on('EXPORT02.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
+        //     })
+        // ->join('EXPORT03', function($q) {
+        //     $q->on('EXPORT03.fno', 'EXPORT01A_FUNDPOSITION.fno')
+        //       ->on('EXPORT03.invno', 'EXPORT01A_FUNDPOSITION.invno')
+        //       ->on('EXPORT03.invdt', 'EXPORT01A_FUNDPOSITION.invdt');
+        //     })
+        // ->leftjoin('BYER_PAYMENT_PLAN','EXPORT01A_FUNDPOSITION.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+        // ->join('LAST_EXRATE','EXPORT01A_FUNDPOSITION.bnk','=','LAST_EXRATE.bnk')
+        // // ->where('EXPORT01A_FUNDPOSITION.byr','LIKE','%LVI%')
+        // ->where('EXPORT01A_FUNDPOSITION.invdt','>=','2022-12-01')
+        // ->whereNotNull('EXPORT01B_FUNDPOSITION.po_code')
+        // ->whereNull('EXPORT01A_FUNDPOSITION.remrks')
+        // ->whereNull('EXPORT02.ex_fty')
+        // ->where('EXPORT01A_FUNDPOSITION.value','>',0)
+        // ->get())->whereBetween('expected_date',['2023-01-01','2023-01-31'])->sum('po_value')
+        // );
         /*************/
         // $mbm_order = DB::connection('oracle')->table('mbm_order as o')
         // ->select('o.*','b.ageing',DB::raw("to_char(o.gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))

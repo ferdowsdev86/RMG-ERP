@@ -92,6 +92,9 @@ class MaterialController extends Controller
             elseif($data->dependent_on == 4){
               return 'Country';
             }
+            elseif($data->dependent_on == 5){
+              return 'PO';
+            }
             else{
               return 'None';
             }

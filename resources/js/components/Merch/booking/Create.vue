@@ -238,6 +238,7 @@
                                                      <span v-if="parseInt(item.depends_on) === 2">Size</span>
                                                      <span v-if="parseInt(item.depends_on) === 3">Color & Size</span>
                                                     <span v-if="parseInt(item.depends_on) === 4">Country</span>
+                                                    <span v-if="parseInt(item.depends_on) === 5">PO</span>
                                                 </td>
                                                 <!-- <td> {{ item.color_name }}</td> -->
                                                 <td> {{ item.unit_consumption }}</td>

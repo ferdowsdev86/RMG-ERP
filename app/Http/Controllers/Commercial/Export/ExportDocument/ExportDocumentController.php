@@ -427,7 +427,6 @@ class ExportDocumentController extends Controller
             // return view('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'));
           //  return PDF::loadView('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'))->download('vgm.pdf');
 
-
             if($request['type'] == 'apl_vgm'){
 
                 $pdf = PDF::loadView('commercial.export.export_data.vgm-pdf', compact('data','export_po', 'currentDate','signatureImage','gross_weight'))->download('apl_vgm.pdf');

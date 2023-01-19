@@ -113,7 +113,7 @@
             <tr>
            <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">{{$export_po_data->po_no}}</td>
            <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">{{$export_po_data->booking_no}}</td>
-           <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;"></td>
+           <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">{{$export_po_data->gross_weight}}</td>
            <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">  <input type="checkbox" id="actual1" name="actual1" value="actual"><label for="actual1"> 1-actual</label>
   <input type="checkbox" id="calculated2" name="calculated2" value="calculated" checked>
   <label for="calculated2"> 2-calculated</label></td>
@@ -127,7 +127,7 @@
            @if($key==0)
             <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;" rowspan="<?php print($export_po->count()==0?1:$export_po->count()+1); ?>">
                     <img 
-                src="{{ public_path('assets/commercial/images/signature/ceil_zahead.png')}}" style="vertical-align: text-top; margin:0px; padding:0px;" width="80" height="50" alt="No Image">
+                src="{{ public_path($signatureImage)}}" style="vertical-align: text-top; margin:0px; padding:0px;" width="80" height="50" alt="No Image">
             
                 </td>
             @endif
@@ -139,7 +139,7 @@
            <tr>
            <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;"></td>
            <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Inv#{{$data->invoice_no}}</td>
-           <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;"></td>
+           <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">{{$gross_weight}}</td>
            <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;"></td>
            <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">{{ $currentDate !=null ? date('d-M-y',strtotime($currentDate)):''  }}</td>
           

@@ -387,10 +387,31 @@ class ExportDocumentController extends Controller
                 ->where('a.id', $id)
                 ->first();
 
+                $signatureImage='';
+                if($data->hr_unit_id==2 || $data->hr_unit_id==8)
+                {
+                    $signatureImage='/assets/commercial/images/signature/ceil_zahead.png'; 
+                }
+                else if($data->hr_unit_id==1)
+                {
+                    $signatureImage='/assets/commercial/images/signature/mbm_zahead.png';
+                }
+                else if($data->hr_unit_id==4)
+                {
+                    $signatureImage='/assets/commercial/images/signature/mbm_fashion_zahead.png';
+                }
+                else if($data->hr_unit_id==3)
+                {
+                    $signatureImage='/assets/commercial/images/signature/aql_zahead.png';
+                }
+                else{
+                    $signatureImage='';
+                }
+
+
                 $export_po = DB::table('mbmcomm.export_child_po_info as a')
                 ->leftJoin('mr_purchase_order as b', 'a.mr_purchase_order_id', 'b.po_id')
                 ->leftJoin('mbmcomm.cm_vessel_booking_details as c', 'b.po_id', 'c.po_id')
-
                 ->select(
                     'a.carton_qty',
                     'a.gross_weight',
@@ -406,10 +427,9 @@ class ExportDocumentController extends Controller
             // return view('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'));
           //  return PDF::loadView('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'))->download('vgm.pdf');
 
-
             if($request['type'] == 'apl_vgm'){
 
-                $pdf = PDF::loadView('commercial.export.export_data.vgm-pdf', compact('data','export_po', 'currentDate'))->download('apl_vgm.pdf');
+                $pdf = PDF::loadView('commercial.export.export_data.vgm-pdf', compact('data','export_po', 'currentDate','signatureImage','gross_weight'))->download('apl_vgm.pdf');
               }
               if($request['type'] == 'vgm'){
                 // return view('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'));

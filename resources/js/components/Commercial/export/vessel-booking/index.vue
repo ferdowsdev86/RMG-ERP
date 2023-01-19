@@ -313,7 +313,7 @@
                                                                 <div class="table-responsive" style="height: 400px;">
                                                                     <table class="table table-sm table-bordered table-hover text-center">
                                                                         <thead>
-                                                                            <tr>
+                                                                            <tr class="sticky-top">
                                                                                 <th scope="col" style="background-color: #e5faff;">Style</th>
                                                                                 <th scope="col" style="background-color: #e5faff;">Order</th>
                                                                                 <th scope="col" style="background-color: #e5faff;">Country</th>
@@ -427,12 +427,7 @@
             return {
                 resultData: null,
                 increment: 1,
-                filterNameInput: "",
                 searchValue: "",
-                filterPhoneInput: "",
-                filterShortCodeInput: "",
-                filterEmailInput: "",
-                filterTypeInput: "",
                 vesselBookingModal: false,
                 dialogDelete: false,
                 dialog: false,
@@ -603,21 +598,6 @@
             filteredData() {
                 let conditions = [];
 
-                if (this.filterShortCodeInput) {
-                    if (this.filterNameInput) {
-                        conditions.push(this.filterName);
-                    }
-                    if (this.filterPhoneInput) {
-                        conditions.push(this.filterPhone);
-                    }
-                    conditions.push(this.filterShortCode);
-                }
-                if (this.filterEmailInput) {
-                    conditions.push(this.filterEmail);
-                }
-                if (this.filterTypeInput) {
-                    conditions.push(this.filterType);
-                }
                 if (conditions.length > 0) {
                     return this.tableData.filter((data) => {
                         return conditions.every((condition) => {
@@ -629,18 +609,10 @@
             },
         },
         methods: {
-            filterName(item) {
-                return item.bank_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
-            },
-            filterShortCode(item) {
-                return item.short_code?.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-            },
-            filterType(item) {
-                return item.type?.toLowerCase().includes(this.filterTypeInput.toLowerCase());
-            },
+         
             closeModel() {
                 this.fields = {
-                    good_handover_date: "",
+                    good_handover_date: new Date().toJSON().slice(0, 10).replace(/-/g, "-"),
                     shipping_name: "",
                     shipping_line: "",
                     booking_qty: 0,
@@ -761,12 +733,22 @@
                         .then((response) => {
                             if (response.data.type === "success") {
                                 console.log(response.data.value);
+                                this.fields = {
+                                                good_handover_date: new Date().toJSON().slice(0, 10).replace(/-/g, "-"),
+                                                shipping_name: "",
+                                                shipping_line: "",
+                                                booking_qty: 0,
+                                                total_po: 0,
+                                                };
+                                this.po_data = [];
                                 this.po_data = response.data.value;
                                 if (response.data.value.length == 0) {
                                     $.notify("No Record Find", "error");
+                                    
                                 }
                             } else {
                                 this.po_data = [];
+                                this.closeModel();
                             }
                         });
                 }
@@ -797,17 +779,15 @@
                     axios.post("/commercial/export/vessel_booking", formData, config).then((response) => {
                         console.log(this.filteredData);
                         if (response.data.status === true) {
-                            this.filteredData.unshift(response.data.value);
-                            this.closeModel();
+                            window.location.reload();
+                            // this.filteredData.unshift(response.data.value);
+                            // this.closeModel();
                         }
                         $.notify(response.data.message, response.data.status === true ? "success" : "error");
                     });
                 }
             },
-            searchCheckReset()
-            {
-               
-            },
+          
             selectedPo(po_id, po, element) {
                 if (element.target.checked) {
                     this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) + parseInt(po.po_qty));

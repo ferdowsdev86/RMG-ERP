@@ -730,6 +730,7 @@
             	'2': 'Size',
             	'3': 'Color & Size',
             	'4': 'Country',
+            	'5': 'PO',
             	'0': 'None',
             },
             categtoryType:{},
@@ -1227,6 +1228,10 @@
 		    		return 'Size';
 		    	}else if(item.depends_on === '3'){
 		    		return 'Color & Size';
+		    	}else if(item.depends_on === '4'){
+		    		return 'Country';
+		    	}else if(item.depends_on === '5'){
+		    		return 'PO';
 		    	}else{
 		    		return 'None';
 		    	}

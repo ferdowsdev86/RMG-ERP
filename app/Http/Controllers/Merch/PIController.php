@@ -227,7 +227,7 @@ class PIController extends Controller
             }
             unset($q->created_at, $q->updated_at, $q->created_by, $q->updated_by);
 
-            if(in_array($q->depends_on,[1,2,3,4]))
+            if(in_array($q->depends_on,[1,2,3,4,5]))
             {
                 if(in_array($q->item_name,['Zipper','Hidden Zipper']))
                 {
@@ -365,6 +365,10 @@ class PIController extends Controller
                             ->map(function($z){
                                 return $z;
                             });
+                    } else if ($q->depends_on == 5) {
+
+                        $size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
+                        $q->po_size_details = collect($size_details)->groupBy('po_id', true);
                     } else if ($q->depends_on == 4) {
 
                         $size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];

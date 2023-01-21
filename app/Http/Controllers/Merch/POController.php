@@ -63,14 +63,14 @@ class POController extends Controller
         $po_details_costing = auth()->user()->can("PO Details Costing");
 
         $queryStyle = DB::table("mr_style");
-        if (
-            !$buyer_team->isEmpty() &&
-            !auth()
-                ->user()
-                ->hasRole("Super Admin")
-        ) {
-            $queryStyle->whereIn("mr_team_id", $buyer_team);
-        }
+        // if (
+        //     !$buyer_team->isEmpty() &&
+        //     !auth()
+        //         ->user()
+        //         ->hasRole("Super Admin")
+        // ) {
+        //     $queryStyle->whereIn("mr_team_id", $buyer_team);
+        // }
         $getStyle = $queryStyle->pluck("stl_no", "stl_id");
 
         $queryOrder = DB::table("mr_order_entry")->select(

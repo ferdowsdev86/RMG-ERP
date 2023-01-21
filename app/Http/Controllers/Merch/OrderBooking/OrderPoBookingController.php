@@ -633,6 +633,9 @@ class OrderPoBookingController extends Controller
         $tape_color = tape_color_by_id();
         $article = article_by_id();
         $uom = uom_by_id();
+        $carton_type = carton_by_id();
+        $getCountry = country_by_id();
+        
         $thread_brand = DB::table("mr_thread_brand")
             ->get()
             ->keyBy("id");
@@ -925,55 +928,9 @@ class OrderPoBookingController extends Controller
             ) {
                 $getDetails = collect($getDetails)->chunk(10);
             }
-            // dd($getDetails);
-            // else{
-
-            // $getDetails = collect($getDetails)->groupBy('tape_id')->map(function($t){
-
-            //     $tape = (object)[];
-            //     $tape = collect($t)->groupBy('size_length')->map(function($q){
-            //         $p = (object)[];
-            //         $p = clone collect($q)->first();
-            //         $qty = 0;
-            //         if(collect($q)->sum('qty') > 0 && collect($q)->sum('qty') <= 30)
-            //         {
-            //             $qty = collect($q)->sum('qty') + 3;
-            //         }elseif (collect($q)->sum('qty') > 30 && collect($q)->sum('qty') <= 100) {
-            //             $qty = collect($q)->sum('qty') + 5;
-            //         }else{
-            //             $qty = collect($q)->sum('qty');
-            //         }
-
-            //         $p->qty = $qty;
-            //         $p->garment_qty = collect($q)->sum('garment_qty');
-            //         return $p;
-
-            //     });
-            //     return $tape;
-            // });
-            // }
-
-            // dd($getDetails);
+            
         }
-        // if ($booking_category == 'Assort') {
-        //         $query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
-        //         ->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as garment_qty');
-        // }
-
-        // dd($getDetails);
-        // $getTex = DB::table('mr_sup_contact_person_info')
-        //     ->get()
-        //     ->keyBy('id');
-
-        //  dd($booking_cat_id,$booking_item_id);
-        // $suppliers = supplier_by_id();
-        // $getSupContact = DB::table('mr_sup_contact_person_info')
-        //     ->get()
-        //     ->keyBy('scp_id');
-
-        //  dd($suppliers,$getSupContact);
-
-        // dd($reportType);
+        
         $styleWash = $data["styleWash"];
         $poNo = $data["poNo"];
         $garment_exfactory_date = $data["garment_exfactory_date"];
@@ -1022,7 +979,7 @@ class OrderPoBookingController extends Controller
                     break;
                 default:
                      //Others
-                     $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty', 'depends_on'))->render();
+                     $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty', 'depends_on', 'carton_type'))->render();
             }
 
 
@@ -1146,6 +1103,8 @@ class OrderPoBookingController extends Controller
             $excel_data["brandList"] = $brandList;
             $excel_data["getSeason"] = $getSeason;
             $excel_data["color"] = $color;
+            $excel_data["country"] = $getCountry;
+            $excel_data["carton_type"] = $carton_type;
             $excel_data["buyer_id"] = $buyer_id;
             $excel_data["article"] = $article;
             $excel_data["garment_exfactory_date"] = $garment_exfactory_date;
@@ -1318,7 +1277,9 @@ class OrderPoBookingController extends Controller
                     "mbd.description as details_description",
                     "mbd.brand",
                     "mbd.po_id",
-                    "mpo.po_no"
+                    "mpo.po_no",
+                    "mpo.po_delivery_country as country_id",
+                    "mbd.carton_type_id",
                 );
         }
 

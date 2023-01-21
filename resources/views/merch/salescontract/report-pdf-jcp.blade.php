@@ -65,7 +65,7 @@
 <body>
   <div id="header">
    <h2 style="margin-bottom:3px;text-align: center;">JC PENNEY PURCHASING CORPORATION</h2>
-    <h4 style="text-align: center;margin-top:1px;"><u>6501 LEGACY DRIVE,PLANO, TX, U.S.A. 75024-3698</u></h4>
+   <h4 style="text-align: center;margin-top:1px;"><u>6501 LEGACY DRIVE,PLANO, TX, U.S.A. 75024-3698</u></h4>
   </div>
   <div id="footer">
    
@@ -110,7 +110,7 @@
                         <p style="font-size: 8px;"><b>BUYER:</b></p>
                      </td>
                      <td class="text-left" style="height: 9px !important;">
-                     <p style="font-size: 8px;"><b>JC PENNEY PURCHASING CORPORATION</b></p>
+                     <p style="font-size: 8px;"><b>JC PENNEY PURCHASING LLC</b></p>
                      </td>
                      <td class="text-left" style="height: 9px !important;"> 
                        
@@ -125,7 +125,8 @@
                         <p style="font-size: 8px;"></p>
                      </td>
                      <td class="text-left" style="height: 9px !important;">
-                     <p style="font-size:8px;"><b>6501 LEGACY DRIVE, PLANO, TX,  U.S.A. 75024-3698.</b></p>
+                     <p style="font-size:8px;"><b>6501 LEGACY DRIVE, PLANO, TX,  U.S.A. 75024-3698.</b> <br>
+                     </p>
                      </td>
                      <td class="text-left" style="height: 9px !important;"> 
                        
@@ -135,12 +136,13 @@
                      </td>
                   </tr>
 
+
                   <tr>
                      <td class="text-left" style="height: 9px !important;"> 
                         <p style="font-size:8px;"><b>SELLER:</b></p>
                      </td>
                      <td class="text-left" style="height: 9px !important;">
-                     <p style="font-size:8px;"><b>Great Synergy Limited</b></p>
+                     <p style="font-size:8px;"><b>GREAT SYNERGY LIMITED.</b></p>
                      </td>
                      <td class="text-left" style="height: 9px !important;"> 
                        
@@ -155,7 +157,8 @@
                         <p style="font-size:8px;"><b></b></p>
                      </td>
                      <td class="text-left" style="height: 9px !important;">
-                     <p style="font-size:8px;"><b>Unit D, 8/F, Morrison Plaza, 9 Morrison Hill Road,Wanchai, Hong Kong</b></p>
+                     <p style="font-size:8px;"><b>FLAT/RM-D, 8/F, MORRISON PLAZA, 9 MORRISON HILL ROAD, WANCHAI, HONG KONG.</b>
+                      </p>
                      </td>
                      <td class="text-left" style="height: 9px !important;"> 
                         
@@ -190,7 +193,10 @@
                 @php
                     $total_qty = $total_amount =  0;
                     $last_date = '';
-                     $total_amount=number_format((float)$sales->total_value, 2, '.', '');
+                     $total_amount = number_format((float)$sales->total_value, 2, '.', '');
+                     $total_amount_convert = convert_number_to_words((float)$total_amount,'USD');
+                     $total_amount_upper = strtoupper($total_amount_convert);
+                     
                 @endphp
                 @if (!$sales_order->isEmpty())
                 
@@ -201,10 +207,10 @@
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item['stl_garment_description'] }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black; width:10%;">{{ $item['total_po_qty'] }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black; width:3%;">PCS</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">${{ $item['contract_fob'] }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">${{number_format($item['contract_fob'],2,'.',',')}}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{number_format($item['contract_value'],2,'.',',') }}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{date('d-M-y',strtotime($item['po_ex_fty']))}}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">Sea/Air</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{isset($item['po_ex_fty'])?date('d-M-y',strtotime($item['po_ex_fty'])):'-'}}</td>
                       
                     </tr>
                     @endforeach
@@ -226,11 +232,10 @@
           <table class="table table-borderless table-authorize" style="width:100%;">
                    <tbody>
                       <tr>
-                         <th style=" text-align:left;width:6%; font-size:8px;">
+                         <th style=" text-align:left;width:5%; font-size:8px;">
                        TOTAL : 
                          </th>
-                         <th style=" text-align:left;width:94%;font-size:9px;">(u.s
-                        {{convert_number_to_words((float)$total_amount,'USD') }} only) 
+                         <th style=" text-align:left;width:94%;font-size:8px;">(U.S. {{$total_amount_upper}} ONLY) 
                          </th>
                       </tr>
                      
@@ -253,12 +258,12 @@
                   <tr>
                      <td  style="width:80%">
                      For and on behalf of :<br>
-                     <b>Great Synergy Limited</b>
+                     <b>GREAT SYNERGY LIMITED</b>
                      </td>
                 
                      <td  style="width:20%";>
                      For and on behalf of :<br>
-                     <b>{{$sales->mr_buyer->b_name}}</b>
+                     <b>JC PENNEY PURCHASING LLC</b>
                      </td>
                   </tr>
                  
@@ -269,7 +274,7 @@
                   <tr>
                      <td style="width:80%">
                         <div  style="width: 100px;  height: 50px; " >
-                            <img src="{{ public_path('assets/commercial/images/signature/mbm_zahead.png')}}" width="100" height="50" alt="No Image">
+                            <img src="{{ public_path('assets/commercial/images/signature/zahead_original.png')}}" width="100" height="50" alt="No Image">
                         </div>
               
                         <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
@@ -277,7 +282,7 @@
 
                     <td style="width:20%   text-align: center; ">
                         <div  style="width: 100px;  height: 50px; " >
-                    
+                     <img src="{{ public_path('assets/commercial/images/signature/gsl_signature.png')}}" width="100" height="50" alt="No Image">
                         </div>
 
                         <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>

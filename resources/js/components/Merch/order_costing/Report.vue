@@ -116,7 +116,6 @@
 						                              <input type="checkbox" class="custom-control-input" :id="'trims-check-'+trims.mr_cat_item_id+trims.sl" v-model="area.trims" :value="trims" @change="checkBoxChange('trims')">
 						                              <label class="custom-control-label" :for="'trims-check-'+trims.mr_cat_item_id+trims.sl"></label>
 						                           </div>
-		                                    		
 		                                    	</td>
 		                                    	<td>
 		                                    		<a data-toggle="tooltip" data-placement="top" title="" :data-original-title="trims.item_description" class="blue" @click="updateItem(k, 'trims')">{{ trims.item_name }}</a>
@@ -835,6 +834,7 @@
             	'2': 'Size',
             	'3': 'Color & Size',
             	'4': 'Country',
+            	'5': 'PO',
             	'0': 'None',
             },
             categtoryType:{},
@@ -1345,6 +1345,10 @@
 		    		return 'Size';
 		    	}else if(item.depends_on === '3'){
 		    		return 'Color & Size';
+		    	}else if(item.depends_on === '4'){
+		    		return 'Country';
+		    	}else if(item.depends_on === '5'){
+		    		return 'PO';
 		    	}else{
 		    		return 'None';
 		    	}

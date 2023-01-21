@@ -3,6 +3,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
+                    <a class="btn btn-primary btn-sm text-white" :href="url+'/commercial/export/po_wise_booking'" ><i class="fa fa-list"></i> PO Wise List</a>
                     <button class="btn btn-primary btn-sm" @click="addVesselBooking"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
                 <v-app>
@@ -307,13 +308,13 @@
                                                                 <div class="d-flex justify-content-between" style="align-items: center; padding-bottom: 5px;">
                                                                     <div></div>
                                                                     <div>
-                                                                        <input v-model="searchValue" type="text" name="filter" id="filter_no" class="form-control" autocomplete="off" placeholder="Search" @input="searchCheckReset" />
+                                                                        <input v-model="searchValue" type="text" name="filter" id="filter_no" class="form-control" autocomplete="off" placeholder="Search" />
                                                                     </div>
                                                                 </div>
                                                                 <div class="table-responsive" style="height: 400px;">
                                                                     <table class="table table-sm table-bordered table-hover text-center">
                                                                         <thead>
-                                                                            <tr>
+                                                                            <tr class="sticky-top">
                                                                                 <th scope="col" style="background-color: #e5faff;">Style</th>
                                                                                 <th scope="col" style="background-color: #e5faff;">Order</th>
                                                                                 <th scope="col" style="background-color: #e5faff;">Country</th>
@@ -322,7 +323,10 @@
                                                                                 <th scope="col" style="background-color: #e5faff;" v-if="inputField.buyer==49">Store Location</th>
                                                                                 <th scope="col" style="background-color: #e5faff;">PO NO</th>
                                                                                 <th scope="col" style="background-color: #e5faff;">PO Qty</th>
-                                                                                <th scope="col" style="width: 5% !important; background-color: #e5faff;"></th>
+                                                                                <th scope="col" style="width: 5% !important; background-color: #e5faff;">
+                                                                                    <input  v-if="po_data.length != 0"
+                                                                                      type="checkbox" v-model="po_all_check" @change="checkAll()" :id="'checkAll'"  /> 
+                                                                                </th>
                                                                             </tr>
                                                                         </thead>
                                                                         <tbody>
@@ -425,14 +429,10 @@
         name: "Vessel_booking",
         data() {
             return {
+                url: window.location.origin,
                 resultData: null,
                 increment: 1,
-                filterNameInput: "",
                 searchValue: "",
-                filterPhoneInput: "",
-                filterShortCodeInput: "",
-                filterEmailInput: "",
-                filterTypeInput: "",
                 vesselBookingModal: false,
                 dialogDelete: false,
                 dialog: false,
@@ -473,6 +473,7 @@
                     to_date: "",
                     po_no: [],
                 },
+                po_all_check : false,
 
                 viewField: {
                     total_po: "",
@@ -581,7 +582,7 @@
             let days = Math.floor((currentDate - startDate) / (24 * 60 * 60 * 1000));
             let weekNumber = Math.ceil(days / 7);
 
-            this.inputField.week_no = currentDate.getFullYear() + "-W" + weekNumber;
+           // this.inputField.week_no = currentDate.getFullYear() + "-W" + weekNumber;
         },
         computed: {
             filteredPoData: function () {
@@ -603,21 +604,6 @@
             filteredData() {
                 let conditions = [];
 
-                if (this.filterShortCodeInput) {
-                    if (this.filterNameInput) {
-                        conditions.push(this.filterName);
-                    }
-                    if (this.filterPhoneInput) {
-                        conditions.push(this.filterPhone);
-                    }
-                    conditions.push(this.filterShortCode);
-                }
-                if (this.filterEmailInput) {
-                    conditions.push(this.filterEmail);
-                }
-                if (this.filterTypeInput) {
-                    conditions.push(this.filterType);
-                }
                 if (conditions.length > 0) {
                     return this.tableData.filter((data) => {
                         return conditions.every((condition) => {
@@ -629,18 +615,10 @@
             },
         },
         methods: {
-            filterName(item) {
-                return item.bank_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
-            },
-            filterShortCode(item) {
-                return item.short_code?.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-            },
-            filterType(item) {
-                return item.type?.toLowerCase().includes(this.filterTypeInput.toLowerCase());
-            },
+         
             closeModel() {
                 this.fields = {
-                    good_handover_date: "",
+                    good_handover_date: new Date().toJSON().slice(0, 10).replace(/-/g, "-"),
                     shipping_name: "",
                     shipping_line: "",
                     booking_qty: 0,
@@ -665,6 +643,7 @@
                     }),
                     (this.po_data = []);
                 this.select_po_data = [];
+               
 
                 this.vesselBookingModal = false;
             },
@@ -761,17 +740,46 @@
                         .then((response) => {
                             if (response.data.type === "success") {
                                 console.log(response.data.value);
+                                this.fields = {
+                                                good_handover_date: new Date().toJSON().slice(0, 10).replace(/-/g, "-"),
+                                                shipping_name: "",
+                                                shipping_line: "",
+                                                booking_qty: 0,
+                                                total_po: 0,
+                                                };
+                                this.po_all_check = false;
+                                this.po_data = [];
                                 this.po_data = response.data.value;
                                 if (response.data.value.length == 0) {
                                     $.notify("No Record Find", "error");
+                                    
                                 }
                             } else {
                                 this.po_data = [];
+                                this.closeModel();
                             }
                         });
                 }
             },
-
+            checkAll()
+            {
+              if (this.po_all_check) {
+                this.select_po_data = [];
+                Object.values(this.po_data).forEach((item) => {
+                this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) + parseInt(item.po_qty));
+                this.fields.total_po = parseInt(parseInt(this.fields.total_po) + parseInt(1));
+                    item.checked = "1";
+                    this.select_po_data.push(item);
+                });
+            } else {
+                Object.values(this.po_data).forEach((item) => {
+                    this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) - parseInt(item.po_qty));
+                    this.fields.total_po = parseInt(parseInt(this.fields.total_po) - parseInt(1));
+                    item.checked = "0";
+                });
+                this.select_po_data = [];
+            }
+            },
             save() {
                 if (!this.fields.good_handover_date) {
                     $.notify("Good handover Date is required", "error");
@@ -797,17 +805,15 @@
                     axios.post("/commercial/export/vessel_booking", formData, config).then((response) => {
                         console.log(this.filteredData);
                         if (response.data.status === true) {
-                            this.filteredData.unshift(response.data.value);
-                            this.closeModel();
+                            window.location.reload();
+                            // this.filteredData.unshift(response.data.value);
+                            // this.closeModel();
                         }
                         $.notify(response.data.message, response.data.status === true ? "success" : "error");
                     });
                 }
             },
-            searchCheckReset()
-            {
-               
-            },
+          
             selectedPo(po_id, po, element) {
                 if (element.target.checked) {
                     this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) + parseInt(po.po_qty));

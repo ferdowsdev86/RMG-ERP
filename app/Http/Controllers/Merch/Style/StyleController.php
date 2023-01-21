@@ -66,7 +66,7 @@ class StyleController extends Controller
         $data["buyer"] = collect(buyer_by_id())
             ->pluck("b_name", "b_id")
             ->toArray();
-        $data["productType"] = collect(product_type_by_id())->pluck(
+        $data["productType"] = collect(product_type_by_id())->where('status', 1)->pluck(
             "prd_type_name",
             "prd_type_id"
         );
@@ -74,7 +74,7 @@ class StyleController extends Controller
             "spmachine_name",
             "spmachine_id"
         );
-        $data["garmentsType"] = collect(garment_type_by_id())->pluck(
+        $data["garmentsType"] = collect(garment_type_by_id())->where('status', 1)->pluck(
             "gmt_name",
             "gmt_id"
         );
@@ -127,6 +127,18 @@ class StyleController extends Controller
 
     public function editForm($id)
     {
+        $style = DB::table("mr_style AS s")
+            ->select("s.*", "b.b_name", "b.b_id", "p.*")
+            ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id")
+            ->leftJoin(
+                "mr_product_type AS p",
+                "p.prd_type_id",
+                "=",
+                "s.prd_type_id"
+            )
+            ->leftJoin("mr_garment_type AS g", "g.gmt_id", "=", "s.gmt_id")
+            ->where("s.stl_id", $id)
+            ->first();
         $colors = collect(material_color_by_id())
             ->map(function ($q) {
                 if ($q->clr_addt_name != "") {
@@ -146,7 +158,7 @@ class StyleController extends Controller
             "prd_type_id"
         );
 
-        $garmentsType = collect(garment_type_by_id())->pluck(
+        $garmentsType = collect(garment_type_by_id())->where('prd_id', $style->prd_type_id)->where('status', 1)->pluck(
             "gmt_name",
             "gmt_id"
         );
@@ -171,18 +183,6 @@ class StyleController extends Controller
         $operationTypeWiseSmv = collect(operation_by_id())
             ->where("opr_type", 2)
             ->pluck("opr_id");
-        $style = DB::table("mr_style AS s")
-            ->select("s.*", "b.b_name", "b.b_id", "p.*")
-            ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id")
-            ->leftJoin(
-                "mr_product_type AS p",
-                "p.prd_type_id",
-                "=",
-                "s.prd_type_id"
-            )
-            ->leftJoin("mr_garment_type AS g", "g.gmt_id", "=", "s.gmt_id")
-            ->where("s.stl_id", $id)
-            ->first();
 
         $text = $style->techpack;
         $exploded = $this->multiexplode(["/", ".", "¿"], $text);
@@ -774,7 +774,7 @@ class StyleController extends Controller
     {
         // Season List Query
         $garmentlist = "<option value=\"\">Select Garments Type </option>";
-        $garments = GarmentsType::where("prd_id", $request->prd_id)->pluck(
+        $garments = GarmentsType::where('status', 1)->where("prd_id", $request->prd_id)->pluck(
             "gmt_name",
             "gmt_id"
         );
@@ -782,7 +782,7 @@ class StyleController extends Controller
             $garmentlist .= "<option value=\"$key\">$value</option>";
         }
 
-        $latest = GarmentsType::orderBy("gmt_id", "desc")->first();
+        $latest = GarmentsType::where('status', 1)->orderBy("gmt_id", "desc")->first();
 
         return response()->json([
             "gmlist" => $garmentlist,
@@ -909,8 +909,9 @@ class StyleController extends Controller
 
         $validator = Validator::make($request->all(), [
             "stl_smv" => "required|max:20",
-            "stl_no" =>
-                "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
+            "prd_type_id" => "required",
+            "gmt_id" => "required",
+            "stl_no" => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
             // 'mr_team_id' => 'required'
         ]);
 
@@ -1393,10 +1394,10 @@ class StyleController extends Controller
         $buyerList = Buyer::whereIn("b_id", $b_permissions)
             ->pluck("b_name", "b_id")
             ->toArray();
-        $productTypeList = ProductType::pluck("prd_type_name", "prd_type_id");
+        $productTypeList = ProductType::where('status', 1)->pluck("prd_type_name", "prd_type_id");
         $operationList = Operation::pluck("opr_name", "opr_id");
         $machineList = Spmachine::pluck("spmachine_name", "spmachine_id");
-        $garmentsTypeList = GarmentsType::pluck("gmt_name", "gmt_id");
+        $garmentsTypeList = GarmentsType::where('status', 1)->pluck("gmt_name", "gmt_id");
         $sizegroupList = ProductSizeGroup::pluck("size_grp_name", "id");
         $country = Country::pluck("cnt_name", "cnt_name");
         $product = ProductSize::get();
@@ -1834,14 +1835,14 @@ class StyleController extends Controller
         $validator = Validator::make($request->all(), [
             "stl_order_type" => "required|max:11",
             "b_id" => "required|max:11",
-            "prd_type_id" => "required|max:11",
+            // "prd_type_id" => "required|max:11",
             //"stl_product_name" => "required|max:50",
             "stl_smv" => "required|max:20",
             // "stl_no"           => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id,ignore-$request->style_id",
             "stl_no" =>
                 "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
             // "stl_no"           => "required",
-            "gmt_id" => "required|max:11",
+            // "gmt_id" => "required|max:11",
             //"stl_description"  => "required|max:128",
             "se_id" => "required|max:11",
             //"wash"             => "required|max:20",
@@ -1852,7 +1853,6 @@ class StyleController extends Controller
 
         //dd($request->file('style_img_n'));
         $getStyle = Style::where("stl_id", $request->style_id)->first();
-
         if ($validator->fails()) {
             $failedRules = $validator->failed();
 
@@ -1942,13 +1942,13 @@ class StyleController extends Controller
                 "stl_type" => $stl_type,
                 "mr_buyer_b_id" => $request->b_id,
                 "local_agent" => $request->agent_id,
-                "prd_type_id" => $request->prd_type_id,
+                // "prd_type_id" => $request->prd_type_id,
                 "stl_product_name" => $this->quoteReplaceHtmlEntry(
                     $request->stl_product_name
                 ),
                 "stl_smv" => $this->quoteReplaceHtmlEntry($request->stl_smv),
                 "stl_no" => $this->quoteReplaceHtmlEntry($request->stl_no),
-                "gmt_id" => $request->gmt_id,
+                "gmt_id" => $request->gmt_id == null?$getStyle->gmt_id:$request->gmt_id,
                 "stl_description" => $this->quoteReplaceHtmlEntry(
                     preg_replace("/\r|\n/", " ", $request->stl_description)
                 ),
@@ -2257,10 +2257,10 @@ class StyleController extends Controller
     public function styleCopyForm($id)
     {
         $buyerList = Buyer::pluck("b_name", "b_id");
-        $productTypeList = ProductType::pluck("prd_type_name", "prd_type_id");
+        $productTypeList = ProductType::where('status', 1)->pluck("prd_type_name", "prd_type_id");
         $operationList = Operation::pluck("opr_name", "opr_id");
         $machineList = Spmachine::pluck("spmachine_name", "spmachine_id");
-        $garmentsTypeList = GarmentsType::pluck("gmt_name", "gmt_id");
+        $garmentsTypeList = GarmentsType::where('status', 1)->pluck("gmt_name", "gmt_id");
         $sizegroupList = ProductSizeGroup::pluck("size_grp_name", "id");
         $sampleTypeList = SampleType::pluck("sample_name", "sample_id");
         $country = Country::pluck("cnt_name", "cnt_name");
@@ -2552,10 +2552,10 @@ class StyleController extends Controller
             ->orderBy("stl_id", "desc")
             ->pluck("stl_no", "stl_id");
         $buyerList = Buyer::pluck("b_name", "b_id");
-        $productTypeList = ProductType::pluck("prd_type_name", "prd_type_id");
+        $productTypeList = ProductType::where('status', 1)->pluck("prd_type_name", "prd_type_id");
         $operationList = Operation::pluck("opr_name", "opr_id");
         $machineList = Spmachine::pluck("spmachine_name", "spmachine_id");
-        $garmentsTypeList = GarmentsType::pluck("gmt_name", "gmt_id");
+        $garmentsTypeList = GarmentsType::where('status', 1)->pluck("gmt_name", "gmt_id");
         $sizegroupList = ProductSizeGroup::pluck("size_grp_name", "id");
         $sampleTypeList = SampleType::pluck("sample_name", "sample_id");
         $country = Country::pluck("cnt_name", "cnt_name");
@@ -2599,13 +2599,13 @@ class StyleController extends Controller
         if (!empty($request->style_no)) {
             $id = $request->style_no;
             $buyerList = Buyer::pluck("b_name", "b_id");
-            $productTypeList = ProductType::pluck(
+            $productTypeList = ProductType::where('status', 1)->pluck(
                 "prd_type_name",
                 "prd_type_id"
             );
             $operationList = Operation::pluck("opr_name", "opr_id");
             $machineList = Spmachine::pluck("spmachine_name", "spmachine_id");
-            $garmentsTypeList = GarmentsType::pluck("gmt_name", "gmt_id");
+            $garmentsTypeList = GarmentsType::where('status', 1)->pluck("gmt_name", "gmt_id");
             $sizegroupList = ProductSizeGroup::pluck("size_grp_name", "id");
             $sampleTypeList = SampleType::pluck("sample_name", "sample_id");
             $country = Country::pluck("cnt_name", "cnt_name");
@@ -3520,13 +3520,13 @@ class StyleController extends Controller
         if (!empty($request->style_no)) {
             $id = $request->style_no;
             $buyerList = Buyer::pluck("b_name", "b_id");
-            $productTypeList = ProductType::pluck(
+            $productTypeList = ProductType::where('status', 1)->pluck(
                 "prd_type_name",
                 "prd_type_name"
             );
             $operationList = Operation::pluck("opr_name", "opr_id");
             $machineList = Spmachine::pluck("spmachine_name", "spmachine_id");
-            $garmentsTypeList = GarmentsType::pluck("gmt_name", "gmt_id");
+            $garmentsTypeList = GarmentsType::where('status', 1)->pluck("gmt_name", "gmt_id");
             $sizegroupList = ProductSizeGroup::pluck("size_grp_name", "id");
             $country = Country::pluck("cnt_name", "cnt_name");
             $product = ProductSize::get();
@@ -3998,8 +3998,9 @@ class StyleController extends Controller
         ]);
         $validator = Validator::make($request->all(), [
             "style_id" => "required",
-            "stl_no" =>
-                "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
+            "prd_type_id" => "required",
+            "gmt_id" => "required",
+            "stl_no" => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
         ]);
         if ($validator->fails()) {
             $failedRules = $validator->failed();
@@ -4010,7 +4011,7 @@ class StyleController extends Controller
                     ->withInput()
                     ->with(
                         "error",
-                        "This value Buyer,Style Referance,Style Type, Product Type,Season already exists!"
+                        "This value Buyer,Style Reference,Style Type, Product Type,Season already exists!"
                     );
             } else {
                 return back()
@@ -4477,13 +4478,13 @@ class StyleController extends Controller
         if (!empty($request->style_no)) {
             $id = $request->style_no;
             $buyerList = Buyer::pluck("b_name", "b_id");
-            $productTypeList = ProductType::pluck(
+            $productTypeList = ProductType::where('status', 1)->pluck(
                 "prd_type_name",
                 "prd_type_id"
             );
             $operationList = Operation::pluck("opr_name", "opr_id");
             //$machineList      = Spmachine::pluck('spmachine_name', 'spmachine_id');
-            $garmentsTypeList = GarmentsType::pluck("gmt_name", "gmt_id");
+            $garmentsTypeList = GarmentsType::where('status', 1)->pluck("gmt_name", "gmt_id");
             $sizegroupList = ProductSizeGroup::pluck("size_grp_name", "id");
             $country = Country::pluck("cnt_name", "cnt_name");
             $product = ProductSize::get();

@@ -14,7 +14,8 @@
                     </li>
                   
                     <li class="active">Vessel Booking (PO Wise)</li>
-                </ul><!-- /.breadcrumb -->
+                </ul>
+                <!-- /.breadcrumb -->
             </div>
             @include('inc/message')
             <po-vessel-booking :data="{{ json_encode($data) }}"/>

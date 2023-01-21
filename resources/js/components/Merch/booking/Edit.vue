@@ -25,7 +25,7 @@
                         </div>
                     </div>
                     <div v-else>
-                        <bookingDetailsEdit v-if="dataLoading" :getdata="getdata" :booking_master="attributes.booking_master" :summary="summary" :fields="fields" :suppliers="attributes.supplier"></bookingDetailsEdit>
+                        <bookingDetailsEdit v-if="dataLoading" :getdata="getdata" :booking_master="attributes.booking_master" :summary="summary" :fields="fields" :suppliers="attributes.supplier" :cartontypes="attributes.carton_types"></bookingDetailsEdit>
                     </div>
                 </div>
             </div>
@@ -101,7 +101,7 @@
             this.fields.shipment_date = this.attributes.booking_master.delivery_date;
             this.fields.buyer_id = this.attributes.booking_master.mr_buyer_b_id;
             this.fields.booking_supplier_id = this.attributes.booking_master.booking_supplier_id;
-            console.log('Edit = '+this.fields.shipment_date);
+            // console.log('Edit = '+this.fields.shipment_date);
             if(this.attributes.booking_master.category === 'Greige'){
                 this.bookingGreigeFlag = true;
                 this.summary = this.attributes.summary;

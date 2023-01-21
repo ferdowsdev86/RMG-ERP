@@ -62,7 +62,7 @@
                             </div>
                             <div v-else>
                                 <BookingDetails :getdata="getdata"
-                                    :booking_master="booking_master" :summary="summary" :inputs="inputs" :ship_modes="ship_modes" :pi_categories="pi_categories" :suppliers="suppliers"></BookingDetails>
+                                    :booking_master="booking_master" :summary="summary" :inputs="inputs" :ship_modes="ship_modes" :pi_categories="pi_categories" :suppliers="suppliers" :cartontypes="carton_types"></BookingDetails>
                             </div>
                         </div>
 
@@ -138,6 +138,7 @@ export default {
             suppliers:[],
             booking_master:{},
             ship_modes:[],
+            carton_types:[],
         }
     },
 
@@ -145,6 +146,7 @@ export default {
 
         this.booking_no = this.attributes.booking_no;
         this.ship_modes = this.attributes.ship_mode;
+        this.carton_types = this.attributes.carton_types;
         this.bookingSearch();
     },
     methods:{

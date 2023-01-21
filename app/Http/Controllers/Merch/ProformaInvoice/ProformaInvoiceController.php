@@ -193,7 +193,7 @@ class ProformaInvoiceController extends Controller
             ->map(function ($q) {
                 return collect($q)->first()->order_id;
             });
-
+        
         $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
         ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
         ->orderBy('a.amend_no', 'desc')
@@ -205,7 +205,7 @@ class ProformaInvoiceController extends Controller
         });
 
         $file_info = DB::table('cm_file')->get()->pluck('file_no','id');
-
+        
         $sales_contact_info = DB::table('cm_sales_contract_order as a')
         ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
         ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
@@ -1824,34 +1824,48 @@ class ProformaInvoiceController extends Controller
         $order_codes = collect($piDetails)
             ->pluck("order_code", "order_id")
             ->unique();
-
+    
         $pi_ref_no = implode(",", $order_codes->all());
 
         $order_ids = $order_codes->keys();
-
+        
         $sales_contract_no = "";
         $file_no = "";
+
+        $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+        ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+        ->orderBy('a.amend_no', 'desc')
+        ->get();
+        $sales_contact_amend = collect($sales_contact_amend)
+        ->groupBy('cm_sales_contract_id', true)
+        ->map(function($q){
+            return $q->pluck('id')->first();
+        });
+
         $file_info = DB::table("cm_file")
             ->get()
             ->pluck("file_no", "id");
 
         if (count($order_ids) > 0) {
-            $sales_contract = DB::table("cm_sales_contract_order as sco")
-                ->leftJoin(
-                    "cm_sales_contract as sc",
-                    "sco.cm_sales_contract_id",
-                    "sc.id"
-                )
-                ->whereIn("sco.mr_order_entry_order_id", $order_ids)
-                ->select("sc.lc_contract_no", "sc.file_no_id")
-                ->get();
+           
+            $sales_contact_info = DB::table('cm_sales_contract_order as a')
+            ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
+            ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
+            ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+            ->get();
+            $sales_contract = collect($sales_contact_info)
+            ->groupBy('mr_order_entry_order_id', true)
+            ->map(function($q) use($file_info){
+                $p = $q->first();
+                $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
+                return $p;
+            });
+
             if (!$sales_contract->isEmpty()) {
-                $sales_contract_no = collect($sales_contract)->first()
-                    ->lc_contract_no;
+                $order_id = $order_ids[0] ?? "";
+                $sales_contract_no = isset($sales_contract[$order_id]->lc_contract_no) ? $sales_contract[$order_id]->lc_contract_no : '';
                 $file_id = collect($sales_contract)->first()->file_no_id;
-                $file_no = isset($file_info[$file_id])
-                    ? $file_info[$file_id]
-                    : "";
+                $file_no = isset($sales_contract[$order_id]->file_no) ? $sales_contract[$order_id]->file_no : '';
             }
         }
 

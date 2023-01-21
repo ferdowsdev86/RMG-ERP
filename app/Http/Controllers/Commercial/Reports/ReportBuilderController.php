@@ -2294,6 +2294,7 @@ class ReportBuilderController extends Controller
                 $q->po_code = count($po) > 0 ? $po->first()->po_code : "";
                 $q->po_no = count($po) > 0 ? $po->first()->po_nbr : "";
                 $q->po_qty = count($po) > 0 ? $po->first()->qty : "";
+                $q->po_value = $q->ram;
                 $q->order_code = count($po) > 0 ? $po->first()->mbm_order : "";
                 $q->exp_date = date('Y-m-d',strtotime($q->rdt));
                 return $q;
@@ -2308,6 +2309,7 @@ class ReportBuilderController extends Controller
                 $q->po_code = count($po) > 0 ? $po->first()->po_code : "";
                 $q->po_no = count($po) > 0 ? $po->first()->po_nbr : "";
                 $q->po_qty = count($po) > 0 ? $po->first()->qty : "";
+                $q->po_value = $q->value;
                 $q->order_code = count($po) > 0 ? $po->first()->mbm_order : "";
                 $q->exp_date = date('Y-m-d',strtotime($q->exp_vsl_sail_date));
                 return $q;
@@ -2323,6 +2325,7 @@ class ReportBuilderController extends Controller
                 $q->po_code = count($po) > 0 ? $po->first()->po_code : "";
                 $q->po_no = count($po) > 0 ? $po->first()->po_nbr : "";
                 $q->po_qty = count($po) > 0 ? $po->first()->qty : "";
+                $q->po_value = $q->value;
                 $q->order_code = count($po) > 0 ? $po->first()->mbm_order : "";
                 $q->exp_date = date('Y-m-d',strtotime($q->exp_fty_date));
                 return $q;

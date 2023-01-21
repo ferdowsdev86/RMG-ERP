@@ -21,14 +21,14 @@ class BankController extends Controller
     {
         $data['bank'] = Bank::with('branch')->orderByDesc('id')->get();
         $data['superAdmin'] = (auth()->user()->hasRole('Super Admin')) ? true : false;
-        
+
         $data['bank_add'] = false;
         $data['bank_edit'] = false;
         $data['bank_delete'] = false;
         $data['bank_view'] = false;
         $data['bank_tc'] = false;
         $data['bank_branch'] = false;
-		
+
         if(auth()->user()->hasRole('Super Admin'))
         {
 			$data['bank_add'] = true;
@@ -38,7 +38,7 @@ class BankController extends Controller
             $data['bank_tc'] = true;
             $data['bank_branch'] = true;
         }
-		
+
         if(auth()->user()->canany(['Bank Add']))
         {
             $data['bank_add'] = true;
@@ -62,7 +62,7 @@ class BankController extends Controller
         if(auth()->user()->canany(['Bank Branch']))
         {
             $data['bank_branch'] = true;
-        }			
+        }
         return view('general_setting.bank-account', compact('data'));
     }
 
@@ -166,56 +166,55 @@ class BankController extends Controller
         $data['status'] = false;
         DB::beginTransaction();
         try {
-        $bank = Bank::with('branch')->find($id);
-        $bank->update(collect($request->all())->except(['id','branch_informtion','index'])->merge([
-            'updated_by'=>auth()->user()->id,
-            'updated_at'=> date('Y-m-d H:i:s')
-        ])->all());
+            $bank = Bank::with('branch')->find($id);
+            $bank->update(collect($request->all())->except(['id','branch_informtion','index'])->merge([
+                'updated_by'=>auth()->user()->id,
+                'updated_at'=> date('Y-m-d H:i:s')
+            ])->all());
 
-foreach($request->branch_informtion as $val){
+            foreach($request->branch_informtion as $val){
 
-    if($val['id']==null){
-                DB::table('bank_branch')->insert([
-                    'bank_id' => $id,
-                    'branch_code' =>$val['branch_code'],
-                    'branch_name' => $val['branch_name'],
-                    'routing_no' => $val['routing_no'],
-                    'swift_code' => $val['swift_code'],
-                    'address' => $val['address'],
-                    'created_by' => auth()->user()->id,
-                    'created_at' => date('Y-m-d H:i:s')
-                ]);
-      
-    }
-    else{
-        $branch = Branch::findOrFail($val['id']);
-        $branch->bank_id = $val['bank_id'];
-        $branch->branch_code = $val['branch_code'];
-        $branch->branch_name = $val['branch_name'];
-        $branch->routing_no = $val['routing_no'];
-        $branch->status = $val['status'];
-        $branch->swift_code = $val['swift_code'];
-        $branch->address = $val['address'];
-        $branch->updated_by = auth()->user()->id;
-        $branch->updated_at = date('Y-m-d H:i:s');
-        $branch->save();
-    }
+                if($val['id']==null){
+                            DB::table('bank_branch')->insert([
+                                'bank_id' => $id,
+                                'branch_code' =>$val['branch_code'],
+                                'branch_name' => $val['branch_name'],
+                                'routing_no' => $val['routing_no'],
+                                'swift_code' => $val['swift_code'],
+                                'address' => $val['address'],
+                                'created_by' => auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s')
+                            ]);
 
-    }
+                }else{
+                    $branch = Branch::findOrFail($val['id']);
+                    $branch->bank_id = $val['bank_id'];
+                    $branch->branch_code = $val['branch_code'];
+                    $branch->branch_name = $val['branch_name'];
+                    $branch->routing_no = $val['routing_no'];
+                    $branch->status = $val['status'];
+                    $branch->swift_code = $val['swift_code'];
+                    $branch->address = $val['address'];
+                    $branch->updated_by = auth()->user()->id;
+                    $branch->updated_at = date('Y-m-d H:i:s');
+                    $branch->save();
+                }
+
+            }
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
             $data["value"] = Bank::with("branch")->findOrFail($id);
-            
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
             $data['message'] = $th->getMessage();
         }
 
-    
+
         return response()->json($data);
 
-       
+
     }
 
     /**
@@ -274,7 +273,7 @@ foreach($request->branch_informtion as $val){
                         'description'   => $value['description'],
                     ]);
                 }
-                
+
             }
             $data['type'] = 'success';
             $data['message'] = 'Data has been saved successfully';
@@ -285,5 +284,5 @@ foreach($request->branch_informtion as $val){
         }
         return response()->json($data);
     }
-    
+
 }

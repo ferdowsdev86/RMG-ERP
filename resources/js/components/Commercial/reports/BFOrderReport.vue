@@ -8,22 +8,21 @@
                     <th class="bg-primary text-white text-center"><b>Percentage (%)</b></th>
                 </thead>
                 <tbody>
-                    <tr style="background: rgba(174, 213, 129, 0.3);">
+                    <tr style="background: rgba(174, 213, 129, 0.3);cursor:pointer;"  @click="$emit('showBuyerBFModal')"  title="Click To See Buyer Summary">
                         <th>Order Level</th>
                         <td class="text-right">{{ resultData.total_order_value }}</td>
                         <td class="text-center">{{ resultData.total_order_value_percentage }}%</td>
 
                     </tr>
-                    <tr style="background: rgba(206,235,238,0.7);">
+                    <tr style="background: rgba(206,235,238,0.7);cursor:pointer;"  @click="$emit('showBuyerBFModal')"  title="Click To See Buyer Summary">
                         <th>PO Level</th>
                         <td class="text-right">{{ resultData.total_order_po_value }}</td>
                         <td class="text-center">{{ resultData.total_order_po_value_percentage }}%</td>
                     </tr>
-                    <tr style="background: white;">
+                    <tr style="background: white;cursor:pointer;"  @click="$emit('showBuyerBFModal')"  title="Click To See Buyer Summary">
                         <th>Expected Stage</th>
                         <td class="text-right">{{ resultData.total_expected_value }}</td>
                         <td class="text-center">{{ resultData.total_expected_value_percentage }}%</td>
-
                     </tr>
                 </tbody>
             </table>
@@ -83,7 +82,7 @@
                                         <!-- <td :rowspan="data.total_po" v-if="k == 0" class="text-right">{{ data.order_fob }}</td> -->
                                         <td :rowspan="data.total_po" v-if="k == 0" class="text-right">$ {{ parseFloat(data.order_value).toFixed(2) }}</td>
                                         <td>{{ po.erp_po }}</td>
-                                        <td class="text-center">{{ po.exqty }}</td>
+                                        <td class="text-center">{{ po.po_qty }}</td>
                                         <td class="text-center">{{ po.exp_date }}</td>
                                         <td class="text-right">$ {{ parseFloat(po.po_value).toFixed(2) }}</td>
                                     </tr>
@@ -167,23 +166,11 @@
 
     },
     created() {
-        // this.loader = true;
-        console.log(this.order_data);
         this.resultData = [];
         this.resultData = this.order_data;
         this.total_qty = this.order_data.total_qty;
         this.total_value = this.order_data.total_value;
         this.loader = false;
-        // console.log(this.order_data);
-    //   this.fields.buyer = this.serach_params.buyer;
-    //   this.fields.unit = this.serach_params.unit;
-    //   this.fields.month_year = this.serach_params.month_year;
-      // this.fields.columns = this.availcolumn;
-    //   this.report_preview();
-    //   this.fields.excel = "download";
-    //   this.urldata =
-    //     "/merch/reports/builder/capacity_utilization_order_details_report_data?" +
-    //     $.param(this.fields);
     },
   };
   </script>

@@ -1257,7 +1257,7 @@
                                             </div>
                                         </div>
                                         <div v-else class="row m-0" >
-                                            <BFOrderReport v-if="bfOrderReport" :order_data="bf_orders" :start_date="start_date" :end_date="end_date" />
+                                            <BFOrderReport v-if="bfOrderReport" :order_data="bf_orders" :start_date="start_date" :end_date="end_date" @showBuyerBFModal="buyerBFSummaryReport = true" />
                                         </div>
                                     </div>
 
@@ -3046,7 +3046,7 @@
             </div>
             <!-- End :: Dynamic Report Builder-->
         </div>
-
+        <BuyerBFSummaryReport v-if="buyerBFSummaryReport" :order_data="bf_buyer_data" :start_date="start_date" :end_date="end_date" @hideModal="buyerBFSummaryReport = false" />
     </div>
 
 </template>
@@ -3061,6 +3061,7 @@ import ShippingGuaranteeSubmissionReport from "./ShippingGuaranteeSubmissionRepo
 import LcafReport from "./LcafReport";
 import LcReport from "./LcReport";
 import BFOrderReport from "./BFOrderReport";
+import BuyerBFSummaryReport from "./BuyerBFSummaryReport";
 
 export default {
     name: "filterReport",
@@ -3073,7 +3074,8 @@ export default {
         LcafReport,
         LcReport,
         ShippingGuaranteeSubmissionReport,
-        BFOrderReport
+        BFOrderReport,
+        BuyerBFSummaryReport
     },
     data() {
         return {
@@ -3081,6 +3083,7 @@ export default {
             loader: true,
             bfloader: false,
             availableColumnSection: false,
+            buyerBFSummaryReport: false,
             resultData: [],
             getData: [],
             sort: {
@@ -3123,6 +3126,7 @@ export default {
             bf_order:[],
             start_date:"",
             end_date:"",
+            bf_buyer_data:[]
         };
     },
     props: ["attributes", "fields", "availcolumn"],
@@ -3479,12 +3483,13 @@ export default {
             }})
             .then((response) => {
                 this.bf_orders = [];
+                this.bf_buyer_data = [];
                 if (response.data.type === "success") {
-                    console.log('ok');
-
                     this.bf_orders = response.data;
+                    this.bf_buyer_data = response.data.buyer_wise_summary;
                     this.bfOrderReport = true;
                     this.bfloader = false;
+
                 } else {
                     $.notify(response.data.message, response.data.type);
                 }

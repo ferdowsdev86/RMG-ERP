@@ -127,6 +127,18 @@ class StyleController extends Controller
 
     public function editForm($id)
     {
+        $style = DB::table("mr_style AS s")
+            ->select("s.*", "b.b_name", "b.b_id", "p.*")
+            ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id")
+            ->leftJoin(
+                "mr_product_type AS p",
+                "p.prd_type_id",
+                "=",
+                "s.prd_type_id"
+            )
+            ->leftJoin("mr_garment_type AS g", "g.gmt_id", "=", "s.gmt_id")
+            ->where("s.stl_id", $id)
+            ->first();
         $colors = collect(material_color_by_id())
             ->map(function ($q) {
                 if ($q->clr_addt_name != "") {
@@ -141,12 +153,12 @@ class StyleController extends Controller
         $buyerList = collect(buyer_by_id())
             ->pluck("b_name", "b_id")
             ->toArray();
-        $productType = collect(product_type_by_id())->where('status', 1)->pluck(
+        $productType = collect(product_type_by_id())->pluck(
             "prd_type_name",
             "prd_type_id"
         );
 
-        $garmentsType = collect(garment_type_by_id())->where('status', 1)->pluck(
+        $garmentsType = collect(garment_type_by_id())->where('prd_id', $style->prd_type_id)->where('status', 1)->pluck(
             "gmt_name",
             "gmt_id"
         );
@@ -171,18 +183,6 @@ class StyleController extends Controller
         $operationTypeWiseSmv = collect(operation_by_id())
             ->where("opr_type", 2)
             ->pluck("opr_id");
-        $style = DB::table("mr_style AS s")
-            ->select("s.*", "b.b_name", "b.b_id", "p.*")
-            ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id")
-            ->leftJoin(
-                "mr_product_type AS p",
-                "p.prd_type_id",
-                "=",
-                "s.prd_type_id"
-            )
-            ->leftJoin("mr_garment_type AS g", "g.gmt_id", "=", "s.gmt_id")
-            ->where("s.stl_id", $id)
-            ->first();
 
         $text = $style->techpack;
         $exploded = $this->multiexplode(["/", ".", "¿"], $text);
@@ -1835,14 +1835,14 @@ class StyleController extends Controller
         $validator = Validator::make($request->all(), [
             "stl_order_type" => "required|max:11",
             "b_id" => "required|max:11",
-            "prd_type_id" => "required|max:11",
+            // "prd_type_id" => "required|max:11",
             //"stl_product_name" => "required|max:50",
             "stl_smv" => "required|max:20",
             // "stl_no"           => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id,ignore-$request->style_id",
             "stl_no" =>
                 "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
             // "stl_no"           => "required",
-            "gmt_id" => "required|max:11",
+            // "gmt_id" => "required|max:11",
             //"stl_description"  => "required|max:128",
             "se_id" => "required|max:11",
             //"wash"             => "required|max:20",
@@ -1853,7 +1853,6 @@ class StyleController extends Controller
 
         //dd($request->file('style_img_n'));
         $getStyle = Style::where("stl_id", $request->style_id)->first();
-
         if ($validator->fails()) {
             $failedRules = $validator->failed();
 
@@ -1943,13 +1942,13 @@ class StyleController extends Controller
                 "stl_type" => $stl_type,
                 "mr_buyer_b_id" => $request->b_id,
                 "local_agent" => $request->agent_id,
-                "prd_type_id" => $request->prd_type_id,
+                // "prd_type_id" => $request->prd_type_id,
                 "stl_product_name" => $this->quoteReplaceHtmlEntry(
                     $request->stl_product_name
                 ),
                 "stl_smv" => $this->quoteReplaceHtmlEntry($request->stl_smv),
                 "stl_no" => $this->quoteReplaceHtmlEntry($request->stl_no),
-                "gmt_id" => $request->gmt_id,
+                "gmt_id" => $request->gmt_id == null?$getStyle->gmt_id:$request->gmt_id,
                 "stl_description" => $this->quoteReplaceHtmlEntry(
                     preg_replace("/\r|\n/", " ", $request->stl_description)
                 ),

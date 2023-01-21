@@ -673,7 +673,7 @@
                                                     <p style="margin:0;">
                                                         <!-- <b>{{ item.np_name }}</b><br>
                                                         <b>{{ item.np_contact_no }}</b><br> -->
-                                                        <b>{{ item.np_address }}</b><br>
+                                                        <b v-html="item.np_address"></b>
                                                         <!-- <b>{{ item.destination }}</b> -->
                                                     </p>
                                                 </td>
@@ -688,7 +688,7 @@
                                                         <!-- <b>{{ item.b_name }}</b><br>
                                                         <b v-if="item.address">{{ item.address }}, {{ item.city }} - {{ item.zip }}</b><br>
                                                         <b>{{ item.cnt_name }}</b> -->
-                                                        <b>{{ item.address }}</b>
+                                                        <b v-html="item.address"></b>
                                                     </p>
                                                 </td>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
@@ -696,7 +696,7 @@
                                                     <p style="margin:0;">
                                                         <!-- <b>{{ item.np_name }}</b><br> -->
                                                         <!-- <b>{{ item.np_contact_no }}</b><br> -->
-                                                        <b>{{ item.np_address }}</b>
+                                                        <b v-html="item.np_address"></b>
                                                         <!-- <b>{{ item.destination }}</b> -->
                                                     </p>
                                                 </td>
@@ -711,7 +711,7 @@
                                                         <!-- <b>{{ item.b_name }}</b><br>
                                                         <b v-if="item.address">{{ item.address }}, {{ item.city }} - {{ item.zip }}</b><br>
                                                         <b>{{ item.cnt_name }}</b> -->
-                                                        <b>{{ item.address }}</b>
+                                                        <b v-html="item.address"></b>
                                                     </p>
                                                 </td>
                                                  <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
@@ -720,7 +720,7 @@
                                                         <p style="margin:0;margin-bottom:5px;" :key="i+'2'">
                                                             <!-- <b>{{ party.name }}</b><br> -->
                                                             <!-- <b>{{ party.contact_no }}</b><br> -->
-                                                            <b>{{ party.address }}</b>
+                                                            <b v-html="party.address"></b>
                                                             <!-- <b>{{ item.destination }}</b> -->
                                                         </p>
                                                     </template>
@@ -733,14 +733,14 @@
                                                     <p style="margin:0;">
                                                         <!-- <b>{{ item.np_name }}</b><br> -->
                                                         <!-- <b>{{ item.np_contact_no }}</b><br> -->
-                                                        <b>{{ item.np_address }}</b>
+                                                        <b v-html="item.np_address"></b>
                                                         <!-- <b>{{ item.destination }}</b> -->
                                                     </p>
                                                 </td>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Delivery Address:</b></p>
                                                     <p style="margin:0;">
-                                                        <b>{{ item.delivery_address }}</b><br>
+                                                        <b v-html="item.delivery_address"></b>
                                                     </p>
                                                 </td>
 
@@ -755,14 +755,14 @@
                                                         <!-- <b>{{ item.b_name }}</b><br>
                                                         <b v-if="item.address">{{ item.address }}, {{ item.city }} - {{ item.zip }}</b><br>
                                                         <b>{{ item.cnt_name }}</b> -->
-                                                        <b>{{ item.address }}</b>
+                                                        <b v-html="item.address"></b>
                                                     </p>
                                                 </td>
 
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%" rowspan="2">
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Delivery Address:</b></p>
                                                     <p style="margin:0;">
-                                                        <b>{{ item.delivery_address }}</b><br>
+                                                        <b v-html="item.delivery_address"></b>
                                                     </p>
                                                 </td>
                                             </tr>
@@ -772,7 +772,7 @@
                                                     <p style="margin:0;">
                                                         <!-- <b>{{ item.np_name }}</b><br> -->
                                                         <!-- <b>{{ item.np_contact_no }}</b><br> -->
-                                                        <b>{{ item.np_address }}</b>
+                                                        <b v-html="item.np_address"></b>
                                                         <!-- <b>{{ item.destination }}</b> -->
                                                     </p>
                                                 </td>
@@ -787,7 +787,7 @@
                                                         <!-- <b>{{ item.b_name }}</b><br>
                                                         <b v-if="item.address">{{ item.address }}, {{ item.city }} - {{ item.zip }}</b><br>
                                                         <b>{{ item.cnt_name }}</b> -->
-                                                        <b>{{ item.address }}</b>
+                                                        <b v-html="item.address"></b>
                                                     </p>
                                                 </td>
 
@@ -797,7 +797,7 @@
                                                         <p style="margin:0;margin-bottom:5px;" :key="i+'2'">
                                                             <!-- <b>{{ party.name }}</b><br> -->
                                                             <!-- <b>{{ party.contact_no }}</b><br> -->
-                                                            <b>{{ party.address }}</b>
+                                                            <b v-html="party.address"></b>
                                                             <!-- <b>{{ item.destination }}</b> -->
                                                         </p>
                                                     </template>
@@ -809,7 +809,7 @@
                                                     <p style="margin:0;">
                                                         <!-- <b>{{ item.np_name }}</b><br> -->
                                                         <!-- <b>{{ item.np_contact_no }}</b><br> -->
-                                                        <b>{{ item.np_address }}</b>
+                                                        <b v-html="item.np_address"></b>
                                                         <!-- <b>{{ item.destination }}</b> -->
                                                     </p>
                                                 </td>
@@ -831,7 +831,7 @@
                                     <tr>
                                         <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Final Destination : {{ item.destination }}</b></td>
                                         <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Port Of Discharge : {{ item.port_name }}</b></td>
-                                        <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Feeder VSL : {{ item.feeder_vessel }}</b></td>
+                                        <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Feeder VSL : {{ item.feeder_vessel }} {{ item.feeder_voyage_no }}</b></td>
                                         <td style="text-align:left;text-transform:uppercase;padding:5px;"><b>Sailing On/Or About : {{ item.vessel_sail }}</b></td>
                                     </tr>
                                 </tbody>

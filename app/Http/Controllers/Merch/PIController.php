@@ -52,6 +52,7 @@ class PIController extends Controller
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['date'] = date('Y-m-d');
         $data['booking_no'] = $booking_no;
+        $data['carton_types'] = collect(carton_by_id())->values();
 
         return view('merch.pi.create', compact('data'));
     }
@@ -389,6 +390,7 @@ class PIController extends Controller
         $data['pi_data'] = $pi_master;
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['suppliers'] = collect($supplier)->where('status', 1)->values();
+        $data['carton_types'] = collect(carton_by_id())->values();
         // dd($data);
         return view('merch.pi.edit',compact('data'));
 

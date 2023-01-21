@@ -50,6 +50,7 @@ class OrderBookingController extends Controller
         $data['supplier_items'] = collect($supItems)->groupBy('mr_supplier_sup_id', true)->map(function($q){
             return $q->pluck('mcat_id');
         });
+        $data['carton_types'] = collect(carton_by_id())->values();
         $data['date'] = date('Y-m-d');
 
         return view('merch.order_booking.create', compact('data'));
@@ -370,7 +371,7 @@ class OrderBookingController extends Controller
         $season = season_by_id();
         $getSize = size_by_id();
         $countries = country_by_id();
-
+        $carton_types = collect(carton_by_id())->values();
         if($booking_master->category == 'Greige'){
             $items = DB::table('mr_booking as b')
             ->select('b.id as booking_id', 'b.mr_cat_item_mcat_id', 'b.mr_material_color_id', 'b.size',
@@ -659,7 +660,9 @@ class OrderBookingController extends Controller
                                     $cs->details_id = $bdetails ? $bdetails->id : '';
                                 }
 
-
+                                if($bd->depends_on == 4 && $bd->item_name == 'Carton'){
+                                    $cs->carton_type_id = $bdetails ? $bdetails->carton_type_id : '';
+                                }
                                 // dd($bd->booking_id,$cns[0]->clr_id,$cns[0]->po_id,$bdetails,$booking_details);
                                 $cs->po_delivery_country_name = $cns[0]->po_delivery_country_name;
                                 $cs->po_delivery_country_id = $cns[0]->po_delivery_country;
@@ -980,6 +983,7 @@ class OrderBookingController extends Controller
         $data['uom'] = DB::table('uom')->select('id','measurement_short_name')->get();
         $data['value'] = $bookItems;
         $data['summary'] = $summary;
+        $data['carton_types'] = $carton_types;
 
         return view('merch.order_booking.edit',compact('data'));
     }
@@ -2890,6 +2894,7 @@ class OrderBookingController extends Controller
                                         'qty' => $po['booking_qty'],
                                         'remaining_qty' => $po['req_qty'] - $po['booking_qty'],
                                         'garment_qty' => $po['qty'],
+                                        'carton_type_id' => $po['carton_type_id'],
                                         'price' => $po['booking_unit_price'],
                                         'booking_status' => $po['req_qty'] <= $po['booking_qty'] ? 1 : 2,
                                         'description' => $item_description
@@ -2903,8 +2908,6 @@ class OrderBookingController extends Controller
                         $po_ids = collect($bookItemdetails['orderPo'])->pluck('po_id')->all();
                         DB::table('mr_purchase_order')->whereIn('po_id',$po_ids)->update(['po_status'=>1]);
                     }
-
-
                 }
             }
             // purchase order lock
@@ -3107,6 +3110,7 @@ class OrderBookingController extends Controller
                                         'qty' => $po['booking_qty'],
                                         'garment_qty' => $po['qty'],
                                         'price' => $po['booking_unit_price'],
+                                        'carton_type_id' => $po['carton_type_id'],
                                         'description' => $item_description
                                     ]);
                                 // }

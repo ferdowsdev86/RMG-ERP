@@ -265,4 +265,35 @@ class VesselBookingController extends Controller
             return $data;
         }
     }
+    public function poWiseBooking()
+    {
+    $data['unit'] = unit_by_id();
+    $data['buyer'] = buyer_by_id();
+    $data['getCountry'] = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+    $data['vesselBooking'] = VesselBookingDetails::orderBy('id', 'desc')->get();
+    $data['getColor'] = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+    $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->get();
+    return view('commercial.export.vessel_booking.po_wise_booking', compact('data'));
+    }
+    public function poWiseBookingUpdate(Request $request, $id)
+    {
+        $data['status'] = false;
+        DB::beginTransaction();
+        try {
+                $vesselBookingDetails = VesselBookingDetails::findOrFail($id);
+                $vesselBookingDetails->booking_no = $request->booking_no;
+                $vesselBookingDetails->booking_date = $request->booking_date;
+                $vesselBookingDetails->save();
+                
+            $data['value'] = $vesselBookingDetails;
+            $data['status'] = true;
+            $data['message'] = 'Data Update Successfully';
+           
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
 }

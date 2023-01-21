@@ -65,3 +65,4 @@ Vue.component('cash-incentive-entry', require('./../components/Commercial/CashIn
 Vue.component('cash-incentive', require('./../components/Commercial/CashIncentive/CashIncentive.vue').default);
 Vue.component('cash-incentive-edit', require('./../components/Commercial/CashIncentive/CashIncentiveEdit.vue').default);
 Vue.component('ud-view', require('./../components/Commercial/import/ud/UdView.vue').default);
+Vue.component('po-vessel-booking', require('./../components/Commercial/export/vessel-booking/poWiseVesselBooking.vue').default);

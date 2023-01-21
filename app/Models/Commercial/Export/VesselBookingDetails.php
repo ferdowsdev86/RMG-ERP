@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class VesselBookingDetails extends Model
 {
-    public $with = 'po';
+    public $with = ['po','vessel_booking'];
 	protected $table = 'mbmcomm.cm_vessel_booking_details';
 	protected $primaryKey = 'id';
     protected $guarded = [];
@@ -18,5 +18,10 @@ class VesselBookingDetails extends Model
     public function po()
     {
         return $this->hasOne(PurchaseOrder::class, 'po_id', 'po_id');
+    }
+
+    public function vessel_booking()
+    {
+        return $this->belongsTo(VesselBooking::class,'vessel_id','id');
     }
 }

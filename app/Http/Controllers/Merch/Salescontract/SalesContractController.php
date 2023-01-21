@@ -2522,8 +2522,9 @@ class SalesContractController extends Controller
         );
     }
 
-    public function download_report_pdf(int $id)
+    public function download_report_pdf(int $id,Request $request)
     {
+        $type = $request['type'];
         $sales = SalesContract::with(
             "mr_buyer",
             "mr_unit",
@@ -2743,7 +2744,6 @@ class SalesContractController extends Controller
     }
     elseif ($sales->mr_buyer_b_id == 44) 
      {
-       
         $sales_order_info = DB::table("cm_sales_contract_order AS co")
         ->select(["co.*"])
         ->orderBy("order_exfactory_date", "ASC")
@@ -2825,17 +2825,25 @@ class SalesContractController extends Controller
         strtotime("+30 days", strTotime($latest_date_of_shipment))
     );
 
-
+    
     $sales_order = collect($sales_order)
         ->groupBy("po_no", true)
-        ->map(function ($q) use ($colorList) {
+        ->map(function ($q) use ($colorList,$type) {
             $p = (object) [];
             $p = $q->first();
             $p["color_name"] = $p['clr_id'] != null ? $colorList[$p['clr_id']]->clr_name:'';
             $p["total_po_qty"] = $q->sum("po_qty");
             // $p["contract_value"] =
             //     $p["total_po_qty"] * $p["contract_fob"];
-            $p["contract_fob"] = isset($q->first()['po_fob']) ? $q->first()['po_fob'] : $p["contract_fob"];
+            if($type == 'comm_sales_contract')
+            {
+             $p["contract_fob"] = isset($q->first()['po_fob']) ? ($q->first()['po_fob'])-((6/100)*($q->first()['po_fob'])) : ($p["contract_fob"])-((6/100)*($p["contract_fob"]));
+            }
+            else
+            {
+             $p["contract_fob"] = isset($q->first()['po_fob']) ? $q->first()['po_fob'] : $p["contract_fob"];
+            }
+          
             $p["contract_value"] = $p["total_po_qty"] * $p["contract_fob"];
             return $p;
         })
@@ -3180,6 +3188,16 @@ class SalesContractController extends Controller
         } elseif ($sales->mr_buyer->b_id == 49) {
             $pdf = PDF::loadView(
                 "merch.salescontract.report-pdf-gstar",
+                compact("sales", "sales_order")
+            );
+            return $pdf->stream(
+                "sales-contract-" . $sales->lc_contract_no . ".pdf"
+            );
+        } 
+       
+        elseif ($sales->mr_buyer->b_id == 44 && $type == 'comm_sales_contract') {
+            $pdf = PDF::loadView(
+                "merch.salescontract.report-pdf-jcp-comm",
                 compact("sales", "sales_order")
             );
             return $pdf->stream(

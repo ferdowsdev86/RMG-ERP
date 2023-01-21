@@ -381,6 +381,17 @@ class SalesContractController extends Controller
 
         $data = collect($data)->map(function ($q) use ($salesContractAmend, $salesContractFile) {
             // $q->contract_qty = $salesContractAmend->where('cm_sales_contract_id', $q->id)->pluck('contract_qty')->sum();
+           
+            $q->march_sales_contract_pdf = '/merch/sales_contract/report_pdf_download/'.$q->id;
+
+            if($q->mr_buyer_b_id==44)
+            {
+                $q->comm_sales_contract_pdf = '/merch/sales_contract/report_pdf_download/'.$q->id.'?type=comm_sales_contract';
+            }
+            else{
+                $q->comm_sales_contract_pdf = '';
+            }
+           
             $q->contract_qty = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->contract_qty??null;
             $q->elc_date = $salesContractAmend->where('cm_sales_contract_id', $q->id)->pluck('elc_amend_date')->max();
 
@@ -390,6 +401,7 @@ class SalesContractController extends Controller
             }
             return $q;
         });
+        
         return view('commercial/export/salescontract/salescontract_list', compact('data'));
     }
 

@@ -3,6 +3,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
+                    <a class="btn btn-primary btn-sm text-white" :href="url+'/commercial/export/po_wise_booking'" ><i class="fa fa-list"></i> PO Wise List</a>
                     <button class="btn btn-primary btn-sm" @click="addVesselBooking"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
                 <v-app>
@@ -307,7 +308,7 @@
                                                                 <div class="d-flex justify-content-between" style="align-items: center; padding-bottom: 5px;">
                                                                     <div></div>
                                                                     <div>
-                                                                        <input v-model="searchValue" type="text" name="filter" id="filter_no" class="form-control" autocomplete="off" placeholder="Search" @input="searchCheckReset" />
+                                                                        <input v-model="searchValue" type="text" name="filter" id="filter_no" class="form-control" autocomplete="off" placeholder="Search" />
                                                                     </div>
                                                                 </div>
                                                                 <div class="table-responsive" style="height: 400px;">
@@ -322,7 +323,10 @@
                                                                                 <th scope="col" style="background-color: #e5faff;" v-if="inputField.buyer==49">Store Location</th>
                                                                                 <th scope="col" style="background-color: #e5faff;">PO NO</th>
                                                                                 <th scope="col" style="background-color: #e5faff;">PO Qty</th>
-                                                                                <th scope="col" style="width: 5% !important; background-color: #e5faff;"></th>
+                                                                                <th scope="col" style="width: 5% !important; background-color: #e5faff;">
+                                                                                    <input  v-if="po_data.length != 0"
+                                                                                      type="checkbox" v-model="po_all_check" @change="checkAll()" :id="'checkAll'"  /> 
+                                                                                </th>
                                                                             </tr>
                                                                         </thead>
                                                                         <tbody>
@@ -425,6 +429,7 @@
         name: "Vessel_booking",
         data() {
             return {
+                url: window.location.origin,
                 resultData: null,
                 increment: 1,
                 searchValue: "",
@@ -468,6 +473,7 @@
                     to_date: "",
                     po_no: [],
                 },
+                po_all_check : false,
 
                 viewField: {
                     total_po: "",
@@ -637,6 +643,7 @@
                     }),
                     (this.po_data = []);
                 this.select_po_data = [];
+               
 
                 this.vesselBookingModal = false;
             },
@@ -740,6 +747,7 @@
                                                 booking_qty: 0,
                                                 total_po: 0,
                                                 };
+                                this.po_all_check = false;
                                 this.po_data = [];
                                 this.po_data = response.data.value;
                                 if (response.data.value.length == 0) {
@@ -753,7 +761,25 @@
                         });
                 }
             },
-
+            checkAll()
+            {
+              if (this.po_all_check) {
+                this.select_po_data = [];
+                Object.values(this.po_data).forEach((item) => {
+                this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) + parseInt(item.po_qty));
+                this.fields.total_po = parseInt(parseInt(this.fields.total_po) + parseInt(1));
+                    item.checked = "1";
+                    this.select_po_data.push(item);
+                });
+            } else {
+                Object.values(this.po_data).forEach((item) => {
+                    this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) - parseInt(item.po_qty));
+                    this.fields.total_po = parseInt(parseInt(this.fields.total_po) - parseInt(1));
+                    item.checked = "0";
+                });
+                this.select_po_data = [];
+            }
+            },
             save() {
                 if (!this.fields.good_handover_date) {
                     $.notify("Good handover Date is required", "error");

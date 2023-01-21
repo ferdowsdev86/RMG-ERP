@@ -151,6 +151,7 @@
                                         </template>
 
                                         <template #item.index="{ item }">
+                                            {{item.mr_buyer_b_id}}
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
                                         <template
@@ -315,6 +316,32 @@
                                                         >Sales Contract Bank Guarantee</span
                                                     >
                                                 </a>
+                                                <a   v-if="item.mr_buyer_b_id ==44 && item.comm_sales_contract_pdf !=''"
+                                                        :href="url+item.comm_sales_contract_pdf"
+                                                        type="button"
+                                                        target="_blank"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >Sales Contract (Commercial)</span
+                                                        >
+                                                    </a>
+                                                    <a 
+                                                        :href="url+item.march_sales_contract_pdf"
+                                                        type="button"
+                                                        target="_blank"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >Sales Contract (Merchandising)</span
+                                                        >
+                                                    </a>
+                                                    
+
                                                 </div>
                                             </div>
                                         </template>
@@ -456,6 +483,7 @@ export default {
     },
     data() {
         return {
+            url: window.location.origin,
             filterLcContractNo: "",
             filterBuyer: "",
             dialogDelete: false,

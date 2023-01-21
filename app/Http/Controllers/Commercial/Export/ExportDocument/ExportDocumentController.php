@@ -229,7 +229,9 @@ class ExportDocumentController extends Controller
                     'a.fcr_no',
                     'a.voyage',
                     'a.mother_vessel',
+                    'a.mother_voyage_no',
                     'a.feeder_vessel',
+                    'a.feeder_voyage_no',
                     'a.notify_party_id',
                     'a.notify_party_contact_id',
                     'a.ship_mode_id',
@@ -259,7 +261,6 @@ class ExportDocumentController extends Controller
                     )
                 ->where('a.id', $id)
                 ->first();
-
             $notify_party = DB::table('mr_buyer_notify_parties as a')
                 ->leftJoin('mr_buyer as b','a.mr_buyer_id','=','b.b_id')
                 ->leftJoin('mr_country as c','a.country_id','=','c.cnt_id')
@@ -334,8 +335,9 @@ class ExportDocumentController extends Controller
                     )
                 ->where('a.export_master_id',$id)
                 ->get();
-
             $data['export']->container_no = implode(',',array_column($export_child_container->all(), 'container_no'));
+            $data['export']->container_size = implode(',',array_column($export_child_container->all(), 'size'));
+            $data['export']->container_sl = implode(',',array_column($export_child_container->all(), 'container_sl'));
 
 
             $garment_description = collect($export_po)->pluck('garment_description')->unique();

@@ -40,6 +40,7 @@ $totalPiValue = 0;
                 
                 <th width="4%">Item</th>
                 <th width="6%">Article</th>
+                <th width="6%">Description</th>
                 
                 <th width="4%">Width</th>
                 <th width="4%">Color Code</th>
@@ -65,7 +66,11 @@ $totalPiValue = 0;
                             
                             <td>{{ $pi->item_name??''}}</td>
                             <td>{{ isset($article[$pi->art_id]->art_name) ? $article[$pi->art_id]->art_name : ''}}</td>
-                            
+                            <td>
+                                @if(isset($pi->carton_type_id) && $pi->carton_type_id != '')
+                                    {{$carton_type[$pi->carton_type_id]->type}}
+                                @endif
+                            </td>   
                             
                             
                             
@@ -142,7 +147,7 @@ $totalPiValue = 0;
         @endforeach
 
             <tr class="font-bold text-center">
-                <td colspan="6" class="text-right">Total
+                <td colspan="7" class="text-right">Total
                 </td>
                
                     <td>{{$pIMaster->first()->total_pi_qty??''}}</td>

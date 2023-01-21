@@ -42191,7 +42191,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     };
   },
-  props: ['getdata', 'summary', 'fields', 'suppliers', 'booking_master'],
+  props: ['getdata', 'summary', 'fields', 'suppliers', 'booking_master', 'cartontypes'],
   created: function created() {
     var _this = this;
     setTimeout(function () {
@@ -43320,7 +43320,9 @@ __webpack_require__.r(__webpack_exports__);
       return resultArray;
     }
   },
-  created: function created() {},
+  created: function created() {
+    this.fields.carton_types = this.attributes.carton_types;
+  },
   methods: {
     bookingFilter: function bookingFilter() {
       var flag = 0;
@@ -43788,7 +43790,7 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.shipment_date = this.attributes.booking_master.delivery_date;
     this.fields.buyer_id = this.attributes.booking_master.mr_buyer_b_id;
     this.fields.booking_supplier_id = this.attributes.booking_master.booking_supplier_id;
-    console.log('Edit = ' + this.fields.shipment_date);
+    // console.log('Edit = '+this.fields.shipment_date);
     if (this.attributes.booking_master.category === 'Greige') {
       this.bookingGreigeFlag = true;
       this.summary = this.attributes.summary;
@@ -46991,7 +46993,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     };
   },
-  props: ['getdata', 'booking_master', 'summary', 'inputs', 'ship_modes', 'pi_categories', 'suppliers'],
+  props: ['getdata', 'booking_master', 'summary', 'inputs', 'ship_modes', 'pi_categories', 'suppliers', 'cartontypes'],
   created: function created() {
     setTimeout(function () {
       return $('[data-toggle="tooltip"]').tooltip();
@@ -47490,7 +47492,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     };
   },
-  props: ['getdata', 'ship_modes', 'pi_categories', 'inputs', 'suppliers'],
+  props: ['getdata', 'ship_modes', 'pi_categories', 'inputs', 'suppliers', 'cartontypes'],
   created: function created() {
     setTimeout(function () {
       return $('[data-toggle="tooltip"]').tooltip();
@@ -48399,12 +48401,14 @@ __webpack_require__.r(__webpack_exports__);
       uom: [],
       suppliers: [],
       booking_master: {},
-      ship_modes: []
+      ship_modes: [],
+      carton_types: []
     };
   },
   created: function created() {
     this.booking_no = this.attributes.booking_no;
     this.ship_modes = this.attributes.ship_mode;
+    this.carton_types = this.attributes.carton_types;
     this.bookingSearch();
   },
   methods: {
@@ -182222,7 +182226,12 @@ var render = function render() {
       attrs: {
         width: "120"
       }
-    }, [_vm._v("Required Value")])], 2)]), _vm._v(" "), _vm._l(details.orderDetails, function (orderDeta) {
+    }, [_vm._v("Required Value")]), _vm._v(" "), details.item_name === "Carton" && details.depends_on === "4" ? _c("th", {
+      staticClass: "vertical-align",
+      attrs: {
+        width: "120"
+      }
+    }, [_vm._v("Carton Type")]) : _vm._e()], 2)]), _vm._v(" "), _vm._l(details.orderDetails, function (orderDeta) {
       return _c("tbody", {
         staticClass: "xyz-body"
       }, [_c("tr", {
@@ -182872,7 +182881,36 @@ var render = function render() {
           }
         })]), _vm._v(" "), _c("td", {
           staticClass: "text-right"
-        }, [_vm._v(" " + _vm._s(item.booking_value))])])] : _vm._e();
+        }, [_vm._v(" " + _vm._s(item.booking_value))]), _vm._v(" "), details.item_name === "Carton" && details.depends_on === "4" ? _c("td", {
+          staticClass: "text-right"
+        }, [_c("v-select", {
+          attrs: {
+            options: _vm.fields.carton_types,
+            label: "type",
+            reduce: function reduce(type) {
+              return type.id;
+            },
+            placeholder: "Choose Carton Type"
+          },
+          scopedSlots: _vm._u([{
+            key: "option.id",
+            fn: function fn(option) {
+              return [_c("div", {
+                staticStyle: {
+                  display: "flex",
+                  "align-items": "baseline"
+                }
+              }, [_c("p", [_vm._v(_vm._s(option.type))])])];
+            }
+          }], null, true),
+          model: {
+            value: item.carton_type_id,
+            callback: function callback($$v) {
+              _vm.$set(item, "carton_type_id", $$v);
+            },
+            expression: "item.carton_type_id"
+          }
+        })], 1) : _vm._e()])] : _vm._e();
       }), _vm._v(" "), orderDeta.orderBom.depends_on !== "" && orderDeta.orderBom.depends_on > 0 ? _c("tr", [_vm._m(0, true), _vm._v(" "), _c("td", {
         staticClass: "fwb tsticky-bottom text-right"
       }, [orderDeta.total_garments > orderDeta.orderBom.garments_qty ? _c("p", {
@@ -182901,7 +182939,7 @@ var render = function render() {
         staticClass: "text-right fwb tsticky-bottom"
       }, [parseFloat(orderDeta.total_book_value) > parseFloat(orderDeta.orderBom.precost_value) ? _c("p", {
         staticClass: "text-red"
-      }, [_vm._v(_vm._s(orderDeta.total_book_value))]) : _c("p", [_vm._v(_vm._s(orderDeta.total_book_value))])])]) : _vm._e()], 2);
+      }, [_vm._v(_vm._s(orderDeta.total_book_value))]) : _c("p", [_vm._v(_vm._s(orderDeta.total_book_value))])]), _vm._v(" "), details.item_name === "Carton" && details.depends_on === "4" ? _c("td") : _vm._e()]) : _vm._e()], 2);
     })], 2)])])]), _vm._v(" "), _c("br")]);
   }), 0), _vm._v(" "), _c("div", {
     staticClass: "panel panel-info border-panel"
@@ -183301,7 +183339,12 @@ var render = function render() {
       attrs: {
         width: "120"
       }
-    }, [_vm._v("Required Value")])], 2)]), _vm._v(" "), _vm._l(details.orderDetails, function (orderDeta) {
+    }, [_vm._v("Required Value")]), _vm._v(" "), details.item_name === "Carton" && details.depends_on === "4" ? _c("th", {
+      staticClass: "vertical-align",
+      attrs: {
+        width: "120"
+      }
+    }, [_vm._v("Carton Type")]) : _vm._e()], 2)]), _vm._v(" "), _vm._l(details.orderDetails, function (orderDeta) {
       return _c("tbody", {
         staticClass: "xyz-body"
       }, [_c("tr", {
@@ -183943,7 +183986,36 @@ var render = function render() {
           }
         })]), _vm._v(" "), _c("td", {
           staticClass: "text-right"
-        }, [_vm._v(" " + _vm._s(item.booking_value))])])] : _vm._e();
+        }, [_vm._v(" " + _vm._s(item.booking_value))]), _vm._v(" "), details.item_name === "Carton" && details.depends_on === "4" ? _c("td", {
+          staticClass: "text-right"
+        }, [_c("v-select", {
+          attrs: {
+            options: _vm.cartontypes,
+            label: "type",
+            reduce: function reduce(type) {
+              return type.id;
+            },
+            placeholder: "Choose Carton Type"
+          },
+          scopedSlots: _vm._u([{
+            key: "option.id",
+            fn: function fn(option) {
+              return [_c("div", {
+                staticStyle: {
+                  display: "flex",
+                  "align-items": "baseline"
+                }
+              }, [_c("p", [_vm._v(_vm._s(option.type))])])];
+            }
+          }], null, true),
+          model: {
+            value: item.carton_type_id,
+            callback: function callback($$v) {
+              _vm.$set(item, "carton_type_id", $$v);
+            },
+            expression: "item.carton_type_id"
+          }
+        })], 1) : _vm._e()])] : _vm._e();
       }), _vm._v(" "), orderDeta.orderBom.depends_on !== "" && orderDeta.orderBom.depends_on > 0 ? _c("tr", [_vm._m(0, true), _vm._v(" "), _c("td", {
         staticClass: "fwb tsticky-bottom text-right"
       }, [orderDeta.total_garments > orderDeta.orderBom.garments_qty ? _c("p", {
@@ -183972,7 +184044,7 @@ var render = function render() {
         staticClass: "text-right fwb tsticky-bottom"
       }, [parseFloat(orderDeta.total_book_value) > parseFloat(orderDeta.orderBom.precost_value) ? _c("p", {
         staticClass: "text-red"
-      }, [_vm._v(_vm._s(orderDeta.total_book_value))]) : _c("p", [_vm._v(_vm._s(orderDeta.total_book_value))])])]) : _vm._e()], 2);
+      }, [_vm._v(_vm._s(orderDeta.total_book_value))]) : _c("p", [_vm._v(_vm._s(orderDeta.total_book_value))])]), _vm._v(" "), details.item_name === "Carton" && details.depends_on === "4" ? _c("td") : _vm._e()]) : _vm._e()], 2);
     })], 2)])])]), _vm._v(" "), _c("br")]);
   }), 0), _vm._v(" "), _c("div", {
     staticClass: "panel panel-info border-panel"
@@ -187491,7 +187563,8 @@ var render = function render() {
       booking_master: _vm.attributes.booking_master,
       summary: _vm.summary,
       fields: _vm.fields,
-      suppliers: _vm.attributes.supplier
+      suppliers: _vm.attributes.supplier,
+      cartontypes: _vm.attributes.carton_types
     }
   }) : _vm._e()], 1)])])])]);
 };
@@ -195089,7 +195162,12 @@ var render = function render() {
       attrs: {
         width: "120"
       }
-    }, [_vm._v("Required Value")])], 2)]), _vm._v(" "), _vm._l(details.orderDetails, function (orderDeta) {
+    }, [_vm._v("Required Value")]), _vm._v(" "), details.item_name === "Carton" && details.depends_on === "4" ? _c("th", {
+      staticClass: "vertical-align",
+      attrs: {
+        width: "120"
+      }
+    }, [_vm._v("Carton Type")]) : _vm._e()], 2)]), _vm._v(" "), _vm._l(details.orderDetails, function (orderDeta) {
       return _c("tbody", {
         staticClass: "xyz-body"
       }, [_c("tr", {
@@ -195663,7 +195741,36 @@ var render = function render() {
           }
         })]), _vm._v(" "), _c("td", {
           staticClass: "text-right"
-        }, [_vm._v(" " + _vm._s(item.booking_value))])])] : _vm._e();
+        }, [_vm._v(" " + _vm._s(item.booking_value))]), _vm._v(" "), details.item_name === "Carton" && details.depends_on === "4" ? _c("td", {
+          staticClass: "text-right"
+        }, [_c("v-select", {
+          attrs: {
+            options: _vm.cartontypes,
+            label: "type",
+            reduce: function reduce(type) {
+              return type.id;
+            },
+            placeholder: "Choose Carton Type"
+          },
+          scopedSlots: _vm._u([{
+            key: "option.id",
+            fn: function fn(option) {
+              return [_c("div", {
+                staticStyle: {
+                  display: "flex",
+                  "align-items": "baseline"
+                }
+              }, [_c("p", [_vm._v(_vm._s(option.type))])])];
+            }
+          }], null, true),
+          model: {
+            value: item.carton_type_id,
+            callback: function callback($$v) {
+              _vm.$set(item, "carton_type_id", $$v);
+            },
+            expression: "item.carton_type_id"
+          }
+        })], 1) : _vm._e()])] : _vm._e();
       }), _vm._v(" "), orderDeta.orderBom.depends_on !== "" && orderDeta.orderBom.depends_on > 0 ? _c("tr", [_vm._m(0, true), _vm._v(" "), _c("td", {
         staticClass: "fwb tsticky-bottom text-right"
       }, [orderDeta.total_garments > orderDeta.orderBom.garments_qty ? _c("p", {
@@ -195688,7 +195795,7 @@ var render = function render() {
         staticClass: "text-right fwb tsticky-bottom"
       }, [parseFloat(orderDeta.total_pi_value) > parseFloat(orderDeta.total_book_value) ? _c("p", {
         staticClass: "text-red"
-      }, [_vm._v(_vm._s(orderDeta.total_pi_value))]) : _c("p", [_vm._v(_vm._s(orderDeta.total_pi_value))])])]) : _vm._e()], 2);
+      }, [_vm._v(_vm._s(orderDeta.total_pi_value))]) : _c("p", [_vm._v(_vm._s(orderDeta.total_pi_value))])]), _vm._v(" "), details.item_name === "Carton" && details.depends_on === "4" ? _c("td") : _vm._e()]) : _vm._e()], 2);
     })], 2)])])]), _vm._v(" "), _c("br")]);
   }), 0), _vm._v(" "), _c("div", {
     staticClass: "panel panel-info border-panel"
@@ -196235,7 +196342,12 @@ var render = function render() {
       attrs: {
         width: "120"
       }
-    }, [_vm._v("Required Value")])], 2)]), _vm._v(" "), _c("tbody", {
+    }, [_vm._v("Required Value")]), _vm._v(" "), details.item_name === "Carton" && details.depends_on === "4" ? _c("th", {
+      staticClass: "vertical-align",
+      attrs: {
+        width: "120"
+      }
+    }, [_vm._v("Carton Type")]) : _vm._e()], 2)]), _vm._v(" "), _c("tbody", {
       staticClass: "xyz-body"
     }, [details.depends_on === "0" ? [_c("tr", [_c("td", {
       staticClass: "text-right"
@@ -196819,7 +196931,36 @@ var render = function render() {
         }
       })]), _vm._v(" "), _c("td", {
         staticClass: "text-right"
-      }, [_vm._v(" " + _vm._s(item.pi_value))])])] : _vm._e();
+      }, [_vm._v(" " + _vm._s(item.pi_value))]), _vm._v(" "), details.item_name === "Carton" && details.depends_on === "4" ? _c("td", {
+        staticClass: "text-right"
+      }, [_c("v-select", {
+        attrs: {
+          options: _vm.cartontypes,
+          label: "type",
+          reduce: function reduce(type) {
+            return type.id;
+          },
+          placeholder: "Choose Carton Type"
+        },
+        scopedSlots: _vm._u([{
+          key: "option.id",
+          fn: function fn(option) {
+            return [_c("div", {
+              staticStyle: {
+                display: "flex",
+                "align-items": "baseline"
+              }
+            }, [_c("p", [_vm._v(_vm._s(option.type))])])];
+          }
+        }], null, true),
+        model: {
+          value: item.carton_type_id,
+          callback: function callback($$v) {
+            _vm.$set(item, "carton_type_id", $$v);
+          },
+          expression: "item.carton_type_id"
+        }
+      })], 1) : _vm._e()])] : _vm._e();
     }), _vm._v(" "), details.depends_on !== "" && details.depends_on > 0 ? _c("tr", [_vm._m(1, true), _vm._v(" "), _c("td", {
       staticClass: "fwb tsticky-bottom text-right"
     }, [details.total_garments > details.garments_qty ? _c("p", {
@@ -196842,7 +196983,7 @@ var render = function render() {
       staticClass: "text-right fwb tsticky-bottom"
     }, [parseFloat(details.pi_value) > parseFloat(details.total_book_value) ? _c("p", {
       staticClass: "text-red"
-    }, [_vm._v(_vm._s(details.pi_value))]) : _c("p", [_vm._v(_vm._s(details.pi_value))])])]) : _vm._e()], 2)])])])]), _vm._v(" "), _c("br")]);
+    }, [_vm._v(_vm._s(details.pi_value))]) : _c("p", [_vm._v(_vm._s(details.pi_value))])]), _vm._v(" "), details.item_name === "Carton" && details.depends_on === "4" ? _c("td") : _vm._e()]) : _vm._e()], 2)])])])]), _vm._v(" "), _c("br")]);
   }), 0), _vm._v(" "), _c("div", {
     staticClass: "panel panel-info border-panel"
   }, [_c("div", {
@@ -198253,7 +198394,8 @@ var render = function render() {
       inputs: _vm.inputs,
       ship_modes: _vm.ship_modes,
       pi_categories: _vm.pi_categories,
-      suppliers: _vm.suppliers
+      suppliers: _vm.suppliers,
+      cartontypes: _vm.carton_types
     }
   })], 1)])])])])])]);
 };
@@ -199164,7 +199306,8 @@ var render = function render() {
       ship_modes: _vm.ship_modes,
       pi_categories: _vm.pi_categories,
       inputs: _vm.inputs,
-      suppliers: _vm.attributes.suppliers
+      suppliers: _vm.attributes.suppliers,
+      cartontypes: _vm.attributes.carton_types
     }
   })], 1)])])])])])]);
 };

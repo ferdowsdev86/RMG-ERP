@@ -1800,6 +1800,8 @@ class ProformaInvoiceController extends Controller
         $tape_color = tape_color_by_id();
         $article = article_by_id();
         $uom = uom_by_id();
+        $carton_type = carton_by_id();
+        $getCountry = country_by_id();
         $thread_brand = DB::table("mr_thread_brand")
             ->get()
             ->keyBy("id");
@@ -2160,7 +2162,7 @@ class ProformaInvoiceController extends Controller
                 "file_no"
             )
         )->render();
-
+        
         switch ($reportType) {
             case "Fabric":
                 $reportDetails = view(
@@ -2245,7 +2247,7 @@ class ProformaInvoiceController extends Controller
                         "greige_order_qty",
                         "pi_uom_id",
                         "uom",
-                        "pIMaster"
+                        "pIMaster", 'carton_type'
                     )
                 )->render();
         }
@@ -2261,7 +2263,7 @@ class ProformaInvoiceController extends Controller
                     "userName",
                     "reportType",
                     "pi_id",
-                    "supplierTerms"
+                    "supplierTerms", 'carton_type'
                 )
             );
             return $pdf->download("pi-report-" . $pi_no . ".pdf");
@@ -2278,7 +2280,7 @@ class ProformaInvoiceController extends Controller
                 "reportType",
                 "pi_id",
                 "view_type",
-                "supplierTerms"
+                "supplierTerms", 'carton_type'
             )
         );
     }
@@ -2396,7 +2398,8 @@ class ProformaInvoiceController extends Controller
                     "mbd.pi_price as price",
                     "mbd.pi_value",
                     "mbd.brand",
-                    "mbd.po_id"
+                    "mbd.po_id",
+                    "mbd.carton_type_id"
                 );
         }
 

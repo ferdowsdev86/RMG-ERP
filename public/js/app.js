@@ -76649,8 +76649,17 @@ __webpack_require__.r(__webpack_exports__);
       this.getDataLoad();
     },
     inspectionAction: function inspectionAction(item, key) {
-      // console.log(item)
+      //console.log(item)
       this.fields = item;
+
+      if (this.fields.before_wash_length == null) {
+        this.fields.before_wash_length = 50;
+      }
+
+      if (this.fields.before_wash_width == null) {
+        this.fields.before_wash_width = 50;
+      }
+
       $("#inspectionDialog").modal('show');
     },
     inputOnChange: function inputOnChange(item, type) {

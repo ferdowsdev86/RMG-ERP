@@ -281,8 +281,8 @@
                     </td>
 
                     <td style="width:20%   text-align: center; ">
-                        <div  style="width: 100px;  height: 50px; " >
-                     <img src="{{ public_path('assets/commercial/images/signature/gsl_signature.png')}}" width="100" height="50" alt="No Image">
+                        <div  style="width: 120px;  height: 80px; " >
+                     <img src="{{ public_path('assets/commercial/images/signature/inshan_comm.png')}}" width="120" height="80" alt="No Image">
                         </div>
 
                         <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>

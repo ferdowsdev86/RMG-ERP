@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->earnLeaveProcessByYear();
+        // return $this->mbmBillProcess();
         return "";
     }
 
@@ -752,18 +752,18 @@ class TestXYZController extends Controller
     }
     public function mbmBillProcess()
     {
-        $date = '2022-12-';
+        $date = '2023-01-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2022-12-16', '2022-12-31'])
+            ->whereBetween('bill_date', ['2023-01-01', '2023-01-15'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        $start = 16;
-        $end = 31;
+        $start = 01;
+        $end = 15;
         for ($i=$start; $i <= $end; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
@@ -1228,8 +1228,8 @@ class TestXYZController extends Controller
         //->where('b.as_subsection_id', 108)
         //->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2022-12-16')
-        ->where('t.bill_date', '<=', '2022-12-31')
+        ->where('t.bill_date', '>=', '2023-01-01')
+        ->where('t.bill_date', '<=', '2023-01-15')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])

@@ -2,7 +2,13 @@
 
 namespace App\Models\Commercial;
 
+use App\Models\Commercial\BTBMaster;
 use App\Models\Commercial\BillOfEntry;
+use App\Models\Commercial\Import\ImportChildContainer;
+use App\Models\Commercial\Setup\Epz;
+use App\Models\Commercial\Setup\SetupShippingMode;
+use App\Models\Commercial\Setup\SetupVesselName;
+use App\Models\UOM;
 use Illuminate\Database\Eloquent\Model;
 
 class ImportMaster extends Model
@@ -18,5 +24,35 @@ class ImportMaster extends Model
     public function bill_entry()
     {
         return $this->hasOne(BillOfEntry::class, 'import_master_id','id');
+    }
+
+    public function btb_master()
+    {
+        return $this->belongsTo(BTBMaster::class, 'btb_master_id', 'id');
+    }
+
+    public function ship_mode()
+    {
+        return $this->belongsTo(SetupShippingMode::class, 'ship_mode_id', 'id');
+    }
+
+    public function import_container()
+    {
+        return $this->hasMany(ImportChildContainer::class, 'import_id', 'id');
+    }
+
+    public function feeder_vessel()
+    {
+        return $this->belongsTo(SetupVesselName::class, 'vessel_id_1', 'id');
+    }
+
+    public function uom()
+    {
+        return $this->belongsTo(UOM::class, 'pkg_uom_id', 'id');
+    }
+
+    public function epz()
+    {
+        return $this->belongsTo(Epz::class, 'epz_id', 'id');
     }
 }

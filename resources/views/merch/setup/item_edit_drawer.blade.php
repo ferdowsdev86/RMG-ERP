@@ -65,6 +65,10 @@
                                   <label class="custom-control-label" for="country-0"> Country </label>
                                 </div>
                                 <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
+                                  <input type="radio" id="po-0" name="depends" class="custom-control-input bg-primary" value="5" @if($mitem->dependent_on==5) checked @endif>
+                                  <label class="custom-control-label" for="po-0"> PO </label>
+                                </div>
+                                <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
                                   <input type="radio" id="none-0-edit" name="depends" class="custom-control-input bg-primary" value="0" @if($mitem->dependent_on==0) checked @endif>
                                   <label class="custom-control-label" for="none-0-edit"> None </label>
                                 </div>

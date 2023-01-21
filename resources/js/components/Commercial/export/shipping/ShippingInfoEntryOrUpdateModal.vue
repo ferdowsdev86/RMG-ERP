@@ -201,13 +201,17 @@
                                                         placeholder="Choose Shipping Co...."></v-select>
                                                     <label for="shipping_co">Shipping Co.</label>
                                                 </div>
-                                                <div class="form-group has-float-label mb-1">
-                                                    <textarea id="staffing_location"
+                                                <div class="form-group has-float-label ">
+                                                    <v-select class="select-data" v-model="inputField.staffing_location"
+                                                        :options="Object.values(resultData.stuffing_location)"
+                                                        label="address" :reduce="(stuffing) => stuffing.id"
+                                                        placeholder="Choose Staffing Location...."></v-select>
+                                                    <!-- <textarea id="staffing_location"
                                                         v-model="inputField.staffing_location"
                                                         placeholder="Enter Staffing Location"
                                                         style="border-radius: 6px; border: 1px solid  #d7dbda; height: 35px;  border-color: #d7dbda; width: 100%; padding: 5px 12px;"
-                                                        autocomplete="off" rows="1"></textarea>
-                                                    <label for="staffing_location">Staffing Location</label>
+                                                        autocomplete="off" rows="1"></textarea> -->
+                                                    <label for="staffing_location">Stuffing Location</label>
                                                 </div>
                                                 <div class="form-group has-float-label">
                                                     <input type="date" v-model="
@@ -626,6 +630,7 @@ export default {
                 shipping_co: null,
                 container: [],
                 feeder_mode: "",
+                staffing_location: null,
             },
             feeder_modes: ["Collect", "Prepaid"],
             import_fabric_from_epz: false,
@@ -641,7 +646,7 @@ export default {
         this.inputField.staffing_dt = this.resultData.value.staffing_date;
         this.inputField.vsl_berth = this.resultData.value.vessel_berth;
         this.inputField.staffing_location =
-            this.resultData.value.staffing_location;
+            this.resultData.value.staffing_location ? parseInt(this.resultData.value.staffing_location) : null;
         this.inputField.bl_no = this.resultData.value.bl_no;
         this.inputField.bl_date = this.resultData.value.bl_date;
         this.inputField.insurance_charge =
@@ -702,7 +707,7 @@ export default {
         this.inputField.feeder_voyage_no = this.resultData.value.feeder_voyage_no;
         this.inputField.mother_voyage_no = this.resultData.value.mother_voyage_no;
         this.inputField.etd_feeder = this.resultData.value.etd_feeder;
-        
+
         this.loader = false;
     },
     computed: {},

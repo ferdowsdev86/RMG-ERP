@@ -55,6 +55,7 @@
                                 <tr>
                                     <th>SL.</th>
                                     <th>Product Type</th>
+                                    <th>Status</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
@@ -64,7 +65,7 @@
                                   <tr id="row-{{ $product->prd_type_id }}">
                                     <td>{{ ++$i }}</td>
                                     <td id="producttype-name-{{ $product->prd_type_id }}">{{ $product->prd_type_name }}</td>
-
+                                    <td>{{ $product->status == 1?'Active':'Inactive'}}</td>
                                     <td width="20%">
                                         <div class="btn-group">
                                             <a type="button" class='btn btn-sm btn-primary text-white type-update' title="Update" data-producttype="{{ $product->prd_type_name }}" data-id="{{ $product->prd_type_id }}" id="producttype-click-{{ $product->prd_type_id }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a>

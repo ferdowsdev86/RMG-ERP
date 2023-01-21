@@ -20,7 +20,7 @@ class ReportBuilderController extends Controller
     public function __construct()
     {
         ini_set('zlib.output_compression', 1);
-        ini_set('max_execution_time', 180);
+        ini_set('max_execution_time', 320);
     }
 
     public function index(Request $request)

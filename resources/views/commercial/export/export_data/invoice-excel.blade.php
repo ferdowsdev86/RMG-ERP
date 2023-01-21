@@ -583,7 +583,7 @@
                         <tr>
                             <td colspan="2" style="font-size:10px;text-align:left;border:1px solid black;"><b>Final Destination : {{ $export->destination }}</b></td>
                             <td colspan="3" style="font-size:10px;text-align:left;border:1px solid black;"><b>Port Of Discharge : {{ $export->port_name }}</b></td>
-                            <td colspan="3" style="font-size:10px;text-align:left;border:1px solid black;"><b>Feeder VSL : {{ $export->feeder_vessel }}</b></td>
+                            <td colspan="3" style="font-size:10px;text-align:left;border:1px solid black;"><b>Feeder VSL : {{ $export->feeder_vessel }} {{$export->feeder_voyage_no}}</b></td>
                             <td colspan="2" style="font-size:10px;text-align:left;border:1px solid black;"><b>Sailing On/Or About : {{ $export->vessel_sail }}</b></td>
                         </tr>
 
@@ -829,7 +829,7 @@
                             <td colspan="5" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;border:1px solid black;">
                                 <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">CONSIGNEE:</b></p>
                                 <p style="font-size:10px;margin:0;">
-                                    {{ strtoupper($export->np_address) }}
+                                    {!! strtoupper($export->np_address) !!}
                                 </p>
                             </td>
                         </tr>
@@ -840,13 +840,13 @@
                                     <td colspan="4" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;border:1px solid black;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ strtoupper('For Account And Risk Of') }}:</b></p>
                                         <p style="font-size:10px;margin:0;">
-                                            {{ strtoupper($export->address) }}
+                                            {!! strtoupper($export->address) !!}
                                         </p>
                                     </td>
                                     <td colspan="5" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;border:1px solid black;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ strtoupper('Notify Party') }}:</b></p>
                                         <p style="font-size:10px;margin:0;">
-                                            {{ strtoupper($export->np_address) }}
+                                            {!! strtoupper($export->np_address) !!}
                                         </p>
                                     </td>
                                 </tr>
@@ -857,14 +857,14 @@
                                     <td colspan="4" style="font-size:10px;border:1px solid black;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ strtoupper('For Account And Risk Of') }}:</b></p>
                                         <p style="font-size:10px;margin:0;">
-                                            {{ $export->address }}
+                                            {!! $export->address !!}
                                         </p>
                                     </td>
                                     <td  colspan="5" style="font-size:10px;border:1px solid black;">
                                         @foreach ($export->notify_party_contacts as $key => $party)
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ strtoupper('Also Notify Party') }} {{ $key+1 }}:</b></p>
                                         <p style="font-size:10px;margin:0;margin-bottom:5px;">
-                                            {{ $party->address }}
+                                            {!! $party->address !!}
                                         </p>
                                         @endforeach
                                     </td>
@@ -874,13 +874,13 @@
                                     <td colspan="4" style="font-size:10px;border:1px solid black;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ strtoupper('Notify Party') }}:</b></p>
                                         <p style="font-size:10px;margin:0;">
-                                            {{ strtoupper($export->np_address) }}
+                                            {!! strtoupper($export->np_address) !!}
                                         </p>
                                     </td>
                                     <td  colspan="5" style="font-size:10px;border:1px solid black;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ strtoupper('Delivery Address') }}:</b></p>
                                         <p style="font-size:10px;margin:0;">
-                                            {{ strtoupper($export->delivery_address) }}
+                                            {!! strtoupper($export->delivery_address) !!}
                                         </p>
                                     </td>
                                 </tr>
@@ -891,20 +891,20 @@
                                     <td colspan="3" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">For Account And Risk Of:</b></p>
                                         <p style="font-size:10px;margin:0;margin-bottom:10px;">
-                                            {{ $export->address }}
+                                            {!! $export->address !!}
                                         </p>
                                     </td>
                                     <td colspan="3" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
                                         <p style="font-size:10px;margin:0;">
-                                            {{ $export->np_address }}
+                                            {!! $export->np_address !!}
                                         </p>
 
                                     </td>
                                     <td colspan="3" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Delivery Address:</b></p>
                                         <p style="font-size:10px;margin:0;">
-                                            {{ $export->delivery_address }}<br>
+                                            {!! $export->delivery_address !!}<br>
                                         </p>
                                     </td>
                                 </tr>
@@ -915,19 +915,19 @@
                                     <td colspan="3" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">For Account And Risk Of:</b></p>
                                         <p style="font-size:10px;margin:0;margin-bottom:10px;">
-                                            {{ $export->address }}
+                                            {!! $export->address !!}
                                         </p>
                                     </td>
                                     <td colspan="3" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
-                                        <p style="font-size:10px;margin:0;"> {{ $export->np_address }}</p>
+                                        <p style="font-size:10px;margin:0;"> {!! $export->np_address !!}</p>
                                     </td>
                                     <td colspan="3" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                                         @if(!$export->notify_party_contacts->isEmpty())
                                             @foreach ($export->notify_party_contacts as $key => $party)
                                             <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Also Notify Party {{ $key+1 }}:</b></p>
                                             <p style="font-size:10px;margin:0;margin-bottom:5px;">
-                                                {{ $party->address }}
+                                                {!! $party->address !!}
                                             </p>
                                             @endforeach
                                         @endif
@@ -945,7 +945,7 @@
                         <tr>
                             <td colspan="2" style="font-size:10px;text-align:left;border:1px solid black;"><b>Final Destination : {{ $export->destination }}</b></td>
                             <td colspan="2" style="font-size:10px;text-align:left;border:1px solid black;"><b>Port Of Discharge : {{ $export->port_name }}</b></td>
-                            <td colspan="3" style="font-size:10px;text-align:left;border:1px solid black;"><b>Feeder VSL : {{ $export->feeder_vessel }}</b></td>
+                            <td colspan="3" style="font-size:10px;text-align:left;border:1px solid black;"><b>Feeder VSL : {{ $export->feeder_vessel }} {{$export->feeder_voyage_no}}</b></td>
                             <td colspan="2" style="font-size:10px;text-align:left;border:1px solid black;"><b>Sailing On/Or About : {{ $export->vessel_sail }}</b></td>
                         </tr>
 

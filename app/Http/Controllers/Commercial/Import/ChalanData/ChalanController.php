@@ -488,6 +488,8 @@ class ChalanController extends Controller
                 $q->pi_value = round($q->pi_value, 2);
                 $q->id = $q->cm_pi_master_id;
                 $q->check = true;
+                $q->size_details_id = $q->cm_pi_size_details_id;
+                $q->zipper_details_id = $q->cm_pi_zipper_details_id;
                 return $q;
             });
 
@@ -575,7 +577,6 @@ class ChalanController extends Controller
                 }
                 return $q;
             });
-
             return view('commercial/import/consignment_data/consignment_data_edit', compact('data'));
         } catch (\Exception $e) {
             $msg = $e->getMessage();
@@ -1035,6 +1036,8 @@ class ChalanController extends Controller
                         'puller_color' => $final_pi_info['puller_color'] ?? null,
                         'teeth_color_reference' => $final_pi_info['teeth_color_reference'] ?? null,
                         'puller_color_reference' => $final_pi_info['puller_color_reference'] ?? null,
+                        'cm_pi_size_details_id' => $final_pi_info['size_details_id'] ?? null,
+                        'cm_pi_zipper_details_id' => $final_pi_info['zipper_details_id'] ?? null,
                     ];
                 }
 
@@ -1102,6 +1105,8 @@ class ChalanController extends Controller
                                 'puller_color' => $pi_item['puller_color'] ?? null,
                                 'teeth_color_reference' => $pi_item['teeth_color_reference'] ?? null,
                                 'puller_color_reference' => $pi_item['puller_color_reference'] ?? null,
+                                'cm_pi_size_details_id' => $pi_item['cm_pi_size_details_id'] ?? null,
+                                'cm_pi_zipper_details_id' => $pi_item['cm_pi_zipper_details_id'] ?? null,
                             ]
                         );
                         if (isset($pi_item['import_child_pi_id'])) {
@@ -1534,7 +1539,7 @@ class ChalanController extends Controller
                                 $xy = clone $item;
                                 $new_pi[] = $xy;
                             }
-                        } elseif ($item->depends_on == '3') {
+                        } elseif ($item->depends_on == '3' || $item->depends_on == '5') {
                             $details = $details_size->where('cm_pi_details_id', $item->cm_pi_details_id)->groupBy('clr_id', 'size_id');
                             foreach ($details as $detail) {
                                 foreach ($detail as $dtl) {

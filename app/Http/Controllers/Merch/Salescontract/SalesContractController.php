@@ -93,9 +93,9 @@ class SalesContractController extends Controller
             ->where("m.sales_contract_status", "!=", 1)
             ->where("m.order_qty", ">", 0)
             ->orderBy("m.order_delivery_date", "ASC");
-        if ($request->buyer_id != 68 && $request->buyer_id != 44) {
-            $query->where("m.unit_id", $request->unit_id);
-        }
+        // if ($request->buyer_id != 68 && $request->buyer_id != 44) {
+        //     $query->where("m.unit_id", $request->unit_id);
+        // }
         $orderList = $query->get();
 
         $order_ids = collect($orderList)
@@ -230,9 +230,9 @@ class SalesContractController extends Controller
                 ->where("m.sales_contract_status", "!=", 1)
                 ->where("m.order_qty", ">", 0)
                 ->orderBy("m.order_delivery_date", "ASC");
-            if ($request->buyer_id != 68 && $request->buyer_id != 44) {
-                $query->where("m.unit_id", $request->unit_id);
-            }
+            // if ($request->buyer_id != 68 && $request->buyer_id != 44) {
+            //     $query->where("m.unit_id", $request->unit_id);
+            // }
 
             $orderQuery = $query->get()->keyBy("order_id");
 
@@ -278,9 +278,9 @@ class SalesContractController extends Controller
                 ->where("m.order_qty", ">", 0)
                 ->whereIn("m.order_id", $amendOderList)
                 ->orderBy("m.order_delivery_date", "ASC");
-            if ($request->buyer_id != 68 && $request->buyer_id != 44) {
-                $amendmentOrderQuery->where("m.unit_id", $request->unit_id);
-            }
+            // if ($request->buyer_id != 68 && $request->buyer_id != 44) {
+            //     $amendmentOrderQuery->where("m.unit_id", $request->unit_id);
+            // }
 
             $amendmentOrder = $amendmentOrderQuery->get()->keyBy("order_id");
             $orderInfo = array_merge(
@@ -395,9 +395,9 @@ class SalesContractController extends Controller
                 ->where("m.sales_contract_status", "!=", 1)
                 ->where("m.order_qty", ">", 0)
                 ->orderBy("m.order_delivery_date", "ASC");
-            if ($request->buyer_id != 68 && $request->buyer_id != 44) {
-                $query->where("m.unit_id", $request->unit_id);
-            }
+            // if ($request->buyer_id != 68 && $request->buyer_id != 44) {
+            //     $query->where("m.unit_id", $request->unit_id);
+            // }
 
             $orderQuery = $query->get()->keyBy("order_id");
 
@@ -445,9 +445,9 @@ class SalesContractController extends Controller
                 ->where("m.order_qty", ">", 0)
                 ->whereIn("m.order_id", $contractOrderIds)
                 ->orderBy("m.order_delivery_date", "ASC");
-            if ($request->buyer_id != 68 && $request->buyer_id != 44) {
-                $contractOrderQuery->where("m.unit_id", $request->unit_id);
-            }
+            // if ($request->buyer_id != 68 && $request->buyer_id != 44) {
+            //     $contractOrderQuery->where("m.unit_id", $request->unit_id);
+            // }
 
             $salesOrder = $contractOrderQuery->get()->keyBy("order_id");
 
@@ -559,9 +559,9 @@ class SalesContractController extends Controller
             $query->whereIn("mb.br_id", $request->brand);
         }
 
-        if ($request->buyer_id != 68) {
-            $query->where("m.unit_id", $request->unit_id);
-        }
+        // if ($request->buyer_id != 68) {
+        //     $query->where("m.unit_id", $request->unit_id);
+        // }
         $orderList = $query->get();
 
         $order_ids = collect($orderList)
@@ -697,9 +697,9 @@ class SalesContractController extends Controller
                     $request->fromDate,
                 ])
                 ->orderBy("m.order_delivery_date", "ASC");
-            if ($request->buyer_id != 68) {
-                $query->where("m.unit_id", $request->unit_id);
-            }
+            // if ($request->buyer_id != 68) {
+            //     $query->where("m.unit_id", $request->unit_id);
+            // }
 
             if (isset($request->brand) && count($request->brand) > 0) {
                 $query->whereIn("mb.br_id", $request->brand);
@@ -749,9 +749,9 @@ class SalesContractController extends Controller
                 ->where("m.order_qty", ">", 0)
                 ->whereIn("m.order_id", $amendOderList)
                 ->orderBy("m.order_delivery_date", "ASC");
-            if ($request->buyer_id != 68) {
-                $amendmentOrderQuery->where("m.unit_id", $request->unit_id);
-            }
+            // if ($request->buyer_id != 68) {
+            //     $amendmentOrderQuery->where("m.unit_id", $request->unit_id);
+            // }
 
             $amendmentOrder = $amendmentOrderQuery->get()->keyBy("order_id");
             $orderInfo = array_merge(
@@ -870,9 +870,9 @@ class SalesContractController extends Controller
                     $request->fromDate,
                 ])
                 ->orderBy("m.order_delivery_date", "ASC");
-            if ($request->buyer_id != 68) {
-                $query->where("m.unit_id", $request->unit_id);
-            }
+            // if ($request->buyer_id != 68) {
+            //     $query->where("m.unit_id", $request->unit_id);
+            // }
 
             $orderQuery = $query->get()->keyBy("order_id");
 
@@ -918,9 +918,9 @@ class SalesContractController extends Controller
                 ->where("m.order_qty", ">", 0)
                 ->whereIn("m.order_id", $contractOrderIds)
                 ->orderBy("m.order_delivery_date", "ASC");
-            if ($request->buyer_id != 68) {
-                $contractOrderQuery->where("m.unit_id", $request->unit_id);
-            }
+            // if ($request->buyer_id != 68) {
+            //     $contractOrderQuery->where("m.unit_id", $request->unit_id);
+            // }
 
             $salesOrder = $contractOrderQuery->get()->keyBy("order_id");
 
@@ -2813,7 +2813,7 @@ class SalesContractController extends Controller
     // dd($sales_order[0],$sales_order1[1]);
 
     $order_delivery_date = collect($sales_order)
-        ->pluck("order_exfactory_date")
+        ->pluck("po_ex_fty")
         ->values();
 
     $latest_date_of_shipment = date(
@@ -2824,6 +2824,8 @@ class SalesContractController extends Controller
         "Y-m-d",
         strtotime("+30 days", strTotime($latest_date_of_shipment))
     );
+
+   // dd($expiry_date_of_shipment);
 
     
     $sales_order = collect($sales_order)
@@ -2996,7 +2998,7 @@ class SalesContractController extends Controller
             $sales->last_order_delivery_date = $expiry_date_of_shipment;
           
         }
-        elseif ($sales->mr_buyer_b_id == 49 || $sales->mr_buyer_b_id == 44 ) {
+        elseif ($sales->mr_buyer_b_id == 49) {
             
             $sales->last_order_delivery_date =
                 collect($sales_order)->count() > 0
@@ -3023,6 +3025,14 @@ class SalesContractController extends Controller
                         )
                     )
                     : "";
+        }
+        elseif ( $sales->mr_buyer_b_id == 44 ) {
+
+        
+            $sales->last_order_delivery_date = $expiry_date_of_shipment;
+                    
+            $sales->shipment_date = $latest_date_of_shipment;
+
         }
         
         else {

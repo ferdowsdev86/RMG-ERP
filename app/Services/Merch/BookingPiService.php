@@ -253,27 +253,31 @@ class BookingPiService
         try {
 
             $input = json_decode($request->inputs);
-            $item_names = ['Zipper','Hidden Zipper','Thread'];
-            $itemDetail = $input->pi_details;
+            $item_names = ['Zipper', 'Hidden Zipper', 'Thread', 'D-core', 'Drawcord'];
+            $itemDetails = $input->pi_details;
             $total_bk_qty = 0;
             $total_pi_qty = 0;
             $total_pi_value = 0;
-            $item_name = $itemDetail->item_name;
+           // $item_name = $itemDetail->item_name;
 
-            foreach ($itemDetail->orderDetails as $pi_data) {
-                if(in_array($item_name,$item_names)){
-                    $total_pi_qty += $pi_data->orderBom->total_pi_qty??0;
-                    $total_bk_qty += $pi_data->orderBom->total_booking_qty??0;
-                }else{
-                    $total_pi_qty += $pi_data->orderBom->pi_qty??0;
+            foreach ($itemDetails as $itemDetail) {
+                foreach ($itemDetail->orderDetails as $pi_data) {
+                    if (in_array($itemDetail->item_name, $item_names)) {
+                        $total_pi_qty += $pi_data->orderBom->total_pi_qty ?? 0;
+                        $total_bk_qty += $pi_data->orderBom->total_booking_qty ?? 0;
+                    } else {
+                        $total_pi_qty += $pi_data->orderBom->pi_qty ?? 0;
+                    }
+                    $total_pi_value += $pi_data->orderBom->total_pi_value ?? 0;
                 }
-                $total_pi_value += $pi_data->orderBom->total_pi_value??0;
             }
 
-            // dd($total_bk_qty,$total_pi_qty);
+            $t_pi_qty = $input->total_pi_qty ?? $total_pi_qty;
+            $total_pi_value = $input->total_pi_value ?? $total_pi_value;otal_bk_qty = $input->total_booking_qty ?? $total_bk_qty;
+            $total
 
             $pi_master = collect($input)->only([
-                "pi_no","ship_mode","pi_date","pi_category","hs_code","remarks",
+                "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks",
             ])->merge(["total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
                 "unit_id" => $input->booking_master->unit_id,
@@ -281,7 +285,7 @@ class BookingPiService
                 "mr_supplier_sup_id" => $input->booking_master->booking_supplier_id,
                 "booking_master_id" => $input->booking_master->id,
                 "pi_status" => "Active",
-                'created_by'=>auth()->user()->id])->all();
+                'created_by' => auth()->id()])->all();
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
             // file upload
@@ -290,110 +294,102 @@ class BookingPiService
                 $this->bookingPiRepository->piFileSore($pi_master_id, $filePath, 'PI');
             }
 
-            if($pi_master_id)
-            {
+            if ($pi_master_id) {
                 $pi_status = $total_bk_qty <= $total_pi_qty ? 1 : 2;
-                DB::table('mr_booking_masters as bm')->where('id',$input->booking_master->id)->update(['status'=>1,'pi_status'=>$pi_status]);
+                DB::table('mr_booking_masters as bm')->where('id', $input->booking_master->id)->update(['status' => 1, 'pi_status' => $pi_status]);
             }
 
+            foreach ($itemDetails as $itemDetail) {
+                foreach ($itemDetail->orderDetails as $pi_data) {
 
-            foreach ($itemDetail->orderDetails as $pi_data) {
-
-                $bookingdetail = $pi_data->orderBom;
+                    $bookingdetail = $pi_data->orderBom;
 
                     $order_booking_qty = 0;
-                    if(in_array($bookingdetail->item_name,$item_names)){
-                        $order_booking_qty += $bookingdetail->total_booking_qty??0;
-                        if($bookingdetail->item_name == 'Zipper'  || $bookingdetail->item_name == 'Hidden Zipper')
-                        {
+                    if (in_array($bookingdetail->item_name, $item_names)) {
+                        $order_booking_qty += $bookingdetail->total_booking_qty ?? 0;
+                        if (in_array($bookingdetail->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord'])) {
                             $booking_unit_price = $bookingdetail->booking_unit_price;
-                        }else{
+                        } else {
                             $booking_unit_price = $bookingdetail->total_booking_price;
                         }
-                    }else{
+                    } else {
                         $order_booking_qty += $bookingdetail->booking_qty ?? 0;
                         $booking_unit_price = $bookingdetail->precost_unit_price;
                     }
 
-                    if($bookingdetail->item_name == 'Thread')
-                    {
-                        $booking_unit_price = number_format($bookingdetail->total_booking_value/$order_booking_qty,4,'.','');
-                        $pi_unit_price = number_format($bookingdetail->total_pi_value/$bookingdetail->total_pi_qty,4,'.','');
-                    }else{
+                    if (in_array($bookingdetail->item_name, ['Thread', 'D-core'])) {
+                        $booking_unit_price = number_format($bookingdetail->total_booking_value / $order_booking_qty, 4, '.', '');
+                        $pi_unit_price = number_format($bookingdetail->total_pi_value / $bookingdetail->total_pi_qty, 4, '.', '');
+                    } else {
                         $pi_unit_price = $bookingdetail->pi_unit_price;
                     }
 
                     $uom = $bookingdetail->uom;
-                    if($bookingdetail->item_name == 'Zipper' || $bookingdetail->item_name == 'Hidden Zipper')
-                    {
+                    if (in_array($bookingdetail->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord'])) {
                         $uom = 7;
-                    }else if($bookingdetail->item_name == 'Thread')
-                    {
+                    } else if (in_array($bookingdetail->item_name, ['Thread', 'D-core'])) {
                         $uom = 8;
                     }
 
                     $pi_details_id = DB::table('cm_pi_details')->insertGetId([
-                        'pi_id'=>$pi_master_id,
-                        'hs_code'=>$input->hs_code??'',
-                        'booking_id'=>$bookingdetail->booking_id,
-                        'order_id'=>$bookingdetail->order_id,
-                        'mr_supplier_sup_id'=>$bookingdetail->mr_supplier_sup_id,
-                        'mr_order_bom_costing_booking_id'=>$bookingdetail->mr_order_bom_costing_booking_id,
-                        'mr_cat_item_mcat_id'=>$bookingdetail->mr_cat_item_mcat_id,
-                        'mr_cat_item_id'=>$bookingdetail->mr_cat_item_id,
-                        'depends_on'=>$bookingdetail->depends_on,
-                        'clr_id'=>$bookingdetail->mr_material_color_id,
-                        'art_id'=>$bookingdetail->art_id,
-                        'size'=>$bookingdetail->size,
-                        'consumption'=>$bookingdetail->total_pi_consumption,
-                        'bk_consumption'=>$bookingdetail->total_booking_consumption,
-                        'uom'=>$uom,
-                        'req_qty'=>$order_booking_qty,
-                        'booking_qty'=>$order_booking_qty,
-                        'currency'=>$bookingdetail->currency,
-                        'delivery_date'=>$bookingdetail->delivery_date,
-                        'pi_qty'=> $bookingdetail->total_pi_qty,
-                        'pi_unit_price'=> $pi_unit_price,
-                        'bk_unit_price'=> $booking_unit_price,
-                        'bk_value'=> $bookingdetail->total_booking_value,
-                        'pi_value'=> $bookingdetail->total_pi_value,
-                        'garments_qty'=>$bookingdetail->garments_qty??'',
+                        'pi_id' => $pi_master_id,
+                        'hs_code' => $input->hs_code ?? '',
+                        'booking_id' => $bookingdetail->booking_id,
+                        'order_id' => $bookingdetail->order_id,
+                        'mr_supplier_sup_id' => $bookingdetail->mr_supplier_sup_id,
+                        'mr_order_bom_costing_booking_id' => $bookingdetail->mr_order_bom_costing_booking_id,
+                        'mr_cat_item_mcat_id' => $bookingdetail->mr_cat_item_mcat_id,
+                        'mr_cat_item_id' => $bookingdetail->mr_cat_item_id,
+                        'depends_on' => $bookingdetail->depends_on,
+                        'clr_id' => $bookingdetail->mr_material_color_id,
+                        'art_id' => $bookingdetail->art_id,
+                        'size' => $bookingdetail->size,
+                        'consumption' => $bookingdetail->total_pi_consumption,
+                        'bk_consumption' => $bookingdetail->total_booking_consumption,
+                        'uom' => $uom,
+                        'req_qty' => $order_booking_qty,
+                        'booking_qty' => $order_booking_qty,
+                        'currency' => $bookingdetail->currency,
+                        'delivery_date' => $bookingdetail->delivery_date,
+                        'pi_qty' => $bookingdetail->total_pi_qty,
+                        'pi_unit_price' => $pi_unit_price,
+                        'bk_unit_price' => $booking_unit_price,
+                        'bk_value' => $bookingdetail->total_booking_value,
+                        'pi_value' => $bookingdetail->total_pi_value,
+                        'garments_qty' => $bookingdetail->garments_qty ?? '',
                     ]);
 
-                    if($bookingdetail->item_name == 'Thread'){
+                    if (in_array($bookingdetail->item_name, ['Thread', 'D-core'])) {
 
                         foreach ($pi_data->orderPo as $key => $po) {
-                            if($po->checked == true)
-                            {
+                            if ($po->checked) {
                                 foreach ($po->shades as $key => $shade) {
 
-                                    if(!empty($shade->shade_id))
-                                    {
+                                    if (!empty($shade->shade_id)) {
                                         foreach ($shade->tex as $key => $value) {
 
-                                            if(!empty($value->pi_unit_consumption) && !empty($value->pi_price) && !empty($value->pi_qty))
-                                            {
+                                            if (!empty($value->pi_unit_consumption) && !empty($value->pi_price) && !empty($value->pi_qty)) {
                                                 DB::table('cm_pi_size_details')
-                                                ->insert([
-                                                    'cm_pi_master_id'=>$pi_master_id,
-                                                    'cm_pi_details_id'=>$pi_details_id,
-                                                    'garment_qty' => $po->qty,
-                                                    'po_id' => $po->po_id,
-                                                    'clr_id' => $po->clr_id,
-                                                    'shade_id' => $shade->shade_id,
-                                                    'brand' => $value->brand,
-                                                    'tex_id' => $value->id,
-                                                    'bk_unit_consumption' => $value->unit_consumption,
-                                                    'pi_unit_consumption' => $value->pi_unit_consumption,
-                                                    'bk_unit_price' => $value->price,
-                                                    'pi_price' => $value->pi_price,
-                                                    'bk_qty' => $value->req_qty,
-                                                    'pi_qty' => $value->pi_qty,
-                                                    'bk_value' => $value->total_value,
-                                                    'pi_value' => $value->pi_value,
-                                                    'remarks' => $shade->remarks,
-                                                    'created_at' => date('Y-m-d H:i:s'),
-                                                ]);
+                                                    ->insert([
+                                                        'cm_pi_master_id' => $pi_master_id,
+                                                        'cm_pi_details_id' => $pi_details_id,
+                                                        'garment_qty' => $po->qty,
+                                                        'po_id' => $po->po_id,
+                                                        'clr_id' => $po->clr_id,
+                                                        'shade_id' => $shade->shade_id,
+                                                        'brand' => $value->brand,
+                                                        'tex_id' => $value->id,
+                                                        'bk_unit_consumption' => $value->unit_consumption,
+                                                        'pi_unit_consumption' => $value->pi_unit_consumption,
+                                                        'bk_unit_price' => $value->price,
+                                                        'pi_price' => $value->pi_price,
+                                                        'bk_qty' => $value->req_qty,
+                                                        'pi_qty' => $value->pi_qty,
+                                                        'bk_value' => $value->total_value,
+                                                        'pi_value' => $value->pi_value,
+                                                        'remarks' => $shade->remarks,
+                                                        'created_at' => date('Y-m-d H:i:s'),
+                                                    ]);
                                             }
 
                                         }
@@ -404,64 +400,20 @@ class BookingPiService
                             }
                         }
 
-                    }else if($bookingdetail->depends_on == '1'){
-                        // $updated_details_id    = collect($bookItemdetails->orderPo)->pluck('details_id')->all();
-                        // $remove_details_id = array_diff($old_details_id,$updated_details_id);
-                        foreach ($pi_data->orderPo as $key => $po) {
-
-                                CmPiSizeDetail::create([
-                                    'cm_pi_master_id',
-                                    'cm_pi_details_id',
-                                    'garment_qty',
-                                    'po_id',
-                                    'clr_id',
-                                    'size_id',
-                                    'shade_id',
-                                    'brand',
-                                    'tex_id',
-                                    'bk_unit_consumption',
-                                    'pi_unit_consumption',
-                                    'bk_unit_price',
-                                    'pi_price',
-                                    'bk_qty',
-                                    'pi_qty',
-                                    'bk_value',
-                                    'pi_value',
-                                    'description',
-                                    'created_at'
-                                ]);
-                        }
-
-                    }else if($bookingdetail->depends_on == '2'){
-                        // $updated_details_id    = collect($bookItemdetails['poSize'])->pluck('details_id')->all();
-                        // $remove_details_id = array_diff($old_details_id,$updated_details_id);
-                        foreach ($pi_data->poSize as $key => $po) {
-
-                            MrBookingDetail::create([
-                                    'booking_id' => $id,
-                                    'po_id' => $po['po_id'],
-                                    'size_id' => $po['mr_product_size_id'],
-                                    'qty' => $po['req_qty'],
-                                    'garment_qty' => $po['qty'],
-                                    'description' => $item_description
-                                ]);
-
-                        }
-                    }else if($bookingdetail->depends_on == '3'){
+                    } else if ($bookingdetail->depends_on == '3') {
                         $updated_details_id = [];
                         // dd($pi_data->orderPo);
                         foreach ($pi_data->orderPo as $po) {
 
-                            if($bookingdetail->item_name == 'Zipper' || $bookingdetail->item_name == 'Hidden Zipper'){
+                            if (in_array($bookingdetail->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord'])) {
 
                                 foreach ($po->poSize as $value) {
 
-                                    if(!empty($value->size_length) && !empty($value->pi_unit_consumption) && !empty($value->pi_price) && !empty($value->pi_qty))
-                                    {
-                                            DB::table('cm_pi_zipper_details')
+                                    if (!empty($value->size_length) && !empty($value->pi_unit_consumption) && !empty($value->pi_price) && !empty($value->pi_qty)) {
+                                        DB::table('cm_pi_zipper_details')
                                             ->insert([
-                                                'cm_pi_master_id'=>$pi_master_id,
-                                                'cm_pi_details_id'=>$pi_details_id,
+                                                'cm_pi_master_id' => $pi_master_id,
+                                                'cm_pi_details_id' => $pi_details_id,
                                                 'po_id' => $po->po_id,
                                                 'clr_id' => $po->clr_id,
                                                 'tape_id' => $po->tape_id,
@@ -490,27 +442,6 @@ class BookingPiService
 
                                     }
                                 }
-                            }else{
-                                foreach ($po->poSize as $value) {
-
-                                    // DB::table('cm_pi_size_details')
-                                    //         ->insert([
-                                    //     'cm_pi_master_id'=>$pi_master_id,
-                                    //     'cm_pi_details_id'=>$pi_details_id,
-                                    //     'po_id' => $po['po_id'],
-                                    //     'crl_id' => $po['clr_id'],
-                                    //     'size_id' => $value['mr_product_size_id'],
-                                    //     'size_length' => $value['size_length'],
-                                    //     'unit_consumption' => $value['unit_consumption'],
-                                    //     'qty' => $value['booking_qty'],
-                                    //     'garment_qty' => $value['qty'],
-                                    //     'price' => $value['booking_price'],
-                                    //     'description' => $item_description
-                                    // ]);
-
-
-                                }
-
                             }
 
 
@@ -519,8 +450,8 @@ class BookingPiService
 
                     }
 
+                }
             }
-
             DB::commit();
             $data['type'] = 'success';
             $data['message'][] = 'Successfully Created';
@@ -539,75 +470,72 @@ class BookingPiService
         try {
 
             $input = json_decode($request->inputs);
-            $item_names = ['Zipper','Hidden Zipper','Thread'];
+
+            $item_names = ['Zipper', 'Hidden Zipper', 'Thread', 'D-core', 'Drawcord'];
             $itemDetail = $input->piDetails;
             $total_pi_qty = 0;
             $total_pi_value = 0;
-            $item_name = $input->item_name;
 
             foreach ($itemDetail as $pi_data) {
-                if(in_array($item_name,['Zipper','Hidden Zipper'])){
-                    $total_pi_qty += $pi_data->total_pi_qty??0;
-                    $total_pi_value += $pi_data->pi_value??0;
-                }else{
-                    $total_pi_qty += $pi_data->pi_qty??0;
-                    $total_pi_value += $pi_data->pi_value??0;
+                if (in_array($pi_data->item_name, $item_names)) {
+                    $total_pi_qty += $pi_data->total_pi_qty ?? 0;
+                    $total_pi_value += $pi_data->pi_value ?? 0;
+                } else {
+                    $total_pi_qty += $pi_data->pi_qty ?? 0;
+                    $total_pi_value += $pi_data->pi_value ?? 0;
                 }
 
             }
 
+            $total_pi_qty = $input->total_pi_qty ?? $total_pi_qty;
+            $total_pi_value = $input->total_pi_value ?? $total_pi_value;
+
             $pi_master = CmPiMaster::findOrFail($input->id)->update(collect($input)->only([
-                "pi_no","ship_mode","pi_date","pi_category","hs_code","remarks",
+                "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks",
             ])->merge(["total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
-                'updated_by'=>auth()->user()->id])->all());
-
-            ;
+                'updated_by' => auth()->id()])->all());;
             // process pi master
             $pi_master_id = $input->id;
             // file upload
             if ($request->hasFile("files")) {
                 $filePath = $this->fileProcess($request->file('files'));
-                DB::table('mr_file') ->where([ 'subject_id'=>$pi_master_id, 'subject_type' => 'PI'])->delete();
+                DB::table('mr_file')->where(['subject_id' => $pi_master_id, 'subject_type' => 'PI'])->delete();
                 $this->bookingPiRepository->piFileSore($pi_master_id, $filePath, 'PI');
             }
 
             foreach ($itemDetail as $pi_data) {
-                    if($pi_data->item_name == 'Thread')
-                    {
-                        $pi_unit_price = number_format($pi_data->pi_value/$pi_data->pi_qty,4,'.','');
-                    }else{
-                        $pi_unit_price = $pi_data->pi_unit_price;
-                    }
+                if (in_array($pi_data->item_name, ['Thread', 'D-core'])) {
+                    $pi_unit_price = number_format($pi_data->pi_value / $pi_data->pi_qty, 4, '.', '');
+                } else {
+                    $pi_unit_price = $pi_data->pi_unit_price;
+                }
 
-                    $uom = $pi_data->uom;
-                    if($item_name == 'Zipper' || $item_name == 'Hidden Zipper')
-                    {
-                        $uom = 7;
-                    }else if($item_name == 'Thread')
-                    {
-                        $uom = 8;
-                    }
+                $uom = $pi_data->uom;
+                if (in_array($pi_data->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord'])) {
+                    $uom = 7;
+                } else if (in_array($pi_data->item_name, ['Thread', 'D-core'])) {
+                    $uom = 8;
+                }
 
-                    $pi_details = DB::table('cm_pi_details')->where('id',$pi_data->id)->update([
-                        'hs_code'=>$input->hs_code??'',
-                        'garments_qty'=>$pi_data->garments_qty??'',
-                        'consumption'=> $pi_data->item_name == 'Thread' ? $pi_data->consumption  : $pi_data->pi_consumption,
-                        'uom'=>$uom,
-                        'pi_qty'=> $pi_data->item_name == 'Thread' ? $pi_data->pi_qty : $pi_data->total_pi_qty,
-                        'pi_unit_price'=> $pi_unit_price,
-                        'pi_value'=> $pi_data->pi_value
-                    ]);
+                $pi_details = DB::table('cm_pi_details')->where('id', $pi_data->id)->update([
+                    'hs_code' => $input->hs_code ?? '',
+                    'garments_qty' => $pi_data->garments_qty ?? '',
+                    'consumption' => in_array($pi_data->item_name, ['Thread', 'D-core']) ? $pi_data->consumption : $pi_data->pi_consumption,
+                    'uom' => $uom,
+                    'pi_qty' => in_array($pi_data->item_name, ['Thread', 'D-core']) ? $pi_data->pi_qty : $pi_data->total_pi_qty,
+                    'pi_unit_price' => $pi_unit_price,
+                    'pi_value' => $pi_data->pi_value
+                ]);
 
-                    if($pi_data->item_name == 'Thread'){
+                if (in_array($pi_data->item_name, ['Thread', 'D-core'])) {
 
-                        foreach ($pi_data->po_size_details as $po) {
-                            foreach ($po->shades as $shade) {
-                                foreach ($shade->texes as $value) {
+                    foreach ($pi_data->po_size_details as $po) {
+                        foreach ($po->shades as $shade) {
+                            foreach ($shade->texes as $value) {
 
-                                    if(!empty($value->pi_unit_consumption) && !empty($value->pi_price) && !empty($value->pi_qty))
-                                    {
-                                        DB::table('cm_pi_size_details')->where('id',$value->details_id)
+                                if (!empty($value->pi_unit_consumption) && !empty($value->pi_price) && !empty($value->pi_qty)) {
+                                    DB::table('cm_pi_size_details')->where('id', $value->details_id)
                                         ->update([
                                             'pi_unit_consumption' => $value->pi_unit_consumption,
                                             'pi_price' => $value->pi_price,
@@ -615,90 +543,45 @@ class BookingPiService
                                             'pi_value' => $value->pi_value,
                                             'updated_at' => date('Y-m-d H:i:s'),
                                         ]);
-                                    }
-
                                 }
 
                             }
+
                         }
-
-                    // }else if($pi_data->depends_on == '1'){
-                    //     // $updated_details_id    = collect($bookItemdetails->orderPo)->pluck('details_id')->all();
-                    //     // $remove_details_id = array_diff($old_details_id,$updated_details_id);
-                    //     foreach ($pi_data->orderPo as $key => $po) {
-
-                    //             CmPiSizeDetail::create([
-                    //                 'cm_pi_master_id',
-                    //                 'cm_pi_details_id',
-                    //                 'garment_qty',
-                    //                 'po_id',
-                    //                 'clr_id',
-                    //                 'size_id',
-                    //                 'shade_id',
-                    //                 'brand',
-                    //                 'tex_id',
-                    //                 'bk_unit_consumption',
-                    //                 'pi_unit_consumption',
-                    //                 'bk_unit_price',
-                    //                 'pi_price',
-                    //                 'bk_qty',
-                    //                 'pi_qty',
-                    //                 'bk_value',
-                    //                 'pi_value',
-                    //                 'description',
-                    //                 'created_at'
-                    //             ]);
-                    //     }
-
-                    // }else if($pi_data->depends_on == '2'){
-                    //     // $updated_details_id    = collect($bookItemdetails['poSize'])->pluck('details_id')->all();
-                    //     // $remove_details_id = array_diff($old_details_id,$updated_details_id);
-                    //     foreach ($pi_data->poSize as $key => $po) {
-
-                    //         MrBookingDetail::create([
-                    //                 'booking_id' => $id,
-                    //                 'po_id' => $po['po_id'],
-                    //                 'size_id' => $po['mr_product_size_id'],
-                    //                 'qty' => $po['req_qty'],
-                    //                 'garment_qty' => $po['qty'],
-                    //                 'description' => $item_description
-                    //             ]);
-
-                    //     }
-                    }else if($pi_data->depends_on == '3'){
-                        $updated_details_id = [];
-                        // dd($pi_data->orderPo);
-                        foreach ($pi_data->po_size_details as $po) {
+                    }
 
 
-                            if($pi_data->item_name == 'Zipper' || $pi_data->item_name == 'Hidden Zipper'){
-                                foreach ($po->tape as $tape) {
-                                    foreach ($tape->sizes as $value) {
+                } else if ($pi_data->depends_on == '3') {
+                    $updated_details_id = [];
+                    // dd($pi_data->orderPo);
+                    foreach ($pi_data->po_size_details as $po) {
+                        if (in_array($pi_data->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord'])) {
+                            foreach ($po->tape as $tape) {
+                                foreach ($tape->sizes as $value) {
 
-                                        if(!empty($value->pi_unit_consumption) && !empty($value->pi_price) && !empty($value->pi_qty))
-                                        {
-                                                DB::table('cm_pi_zipper_details')->where('id',$value->id)
-                                                ->update([
-                                                    'pi_unit_consumption' => $value->pi_unit_consumption,
-                                                    'pi_qty' => $value->pi_qty,
-                                                    'pi_price' => $value->pi_price,
-                                                    'total_pi_price' => $value->total_pi_price,
-                                                    'pi_value' => $value->pi_value,
-                                                    'price_variation' => $value->pi_price_variation,
-                                                    'updated_at' => date('Y-m-d H:i:s'),
-                                                ]);
+                                    if (!empty($value->pi_unit_consumption) && !empty($value->pi_price) && !empty($value->pi_qty)) {
+                                        DB::table('cm_pi_zipper_details')->where('id', $value->id)
+                                            ->update([
+                                                'pi_unit_consumption' => $value->pi_unit_consumption,
+                                                'pi_qty' => $value->pi_qty,
+                                                'pi_price' => $value->pi_price,
+                                                'total_pi_price' => $value->total_pi_price,
+                                                'pi_value' => $value->pi_value,
+                                                'price_variation' => $value->pi_price_variation,
+                                                'updated_at' => date('Y-m-d H:i:s'),
+                                            ]);
 
 
-                                        }
                                     }
                                 }
                             }
-
-
                         }
 
 
                     }
+
+
+                }
 
             }
 
@@ -1341,7 +1224,7 @@ class BookingPiService
 
                     $bd->total_booking_consumption = number_format((float)$bd->booking_consumption, 4, '.', '');
                     $bd->total_pi_consumption = $bd->total_booking_consumption;
-                    if($bd->item_name == 'Thread'){
+                    if (in_array($bd->item_name, ['Thread', 'D-core'])) {
                         $bd->total_req_value = number_format((float)$bd->garments_qty * $bd->total_booking_price, 2, '.', '');
                         $bd->total_pi_qty = 0;//Arman
                         $bd->total_pi_value = 0;
@@ -1350,7 +1233,7 @@ class BookingPiService
                     }else{
                         $bd->total_req_value = number_format((float)$bd->booking_qty * $bd->booking_unit_price, 4, '.', '');
                     }
-                    if($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper'){
+                    if (in_array($bd->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord'])) {
 
                         $bd->total_pi_price = $bd->total_price;
                         $bd->pi_unit_price = $bd->booking_unit_price;
@@ -1423,7 +1306,7 @@ class BookingPiService
                                 if(in_array($bd->depends_on, [2,3,5]))
                                 {
                                     $colorPo = collect($cns)->pluck('po_id');
-                                    if($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper'){
+                                    if (in_array($bd->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord'])) {
 
                                         $bk_details = collect($booking_details)->where('booking_id',$bd->booking_id)->where('po_id', $cns[0]->po_id);
                                     }else{
@@ -1469,7 +1352,7 @@ class BookingPiService
                                 $cs->bk_unit_price = $cs->booking_unit_price;
 
                                 $cs->req_value = number_format((float)$cs->req_qty * $bd->total_price, 2, '.', '');
-                                if($bd->item_name == 'Thread'){
+                                if (in_array($bd->item_name, ['Thread', 'D-core'])) {
                                     $supplier_id = $booking_supplier_id;
                                     $bdetails = collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cs->clr_id);
 
@@ -1488,41 +1371,42 @@ class BookingPiService
                                             return $shade;
                                         })->values();
                                     }
-                                    if(count($shades) > 0)
-                                    {
+                                    if (count($shades) > 0) {
                                         $skey = 0;
                                         foreach ($shades as $key => $shade) {
                                             $total_price = $total_booking_qty = $total_value = 0;
-                                            $cs->shades[$skey]['shade_id'] = (int) $shade->shade_id;
-                                            $texes = collect($bdetails)->where('shade_id',$shade->shade_id)->where('remarks',$shade->remarks);
+                                            $cs->shades[$skey]['shade_id'] = (int)$shade->shade_id;
+                                            $texes = collect($bdetails)->where('shade_id', $shade->shade_id)->where('remarks', $shade->remarks);
                                             $cs->shades[$skey]['remarks'] = $texes->count() > 0 ? $texes->first()->remarks : '';
                                             $supplier_texes = $getTexCount[$supplier_id];
-                                            if(count($supplier_texes) > 0)
-                                            {
+                                            if (count($supplier_texes) > 0) {
                                                 foreach ($supplier_texes as $index => $tex) {
-                                                    $booking_tex = collect($texes)->where('tex_id',$tex->id)->first();
+                                                    $booking_tex = collect($texes)->where('tex_id', $tex->id)->first();
                                                     $t = (object)[];
                                                     $t = clone $tex;
                                                     $t->details_id = $booking_tex ? $booking_tex->id : '';
-                                                    $t->price = $booking_tex ? $booking_tex->price : $t->price;
+                                                    $t->price = $booking_tex ? $booking_tex->price : ($bd->item_name == 'Thread' ? $t->price : $t->dcore_price);
                                                     $t->brand = $booking_tex ? $booking_tex->brand : '';
                                                     $t->unit_consumption = $booking_tex ? $booking_tex->unit_consumption : '';
                                                     $t->req_qty = $booking_tex ? $booking_tex->qty : 0;
                                                     $t->booking_price = $booking_tex ? $booking_tex->price : $t->price;
-                                                    $t->total_value = number_format(($t->req_qty ?  $t->req_qty : 0) * $t->price,2,'.','');
+                                                    $t->total_value = number_format(($t->req_qty ? $t->req_qty : 0) * $t->price, 2, '.', '');
 
                                                     $t->pi_price = $booking_tex ? $booking_tex->price : $t->price;
                                                     $t->pi_unit_consumption = $booking_tex ? $booking_tex->unit_consumption : '';
                                                     $t->pi_qty = $booking_tex ? $booking_tex->qty : 0;
-                                                    $t->pi_value = number_format(($t->req_qty ?  $t->req_qty : 0) * $t->price,2,'.','');
+                                                    $t->pi_value = number_format(($t->req_qty ? $t->req_qty : 0) * $t->price, 2, '.', '');
 
                                                     $total_price += $t->booking_price;
                                                     $total_booking_qty += $t->req_qty ? $t->req_qty : 0;
                                                     $total_value += $t->total_value;
                                                     $cs->shades[$skey]['tex'][$index] = $t;
                                                 }
-                                            }else{
-                                                $cs->shades[$skey]['tex'] = $supplier_texes;
+                                            } else {
+                                                $cs->shades[$skey]['tex'] = collect($supplier_texes)->map(function ($tx) use ($bd) {
+                                                    $tx->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
+                                                    return $tx;
+                                                });
                                             }
 
 
@@ -1535,7 +1419,7 @@ class BookingPiService
                                             $skey++;
                                         }
                                         $cs->checked = true;
-                                    }else{
+                                    } else{
                                         $cs->shades[] = [
                                             'shade_id' => '',
                                             'remarks' => '',
@@ -1552,7 +1436,7 @@ class BookingPiService
                                 }
                                 $colorPo = collect($cns)->pluck('po_id');
                                 $poSizeGroup = [];
-                                if($bd->depends_on == 3 || $bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper'){
+                                if ($bd->depends_on == 3 || $bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper' || $bd->item_name == 'Drawcord') {
 
                                     if(count($colorPo->filter())>0){
                                         $getPoSized = $poSizeData->whereIn('po_id', $colorPo);
@@ -1565,7 +1449,7 @@ class BookingPiService
                                     $getPoSized = $poSizeData->whereIn('po_id', $colorPo);
                                     $poSizeGroup = $this->poSizeIndviWiseEdit($getPoSized,$booking_details,$bd,$size_measurements,$b,$booking_supplier_id, $byrItems, $cs->clr_id);
                                 }
-                                if($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper'){
+                                if (in_array($bd->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord'])) {
 
                                     $bdetails = collect($zipper_details)->where('booking_id',$bd->booking_id)->where('clr_id',$cs->clr_id)->where('po_id',$cs->po_id);
 
@@ -1596,14 +1480,14 @@ class BookingPiService
                                 $cs->total_booking_price = number_format((float)$cs->booking_consumption * $cs->booking_unit_price, 4, '.', '');
                                 $cs->booking_value = number_format( $cs->booking_unit_price * $cs->booking_qty, 2, '.', '');
                                 $cs->bk_value = $cs->booking_value;
-                                if(($bd->depends_on == 3 && $bd->item_name != 'Zipper' && $bd->item_name != 'Hidden Zipper') || $bd->depends_on == 5){
+                                if(($bd->depends_on == 3 && $bd->item_name != 'Zipper' && $bd->item_name != 'Hidden Zipper' && $bd->item_name != 'Drawcord') || $bd->depends_on == 5){
                                     $cs->poSize = $poSizeGroup;
                                 }
 
                                 return $cs;
                             })->sortBy('size_name')->values();
                         // dd(collect($bd_data->orderPo));
-                        if($bd->item_name == 'Thread'){
+                        if (in_array($bd->item_name, ['Thread', 'D-core'])) {
                             $thread_without_color = collect($booking_details)->where('booking_id',$bd->booking_id)->whereNull('crl_id');
                             if($thread_without_color->count() > 0)
                             {
@@ -1642,42 +1526,43 @@ class BookingPiService
                                             return $shade;
                                         })->values();
                                     }
-                                    if(count($shades) > 0)
-                                    {
+                                    if (count($shades) > 0) {
                                         $skey = 0;
                                         foreach ($shades as $key => $shade) {
 
                                             $total_price = $total_booking_qty = $total_value = 0;
-                                            $cs->shades[$skey]['shade_id'] = (int) $shade->shade_id ?? '';
+                                            $cs->shades[$skey]['shade_id'] = (int)$shade->shade_id ?? '';
 
-                                            $cs->shades[$skey]['remarks'] =  $shade->remarks ?? '';
+                                            $cs->shades[$skey]['remarks'] = $shade->remarks ?? '';
                                             $supplier_texes = $getTexCount[$booking_supplier_id];
-                                            if(count($supplier_texes) > 0)
-                                            {
+                                            if (count($supplier_texes) > 0) {
                                                 foreach ($supplier_texes as $index => $tex) {
-                                                    $booking_tex = collect($q)->where('shade_id',$shade->shade_id)->where('remarks',$shade->remarks)->where('tex_id',$tex->id)->first();
+                                                    $booking_tex = collect($q)->where('shade_id', $shade->shade_id)->where('remarks', $shade->remarks)->where('tex_id', $tex->id)->first();
                                                     $t = (object)[];
                                                     $t = clone $tex;
                                                     $t->details_id = $booking_tex ? $booking_tex->id : '';
-                                                    $t->price = $booking_tex ? $booking_tex->price : $t->price;
+                                                    $t->price = $booking_tex ? $booking_tex->price : ($bd->item_name == 'Thread' ? $t->price : $t->dcore_price);
                                                     $t->brand = $booking_tex ? $booking_tex->brand : '';
                                                     $t->unit_consumption = $booking_tex ? $booking_tex->unit_consumption : '';
                                                     $t->req_qty = $booking_tex ? $booking_tex->qty : 0;
                                                     $t->booking_price = $booking_tex ? $booking_tex->price : $t->price;
-                                                    $t->total_value = number_format(($t->req_qty ?  $t->req_qty : 0) * $t->price,2,'.','');
+                                                    $t->total_value = number_format(($t->req_qty ? $t->req_qty : 0) * $t->price, 2, '.', '');
 
                                                     $t->pi_price = $booking_tex ? $booking_tex->price : $t->price;
                                                     $t->pi_unit_consumption = $booking_tex ? $booking_tex->unit_consumption : '';
                                                     $t->pi_qty = $booking_tex ? $booking_tex->qty : 0;
-                                                    $t->pi_value = number_format(($t->req_qty ?  $t->req_qty : 0) * $t->price,2,'.','');
+                                                    $t->pi_value = number_format(($t->req_qty ? $t->req_qty : 0) * $t->price, 2, '.', '');
 
                                                     $total_price += $t->booking_price;
                                                     $total_booking_qty += $t->req_qty ? $t->req_qty : 0;
                                                     $total_value += $t->total_value;
                                                     $cs->shades[$skey]['tex'][$index] = $t;
                                                 }
-                                            }else{
-                                                $cs->shades[$skey]['tex'] = $supplier_texes;
+                                            } else {
+                                                $cs->shades[$skey]['tex'] = collect($supplier_texes)->map(function ($tx) use ($bd) {
+                                                    $tx->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
+                                                    return $tx;
+                                                });
                                             }
 
 
@@ -1690,7 +1575,7 @@ class BookingPiService
                                             $skey++;
                                         }
                                         $cs->checked = true;
-                                    }else{
+                                    } else {
                                         $cs->checked = false;
                                     }
 
@@ -1757,9 +1642,10 @@ class BookingPiService
             });
 
             $summary = [
-                'item' => collect($bookItems)->first(),
-                'item_key'=> array_key_first(collect($bookItems)->all()),
-                'item_description' => collect($bookItems)->first()->description
+               // 'item' => collect($bookItems)->first(),
+                'item' => collect($bookItems)->values()->all(),
+                'item_key' => array_key_first(collect($bookItems)->all()),
+               'item_description' => collect($bookItems)->first()->description
             ];
 
             $data['shades'] = MrSupplierShade::select('id','shade_name')
@@ -1812,7 +1698,9 @@ class BookingPiService
                     if($bd->item_name == 'Hidden Zipper')
                     {
                         $ps->size_length = $measurement ? $measurement->additional_measurement : '';
-                    }else{
+                    } elseif ($bd->item_name == 'Drawcord') {
+                        $ps->size_length = $measurement ? $measurement->drawcord_measurement : '';
+                    } else{
                         $ps->size_length = $measurement ? $measurement->measurement : '';
                     }
                 }else{
@@ -1824,7 +1712,9 @@ class BookingPiService
                     if($bd->item_name == 'Hidden Zipper')
                     {
                         $ps->size_length = $measurement ? $measurement->additional_measurement : '';
-                    }else{
+                    } elseif ($bd->item_name == 'Drawcord') {
+                        $ps->size_length = $measurement ? $measurement->drawcord_measurement : '';
+                    } else{
                         $ps->size_length = $measurement ? $measurement->measurement : '';
                     }
                 }
@@ -1878,8 +1768,7 @@ class BookingPiService
             $ps->bk_value = $ps->booking_value;
             $ps->total_booking_price = number_format((float)$ps->booking_consumption * $ps->booking_unit_price, 4, '.', '');
             // $ps->booking_value = $ps->total_booking_price * $ps->booking_qty;
-            if($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper')
-                {
+            if ($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper' || $bd->item_name == 'Drawcord') {
                 $ps->teeth_color = $bdetails ? $bdetails->teeth_color : '';
                 $ps->teeth_color_reference = $bdetails ? $bdetails->teeth_color_reference : '';
                 $ps->puller_color = $bdetails ? $bdetails->puller_color : '';

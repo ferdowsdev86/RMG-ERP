@@ -26,17 +26,19 @@
                             </div>
                         </div>
                         <div v-else class="item_section">
-                            <div v-if="pidata.item_name === 'Thread'">
+                            <div v-if="pidata.item_name === 'Thread' || pidata.item_name === 'D-core'">
                                 <div class="panel panel-info border-panel">
                                     <div class="panel-body">
-                                        <ThreadComponentEdit  :inputs="inputs" :pidata="pidata" :ship_modes="ship_modes" :pi_categories="pi_categories" />
+                                        <ThreadComponentEdit :inputs="inputs" :pidata="pidata" :ship_modes="ship_modes"
+                                                             :pi_categories="pi_categories"/>
                                     </div>
                                 </div>
                             </div>
-                            <div v-else-if="pidata.item_name === 'Zipper' || pidata.item_name === 'Hidden Zipper'">
+                            <div v-else-if="pidata.item_name === 'Zipper' || pidata.item_name === 'Hidden Zipper' || pidata.item_name === 'Drawcord'">
                                 <div class="panel panel-info border-panel">
                                     <div class="panel-body">
-                                        <ZipperComponentEdit  :inputs="inputs" :pidata="pidata" :ship_modes="ship_modes" :pi_categories="pi_categories" />
+                                        <ZipperComponentEdit :inputs="inputs" :pidata="pidata" :ship_modes="ship_modes"
+                                                             :pi_categories="pi_categories"/>
                                     </div>
                                 </div>
                             </div>

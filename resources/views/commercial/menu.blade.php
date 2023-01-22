@@ -129,7 +129,7 @@ $segment5 = request()->segment(5);
                 @endif 
 				@if (auth()->user()->canany(['Vessel Booking']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'vessel_booking') active @endif">
-                    <a href="{{ url('commercial/export/vessel_booking') }}">
+                    <a href="{{ url('commercial/export/po_wise_booking') }}">
                         <i class="fa fa-ship"></i>
                         Vessel Booking
                     </a>

@@ -170,7 +170,7 @@
                                 </div>
                                 <div class="col-3">
                                     <div class="form-group has-float-label " style="margin-bottom: 0px;">
-                                        <input type="text" class="form-control" id="length_1" v-model="fields.length_1" placeholder="Length 1" autocomplete="off" @input="inputOnChange(fields, 'length')"  />
+                                        <input type="text" class="form-control" id="length_1" v-model="fields.length_1" placeholder="Length 1" autocomplete="off" @input="inputOnChangeFirst(fields, 'length')"/>
                                         <label for="length_1">Length 1</label>
                                     </div>
                                 </div>
@@ -197,7 +197,7 @@
                                 </div>
                                 <div class="col-3">
                                     <div class="form-group has-float-label " style="margin-bottom: 0px;">
-                                        <input type="text" class="form-control" id="width_1" v-model="fields.width_1" placeholder="Width 1" autocomplete="off" @input="inputOnChange(fields, 'width')"  />
+                                        <input type="text" class="form-control" id="width_1" v-model="fields.width_1" placeholder="Width 1" autocomplete="off" @input="inputOnChangeFirst(fields, 'width')"  />
                                         <label for="width_1">Width 1</label>
                                     </div>
                                 </div>
@@ -545,27 +545,79 @@
                 this.getDataLoad();
             },
             inspectionAction(item, key){
-                // console.log(item)
+               //console.log(item)
                 this.fields = item;
+
+                if(this.fields.before_wash_length == null)
+                {
+                   this.fields.before_wash_length = 50;
+                }
+                if(this.fields.before_wash_width == null)
+                {
+                   this.fields.before_wash_width = 50;
+                }
+              
                 $("#inspectionDialog").modal('show');
             },
-            inputOnChange(item, type){
+            inputOnChangeFirst(item, type){
                 let beforeType = item['before_wash_'+type] !== ''?parseFloat(item['before_wash_'+type]):0;
+
                 let actWidth = item.act_width !== null?parseFloat(item.act_width):0;
+
+                item[type+'_2'] = item[type+'_1'] ;
+                item[type+'_3'] = item[type+'_1'] ;
+
                 let type1 = item[type+'_1'] != null?parseFloat(item[type+'_1']):0;
                 let type2 = item[type+'_2'] != null?parseFloat(item[type+'_2']):0;
                 let type3 = item[type+'_3'] != null?parseFloat(item[type+'_3']):0;
+
                 let typeSum = parseFloat(parseFloat(type1) + parseFloat(type2) + parseFloat(type3));
                 let avg = 0;
                 if(parseFloat(typeSum) > 0){
                     avg = parseFloat(typeSum/3).toFixed(2);
                 }
+
                 item['avg_'+type] = avg;
+
                 let shrinkage = parseFloat(avg) - parseFloat(actWidth);
+
                 let shrinkageGroup = 0;
-                if(shrinkage !== 0 && beforeType !== 0){
-                    shrinkageGroup = (parseFloat(avg) - parseFloat(actWidth))/parseFloat(beforeType);
+
+                if(shrinkage !== 0 && beforeType !== 0)
+                {
+                    //shrinkageGroup = (parseFloat(avg) - parseFloat(actWidth))/parseFloat(beforeType);
+                    shrinkageGroup = ((parseFloat(beforeType) - parseFloat(avg))/parseFloat(beforeType))*100;
                 }
+
+                item['shrinkage_'+type] = parseFloat(shrinkageGroup).toFixed(2) + ' %';
+           
+            },
+            inputOnChange(item, type){
+                let beforeType = item['before_wash_'+type] !== ''?parseFloat(item['before_wash_'+type]):0;
+
+                let actWidth = item.act_width !== null?parseFloat(item.act_width):0;
+                let type1 = item[type+'_1'] != null?parseFloat(item[type+'_1']):0;
+                let type2 = item[type+'_2'] != null?parseFloat(item[type+'_2']):0;
+                let type3 = item[type+'_3'] != null?parseFloat(item[type+'_3']):0;
+
+                let typeSum = parseFloat(parseFloat(type1) + parseFloat(type2) + parseFloat(type3));
+                let avg = 0;
+                if(parseFloat(typeSum) > 0){
+                    avg = parseFloat(typeSum/3).toFixed(2);
+                }
+
+                item['avg_'+type] = avg;
+
+                let shrinkage = parseFloat(avg) - parseFloat(actWidth);
+
+                let shrinkageGroup = 0;
+
+                if(shrinkage !== 0 && beforeType !== 0)
+                {
+                    //shrinkageGroup = (parseFloat(avg) - parseFloat(actWidth))/parseFloat(beforeType);
+                    shrinkageGroup = ((parseFloat(beforeType) - parseFloat(avg))/parseFloat(beforeType))*100;
+                }
+
                 item['shrinkage_'+type] = parseFloat(shrinkageGroup).toFixed(2) + ' %';
 
             },

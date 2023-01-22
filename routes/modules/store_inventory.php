@@ -62,6 +62,13 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('non-countable-inspection/{barcode}', 'NonCountableInspectionController@inspection_data');
         Route::post('non-countable-inspection/store', 'NonCountableInspectionController@store');
         /* End :: AQL 10% Inspection */
+
+        /* Start :: Fabric Defect Instruction Point */
+        Route::get('fabric-defect-instruction-point', 'FabricDefectInstructionPointController@index');
+        Route::get('fabric-defect-instruction-point-table-data', 'FabricDefectInstructionPointController@list');
+        Route::get('fabric-defect-instruction-point/{barcode}', 'FabricDefectInstructionPointController@inspection_data');
+        Route::post('fabric-defect-instruction-point/store', 'FabricDefectInstructionPointController@store');
+        /* End :: Fabric Defect Instruction Point */
     });
 
 

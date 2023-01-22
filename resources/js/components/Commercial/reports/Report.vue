@@ -1213,7 +1213,7 @@
                                                         <td style="text-align:center;">{{k}}</td>
                                                         <td style="text-align:right;">{{data.planed_exp_qty}} Pcs</td>
                                                         <td style="text-align:right;">$ {{data.fob_value}}</td>
-                                                        <td style="text-align:right;cursor: pointer;" title="Click To See Order Details" @click="report_preview(data.start_date,data.end_date)">$ {{data.expected_receive_amount}}</td>
+                                                        <td style="text-align:right;cursor: pointer;" title="Click To See Order Details" @click="report_preview(data.start_date,data.end_date,data.from_date)">$ {{data.expected_receive_amount}}</td>
                                                         <td style="text-align:right;">$ {{data.payable_amount}}</td>
                                                         <td style="text-align:right;" v-if="resultData.role">$ {{data.oracle_payable_amount}}</td>
                                                         <td style="text-align:right;">$ {{data.opening_dad_balance}}</td>
@@ -1257,7 +1257,7 @@
                                             </div>
                                         </div>
                                         <div v-else class="row m-0" >
-                                            <BFOrderReport v-if="bfOrderReport" :order_data="bf_orders" :start_date="start_date" :end_date="end_date" @showBuyerBFModal="buyerBFSummaryReport = true" />
+                                            <BFOrderReport v-if="bfOrderReport" :order_data="bf_orders" :start_date="start_date" :end_date="end_date" :from_date="bf_from_date" @showBuyerBFModal="buyerBFSummaryReport = true" />
                                         </div>
                                     </div>
 
@@ -3151,6 +3151,7 @@ export default {
             bf_order:[],
             start_date:"",
             end_date:"",
+            bf_from_date:"",
             bf_buyer_data:[]
         };
     },
@@ -3495,15 +3496,17 @@ export default {
             print.render(document.getElementById("printArea"));
         },
 
-        report_preview(start_date,end_date) {
+        report_preview(start_date,end_date,from_date) {
             this.start_date=start_date;
             this.end_date=end_date;
+            this.bf_from_date=from_date;
             this.bfOrderReport = false;
             this.bfloader = true;
             axios
             .get("budget-and-costing-order-report", {params:{
                 start_date:start_date,
                 end_date: end_date,
+                from_date: from_date,
                 excel: "",
             }})
             .then((response) => {

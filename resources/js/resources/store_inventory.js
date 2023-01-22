@@ -5,6 +5,7 @@ Vue.component("gate-in",require("../components/Store-Inventory/GateIn/Index.vue"
 Vue.component("challan-received",require("../components/Store-Inventory/ChallanReceived/Index.vue").default);
 Vue.component("initial-inventory",require("../components/Store-Inventory/InitialInventory/Index.vue").default);
 Vue.component("four-point-inspection",require("../components/Store-Inventory/FourPointInspection/Index.vue").default);
+Vue.component("fabric-defect-instruction-point",require("../components/Store-Inventory/FabricDefectInstructionPoint/Index.vue").default);
 
 Vue.component("fabric-insp-create",require("../components/Store-Inventory/fabric_inspection/Create.vue").default);
 Vue.component("final-inventory",require("../components/Store-Inventory/final_inventory/Index.vue").default);

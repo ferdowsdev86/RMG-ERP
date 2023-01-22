@@ -913,7 +913,7 @@
             },
         },
         created() {
-
+            this.fields.carton_types = this.attributes.carton_types;
         },
         methods:{
             bookingFilter(){

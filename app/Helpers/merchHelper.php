@@ -34,6 +34,16 @@ if(!function_exists('country_by_id')){
     }
 }
 
+if(!function_exists('carton_by_id')){
+    function carton_by_id()
+    {
+       return  Cache::remember('carton_by_id', Carbon::now()->addHour(12), function () {
+            return DB::table('mr_carton')->select('id', 'type')->get()->keyBy('id')->toArray();
+        });
+
+    }
+}
+
 if(!function_exists('port_by_id')){
     function port_by_id()
     {

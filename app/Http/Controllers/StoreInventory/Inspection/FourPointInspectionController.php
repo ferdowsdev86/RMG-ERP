@@ -57,7 +57,7 @@ class FourPointInspectionController extends Controller
             ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                 $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
             })
-            ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
+            ->select('f.id','f.roll_no','f.sup_roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
             DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Done' ELSE '' END AS inspection_status_label"),
             DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
             DB::raw("CASE WHEN f.result = '1' THEN 'bg-success'  WHEN f.result = '0' THEN 'bg-danger' ELSE '' END AS result_bg"),
@@ -98,7 +98,7 @@ class FourPointInspectionController extends Controller
             'f.total_point','f.avg_point','g.challan_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
             'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
             'm.qty','um.measurement_short_name as uom','g.total_receive_qty','f.comment',
-            'f.inspection_id','f.inspection_date','f.fabric_length','f.total_first_pt','f.total_second_pt','f.total_third_pt','f.total_fourth_pt')
+            'f.inspection_id','f.inspection_date','f.fabric_length','f.total_first_pt','f.total_second_pt','f.total_third_pt','f.total_fourth_pt','f.sup_roll_no','f.fabric_width','f.fabric_width_first','f.fabric_width_middle','f.fabric_width_last')
             ->where('f.roll_no',$barcode)
             ->first();
             if($inspection_fabrics)
@@ -172,7 +172,7 @@ class FourPointInspectionController extends Controller
                 $inspected_fabric->update(
                     collect($request->all())->only([
                         'total_point','avg_point','inspection_date','fabric_length',
-                        'total_first_pt','total_second_pt','total_third_pt','total_fourth_pt'
+                        'total_first_pt','total_second_pt','total_third_pt','total_fourth_pt','fabric_width_first','fabric_width_middle','fabric_width_last','fabric_width'
                     ])->merge(['inspection_status'=>1,'result'=>$result,'comment'=>$comment,'inspected_by'=>auth()->user()->id])->all());
                 $fabric_defects = [];
                 foreach ($request->defect_points as $key => $value) {

@@ -156,6 +156,7 @@
                                     <td class="sticky_head text-center">Challan No.</td>
                                     <td class="sticky_head text-center">Color</td>
                                     <td class="sticky_head text-center">Lot No.</td>
+                                    <td class="sticky_head text-center">Sup Roll No.</td>
                                     <td class="sticky_head text-center">Roll No.</td>
                                     <td class="sticky_head text-center">Yds</td>
                                     <td class="sticky_head text-center">Inv Width</td>
@@ -178,6 +179,7 @@
                                         <td class="text-center">{{ item.challan_no }}</td>
                                         <td class="text-center">{{ item.clr_name }}</td>
                                         <td class="text-center">{{ item.lot_no }}</td>
+                                        <td class="text-center">{{ item.sup_roll_no }}</td>
                                         <td class="text-center"><a class="text-prumary" @click="showInspectionDetails(item)">{{ item.roll_no }}</a></td>
                                         <td class="text-center">{{ item.act_yds }}</td>
                                         <td class="text-center">{{ item.inv_width }}</td>
@@ -284,16 +286,18 @@
                                                         <td class="text-right">{{ fabricInputs.lot_no }}</td>
                                                         <td><b>Roll No.</b></td>
                                                         <td class="text-right">{{ fabricInputs.roll_no }}</td>
+                                                        <td><b>Sup Roll No.</b></td>
+                                                        <td class="text-right">{{ fabricInputs.sup_roll_no }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td colspan="2"><b>Invoice</b></td>
-                                                        <td colspan="2" class="text-right">{{ fabricInputs.inv_yds }} y</td>
-                                                        <td colspan="2" class="text-right">{{ fabricInputs.inv_width }} width</td>
+                                                        <td colspan="3" class="text-right">{{ fabricInputs.inv_yds }} y</td>
+                                                        <td colspan="3" class="text-right">{{ fabricInputs.inv_width }} width</td>
                                                     </tr>
                                                     <tr>
                                                         <td colspan="2"><b>Actual</b></td>
-                                                        <td colspan="2" class="text-right">{{ fabricInputs.act_yds }} y</td>
-                                                        <td colspan="2" class="text-right">{{ fabricInputs.act_width }} width</td>
+                                                        <td colspan="3" class="text-right">{{ fabricInputs.act_yds }} y</td>
+                                                        <td colspan="3" class="text-right">{{ fabricInputs.act_width }} width</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -318,6 +322,39 @@
                                                             id="fabric_length"
                                                         />
                                                         <label for="fabric_length">Fabric Length</label>
+                                                    </div>
+                                                </div>  
+                                                <div class="col-md-2 px-1">
+                                                    <div class="form-group m-0 has-float-label has-required">
+                                                        <input
+                                                            type="text"
+                                                            v-model="fabricInputs.fabric_width_first"
+                                                            class="form-control"
+                                                            id="fabric_width_first"
+                                                        />
+                                                        <label for="fabric_width_first">Width First</label>
+                                                    </div>
+                                                </div>  
+                                                <div class="col-md-2 px-1">
+                                                    <div class="form-group m-0 has-float-label has-required">
+                                                        <input
+                                                            type="text"
+                                                            v-model="fabricInputs.fabric_width_middle"
+                                                            class="form-control"
+                                                            id="fabric_width_middle"
+                                                        />
+                                                        <label for="fabric_width_middle">Width Middle</label>
+                                                    </div>
+                                                </div>  
+                                                <div class="col-md-2 px-1">
+                                                    <div class="form-group m-0 has-float-label has-required">
+                                                        <input
+                                                            type="text"
+                                                            v-model="fabricInputs.fabric_width_last"
+                                                            class="form-control"
+                                                            id="fabric_width_last"
+                                                        />
+                                                        <label for="fabric_width_last">Width Last</label>
                                                     </div>
                                                 </div>  
                                             </div>
@@ -697,6 +734,18 @@ export default {
                 flag = false;
                 $.notify('Fabric length is required','error');
             }
+            if(!self.fabricInputs.fabric_width_first){
+                flag = false;
+                $.notify('Fabric first width is required','error');
+            }
+            if(!self.fabricInputs.fabric_width_middle){
+                flag = false;
+                $.notify('Fabric middle width is required','error');
+            }
+            if(!self.fabricInputs.fabric_width_last){
+                flag = false;
+                $.notify('Fabric last width is required','error');
+            }
             if(!self.fabricInputs.inspection_date){
                 flag = false;
                 $.notify('Inspection date is required','error');
@@ -787,8 +836,14 @@ export default {
             let fourth_point                = this.fabricInputs.total_fourth_pt ? parseInt(this.fabricInputs.total_fourth_pt) : 0;
             let actual_yds                  = this.fabricInputs.act_yds ? parseFloat(this.fabricInputs.act_yds) : 0;
             let actual_width                = this.fabricInputs.act_width ? parseFloat(this.fabricInputs.act_width) : 0;
+            let fabric_length               = this.fabricInputs.fabric_length ? parseFloat(this.fabricInputs.fabric_length) : 0;
+            let fabric_width_first          = this.fabricInputs.fabric_width_first ? parseFloat(this.fabricInputs.fabric_width_first) : 0;
+            let fabric_width_middle         = this.fabricInputs.fabric_width_middle ? parseFloat(this.fabricInputs.fabric_width_middle) : 0;
+            let fabric_width_last           = this.fabricInputs.fabric_width_last ? parseFloat(this.fabricInputs.fabric_width_last) : 0;
+            this.fabricInputs.fabric_width                = Math.min(fabric_width_first,fabric_width_middle,fabric_width_last);
+            let fabric_length_x_width       = fabric_length > 0 && this.fabricInputs.fabric_width > 0 ?  fabric_length*this.fabricInputs.fabric_width : 0;
             this.fabricInputs.total_point   = first_point + second_point + third_point + fourth_point;
-            this.fabricInputs.avg_point     = parseFloat((this.fabricInputs.total_point * 3600)/(actual_yds*actual_width)).toFixed(2);
+            this.fabricInputs.avg_point     = fabric_length_x_width > 0 ?  parseFloat((this.fabricInputs.total_point * 3600)/(fabric_length_x_width)).toFixed(2) : 0;
         },
 
         onSearchInvoice(search, loading) {

@@ -1807,130 +1807,307 @@ class OrderBookingController extends Controller
 
 
                                     }
-                                    // dd($shades,$additional_shades);
-                                    if (count($shades) > 0) {
 
-                                        $cs->shades = [];
-                                        $clr_id = $cs->clr_id;
-                                        $qty = $cs->qty;
-                                        $shade_tex = isset($getTexCount[$supplier_id]) ? $getTexCount[$supplier_id] : [];
-                                        if (count($shade_tex) > 0) {
-                                            foreach ($shades as $key => $shade) {
-                                                $s_Tex = [];
-                                                foreach ($shade_tex as $tkey => $tx) {
-                                                    $t_e_x = (object)[];
-                                                    $t_e_x = clone $tx;
-                                                    if ($booking_buyer_id == 68) {
-                                                        $tex = collect($color_shades_texes)->where('clr_id', $clr_id)->where('shade_id', $shade)->where('tex_id', $tx->id)->where('type', 1);
+                                    if($booking_buyer_id == 68)
+                                    {
+                                        if(count($shades) > 0)
+                                        {
+
+                                            $cs->shades = [];
+                                            $clr_id = $cs->clr_id;
+                                            $qty = $cs->qty;
+                                            $shade_tex = isset($getTexCount[$supplier_id]) ? $getTexCount[$supplier_id] : [];
+                                            if(count($shade_tex) > 0)
+                                            {
+                                                foreach ($shades as $key => $shade) {
+                                                    $s_Tex = [];
+                                                    foreach ($shade_tex as $tkey => $tx) {
+                                                        $t_e_x = (object)[];
+                                                        $t_e_x = clone $tx;
+                                                        if($booking_buyer_id == 68)
+                                                        {
+                                                            if($shade->remarks)
+                                                            {
+                                                                $tex  = collect($color_shades_texes)
+                                                                ->where('clr_id',$clr_id)
+                                                                ->where('shade_id',$shade->shade_id)
+                                                                ->where('remarks',$shade->remarks)
+                                                                ->where('tex_id',$tx->id)
+                                                                ->where('type',1);
+                                                            }else{
+                                                                $tex  = collect($color_shades_texes)
+                                                                ->where('clr_id',$clr_id)
+                                                                ->where('shade_id',$shade->shade_id)->where('tex_id',$tx->id)
+                                                                ->where('type',1);
+                                                            }
+
+                                                            $tex = $tex ? $tex->first() : [];
+                                                        }else{
+                                                            $tex  = DB::table('mr_booking_details')
+                                                                    ->where(['crl_id'=>$clr_id,'shade_id'=>$shade,'tex_id'=>$tx->id])
+                                                                    ->orderBy('id','asc')->first();
+                                                        }
+                                                        $t_e_x->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
+                                                        $t_e_x->brand = $tex ? $tex->brand : '';
+                                                        $t_e_x->unit_consumption = $tex ? $tex->unit_consumption : 0;
+                                                        $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
+
+                                                        if($bk_qty <= 0)
+                                                        {
+                                                            $t_e_x->req_qty = 0;
+                                                        }else{
+                                                            if($bk_qty > 0 && $bk_qty < 1)
+                                                            {
+                                                                $t_e_x->req_qty = 1;
+                                                            }else{
+                                                                $t_e_x->req_qty =  round($bk_qty);
+                                                            }
+
+                                                        }
+                                                        // dd($qty,$q->unit_consumption,$q->length,$bk_qty,$q->req_qty);
+                                                        $t_e_x->total_value = number_format(($t_e_x->req_qty > 0 ? $t_e_x->req_qty : 0) * ($t_e_x->price > 0 ? $t_e_x->price : 0),2,'.','');
+                                                        $s_Tex[] = $t_e_x;
+                                                    }
+                                                    $cs->shades[$key]['shade_id'] = (int) $shade->shade_id;
+                                                    $cs->shades[$key]['remarks'] = $shade->remarks;
+
+
+                                                    $cs->shades[$key]['tex'] = $s_Tex;
+
+                                                    $cs->shades[$key]['total_booking_qty'] = collect($s_Tex)->sum('req_qty');
+                                                    $cs->shades[$key]['total_value'] = collect($s_Tex)->sum('total_value');
+
+                                                }
+
+                                            }
+
+                                        }else{
+
+                                            $cs->shades[] = [
+                                                'shade_id' => '',
+                                                'remarks' => '',
+                                                'tex' => collect($getTexCount[$supplier_id])->map(function ($tx) use ($bd) {
+                                                    $tx->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
+                                                    return $tx;
+                                                }),
+                                                'total_price' => 0,
+                                                'total_booking_qty' => 0,
+                                                'total_value' => 0,
+                                            ];
+                                        }
+
+                                        if(count($additional_shades) > 0 && $booking_buyer_id == 68)
+                                        {
+
+                                            $cs->additional_shades = [];
+                                            $clr_id = $cs->clr_id;
+                                            $qty = $cs->qty;
+                                            $additional_shade_tex = isset($getTexCount[$supplier_id]) ? $getTexCount[$supplier_id] : [];
+                                            if(count($additional_shade_tex) > 0)
+                                            {
+                                                foreach ($additional_shades as $key => $shade) {
+                                                    $s_Tex = [];
+                                                    foreach ($additional_shade_tex as $tkey => $tx) {
+                                                        $t_e_x = (object)[];
+                                                        $t_e_x = clone $tx;
+                                                        if($shade->remarks)
+                                                        {
+                                                            $tex  = collect($color_shades_texes)
+                                                            ->where('clr_id',$clr_id)
+                                                            ->where('shade_id',$shade->shade_id)
+                                                            ->where('remarks',$shade->remarks)
+                                                            ->where('tex_id',$tx->id)
+                                                            ->where('type',2);
+                                                        }else{
+                                                            $tex  = collect($color_shades_texes)
+                                                            ->where('clr_id',$clr_id)
+                                                            ->where('shade_id',$shade->shade_id)->where('tex_id',$tx->id)
+                                                            ->where('type',2);
+                                                        }
+                                                        // $tex  = collect($color_shades_texes)->where('clr_id',$clr_id)->where('shade_id',$shade)->where('tex_id',$tx->id)->where('type',2);
+                                                        $t_e_x->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
                                                         $tex = $tex ? $tex->first() : [];
-                                                    } else {
-                                                        $tex = DB::table('mr_booking_details')
-                                                            ->where(['crl_id' => $clr_id, 'shade_id' => $shade, 'tex_id' => $tx->id])
-                                                            ->orderBy('id', 'asc')->first();
-                                                    }
-                                                    $t_e_x->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
-                                                    $t_e_x->brand = $tex ? $tex->brand : '';
-                                                    $t_e_x->unit_consumption = $tex ? $tex->unit_consumption : 0;
-                                                    $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
 
-                                                    if ($bk_qty <= 0) {
-                                                        $t_e_x->req_qty = 0;
-                                                    } else {
-                                                        if ($bk_qty > 0 && $bk_qty < 1) {
-                                                            $t_e_x->req_qty = 1;
-                                                        } else {
-                                                            $t_e_x->req_qty = round($bk_qty);
+
+                                                        $t_e_x->brand = $tex ? $tex->brand : '';
+                                                        $t_e_x->unit_consumption = $tex ? $tex->unit_consumption : 0;
+                                                        $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
+
+                                                        if($bk_qty <= 0)
+                                                        {
+                                                            $t_e_x->req_qty = 0;
+                                                        }else{
+                                                            if($bk_qty > 0 && $bk_qty < 1)
+                                                            {
+                                                                $t_e_x->req_qty = 1;
+                                                            }else{
+                                                                $t_e_x->req_qty =  round($bk_qty);
+                                                            }
                                                         }
-
+                                                        $t_e_x->total_value = number_format(($t_e_x->req_qty > 0 ? $t_e_x->req_qty : 0) * ($t_e_x->price > 0 ? $t_e_x->price : 0),2,'.','');
+                                                        $s_Tex[] = $t_e_x;
                                                     }
-                                                    // dd($qty,$q->unit_consumption,$q->length,$bk_qty,$q->req_qty);
-                                                    $t_e_x->total_value = number_format(($t_e_x->req_qty > 0 ? $t_e_x->req_qty : 0) * ($t_e_x->price > 0 ? $t_e_x->price : 0), 2, '.', '');
-                                                    $s_Tex[] = $t_e_x;
+                                                    // $shade_reamrks = collect($color_shades)->where('clr_id',$clr_id)->where('shade_id',$shade)->where('type',2);
+                                                    // $reamrks_text = count($shade_reamrks) > 0 ? $shade_reamrks->first()->remarks : "";
+                                                    $cs->additional_shades[$key]['shade_id'] = (int) $shade->shade_id;
+                                                    $cs->additional_shades[$key]['remarks'] = $shade->remarks;
+                                                    $cs->additional_shades[$key]['tex'] = $s_Tex;
+                                                    $cs->additional_shades[$key]['total_booking_qty'] = collect($s_Tex)->sum('req_qty');
+                                                    $cs->additional_shades[$key]['total_value'] = collect($s_Tex)->sum('total_value');
                                                 }
-
-                                                $shade_reamrks = collect($color_shades)->where('clr_id', $clr_id)->where('shade_id', $shade)->where('type', 1);
-                                                $reamrks_text = count($shade_reamrks) > 0 ? $shade_reamrks->first()->remarks : "";
-                                                $cs->shades[$key]['shade_id'] = (int)$shade;
-                                                $cs->shades[$key]['remarks'] = $reamrks_text;
-                                                $cs->shades[$key]['tex'] = $s_Tex;
-                                                $cs->shades[$key]['total_booking_qty'] = collect($s_Tex)->sum('req_qty');
-                                                $cs->shades[$key]['total_value'] = collect($s_Tex)->sum('total_value');
                                             }
 
+                                        }else{
+
+                                            $cs->shades[] = [
+                                                'shade_id' => '',
+                                                'remarks' => '',
+                                                'tex' => collect($getTexCount[$supplier_id])->map(function ($tx) use ($bd) {
+                                                    $tx->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
+                                                    return $tx;
+                                                }),
+                                                'total_price' => 0,
+                                                'total_booking_qty' => 0,
+                                                'total_value' => 0,
+                                            ];
                                         }
+                                    }else{
+                                        if(count($shades) > 0)
+                                        {
 
-                                    } else {
-
-                                        $cs->shades[] = [
-                                            'shade_id' => '',
-                                            'remarks' => '',
-                                            'tex' => collect($getTexCount[$supplier_id])->map(function ($tx) use ($bd) {
-                                                $tx->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
-                                                return $tx;
-                                            }),
-                                            'total_price' => 0,
-                                            'total_booking_qty' => 0,
-                                            'total_value' => 0,
-                                        ];
-                                    }
-
-                                    if (count($additional_shades) > 0 && $booking_buyer_id == 68) {
-
-                                        $cs->additional_shades = [];
-                                        $clr_id = $cs->clr_id;
-                                        $qty = $cs->qty;
-                                        $additional_shade_tex = isset($getTexCount[$supplier_id]) ? $getTexCount[$supplier_id] : [];
-                                        if (count($additional_shade_tex) > 0) {
-                                            foreach ($additional_shades as $key => $shade) {
-                                                $s_Tex = [];
-                                                foreach ($additional_shade_tex as $tkey => $tx) {
-                                                    $t_e_x = (object)[];
-                                                    $t_e_x = clone $tx;
-
-                                                    $tex = collect($color_shades_texes)->where('clr_id', $clr_id)->where('shade_id', $shade)->where('tex_id', $tx->id)->where('type', 2);
-                                                    $tex = $tex ? $tex->first() : [];
-
-                                                    $t_e_x->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
-
-                                                    $t_e_x->brand = $tex ? $tex->brand : '';
-                                                    $t_e_x->unit_consumption = $tex ? $tex->unit_consumption : 0;
-                                                    $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
-
-                                                    if ($bk_qty <= 0) {
-                                                        $t_e_x->req_qty = 0;
-                                                    } else {
-                                                        if ($bk_qty > 0 && $bk_qty < 1) {
-                                                            $t_e_x->req_qty = 1;
-                                                        } else {
-                                                            $t_e_x->req_qty = round($bk_qty);
+                                            $cs->shades = [];
+                                            $clr_id = $cs->clr_id;
+                                            $qty = $cs->qty;
+                                            $shade_tex = isset($getTexCount[$supplier_id]) ? $getTexCount[$supplier_id] : [];
+                                            if(count($shade_tex) > 0)
+                                            {
+                                                foreach ($shades as $key => $shade) {
+                                                    $s_Tex = [];
+                                                    foreach ($shade_tex as $tkey => $tx) {
+                                                        $t_e_x = (object)[];
+                                                        $t_e_x = clone $tx;
+                                                        if($booking_buyer_id == 68)
+                                                        {
+                                                            $tex  = collect($color_shades_texes)->where('clr_id',$clr_id)->where('shade_id',$shade)->where('tex_id',$tx->id)->where('type',1);
+                                                            $tex = $tex ? $tex->first() : [];
+                                                        }else{
+                                                            $tex  = DB::table('mr_booking_details')
+                                                                    ->where(['crl_id'=>$clr_id,'shade_id'=>$shade,'tex_id'=>$tx->id])
+                                                                    ->orderBy('id','asc')->first();
                                                         }
+                                                        $t_e_x->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
+                                                        $t_e_x->brand = $tex ? $tex->brand : '';
+                                                        $t_e_x->unit_consumption = $tex ? $tex->unit_consumption : 0;
+                                                        $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
+
+                                                        if($bk_qty <= 0)
+                                                        {
+                                                            $t_e_x->req_qty = 0;
+                                                        }else{
+                                                            if($bk_qty > 0 && $bk_qty < 1)
+                                                            {
+                                                                $t_e_x->req_qty = 1;
+                                                            }else{
+                                                                $t_e_x->req_qty =  round($bk_qty);
+                                                            }
+
+                                                        }
+                                                        // dd($qty,$q->unit_consumption,$q->length,$bk_qty,$q->req_qty);
+                                                        $t_e_x->total_value = number_format(($t_e_x->req_qty > 0 ? $t_e_x->req_qty : 0) * ($t_e_x->price > 0 ? $t_e_x->price : 0),2,'.','');
+                                                        $s_Tex[] = $t_e_x;
                                                     }
-                                                    $t_e_x->total_value = number_format(($t_e_x->req_qty > 0 ? $t_e_x->req_qty : 0) * ($t_e_x->price > 0 ? $t_e_x->price : 0), 2, '.', '');
-                                                    $s_Tex[] = $t_e_x;
+
+                                                    $shade_reamrks = collect($color_shades)->where('clr_id',$clr_id)->where('shade_id',$shade)->where('type',1);
+                                                    $reamrks_text = count($shade_reamrks) > 0 ? $shade_reamrks->first()->remarks : "";
+                                                    $cs->shades[$key]['shade_id'] = (int) $shade;
+                                                    $cs->shades[$key]['remarks'] = $reamrks_text;
+                                                    
+
+                                                    $cs->shades[$key]['tex'] = $s_Tex;
+
+                                                    $cs->shades[$key]['total_booking_qty'] = collect($s_Tex)->sum('req_qty');
+                                                    $cs->shades[$key]['total_value'] = collect($s_Tex)->sum('total_value');
+                                                    
                                                 }
-                                                $shade_reamrks = collect($color_shades)->where('clr_id', $clr_id)->where('shade_id', $shade)->where('type', 2);
-                                                $reamrks_text = count($shade_reamrks) > 0 ? $shade_reamrks->first()->remarks : "";
-                                                $cs->additional_shades[$key]['shade_id'] = (int)$shade;
-                                                $cs->additional_shades[$key]['remarks'] = $reamrks_text;
-                                                $cs->additional_shades[$key]['tex'] = $s_Tex;
-                                                $cs->additional_shades[$key]['total_booking_qty'] = collect($s_Tex)->sum('req_qty');
-                                                $cs->additional_shades[$key]['total_value'] = collect($s_Tex)->sum('total_value');
+
                                             }
+
+                                        }else{
+
+                                            $cs->shades[] = [
+                                                'shade_id' => '',
+                                                'remarks' => '',
+                                                'tex' => collect($getTexCount[$supplier_id])->map(function ($tx) use ($bd) {
+                                                    $tx->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
+                                                    return $tx;
+                                                }),
+                                                'total_price' => 0,
+                                                'total_booking_qty' => 0,
+                                                'total_value' => 0,
+                                            ];
                                         }
 
-                                    } else {
+                                        if(count($additional_shades) > 0 && $booking_buyer_id == 68)
+                                        {
 
-                                        $cs->additional_shades[] = [
-                                            'shade_id' => '',
-                                            'remarks' => '',
-                                            'tex' => collect($getTexCount[$supplier_id])->map(function ($tx) use ($bd) {
-                                                $tx->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
-                                                return $tx;
-                                            }),
-                                            'total_price' => 0,
-                                            'total_booking_qty' => 0,
-                                            'total_value' => 0,
-                                        ];
+                                            $cs->additional_shades = [];
+                                            $clr_id = $cs->clr_id;
+                                            $qty = $cs->qty;
+                                            $additional_shade_tex = isset($getTexCount[$supplier_id]) ? $getTexCount[$supplier_id] : [];
+                                            if(count($additional_shade_tex) > 0)
+                                            {
+                                                foreach ($additional_shades as $key => $shade) {
+                                                    $s_Tex = [];
+                                                    foreach ($additional_shade_tex as $tkey => $tx) {
+                                                        $t_e_x = (object)[];
+                                                        $t_e_x = clone $tx;
+
+                                                        $tex  = collect($color_shades_texes)->where('clr_id',$clr_id)->where('shade_id',$shade)->where('tex_id',$tx->id)->where('type',2);
+                                                        $tex = $tex ? $tex->first() : [];
+
+                                                        $t_e_x->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
+                                                        $t_e_x->brand = $tex ? $tex->brand : '';
+                                                        $t_e_x->unit_consumption = $tex ? $tex->unit_consumption : 0;
+                                                        $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
+
+                                                        if($bk_qty <= 0)
+                                                        {
+                                                            $t_e_x->req_qty = 0;
+                                                        }else{
+                                                            if($bk_qty > 0 && $bk_qty < 1)
+                                                            {
+                                                                $t_e_x->req_qty = 1;
+                                                            }else{
+                                                                $t_e_x->req_qty =  round($bk_qty);
+                                                            }
+                                                        }
+                                                        $t_e_x->total_value = number_format(($t_e_x->req_qty > 0 ? $t_e_x->req_qty : 0) * ($t_e_x->price > 0 ? $t_e_x->price : 0),2,'.','');
+                                                        $s_Tex[] = $t_e_x;
+                                                    }
+                                                    $shade_reamrks = collect($color_shades)->where('clr_id',$clr_id)->where('shade_id',$shade)->where('type',2);
+                                                    $reamrks_text = count($shade_reamrks) > 0 ? $shade_reamrks->first()->remarks : "";
+                                                    $cs->additional_shades[$key]['shade_id'] = (int) $shade;
+                                                    $cs->additional_shades[$key]['remarks'] = $reamrks_text;
+                                                    $cs->additional_shades[$key]['tex'] = $s_Tex;
+                                                    $cs->additional_shades[$key]['total_booking_qty'] = collect($s_Tex)->sum('req_qty');
+                                                    $cs->additional_shades[$key]['total_value'] = collect($s_Tex)->sum('total_value');
+                                                }
+                                            }
+
+                                        }else{
+
+                                            $cs->additional_shades[] = [
+                                                'shade_id' => '',
+                                                'remarks' => '',
+                                                'tex' => collect($getTexCount[$supplier_id])->map(function ($tx) use ($bd) {
+                                                    $tx->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
+                                                    return $tx;
+                                                }),
+                                                'total_price' => 0,
+                                                'total_booking_qty' => 0,
+                                                'total_value' => 0,
+                                            ];
+                                        }
                                     }
 
                                     // dd($cs->shades);

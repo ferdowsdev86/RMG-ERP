@@ -11,7 +11,7 @@
                                     v-model="inputField.ilc_nbr" :options="resultData.btb_list" label="lc_number"
                                     :reduce="(lc_number) => lc_number.id" placeholder="Choose ILC Nbr...">
                                     <template slot="no-options">
-                                        Type to search File No. ...
+                                        Type to search L/C No. ...
                                     </template>
                                 </v-select>
                                 <label for="ilc_nbr"> ILC NBR </label>

@@ -12,7 +12,7 @@
                                     :reduce="(lc_number) => lc_number.id" @input="setIlcWiseBtbInfo"
                                     @search="onSearchBtbList" placeholder="Choose ILC Nbr...">
                                     <template slot="no-options">
-                                        Type to search File No. ...
+                                        Type to search L/C No. ...
                                     </template>
                                 </v-select>
 

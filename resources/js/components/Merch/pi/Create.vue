@@ -47,18 +47,23 @@
                         </div>
 
                         <div v-else class="item_section">
-                            <div v-if="singleBom.item_name === 'Thread'">
+                            <div v-if="singleBom.length && (singleBom[0].item_name === 'Thread' || singleBom[0].item_name === 'D-core')">
                                 <div class="panel panel-info border-panel">
                                     <div class="panel-body">
-                                        <ThreadComponent :singleBom="singleBom" :shades="shades"
-                                            :booking_master="booking_master" :thread_brands="thread_brands"
-                                            :inputs="inputs" :pi_categories="pi_categories" :ship_modes="ship_modes" @submitForm="submitFormData" />
+                                        <ThreadComponent :singleBoms="singleBom" :shades="shades"
+                                                         :booking_master="booking_master"
+                                                         :thread_brands="thread_brands"
+                                                         :inputs="inputs" :pi_categories="pi_categories"
+                                                         :ship_modes="ship_modes" @submitForm="submitFormData"/>
                                     </div>
                                 </div>
                             </div>
-                            <div v-else-if="singleBom.item_name === 'Zipper' || singleBom.item_name === 'Hidden Zipper'">
-                                <ZipperComponent :singleBom="singleBom" :tapes="tapes" :inputs="inputs" :pi_categories="pi_categories"
-                                    :uom="uom" :booking_master="booking_master" :ship_modes="ship_modes" @submitForm="submitFormData" />
+                            <div v-else-if="singleBom.length && (singleBom[0].item_name === 'Zipper' || singleBom[0].item_name === 'Hidden Zipper' || singleBom[0].item_name === 'Drawcord')">
+                                <ZipperComponent :singleBoms="singleBom" :tapes="tapes" :inputs="inputs"
+                                                 :pi_categories="pi_categories"
+                                                 :uom="uom" :booking_master="booking_master"
+                                                 :ship_modes="ship_modes"
+                                                 @submitForm="submitFormData"/>
                             </div>
                             <div v-else>
                                 <BookingDetails :getdata="getdata"
@@ -173,18 +178,18 @@ export default {
                         this.booking_master = response.data.booking_master;
                         this.uom = response.data.uom;
                         this.suppliers = response.data.suppliers;
-                        if(response.data.summary.item.item_name === 'Thread'){
-                            this.editIndex = response.data.summary.item_key;
-                            this.shades = response.data.shades;
-                            this.thread_brands = response.data.thread_brands;
-                            this.singleBom = response.data.summary.item;
-                        }else if(response.data.summary.item.item_name === 'Zipper' || response.data.summary.item.item_name === 'Hidden Zipper'){
-                            this.editIndex = response.data.summary.item_key;
-                            this.tapes = response.data.tapes;
-                            this.singleBom = response.data.summary.item;
-                            // this.zipperOnLoadComponentCalcultation();
-                        }else{
-                            
+                        if (response.data.summary.item.length) {
+                            if (response.data.summary.item[0].item_name === 'Thread' || response.data.summary.item[0].item_name === 'D-core') {
+                                this.editIndex = response.data.summary.item_key;
+                                this.shades = response.data.shades;
+                                this.thread_brands = response.data.thread_brands;
+                                this.singleBom = response.data.summary.item;
+                            } else if (response.data.summary.item[0].item_name === 'Zipper' || response.data.summary.item[0].item_name === 'Hidden Zipper' ||  response.data.summary.item[0].item_name === 'Drawcord') {
+                                this.editIndex = response.data.summary.item_key;
+                                this.tapes = response.data.tapes;
+                                this.singleBom = response.data.summary.item;
+                                // this.zipperOnLoadComponentCalcultation();
+                            }
                         }
                         this.dataLoading = false;
 
@@ -271,8 +276,7 @@ export default {
                 console.log(error)
             })
         },
-        submitFormData(data)
-        {
+        submitFormData(data) {
             $('.app-loader').show();
             this.getdata[this.editIndex] = data;
             this.fields.data = this.getdata;
@@ -280,21 +284,21 @@ export default {
             this.fields.remarks = data.remarks;
             this.fields.description = data.description;
             this.fields.zipper_uom = data.zipper_uom;
-            this.fields.booking_master =  this.attributes.booking_master;
+            this.fields.booking_master = this.attributes.booking_master;
             axios.post('/merch/order-booking-global-update', this.fields)
-            .then(response => {
-                $('.app-loader').hide();
-                console.log(response.data)
-                $.notify(response.data.message, response.data.type);
-                if(response.data.type === 'success'){
-                    window.location.href = response.data.url;
-                }
-            })
-            .catch(error => {
-                $('.app-loader').hide();
-                $.notify("Something wrong, please try again!", 'error');
-                console.log(error)
-            })
+                .then(response => {
+                    $('.app-loader').hide();
+                    console.log(response.data)
+                    $.notify(response.data.message, response.data.type);
+                    if (response.data.type === 'success') {
+                        window.location.href = response.data.url;
+                    }
+                })
+                .catch(error => {
+                    $('.app-loader').hide();
+                    $.notify("Something wrong, please try again!", 'error');
+                    console.log(error)
+                })
         },
 
         seletedDetailsOk(){

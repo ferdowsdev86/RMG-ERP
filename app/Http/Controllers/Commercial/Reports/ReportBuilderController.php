@@ -1812,6 +1812,7 @@ class ReportBuilderController extends Controller
 
             $comm_po = DB::connection('oracle')->table('order_po_info as po')
             ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing','o.byr',
+            DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
             DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
             ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
             ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')

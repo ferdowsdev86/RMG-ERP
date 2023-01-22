@@ -17,6 +17,7 @@ class FabricRollResource extends JsonResource
         return [
             'id' => $this->id,
             'roll_no' => $this->roll_no,
+            'sup_roll_no' => $this->sup_roll_no,
             'inv_width' => $this->inv_width,
             'act_width' => $this->act_width,
             'lot_no' => $this->lot_no,

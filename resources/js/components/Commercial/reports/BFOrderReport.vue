@@ -31,7 +31,7 @@
         <div class="sticky-heading col-md-12 px-0 pt-0">
             <div class="row m-0">
                 <div class="col-md-1 text-left">
-                    <a :href="`budget-and-costing-order-report?start_date=${start_date}&&end_date=${end_date}&&excel=download`" target="_blank"
+                    <a :href="`budget-and-costing-order-report?start_date=${start_date}&&end_date=${end_date}&&from_date=${from_date}&&excel=download`" target="_blank"
                         type="button"
                         class="btn btn-sm btn-info hidden-print"
                         data-toggle="tooltip"
@@ -107,7 +107,7 @@
                         </template>
                         <template v-else>
                             <tr>
-                                <td colspan="12" class="text-center text-danger"><b>No Data Found</b></td>
+                                <td colspan="11" class="text-center text-danger"><b>No Data Found</b></td>
                             </tr>
                         </template>
                     </tbody>
@@ -121,7 +121,7 @@
   import moment from "moment";
   export default {
     name: "BFOrderReport",
-    props: ["order_data","start_date","end_date"],
+    props: ["order_data","start_date","end_date","from_date"],
     data() {
       return {
         base_url: window.location.origin,

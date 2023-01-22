@@ -161,7 +161,7 @@
                                                                             <th scope="col" style="background-color: #e5faff;">PO NO</th>
                                                                             <th scope="col" style="background-color: #e5faff;">PO Qty</th>
                                                                             <th scope="col" style="background-color: #e5faff;">Booking NO</th>
-                                                                            <th scope="col" style="background-color: #e5faff;">Booking Date</th>
+                                                                            <th scope="col" style="background-color: #e5faff;">Good Handover Date</th>
                                                                         </tr>
                                                                     </thead>
                                                                     <tbody>
@@ -174,7 +174,7 @@
                                                                                 <input type="text" v-model="poDetails.booking_no" class="form-control" />
                                                                             </td>
                                                                             <td>
-                                                                                <input type="date" v-model="poDetails.booking_date" class="form-control" />
+                                                                                <input type="date" v-model="poDetails.good_handover_date" class="form-control" />
                                                                             </td>
                                                                         </tr>
                                                                     </tbody>
@@ -490,7 +490,7 @@
                     po_no: "",
                     po_qty: "",
                     booking_no: "",
-                    booking_date: "",
+                    good_handover_date: "",
                 },
 
                 search: "",
@@ -674,7 +674,7 @@
                     (this.poDetails.po_no = data.po.po_no),
                     (this.poDetails.po_qty = data.po.po_qty),
                     (this.poDetails.booking_no = data.booking_no),
-                    (this.poDetails.booking_date = data.booking_date),
+                    (this.poDetails.good_handover_date = data.vessel_booking.good_handover_date),
                     (this.fields.id = data.id);
                 this.fields.index = k;
                 this.dialogEdit = true;
@@ -835,9 +835,9 @@
                     axios.patch("/commercial/export/po_wise_booking/" + this.fields.id, this.poDetails).then((response) => {
                         var k = this.fields.index;
                         if (response.data.status === true) {
-                            console.log(response.data);
+                            console.log(response.data.value);
                             this.filteredData[k].booking_no = response.data.value.booking_no;
-                            this.filteredData[k].booking_date = response.data.value.booking_date;
+                            this.filteredData[k].vessel_booking.good_handover_date = response.data.value.vessel_booking.good_handover_date;
                             this.dialogEdit = false;
                         }
                         $.notify(response.data.message, response.data.status === true ? "success" : "error");

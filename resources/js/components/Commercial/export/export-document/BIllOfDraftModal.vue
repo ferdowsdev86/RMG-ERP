@@ -214,13 +214,13 @@
                               <div class="row">
                                 <div class="col b-bottom-1">
                                   <h6 class="">PRE-CARRIGE BY:</h6>
-                                  <h6 class="text-uppercase">{{ item.feeder_vessel }} {{ item.feeder_voyage_no }}</h6>
+                                  <h6 class="text-uppercase">{{ item.feeder_vessel }} V-{{ item.feeder_voyage_no }}</h6>
                                 </div>
                               </div>
                               <div class="row">
                                 <div class="col b-bottom-1">
                                   <h6>OCEAN VESSEL / VOYAGE NO:</h6>
-                                  <h6 class="text-uppercase">{{ item.mother_vessel }} {{ item.mother_voyage_no }}</h6>
+                                  <h6 class="text-uppercase">{{ item.mother_vessel }} V-{{ item.mother_voyage_no }}</h6>
                                 </div>
                               </div>
                               <div class="row">

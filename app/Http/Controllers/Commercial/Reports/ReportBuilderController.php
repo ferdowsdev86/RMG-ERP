@@ -1724,7 +1724,9 @@ class ReportBuilderController extends Controller
             $received = DB::connection('oracle')->table('EXPORT123')
             ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
             ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.ram AS value','EXPORT123.bsd','EXPORT123.rdt',
-            'EXPORT123.vsl_sail','EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invdt','EXPORT123.invno',
+           'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
+           DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
+           DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
             DB::raw("to_char(EXPORT123.rdt,'yyyy-mm-dd') AS expected_dt"),
             DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
             DB::raw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_fty_date"),
@@ -1740,7 +1742,9 @@ class ReportBuilderController extends Controller
             $transit = DB::connection('oracle')->table('EXPORT123')
             ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
             ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
-            'EXPORT123.vsl_sail','EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invdt','EXPORT123.invno',
+            'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
+            DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
+            DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
             DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_dt"),
             DB::raw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_fty_date"),
             DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
@@ -1749,14 +1753,20 @@ class ReportBuilderController extends Controller
             ->whereNull('EXPORT123.rdt')
             ->whereRaw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
             ->get();
+            $transit_one_data = $transit;
+            $transit_two_data = collect([]);
 
+            $transit_one_total = collect($transit)->sum('value');
+            $transit_two_total = 0;
             if($from_date == $start_date)
             {
 
                 $transit_two = DB::connection('oracle')->table('EXPORT123')
                 ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
                 ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
-                'EXPORT123.vsl_sail','EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invdt','EXPORT123.invno',
+                'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
+                DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
+                DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
                 DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_dt"),
                 DB::raw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_fty_date"),
                 DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
@@ -1766,14 +1776,17 @@ class ReportBuilderController extends Controller
                 ->whereNull('EXPORT123.rdt')
                 ->whereRaw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') < ?",[$start_date])
                 ->get();
-
+                $transit_two_data = $transit_two;
+                $transit_two_total = collect($transit_two)->sum('value');
                 $transit = collect($transit)->merge($transit_two);
             }
 
             $expected = DB::connection('oracle')->table('EXPORT123')
             ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
             ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
-            'EXPORT123.vsl_sail','EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invdt','EXPORT123.invno',
+           'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
+           DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
+            DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
             DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
             DB::raw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_dt"),
             DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
@@ -2016,7 +2029,13 @@ class ReportBuilderController extends Controller
             $result['total_expected_value_percentage'] =  $expected_amount > 0 ? number_format(($expected_amount/$total_amount) * 100,2,'.','') : 0;
             $result['total_order_value_percentage'] =  $order_amount > 0 ? number_format(($order_amount/$total_amount) * 100,2,'.','') : 0;
             $result['total_order_po_value_percentage'] =  $order_po_amount > 0 ? number_format(($order_po_amount/$total_amount) * 100,2,'.','') : 0;
-
+            if ($request->excel == "download") {
+                $result['start_date'] = $request->start_date;
+                $result['end_date']   = $request->end_date;
+                $filename = "Budget And Forcasting Order Details Report";
+                $filename .= '.xlsx';
+                return Excel::download(new BFOrderDetailsExport($result), $filename);
+            }
             $result['buyer_wise_summary'] = (object)[
                 'bank_adivese_stage_orders' => collect($received)->groupBy('byr')->map(function($q) use ($oracle_buyer){
                     return (object)[
@@ -2026,10 +2045,11 @@ class ReportBuilderController extends Controller
                             return (object)[
                                 'bank' => collect($q)->first()->bnk,
                                 'value' => collect($q)->sum('value'),
+                                'orders' => $q
                             ];
                         })->values()
                     ];
-                })->values()->all(),
+                })->values()->sortByDesc('value')->all(),
                 'not_received_stage_orders' => collect($transit)->groupBy('byr')->map(function($q) use ($oracle_buyer){
                     return (object)[
                         'buyer' => isset($oracle_buyer[collect($q)->first()->byr]) ? $oracle_buyer[collect($q)->first()->byr] : collect($q)->first()->byr,
@@ -2038,10 +2058,11 @@ class ReportBuilderController extends Controller
                             return (object)[
                                 'bank' => collect($q)->first()->bnk,
                                 'value' => collect($q)->sum('value'),
+                                'orders' => $q
                             ];
                         })->values()
                     ];
-                })->values()->all(),
+                })->values()->sortByDesc('value')->all(),
                 'transit_stage_orders' => collect($expected)->groupBy('byr')->map(function($q) use ($oracle_buyer){
                     return (object)[
                         'buyer' => isset($oracle_buyer[collect($q)->first()->byr]) ? $oracle_buyer[collect($q)->first()->byr] : collect($q)->first()->byr,
@@ -2050,10 +2071,11 @@ class ReportBuilderController extends Controller
                             return (object)[
                                 'bank' => collect($q)->first()->bnk,
                                 'value' => collect($q)->sum('value'),
+                                'orders' => $q
                             ];
                         })->values()
                     ];
-                })->values()->all(),
+                })->values()->sortByDesc('value')->all(),
                 // 'bank_adivese_stage_orders' => collect($bank_adivese_stage_orders)->groupBy('buyer')->map(function($q){
                 //     return (object)[
                 //         'buyer' => collect($q)->first()->buyer,
@@ -2079,19 +2101,43 @@ class ReportBuilderController extends Controller
                         'orders' => $q,
                         'value' => number_format(collect($q)->sum('order_value'),2,'.','')
                     ];
-                })->values()->all(),
+                })->values()->sortByDesc('value')->all(),
                 'order_stage_orders' => collect($order_stage_orders)->groupBy('buyer')->map(function($q){
                     return (object)[
                         'buyer' => collect($q)->first()->buyer,
                         'orders' => $q,
                         'value' => number_format(collect($q)->sum('order_value'),2,'.','')
                     ];
-                })->values()->all(),
+                })->values()->sortByDesc('value')->all(),
+                'bank_adivese_stage_orders_total' => number_format(collect($received)->sum('value'),2,'.',','),
+                'not_received_stage_orders_total' => number_format(collect($transit)->sum('value'),2,'.',','),
+                'not_received_stage_one_total' => number_format($transit_one_total,2,'.',','),
+                'not_received_stage_two_total' => number_format($transit_two_total,2,'.',','),
+                'not_received_stage_one' => collect($transit_one_data)->map(function($q) use ($po_data){
+                    $po = isset($po_data[$q->fno_invno_invdt]) ? $po_data[$q->fno_invno_invdt][0] : [];
+                    $q->po_code = $po ? $po->po_code : "";
+                    $q->erp_po = $po ? $po->po_nbr : "";
+                    $q->po_qty = $po ? $po->qty : "";
+                    $q->po_value = $q->value;
+                    $q->exp_date = $q->expected_dt;
+                    $q->order_code = $po ? $po->mbm_order : "";
+                    return $q;
+                })->all(),
+                'not_received_stage_two' => collect($transit_two_data)->map(function($q) use ($po_data){
+                    $po = isset($po_data[$q->fno_invno_invdt]) ? $po_data[$q->fno_invno_invdt][0] : [];
+                    $q->po_code = $po ? $po->po_code : "";
+                    $q->erp_po = $po ? $po->po_nbr : "";
+                    $q->po_qty = $po ? $po->qty : "";
+                    $q->po_value = $q->value;
+                    $q->exp_date = $q->expected_dt;
+                    $q->order_code = $po ? $po->mbm_order : "";
+                    return $q;
+                })->all(),
+                'transit_stage_orders_total' => number_format(collect($expected)->sum('value'),2,'.',','),
                 'buyer_expected_stage_total' => number_format((collect($received)->sum('value') + collect($transit)->sum('value')
                 + collect($expected)->sum('value')),2,'.',','),
                 'buyer_po_stage_total' => number_format(collect($po_stage_orders)->sum('order_value'),2,'.',','),
                 'buyer_order_stage_total' => number_format(collect($order_stage_orders)->sum('order_value'),2,'.',','),
-
                 'total' =>  number_format(
                     (collect($received)->sum('value') + collect($transit)->sum('value')
                 + collect($expected)->sum('value') +
@@ -2106,13 +2152,7 @@ class ReportBuilderController extends Controller
             $result['message'] = $e->getMessage();
         }
 
-        if ($request->excel == "download") {
-            $result['start_date'] = $request->start_date;
-            $result['end_date']   = $request->end_date;
-            $filename = "Budget And Forcasting Order Details Report";
-            $filename .= '.xlsx';
-            return Excel::download(new BFOrderDetailsExport($result), $filename);
-        }
+
         return response()->json($result);
     }
 

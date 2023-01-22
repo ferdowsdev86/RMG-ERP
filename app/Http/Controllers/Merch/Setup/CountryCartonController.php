@@ -9,6 +9,7 @@ class CountryCartonController extends Controller
 {
     public function index()
     {
-        return 'ih';
+        $cntCarton = [];
+        return view('merch.setup.country_carton.index', compact('cntCarton'));
     }
 }

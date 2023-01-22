@@ -207,11 +207,11 @@
                                             :key="tIndx+'_'+mIndx+'_'+sIndx+'_'+dIndx"
                                             :id="`style-${bomIndex}-${k}-${dIndx}-${sIndx}-${tIndx}`"
                                             class="tax-input text-center tooltip-wrapper" style="position:relative;">
-                                            <button type="button" hidden=""
+                                            <!-- <button type="button" hidden=""
                                                     :id="`modal-btn-${bomIndex}-${k}-${dIndx}-${sIndx}-${tIndx}`"
                                                     class="btn btn-primary" data-toggle="modal"
                                                     :data-target="`#tax-modal-${bomIndex}-${k}-${dIndx}-${sIndx}-${tIndx}`">
-                                            </button>
+                                            </button> -->
                                             <div class="modal fade"
                                                  :id="`tax-modal-${bomIndex}-${k}-${dIndx}-${sIndx}-${tIndx}`"
                                                  data-backdrop="static" data-keyboard="false" tabindex="-1"
@@ -621,7 +621,8 @@ export default {
                     total_value: tex.total_value,
                     unit_consumption: tex.unit_consumption,
                 }
-                $(`#modal-btn-${bomIndx}-${odIndx}-${dIndx}-${sIndx}-${tIndx}`).click()
+                // $(`#modal-btn-${bomIndx}-${odIndx}-${dIndx}-${sIndx}-${tIndx}`).click()
+                $(`#tax-modal-${bomIndx}-${odIndx}-${dIndx}-${sIndx}-${tIndx}`).appendTo("body").modal('show');
                 $('.tax-input').removeClass('bg-yellow')
                 $(`#style-${bomIndx}-${odIndx}-${dIndx}-${sIndx}-${tIndx}`).addClass('bg-yellow')
             } else {

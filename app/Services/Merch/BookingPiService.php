@@ -272,9 +272,9 @@ class BookingPiService
                 }
             }
 
-            $t_pi_qty = $input->total_pi_qty ?? $total_pi_qty;
-            $total_pi_value = $input->total_pi_value ?? $total_pi_value;otal_bk_qty = $input->total_booking_qty ?? $total_bk_qty;
-            $total
+            $total_pi_qty = $input->total_pi_qty ?? $total_pi_qty;
+            $total_pi_value = $input->total_pi_value ?? $total_pi_value;
+            $total_bk_qty = $input->total_booking_qty ?? $total_bk_qty;
 
             $pi_master = collect($input)->only([
                 "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks",

@@ -11,14 +11,27 @@ use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use  Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
+use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
 
-
-class BillOfLadingExport implements FromView, WithHeadingRow, ShouldAutoSize, WithEvents
+class BillOfLadingExport extends DefaultValueBinder implements FromView, WithHeadingRow, ShouldAutoSize, WithEvents,WithCustomValueBinder
 {
     use Exportable;
     public function __construct($data)
     {
         $this->data = $data;
+    }
+    public function bindValue(Cell $cell, $value)
+    {
+        if (is_numeric($value)) {
+            $cell->setValueExplicit($value, DataType::TYPE_STRING);
+            return true;
+        }
+
+        // else return default behavior
+        return parent::bindValue($cell, $value);
     }
 
     public function view(): View
@@ -41,8 +54,7 @@ class BillOfLadingExport implements FromView, WithHeadingRow, ShouldAutoSize, Wi
         $export['export']->total_po_qty = $total_po_qty;
         $export['export']->total_weight = $total_weight;
         $export['export']->total_cbm = $total_cbm;
-
-
+        $export['export']->exp_no = strval($export['export']->exp_no);
 
         return view('commercial.export.export_document.bill_of_lading_excel', compact('export'));
     }
@@ -91,7 +103,6 @@ class BillOfLadingExport implements FromView, WithHeadingRow, ShouldAutoSize, Wi
 
 
                 // $event->sheet->getDelegate()->getColumnDimension('A')->setWidth(50);
-
 
 
             },

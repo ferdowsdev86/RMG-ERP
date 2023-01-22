@@ -571,9 +571,14 @@
                             <a href="{{ url('merch/setup/thread_tex_consumption') }}"><i class="las la-folder-plus"></i>Thread Tex Consumption</a>
                         </li>
                     @endif
-                     @if($user->can('Country') || $user->hasRole('Super Admin'))
+                    @if($user->can('Country') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='country') active @endif">
                             <a href="{{ url('merch/setup/country') }}"><i class="las la-folder-plus"></i>Country</a>
+                        </li>
+                    @endif
+                    @if($user->can('Carton Type'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='country-carton') active @endif">
+                            <a href="{{ url('merch/setup/country-carton') }}"><i class="las la-folder-plus"></i>Carton Type</a>
                         </li>
                     @endif
 

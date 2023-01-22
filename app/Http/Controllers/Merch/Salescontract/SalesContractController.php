@@ -2813,7 +2813,7 @@ class SalesContractController extends Controller
     // dd($sales_order[0],$sales_order1[1]);
 
     $order_delivery_date = collect($sales_order)
-        ->pluck("order_exfactory_date")
+        ->pluck("po_ex_fty")
         ->values();
 
     $latest_date_of_shipment = date(
@@ -2824,6 +2824,8 @@ class SalesContractController extends Controller
         "Y-m-d",
         strtotime("+30 days", strTotime($latest_date_of_shipment))
     );
+
+   // dd($expiry_date_of_shipment);
 
     
     $sales_order = collect($sales_order)
@@ -2996,7 +2998,7 @@ class SalesContractController extends Controller
             $sales->last_order_delivery_date = $expiry_date_of_shipment;
           
         }
-        elseif ($sales->mr_buyer_b_id == 49 || $sales->mr_buyer_b_id == 44 ) {
+        elseif ($sales->mr_buyer_b_id == 49) {
             
             $sales->last_order_delivery_date =
                 collect($sales_order)->count() > 0
@@ -3023,6 +3025,14 @@ class SalesContractController extends Controller
                         )
                     )
                     : "";
+        }
+        elseif ( $sales->mr_buyer_b_id == 44 ) {
+
+        
+            $sales->last_order_delivery_date = $expiry_date_of_shipment;
+                    
+            $sales->shipment_date = $latest_date_of_shipment;
+
         }
         
         else {

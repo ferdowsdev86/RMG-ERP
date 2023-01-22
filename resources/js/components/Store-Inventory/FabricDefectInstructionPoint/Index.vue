@@ -20,13 +20,13 @@
                                 <label for="challan_no">Challan No.</label>
                             </div>
                         </div>
-                        <div class="col-sm-4 col-md-2 px-1">
+                        <!-- <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                  <input class="form-control float-right" type="text"
                                 v-model="query.roll_no" />
                                 <label for="buyer">Roll No.</label>
                             </div>
-                        </div>
+                        </div> -->
                         
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label">
@@ -599,7 +599,7 @@ export default {
             const query = $.param(this.query);
             const limit = this.limit ? this.limit : "All"
             axios
-                .get("/store_inventory/inspection/four-point-inspection-table-data?page=" + this.pagination.current_page + "&limit="+limit+"&"+ query)
+                .get("/store_inventory/inspection/fabric-defect-instruction-point-table-data?page=" + this.pagination.current_page + "&limit="+limit+"&"+ query)
                 .then(res => {
                     this.tableData = res.data.data;
                     if(res.data.meta)

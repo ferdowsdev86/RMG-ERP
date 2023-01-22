@@ -72037,7 +72037,7 @@ __webpack_require__.r(__webpack_exports__);
       this.loader = true;
       var query = $.param(this.query);
       var limit = this.limit ? this.limit : "All";
-      axios.get("/store_inventory/inspection/four-point-inspection-table-data?page=" + this.pagination.current_page + "&limit=" + limit + "&" + query).then(function (res) {
+      axios.get("/store_inventory/inspection/fabric-defect-instruction-point-table-data?page=" + this.pagination.current_page + "&limit=" + limit + "&" + query).then(function (res) {
         _this.tableData = res.data.data;
 
         if (res.data.meta) {
@@ -258656,35 +258656,6 @@ var render = function render() {
       "for": "challan_no"
     }
   }, [_vm._v("Challan No.")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-4 col-md-2 px-1"
-  }, [_c("div", {
-    staticClass: "form-group m-0 has-float-label select-search-group"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.query.roll_no,
-      expression: "query.roll_no"
-    }],
-    staticClass: "form-control float-right",
-    attrs: {
-      type: "text"
-    },
-    domProps: {
-      value: _vm.query.roll_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.query, "roll_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "buyer"
-    }
-  }, [_vm._v("Roll No.")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-4 col-md-2 px-1"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label"

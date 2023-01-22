@@ -28,15 +28,19 @@ class BillOfLadingExport implements FromView, WithHeadingRow, ShouldAutoSize, Wi
         $total_carton = 0;
         $total_po_qty = 0;
         $total_weight = 0;
+        $total_cbm = 0;
+
 
         for ($i = 0; $i < sizeof($export['export']->po_info); $i++) {
             $total_carton += $export['export']->po_info[$i]->carton_qty;
             $total_po_qty += $export['export']->po_info[$i]->po_qty;
             $total_weight += $export['export']->po_info[$i]->gross_weight;
+            $total_cbm += $export['export']->po_info[$i]->cbm;
         }
         $export['export']->total_carton = $total_carton;
         $export['export']->total_po_qty = $total_po_qty;
         $export['export']->total_weight = $total_weight;
+        $export['export']->total_cbm = $total_cbm;
 
 
 
@@ -80,7 +84,7 @@ class BillOfLadingExport implements FromView, WithHeadingRow, ShouldAutoSize, Wi
                 $event->sheet->getDelegate()->getStyle($staffing_location_alignment)->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
                 $event->sheet->getDelegate()->getStyle($container_alignment_first_row)->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
                 $event->sheet->getDelegate()->getStyle($container_alignment_second_row)->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
-                // $event->sheet->getDelegate()->getRowDimension('11')->setRowHeight(40);
+                $event->sheet->getDelegate()->getRowDimension('33')->setRowHeight(30);
 
 
 

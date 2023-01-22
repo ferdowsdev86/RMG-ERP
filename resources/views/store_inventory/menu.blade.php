@@ -115,11 +115,11 @@
                     <a href="{{ url('store_inventory/inspection/non-countable-inspection') }}"><i class="lab la-leanpub"></i>Non Countable Inspection</a>
                 </li>
                 @endif
-                 @if($user->can('Fabric Defect Instruction Point'))
+                 {{-- @if($user->can('Fabric Defect Instruction Point'))
                 <li class="@if($segment3 == 'fabric-defect-instruction-point') active @endif">
                     <a href="{{ url('store_inventory/inspection/fabric-defect-instruction-point') }}"><i class="lab la-leanpub"></i>Fabric Defect Instruction Point</a>
                 </li>
-                @endif
+                @endif --}}
             </ul>
         </li>
         @endif 

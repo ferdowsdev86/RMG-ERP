@@ -110373,13 +110373,13 @@ var render = function render() {
     staticClass: "col b-bottom-1"
   }, [_c("h6", {}, [_vm._v("PRE-CARRIGE BY:")]), _vm._v(" "), _c("h6", {
     staticClass: "text-uppercase"
-  }, [_vm._v(_vm._s(_vm.item.feeder_vessel) + " " + _vm._s(_vm.item.feeder_voyage_no))])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.item.feeder_vessel) + " V-" + _vm._s(_vm.item.feeder_voyage_no))])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col b-bottom-1"
   }, [_c("h6", [_vm._v("OCEAN VESSEL / VOYAGE NO:")]), _vm._v(" "), _c("h6", {
     staticClass: "text-uppercase"
-  }, [_vm._v(_vm._s(_vm.item.mother_vessel) + " " + _vm._s(_vm.item.mother_voyage_no))])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.item.mother_vessel) + " V-" + _vm._s(_vm.item.mother_voyage_no))])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col"

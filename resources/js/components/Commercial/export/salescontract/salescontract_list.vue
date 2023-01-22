@@ -25,7 +25,7 @@
                                     <v-data-table
                                         :headers="headers"
                                         :items="filteredData"
-                                        :items-per-page="5"
+                                        :items-per-page="15"
                                         :search="search"
                                         class="elevation-2"
                                     >
@@ -151,7 +151,6 @@
                                         </template>
 
                                         <template #item.index="{ item }">
-                                            {{item.mr_buyer_b_id}}
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
                                         <template

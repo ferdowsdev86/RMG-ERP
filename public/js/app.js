@@ -190865,6 +190865,7 @@ var render = function render() {
               }, [_c("button", {
                 staticClass: "modal-close",
                 attrs: {
+                  hidden: "",
                   type: "button",
                   "data-dismiss": "modal",
                   "aria-label": "Close"

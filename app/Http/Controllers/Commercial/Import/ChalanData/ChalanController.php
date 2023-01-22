@@ -270,6 +270,7 @@ class ChalanController extends Controller
                             'puller_color_reference' => $final_pi_info['puller_color_reference'] ?? null,
                             'cm_pi_size_details_id' => $final_pi_info['size_details_id'] ?? null,
                             'cm_pi_zipper_details_id' => $final_pi_info['zipper_details_id'] ?? null,
+                            'country_id' => $final_pi_info['country_id'] ?? null,
                         ];
                     }
 
@@ -332,6 +333,7 @@ class ChalanController extends Controller
                                 'puller_color_reference' => $pi_item['puller_color_reference'] ?? null,
                                 'cm_pi_size_details_id' => $pi_item['cm_pi_size_details_id'] ?? null,
                                 'cm_pi_zipper_details_id' => $pi_item['cm_pi_zipper_details_id'] ?? null,
+                                'country_id' => $pi_item['country_id'] ?? null,
                             ];
                         }
                     }
@@ -453,6 +455,8 @@ class ChalanController extends Controller
     public function editForm($id)
     {
         try {
+            $getColor = material_color_by_id();
+            $getCountry = country_by_id();
             $data = [];
             $data['import_master'] = DB::table('mbmcomm.import_master')->where('id', $id)->first();
             $btma_filename = explode('-', $data['import_master']->btma_path);
@@ -469,7 +473,7 @@ class ChalanController extends Controller
             $import_child_pi = DB::table('mbmcomm.import_child_pi as a')
                 ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', '=', 'b.id')
                 ->leftJoin('cm_pi_master as c', 'a.cm_pi_master_id', '=', 'c.id')
-                ->leftJoin('mr_material_color as d', 'a.clr_id', 'd.clr_id')
+                // ->leftJoin('mr_material_color as d', 'a.clr_id', 'd.clr_id')
                 ->leftJoin('mr_cat_item as e', 'a.mr_cat_item_id', 'e.id')
                 ->leftJoin('mr_tape_color as f', 'a.tape_id', 'f.id')
                 ->leftJoin('mr_article as g', 'b.art_id', 'g.id')
@@ -477,11 +481,11 @@ class ChalanController extends Controller
                 ->leftJoin('mr_tex_count as i', 'a.tex_id', 'i.id')
                 ->leftJoin('uom as j', 'a.uom', 'j.id')
                 ->whereIn('import_child_id', $data['import_child']->pluck('id'))
-                ->select('a.*', 'c.pi_no', 'd.clr_name', 'e.item_name', 'f.tape_color', 'g.construction', 'h.shade_name', 'i.tex_name', 'j.measurement_short_name',)
+                ->select('a.*', 'c.pi_no', 'e.item_name', 'f.tape_color', 'g.construction', 'h.shade_name', 'i.tex_name', 'j.measurement_short_name',)
                 ->get();
             $con_imp_pi_data = DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_master_id', $import_child_pi->pluck('cm_pi_master_id'))->get();
 
-            collect($import_child_pi)->map(function ($q, $k) use ($con_imp_pi_data) {
+            collect($import_child_pi)->map(function ($q, $k) use ($con_imp_pi_data, $getColor, $getCountry) {
                 $q->pre_imp_qty = $con_imp_pi_data->where('cm_pi_master_id', $q->cm_pi_master_id)->where('cm_pi_details_id', $q->cm_pi_details_id)->where('cm_pi_size_details_id', $q->cm_pi_size_details_id)->where('cm_pi_zipper_details_id', $q->cm_pi_zipper_details_id)->sum('qty') - $q->qty ?? null;
                 $q->import_child_pi_id = $q->id;
                 $q->id = $q->cm_pi_master_id;
@@ -490,6 +494,9 @@ class ChalanController extends Controller
                 $q->check = true;
                 $q->size_details_id = $q->cm_pi_size_details_id;
                 $q->zipper_details_id = $q->cm_pi_zipper_details_id;
+                $q->clr_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
+                $q->clr_name .=  isset($getColor[$q->clr_id]->clr_addt_name) ? ' ' . $getColor[$q->clr_id]->clr_addt_name : '';
+                $q->country_name = $getCountry[$q->country_id]->cnt_name ?? null;
                 return $q;
             });
 
@@ -1038,6 +1045,7 @@ class ChalanController extends Controller
                         'puller_color_reference' => $final_pi_info['puller_color_reference'] ?? null,
                         'cm_pi_size_details_id' => $final_pi_info['size_details_id'] ?? null,
                         'cm_pi_zipper_details_id' => $final_pi_info['zipper_details_id'] ?? null,
+                        'country_id' => $final_pi_info['country_id'] ?? null,
                     ];
                 }
 
@@ -1107,6 +1115,7 @@ class ChalanController extends Controller
                                 'puller_color_reference' => $pi_item['puller_color_reference'] ?? null,
                                 'cm_pi_size_details_id' => $pi_item['cm_pi_size_details_id'] ?? null,
                                 'cm_pi_zipper_details_id' => $pi_item['cm_pi_zipper_details_id'] ?? null,
+                                'country_id' => $pi_item['country_id'] ?? null,
                             ]
                         );
                         if (isset($pi_item['import_child_pi_id'])) {
@@ -1179,6 +1188,8 @@ class ChalanController extends Controller
     public function getPiInformation(Request $request)
     {
         try {
+            $getColor = material_color_by_id();
+            $getCountry = country_by_id();
             $pi = DB::table('cm_pi_master as a')
                 ->join('mbmcomm.btb_child_pi as bcp', 'a.id', 'bcp.cm_pi_master_id')
                 ->join('cm_pi_details as b', 'a.id', 'b.pi_id')
@@ -1186,7 +1197,7 @@ class ChalanController extends Controller
                 ->leftJoin('mr_style as h', 'f.mr_style_stl_id', 'h.stl_id')
                 ->leftJoin('uom as g', 'b.uom', 'g.id')
                 ->leftJoin('mr_article as i', 'b.art_id', 'i.id')
-                ->leftJoin('mr_material_color as c', 'b.clr_id', 'c.clr_id')
+                // ->leftJoin('mr_material_color as c', 'b.clr_id', 'c.clr_id')
                 ->leftJoin('mr_cat_item as d', 'b.mr_cat_item_id', 'd.id')
                 ->leftJoin('mr_product_size as e', 'b.size', 'e.id')
                 ->select([
@@ -1205,7 +1216,7 @@ class ChalanController extends Controller
                     'b.consumption',
                     'b.garments_qty as garment_qty',
                     // 'c.clr_name',
-                    DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
+                    // DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
                     DB::raw('false AS imp_uom'),
                     DB::raw('null AS imp_value'),
                     'd.item_name',
@@ -1219,19 +1230,31 @@ class ChalanController extends Controller
                 ->orderBy('a.pi_no', 'ASC')
                 ->distinct('a.id')
                 ->get();
+            collect($pi)->map(function ($q) use ($getColor) {
+                $q->clr_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
+                $q->clr_name .=  isset($getColor[$q->clr_id]->clr_addt_name) ? ' ' . $getColor[$q->clr_id]->clr_addt_name : '';
+                return $q;
+            });
+
             $details_size = DB::table('cm_pi_size_details as a')
-                ->leftJoin('mr_material_color as b', 'a.clr_id', 'b.clr_id')
+                // ->leftJoin('mr_material_color as b', 'a.clr_id', 'b.clr_id')
                 ->leftJoin('mr_product_size as c', 'a.size_id', 'c.id')
                 ->whereIn('cm_pi_details_id', $pi->pluck('cm_pi_details_id'))
                 ->select([
                     'a.*',
                     // 'b.clr_name',
-                    DB::raw('CONCAT(b.clr_name, \' \', b.clr_addt_name) AS clr_name'),
+                    // DB::raw('CONCAT(b.clr_name, \' \', b.clr_addt_name) AS clr_name'),
                     'c.mr_product_pallete_name as mr_product_size_name',
                 ])
                 ->get();
+            collect($details_size)->map(function ($q) use ($getColor, $getCountry) {
+                $q->clr_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
+                $q->clr_name .=  isset($getColor[$q->clr_id]->clr_addt_name) ? ' ' . $getColor[$q->clr_id]->clr_addt_name : '';
+                $q->country_name = $getCountry[$q->country_id]->cnt_name ?? null;
+                return $q;
+            });
             $pi_size_details = DB::table('cm_pi_size_details as sd')
-                ->leftJoin('mr_material_color as c', 'sd.clr_id', 'c.clr_id')
+                // ->leftJoin('mr_material_color as c', 'sd.clr_id', 'c.clr_id')
                 ->leftJoin('mr_product_size as s', 'sd.size_id', 's.id')
                 ->leftJoin('mr_purchase_order as mpo', 'sd.po_id', '=', 'mpo.po_id')
                 ->leftJoin('mr_supplier_shades as t', 'sd.shade_id', 't.id')
@@ -1242,7 +1265,7 @@ class ChalanController extends Controller
                     // ,'c.clr_name'
                     ,
                     'mpo.remarks as pc_nine',
-                    DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
+                    // DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
                     's.mr_product_pallete_name as size',
                     't.shade_name',
                     'b.id as brand_id',
@@ -1252,7 +1275,12 @@ class ChalanController extends Controller
                 )
                 ->whereIn('sd.cm_pi_details_id', $pi->pluck('cm_pi_details_id'))
                 ->get();
-
+            collect($pi_size_details)->map(function ($q) use ($getColor, $getCountry) {
+                $q->clr_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
+                $q->clr_name .=  isset($getColor[$q->clr_id]->clr_addt_name) ? ' ' . $getColor[$q->clr_id]->clr_addt_name : '';
+                $q->country_name = $getCountry[$q->country_id]->cnt_name ?? null;
+                return $q;
+            });
             if (!$pi_size_details->isEmpty()) {
                 $pi_size_details = collect($pi_size_details)->groupBy('cm_pi_details_id', true);
             }
@@ -1370,6 +1398,8 @@ class ChalanController extends Controller
                                 $new_item->puller_color =  null;
                                 $new_item->teeth_color_reference =  null;
                                 $new_item->puller_color_reference =  null;
+                                $new_item->country_id = $dtl3->country_id ?? null;
+                                $new_item->country_name = $dtl3->country_name ?? null;
                                 $xy = clone $new_item;
                                 $new_pi[] = $xy;
                             }
@@ -1441,7 +1471,8 @@ class ChalanController extends Controller
                                 $new_item->puller_color = $dtl3->puller_color ?? null;
                                 $new_item->teeth_color_reference = $dtl3->teeth_color_reference ?? null;
                                 $new_item->puller_color_reference = $dtl3->puller_color_reference ?? null;
-
+                                $new_item->country_id = null;
+                                $new_item->country_name = null;
                                 $xy = clone $new_item;
                                 $new_pi[] = $xy;
                             }
@@ -1467,12 +1498,18 @@ class ChalanController extends Controller
                         $item->puller_color =  null;
                         $item->teeth_color_reference =  null;
                         $item->puller_color_reference =  null;
+                        $item->country_id = null;
+                        $item->country_name = null;
 
                         $xy = clone $item;
                         $new_pi[] = $xy;
                     } else {
-                        if ($item->depends_on == '1') {
-                            $details = $details_size->where('cm_pi_details_id', $item->cm_pi_details_id)->groupBy('clr_id');
+                        if ($item->depends_on == '1' || $item->depends_on == '4') {
+                            if ($item->depends_on == '1') {
+                                $details = $details_size->where('cm_pi_details_id', $item->cm_pi_details_id)->groupBy('clr_id');
+                            } else {
+                                $details = $details_size->where('cm_pi_details_id', $item->cm_pi_details_id)->groupBy('country_name');
+                            }
                             foreach ($details as $detail) {
                                 $item->clr_id = $detail->first()->clr_id ?? null;
                                 $item->clr_name = $detail->first()->clr_name ?? null;
@@ -1501,6 +1538,8 @@ class ChalanController extends Controller
                                 $item->puller_color =  null;
                                 $item->teeth_color_reference =  null;
                                 $item->puller_color_reference =  null;
+                                $item->country_name =  $detail->first()->country_name ?? null;
+                                $item->country_id =  $detail->first()->country_id ?? null;
 
                                 $xy = clone $item;
                                 $new_pi[] = $xy;
@@ -1535,7 +1574,8 @@ class ChalanController extends Controller
                                 $item->puller_color =  null;
                                 $item->teeth_color_reference =  null;
                                 $item->puller_color_reference =  null;
-
+                                $item->country_name =  $detail->first()->country_name ?? null;
+                                $item->country_id =  $detail->first()->country_id ?? null;
                                 $xy = clone $item;
                                 $new_pi[] = $xy;
                             }
@@ -1571,7 +1611,8 @@ class ChalanController extends Controller
                                     $item->puller_color =  null;
                                     $item->teeth_color_reference =  null;
                                     $item->puller_color_reference =  null;
-
+                                    $item->country_name =  $detail->first()->country_name ?? null;
+                                    $item->country_id =  $detail->first()->country_id ?? null;
                                     $xy = clone $item;
                                     $new_pi[] = $xy;
                                 }

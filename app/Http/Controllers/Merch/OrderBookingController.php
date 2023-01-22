@@ -1284,7 +1284,7 @@ class OrderBookingController extends Controller
             $data['tapes'] = count($selected_data->items) > 0 ? DB::table('mr_tape_color')->select('id','tape_color')
             ->where('supplier_id',$booking_supplier_id)->get() : []; //Arman
             $data['summary'] = [
-                'item' => $bookItemsArray,
+                'item' => collect($bookItems)->values()->all(),
                 // 'item' => collect($bookItems)->first(),
                 // 'item_key'=> array_key_first(collect($bookItems)->all()),
                 'item_description' => collect($bookItems)->first()->item_description

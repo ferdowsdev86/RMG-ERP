@@ -69,7 +69,7 @@ class TestController extends Controller
     {
 
 
-        // return $this->processLeftSalary();
+        return $this->processLeftSalary();
         return '';
 
     }
@@ -116,7 +116,7 @@ class TestController extends Controller
             ->pluck('in_date','associate_id');
             
             //return $data;
-            $data = ['21H113946N' => '2022-12-19'];
+            $data = ['17A101893N' => '2022-06-08'];
             
             $leave = DB::table('hr_leave')
              ->select('leave_ass_id', DB::raw('max(leave_to) as in_date'))
@@ -150,7 +150,7 @@ class TestController extends Controller
                     $dt = $this->isGlobalHoliday($v->as_unit_id, $dt);
                 }
                 //return $dt;
-                $dt = '2022-12-19';
+                $dt = '2022-06-08';
                 $sp = clone $this->partialSalaryRepository;
                 $pq = $sp->process($v, $dt ,$v->as_status);
                 $h[$v->associate_id] = $pq->status.'-'.$dt;

@@ -293,9 +293,9 @@ class BookingPiRepository
             // ->where('o.unit_id', $input['unit_id'])
             ->where('o.mr_buyer_b_id', $input['buyer_id'])
             ->where('c.booking_status','<>', 1);
-        if($input['buyer_id'] != '68'){
-            $queryOrders->where('o.unit_id', $input['unit_id']);
-        }
+        // if($input['buyer_id'] != '68'){
+        //     $queryOrders->where('o.unit_id', $input['unit_id']);
+        // }
         if(is_array($input['supplier_id'])){
             $queryOrders->whereIn('c.mr_supplier_sup_id', $input['supplier_id']);
         }else{
@@ -312,9 +312,9 @@ class BookingPiRepository
             ->where('o.mr_buyer_b_id', $input['buyer_id'])
             ->where('c.booking_status','<>', 1)
             ->whereNull('c.ord_bom_id');
-        if($input['buyer_id'] != '68'){
-            $queryPo->where('o.unit_id', $input['unit_id']);
-        }
+        // if($input['buyer_id'] != '68'){
+        //     $queryPo->where('o.unit_id', $input['unit_id']);
+        // }
         if(is_array($input['supplier_id'])){
             $queryPo->whereIn('c.mr_supplier_sup_id', $input['supplier_id']);
         }else{

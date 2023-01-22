@@ -149,6 +149,7 @@
                                                     <th class="vertical-align" width="100">Booking Qty</th>
                                                     <th class="vertical-align" width="140">PI Qty</th>
                                                     <th class="vertical-align" width="120">Required Value</th>
+                                                    <th v-if="details.item_name === 'Carton' && details.depends_on === '4'" class="vertical-align" width="120">Carton Type</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="xyz-body " v-for="orderDeta in details.orderDetails">
@@ -365,6 +366,15 @@
                                                         </td>
 
                                                         <td class="text-right"> {{ item.booking_value }}</td>
+                                                        <td v-if="details.item_name === 'Carton' && details.depends_on === '4'" class="text-right">
+                                                            <v-select v-model="item.carton_type_id" :options="cartontypes" label="type" :reduce="type=>type.id" placeholder="Choose Carton Type">
+                                                                <template slot="option.id" slot-scope="option">
+                                                                  <div style="display: flex; align-items: baseline">
+                                                                    <p>{{ option.type }}</p>
+                                                                  </div>
+                                                                </template>
+                                                            </v-select>
+                                                        </td>
                                                     </tr>
                                                 </template>
                                                 <tr v-if="orderDeta.orderBom.depends_on !== '' && orderDeta.orderBom.depends_on > 0 ">
@@ -397,6 +407,7 @@
                                                         <p v-if="parseFloat(orderDeta.total_pi_value) > parseFloat(orderDeta.total_book_value)" class="text-red">{{ orderDeta.total_pi_value }}</p>
                                                         <p v-else>{{ orderDeta.total_pi_value }}</p>
                                                     </td>
+                                                    <td v-if="details.item_name === 'Carton' && details.depends_on === '4'"></td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -470,7 +481,7 @@
 
             }
         },
-        props:['getdata', 'booking_master', 'summary','inputs', 'ship_modes', 'pi_categories', 'suppliers'],
+        props:['getdata', 'booking_master', 'summary','inputs', 'ship_modes', 'pi_categories', 'suppliers', 'cartontypes'],
         created(){
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
             setTimeout(function(){

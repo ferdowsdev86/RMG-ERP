@@ -1491,7 +1491,7 @@ class BookingPiService
                             $thread_without_color = collect($booking_details)->where('booking_id',$bd->booking_id)->whereNull('crl_id');
                             if($thread_without_color->count() > 0)
                             {
-                                $thread_without_color = $thread_without_color->groupBy('garment_qty')->map(function($q) use ($getTexCount, $booking_supplier_id){
+                                $thread_without_color = $thread_without_color->groupBy('garment_qty')->map(function($q) use ($getTexCount, $booking_supplier_id, $bd){
                                     $cs = (object)[];
                                     $cs->details_id = "";
                                     $cs->color_name = "";

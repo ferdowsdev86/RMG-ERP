@@ -94,13 +94,19 @@ class HomeController extends Controller
 
     public function clear()
     {
-        $exitCode = Artisan::call('config:clear');
+        Artisan::call('cache:clear');
+        Artisan::call('config:clear');
+        Artisan::call('config:cache');
+        Artisan::call('view:clear');
+
+       return "Cleared!";
+        /*$exitCode = Artisan::call('config:clear');
         $exitCode = Artisan::call('cache:clear');
         $exitCode = Artisan::call('route:clear');
         $exitCode = Artisan::call('config:cache');
         // $exitCode = Artisan::call('route:cache');
         // $exitCode = Artisan::call('clear-compiled');
         // $exitCode = Artisan::call('optimize');
-        return 'DONE'; //Return anything
+        return 'DONE';*/
     }
 }

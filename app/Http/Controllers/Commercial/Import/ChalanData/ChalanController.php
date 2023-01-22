@@ -1179,6 +1179,7 @@ class ChalanController extends Controller
     public function getPiInformation(Request $request)
     {
         try {
+            $getColor = material_color_by_id();
             $pi = DB::table('cm_pi_master as a')
                 ->join('mbmcomm.btb_child_pi as bcp', 'a.id', 'bcp.cm_pi_master_id')
                 ->join('cm_pi_details as b', 'a.id', 'b.pi_id')
@@ -1186,7 +1187,7 @@ class ChalanController extends Controller
                 ->leftJoin('mr_style as h', 'f.mr_style_stl_id', 'h.stl_id')
                 ->leftJoin('uom as g', 'b.uom', 'g.id')
                 ->leftJoin('mr_article as i', 'b.art_id', 'i.id')
-                ->leftJoin('mr_material_color as c', 'b.clr_id', 'c.clr_id')
+                // ->leftJoin('mr_material_color as c', 'b.clr_id', 'c.clr_id')
                 ->leftJoin('mr_cat_item as d', 'b.mr_cat_item_id', 'd.id')
                 ->leftJoin('mr_product_size as e', 'b.size', 'e.id')
                 ->select([
@@ -1205,7 +1206,7 @@ class ChalanController extends Controller
                     'b.consumption',
                     'b.garments_qty as garment_qty',
                     // 'c.clr_name',
-                    DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
+                    // DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
                     DB::raw('false AS imp_uom'),
                     DB::raw('null AS imp_value'),
                     'd.item_name',
@@ -1219,6 +1220,10 @@ class ChalanController extends Controller
                 ->orderBy('a.pi_no', 'ASC')
                 ->distinct('a.id')
                 ->get();
+            collect($pi)->map(function ($q) use ($getColor) {
+                $q->clr_name = $getColor[$q->clr_id]->clr_name ?? '' . '' . $getColor[$q->clr_id]->clr_addt_name ?? '';
+                return $q;
+            });
             $details_size = DB::table('cm_pi_size_details as a')
                 ->leftJoin('mr_material_color as b', 'a.clr_id', 'b.clr_id')
                 ->leftJoin('mr_product_size as c', 'a.size_id', 'c.id')

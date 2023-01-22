@@ -1,90 +1,108 @@
 <template>
-    <div class="col-md-12 px-0">
-        <div class="row">
-            <div class="col-sm-2">
-                <div class="form-group has-float-label">
-                    <input type="text" class="form-control" id="order-no" :value="singleBom.order_code" placeholder="Order No" autocomplete="off" readonly />
-                    <label for="order-no">Order No</label>
+    <div class="">
+        <div class="col-md-12 px-0 mb-5" v-for="(singleBom,index) in singleBoms">
+            <div class="row">
+                <div class="col-sm-2 mb-3">
+                    <div class="form-group has-float-label">
+                        <input type="text" class="form-control" id="order-no" :value="singleBom.order_code"
+                               placeholder="Order No" autocomplete="off" readonly/>
+                        <label for="order-no">Order No</label>
+                    </div>
                 </div>
-            </div>
-            <div class="col-sm-2">
-                <div class="form-group has-float-label">
-                    <input type="text" class="form-control" id="item-name" :value="singleBom.item_name" placeholder="Item Name" readonly />
-                    <label for="item-name">Item Name</label>
+                <div class="col-sm-2 mb-3">
+                    <div class="form-group has-float-label">
+                        <input type="text" class="form-control" id="item-name" :value="singleBom.item_name"
+                               placeholder="Item Name" readonly/>
+                        <label for="item-name">Item Name</label>
+                    </div>
                 </div>
-            </div>
 
-            <div class="col-sm-4">
-                <div class="form-group has-float-label">
-                    <input type="text" class="form-control" id="article" :value="singleBom.article_name" placeholder="Article" readonly />
-                    <label for="article">Article </label>
+                <div class="col-sm-4 mb-3">
+                    <div class="form-group has-float-label">
+                        <input type="text" class="form-control" id="article" :value="singleBom.article_name"
+                               placeholder="Article" readonly/>
+                        <label for="article">Article </label>
+                    </div>
+                </div>
+                <div class="col-sm-2 mb-3">
+                    <div class="form-group has-float-label">
+                        <input type="text" class="form-control" id="uom" :value="singleBom.uom" placeholder="UOM"
+                               autocomplete="off" readonly/>
+                        <label for="uom">UOM</label>
+                    </div>
+                </div>
+                <div class="col-sm-2 mb-3">
+                    <div class="form-group has-float-label">
+                        <input type="text" class="form-control text-right" id="uom"
+                               :value="parseFloat(singleBom.precost_unit_price).toFixed(4)" placeholder="UOM"
+                               autocomplete="off" readonly/>
+                        <label for="uom">Unit Price</label>
+                    </div>
+                </div>
+                <div class="col-sm-2 mb-3">
+                    <div class="form-group has-float-label">
+                        <input type="text" class="form-control text-right" id="standard_size" autocomplete="off"
+                               v-model="singleBom.standard_size" @input="setSizeWiseIncreasePrice()"/>
+                        <label for="standard_size">Standard Size</label>
+                    </div>
+                </div>
+                <div class="col-sm-2 mb-3">
+                    <div class="form-group has-float-label">
+                        <input type="text" class="form-control text-right" id="standard_price" autocomplete="off"
+                               v-model="singleBom.standard_price" @input="setSizeWiseStandardPrice()"/>
+                        <label for="standard_price">Standard Price</label>
+                    </div>
+                </div>
+                <div class="col-sm-2 mb-3">
+                    <div class="form-group has-float-label">
+                        <input type="text" class="form-control text-right" id="increase_price" autocomplete="off"
+                               v-model="singleBom.increase_price" @input="setSizeWiseIncreasePrice()"/>
+                        <label for="increase_price">Increment Price (cm)</label>
+                    </div>
+                </div>
+                <div class="col-sm-2 mb-3" style="z-index: 1001">
+                    <div class="form-group has-float-label">
+                        <v-select v-model="fields.zipper_uom" :options="uom" label="measurement_short_name"
+                                  :reduce="(um) => um.id" placeholder="Choose UOM..." id="uom">
+                            <template slot="option.hr_unit_id" slot-scope="option">
+                                <div style="display: flex; align-items: baseline;">
+                                    <p>{{ option.measurement_short_name }}</p>
+                                </div>
+                            </template>
+                        </v-select>
+                        <label for="increase_price">Measurement UOM</label>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form-group has-float-label">
+                        <textarea v-model="singleBom.item_description" id="description" class="form-control py-0"
+                                  rows="1"></textarea>
+                        <label for="description">Description</label>
+                    </div>
                 </div>
             </div>
-            <div class="col-sm-2">
-                <div class="form-group has-float-label">
-                    <input type="text" class="form-control" id="uom" :value="singleBom.uom" placeholder="UOM" autocomplete="off" readonly />
-                    <label for="uom">UOM</label>
-                </div>
-            </div>
-            <div class="col-sm-2">
-                <div class="form-group has-float-label">
-                    <input type="text" class="form-control text-right" id="uom" :value="parseFloat(singleBom.precost_unit_price).toFixed(4)" placeholder="UOM" autocomplete="off" readonly />
-                    <label for="uom">Unit Price</label>
-                </div>
-            </div>
-            <div class="col-sm-2">
-                <div class="form-group has-float-label">
-                    <input type="text" class="form-control text-right" id="standard_size" autocomplete="off" v-model="singleBom.standard_size" @input="setSizeWiseIncreasePrice()" />
-                    <label for="standard_size">Standard Size</label>
-                </div>
-            </div>
-            <div class="col-sm-2">
-                <div class="form-group has-float-label">
-                    <input type="text" class="form-control text-right" id="standard_price" autocomplete="off" v-model="singleBom.standard_price" @input="setSizeWiseStandardPrice()" />
-                    <label for="standard_price">Standard Price</label>
-                </div>
-            </div>
-            <div class="col-sm-2">
-                <div class="form-group has-float-label">
-                    <input type="text" class="form-control text-right" id="increase_price" autocomplete="off" v-model="singleBom.increase_price" @input="setSizeWiseIncreasePrice()" />
-                    <label for="increase_price">Increment Price (cm)</label>
-                </div>
-            </div>
-            <div class="col-sm-2" style="z-index: 999999999;">
-                <div class="form-group has-float-label">
-                    <v-select v-model="fields.zipper_uom" :options="uom" label="measurement_short_name" :reduce="(um) => um.id" placeholder="Choose UOM..." id="uom">
-                        <template slot="option.hr_unit_id" slot-scope="option">
-                            <div style="display: flex; align-items: baseline;">
-                                <p>{{ option.measurement_short_name }}</p>
-                            </div>
-                        </template>
-                    </v-select>
-                    <label for="increase_price">Measurement UOM</label>
-                </div>
-            </div>
-        </div>
-        <div class="row" style="height: 55vh; overflow: scroll;">
-            <table class="table table-bordered table-fixed table-head table-quick" id="itemList">
-                <thead>
-                    <tr class="text-center active">
-                        <th class="vertical-align">Tape Color</th>
+            <div class="row" style="height: 55vh; overflow: auto;">
+                <table class="table table-bordered table-fixed table-head table-quick" id="itemList">
+                    <thead>
+                    <tr class="text-center active border">
+                        <th class="vertical-align" style="z-index: 2">Tape Color</th>
                         <th class="vertical-align">Size</th>
                         <th class="vertical-align">Measurements</th>
                         <th class="vertical-align">
-                            Teeth<br />
+                            Teeth<br/>
                             Color
                         </th>
                         <th class="vertical-align" v-if="fields.buyer_id === '49'">
-                            Teeth<br />
+                            Teeth<br/>
                             Color Reference
                         </th>
                         <th class="vertical-align">
-                            Puller<br />
+                            Puller<br/>
                             Color
                         </th>
 
                         <th class="vertical-align" v-if="fields.buyer_id === '49'">
-                            Puller<br />
+                            Puller<br/>
                             Color Reference
                         </th>
                         <th class="vertical-align">Garment Qty</th>
@@ -92,7 +110,7 @@
                         <th class="vertical-align">Unit Price</th> -->
                         <!-- <th class="vertical-align">UOM</th> -->
                         <th class="vertical-align">
-                            Booking <br />
+                            Booking <br/>
                             Consumption
                         </th>
                         <th class="vertical-align">Unit Price</th>
@@ -103,77 +121,103 @@
                         <!-- <th class="vertical-align">Require Value</th> -->
                         <th class="vertical-align">Booking Value</th>
                     </tr>
-                </thead>
+                    </thead>
 
-                <tbody class="xyz-body" v-for="(orderDeta, k) in singleBom.orderDetails" :key="k">
+                    <tbody class="xyz-body" v-for="(orderDeta, k) in singleBom.orderDetails" :key="k">
                     <tr>
                         <td colspan="3" class="sticky-heading"></td>
                         <td class="table-warning sticky-heading">
-                            <input type="text" class="form-control bg-white" v-model="singleBom.teeth_color" @input="setTeethColor()" />
+                            <input type="text" class="form-control bg-white" v-model="singleBom.teeth_color"
+                                   @input="setTeethColor(index)"/>
                         </td>
                         <td class="table-warning sticky-heading" v-if="fields.buyer_id === '49'">
-                            <input type="text" class="form-control bg-white" v-model="singleBom.teeth_color_reference" @input="setTeethColorReference()" />
+                            <input type="text" class="form-control bg-white" v-model="singleBom.teeth_color_reference"
+                                   @input="setTeethColorReference(index)"/>
                         </td>
                         <td class="table-warning sticky-heading">
-                            <input type="text" class="form-control bg-whtie" v-model="singleBom.puller_color" @input="setPullerColor()" />
+                            <input type="text" class="form-control bg-whtie" v-model="singleBom.puller_color"
+                                   @input="setPullerColor(index)"/>
                         </td>
                         <td class="table-warning sticky-heading" v-if="fields.buyer_id === '49'">
-                            <input type="text" class="form-control bg-whtie" v-model="singleBom.puller_color_reference" @input="setPullerColorReference()" />
+                            <input type="text" class="form-control bg-whtie" v-model="singleBom.puller_color_reference"
+                                   @input="setPullerColorReference(index)"/>
                         </td>
                         <td class="sticky-heading"></td>
                         <td class="text-right sticky-heading">
-                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Unit Consumption">
-                                {{ ( parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty) ).toFixed(4) }}
+                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
+                               data-original-title="Total Unit Consumption">
+                                {{ (parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty)).toFixed(4) }}
                             </a>
                         </td>
                         <td class="text-right sticky-heading">
-                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Unit Price"> {{ parseFloat(orderDeta.orderBom.precost_unit_price).toFixed(2) }}</a>
+                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
+                               data-original-title="Total Unit Price">
+                                {{ parseFloat(orderDeta.orderBom.precost_unit_price).toFixed(2) }}</a>
                         </td>
                         <td class="text-right sticky-heading">
-                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Order Price"> {{ parseFloat(orderDeta.orderBom.total_price).toFixed(2) }}</a>
+                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
+                               data-original-title="Total Order Price">
+                                {{ parseFloat(orderDeta.orderBom.total_price).toFixed(2) }}</a>
                         </td>
                         <td class="sticky-heading"></td>
                         <td class="sticky-heading text-center"></td>
                         <td class="sticky-heading text-center">
-                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Costing Require Quantity"> {{ parseInt(Math.round(singleBom.precost_req_qty)) }}</a>
+                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
+                               data-original-title="Total Costing Require Quantity">
+                                {{ parseInt(Math.round(singleBom.precost_req_qty)) }}</a>
                         </td>
                         <td class="text-right sticky-heading">
-                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Value"> {{ parseFloat( orderDeta.orderBom.total_booking_req_value ).toFixed(2) }}</a>
+                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
+                               data-original-title="Total Value">
+                                {{ parseFloat(orderDeta.orderBom.total_booking_req_value).toFixed(2) }}</a>
                         </td>
                     </tr>
 
                     <template v-for="(d, ck) in orderDeta.orderPo">
                         <tr :key="ck" class="sticky-heading-2">
                             <td :colspan="fields.buyer_id === '49' ? 15 : 13" style="vertical-align: top !important;">
-                                <span v-if="fields.buyer_id === '68'">{{ d.color_name }} | {{ d.remarks }} | {{ d.additional_color }}</span>
+                                <span v-if="fields.buyer_id === '68'">{{ d.color_name }} | {{
+                                        d.remarks
+                                    }} | {{ d.additional_color }}</span>
                                 <span v-else>{{ d.color_name }}</span>
                             </td>
                         </tr>
                         <template v-for="(data, k) in d.poSize">
                             <tr :key="ck + '-' + k">
-                                <td :class="d.tape_id ? 'table-warning' : 'table-danger'" v-if="k === 0" :rowspan="d.poSize.length" style="vertical-align: top !important; padding-top: 15px;">
-                                    <v-select v-model="d.tape_id" :options="tapes" label="tape_color" :reduce="(tape) => tape.id" placeholder="Choose Tape Color..." id="item-thread-brand" style="width: 150px; background: white;">
+                                <td :class="d.tape_id ? 'table-warning' : 'table-danger'" v-if="k === 0"
+                                    :rowspan="d.poSize.length"
+                                    style="vertical-align: top !important; padding-top: 15px;">
+                                    <v-select v-model="d.tape_id" :options="tapes" label="tape_color"
+                                              :reduce="(tape) => tape.id" placeholder="Choose Tape Color..."
+                                              id="item-thread-brand" style="width: 150px; background: white;">
                                     </v-select>
                                 </td>
                                 <td style="padding-top: 15px;">
-                                     <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" v-bind:data-original-title="`${data.mr_product_size_name}`">
-                                    {{ data.size_name }}
-                                     </a>
+                                    <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top"
+                                       title="" v-bind:data-original-title="`${data.mr_product_size_name}`">
+                                        {{ data.size_name }}
+                                    </a>
                                 </td>
-                                <td style="padding-top: 15px;" :class="data.size_length ? 'table-warning' : 'table-danger'">
-                                    <input type="text" class="form-control cursor-pointer bg-white text-center" @input="calculateAllData" v-model="data.size_length" />
-                                </td>
-                                <td style="padding-top: 15px;" class="table-warning">
-                                    <input type="text" class="form-control cursor-pointer bg-white" v-model="data.teeth_color" />
-                                </td>
-                                <td style="padding-top: 15px;" class="table-warning" v-if="fields.buyer_id === '49'">
-                                    <input type="text" class="form-control cursor-pointer bg-white" v-model="data.teeth_color_reference" />
+                                <td style="padding-top: 15px;"
+                                    :class="data.size_length ? 'table-warning' : 'table-danger'">
+                                    <input type="text" class="form-control cursor-pointer bg-white text-center"
+                                           @input="calculateAllData" v-model="data.size_length"/>
                                 </td>
                                 <td style="padding-top: 15px;" class="table-warning">
-                                    <input type="text" class="form-control cursor-pointer bg-white" v-model="data.puller_color" />
+                                    <input type="text" class="form-control cursor-pointer bg-white"
+                                           v-model="data.teeth_color"/>
                                 </td>
                                 <td style="padding-top: 15px;" class="table-warning" v-if="fields.buyer_id === '49'">
-                                    <input type="text" class="form-control cursor-pointer bg-white" v-model="data.puller_color_reference" />
+                                    <input type="text" class="form-control cursor-pointer bg-white"
+                                           v-model="data.teeth_color_reference"/>
+                                </td>
+                                <td style="padding-top: 15px;" class="table-warning">
+                                    <input type="text" class="form-control cursor-pointer bg-white"
+                                           v-model="data.puller_color"/>
+                                </td>
+                                <td style="padding-top: 15px;" class="table-warning" v-if="fields.buyer_id === '49'">
+                                    <input type="text" class="form-control cursor-pointer bg-white"
+                                           v-model="data.puller_color_reference"/>
                                 </td>
                                 <td style="padding-top: 15px;" class="text-center">
                                     {{ parseInt(data.qty) }}
@@ -261,7 +305,8 @@
                     <tr>
                         <td :colspan="fields.buyer_id === '49' ? 7 : 5" class="tsticky-bottom"><b>Total</b></td>
                         <td class="text-center tsticky-bottom">
-                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Garment Quantity"> {{ parseInt(singleBom.garments_qty) }}</a>
+                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
+                               data-original-title="Total Garment Quantity"> {{ parseInt(singleBom.garments_qty) }}</a>
                         </td>
                         <!-- <td class="text-center">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Unit Consumption" > {{ (parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty)).toFixed(4) }}</a>
@@ -288,18 +333,20 @@
                                 title=""
                                 data-original-title="Total Booking Consumption"
                             >
-                                {{ parseFloat( orderDeta.orderBom.total_booking_consumption ).toFixed(4) }}
+                                {{ parseFloat(orderDeta.orderBom.total_booking_consumption).toFixed(4) }}
                             </a>
                         </td>
                         <td class="text-right tsticky-bottom">
-                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Unit Price"> {{ parseFloat(orderDeta.orderBom.booking_unit_price).toFixed(2) }}</a>
+                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
+                               data-original-title="Total Booking Unit Price">
+                                {{ parseFloat(orderDeta.orderBom.booking_unit_price).toFixed(2) }}</a>
                         </td>
                         <td class="text-right tsticky-bottom">
                             <a
                                 class="font-weight-bold"
                                 :class="
-                                      parseFloat(orderDeta.orderBom.total_price).toFixed(2) <
-                                      parseFloat(orderDeta.orderBom.total_booking_price).toFixed(2)
+                                      parseFloat(orderDeta.orderBom.total_price) <
+                                      parseFloat(orderDeta.orderBom.total_booking_price)
                                         ? 'text-danger'
                                         : 'text-dark'
                                     "
@@ -312,11 +359,14 @@
                             </a>
                         </td>
                         <td class="text-right tsticky-bottom">
-                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price Variation"> {{ parseFloat(orderDeta.orderBom.total_price_variation).toFixed(2) }}</a>
+                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
+                               data-original-title="Total Price Variation">
+                                {{ parseFloat(orderDeta.orderBom.total_price_variation).toFixed(2) }}</a>
                         </td>
                         <td class="text-center tsticky-bottom">
-                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Require Qty">
-                                {{ parseInt( Math.round(orderDeta.orderBom.total_booking_require_qty) ) }}
+                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
+                               data-original-title="Total Booking Require Qty">
+                                {{ parseInt(Math.round(orderDeta.orderBom.total_booking_require_qty)) }}
                             </a>
                         </td>
                         <td class="text-center tsticky-bottom">
@@ -341,36 +391,60 @@
                         </td> -->
                         <td class="text-right tsticky-bottom">
                             <a class="font-weight-bold"
-                            :class="parseFloat(orderDeta.orderBom.total_booking_req_value) < parseFloat(orderDeta.orderBom.total_booking_value) ? 'text-danger' : ''"
-                             data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Value"> {{ parseFloat(orderDeta.orderBom.total_booking_value).toFixed(2) }}</a>
+                               :class="parseFloat(orderDeta.orderBom.total_booking_req_value) < parseFloat(orderDeta.orderBom.total_booking_value) ? 'text-danger' : ''"
+                               data-toggle="tooltip" data-placement="top" title=""
+                               data-original-title="Total Booking Value">
+                                {{ parseFloat(orderDeta.orderBom.total_booking_value).toFixed(2) }}</a>
                         </td>
                     </tr>
 
-                </tbody>
-            </table>
+                    </tbody>
+                </table>
+            </div>
+            <hr>
         </div>
         <div class="row pt-5">
-            <div class="col-xs-12 col-sm-4 pr0">
+            <div class="col-xs-12 col-sm-2 pr0">
                 <div class="form-group has-float-label mb-0">
-                    <textarea v-model="singleBom.remarks" id="remarks" class="form-control" rows="1"></textarea>
+                    <textarea v-model="bookingInfo.remarks" id="remarks" class="form-control" rows="1"></textarea>
                     <label for="remarks">Remarks</label>
-                </div>
-            </div>
-            <div class="col-xs-12 col-sm-4 pr0">
-                <div class="form-group has-float-label mb-0">
-                    <textarea v-model="singleBom.description" id="description" class="form-control" rows="1"></textarea>
-                    <label for="description">Description</label>
                 </div>
             </div>
             <div class="col-xs-12 col-sm-2">
                 <div class="form-group has-float-label has-required mb-0">
-                    <input type="date" class="form-control" id="piDate" placeholder=" Shipment Date" v-model="singleBom.shipment_date" required />
+                    <input type="number" class="form-control" id="totalGarmentQty" placeholder=" Total Garment Qty"
+                           :value="totalGarmentQty" readonly/>
+                    <label for="totalGarmentQty"> Total Garment Qty</label>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-2">
+                <div class="form-group has-float-label has-required mb-0">
+                    <input type="number" class="form-control" id="totalBookingQty" placeholder=" Total Booking Qty"
+                           :value="totalBookingQty" readonly/>
+                    <label for="totalBookingQty"> Total Booking Qty</label>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-2">
+                <div class="form-group has-float-label has-required mb-0">
+                    <input type="number" class="form-control"
+                           id="finalTotalBookingValue"
+                           placeholder=" Total Booking Value"
+                           v-model="totalBookingValue"/>
+                    <label for="finalTotalBookingValue"> Total Booking Value</label>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-2">
+                <div class="form-group has-float-label has-required mb-0">
+                    <input type="date" class="form-control" id="piDate" placeholder=" Shipment Date"
+                           v-model="bookingInfo.shipment_date" required/>
                     <label for="piDate"> Shipment Date</label>
                 </div>
             </div>
             <div class="col-xs-12 col-sm-2 pr0">
                 <div class="submit-invoice invoice-save-btn pull-right">
-                    <button type="button" class="btn btn-outline-success" @click="submitForm()"><i class="fa fa-save"></i> Save</button>
+                    <button type="button" class="btn btn-outline-success" @click="submitForm()"><i
+                        class="fa fa-save"></i> Save
+                    </button>
                 </div>
             </div>
         </div>
@@ -378,156 +452,164 @@
 </template>
 
 <script>
-    export default {
-        name: "ZipperComponent",
-        props: ["singleBom", "tapes", "fields", "uom","article_measurements"],
-        data() {
-            return {
-                brand: "",
-                texModal: "",
-                texCountArray: [0, 1],
-                comsumptionFlag: false,
-                priceFlag: false,
-                qtyFlag: false,
-                bookingValueFlag:false,
-            };
+export default {
+    name: "ZipperComponent",
+    props: ["singleBoms", "tapes", "fields", "uom", "article_measurements"],
+    data() {
+        return {
+            brand: "",
+            texModal: "",
+            texCountArray: [0, 1],
+            comsumptionFlag: false,
+            priceFlag: false,
+            qtyFlag: false,
+            bookingValueFlag: false,
+            bookingInfo: {},
+            final_total_booking_value: null
+        };
+    },
+    created() {
+        setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
+        this.bookingInfo.shipment_date = this.fields.shipment_date;
+        this.bookingInfo.remarks = this.fields.remarks;
+        this.autoStandardSizeIncrement();
+    },
+    methods: {
+        autoStandardSizeIncrement() {
+            if (this.fields.buyer_id == '68') {
+                this.singleBoms.map(singleBom => {
+                    const measurement = this.article_measurements[singleBom.mr_article_id];
+                    singleBom.standard_size = measurement ? measurement.standard_size : '';
+                    singleBom.standard_price = measurement ? measurement.standard_price : '';
+                    singleBom.increase_price = measurement ? measurement.increment_price : '';
+                })
+
+                this.setSizeWiseStandardPrice();
+                this.setSizeWiseIncreasePrice();
+            }
         },
-        created() {
-            setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
-            this.singleBom.shipment_date = this.fields.shipment_date;
-            this.singleBom.description = this.fields.description;
-            this.singleBom.remarks = this.fields.remarks;
+        submitForm() {
+            let flag = 0;
+            if (this.comsumptionFlag) {
+                $.notify("The booking consumption can't exceed the unit consumption!", "error");
+                flag = 1;
+            }
+            // if (this.priceFlag) {
+            //     $.notify("The booking price can't exceed the unit price!", "error");
+            //     flag = 1;
+            // }
+            // if (this.qtyFlag || (parseInt(Math.round( this.singleBom.orderDetails[index].orderBom.total_booking_actual_qty)) > parseInt(Math.round(this.singleBom.precost_req_qty)))) {
+            //     $.notify("The booking qty can't exceed the costing required qty!", "error");
+            //     flag = 1;
+            // }
+            // if (this.bookingValueFlag || (parseFloat(this.singleBom.orderDetails[index].orderBom.total_booking_req_value ) < parseFloat( this.singleBom.orderDetails[index].orderBom.total_booking_value))) {
+            //     $.notify("The total booking value can't exceed the total costing value!", "error");
+            //     flag = 1;
+            // }
 
-            // this.singleBom.zipper_uom = this.fields.zipper_uom;
-            this.autoStandardSizeIncrement();
+            if (flag === 0) {
+                // this.bookingInfo.totalGarmentQty = this.totalGarmentQty
+                this.bookingInfo.totalBookingQty = this.totalBookingQty
+                this.bookingInfo.totalBookingRequireQty = this.totalBookingRequireQty
+                this.bookingInfo.totalBookingValue = this.final_total_booking_value
+                this.bookingInfo.singleBoms = this.singleBoms
+                this.bookingInfo.zipper_uom = this.fields.zipper_uom
+                this.$emit("submitForm", this.bookingInfo);
+            }
         },
-        methods: {
-            autoStandardSizeIncrement()
-            {
-                if(this.fields.buyer_id === '68')
-                {
-                    const measurement = this.article_measurements[this.singleBom.mr_article_id];
-                    this.singleBom.standard_size = measurement ? measurement.standard_size : '';
-                    this.singleBom.standard_price = measurement ? measurement.standard_price : '';
-                    this.singleBom.increase_price = measurement ? measurement.increment_price : '';
-                    this.setSizeWiseStandardPrice();
-                    this.setSizeWiseIncreasePrice();
+        zipperBookingConsumption(data, gQty, orderDeta, singleBom, d) {
+            if (!data.size_length) {
+                $.notify("Please enter size measurement first!", "error");
+            } else {
+                if (isNaN(data.unit_consumption) || parseFloat(data.unit_consumption) < 0) {
+                    data.unit_consumption = order_consumption;
+                    $.notify("Booking consumption must be numeric value and greater than 0!", "error");
                 }
-            },
-            submitForm() {
-                let flag = 0;
-                if (this.comsumptionFlag) {
-                    $.notify("The booking consumption can't exceed the unit consumption!", "error");
-                    flag = 1;
+
+                data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * gQty));
+                data.booking_max_qty = data.booking_qty;
+                let total_value = parseFloat((data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_qty > 0 ? parseFloat(data.booking_qty) : 0)).toFixed(2);
+                data.total_booking_price = parseFloat((data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0)).toFixed(2);
+                data.price_variation = parseFloat((orderDeta.orderBom.total_price > 0 ? parseFloat(orderDeta.orderBom.total_price) : 0) - (data.total_booking_price > 0 ? parseFloat(data.total_booking_price) : 0)).toFixed(2);
+                data.total_value = parseFloat(total_value).toFixed(2);
+                data.booking_value = data.total_value;
+                let total_require_value = (data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_max_qty > 0 ? parseFloat(data.booking_max_qty) : 0);
+                data.total_require_value = parseFloat(total_require_value).toFixed(2);
+
+                this.calculateAllData();
+
+            }
+        },
+        zipperBookingPrice(data, orderDeta, singleBom, d) {
+            if (!data.size_length) {
+                $.notify("Please enter size measurement first!", "error");
+            } else {
+                const precost_unit_price = parseFloat(singleBom.precost_unit_price);
+                if (isNaN(data.booking_price) || parseFloat(data.booking_price) < 0) {
+                    data.booking_price = precost_unit_price;
+                    $.notify("Booking price must be numeric value and greater than 0!", "error");
                 }
-                // if (this.priceFlag) {
-                //     $.notify("The booking price can't exceed the unit price!", "error");
-                //     flag = 1;
-                // }
-                // if (this.qtyFlag || (parseInt(Math.round( this.singleBom.orderDetails[0].orderBom.total_booking_actual_qty)) > parseInt(Math.round(this.singleBom.precost_req_qty)))) {
-                //     $.notify("The booking qty can't exceed the costing required qty!", "error");
-                //     flag = 1;
-                // }
-                // if (this.bookingValueFlag || (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_req_value ) < parseFloat( this.singleBom.orderDetails[0].orderBom.total_booking_value))) {
-                //     $.notify("The total booking value can't exceed the total costing value!", "error");
-                //     flag = 1;
-                // }
 
-                if (flag === 0) {
-                    this.singleBom.zipper_uom = this.fields.zipper_uom;
-                    this.$emit("submitForm", this.singleBom);
+                let total_require_value = (data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_max_qty > 0 ? parseFloat(data.booking_max_qty) : 0);
+                data.total_require_value = parseFloat(total_require_value).toFixed(2);
+                data.total_booking_price = parseFloat((data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0)).toFixed(2);
+                data.price_variation = parseFloat((orderDeta.orderBom.total_price > 0 ? parseFloat(orderDeta.orderBom.total_price) : 0) - (data.total_booking_price > 0 ? parseFloat(data.total_booking_price) : 0)).toFixed(2);
+                let total_value = (data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_qty > 0 ? parseFloat(data.booking_qty) : 0);
+                data.total_value = parseFloat(total_value).toFixed(2);
+                data.booking_value = parseFloat(total_value).toFixed(2);
+                this.calculateAllData();
+            }
+        },
+        zipperBookingQty(data, orderDeta, singleBom, d) {
+            if (!data.size_length) {
+                $.notify("Please enter size measurement first!", "error");
+            } else {
+                if (isNaN(data.booking_qty) || parseInt(data.booking_qty) < 0) {
+                    data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * (data.qty > 0 ? parseFloat(data.qty) : 0)));
+                    $.notify("Booking qty must be numeric value and greater than 0!", "error");
                 }
-            },
-            zipperBookingConsumption(data, gQty, orderDeta, singleBom, d) {
-                if (!data.size_length) {
-                    $.notify("Please enter size measurement first!", "error");
-                } else {
-                    if (isNaN(data.unit_consumption) || parseFloat(data.unit_consumption) < 0) {
-                        data.unit_consumption = order_consumption;
-                        $.notify("Booking consumption must be numeric value and greater than 0!", "error");
-                    }
+                let total_value = (data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_qty > 0 ? parseInt(data.booking_qty) : 0);
+                data.total_value = parseFloat(total_value).toFixed(2);
+                data.booking_value = parseFloat(total_value).toFixed(2);
+                this.calculateAllData();
+            }
+        },
 
-                    data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * gQty));
-                    data.booking_max_qty = data.booking_qty;
-                    let total_value = parseFloat((data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_qty > 0 ? parseFloat(data.booking_qty) : 0)).toFixed(2);
-                    data.total_booking_price = parseFloat((data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0)).toFixed(2);
-                    data.price_variation = parseFloat((orderDeta.orderBom.total_price > 0 ? parseFloat(orderDeta.orderBom.total_price) : 0) - (data.total_booking_price > 0 ? parseFloat(data.total_booking_price) : 0)).toFixed(2);
-                    data.total_value = parseFloat(total_value).toFixed(2);
-                    data.booking_value = data.total_value;
-                    let total_require_value = (data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_max_qty > 0 ? parseFloat(data.booking_max_qty) : 0);
-                    data.total_require_value = parseFloat(total_require_value).toFixed(2);
-
-                    this.calculateAllData();
-
-                }
-            },
-            zipperBookingPrice(data, orderDeta, singleBom, d) {
-                if (!data.size_length) {
-                    $.notify("Please enter size measurement first!", "error");
-                } else {
-                    const precost_unit_price = parseFloat(singleBom.precost_unit_price);
-                    if (isNaN(data.booking_price) || parseFloat(data.booking_price) < 0) {
-                        data.booking_price = precost_unit_price;
-                        $.notify("Booking price must be numeric value and greater than 0!", "error");
-                    }
-
-                    let total_require_value = (data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_max_qty > 0 ? parseFloat(data.booking_max_qty) : 0);
-                    data.total_require_value = parseFloat(total_require_value).toFixed(2);
-                    data.total_booking_price = parseFloat((data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0)).toFixed(2);
-                    data.price_variation = parseFloat((orderDeta.orderBom.total_price > 0 ? parseFloat(orderDeta.orderBom.total_price) : 0) - (data.total_booking_price > 0 ? parseFloat(data.total_booking_price) : 0)).toFixed(2);
-                    let total_value = (data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_qty > 0 ? parseFloat(data.booking_qty) : 0);
-                    data.total_value = parseFloat(total_value).toFixed(2);
-                    data.booking_value = parseFloat(total_value).toFixed(2);
-                    this.calculateAllData();
-                }
-            },
-            zipperBookingQty(data, orderDeta, singleBom, d) {
-                if (!data.size_length) {
-                    $.notify("Please enter size measurement first!", "error");
-                } else {
-                    if (isNaN(data.booking_qty) || parseInt(data.booking_qty) < 0) {
-                        data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * (data.qty > 0 ? parseFloat(data.qty) : 0)));
-                        $.notify("Booking qty must be numeric value and greater than 0!", "error");
-                    }
-                    let total_value = (data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_qty > 0 ? parseInt(data.booking_qty) : 0);
-                    data.total_value = parseFloat(total_value).toFixed(2);
-                    data.booking_value = parseFloat(total_value).toFixed(2);
-                    this.calculateAllData();
-                }
-            },
-
-            setSizeWiseStandardPrice() {
-                let price = parseFloat(this.singleBom.standard_price) > 0 ? parseFloat(this.singleBom.standard_price) : 0;
-                Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
+        setSizeWiseStandardPrice() {
+            this.singleBoms.map((singleBom, index) => {
+                let price = parseFloat(singleBom.standard_price) > 0 ? parseFloat(singleBom.standard_price) : 0;
+                Object.values(singleBom.orderDetails[index].orderPo).forEach((po) => {
                     Object.values(po.poSize).forEach((size) => {
                         if (size.size_length) {
                             if (parseFloat(size.unit_consumption) > 0) {
-                                if (parseFloat(size.size_length) === parseFloat(this.singleBom.standard_size)) {
+                                if (parseFloat(size.size_length) === parseFloat(singleBom.standard_size)) {
                                     size.booking_price = parseFloat(price).toFixed(2);
                                     size.total_booking_price = parseFloat((parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0)).toFixed(2);
-                                    size.price_variation =parseFloat((this.singleBom.orderDetails[0].orderBom.total_price > 0 ? parseFloat(this.singleBom.orderDetails[0].orderBom.total_price) : 0) - (size.total_booking_price > 0 ? parseFloat(size.total_booking_price) : 0)).toFixed(2);
+                                    size.price_variation = parseFloat((singleBom.orderDetails[index].orderBom.total_price > 0 ? parseFloat(singleBom.orderDetails[index].orderBom.total_price) : 0) - (size.total_booking_price > 0 ? parseFloat(size.total_booking_price) : 0)).toFixed(2);
                                     size.booking_value = parseFloat(parseFloat(size.booking_price) * parseInt(size.booking_qty)).toFixed(2);
                                 }
                             }
                         }
                     });
                 });
-                this.calculateAllData();
-            },
-            setSizeWiseIncreasePrice() {
-                if (parseFloat(this.singleBom.standard_price) > 0 && this.singleBom.standard_size) {
-                    let increment_value = parseFloat(this.singleBom.increase_price) > 0 ? parseFloat(this.singleBom.increase_price).toFixed(2) : 0;
-                    let price = parseFloat(this.singleBom.standard_price) > 0 ? parseFloat(this.singleBom.standard_price) : 0;
+            })
+            this.calculateAllData();
+        },
+        setSizeWiseIncreasePrice() {
+            this.singleBoms.map((singleBom, index) => {
+                if (parseFloat(singleBom.standard_price) > 0 && singleBom.standard_size) {
+                    let increment_value = parseFloat(singleBom.increase_price) > 0 ? parseFloat(singleBom.increase_price).toFixed(2) : 0;
+                    let price = parseFloat(singleBom.standard_price) > 0 ? parseFloat(singleBom.standard_price) : 0;
                     if (increment_value > 0) {
-                        Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
+                        Object.values(singleBom.orderDetails[index].orderPo).forEach((po) => {
                             Object.values(po.poSize).forEach((size) => {
                                 if (size.size_length) {
                                     if (parseFloat(size.unit_consumption) > 0) {
-                                        if (parseFloat(size.size_length) !== parseFloat(this.singleBom.standard_size) && parseFloat(size.size_length) > parseFloat(this.singleBom.standard_size)) {
-                                            let size_difference = (parseFloat(size.size_length) - parseFloat(this.singleBom.standard_size)).toFixed(2);
+                                        if (parseFloat(size.size_length) !== parseFloat(singleBom.standard_size) && parseFloat(size.size_length) > parseFloat(singleBom.standard_size)) {
+                                            let size_difference = (parseFloat(size.size_length) - parseFloat(singleBom.standard_size)).toFixed(2);
                                             size.booking_price = (parseFloat(price) + (parseFloat(size_difference) * parseFloat(increment_value))).toFixed(2);
                                             size.total_booking_price = parseFloat((parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0)).toFixed(2);
-                                            size.price_variation =parseFloat((this.singleBom.orderDetails[0].orderBom.total_price > 0 ? parseFloat(this.singleBom.orderDetails[0].orderBom.total_price) : 0) - (size.total_booking_price > 0 ? parseFloat(size.total_booking_price) : 0)).toFixed(2);
+                                            size.price_variation = parseFloat((singleBom.orderDetails[index].orderBom.total_price > 0 ? parseFloat(singleBom.orderDetails[index].orderBom.total_price) : 0) - (size.total_booking_price > 0 ? parseFloat(size.total_booking_price) : 0)).toFixed(2);
                                             size.booking_value = parseFloat(parseFloat(size.booking_price) * parseInt(size.booking_qty)).toFixed(2);
                                         }
                                     }
@@ -539,52 +621,29 @@
                         this.setSizeWiseStandardPrice();
                     }
                 }
-            },
-            setTeethColor() {
-                if (this.singleBom.teeth_color) {
-                    Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
-                        Object.values(po.poSize).forEach((size) => {
-                            size.teeth_color = this.singleBom.teeth_color;
-                        });
-                    });
-                }
-            },
-            setTeethColorReference() {
-                if (this.singleBom.teeth_color_reference) {
-                    Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
-                        Object.values(po.poSize).forEach((size) => {
-                            size.teeth_color_reference = this.singleBom.teeth_color_reference;
-                        });
-                    });
-                }
-            },
-            setPullerColor() {
-                if (this.singleBom.puller_color) {
-                    Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
-                        Object.values(po.poSize).forEach((size) => {
-                            size.puller_color = this.singleBom.puller_color;
-                        });
-                    });
-                }
-            },
-            setPullerColorReference() {
-                if (this.singleBom.puller_color_reference) {
-                    Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
-                        Object.values(po.poSize).forEach((size) => {
-                            size.puller_color_reference = this.singleBom.puller_color_reference;
-                        });
-                    });
-                }
-            },
+            })
+        },
+        setTeethColor(index) {
+            this.singleBoms[index].orderDetails[index].orderPo.map((po) => po.poSize.map((size) => size.teeth_color = this.singleBoms[index].teeth_color));
+        },
+        setTeethColorReference(index) {
+            this.singleBoms[index].orderDetails[index].orderPo.map((po) => po.poSize.map((size) => size.teeth_color_reference = this.singleBoms[index].teeth_color_reference));
+        },
+        setPullerColor(index) {
+            this.singleBoms[index].orderDetails[index].orderPo.map((po) => po.poSize.map((size) => size.puller_color = this.singleBoms[index].puller_color));
+        },
+        setPullerColorReference(index) {
+            this.singleBoms[index].orderDetails[index].orderPo.map((po) => po.poSize.map((size) => size.puller_color_reference = this.singleBoms[index].puller_color_reference));
+        },
 
 
-            calculateAllData()
-            {
-                const order_consumption = parseFloat(this.singleBom.consumption) + parseFloat(this.singleBom.extra_qty);
+        calculateAllData() {
+            this.singleBoms.map((singleBom, index) => {
+                const order_consumption = parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty);
                 let total_booking_consumption = 0;
                 let total_booking_price = 0;
                 let total_unit_price = 0;
-                let total_order_price = this.singleBom.orderDetails[0].orderBom.total_price;
+                let total_order_price = singleBom.orderDetails[index].orderBom.total_price;
                 let total_item = 0;
                 let total_consumption_item = 0;
                 let total_booking_qty = 0;
@@ -592,9 +651,11 @@
                 let total_booking_value = 0;
                 // let size_measurements = [];
                 // let actual_qty = 0;
-                Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
+
+
+                Object.values(singleBom.orderDetails[index].orderPo).forEach((po) => {
                     Object.values(po.poSize).forEach((size) => {
-                        if(size.size_length && parseFloat(size.unit_consumption) > 0){
+                        if (size.size_length && parseFloat(size.unit_consumption) > 0) {
 
                             if (parseFloat(size.booking_price) > 0 && parseInt(size.booking_qty) > 0) {
                                 total_booking_consumption += parseFloat(size.unit_consumption);
@@ -617,15 +678,15 @@
                 const total_u_price = total_item > 0 ? total_unit_price / total_item : 0;
                 const total_bk_consumption = total_consumption_item > 0 ? total_booking_consumption / total_consumption_item : 0;
 
-                this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_bk_price).toFixed(2);
-                this.singleBom.orderDetails[0].orderBom.booking_unit_price = total_booking_qty > 0 ? parseFloat((total_booking_value > 0 ? parseFloat(total_booking_value) : 0)/parseInt(Math.round(total_booking_qty))).toFixed(2) : 0;
-                this.singleBom.orderDetails[0].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(2);
-                this.singleBom.orderDetails[0].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
-                this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-                // this.singleBom.orderDetails[0].orderBom.total_booking_actual_qty = parseInt(Math.round(actual_qty));
-                this.singleBom.orderDetails[0].orderBom.total_booking_value = parseFloat(total_booking_value).toFixed(2);
-                this.singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
-                // this.singleBom.orderDetails[0].size_details = size_measurements;
+                singleBom.orderDetails[index].orderBom.total_booking_price = parseFloat(total_bk_price).toFixed(2);
+                singleBom.orderDetails[index].orderBom.booking_unit_price = total_booking_qty > 0 ? parseFloat((total_booking_value > 0 ? parseFloat(total_booking_value) : 0) / parseInt(Math.round(total_booking_qty))).toFixed(2) : 0;
+                singleBom.orderDetails[index].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(2);
+                singleBom.orderDetails[index].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
+                singleBom.orderDetails[index].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
+                // singleBom.orderDetails[index].orderBom.total_booking_actual_qty = parseInt(Math.round(actual_qty));
+                singleBom.orderDetails[index].orderBom.total_booking_value = parseFloat(total_booking_value).toFixed(2);
+                singleBom.orderDetails[index].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
+                // singleBom.orderDetails[index].size_details = size_measurements;
                 // if (parseInt(Math.round(this.singleBom.precost_req_qty)) < parseInt(actual_qty)) {
 
                 //     this.qtyFlag = true;
@@ -639,7 +700,7 @@
                 } else {
                     this.priceFlag = false;
                 }
-                //  if(parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_req_value ) < parseFloat( this.singleBom.orderDetails[0].orderBom.total_booking_value))
+                //  if(parseFloat(this.singleBom.orderDetails[index].orderBom.total_booking_req_value ) < parseFloat( this.singleBom.orderDetails[index].orderBom.total_booking_value))
                 // {
                 //     this.bookingValue = true;
                 // }else{
@@ -648,34 +709,64 @@
                 // console.log('bk_value = '+this.bookingValue);
                 if (parseFloat(total_bk_consumption).toFixed(4) > parseFloat(order_consumption).toFixed(4)) {
                     this.comsumptionFlag = true;
-                        // $.notify("Total booking consumption must be less than or equal to total unit consumption!", "error");
-                }else{
+                    // $.notify("Total booking consumption must be less than or equal to total unit consumption!", "error");
+                } else {
                     this.comsumptionFlag = false;
                 }
-            }
+
+            })
         },
-    };
+    },
+    computed: {
+        totalGarmentQty() {
+            return parseInt(this.singleBoms.reduce((total, {garments_qty}) => total + garments_qty, 0))
+        },
+        totalBookingQty() {
+            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[index].orderBom.total_booking_qty, 0)))
+        },
+        totalBookingRequireQty() {
+            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[index].orderBom.total_booking_require_qty, 0)))
+        },
+        totalBookingValue: {
+            get() {
+                return this.final_total_booking_value = parseFloat(this.singleBoms.reduce((total, singleBom, index) => parseFloat(total) + parseFloat(singleBom.orderDetails[index].orderBom.total_booking_value), 0.00)).toFixed(2);
+            },
+            set(newValue) {
+                const new_value = parseFloat(newValue);
+                const totalBookingValue = parseFloat(this.totalBookingValue);
+                if ((new_value <= (totalBookingValue + 1.00)) && (new_value >= (Math.abs(totalBookingValue - 1.00)))) {
+                    return this.final_total_booking_value = newValue;
+                } else {
+                    $.notify("The booking value can't difference <> 1", 'error');
+                    return this.final_total_booking_value = this.totalBookingValue;
+                }
+            }
+        }
+    },
+};
 </script>
 
 <style scoped>
-    .sticky-heading {
-        position: sticky;
-        top: 62px;
-        z-index: 9999;
-        background: #fff;
-    }
-    .sticky-heading-2 {
-        position: sticky;
-        top: 104px;
-        z-index: 999;
-        background: #ceebee;
-    }
-    .tsticky-bottom {
-        background: white;
-        position: sticky;
-        bottom: 0;
-        box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);
-        color: #000;
-        z-index: 9999;
-    }
+.sticky-heading {
+    position: sticky;
+    top: 62px;
+    z-index: 1000;
+    background: #fff;
+}
+
+.sticky-heading-2 {
+    position: sticky;
+    top: 104px;
+    z-index: 999;
+    background: #ceebee;
+}
+
+.tsticky-bottom {
+    background: white;
+    position: sticky;
+    bottom: 0;
+    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);
+    color: #000;
+    z-index: 1000;
+}
 </style>

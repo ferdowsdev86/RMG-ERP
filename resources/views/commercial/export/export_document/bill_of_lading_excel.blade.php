@@ -79,7 +79,7 @@
                 {{"EXP NO:"}}</td>
             <td colspan="3" rowspan="1"
                 style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
-                {{(string)$export['export']->exp_no}}</td>
+                {{ $export['export']->exp_no }}</td>
         </tr>
         <tr style="vertical-align: baseline;">
             <td colspan="4" rowspan="1"
@@ -257,20 +257,6 @@
                 {{"(CBM)"}}</td>
 
         </tr>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         <tr style="vertical-align: baseline;">
             <td colspan="4" rowspan="1"
                 style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">

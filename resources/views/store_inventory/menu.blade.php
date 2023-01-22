@@ -4,7 +4,7 @@
  $segment3 = request()->segment(3); 
  $segment4 = request()->segment(4); 
  @endphp
- 
+
 <nav class="iq-sidebar-menu">
     <ul id="iq-sidebar-toggle" class="iq-menu">
         <li>

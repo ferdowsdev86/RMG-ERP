@@ -193,7 +193,7 @@
         <tr style="vertical-align: baseline;">
             <td colspan="4" rowspan="1"
                 style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
-                {{$export['export']->feeder_vessel??''}}</td>
+                {{$export['export']->feeder_vessel??''}} V-{{ $export['export']->feeder_voyage_no }}</td>
             <td colspan="4" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:left;">
                 {{$export['export']->port_of_loading??''}}</td>
@@ -215,7 +215,7 @@
         <tr style="vertical-align: baseline;">
             <td colspan="4" rowspan="1"
                 style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
-                {{$export['export']->mother_vessel??''}}</td>
+                {{$export['export']->mother_vessel??''}} V-{{ $export['export']->mother_voyage_no }}</td>
             <td colspan="4" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:left;">
                 {{$export['export']->port_of_loading??''}}</td>
@@ -233,10 +233,10 @@
         <tr style="vertical-align: baseline;">
             <td colspan="4" rowspan="1"
                 style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
-                {{$export['export']->port_name??''}},{{$export['export']->cnt_name??''}}</td>
+                {{$export['export']->port_name??''}}</td>
             <td colspan="4" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:left;">
-                {{$export['export']->port_name??''}},{{$export['export']->cnt_name??''}}</td>
+                {{$export['export']->port_name??''}}</td>
 
         </tr>
         <tr style="vertical-align: baseline;">
@@ -294,7 +294,9 @@
                 style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
                 {{$export['export']->total_weight??''}}</td>
             <td colspan="1" rowspan="1"
-                style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;"></td>
+                style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
+                {{ $export['export']->total_cbm }}
+            </td>
 
         </tr>
         <tr style="vertical-align: baseline;">
@@ -426,10 +428,12 @@
                 style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:center;">
                 {{$export['export']->container_no??''}}</td>
             <td colspan="2" rowspan="1"
-                style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;vertical-align: baseline;">
+                {{$export['export']->container_size??''}}
             </td>
             <td colspan="2" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                {{$export['export']->container_sl??''}}
             </td>
             <td colspan="2" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
@@ -438,7 +442,8 @@
                 style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
                 {{$export['export']->total_weight??''}}</td>
             <td colspan="1" rowspan="1"
-                style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;vertical-align: baseline;">
+                {{ $export['export']->total_cbm }}
             </td>
 
         </tr>
@@ -477,6 +482,3 @@
 </table>
 
 </html>
-@php
-// dd('fuad');
-@endphp

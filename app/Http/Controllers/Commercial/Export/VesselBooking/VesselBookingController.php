@@ -97,6 +97,9 @@ class VesselBookingController extends Controller
                 $VesselBookingDetails->vessel_id = $vesselBooking->id;
                 $VesselBookingDetails->po_id = $val->po_id;
                 $VesselBookingDetails->po_qty = $val->po_qty;
+
+                $VesselBookingDetails->booking_date = date('Y-m-d');
+                $VesselBookingDetails->po_qty = $val->po_qty;
               
                 $VesselBookingDetails->created_by = auth()->user()->id;
                 $VesselBookingDetails->created_at = date('Y-m-d H:i:s');
@@ -280,12 +283,15 @@ class VesselBookingController extends Controller
         $data['status'] = false;
         DB::beginTransaction();
         try {
-                $vesselBookingDetails = VesselBookingDetails::findOrFail($id);
-                $vesselBookingDetails->booking_no = $request->booking_no;
-                $vesselBookingDetails->booking_date = $request->booking_date;
-                $vesselBookingDetails->save();
-                
-            $data['value'] = $vesselBookingDetails;
+            $vesselBookingDetails = VesselBookingDetails::findOrFail($id);
+            $vesselBookingDetails->booking_no = $request->booking_no;
+            $vesselBookingDetails->save();
+
+            $vesselBooking = VesselBooking::findOrFail($vesselBookingDetails->vessel_id);
+            $vesselBooking->good_handover_date = $request->good_handover_date;
+            $vesselBooking->save();
+
+            $data['value'] = VesselBookingDetails::findOrFail($id);
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
            

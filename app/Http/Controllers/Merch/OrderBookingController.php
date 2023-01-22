@@ -157,6 +157,7 @@ class OrderBookingController extends Controller
                                 'art_id' => $bookingdetail['mr_article_id'],
                                 'created_by' => auth()->id(),
                                 'booking_type' => $bookingdetail['booking_type'],
+                                'depends_on' => $bookingdetail['depends_on']??0,
                                 'description' => $item_description,
                                 'created_at' => date('Y-m-d H:i:s'),
                                 'booking_status' => $bookingdetail['total_booking_require_qty'] <= $order_booking_qty ? 1 : 2,

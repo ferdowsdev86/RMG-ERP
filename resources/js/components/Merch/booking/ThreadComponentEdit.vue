@@ -177,7 +177,7 @@
                                                  aria-labelledby="staticBackdropLabel" aria-hidden="true" >
                                                 <div class="modal-dialog" style="min-width: 65%">
                                                     <div class="modal-content">
-                                                        <button type="button" class="modal-close"
+                                                        <button hidden="" type="button" class="modal-close"
                                                                 data-dismiss="modal" aria-label="Close">x
                                                         </button>
                                                         <div class="col-md-12 tex-modal">

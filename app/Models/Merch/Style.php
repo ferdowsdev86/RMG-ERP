@@ -52,15 +52,13 @@ class Style extends Model
     {
         $query = DB::table("mr_style")
         ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
-        if(!login_user_team()->isEmpty())
-        {
-            $query->where(function ($q) {
-                $q->whereIn('mr_team_id',login_user_team())
-                    ->orWhere('mr_team_id', null);
-            });
-            // $query->whereIn('mr_team_id',login_user_team());
-        }
-            // ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        // if(!login_user_team()->isEmpty())
+        // {
+        //     $query->where(function ($q) {
+        //         $q->whereIn('mr_team_id',login_user_team())
+        //             ->orWhere('mr_team_id', null);
+        //     });
+        // }
         if($selectedField != 'all'){
             $query->select($selectedField);
         }
@@ -72,13 +70,13 @@ class Style extends Model
         $query = DB::table("mr_style")
         ->where("stl_id", $id)
         ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
-        if(!login_user_team()->isEmpty())
-        {
-            $query->where(function ($q) {
-                $q->whereIn('mr_team_id',login_user_team())
-                    ->orWhere('mr_team_id', null);
-            });
-        }
+        // if(!login_user_team()->isEmpty())
+        // {
+        //     $query->where(function ($q) {
+        //         $q->whereIn('mr_team_id',login_user_team())
+        //             ->orWhere('mr_team_id', null);
+        //     });
+        // }
         if($selectedField != 'all'){
             $query->select($selectedField);
         }

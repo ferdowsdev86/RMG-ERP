@@ -240,7 +240,7 @@ class AjaxSearchController extends Controller
                     $q->where("o.order_code", "LIKE", "%{$search}%");
                     $q->orWhere("stl.stl_no", "LIKE", "%{$search}%");
                 })
-                ->take(10)
+                ->take(30)
                 ->get();
         }
         return response()->json($data);
@@ -263,7 +263,7 @@ class AjaxSearchController extends Controller
                 ->where(function ($q) use ($search) {
                     $q->where("o.po_no", "LIKE", "%{$search}%");
                 })
-                ->take(15)
+                ->take(20)
                 ->get();
         }
         return response()->json($data);
@@ -304,7 +304,7 @@ class AjaxSearchController extends Controller
                 ->where(function ($q) use ($search) {
                     $q->orWhere("stl_no", "LIKE", "%{$search}%");
                 })
-                ->take(10)
+                ->take(30)
                 ->get();
         }
         return response()->json($data);
@@ -322,7 +322,7 @@ class AjaxSearchController extends Controller
                 ->where(function ($q) use ($search) {
                     $q->orWhere("name", "LIKE", "%{$search}%");
                 })
-                ->take(10)
+                ->take(30)
                 ->get();
         }
         return response()->json($data);
@@ -346,7 +346,7 @@ class AjaxSearchController extends Controller
                 ->where("s.stl_no", "LIKE", "%{$search}%")
                 ->where('s.bom_status', 1)
                 ->where('s.costing_status', 1)
-                ->take(10)
+                ->take(20)
                 ->get();
         }
 

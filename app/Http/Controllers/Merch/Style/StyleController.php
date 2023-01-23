@@ -3222,26 +3222,21 @@ class StyleController extends Controller
                     ->buyer_permissions()
             );
 
-        if (
-            !auth()
-                ->user()
-                ->hasRole("Super Admin")
-        ) {
-            // if (!login_user_team()->isEmpty()) {
-            //     $style->whereIn('s.mr_team_id', login_user_team());
-            // } else {
-            //     $style->whereIn('b.b_id', auth()->user()->buyer_permissions());
-            // }
+        // if (
+        //     !auth()
+        //         ->user()
+        //         ->hasRole("Super Admin")
+        // ) {
 
-            if (!login_user_team()->isEmpty()) {
-                $style->where(function ($q) {
-                    $q->whereIn("s.mr_team_id", login_user_team())->orWhere(
-                        "s.mr_team_id",
-                        null
-                    );
-                });
-            }
-        }
+        //     if (!login_user_team()->isEmpty()) {
+        //         $style->where(function ($q) {
+        //             $q->whereIn("s.mr_team_id", login_user_team())->orWhere(
+        //                 "s.mr_team_id",
+        //                 null
+        //             );
+        //         });
+        //     }
+        // }
 
         // ->whereIn('b.b_id', auth()->user()->buyer_permissions())
         $style = $style

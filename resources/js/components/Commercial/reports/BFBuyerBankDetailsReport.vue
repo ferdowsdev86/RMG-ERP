@@ -59,8 +59,8 @@
                                     <template v-if="Object.values(bank_data).length > 0">
                                             <tr  v-for="(data,i) in Object.values(bank_data)" :key="i">
                                                 <td style="border: 1px solid #dee2e6;text-align: center;">{{ i+1 }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ data.bank }}</td>
-                                                <td style="border: 1px solid #dee2e6;text-align: right;">$ {{ parseFloat(data.value).toFixed(2) }}</td>
+                                                <td @click="viewReport(data.bank,data.value,data.orders)" style="border: 1px solid #dee2e6;text-align: center;cursor: pointer;">{{ data.bank }}</td>
+                                                <td @click="viewReport(data.bank,data.value,data.orders)" style="border: 1px solid #dee2e6;text-align: right;cursor: pointer;">$ {{ parseFloat(data.value).toFixed(2) }}</td>
                                             </tr>
                                             <tr class="bg-primary text-white">
                                                 <th colspan="2" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total</b></th>
@@ -74,14 +74,35 @@
                 </div>
             </div>
         </div>
+        <BankDetailsReport v-if="bankDetailsReport" :bank_order_data="bank_order_data" :start_date="start_date" :end_date="end_date"
+         :buyer="buyer" :total_value="bank_total" :bank="bank_name" @hideModal="bankDetailsReport = false" />
     </div>
 </template>
 
 <script>
+import BankDetailsReport from "./BankDetailsReport.vue";
 export default {
     name: "BFBuyerDetailsReport",
     props: ["bank_data","start_date","end_date","buyer","type","total_value"],
+    components: {
+        BankDetailsReport
+    },
+    data() {
+        return {
+            bankDetailsReport:false,
+            bank_order_data:[],
+            bank_total:0,
+            bank_name:""
+        }
+    },
     methods: {
+        viewReport(bank,value,order_data)
+        {
+            this.bank_order_data = order_data;
+            this.bank_name = bank;
+            this.bank_total = value;
+            this.bankDetailsReport = true;
+        },
         excelBankDownload() {
             var url =
                 "data:application/vnd.ms-excel," +

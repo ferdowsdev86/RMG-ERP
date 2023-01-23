@@ -166,15 +166,15 @@
                                             class="tax-input text-center tooltip-wrapper"
                                             :id="`style-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
                                             style="position:relative;cursor:pointer;">
-                                            <button type="button" hidden=""
+                                            <!-- <button type="button" hidden=""
                                                     :id="`modal-btn-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
                                                     class="btn btn-primary" data-toggle="modal"
                                                     :data-target="`#tax-modal-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`">
-                                            </button>
+                                            </button> -->
                                             <div class="modal fade"
                                                  :id="`tax-modal-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
                                                  data-backdrop="static" data-keyboard="false" tabindex="-1"
-                                                 aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                                                 aria-labelledby="staticBackdropLabel" aria-hidden="true" >
                                                 <div class="modal-dialog" style="min-width: 65%">
                                                     <div class="modal-content">
                                                         <button hidden="" type="button" class="modal-close"
@@ -585,7 +585,8 @@ export default {
         showTexModal(s, bomIndx, odIndx, dIndx, sIndx, tIndx) {
             // this.texModal = '';
             if (s.shade_id) {
-                $(`#modal-btn-${bomIndx}-${odIndx}-${dIndx}-${sIndx}-${tIndx}`).click()
+                // $(`#modal-btn-${bomIndx}-${odIndx}-${dIndx}-${sIndx}-${tIndx}`).click()
+                $(`#tax-modal-${bomIndx}-${odIndx}-${dIndx}-${sIndx}-${tIndx}`).appendTo("body").modal('show');
                 $('.tax-input').removeClass('bg-yellow')
                 $(`#style-${bomIndx}-${odIndx}-${dIndx}-${sIndx}-${tIndx}`).addClass('bg-yellow')
                 // this.texModal = dIndx + '-' + sIndx + '-' + tIndx;

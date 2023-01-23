@@ -690,6 +690,7 @@
                                                 <th scope="col">Item</th>
                                                 <th scope="col">Color</th>
                                                 <th scope="col">Size</th>
+                                                <th scope="col">Country</th>
                                                 <th scope="col">Tape Color</th>
                                                 <th scope="col">Length</th>
                                                 <th scope="col">PC Nine</th>
@@ -702,14 +703,14 @@
                                                 <th scope="col">PI QTY</th>
                                                 <th scope="col">UOM</th>
                                                 <th scope="col">PI VALUE</th>
-                                                <th scope="col" style="width: 100px">IMP VALUE</th>
+                                                <th scope="col" style="width: 110px">IMP VALUE</th>
                                                 <th scope="col">
                                                     Previous Imp Qty
                                                 </th>
                                                 <th scope="col">
                                                     Remaining qty
                                                 </th>
-                                                <th scope="col" style="width: 80px">
+                                                <th scope="col" style="width: 110px">
                                                     QTY
                                                 </th>
                                                 <!-- <th scope="col" style="width: 80px">
@@ -734,6 +735,9 @@
                                                 </td>
                                                 <td>
                                                     {{ pi_info_data.mr_product_size_name }}
+                                                </td>
+                                                <td>
+                                                    {{ pi_info_data.country_name }}
                                                 </td>
                                                 <td>
                                                     {{ pi_info_data.tape_color }}
@@ -773,8 +777,8 @@
                                                 </td>
                                                 <td>
                                                     <input type="number" @input="calculateTotalImpValue(pi_information)"
-                                                        v-model="pi_info_data.imp_value" class="form-control"
-                                                        autocomplete="off"
+                                                        v-model="pi_info_data.imp_value" class="p-0 form-control"
+                                                        style="width: 60px;    text-align: center;" autocomplete="off"
                                                         :readonly="pi_info_data.check ? false : true" />
                                                 </td>
                                                 <td>
@@ -789,8 +793,8 @@
                                                 </td>
                                                 <td>
                                                     <input type="number" @input="calculatePiInfo(pi_information)"
-                                                        v-model="pi_info_data.qty" class="form-control"
-                                                        autocomplete="off"
+                                                        v-model="pi_info_data.qty" class="p-0 form-control"
+                                                        autocomplete="off" style="width: 60px;    text-align: center;"
                                                         :readonly="pi_info_data.check ? false : true" />
                                                 </td>
                                                 <!-- <td>

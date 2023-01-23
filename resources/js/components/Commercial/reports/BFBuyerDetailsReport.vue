@@ -56,13 +56,14 @@
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Buyer</th>
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Order No.</th>
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Quantity</th>
-                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Delivery Date</th>
-                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;" v-if="type === 2">Exp Date</th>
+                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;" v-if="type === 2">Delivery Date</th>
+                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;" v-if="type === 2">Expected Receive Date</th>
                                         <!-- <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">FOB</th> -->
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;" v-if="type === 2">Value</th>
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;" v-if="type === 1">PO No.</th>
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;" v-if="type === 1">PO Quantity</th>
-                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;" v-if="type === 1">Exp Date</th>
+                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;" v-if="type === 1">PO Delivery Date</th>
+                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;" v-if="type === 1">Expected Receive Date</th>
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;" v-if="type === 1">Value</th>
                                     </tr>
                                     <template v-if="Object.values(order_data).length > 0">
@@ -73,12 +74,13 @@
                                                     <td style="border: 1px solid #dee2e6;">{{ data.buyer }}</td>
                                                     <td style="border: 1px solid #dee2e6;">{{ data.order_code }}</td>
                                                     <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ data.order_qty }}</td>
-                                                    <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ data.order_delivery_date }}</td>
+                                                    <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;"  v-if="type === 2">{{ data.order_delivery_date }}</td>
                                                     <td class="text-center" v-if="type === 2" style="border: 1px solid #dee2e6;"></td>
                                                     <!-- <td class="text-right">{{ data.order_fob }}</td> -->
                                                     <td class="text-right" v-if="type === 2" style="border: 1px solid #dee2e6;text-align: right;">$ {{ parseFloat(data.order_value).toFixed(2) }}</td>
                                                     <td v-if="type === 1" style="border: 1px solid #dee2e6;">{{ po.erp_po }}</td>
                                                     <td v-if="type === 1" class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_qty }}</td>
+                                                    <td v-if="type === 1" class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_delivery_date }}</td>
                                                     <td v-if="type === 1" class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.exp_date }}</td>
                                                     <td v-if="type === 1" class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{ parseFloat(po.po_value).toFixed(2) }}</td>
                                                 </tr>
@@ -89,7 +91,7 @@
                                                     <td style="border: 1px solid #dee2e6;">{{ data.buyer }}</td>
                                                     <td style="border: 1px solid #dee2e6;">{{ data.order_code }}</td>
                                                     <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ data.order_qty }}</td>
-                                                    <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ data.order_delivery_date }}</td>
+                                                    <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;"  v-if="type === 2">{{ data.order_delivery_date }}</td>
                                                     <td class="text-center" v-if="type === 2" style="border: 1px solid #dee2e6;text-align: center;">{{ data.exp_date }}</td>
                                                     <!-- <td class="text-right">{{ data.order_fob }}</td> -->
                                                     <td class="text-right"  v-if="type === 2" style="border: 1px solid #dee2e6;text-align: right;">$ {{ parseFloat(data.order_value).toFixed(2) }}</td>
@@ -107,7 +109,7 @@
                                     </template>
                                     <template v-else>
                                         <tr>
-                                            <td colspan="11" class="text-center text-danger"><b>No Data Found</b></td>
+                                            <td :colspan="type === 1 ? 9 : 7" class="text-center text-danger"><b>No Data Found</b></td>
                                         </tr>
                                     </template>
                                 </tbody>

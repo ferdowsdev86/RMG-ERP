@@ -123,14 +123,14 @@ class OrderPoBookingController extends Controller
             ->select('mr_booking_id', 'delivery_date as order_delivery_date', 'total_booking_qty as booking_qty', 'ref_date', 'category', 'booking_ref_id',
              'mr_buyer_b_id', 'booking_supplier_id', 'created_at', 'status','booking_status','pi_status')
             ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
-        if (!login_user_team()->isEmpty()) {
-            $data->where(function ($q) {
-                $q->whereIn("mr_team_id", login_user_team())->orWhere(
-                    "mr_team_id",
-                    null
-                );
-            });
-        }
+        // if (!login_user_team()->isEmpty()) {
+        //     $data->where(function ($q) {
+        //         $q->whereIn("mr_team_id", login_user_team())->orWhere(
+        //             "mr_team_id",
+        //             null
+        //         );
+        //     });
+        // }
         $data = $data->orderBy("id", "DESC")->get();
 
         $data = collect($data)
@@ -404,14 +404,14 @@ class OrderPoBookingController extends Controller
             ->select('mr_booking_id', 'delivery_date as order_delivery_date', 'total_booking_qty as booking_qty', 'ref_date', 'category', 'booking_ref_id',
             'mr_buyer_b_id', 'booking_supplier_id', 'created_at', 'status')
             ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
-        if (!login_user_team()->isEmpty()) {
-            $data->where(function ($q) {
-                $q->whereIn("mr_team_id", login_user_team())->orWhere(
-                    "mr_team_id",
-                    null
-                );
-            });
-        }
+        // if (!login_user_team()->isEmpty()) {
+        //     $data->where(function ($q) {
+        //         $q->whereIn("mr_team_id", login_user_team())->orWhere(
+        //             "mr_team_id",
+        //             null
+        //         );
+        //     });
+        // }
         $data = $data->orderBy("id", "DESC")->get();
         $data = collect($data)
             ->map(function ($q) use ($bookingDetails, $item) {

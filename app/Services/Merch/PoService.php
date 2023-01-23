@@ -380,11 +380,12 @@ class PoService
     {
         try {
             $shipEx = explode('Tracking', $page->getText());
-                
             if(strpos($page->getText(), 'ZS:') !== false || strpos($page->getText(), 'Z2:') !== false){
                 return 'Sea';
             }elseif(strpos($page->getText(), 'ZA:') !== false){
                 return 'Air';
+            }elseif(strpos($page->getText(), 'Z3:') !== false){
+                return 'Truck';
             }else{
                 if(isset($shipEx[1])){
                     $shipModeArray = array_filter(preg_split('/\r\n|\r|\n/', $shipEx[1]))??[];

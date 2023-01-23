@@ -2,13 +2,13 @@
 
 <table>
     <tbody>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="12"
                 style="text-transform: uppercase;font-weight: bold; font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
                 {{ "BILL OF LADING DRAFT" }}
             </td>
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style="font-weight: bold; font-size:9px;border:1px solid black;  background:#fff;text-align:center;text-transform: uppercase;">
                 {{ "SHIPPER (FULL NAME & ADDRESS)" }}
@@ -22,7 +22,7 @@
                 style=" font-size:9px;border-right:1px solid black;border-top:1px solid black;border-bottom:1px solid black;  background:#fff; text-align:left;text-transform: uppercase !important;">
                 {{$export['export']->bl_no??null}}</td>
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style="border-top:1px solid black; font-size:9px;border-right:1px solid black; border-left:1px solid black;  background:#fff;text-align:left; vertical-align: middle !important;">
                 <p>{{$export['export']->hr_unit_name??null}}</p>
@@ -31,7 +31,7 @@
             <td colspan="6" rowspan="1" style="border:1px solid black;">
             </td>
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="2"
                 style="border-bottom:1px solid black; font-size:9px;border-right:1px solid black; border-left:1px solid black;  background:#fff;text-align:left; vertical-align: middle !important;">
 
@@ -43,7 +43,7 @@
                 {{"EXPORT REFERENCES"}}</td>
 
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
 
             <td colspan="3" rowspan="1"
                 style="border-top:1px solid black; border-left:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
@@ -53,7 +53,7 @@
                 {{(string)$export['export']->invoice_no??null}}</td>
 
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style="font-weight: bold;font-size:9px;border:1px solid black;  background:#fff;text-align:center;text-transform: uppercase;">
 
@@ -68,7 +68,7 @@
                 {{$export['export']->invoice_date}}</td>
 
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style="border-top:1px solid black; font-size:9px;border-right:1px solid black; border-left:1px solid black;  background:#fff;text-align:left; vertical-align: middle !important;">
                 <p>{{"TO THE ORDER OF"}}</p>
@@ -81,7 +81,7 @@
                 style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
                 {{ $export['export']->exp_no }}</td>
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style="font-size:9px;border-right:1px solid black; border-left:1px solid black;  background:#fff;text-align:left; vertical-align: middle !important;">
                 <p>{{$export['export']->bank_name}}</p>
@@ -94,7 +94,7 @@
                 style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
                 {{date('d-m-Y',strTotime($export['export']->exp_date))??null}}</td>
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="2"
                 style="font-size:9px;border-right:1px solid black; border-left:1px solid black; border-bottom:1px solid black; background:#fff;text-align:left; vertical-align: middle !important;">
                 <p>{{$export['export']->bank_branch_address??null}}</p>
@@ -107,7 +107,7 @@
                 style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
                 {{$export['export']->lc_contract_no??null}}</td>
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
 
             <td colspan="3" rowspan="1"
                 style="border-top:1px solid black; border-left:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
@@ -116,7 +116,7 @@
                 style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
                 {{date('d-m-Y',strTotime($export['export']->contract_issue_date))??null}}</td>
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style="font-weight: bold;font-size:9px;border:1px solid black;  background:#fff;text-align:center;text-transform: uppercase;">
 
@@ -131,7 +131,7 @@
                 {{ $export['export']->shipping_bill_no??null }}</td>
 
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="2"
                 style="border:1px solid black; font-size:9px;border-right:1px solid black; background:#fff;text-align:left; vertical-align: middle !important;">
                 <p>{{ $export['export']->delivery_address??'' }}</p>
@@ -144,13 +144,13 @@
                 style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
                 {{date('d-m-Y',strTotime($export['export']->shipping_bill_date))??null}}</td>
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
 
             <td colspan="6" rowspan="1"
                 style="border:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
             </td>
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style="font-weight: bold;font-size:9px;border:1px solid black;  background:#fff;text-align:center;text-transform: uppercase;">
                 NOTIFY PARTY:
@@ -163,9 +163,9 @@
 
         </tr>
 
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
-                style="font-size:9px;border:1px solid black;  background:#fff;text-align:center;text-transform: uppercase;">
+                style="vertical-align: initial!important;font-size:9px;border:1px solid black;  background:#fff;text-align:center;text-transform: uppercase;">
                 {{$export['export']->notify_party->first()->address ??''}}
             </td>
 
@@ -179,7 +179,7 @@
 
         </tr>
 
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
                 PRE-CARRIGE BY</td>
@@ -190,7 +190,7 @@
                 style=" font-size:11px; border-right:1px solid black;  border-bottom:1px solid black;background:#fff; text-align:left;">
                 SPECIAL INSTRUCTION</td>
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
                 {{$export['export']->feeder_vessel??''}} V-{{ $export['export']->feeder_voyage_no }}</td>
@@ -203,7 +203,7 @@
                     {{$export['export']->ship_company_name??''}}</p>
             </td>
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
                 OCEAN VESSEL / VOYAGE NO</td>
@@ -212,7 +212,7 @@
                 PORT OF LOADING</td>
 
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
                 {{$export['export']->mother_vessel??''}} V-{{ $export['export']->mother_voyage_no }}</td>
@@ -221,7 +221,7 @@
                 {{$export['export']->port_of_loading??''}}</td>
 
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
                 PORT OF DISCHARGE</td>
@@ -230,7 +230,7 @@
                 PORT OF DELIVERY</td>
 
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
                 {{$export['export']->port_name??''}}</td>
@@ -239,7 +239,7 @@
                 {{$export['export']->port_name??''}}</td>
 
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:center;">
                 SHIPPING MARKS</td>
@@ -257,7 +257,7 @@
                 {{"(CBM)"}}</td>
 
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
                 <p></p>
@@ -285,7 +285,7 @@
             </td>
 
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style=" font-size:11pxborder-left:1px solid black; border-right:1px solid black; border-left:1px solid black; background:#fff; text-align:left;">
 
@@ -315,7 +315,7 @@
 
         </tr>
         @foreach ($export['export']->po_info as $key => $po)
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
 
@@ -345,7 +345,7 @@
 
         </tr>
         @endforeach
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
 
@@ -362,7 +362,7 @@
                 style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;"></td>
 
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
 
@@ -388,7 +388,7 @@
             </td>
 
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:center;">
                 CONTAINER NO</td>
@@ -409,7 +409,7 @@
                 {{"(CBM)"}}</td>
 
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:center;">
                 {{$export['export']->container_no??''}}</td>
@@ -433,14 +433,14 @@
             </td>
 
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="12" rowspan="1"
                 style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:center;">
                 FREIGHT: {{$export['export']->feeder_mode??''}}</td>
 
 
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="12" rowspan="1"
                 style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:center;">
                 <p>ORIGINAL B/L ISSUE</p>
@@ -449,7 +449,7 @@
 
 
         </tr>
-        <tr style="vertical-align: baseline;">
+        <tr valign="middle">
             <td colspan="12" rowspan="1"
                 style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
                 <p style="border-botom:1px solid black !important;text-align: left;">SHIPPED ON BOARD</p>
@@ -468,3 +468,6 @@
 </table>
 
 </html>
+@php
+    // dd('fuad');
+@endphp

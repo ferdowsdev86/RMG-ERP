@@ -585,8 +585,7 @@
 
                 if(shrinkage !== 0 && beforeType !== 0)
                 {
-                    //shrinkageGroup = (parseFloat(avg) - parseFloat(actWidth))/parseFloat(beforeType);
-                    shrinkageGroup = ((parseFloat(beforeType) - parseFloat(avg))/parseFloat(beforeType))*100;
+                    shrinkageGroup = ((parseFloat(avg) - parseFloat(beforeType))/parseFloat(beforeType))*100;
                 }
 
                 item['shrinkage_'+type] = parseFloat(shrinkageGroup).toFixed(2) + ' %';
@@ -615,7 +614,7 @@
                 if(shrinkage !== 0 && beforeType !== 0)
                 {
                     //shrinkageGroup = (parseFloat(avg) - parseFloat(actWidth))/parseFloat(beforeType);
-                    shrinkageGroup = ((parseFloat(beforeType) - parseFloat(avg))/parseFloat(beforeType))*100;
+                    shrinkageGroup = ((parseFloat(avg) - parseFloat(beforeType))/parseFloat(beforeType))*100;
                 }
 
                 item['shrinkage_'+type] = parseFloat(shrinkageGroup).toFixed(2) + ' %';

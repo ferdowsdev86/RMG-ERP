@@ -67,42 +67,44 @@ class BillOfLadingExport extends DefaultValueBinder implements FromView, WithHea
         return [
 
             AfterSheet::class    => function (AfterSheet $event) {
-                $export = $this->data;
-                $event->sheet->getDelegate()->getRowDimension('1')->setRowHeight(25);
-                $also_notify_row_span = count($export['export']->also_notify_party);
-                $notify_row_span = 30 * $also_notify_row_span;
-                $po_size = count($export['export']->po_info);
-                $staffing_location_alignment = "D" . ($po_size + 28) . ":K" . ($po_size + 28);
-                $container_alignment_first_row = "A" . ($po_size + 29) . ":K" . ($po_size + 29);
-                $container_alignment_second_row = "A" . ($po_size + 30) . ":K" . ($po_size + 30);
-                // dd($staffing_location_alignment);
-                // $event->sheet->setSize('A13', 500, 50);
-                $event->sheet->getDelegate()->getRowDimension('13')->setRowHeight(50);
-                $event->sheet->getDelegate()->getRowDimension('14')->setRowHeight(20);
-                $event->sheet->getDelegate()->getRowDimension('15')->setRowHeight($notify_row_span == 0 ? 60 : $notify_row_span);
-                $event->sheet->getDelegate()->getRowDimension('25')->setRowHeight(60);
-                $event->sheet->getDelegate()->getRowDimension('26')->setRowHeight(20);
-                $event->sheet->getDelegate()->getRowDimension($po_size + 27)->setRowHeight(50);
-                $event->sheet->getDelegate()->getRowDimension($po_size + 28)->setRowHeight(90);
-                $event->sheet->getDelegate()->getRowDimension($po_size + 29)->setRowHeight(20);
-                $event->sheet->getDelegate()->getRowDimension($po_size + 30)->setRowHeight(50);
-                $event->sheet->getDelegate()->getRowDimension($po_size + 31)->setRowHeight(20);
-                $event->sheet->getDelegate()->getRowDimension($po_size + 32)->setRowHeight(30);
-                $event->sheet->getDelegate()->getRowDimension($po_size + 33)->setRowHeight(30);
-                $event->sheet->getDelegate()->getStyle('H19')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
-                $event->sheet->getDelegate()->getStyle('A25:C25')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
-                $event->sheet->getDelegate()->getStyle('D25')->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
-                $event->sheet->getDelegate()->getStyle('D25:K25')->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
-                $event->sheet->getDelegate()->getStyle($staffing_location_alignment)->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
-                $event->sheet->getDelegate()->getStyle($container_alignment_first_row)->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
-                $event->sheet->getDelegate()->getStyle($container_alignment_second_row)->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
-                $event->sheet->getDelegate()->getRowDimension('33')->setRowHeight(30);
+                // $export = $this->data;
+                // $event->sheet->getDelegate()->getRowDimension('1')->setRowHeight(25);
+                // $also_notify_row_span = count($export['export']->also_notify_party);
+                // $notify_row_span = 30 * $also_notify_row_span;
+                // $po_size = count($export['export']->po_info);
+                // $staffing_location_alignment = "D" . ($po_size + 28) . ":K" . ($po_size + 28);
+                // $container_alignment_first_row = "A" . ($po_size + 29) . ":K" . ($po_size + 29);
+                // $container_alignment_second_row = "A" . ($po_size + 30) . ":K" . ($po_size + 30);
+                // // dd($staffing_location_alignment);
+                // // $event->sheet->setSize('A13', 500, 50);
+                // // dd($po_size);
+                // // $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(50);
+                // $event->sheet->getDelegate()->getRowDimension('13')->setRowHeight(50);
+                // $event->sheet->getDelegate()->getRowDimension('14')->setRowHeight(20);
+                // $event->sheet->getDelegate()->getRowDimension('15')->setRowHeight($notify_row_span == 0 ? 60 : $notify_row_span);
+                // // $event->sheet->getDelegate()->getRowDimension('25')->setRowHeight(60);
+                // // $event->sheet->getDelegate()->getRowDimension('26')->setRowHeight(20);
+                // $event->sheet->getDelegate()->getRowDimension($po_size + 27)->setRowHeight(50);
+                // $event->sheet->getDelegate()->getRowDimension($po_size + 28)->setRowHeight(90);
+                // $event->sheet->getDelegate()->getRowDimension($po_size + 29)->setRowHeight(20);
+                // $event->sheet->getDelegate()->getRowDimension($po_size + 30)->setRowHeight(50);
+                // $event->sheet->getDelegate()->getRowDimension($po_size + 31)->setRowHeight(20);
+                // $event->sheet->getDelegate()->getRowDimension($po_size + 32)->setRowHeight(30);
+                // $event->sheet->getDelegate()->getRowDimension($po_size + 33)->setRowHeight(30);
+                // $event->sheet->getDelegate()->getStyle('H19')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
+                // $event->sheet->getDelegate()->getStyle('A25:C25')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
+                // $event->sheet->getDelegate()->getStyle('D25')->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
+                // $event->sheet->getDelegate()->getStyle('D25:K25')->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
+                // $event->sheet->getDelegate()->getStyle($staffing_location_alignment)->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
+                // $event->sheet->getDelegate()->getStyle($container_alignment_first_row)->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
+                // $event->sheet->getDelegate()->getStyle($container_alignment_second_row)->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
+                // $event->sheet->getDelegate()->getRowDimension('33')->setRowHeight(30);
+
+                // $event->sheet->getDelegate()->getStyle('A2:W2')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
 
 
 
-
-
-                // $event->sheet->getDelegate()->getColumnDimension('A')->setWidth(50);
+                // // $event->sheet->getDelegate()->getColumnDimension('A')->setWidth(50);
 
 
             },

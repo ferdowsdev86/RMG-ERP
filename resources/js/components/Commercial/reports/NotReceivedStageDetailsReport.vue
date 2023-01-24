@@ -77,7 +77,7 @@
                                                 <td style="border: 1px solid #dee2e6;">{{ po.br4 ? po.br4 : po.febric_code }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.vsl_sail }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_dt }}</td>
-                                                <td class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{ parseFloat(data.po_value).toFixed(2) }}</td>
+                                                <td class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{ parseFloat(po.po_value).toFixed(2) }}</td>
                                             </tr>
                                         </template>
 

@@ -1501,16 +1501,6 @@ class ReportBuilderController extends Controller
         ->whereRaw("to_char(order_po_info.po_gdd + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])
         ->get();
 
-        // dd(DB::connection('oracle')
-        // ->table('EXPORT01B')
-        // ->leftjoin('order_po_info','EXPORT01B.po_code','order_po_info.po_code')
-        // ->leftJoin('mbm_order','order_po_info.mbm_order','mbm_order.mbm_order')
-        // ->leftJoin('BYER_PAYMENT_PLAN','mbm_order.byr','BYER_PAYMENT_PLAN.buyer_name')
-        // ->select('EXPORT01B.fno','EXPORT01B.invno','EXPORT01B.invdt','EXPORT01B.mbm_order','EXPORT01B.po_code','order_po_info.po_nbr',
-        // DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT01B.fno, '_'), EXPORT01B.invno), '_'),to_char(EXPORT01B.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"))
-        // ->whereRaw("to_char(order_po_info.po_gdd + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])
-        // ->get());
-
         $received = DB::connection('oracle')->table('EXPORT123')
             ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
             ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
@@ -1578,17 +1568,6 @@ class ReportBuilderController extends Controller
         $oracle_po_orders = collect($oracle_po_orders)->merge($expected);
 
 
-
-        // dd(collect($oracle_po_orders)->pluck('fno_invno_invdt')->unique()->all());
-        // ->map(function($q) use ($po_data){
-        //     dd($po_data[$q->fno_invno_invdt]);
-        //     $po = isset($po_data[$q->fno_invno_invdt]) ? $po_data[$q->fno_invno_invdt][0] : [];
-        //     $q->po_code = $po ? $po->po_code : "";
-        //     $q->po_no = $po ? $po->po_nbr : "";
-        //     $q->order_code = $po ? $po->mbm_order : "";
-        //     return $q;
-        // });
-
         // dd($commercial_po_codes);
         $comm_po = DB::connection('oracle')->table('order_po_info as po')
         ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing',
@@ -1653,14 +1632,24 @@ class ReportBuilderController extends Controller
                     }
                 }
             }
-
-            $comm_po = collect($comm_po)->whereNotIn('po_code',$commercial_po_codes)
-            ->whereBetween('expected_date',[$from_date,$to_date])
-            ->map(function($q) use ($mr_order_entries){
-                $q->order_fob = $q->erp_id ?  (isset($mr_order_entries[$q->erp_id]) ? $mr_order_entries[$q->erp_id] : 0) : 0;
-                $q->po_value = $q->qty * $q->order_fob;
-                return $q;
-            });
+            // if($from_date == '2023-02-01'){
+                $comm_po_list = collect($comm_po)->whereNotIn('po_code',$commercial_po_codes)
+                ->whereBetween('expected_date',[$from_date,$to_date])
+                ->map(function($q) use ($mr_order_entries){
+                    $q->order_fob = $q->erp_id ?  (isset($mr_order_entries[$q->erp_id]) ? $mr_order_entries[$q->erp_id] : 0) : 0;
+                    $q->po_value = $q->qty * $q->order_fob;
+                    return $q;
+                });
+                // dd(
+                //             collect($received)->whereBetween('expected_dt',[$from_date,$to_date])->sum('ram'),
+                //             collect($transit)->whereBetween('expected_dt',[$from_date,$to_date])->sum('value'),
+                //             collect($expected)->whereBetween('expected_dt',[$from_date,$to_date])->sum('value'),
+                //             collect($exp_orders)->whereBetween('exp_date',[$from_date,$to_date])->sum('order_value'),
+                //             collect($comm_po)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_value'),
+                //             $expected_receive_amount
+                //         );
+                // dd(collect($comm_po)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_value'));
+            // }
 
 
             $planed_exp_qty = $fob_value = 0;
@@ -1679,15 +1668,18 @@ class ReportBuilderController extends Controller
             $expected_receive_amount += count($expected) > 0 ? collect($expected)->whereBetween('expected_dt',[$from_date,$to_date])->sum('value') : 0;
 
             $expected_receive_amount += count($exp_orders) > 0 ? collect($exp_orders)->whereBetween('exp_date',[$from_date,$to_date])->sum('order_value') : 0;
-            $expected_receive_amount += count($comm_po) > 0 ? collect($comm_po)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_value') : 0;
-            // dd(
-            //     collect($received)->whereBetween('expected_dt',[$from_date,$to_date])->sum('ram'),
-            //     collect($transit)->whereBetween('expected_dt',[$from_date,$to_date])->sum('value'),
-            //     collect($expected)->whereBetween('expected_dt',[$from_date,$to_date])->sum('value'),
-            //     collect($exp_orders)->whereBetween('exp_date',[$from_date,$to_date])->sum('order_value'),
-            //     collect($comm_po)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_value'),
-            //     $expected_receive_amount
-            // );
+            $expected_receive_amount += count($comm_po_list) > 0 ? collect($comm_po_list)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_value') : 0;
+            // if($from_date == '2023-02-01'){
+            //     dd(
+            //         collect($received)->whereBetween('expected_dt',[$from_date,$to_date])->sum('ram'),
+            //         collect($transit)->whereBetween('expected_dt',[$from_date,$to_date])->sum('value'),
+            //         collect($expected)->whereBetween('expected_dt',[$from_date,$to_date])->sum('value'),
+            //         collect($exp_orders)->whereBetween('exp_date',[$from_date,$to_date])->sum('order_value'),
+            //         collect($comm_po_list)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_value'),
+            //         $expected_receive_amount
+            //     );
+            // }
+
             $btb_payable_amount        = isset($bnk_btb_dad[date('Y-m',strtotime($from_date))]) ? $bnk_btb_dad[date('Y-m',strtotime($from_date))]->btb_liability : 0;
             $oracle_btb_payable_amount = count($payable_amount) > 0 ? collect($payable_amount)->whereBetween('due_date',[$from_date,$to_date])->sum('btb_due') : 0;
             $expense_amount            =  isset($bnk_btb_dad[date('Y-m',strtotime($from_date))]) ? $bnk_btb_dad[date('Y-m',strtotime($from_date))]->expense : 0;

@@ -1490,12 +1490,26 @@ class ReportBuilderController extends Controller
         // // ->where('EXPORT123.byr','LVI')
         // ->get();
 
-        $po_data = collect(DB::connection('oracle')
+
+        $po_data = DB::connection('oracle')
         ->table('EXPORT01B')
         ->leftjoin('order_po_info','EXPORT01B.po_code','order_po_info.po_code')
+        ->leftJoin('mbm_order','order_po_info.mbm_order','mbm_order.mbm_order')
+        ->leftJoin('BYER_PAYMENT_PLAN','mbm_order.byr','BYER_PAYMENT_PLAN.buyer_name')
         ->select('EXPORT01B.fno','EXPORT01B.invno','EXPORT01B.invdt','EXPORT01B.mbm_order','EXPORT01B.po_code','order_po_info.po_nbr',
         DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT01B.fno, '_'), EXPORT01B.invno), '_'),to_char(EXPORT01B.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"))
-        ->get())->groupBy('fno_invno_invdt');
+        ->whereRaw("to_char(order_po_info.po_gdd + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])
+        ->get();
+
+        // dd(DB::connection('oracle')
+        // ->table('EXPORT01B')
+        // ->leftjoin('order_po_info','EXPORT01B.po_code','order_po_info.po_code')
+        // ->leftJoin('mbm_order','order_po_info.mbm_order','mbm_order.mbm_order')
+        // ->leftJoin('BYER_PAYMENT_PLAN','mbm_order.byr','BYER_PAYMENT_PLAN.buyer_name')
+        // ->select('EXPORT01B.fno','EXPORT01B.invno','EXPORT01B.invdt','EXPORT01B.mbm_order','EXPORT01B.po_code','order_po_info.po_nbr',
+        // DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT01B.fno, '_'), EXPORT01B.invno), '_'),to_char(EXPORT01B.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"))
+        // ->whereRaw("to_char(order_po_info.po_gdd + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])
+        // ->get());
 
         $received = DB::connection('oracle')->table('EXPORT123')
             ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
@@ -1561,14 +1575,21 @@ class ReportBuilderController extends Controller
         ->whereRaw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])
         ->get();
         $oracle_po_orders = collect($received)->merge($transit);
-        $oracle_po_orders = collect($oracle_po_orders)->merge($expected)->map(function($q) use ($po_data){
-            $po = isset($po_data[$q->fno_invno_invdt]) ? $po_data[$q->fno_invno_invdt][0] : [];
-            $q->po_code = $po ? $po->po_code : "";
-            $q->po_no = $po ? $po->po_nbr : "";
-            $q->order_code = $po ? $po->mbm_order : "";
-            return $q;
-        });
+        $oracle_po_orders = collect($oracle_po_orders)->merge($expected);
 
+
+
+        // dd(collect($oracle_po_orders)->pluck('fno_invno_invdt')->unique()->all());
+        // ->map(function($q) use ($po_data){
+        //     dd($po_data[$q->fno_invno_invdt]);
+        //     $po = isset($po_data[$q->fno_invno_invdt]) ? $po_data[$q->fno_invno_invdt][0] : [];
+        //     $q->po_code = $po ? $po->po_code : "";
+        //     $q->po_no = $po ? $po->po_nbr : "";
+        //     $q->order_code = $po ? $po->mbm_order : "";
+        //     return $q;
+        // });
+
+        // dd($commercial_po_codes);
         $comm_po = DB::connection('oracle')->table('order_po_info as po')
         ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing',
         DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
@@ -1577,22 +1598,16 @@ class ReportBuilderController extends Controller
         // ->where('po.po_gdd','>=',$from_start_date)
         ->whereRaw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])
         ->where('po.qty','<>',0)
-        // ->whereNotIn('po_code',collect($oracle_po_orders)->pluck('po_code')->filter()->unique()->all())
+        // ->when(count($commercial_po_codes) > 0,function($q) use ($commercial_po_codes){
+        //     $q->whereNotIn('po_code',$commercial_po_codes);
+        // })
         // ->where('o.byr','LVI')
         ->get();
-
-        // dd(collect($oracle_po_orders)->pluck('po_code')->filter()->unique()->all());
 
         $mr_order_entries = DB::table('mr_order_entry as o')
         ->leftJoin('mr_order_bom_other_costing as bm','o.order_id','bm.mr_order_entry_order_id')
         ->whereIn('o.order_id',collect($comm_po)->pluck('erp_id')->unique()->all())
         ->pluck('bm.agent_fob','o.order_id');
-
-        // $comm_po = collect($comm_po)->map(function($q) use ($mr_order_entries){
-        //     $q->order_fob = $q->erp_id ?  (isset($mr_order_entries[$q->erp_id]) ? $mr_order_entries[$q->erp_id] : 0) : 0;
-        //     $q->po_value = $q->qty * $q->order_fob;
-        //     return $q;
-        // });
 
         //////////////////////////////
 
@@ -1623,13 +1638,30 @@ class ReportBuilderController extends Controller
                 $to_date = $toDate->format('Y-m-d');
             }
 
-            $comm_po = collect($comm_po)->whereNotIn('po_code',collect($oracle_po_orders)
-            ->whereBetween('expected_dt',[$from_date,$to_date])->pluck('po_code')->filter()->unique()->all())
+            $commercial_po_codes = [];
+            $oracle_data = collect($oracle_po_orders)->whereBetween('expected_dt',[$from_date,$to_date])->pluck('fno_invno_invdt')->unique()->all();
+            foreach ($oracle_data as $value) {
+                $po = collect($po_data)->where('fno_invno_invdt',$value);
+                if($po->count() > 0)
+                {
+                    $poCode = $po->pluck('po_code')->filter()->unique()->values()->all();
+                    if(count($poCode) > 0)
+                    {
+                        foreach ($poCode as $code) {
+                            $commercial_po_codes[] = $code;
+                        }
+                    }
+                }
+            }
+
+            $comm_po = collect($comm_po)->whereNotIn('po_code',$commercial_po_codes)
+            ->whereBetween('expected_date',[$from_date,$to_date])
             ->map(function($q) use ($mr_order_entries){
                 $q->order_fob = $q->erp_id ?  (isset($mr_order_entries[$q->erp_id]) ? $mr_order_entries[$q->erp_id] : 0) : 0;
                 $q->po_value = $q->qty * $q->order_fob;
                 return $q;
             });
+
 
             $planed_exp_qty = $fob_value = 0;
             $planed_exp_qty += count($erp_orders_without_po) > 0 ? collect($erp_orders_without_po)->whereBetween('order_delivery_date',[$from_date,$to_date])->sum('order_qty') : 0;
@@ -1714,12 +1746,16 @@ class ReportBuilderController extends Controller
             $buyers = buyer_by_id();
             $from_start_date = '2022-10-01';
 
-            $po_data = collect(DB::connection('oracle')
+            $po_data = DB::connection('oracle')
             ->table('EXPORT01B')
             ->leftjoin('order_po_info','EXPORT01B.po_code','order_po_info.po_code')
-            ->select('EXPORT01B.fno','EXPORT01B.invno','EXPORT01B.invdt','EXPORT01B.mbm_order','EXPORT01B.po_code','order_po_info.po_nbr','order_po_info.qty',
+            ->leftJoin('mbm_order','order_po_info.mbm_order','mbm_order.mbm_order')
+            ->leftJoin('BYER_PAYMENT_PLAN','mbm_order.byr','BYER_PAYMENT_PLAN.buyer_name')
+            ->select('EXPORT01B.fno','EXPORT01B.invno','EXPORT01B.invdt','EXPORT01B.mbm_order',
+            'EXPORT01B.po_code','order_po_info.po_nbr','EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS value"),
             DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT01B.fno, '_'), EXPORT01B.invno), '_'),to_char(EXPORT01B.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"))
-            ->get())->groupBy('fno_invno_invdt');
+            ->whereRaw("to_char(order_po_info.po_gdd + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
+            ->get();
 
             $received = DB::connection('oracle')->table('EXPORT123')
             ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
@@ -1737,8 +1773,27 @@ class ReportBuilderController extends Controller
             ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
             ->get();
 
+            $received_po = DB::connection('oracle')->table('EXPORT123')
+            ->leftJoin('EXPORT01B', function($q) {
+                $q->on('EXPORT01B.fno', 'EXPORT123.fno')
+                  ->on('EXPORT01B.invno','EXPORT123.invno' )
+                  ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
+            })
+            ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+            ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.ram AS value','EXPORT123.bsd','EXPORT123.rdt',
+           'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
+            DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
+            DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+            DB::raw("to_char(EXPORT123.rdt,'yyyy-mm-dd') AS expected_dt"),
+            DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
+            'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
+            )
+            ->whereNotNull('EXPORT123.vsl_sail')
+            ->whereNotNull('EXPORT123.rdt')
+            ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
+            ->get();
 
-
+            // dd(collect($received_po)->where('fno_invno_invdt','CB467_224127_2022_11_22'));
             $transit = DB::connection('oracle')->table('EXPORT123')
             ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
             ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
@@ -1753,8 +1808,32 @@ class ReportBuilderController extends Controller
             ->whereNull('EXPORT123.rdt')
             ->whereRaw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
             ->get();
+
+            $transit_po = DB::connection('oracle')->table('EXPORT123')
+            ->leftJoin('EXPORT01B', function($q) {
+                $q->on('EXPORT01B.fno', 'EXPORT123.fno')
+                  ->on('EXPORT01B.invno','EXPORT123.invno' )
+                  ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
+            })
+            ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+            ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
+            'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
+            DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
+            DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+            DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_dt"),
+            DB::raw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_fty_date"),
+            DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
+            'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
+            )
+            ->whereNotNull('EXPORT123.vsl_sail')
+            ->whereNull('EXPORT123.rdt')
+            ->whereRaw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
+            ->get();
+
+
             $transit_one_data = $transit;
             $transit_two_data = collect([]);
+            $transit_two_po = collect([]);
 
             $transit_one_total = collect($transit)->sum('value');
             $transit_two_total = 0;
@@ -1770,6 +1849,27 @@ class ReportBuilderController extends Controller
                 DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_dt"),
                 DB::raw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_fty_date"),
                 DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
+                )
+                ->whereNotIn('EXPORT123.byr',['DBN','JCP'])
+                ->whereNotNull('EXPORT123.vsl_sail')
+                ->whereNull('EXPORT123.rdt')
+                ->whereRaw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') < ?",[$start_date])
+                ->get();
+                $transit_two_po = DB::connection('oracle')->table('EXPORT123')
+                ->leftJoin('EXPORT01B', function($q) {
+                    $q->on('EXPORT01B.fno', 'EXPORT123.fno')
+                      ->on('EXPORT01B.invno','EXPORT123.invno' )
+                      ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
+                })
+                ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+                ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
+                'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
+                DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
+                DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+                DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_dt"),
+                DB::raw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_fty_date"),
+                DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
+                'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
                 )
                 ->whereNotIn('EXPORT123.byr',['DBN','JCP'])
                 ->whereNotNull('EXPORT123.vsl_sail')
@@ -1796,18 +1896,46 @@ class ReportBuilderController extends Controller
             ->whereNull('EXPORT123.vsl_sail')
             ->whereRaw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
             ->get();
+            $expected_po = DB::connection('oracle')->table('EXPORT123')
+            ->leftJoin('EXPORT01B', function($q) {
+                $q->on('EXPORT01B.fno', 'EXPORT123.fno')
+                  ->on('EXPORT01B.invno','EXPORT123.invno' )
+                  ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
+            })
+            ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+            ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
+           'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
+           DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
+            DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+            DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
+            DB::raw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_dt"),
+            DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
+            'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
+            )
+            ->whereNotNull('EXPORT123.ex_fty')
+            ->whereNotNull('EXPORT123.invdt')
+            ->whereNull('EXPORT123.vsl_sail')
+            ->whereRaw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
+            ->get();
 
             $oracle_po_orders = collect($received)->merge($transit);
-            $oracle_po_orders = collect($oracle_po_orders)->merge($expected)->map(function($q) use ($po_data){
-                $po = isset($po_data[$q->fno_invno_invdt]) ? $po_data[$q->fno_invno_invdt][0] : [];
-                $q->po_code = $po ? $po->po_code : "";
-                $q->erp_po = $po ? $po->po_nbr : "";
-                $q->po_qty = $po ? $po->qty : "";
-                $q->po_value = $q->value;
-                $q->exp_date = $q->expected_dt;
-                $q->order_code = $po ? $po->mbm_order : "";
-                return $q;
-            });
+            $oracle_po_orders = collect($oracle_po_orders)->merge($expected);
+
+            $commercial_po_codes = [];
+            $oracle_data = collect($oracle_po_orders)->pluck('fno_invno_invdt')->unique()->all();
+            foreach ($oracle_data as $value) {
+                $po = collect($po_data)->where('fno_invno_invdt',$value);
+                if($po->count() > 0)
+                {
+                    $poCode = $po->pluck('po_code')->filter()->unique()->values()->all();
+                    if(count($poCode) > 0)
+                    {
+                        foreach ($poCode as $code) {
+                            $commercial_po_codes[] = $code;
+                        }
+                    }
+                }
+            }
 
 
             $comm_po = DB::connection('oracle')->table('order_po_info as po')
@@ -1819,7 +1947,10 @@ class ReportBuilderController extends Controller
             // ->where('po.po_gdd','>=',$from_start_date)
             ->whereRaw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
             ->where('po.qty','<>',0)
-            ->whereNotIn('po_code',collect($oracle_po_orders)->pluck('po_code')->filter()->unique()->all())
+            ->when(count($commercial_po_codes) > 0,function($q) use ($commercial_po_codes){
+                $q->whereNotIn('po_code',$commercial_po_codes);
+            })
+            // ->whereNotIn('po_code',collect($oracle_po_orders)->pluck('po_code')->filter()->unique()->all())
             // ->where('o.byr','LVI')
             ->get();
 
@@ -1855,8 +1986,6 @@ class ReportBuilderController extends Controller
                 }
                 return $q;
             });
-
-
 
             $mbm_order = DB::connection('oracle')->table('mbm_order as o')
             ->select('o.*','b.ageing',DB::raw("to_char(o.gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as exp_date"))
@@ -1918,75 +2047,65 @@ class ReportBuilderController extends Controller
             //Transit
             $total_qty  += count($expected) > 0 ? collect($expected)->sum('po_qty') : 0;
 
-
             $total_qty  += count($exp_orders) > 0 ? collect($exp_orders)->whereBetween('exp_date',[$from_date,$to_date])->sum('order_qty') : 0;
             $total_qty  += count($comm_po) > 0 ? collect($comm_po)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_qty') : 0;
 
             $orders = collect([]);
-            $bank_adivese_stage_orders = collect([]);
+            $bank_advise_stage_orders = collect([]);
             $not_received_stage_orders = collect([]);
+            $not_received_stage_one_orders = collect([]);
+            $not_received_stage_two_orders = collect([]);
             $transit_stage_orders = collect([]);
             if(count($received) > 0)
             {
 
-                $bank_adivese_stage_orders = collect($received)->groupBy('order_code')->map(function($q) use ($oracle_buyer){
-                    return (object)[
-                        'order_code' => count($q) > 0 ? collect($q)->first()->order_code : "",
-                        'order_qty' => collect($q)->sum('po_qty'),
-                        'order_fob' => '',
-                        'buyer' => isset($oracle_buyer[collect($q)->first()->byr]) ? $oracle_buyer[collect($q)->first()->byr] : collect($q)->first()->byr,
-                        'order_value' => collect($q)->sum('value'),
-                        'order_delivery_date' => '',
-                        'exp_date'  => '',
-                        'po_list'  => collect($q)->sortBy('exp_date')->values(),
-                        'total_po'  => collect($q)->count(),
-                        'background' => 'white',
-                        'bg_color' => 'white'
-                    ];
+                $bank_advise_stage_orders = collect($received)->map(function($q) use ($received_po){
+                    $po_list = collect($received_po)->where('fno_invno_invdt',$q->fno_invno_invdt);
+                    $q->po_list = $po_list;
+                    $q->po_value = $po_list->count() > 0 ? $po_list->sum('po_value') : 0;
+                    $q->inv_val_diff =  $q->po_value - $q->value;
+                    return $q;
                 })->values();
 
-                $orders = $orders->merge($bank_adivese_stage_orders);
+                // $orders = $orders->merge($bank_advise_stage_orders);
             }
-            if(count($transit) > 0)
+            if(count($transit_one_data) > 0)
             {
 
-                $not_received_stage_orders = collect($transit)->groupBy('order_code')->map(function($q) use ($oracle_buyer){
-                    return (object)[
-                        'order_code' => count($q) > 0 ? collect($q)->first()->order_code : "",
-                        'order_qty' => collect($q)->sum('po_qty'),
-                        'order_fob' => '',
-                        'buyer' => isset($oracle_buyer[collect($q)->first()->byr]) ? $oracle_buyer[collect($q)->first()->byr] : collect($q)->first()->byr,
-                        'order_value' => collect($q)->sum('value'),
-                        'order_delivery_date' => "",
-                        'exp_date'  => '',
-                        'po_list'  => collect($q)->sortBy('exp_date')->values(),
-                        'total_po'  => collect($q)->count(),
-                        'background' => 'white',
-                        'bg_color' => 'white'
-                    ];
+                $not_received_stage_one_orders = collect($transit_one_data)->map(function($q) use ($transit_po){
+                    $po_list = collect($transit_po)->where('fno_invno_invdt',$q->fno_invno_invdt);
+                    $q->po_list = $po_list;
+                    $q->po_value = $po_list->count() > 0 ? $po_list->sum('po_value') : 0;
+                   $q->inv_val_diff =  $q->po_value - $q->value;
+                    return $q;
                 })->values();
 
-                $orders = $orders->merge($not_received_stage_orders);
+                $not_received_stage_orders = $not_received_stage_orders->merge($not_received_stage_one_orders);
+            }
+            if(count($transit_two_data) > 0)
+            {
+
+                $not_received_stage_two_orders = collect($transit_two_data)->map(function($q) use ($transit_two_po){
+                    $po_list = collect($transit_two_po)->where('fno_invno_invdt',$q->fno_invno_invdt);
+                    $q->po_list = $po_list;
+                    $q->po_value = $po_list->count() > 0 ? $po_list->sum('po_value') : 0;
+                   $q->inv_val_diff =  $q->po_value - $q->value;
+                    return $q;
+                })->values();
+
+                $not_received_stage_orders = $not_received_stage_orders->merge($not_received_stage_two_orders);
             }
             if(count($expected) > 0)
             {
-                $transit_stage_orders =  collect($expected)->groupBy('order_code')->map(function($q) use ($oracle_buyer){
-                        return (object)[
-                            'order_code' => count($q) > 0 ? collect($q)->first()->order_code : "",
-                            'order_qty' => collect($q)->sum('po_qty'),
-                            'order_fob' => '',
-                            'buyer' => isset($oracle_buyer[collect($q)->first()->byr]) ? $oracle_buyer[collect($q)->first()->byr] : collect($q)->first()->byr,
-                            'order_value' => collect($q)->sum('value'),
-                            'order_delivery_date' => "",
-                            'exp_date'  => '',
-                            'po_list'  => collect($q)->sortBy('exp_date')->values(),
-                            'total_po'  => collect($q)->count(),
-                            'background' => 'white',
-                            'bg_color' => 'white'
-                        ];
-                    })->values();
+                $transit_stage_orders =  collect($expected)->map(function($q) use ($expected_po){
+                    $po_list = collect($expected_po)->where('fno_invno_invdt',$q->fno_invno_invdt);
+                    $q->po_list = $po_list;
+                    $q->po_value = $po_list->count() > 0 ? $po_list->sum('po_value') : 0;
+                   $q->inv_val_diff =  $q->po_value - $q->value;
+                    return $q;
+                })->values();
 
-                $orders = $orders->merge($transit_stage_orders);
+                // $orders = $orders->merge($transit_stage_orders);
             }
 
 
@@ -2009,17 +2128,17 @@ class ReportBuilderController extends Controller
                     ];
                 })->values();
 
-                $orders = $orders->merge($po_stage_orders);
+                // $orders = $orders->merge($po_stage_orders);
             }
             $order_stage_orders = collect([]);
             if(count($exp_orders) > 0)
             {
                 $order_stage_orders = collect($exp_orders)->whereBetween('exp_date',[$from_date,$to_date])->values();
-                $orders = $orders->merge($order_stage_orders);
+                // $orders = $orders->merge($order_stage_orders);
             }
             // dd($orders);
 
-            $result['data'] = $orders;
+            // $result['data'] = $orders;
             $result['total_value'] = number_format($total_amount,2,'.',',');
             $result['total_qty'] = number_format($total_qty,2,'.',',');
 
@@ -2030,36 +2149,45 @@ class ReportBuilderController extends Controller
             $result['total_expected_value_percentage'] =  $expected_amount > 0 ? number_format(($expected_amount/$total_amount) * 100,2,'.','') : 0;
             $result['total_order_value_percentage'] =  $order_amount > 0 ? number_format(($order_amount/$total_amount) * 100,2,'.','') : 0;
             $result['total_order_po_value_percentage'] =  $order_po_amount > 0 ? number_format(($order_po_amount/$total_amount) * 100,2,'.','') : 0;
-            if ($request->excel == "download") {
-                $result['start_date'] = $request->start_date;
-                $result['end_date']   = $request->end_date;
-                $filename = "Budget And Forcasting Order Details Report";
-                $filename .= '.xlsx';
-                return Excel::download(new BFOrderDetailsExport($result), $filename);
-            }
+            // if ($request->excel == "download") {
+            //     $result['start_date'] = $request->start_date;
+            //     $result['end_date']   = $request->end_date;
+            //     $filename = "Budget And Forcasting Order Details Report";
+            //     $filename .= '.xlsx';
+            //     return Excel::download(new BFOrderDetailsExport($result), $filename);
+            // }
+
             $result['buyer_wise_summary'] = (object)[
-                'bank_adivese_stage_orders' => collect($received)->groupBy('byr')->map(function($q) use ($oracle_buyer){
+                'bank_advise_stage_orders' => collect($bank_advise_stage_orders)->groupBy('byr')->map(function($q) use ($oracle_buyer){
                     return (object)[
                         'buyer' =>  isset($oracle_buyer[collect($q)->first()->byr]) ? $oracle_buyer[collect($q)->first()->byr] : collect($q)->first()->byr,
                         'value' => number_format(collect($q)->sum('value'),2,'.',''),
-                        'banks' => collect($q)->groupBy('bnk')->map(function($q){
+                        'po_value' => number_format(collect($q)->sum('po_value'),2,'.',''),
+                        'inv_val_diff' => number_format(collect($q)->sum('inv_val_diff'),2,'.',''),
+                        'banks' => collect($q)->groupBy('bnk')->map(function($p){
                             return (object)[
-                                'bank' => collect($q)->first()->bnk,
-                                'value' => collect($q)->sum('value'),
-                                'orders' => $q
+                                'bank' => collect($p)->first()->bnk,
+                                'value' => collect($p)->sum('value'),
+                                'po_value' => collect($p)->sum('po_value'),
+                                'inv_val_diff' => collect($p)->sum('inv_val_diff'),
+                                'orders' => $p
                             ];
                         })->values()
                     ];
                 })->values()->sortByDesc('value')->all(),
-                'not_received_stage_orders' => collect($transit)->groupBy('byr')->map(function($q) use ($oracle_buyer){
+                'not_received_stage_orders' => collect($not_received_stage_orders)->groupBy('byr')->map(function($q) use ($oracle_buyer){
                     return (object)[
                         'buyer' => isset($oracle_buyer[collect($q)->first()->byr]) ? $oracle_buyer[collect($q)->first()->byr] : collect($q)->first()->byr,
                         'value' => number_format(collect($q)->sum('value'),2,'.',''),
-                        'banks' => collect($q)->groupBy('bnk')->map(function($q){
+                        'po_value' => number_format(collect($q)->sum('po_value'),2,'.',''),
+                        'inv_val_diff' => number_format(collect($q)->sum('inv_val_diff'),2,'.',''),
+                        'banks' => collect($q)->groupBy('bnk')->map(function($p){
                             return (object)[
-                                'bank' => collect($q)->first()->bnk,
-                                'value' => collect($q)->sum('value'),
-                                'orders' => $q
+                                'bank' => collect($p)->first()->bnk,
+                                'value' => collect($p)->sum('value'),
+                                'po_value' => collect($p)->sum('po_value'),
+                                'inv_val_diff' => collect($p)->sum('inv_val_diff'),
+                                'orders' => $p
                             ];
                         })->values()
                     ];
@@ -2068,33 +2196,19 @@ class ReportBuilderController extends Controller
                     return (object)[
                         'buyer' => isset($oracle_buyer[collect($q)->first()->byr]) ? $oracle_buyer[collect($q)->first()->byr] : collect($q)->first()->byr,
                         'value' => number_format(collect($q)->sum('value'),2,'.',''),
-                        'banks' => collect($q)->groupBy('bnk')->map(function($q){
+                        'po_value' => number_format(collect($q)->sum('po_value'),2,'.',''),
+                        'inv_val_diff' => number_format(collect($q)->sum('inv_val_diff'),2,'.',''),
+                        'banks' => collect($q)->groupBy('bnk')->map(function($p){
                             return (object)[
-                                'bank' => collect($q)->first()->bnk,
-                                'value' => collect($q)->sum('value'),
-                                'orders' => $q
+                                'bank' => collect($p)->first()->bnk,
+                                'value' => collect($p)->sum('value'),
+                                'po_value' => collect($p)->sum('po_value'),
+                                'inv_val_diff' => collect($p)->sum('inv_val_diff'),
+                                'orders' => $p
                             ];
                         })->values()
                     ];
                 })->values()->sortByDesc('value')->all(),
-                // 'bank_adivese_stage_orders' => collect($bank_adivese_stage_orders)->groupBy('buyer')->map(function($q){
-                //     return (object)[
-                //         'buyer' => collect($q)->first()->buyer,
-                //         'value' => number_format(collect($q)->sum('order_value'),2,'.','')
-                //     ];
-                // })->values()->all(),
-                // 'not_received_stage_orders' => collect($not_received_stage_orders)->groupBy('buyer')->map(function($q){
-                //     return (object)[
-                //         'buyer' => collect($q)->first()->buyer,
-                //         'value' => number_format(collect($q)->sum('order_value'),2,'.','')
-                //     ];
-                // })->values()->all(),
-                // 'transit_stage_orders' => collect($transit_stage_orders)->groupBy('buyer')->map(function($q){
-                //     return (object)[
-                //         'buyer' => collect($q)->first()->buyer,
-                //         'value' => number_format(collect($q)->sum('order_value'),2,'.','')
-                //     ];
-                // })->values()->all(),
 
                 'po_stage_orders' => collect($po_stage_orders)->groupBy('buyer')->map(function($q){
                     return (object)[
@@ -2110,33 +2224,21 @@ class ReportBuilderController extends Controller
                         'value' => number_format(collect($q)->sum('order_value'),2,'.','')
                     ];
                 })->values()->sortByDesc('value')->all(),
-                'bank_adivese_stage_orders_total' => number_format(collect($received)->sum('value'),2,'.',','),
+                'bank_advise_stage_orders_total' => number_format(collect($received)->sum('value'),2,'.',','),
                 'not_received_stage_orders_total' => number_format(collect($transit)->sum('value'),2,'.',','),
-                'not_received_stage_one_total' => number_format($transit_one_total,2,'.',','),
-                'not_received_stage_two_total' => number_format($transit_two_total,2,'.',','),
-                'not_received_stage_one' => collect($transit_one_data)->map(function($q) use ($po_data){
-                    $po = isset($po_data[$q->fno_invno_invdt]) ? $po_data[$q->fno_invno_invdt][0] : [];
-                    $q->po_code = $po ? $po->po_code : "";
-                    $q->erp_po = $po ? $po->po_nbr : "";
-                    $q->po_qty = $po ? $po->qty : "";
-                    $q->po_value = $q->value;
-                    $q->exp_date = $q->expected_dt;
-                    $q->order_code = $po ? $po->mbm_order : "";
-                    return $q;
-                })->all(),
-                'not_received_stage_two' => collect($transit_two_data)->map(function($q) use ($po_data){
-                    $po = isset($po_data[$q->fno_invno_invdt]) ? $po_data[$q->fno_invno_invdt][0] : [];
-                    $q->po_code = $po ? $po->po_code : "";
-                    $q->erp_po = $po ? $po->po_nbr : "";
-                    $q->po_qty = $po ? $po->qty : "";
-                    $q->po_value = $q->value;
-                    $q->exp_date = $q->expected_dt;
-                    $q->order_code = $po ? $po->mbm_order : "";
-                    return $q;
-                })->all(),
                 'transit_stage_orders_total' => number_format(collect($expected)->sum('value'),2,'.',','),
                 'buyer_expected_stage_total' => number_format((collect($received)->sum('value') + collect($transit)->sum('value')
                 + collect($expected)->sum('value')),2,'.',','),
+
+                'not_received_stage_one_total' => number_format($transit_one_total,2,'.',','),
+                'not_received_stage_two_total' => number_format($transit_two_total,2,'.',','),
+                'not_received_stage_one_total_po_value' => number_format(collect($not_received_stage_one_orders)->sum('po_value'),2,'.',','),
+                'not_received_stage_two_total_po_value' => number_format(collect($not_received_stage_two_orders)->sum('po_value'),2,'.',','),
+                'not_received_stage_one_total_diff' => number_format(collect($not_received_stage_one_orders)->sum('inv_val_diff'),2,'.',','),
+                'not_received_stage_two_total_diff' => number_format(collect($not_received_stage_two_orders)->sum('inv_val_diff'),2,'.',','),
+                'not_received_stage_one' => collect($not_received_stage_one_orders)->all(),
+                'not_received_stage_two' => collect($not_received_stage_two_orders)->all(),
+
                 'buyer_po_stage_total' => number_format(collect($po_stage_orders)->sum('order_value'),2,'.',','),
                 'buyer_order_stage_total' => number_format(collect($order_stage_orders)->sum('order_value'),2,'.',','),
                 'total' =>  number_format(
@@ -2144,8 +2246,6 @@ class ReportBuilderController extends Controller
                 + collect($expected)->sum('value') +
                collect($po_stage_orders)->sum('order_value') + collect($order_stage_orders)->sum('order_value')),2,'.',',')
             ];
-
-
 
         }catch(\Throwable $e)
         {

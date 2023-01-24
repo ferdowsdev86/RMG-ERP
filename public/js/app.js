@@ -23760,7 +23760,7 @@ __webpack_require__.r(__webpack_exports__);
         divider: true
       }, {
         text: "Value $",
-        value: "value",
+        value: "pkg_value",
         align: "right",
         // width: "20%",
         filterable: true,
@@ -29235,11 +29235,15 @@ __webpack_require__.r(__webpack_exports__);
       this.inputField.container.splice(index, 1);
     },
     save: function save() {
+      var redirect_url = "/commercial/import/local_chalan/list";
+      if (this.inputField.vsl_berth) {
+        redirect_url = "/comm/import/import-data-update/consignment/port/" + this.inputField.import_master_id;
+      }
       try {
         axios.post("/comm/import/import-data-update/consignment/seas/" + this.inputField.import_master_id, this.inputField).then(function (response) {
           if (response.data.type === "success") {
             setTimeout(function () {
-              window.location.href = window.location.origin + "/commercial/import/local_chalan/list";
+              window.location.href = window.location.origin + redirect_url;
             }, 500);
           }
           $.notify(response.data.message, response.data.type);
@@ -150668,6 +150672,10 @@ var render = function render() {
       expression: "inputField.vsl_berth"
     }],
     staticClass: "form-control",
+    staticStyle: {
+      background: "darkorange",
+      "border-color": "navy"
+    },
     attrs: {
       type: "date",
       autocomplete: "off"
@@ -150890,62 +150898,6 @@ var render = function render() {
   }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "f_uom"
-    }
-  }, [_vm._v("UOM")])], 1)])])]) : _vm._e(), _vm._v(" "), _vm.Accessories_field ? _c("div", [_c("div", {
-    staticClass: "row my-0"
-  }, [_c("div", {
-    staticClass: "col-6 py-0 pr-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.acc_qty,
-      expression: "inputField.acc_qty"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.acc_qty
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.inputField, "acc_qty", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "acc_qty"
-    }
-  }, [_vm._v("Acc Qty")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-6 py-0 pl-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.resultData.uomList,
-      label: "measurement_short_name",
-      reduce: function reduce(measurement_short_name) {
-        return measurement_short_name.id;
-      },
-      placeholder: "UOM"
-    },
-    model: {
-      value: _vm.inputField.acc_uom,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "acc_uom", $$v);
-      },
-      expression: "inputField.acc_uom"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "acc_uom"
     }
   }, [_vm._v("UOM")])], 1)])])]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"

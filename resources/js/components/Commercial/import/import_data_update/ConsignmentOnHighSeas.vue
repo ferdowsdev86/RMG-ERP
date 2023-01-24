@@ -146,7 +146,8 @@
                         <label for="vsl_of_outer">Vsl of Outer</label>
                     </div>
                     <div class="form-group has-float-label">
-                        <input type="date" v-model="inputField.vsl_berth" class="form-control" autocomplete="off" />
+                        <input type="date" v-model="inputField.vsl_berth" class="form-control" autocomplete="off"
+                            style="background: darkorange; border-color: navy;" />
                         <label for="value">Vessel Berth</label>
                     </div>
                 </div>
@@ -215,7 +216,7 @@
                             </div>
                         </div>
                     </div>
-                    <div v-if="Accessories_field">
+                    <!-- <div v-if="Accessories_field">
                         <div class="row my-0">
                             <div class="col-6 py-0 pr-1">
                                 <div class="form-group has-float-label">
@@ -236,7 +237,7 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <div class="form-group has-float-label">
                         <v-select class="select-data" v-model="inputField.doc_type" :options="resultData.document_type"
                             placeholder="Choose Doc Type..."></v-select>
@@ -462,6 +463,10 @@ export default {
             this.inputField.container.splice(index, 1);
         },
         save() {
+            let redirect_url = "/commercial/import/local_chalan/list";
+            if (this.inputField.vsl_berth) {
+                redirect_url = "/comm/import/import-data-update/consignment/port/" + this.inputField.import_master_id;
+            }
             try {
                 axios
                     .post(
@@ -473,8 +478,7 @@ export default {
                         if (response.data.type === "success") {
                             setTimeout(function () {
                                 window.location.href =
-                                    window.location.origin +
-                                    "/commercial/import/local_chalan/list";
+                                    window.location.origin + redirect_url;
                             }, 500);
                         }
 

@@ -170753,7 +170753,7 @@ var render = function render() {
           border: "1px solid #dee2e6",
           "text-align": "right"
         }
-      }, [_vm._v("$ " + _vm._s(parseFloat(data.po_value).toFixed(2)))])]);
+      }, [_vm._v("$ " + _vm._s(parseFloat(po.po_value).toFixed(2)))])]);
     });
   }), _vm._v(" "), _c("tr", {
     staticClass: "bg-primary text-white"

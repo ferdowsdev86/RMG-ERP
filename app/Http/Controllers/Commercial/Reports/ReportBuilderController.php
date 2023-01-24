@@ -1618,7 +1618,9 @@ class ReportBuilderController extends Controller
             }
 
             $commercial_po_codes = [];
-            $oracle_data = collect($oracle_po_orders)->whereBetween('expected_dt',[$from_date,$to_date])->pluck('fno_invno_invdt')->unique()->all();
+            $oracle_data = collect($oracle_po_orders)
+            ->whereBetween('expected_dt',[$from_date,$to_date])
+            ->pluck('fno_invno_invdt')->unique()->all();
             foreach ($oracle_data as $value) {
                 $po = collect($po_data)->where('fno_invno_invdt',$value);
                 if($po->count() > 0)
@@ -1632,6 +1634,7 @@ class ReportBuilderController extends Controller
                     }
                 }
             }
+
             // if($from_date == '2023-02-01'){
                 $comm_po_list = collect($comm_po)->whereNotIn('po_code',$commercial_po_codes)
                 ->whereBetween('expected_date',[$from_date,$to_date])
@@ -1773,7 +1776,7 @@ class ReportBuilderController extends Controller
             })
             ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
             ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.ram AS value','EXPORT123.bsd','EXPORT123.rdt',
-           'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
+           'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno','EXPORT01B.po_code',
             DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
             DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
             DB::raw("to_char(EXPORT123.rdt,'yyyy-mm-dd') AS expected_dt"),
@@ -1782,10 +1785,11 @@ class ReportBuilderController extends Controller
             )
             ->whereNotNull('EXPORT123.vsl_sail')
             ->whereNotNull('EXPORT123.rdt')
-            ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
+            ->where('EXPORT01B.po_code','1000452119-20221208')
+            // ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
             ->get();
 
-            // dd(collect($received_po)->where('fno_invno_invdt','CB467_224127_2022_11_22'));
+
             $transit = DB::connection('oracle')->table('EXPORT123')
             ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
             ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
@@ -1868,6 +1872,7 @@ class ReportBuilderController extends Controller
                 ->whereNull('EXPORT123.rdt')
                 ->whereRaw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') < ?",[$start_date])
                 ->get();
+
                 $transit_two_data = $transit_two;
                 $transit_two_total = collect($transit_two)->sum('value');
                 $transit = collect($transit)->merge($transit_two);

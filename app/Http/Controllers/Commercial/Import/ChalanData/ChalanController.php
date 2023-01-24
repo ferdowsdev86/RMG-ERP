@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use App\Models\Commercial\Import\ImportChild;
 use App\Models\Commercial\Import\ImportChildItemDetail;
+use App\Models\Commercial\BillOfEntry;
 use Validator;
 
 class ChalanController extends Controller
@@ -222,10 +223,21 @@ class ChalanController extends Controller
                 'btma_path' => $btma_dir ?? null,
                 'mushok_path' => $mushok_dir ?? null,
                 'btma_no' => $inputField->btma_no ??  null,
+                'btma_date' => $inputField->btma_date ??  null,
                 'mushok_no' => $inputField->mushok_no ??  null,
+                'mushok_date' => $inputField->mushok_date ??  null,
                 'created_by' => auth()->user()->id,
             ]);
             if ($import_master_id) {
+                if ($inputField->lc_status == "Local" && $inputField->item == "Fab") {
+                    $bill_of_entry = new BillOfEntry;
+                    $bill_of_entry->import_master_id = $import_master_id;
+                    $bill_of_entry->entry_no = $inputField->btma_no ??  null;
+                    $bill_of_entry->entry_date = $inputField->btma_date ??  null;
+                    $bill_of_entry->created_by = auth()->user()->id;
+                    $bill_of_entry->save();
+                }
+
                 foreach ($inputField->pi as $pi) {
                     $import_child_pi = [];
                     $import_child_id = DB::table('mbmcomm.import_child')->insertGetId([
@@ -893,7 +905,7 @@ class ChalanController extends Controller
     {
         $inputField = json_decode($request->inputField, true);
         $validator = Validator::make($inputField, [
-            'transport_doc_no' => 'required|unique:mysql_commercial.mbmcomm.import_master,transp_doc_no1,'.$inputField['import_master_id'].',id',
+            'transport_doc_no' => 'required|unique:mysql_commercial.mbmcomm.import_master,transp_doc_no1,' . $inputField['import_master_id'] . ',id',
             'transport_doc_date' => 'required',
             'package' => 'required',
             'ship_mode' => 'required',
@@ -981,8 +993,21 @@ class ChalanController extends Controller
                 'inv_no' => $inputField->inv_no ?? null,
                 'inv_date' => $inputField->inv_date ?? null,
                 'btma_no' => $inputField->btma_no ??  null,
+                'btma_date' => $inputField->btma_date ??  null,
                 'mushok_no' => $inputField->mushok_no ??  null,
+                'mushok_date' => $inputField->mushok_date ??  null,
             ]);
+
+            if ($inputField->lc_status == "Local" && $inputField->item == "Fab") {
+                $bill_of_entry = BillOfEntry::updateOrCreate(
+                    ['import_master_id' => $import_master_id],
+                    [
+                        'entry_no' => $inputField->btma_no ??  null,
+                        'entry_date' => $inputField->btma_date ??  null,
+                        'updated_by' => auth()->user()->id
+                    ]
+                );
+            }
 
             $import_child_ids = DB::table('mbmcomm.import_child')->where('import_id', $import_master_id)->pluck('id');
             $import_child_pi_ids = DB::table('mbmcomm.import_child_pi')->whereIn('import_child_id', $import_child_ids)->pluck('id');

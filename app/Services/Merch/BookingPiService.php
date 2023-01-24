@@ -1787,7 +1787,7 @@ class BookingPiService
                 $ps->details_id =  $bdetails ?  $bdetails->id : '';
                 $ps->tex_count = '';
                 $ps->thread_brand = '';
-                
+
                 $ps->unit_consumption = $bdetails ? $bdetails->unit_consumption:number_format((float)$b->consumption+$b->extra_qty, 4, '.', '');
                 $ps->req_qty = round($ps->qty * $bd->unit_consumption);
 

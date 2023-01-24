@@ -25263,6 +25263,8 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.btma_filename = this.resultData.import_master.btma_filename;
     this.inputField.btma_no = this.resultData.import_master.btma_no;
     this.inputField.mushok_no = this.resultData.import_master.mushok_no;
+    this.inputField.btma_date = this.resultData.import_master.btma_date;
+    this.inputField.mushok_date = this.resultData.import_master.mushok_date;
     this.inputField.inv_no = this.resultData.import_master.inv_no;
     this.inputField.inv_date = this.resultData.import_master.inv_date;
   },
@@ -26628,6 +26630,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Ship Mode",
+        value: "shipping_mode_name",
+        align: "center",
+        // width: "20%",
+        filterable: true,
+        divider: true
+      }, {
         text: "S. G. Invoice No",
         value: "imp_code",
         align: "center",
@@ -26685,6 +26694,13 @@ __webpack_require__.r(__webpack_exports__);
       {
         text: "BL No",
         value: "transp_doc_no1",
+        align: "center",
+        // width: "25%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "House BL",
+        value: "transp_doc_no2",
         align: "center",
         // width: "25%",
         filterable: true,
@@ -138018,6 +138034,34 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
+      value: _vm.inputField.btma_date,
+      expression: "inputField.btma_date"
+    }],
+    staticClass: "datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "btma_date",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.btma_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "btma_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "btma_date"
+    }
+  }, [_vm._v("BTMA DT.")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
       value: _vm.inputField.btma_filename,
       expression: "inputField.btma_filename"
     }],
@@ -138075,6 +138119,34 @@ var render = function render() {
       "for": "mushok_no"
     }
   }, [_vm._v("Mushok No.")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.mushok_date,
+      expression: "inputField.mushok_date"
+    }],
+    staticClass: "datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "mushok_date",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.mushok_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "mushok_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "mushok_date"
+    }
+  }, [_vm._v("Mushok DT.")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     ref: "mushokfile",
@@ -140103,6 +140175,34 @@ var render = function render() {
   }, [_vm._v("BTMA No.")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.btma_date,
+      expression: "inputField.btma_date"
+    }],
+    staticClass: "datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "btma_date",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.btma_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "btma_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "btma_date"
+    }
+  }, [_vm._v("BTMA DT.")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
     ref: "btmafile",
     attrs: {
       type: "file",
@@ -140145,6 +140245,34 @@ var render = function render() {
       "for": "mushok_no"
     }
   }, [_vm._v("Mushok No.")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.mushok_date,
+      expression: "inputField.mushok_date"
+    }],
+    staticClass: "datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "mushok_date",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.mushok_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "mushok_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "mushok_date"
+    }
+  }, [_vm._v("Mushok DT.")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     ref: "mushokfile",

@@ -60,6 +60,11 @@
                                     </div>
                                 </div>
                                 <div class="form-group has-float-label">
+                                    <input type="date" v-model="inputField.btma_date" class="datepicker form-control"
+                                        id="btma_date" autocomplete="off" />
+                                    <label for="btma_date">BTMA DT.</label>
+                                </div>
+                                <div class="form-group has-float-label">
                                     <input type="text" id="btma_fileName" v-model="inputField.btma_filename"
                                         @click="download('btma')" class="form-control" autocomplete="off"
                                         readonly="readonly" style="cursor: pointer" />
@@ -69,6 +74,11 @@
                                     <input type="text" v-model="inputField.mushok_no" class="form-control"
                                         autocomplete="off" />
                                     <label for="mushok_no">Mushok No.</label>
+                                </div>
+                                <div class="form-group has-float-label">
+                                    <input type="date" v-model="inputField.mushok_date" class="datepicker form-control"
+                                        id="mushok_date" autocomplete="off" />
+                                    <label for="mushok_date">Mushok DT.</label>
                                 </div>
                                 <div class="form-group has-float-label">
                                     <input @change="onMushokFileChange($event)" type="file" id="mushok"
@@ -1041,6 +1051,10 @@ export default {
             this.resultData.import_master.btma_no;
         this.inputField.mushok_no =
             this.resultData.import_master.mushok_no;
+        this.inputField.btma_date =
+            this.resultData.import_master.btma_date;
+        this.inputField.mushok_date =
+            this.resultData.import_master.mushok_date;
         this.inputField.inv_no = this.resultData.import_master.inv_no;
         this.inputField.inv_date = this.resultData.import_master.inv_date;
     },

@@ -782,6 +782,9 @@ class SupplierController extends Controller
             ]);
             $data['value'] =  DB::table("mr_supplier")->where("sup_id",$id)->first();
             $data['status'] = true;
+            if (Cache::has('supplier_by_id')){
+                Cache::forget('supplier_by_id');
+            }
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -938,6 +941,9 @@ class SupplierController extends Controller
             ->leftJoin('mr_country AS c', 's.cnt_id', 'c.cnt_id')
             ->where('sup_id',$supplier->sup_id)
             ->first();
+            if (Cache::has('supplier_by_id')){
+                Cache::forget('supplier_by_id');
+            }
             $data['status'] = true;
             $data['message'] = "Supplier Data Has Been Saved Successfully";
             DB::commit();
@@ -1216,6 +1222,9 @@ class SupplierController extends Controller
             ->leftJoin('mr_country AS c', 's.cnt_id', 'c.cnt_id')
             ->where('sup_id',$supplier->sup_id)
             ->first();
+            if (Cache::has('supplier_by_id')){
+                Cache::forget('supplier_by_id');
+            }
             $data['status'] = true;
             $data['message'] = "Supplier Data Has Been Saved Successfully";
 

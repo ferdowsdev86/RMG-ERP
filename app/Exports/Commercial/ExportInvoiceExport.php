@@ -9,7 +9,7 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use  Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Events\AfterSheet;
-
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
 class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,WithEvents
 {
     use Exportable;
@@ -75,8 +75,13 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
                     }
                 }
 
-                // $event->sheet->getDelegate()->getColumnDimension('A')->setWidth(50);
-
+                $event->sheet->setStyle()
+                ->setAlignment()
+                ->applyFromArray(array(
+                    // 'horizontal'    => \PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
+                    'vertical'      => \PHPExcel_Style_Alignment::VERTICAL_TOP,
+                    'wrap'      => TRUE
+                ));
 
 
             },

@@ -78065,8 +78065,7 @@ __webpack_require__.r(__webpack_exports__);
       var shrinkageGroup = 0;
 
       if (shrinkage !== 0 && beforeType !== 0) {
-        //shrinkageGroup = (parseFloat(avg) - parseFloat(actWidth))/parseFloat(beforeType);
-        shrinkageGroup = (parseFloat(beforeType) - parseFloat(avg)) / parseFloat(beforeType) * 100;
+        shrinkageGroup = (parseFloat(avg) - parseFloat(beforeType)) / parseFloat(beforeType) * 100;
       }
 
       item['shrinkage_' + type] = parseFloat(shrinkageGroup).toFixed(2) + ' %';
@@ -78090,7 +78089,7 @@ __webpack_require__.r(__webpack_exports__);
 
       if (shrinkage !== 0 && beforeType !== 0) {
         //shrinkageGroup = (parseFloat(avg) - parseFloat(actWidth))/parseFloat(beforeType);
-        shrinkageGroup = (parseFloat(beforeType) - parseFloat(avg)) / parseFloat(beforeType) * 100;
+        shrinkageGroup = (parseFloat(avg) - parseFloat(beforeType)) / parseFloat(beforeType) * 100;
       }
 
       item['shrinkage_' + type] = parseFloat(shrinkageGroup).toFixed(2) + ' %';

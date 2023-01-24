@@ -125,12 +125,12 @@ class OrderEntry extends Model
         $team = login_user_team();
         $query = OrderEntry::with('style')
         ->whereHas('style')->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
-        if(!$team->isEmpty())
-        {
-            $query->whereHas('style',function($q) use ($team){
-                $q->whereIn('mr_team_id',$team)->orWhere('mr_team_id', null);
-            });
-        }
+        // if(!$team->isEmpty())
+        // {
+        //     $query->whereHas('style',function($q) use ($team){
+        //         $q->whereIn('mr_team_id',$team)->orWhere('mr_team_id', null);
+        //     });
+        // }
         // if(!$team->isEmpty())
         // {
         //     $query->whereHas('style',function($q) use ($team){
@@ -150,12 +150,12 @@ class OrderEntry extends Model
         $team = login_user_team();
         $query = OrderEntry::with('style')
         ->whereHas('style')->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
-        if(!$team->isEmpty())
-        {
-            $query->whereHas('style',function($q) use ($team){
-                $q->whereIn('mr_team_id',$team)->orWhere('mr_team_id', null);
-            });
-        }
+        // if(!$team->isEmpty())
+        // {
+        //     $query->whereHas('style',function($q) use ($team){
+        //         $q->whereIn('mr_team_id',$team)->orWhere('mr_team_id', null);
+        //     });
+        // }
         if($resId != null){
             $query->where('res_id', $resId);
         }

@@ -24,11 +24,16 @@
                         <td class="text-right">{{ resultData.total_expected_value }}</td>
                         <td class="text-center">{{ resultData.total_expected_value_percentage }}%</td>
                     </tr>
+                    <tr>
+                        <th>Total</th>
+                        <td class="text-right">{{ total_value }}</td>
+                        <td class="text-center"></td>
+                    </tr>
                 </tbody>
             </table>
 
         </div>
-        <div class="sticky-heading col-md-12 px-0 pt-0">
+        <!-- <div class="sticky-heading col-md-12 px-0 pt-0">
             <div class="row m-0">
                 <div class="col-md-1 text-left">
                     <a :href="`budget-and-costing-order-report?start_date=${start_date}&&end_date=${end_date}&&from_date=${from_date}&&excel=download`" target="_blank"
@@ -45,7 +50,6 @@
                 </div>
                 <div class="col-md-3 text-left"><b>Total Qty:</b> {{ total_qty }}</div>
                 <div class="col-md-4 text-center">
-                    <!-- <h5 style="font-weight:bold;">Order Details Report</h5> -->
                     <p style="font-weight:bold;">Date: {{ start_date }} To {{ end_date }}</p>
                 </div>
                 <div class="col-md-4 text-right pr-3"><b>Total Value:</b> {{ total_value }}</div>
@@ -61,7 +65,6 @@
                         <th class="bg-primary text-white text-center sticky-head2">Quantity</th>
                         <th class="bg-primary text-white text-center sticky-head2">Delivery Date</th>
                         <th class="bg-primary text-white text-center sticky-head2">Exp Date</th>
-                        <!-- <th class="bg-primary text-white text-center sticky-head2">FOB</th> -->
                         <th class="bg-primary text-white text-center sticky-head2">Value</th>
                         <th class="bg-primary text-white text-center sticky-head2">PO No.</th>
                         <th class="bg-primary text-white text-center sticky-head2">PO Quantity</th>
@@ -79,7 +82,6 @@
                                         <td :rowspan="data.total_po" v-if="k == 0" class="text-center">{{ data.order_qty }}</td>
                                         <td :rowspan="data.total_po" v-if="k == 0" class="text-center">{{ data.order_delivery_date }}</td>
                                         <td :rowspan="data.total_po" v-if="k == 0" class="text-center"></td>
-                                        <!-- <td :rowspan="data.total_po" v-if="k == 0" class="text-right">{{ data.order_fob }}</td> -->
                                         <td :rowspan="data.total_po" v-if="k == 0" class="text-right">$ {{ parseFloat(data.order_value).toFixed(2) }}</td>
                                         <td>{{ po.erp_po }}</td>
                                         <td class="text-center">{{ po.po_qty }}</td>
@@ -95,7 +97,6 @@
                                         <td class="text-center">{{ data.order_qty }}</td>
                                         <td class="text-center">{{ data.order_delivery_date }}</td>
                                         <td class="text-center">{{ data.exp_date }}</td>
-                                        <!-- <td class="text-right">{{ data.order_fob }}</td> -->
                                         <td class="text-right">$ {{ parseFloat(data.order_value).toFixed(2) }}</td>
                                         <td></td>
                                         <td></td>
@@ -113,7 +114,7 @@
                     </tbody>
                 </table>
             </div>
-        </div>
+        </div> -->
     </div>
   </template>
 
@@ -135,40 +136,40 @@
 
     methods: {
 
-        report_preview() {
-            let self = this;
-            self.loader = true;
-            axios
-            .get("budget-and-costing-order-report", {params:{
-                start_date: this.order_data.start_date,
-                end_date: this.order_data.end_date,
-                excel: "",
-            }})
-            .then((response) => {
-                self.resultData = [];
-                if (response.data.type === "success") {
-                setTimeout(function () {
-                    self.resultData = response.data;
-                    self.total_qty = response.data.total_qty;
-                    self.total_value = response.data.total_value;
-                    $(".app-loader").hide();
-                    self.loader = false;
-                }, 1000);
-                } else {
-                $.notify(response.data.message, response.data.type);
-                }
-            })
-            .catch((error) => {
-                console.log(error);
-            });
-        },
+        // report_preview() {
+        //     let self = this;
+        //     self.loader = true;
+        //     axios
+        //     .get("budget-and-costing-order-report", {params:{
+        //         start_date: this.order_data.start_date,
+        //         end_date: this.order_data.end_date,
+        //         excel: "",
+        //     }})
+        //     .then((response) => {
+        //         self.resultData = [];
+        //         if (response.data.type === "success") {
+        //         setTimeout(function () {
+        //             self.resultData = response.data;
+        //             self.total_qty = response.data.total_qty;
+        //             self.total_value = response.data.total_value;
+        //             $(".app-loader").hide();
+        //             self.loader = false;
+        //         }, 1000);
+        //         } else {
+        //         $.notify(response.data.message, response.data.type);
+        //         }
+        //     })
+        //     .catch((error) => {
+        //         console.log(error);
+        //     });
+        // },
 
 
     },
     created() {
         this.resultData = [];
         this.resultData = this.order_data;
-        this.total_qty = this.order_data.total_qty;
+        // this.total_qty = this.order_data.total_qty;
         this.total_value = this.order_data.total_value;
         this.loader = false;
     },

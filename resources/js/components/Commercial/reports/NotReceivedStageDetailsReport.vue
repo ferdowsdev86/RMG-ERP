@@ -52,7 +52,7 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">SL.</th>
+                                        <!-- <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">SL.</th> -->
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Buyer</th>
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Bank</th>
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">File No.</th>
@@ -65,27 +65,38 @@
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Value</th>
                                     </tr>
                                     <template v-if="Object.values(not_stage_data).length > 0">
-                                        <tr v-for="(data,i) in Object.values(not_stage_data)" :key="i">
-                                            <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ i+1 }}</td>
-                                            <td style="border: 1px solid #dee2e6;text-align: center;">{{ data.byr }}</td>
-                                            <td style="border: 1px solid #dee2e6;text-align: center;">{{ data.bnk }}</td>
-                                            <td style="border: 1px solid #dee2e6;text-align: center;">{{ data.fno }}</td>
-                                            <td style="border: 1px solid #dee2e6;">{{ data.invno }}</td>
-                                            <td style="border: 1px solid #dee2e6;text-align: center;">{{ data.invdt }}</td>
-                                            <td style="border: 1px solid #dee2e6;">{{ data.order_code }}</td>
-                                            <td style="border: 1px solid #dee2e6;">{{ data.erp_po }}</td>
-                                            <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ data.vsl_sail }}</td>
-                                            <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ data.exp_date }}</td>
-                                            <td class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{ parseFloat(data.po_value).toFixed(2) }}</td>
+                                        <template v-for="(data,i) in Object.values(not_stage_data)" >
+                                            <tr v-for="(po,j) in Object.values(data.po_list)" :key="i+'_'+j">
+                                                <!-- <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ i+1 }}</td> -->
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ data.byr }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ data.bnk }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ data.fno }}</td>
+                                                <td style="border: 1px solid #dee2e6;">{{ data.invno }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ data.invdt }}</td>
+                                                <td style="border: 1px solid #dee2e6;">{{ po.mbm_order }}</td>
+                                                <td style="border: 1px solid #dee2e6;">{{ po.br4 ? po.br4 : po.febric_code }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.vsl_sail }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_dt }}</td>
+                                                <td class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{ parseFloat(po.po_value).toFixed(2) }}</td>
+                                            </tr>
+                                        </template>
+
+                                        <tr class="bg-primary text-white">
+                                            <th colspan="9" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total PO Value</b></th>
+                                            <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{total_po_value}}</th>
                                         </tr>
                                         <tr class="bg-primary text-white">
-                                            <th colspan="10" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total</b></th>
+                                            <th colspan="9" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total Invoice Value</b></th>
                                             <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{total_value}}</th>
+                                        </tr>
+                                        <tr class="bg-primary text-white">
+                                            <th colspan="9" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total Difference</b></th>
+                                            <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{total_diff}}</th>
                                         </tr>
                                     </template>
                                     <template v-else>
                                         <tr>
-                                            <td colspan="11" class="text-center text-danger"><b>No Data Found</b></td>
+                                            <td colspan="10" class="text-center text-danger"><b>No Data Found</b></td>
                                         </tr>
                                     </template>
                                 </tbody>
@@ -101,7 +112,7 @@
 <script>
 export default {
     name: "BFBuyerDetailsReport",
-    props: ["not_stage_data","start_date","end_date","type","total_value"],
+    props: ["not_stage_data","start_date","end_date","type","total_value","total_po_value","total_diff"],
     methods: {
         excelNotReceivedDownload() {
             var url =

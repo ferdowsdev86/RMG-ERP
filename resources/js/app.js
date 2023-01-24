@@ -53,6 +53,9 @@ require('./resources/store_inventory');
 require('./resources/indentTracking');
 require('./resources/mkt');
 
+// Datatable Core Component
+require('./resources/datatable');  
+
 const app = new Vue({
     el: '#app',
     http: {

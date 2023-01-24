@@ -1,4 +1,6 @@
 <?php
+
+use App\Http\Resources\BaseDataTableCollection;
 use App\User;
 use Carbon\Carbon;
 use App\Models\Hr\Area;
@@ -27,6 +29,7 @@ use App\Models\Hr\LeaveApproval;
 use App\Models\Merch\OrderEntry;
 use App\Models\Hr\MaternityLeave;
 use App\Models\Hr\HrMonthlySalary;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use App\Models\Hr\EarnLeaveProcess;
 use App\Models\Hr\WorkerRecruitment;
@@ -1747,5 +1750,23 @@ if(!function_exists('process_details')){
         $q->modifier = $process_details ? $process_details->modifier : null;
         $q->notification_date = $approval_process->created_at;
         return $q;
+    }
+}
+
+if (!function_exists('data_for_datatable')){
+
+    function data_for_datatable($data, $actions)
+    {
+        if ($data instanceof LengthAwarePaginator){
+
+            return new BaseDataTableCollection($data, $actions);
+
+        }else{
+            return [
+                'data'  => $data,
+                'links' => (object)[],
+                'meta'  => (object)[]
+            ];
+        }
     }
 }

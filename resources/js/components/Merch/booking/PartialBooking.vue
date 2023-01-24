@@ -100,12 +100,7 @@ export default {
         this.fields.shipment_date = this.attributes.booking_master.delivery_date;
         this.fields.buyer_id = this.attributes.booking_master.mr_buyer_b_id;
         this.fields.booking_supplier_id = this.attributes.booking_master.booking_supplier_id;
-        this.attributes.summary.item.map((singleBom, index) => {
-            const zipper_std_data = singleBom.orderDetails[index].orderBom.zipper_std_data;
-            singleBom.standard_size = zipper_std_data.standard_size;
-            singleBom.standard_price = zipper_std_data.standard_price;
-            singleBom.increase_price = zipper_std_data.increase_price;
-        })
+        
 
         this.summary = this.attributes.summary.item;
         if (this.attributes.summary.item.length) {
@@ -115,6 +110,12 @@ export default {
                 this.thread_brands = this.attributes.thread_brands;
                 this.singleBom = this.attributes.summary.item;
             } else if (this.attributes.summary.item[0].item_name === 'Zipper' || this.attributes.summary.item[0].item_name === 'Hidden Zipper' || this.attributes.summary.item[0].item_name === 'Drawcord') {
+                this.attributes.summary.item.map((singleBom, index) => {
+                    const zipper_std_data = singleBom.orderDetails[index].orderBom.zipper_std_data;
+                    singleBom.standard_size = zipper_std_data.standard_size;
+                    singleBom.standard_price = zipper_std_data.standard_price;
+                    singleBom.increase_price = zipper_std_data.increase_price;
+                })
                 // this.editIndex = this.attributes.summary.item_key;
                 this.tapes = this.attributes.tapes;
                 this.singleBom = this.attributes.summary.item;

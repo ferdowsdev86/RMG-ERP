@@ -95,7 +95,7 @@
                     <tr>
                         <td style="border:1px solid black;font-size:10px;" rowspan="2" colspan="5">
                             <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">INVOICE ADDRESS &amp; CONSIGNEE ADDRESS:</b></p>
-                            <p style="margin:0;">{!! $export->address !!}</p>
+                            <p style="margin:0;">{!! str_replace('&','&amp;' ,$export->address) !!}</p>
                         </td>
                         <td style="border:1px solid black;font-size:10px;" colspan="6">
                             <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">COUNTRY OF ORIGIN OF GOODS:</b></p>
@@ -132,7 +132,7 @@
                         <td style="border:1px solid black;font-size:10px;" colspan="2">
                             <p style="margin:0;margin-bottom:2px;"><b>VESSEL
                                     NO:</b>{{ $export->feeder_vessel }}</p>
-                            <p style="margin:0;">BY {{ $export->shipping_mode_name }}</p>
+                            <p style="margin:0;">BY {{ str_replace(['/Ship','Land/'],['',''],$export->shipping_mode_name) }}</p>
                         </td>
                         <td style="border:1px solid black;font-size:10px;" colspan="3">
                             <p style="margin:0;margin-bottom:2px;"><b>PORT OF LOADING:</b></p>
@@ -241,15 +241,15 @@
                         </td>
                         <td colspan="2" style="text-transform:uppercase;padding: 5px;vertical-align: top;border:1px solid black;">
                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Delivery Address:</b></p>
-                            <p style="margin:0;">{!! $export->delivery_address !!}</p>
+                            <p style="margin:0;">{!! str_replace('&','&amp;' ,$export->delivery_address) !!}</p>
                         </td>
                         <td colspan="2" style="text-transform:uppercase;padding: 5px;vertical-align: top;border:1px solid black;">
                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
-                            <p style="margin:0;">{!! $export->np_address !!}</p>
+                            <p style="margin:0;">{!! str_replace('&','&amp;' ,$export->np_address) !!}</p>
                         </td>
                         <td colspan="4" style="text-transform:uppercase;padding: 5px;vertical-align: top;border:1px solid black;">
                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Original Shipping Documents:</b></p>
-                            <p style="margin:0;">{!! $export->documents_address !!}</p>
+                            <p style="margin:0;">{!! str_replace('&','&amp;' ,$export->documents_address) !!}</p>
                         </td>
                         <td colspan="2" style="text-transform:uppercase;padding: 5px;vertical-align: top;border:1px solid black;">
                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Advising Bank:</b></p>
@@ -297,7 +297,7 @@
                     <tr>
                         <td colspan="3" rowspan="5" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;">
                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">For Accounts &amp; Risk Of:</b></p>
-                            <p style="margin:0;">{!! strtoupper($export->address) !!}</p>
+                            <p style="margin:0;">{!! str_replace('&','&amp;' ,$export->address) !!}</p>
                         </td>
                         <td colspan="1" style="text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>Exp No.</b></td>
                         <td colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ $export->exp_no }}</b></td>
@@ -321,7 +321,7 @@
                     <tr>
                         <td colspan="3" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify:</b></p>
-                            <p style="margin:0;">{!! strtoupper($export->np_address) !!}</p>
+                            <p style="margin:0;">{!! str_replace('&','&amp;' ,$export->np_address) !!}</p>
                         </td>
                         <td colspan="1" style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;">
                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ $export->lc_contract_type === 'Contract' ?  'Contract':'L/C' }} Issuing Bank:</b></p>
@@ -569,7 +569,7 @@
                             <td colspan="5" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;border:1px solid black;">
                                 <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">CONSIGNEE:</b></p>
                                 <p style="font-size:10px;margin:0;">
-                                    {{ strtoupper($export->np_address) }}
+                                    {!! str_replace('&','&amp;' ,$export->np_address) !!}
                                 </p>
                             </td>
                         </tr>
@@ -577,7 +577,7 @@
                         <tr>
                             <td colspan="2" style="font-size:10px;text-align:left;border:1px solid black;"><b>Country of Origin : Bangladesh</b></td>
                             <td colspan="3" style="font-size:10px;text-align:left;border:1px solid black;"><b>Port of Loading : {{ $export->port_of_loading }}</b></td>
-                            <td colspan="3" style="font-size:10px;text-align:left;border:1px solid black;"><b>Shipment Mode : {{ $export->shipping_mode_name ?? '' }}</b></td>
+                            <td colspan="3" style="font-size:10px;text-align:left;border:1px solid black;"><b>Shipment Mode : {{ str_replace(['/Ship','Land/'],['',''],$export->shipping_mode_name) ?? '' }}</b></td>
                             <td colspan="2" style="font-size:10px;text-align:left;border:1px solid black;"><b>Inco Term : {{ $export->incoterm }}</b></td>
                         </tr>
                         <tr>
@@ -824,12 +824,12 @@
                             <td colspan="4" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;border:1px solid black;">
                                 <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">APPLICANT:</b></p>
                                 <p style="font-size:10px;margin:0;">{{ strtoupper($export->b_name) }} {{ 'HENNES & MAURITZ GBC AB' }}</p>
-                                <p style="font-size:10px;margin:0;"> {{ strtoupper($export->address) }} {{ strtoupper($export->city) }}, {{ strtoupper($export->cnt_name) }}</p>
+                                <p style="font-size:10px;margin:0;"> {{ strtoupper(str_replace('&','&amp;' ,$export->address)) }} {{ strtoupper($export->city) }}, {{ strtoupper($export->cnt_name) }}</p>
                             </td>
                             <td colspan="5" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;border:1px solid black;">
                                 <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">CONSIGNEE:</b></p>
                                 <p style="font-size:10px;margin:0;">
-                                    {!! strtoupper($export->np_address) !!}
+                                    {!! str_replace('&','&amp;' ,$export->np_address) !!}
                                 </p>
                             </td>
                         </tr>
@@ -840,13 +840,13 @@
                                     <td colspan="4" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;border:1px solid black;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ strtoupper('For Account And Risk Of') }}:</b></p>
                                         <p style="font-size:10px;margin:0;">
-                                            {!! strtoupper($export->address) !!}
+                                            {!! str_replace('&','&amp;',$export->address) !!}
                                         </p>
                                     </td>
                                     <td colspan="5" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;border:1px solid black;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ strtoupper('Notify Party') }}:</b></p>
                                         <p style="font-size:10px;margin:0;">
-                                            {!! strtoupper($export->np_address) !!}
+                                            {!! str_replace('&','&amp;' ,$export->np_address) !!}
                                         </p>
                                     </td>
                                 </tr>
@@ -857,14 +857,14 @@
                                     <td colspan="4" style="font-size:10px;border:1px solid black;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ strtoupper('For Account And Risk Of') }}:</b></p>
                                         <p style="font-size:10px;margin:0;">
-                                            {!! $export->address !!}
+                                            {!! str_replace('&','&amp;',$export->address) !!}
                                         </p>
                                     </td>
                                     <td  colspan="5" style="font-size:10px;border:1px solid black;">
                                         @foreach ($export->notify_party_contacts as $key => $party)
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ strtoupper('Also Notify Party') }} {{ $key+1 }}:</b></p>
                                         <p style="font-size:10px;margin:0;margin-bottom:5px;">
-                                            {!! $party->address !!}
+                                            {!! str_replace('&','&amp;' ,$party->address) !!}
                                         </p>
                                         @endforeach
                                     </td>
@@ -874,13 +874,13 @@
                                     <td colspan="4" style="font-size:10px;border:1px solid black;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ strtoupper('Notify Party') }}:</b></p>
                                         <p style="font-size:10px;margin:0;">
-                                            {!! strtoupper($export->np_address) !!}
+                                            {!! str_replace('&','&amp;' ,$export->np_address) !!}
                                         </p>
                                     </td>
                                     <td  colspan="5" style="font-size:10px;border:1px solid black;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ strtoupper('Delivery Address') }}:</b></p>
                                         <p style="font-size:10px;margin:0;">
-                                            {!! strtoupper($export->delivery_address) !!}
+                                            {!! str_replace('&','&amp;' ,$export->delivery_address) !!}
                                         </p>
                                     </td>
                                 </tr>
@@ -891,20 +891,20 @@
                                     <td colspan="3" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">For Account And Risk Of:</b></p>
                                         <p style="font-size:10px;margin:0;margin-bottom:10px;">
-                                            {!! $export->address !!}
+                                            {!! str_replace('&','&amp;' ,$export->address) !!}
                                         </p>
                                     </td>
                                     <td colspan="3" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
                                         <p style="font-size:10px;margin:0;">
-                                            {!! $export->np_address !!}
+                                            {!! str_replace('&','&amp;' ,$export->np_address) !!}
                                         </p>
 
                                     </td>
                                     <td colspan="3" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Delivery Address:</b></p>
                                         <p style="font-size:10px;margin:0;">
-                                            {!! $export->delivery_address !!}<br>
+                                            {!! str_replace('&','&amp;' ,$export->delivery_address) !!}<br>
                                         </p>
                                     </td>
                                 </tr>
@@ -915,19 +915,19 @@
                                     <td colspan="3" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">For Account And Risk Of:</b></p>
                                         <p style="font-size:10px;margin:0;margin-bottom:10px;">
-                                            {!! $export->address !!}
+                                            {!! str_replace('&','&amp;' ,$export->address) !!}
                                         </p>
                                     </td>
                                     <td colspan="3" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                                         <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
-                                        <p style="font-size:10px;margin:0;"> {!! $export->np_address !!}</p>
+                                        <p style="font-size:10px;margin:0;"> {!! str_replace('&','&amp;' ,$export->np_address) !!}</p>
                                     </td>
                                     <td colspan="3" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                                         @if(!$export->notify_party_contacts->isEmpty())
                                             @foreach ($export->notify_party_contacts as $key => $party)
                                             <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Also Notify Party {{ $key+1 }}:</b></p>
                                             <p style="font-size:10px;margin:0;margin-bottom:5px;">
-                                                {!! $party->address !!}
+                                                {!! str_replace('&','&amp;' ,$party->address) !!}
                                             </p>
                                             @endforeach
                                         @endif
@@ -939,7 +939,7 @@
                         <tr>
                             <td colspan="2" style="font-size:10px;text-align:left;border:1px solid black;"><b>Country of Origin : Bangladesh</b></td>
                             <td colspan="2" style="font-size:10px;text-align:left;border:1px solid black;"><b>Port of Loading : {{ $export->port_of_loading }}</b></td>
-                            <td colspan="3" style="font-size:10px;text-align:left;border:1px solid black;"><b>Shipment Mode : {{ $export->shipping_mode_name ?? '' }}</b></td>
+                            <td colspan="3" style="font-size:10px;text-align:left;border:1px solid black;"><b>Shipment Mode : {{ str_replace(['/Ship','Land/'],['',''],$export->shipping_mode_name) ?? '' }}</b></td>
                             <td colspan="2" style="font-size:10px;text-align:left;border:1px solid black;"><b>Inco Term : {{ $export->incoterm }}</b></td>
                         </tr>
                         <tr>
@@ -967,8 +967,8 @@
                             <tr>
                                 <td style="font-size:10px;text-align:center;border:1px solid black;" class="pt-6">{{ $po->po_no }}</td>
                                 @if($export->mr_buyer_b_id != 47)<td style="font-size:10px;text-align:center;border:1px solid black;" class="pt-6">{{ $export->mr_buyer_b_id == 68 ? $po->pc9 : $po->stl_no }}</td>@endif
-                                <td style="font-size:10px;text-align:left;border:1px solid black;" class="pt-6">{{ $po->garment_description }}</td>
-                                <td style="font-size:10px;text-align:left;border:1px solid black;" class="pt-6">{{ $po->fabric_description }}</td>
+                                <td style="font-size:10px;text-align:left;border:1px solid black;" class="pt-6">{{ str_replace('&','&amp;' ,$po->garment_description) }}</td>
+                                <td style="font-size:10px;text-align:left;border:1px solid black;" class="pt-6">{{ str_replace('&','&amp;' ,$po->fabric_description) }}</td>
                                 <td style="font-size:10px;text-align:center;border:1px solid black;" class="pt-6">{{ $po->hs_code }}</td>
                                 <td style="font-size:10px;text-align:center;border:1px solid black;" class="pt-6">{{ (int) $po->carton_qty }}</td>
                                 <td style="font-size:10px;text-align:center;border:1px solid black;" class="pt-6">{{ (int) $po->inv_qty }}</td>

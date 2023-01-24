@@ -52,7 +52,7 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">SL.</th>
+                                        <!-- <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">SL.</th> -->
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">File No.</th>
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Invoice No.</th>
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Invoice Date</th>
@@ -63,25 +63,34 @@
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Value</th>
                                     </tr>
                                     <template v-if="Object.values(bank_order_data).length > 0">
-                                        <tr v-for="(data,i) in Object.values(bank_order_data)" :key="i">
-                                            <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ i+1 }}</td>
-                                            <td style="border: 1px solid #dee2e6;text-align: center;">{{ data.fno }}</td>
-                                            <td style="border: 1px solid #dee2e6;">{{ data.invno }}</td>
-                                            <td style="border: 1px solid #dee2e6;text-align: center;">{{ data.invdt }}</td>
-                                            <td style="border: 1px solid #dee2e6;">{{ data.order_code }}</td>
-                                            <td style="border: 1px solid #dee2e6;">{{ data.erp_po }}</td>
-                                            <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ data.vsl_sail }}</td>
-                                            <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ data.exp_date }}</td>
-                                            <td class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{ parseFloat(data.po_value).toFixed(2) }}</td>
+                                        <template v-for="(data,i) in Object.values(bank_order_data)">
+                                            <tr :key="i+'_'+j" v-for="(po,j) in Object.values(data.po_list)">
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ data.fno }}</td>
+                                                <td style="border: 1px solid #dee2e6;">{{ data.invno }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ data.invdt }}</td>
+                                                <td style="border: 1px solid #dee2e6;">{{ po.mbm_order }}</td>
+                                                <td style="border: 1px solid #dee2e6;">{{ po.br4 ? po.br4 : po.febric_code }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.vsl_sail }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_dt }}</td>
+                                                <td class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{ parseFloat(po.po_value).toFixed(2) }}</td>
+                                            </tr>
+                                        </template>
+                                        <tr class="bg-primary text-white">
+                                            <th colspan="7" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total PO Value</b></th>
+                                            <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{parseFloat(bank_po_value).toFixed(2)}}</th>
                                         </tr>
                                         <tr class="bg-primary text-white">
-                                            <th colspan="8" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total</b></th>
+                                            <th colspan="7" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total Invoice Value</b></th>
                                             <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{parseFloat(total_value).toFixed(2)}}</th>
+                                        </tr>
+                                        <tr class="bg-primary text-white">
+                                            <th colspan="7" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total Value Difference</b></th>
+                                            <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{parseFloat(bank_value_diff).toFixed(2)}}</th>
                                         </tr>
                                     </template>
                                     <template v-else>
                                         <tr>
-                                            <td colspan="9" class="text-center text-danger"><b>No Data Found</b></td>
+                                            <td colspan="8" class="text-center text-danger"><b>No Data Found</b></td>
                                         </tr>
                                     </template>
                                 </tbody>
@@ -97,7 +106,7 @@
 <script>
 export default {
     name: "BankDetailsReport",
-    props: ["bank_order_data","start_date","end_date","buyer","total_value","bank"],
+    props: ["bank_order_data","start_date","end_date","buyer","total_value","bank","bank_value_diff","bank_po_value"],
     methods: {
         excelBankDetailsDownload() {
             var url =

@@ -37,6 +37,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::group(['prefix' => 'inspection','namespace' => 'Inspection'], function(){
         /* fabric inspection */
         Route::resource('/fabric-inspection', 'FabricInspectionController');
+        Route::patch('fabric-inspection-style-update/{id}', 'FabricInspectionController@styleUpdate');
 
         Route::get('/fabric-inspection-create/{id}', 'FabricInspectionController@insCreate');
         Route::get('/fabric-inspection-list', 'FabricInspectionController@list');
@@ -69,6 +70,20 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('fabric-defect-instruction-point/{barcode}', 'FabricDefectInstructionPointController@inspection_data');
         Route::post('fabric-defect-instruction-point/store', 'FabricDefectInstructionPointController@store');
         /* End :: Fabric Defect Instruction Point */
+       
+         /* Start :: Fabric Inspection Subsidiary */
+         Route::get('fabric-inspection-subsidiary', 'FarbricInspectionSubsidiaryController@index');
+         Route::get('fabric-inspection-subsidiary-table-data', 'FarbricInspectionSubsidiaryController@list');
+         Route::get('fabric-inspection-subsidiary/{barcode}', 'FarbricInspectionSubsidiaryController@inspection_data');
+         Route::post('fabric-inspection-subsidiary/store', 'FarbricInspectionSubsidiaryController@store');
+         /* End :: Fabric Inspection Subsidiary */
+
+        /* Start :: Fabric Weight Record */
+        Route::get('fabric-weight-record', 'FarbricWeightRecordController@index');
+        Route::get('fabric-weight-record-table-data', 'FarbricWeightRecordController@list');
+        Route::get('fabric-weight-record/{barcode}', 'FarbricWeightRecordController@inspection_data');
+        Route::post('fabric-weight-record/store', 'FarbricWeightRecordController@store');
+        /* End :: Fabric Weight Record */
     });
 
 

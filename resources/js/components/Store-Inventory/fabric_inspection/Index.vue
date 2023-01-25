@@ -117,8 +117,12 @@
                                         </template>
 
                                         <template #item.actions="{ item }">
+                                            
                                             <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Fabric Inspection" @click="inspectionAction(item, tableData.indexOf(item))">
                                                 <i class="las la-clipboard-list f-25" :class="item.shade && item.shrinkage_group ?'text-green':'text-yellow'"></i>
+                                            </a>
+                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Style Edit" @click="inspectionStyleAction(item, tableData.indexOf(item))">
+                                                <i class="fa fa-pencil-square-o f-25" :class="item.shade && item.shrinkage_group ?'text-green':'text-yellow'"></i>
                                             </a>
 
                                         </template>
@@ -280,6 +284,68 @@
             </div>
         </div>
         <!-- inspection modal -->
+         <!-- inspection style modal -->
+         <div class="modal fade apps-modal" id="inspectionStyleDialog" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto;width: 65%;left: 15%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 300px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area p-4">
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Style Edit</h5>
+                        <hr>
+                        <div class="item_section modal-main-containers1">
+                            <table class="table table-borderless m-0 modal-table" style="width:100%; background: #eee;">
+                                <tbody>
+                                    <tr>
+                                        <td width="50%"><b>Roll No:</b> {{fields.roll_no}}</td>
+                                        <td width="50%"><b>Challan No:</b> {{fields.inv_no}}</td>
+
+                                    </tr>
+                                    <tr>
+                                        <td width="50%"><b>Color:</b> {{fields.clr_id ?attributes.color[fields.clr_id].clr_name: ''}}</td>
+                                        <td width="50%"><b>Invoice No:</b> {{fields.imp_code }}</td>
+
+                                    </tr>
+                                    <tr>
+                                        <td width="50%"><b>Supplier:</b> {{fields.sup_name}}</td>
+                                        <td width="50%"><b>Supplier Roll:</b> {{fields.sup_roll_no }}</td>
+
+                                    </tr>
+                                   
+                                </tbody>
+                            </table>
+                            <hr>
+
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="form-group has-float-label select-search-group">
+                                        <v-select
+                                            v-model="style_info.stl_id"
+                                            :options="attributes.styles"
+                                            label="stl_no"
+                                            :reduce="(style) => style.stl_id"
+                                            placeholder="Choose Style..."
+                                        ></v-select>
+                                        <label for="style">Style</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <hr class="">
+                        <div class="row">
+                            <div class="col-sm-6"></div>
+                            <div class="col-sm-3">
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="submit-invoice invoice-save-btn pull-right">
+                                    <button type="button" class="btn btn-outline-success" @click="updateStyle()"> <i class="fa fa-save"></i> Update </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- inspection style modal -->
     </div>
 </template>
 <script>
@@ -299,6 +365,10 @@
                 factory_roll_no:"",
                 challan_no:"",
                 package_qty:"",
+                style_info:{
+                   fab_inspection_id:'',
+                   stl_id:''
+                },
                 inv_no:"",
                 headers: [
 
@@ -559,6 +629,22 @@
               
                 $("#inspectionDialog").modal('show');
             },
+            inspectionStyleAction(item, key){
+               //console.log(item)
+               this.style_info={
+                   fab_inspection_id:'',
+                   stl_id:'',
+                   index:''
+                     },
+
+                this.fields = item;
+                this.style_info.fab_inspection_id = item.id;
+                this.style_info.stl_id = item.stl_id;
+                this.style_info.index = key;
+               
+
+                $("#inspectionStyleDialog").modal('show');
+            },
             inputOnChangeFirst(item, type){
                 let beforeType = item['before_wash_'+type] !== ''?parseFloat(item['before_wash_'+type]):0;
 
@@ -647,7 +733,25 @@
                 // if(typeof item.editable !== 'undefined'){
                 //     return "editable_color";
                 // }
-            }
+            },
+            updateStyle() {
+                try {
+                    axios.patch(this.url+"/store_inventory/inspection/fabric-inspection-style-update/" + this.style_info.fab_inspection_id, this.style_info).then((response) => {
+                        
+                        var k = this.style_info.index;
+                        if (response.data.status === true) {
+                            console.log(response.data.value);
+                            this.filteredData[k].stl_id = response.data.value.stl_id;
+                            this.filteredData[k].stl_no  = response.data.value.stl_no ;
+                            $("#inspectionStyleDialog").modal('hide');
+                        }
+                        $.notify(response.data.message, response.data.status === true ? "success" : "error");
+                    });
+                } catch (e) {
+                    console.log(e);
+                }
+            },
+
         },
     };
 </script>

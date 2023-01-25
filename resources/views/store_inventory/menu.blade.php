@@ -115,11 +115,23 @@
                     <a href="{{ url('store_inventory/inspection/non-countable-inspection') }}"><i class="lab la-leanpub"></i>Non Countable Inspection</a>
                 </li>
                 @endif
-                 {{-- @if($user->can('Fabric Defect Instruction Point'))
+                 @if($user->can('Fabric Defect Instruction Point'))
                 <li class="@if($segment3 == 'fabric-defect-instruction-point') active @endif">
                     <a href="{{ url('store_inventory/inspection/fabric-defect-instruction-point') }}"><i class="lab la-leanpub"></i>Fabric Defect Instruction Point</a>
                 </li>
-                @endif --}}
+                @endif
+               
+                  @if($user->can('Fabric Inspection Subsidiary'))
+                <li class="@if($segment3 == 'fabric-inspection-subsidiary') active @endif">
+                    <a href="{{ url('store_inventory/inspection/fabric-inspection-subsidiary') }}"><i class="lab la-leanpub"></i>Fabric Inspection Report (Subsidiary)</a>
+                </li>
+                @endif
+
+                @if($user->can('Fabric Weight Record'))
+                <li class="@if($segment3 == 'fabric-weight-record') active @endif">
+                    <a href="{{ url('store_inventory/inspection/fabric-weight-record') }}"><i class="lab la-leanpub"></i>Fabric Weight Record</a>
+                </li>
+                @endif
             </ul>
         </li>
         @endif 

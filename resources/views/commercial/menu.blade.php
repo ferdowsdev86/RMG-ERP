@@ -1,9 +1,9 @@
 @php
-$user = auth()->user(); 
-$segment1 = request()->segment(1); 
+$user = auth()->user();
+$segment1 = request()->segment(1);
 $segment2 = request()->segment(2);
-$segment3 = request()->segment(3); 
-$segment4 = request()->segment(4); 
+$segment3 = request()->segment(3);
+$segment4 = request()->segment(4);
 $segment5 = request()->segment(5);
 @endphp
 
@@ -95,7 +95,7 @@ $segment5 = request()->segment(5);
                 <li class="@if ($segment2 == 'export' && $segment3 == 'shipment_schedule') active @endif">
                     <a href="{{ url('commercial/export/shipment_schedule') }}"><i class="las la-folder-plus"></i>Shipment Schedule List</a>
                 </li>
-                @endif 
+                @endif
 				@if (auth()->user()->canany(['Commercial PO List']))
                 <li class="@if ($segment2 == 'export' && $segment3 == 'po-list') active @endif">
                     <a href="{{ url('commercial/export/po-list') }}"><i class="las la-folder-plus"></i>PO List</a>
@@ -113,7 +113,7 @@ $segment5 = request()->segment(5);
                         Shipping Info
                     </a>
                 </li>
-                @endif 
+                @endif
 				@if (auth()->user()->canany(['Mother Vessel List']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'export-document') active @endif">
                     <a href="{{ url('commercial/export/export-document') }}">
@@ -121,12 +121,12 @@ $segment5 = request()->segment(5);
                         Export Document
                     </a>
                 </li>
-                @endif 
+                @endif
 				@if (auth()->user()->canany(['Commercial Bank Submission']))
                 <li class="@if ($segment2 == 'export' && $segment3 == 'bank_submission') active @endif">
                     <a href="{{ url('commercial/export/bank_submission') }}"><i class="fa fa-university"></i>Bank Document Submission</a>
                 </li>
-                @endif 
+                @endif
 				@if (auth()->user()->canany(['Vessel Booking']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'vessel_booking') active @endif">
                     <a href="{{ url('commercial/export/po_wise_booking') }}">
@@ -138,7 +138,7 @@ $segment5 = request()->segment(5);
             </ul>
         </li>
         @endif
-		
+
          @if (auth()->user()->canany(['Commercial Bank']))
         <li class="menu-level @if ($segment2 == 'bank') active @endif">
             <a href="#bank" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-university"></i><span>Bank</span><i class="las la-angle-right iq-arrow-right"></i></a>
@@ -147,7 +147,7 @@ $segment5 = request()->segment(5);
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'bank' && $segment3 == 'payment_planning') active @endif">
                     <a href="{{ url('commercial/bank/payment_planning') }}"> <i class="las la-money-bill"></i>Payment Planning List </a>
                 </li>
-                @endif 
+                @endif
 				@if (auth()->user()->canany(['Bank Advice']))
                 <li class="{{ $segment3 == 'bank-advice' ? 'active' : '' }}">
                     <a href="{{ url('commercial/bank/bank-advice') }}"><i class="las la-folder-plus"></i>Bank Advice</a>
@@ -165,7 +165,7 @@ $segment5 = request()->segment(5);
                 <li class="{{ $segment3 == 'entry' ? 'active' : '' }}">
                     <a href="{{ url('commercial/cash-incentive/entry') }}"><i class="las la-folder-plus"></i>Cash Incentive Entry</a>
                 </li>
-                @endif 
+                @endif
 				@if (auth()->user()->canany(['Cash Incentive List']))
                 <li class="{{ $segment3 == 'percentage-list' ? 'active' : '' }}">
                     <a href="{{ url('commercial/cash-incentive/percentage-list') }}"><i class="las la-folder-plus"></i>Cash Incentive List</a>
@@ -174,7 +174,9 @@ $segment5 = request()->segment(5);
             </ul>
         </li>
         @endif
-        @if (auth()->user()->canany(['Commercial Setup', 'Bank Account Type', 'BTB From Date', 'Buyer Address', 'Cash Incentive Country', 'CNF Agent', 'CNF Agent Contact', 'Courier Service Name', 'Currency', 'Export Hub Name', 'Inco Term', 'Insurance Company Name', 'LC Payment Type', 'LC Type', 'Passbook Volume', 'File List', 'Garment HS Code', 'Vessel', 'Shipping Company']))
+        @if (auth()->user()->canany(['Commercial Setup', 'Bank Account Type', 'BTB From Date', 'Buyer Address', 'Cash Incentive Country',
+         'CNF Agent', 'CNF Agent Contact', 'Courier Service Name', 'Currency', 'Export Hub Name', 'Inco Term', 'Insurance Company Name',
+          'LC Payment Type', 'LC Type', 'Passbook Volume', 'File List', 'Garment HS Code', 'Vessel', 'Shipping Company','Stuffing Location']))
         <li class="menu-level @if ($segment2 == 'setup' || $segment1 == 'country_dc_code'|| $segment1 == 'port') active @endif">
             <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -323,7 +325,12 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/setup/export_delivery_address') }}"><i class="las la-folder-plus"></i>Export Delivery Address</a>
                 </li>
 				@endif
-               
+                @if (auth()->user()->canany(['Stuffing Location']))
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'export_delivery_address') active @endif">
+                    <a href="{{ url('commercial/setup/stuffing-location') }}"><i class="las la-folder-plus"></i>Stuffing Location</a>
+                </li>
+				@endif
+
             </ul>
         </li>
         @endif

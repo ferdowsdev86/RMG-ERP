@@ -42,62 +42,7 @@ class ReportBuilderController extends Controller
         $data['to_month_year'] = $date->format('Y-m-d');
         $data['oracle_files']  = DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
         $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
-// $merchandise_po = DB::connection('oracle')->table('order_po_info as po')
-// ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing','o.byr',
-// DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
-// DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
-// ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
-// ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
-// ->whereRaw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",['2023-01-01','2023-04-30'])
-// ->where('po.qty','<>',0)
-// // ->where('PO.PO_CODE','000640870A-20220131')
-// ->get();
 
-// $comm_po = collect(DB::connection('oracle')->select(DB::raw("
-// SELECT * FROM (
-//     SELECT A.PO_CODE
-//     FROM ORDER_PO_INFO A , MBM_ORDER B
-//     WHERE A.MBM_ORDER = B.MBM_ORDER
-//     MINUS
-//   select EXPORT01B.PO_CODE
-//     from EXPORT01B left join EXPORT123 on EXPORT123.FNO = EXPORT01B.FNO and EXPORT123.INVNO = EXPORT01B.INVNO
-//     and EXPORT123.INVDT = EXPORT01B.INVDT where (EXPORT123.RDT >= '01-JAN-22' or EXPORT123.VSL_SAIL >= '01-JAN-22' or EXPORT123.EX_FTY >= '01-JAN-22')
-//     )
-// ")))->pluck('po_code')->all();
-
-// $taken = array_intersect(collect($merchandise_po)->pluck('po_code')->all(),$comm_po);
-// $merchandise_po = collect($merchandise_po)->whereIn('po_code',$taken)->whereBetween('expected_date',['2023-01-01','2023-01-31']);
-// dd($merchandise_po);
-// dd(DB::connection('oracle')->select(DB::raw(
-//     "select PO.*, O.GDD as ORDER_DELIVERY_DATE, O.ERP_ID, B.AGEING, O.BYR, to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date,
-//      to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as
-//      expected_date from ORDER_PO_INFO po left join MBM_ORDER o on PO.MBM_ORDER = O.MBM_ORDER
-//       left join BYER_PAYMENT_PLAN b on O.BYR = B.BUYER_NAME where PO.PO_CODE not in
-//       (select EXPORT01B.PO_CODE from EXPORT01B left join EXPORT123 on EXPORT123.FNO = EXPORT01B.FNO and EXPORT123.INVNO = EXPORT01B.INVNO
-//       and EXPORT123.INVDT = EXPORT01B.INVDT where (EXPORT123.RDT >= '2023-01-01' or EXPORT123.VSL_SAIL >= '2023-01-01' or EXPORT123.EX_FTY >= '2023-01-01'))"
-// )));
-//        DB::connection('oracle')->table('order_po_info as po')
-//        ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing','o.byr',
-//        DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
-//        DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
-//        ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
-//        ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
-//     //    ->whereRaw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",['2023-01-01','2023-01-31'])
-//        ->where('po.qty','<>',0)
-//        ->whereNotIn('po.po_code', function($query) {
-//             $query->select('EXPORT01B.po_code')->from('EXPORT01B')
-//             ->leftJoin('EXPORT123', function($q) {
-//                 $q->on('EXPORT123.fno', 'EXPORT01B.fno')
-//                   ->on('EXPORT123.invno','EXPORT01B.invno' )
-//                   ->on('EXPORT123.invdt', 'EXPORT01B.invdt');
-//             })
-//             ->where(function($q){
-//                 $q->where('EXPORT123.rdt','>=','2023-01-01')
-//                 ->orWhere('EXPORT123.vsl_sail','>=','2023-01-01')
-//                 ->orWhere('EXPORT123.ex_fty','>=','2023-01-01');
-//             });
-//         })
-//        ->get();
        return view('commercial.reports.index', compact('data'));
     }
 
@@ -2358,6 +2303,86 @@ class ReportBuilderController extends Controller
         }
 
 
+        return response()->json($result);
+    }
+
+    public function budgeting_and_forcasting_orders_report_po_search(Request $request)
+    {
+        $result['type'] = 'success';
+        try {
+            $po_no = $request->po_no;
+
+            $merchandise_po = DB::connection('oracle')->table('order_po_info as po')
+            ->select('po.*','o.byr',
+            DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
+            DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
+            ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
+            ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
+            ->where('po.po_nbr','like',"%$po_no%")
+            ->get();
+
+
+            $commercial_po = DB::connection('oracle')->table('EXPORT01B')
+            ->leftJoin('mbm_order as o','EXPORT01B.mbm_order','o.mbm_order')
+            ->select('EXPORT01B.fno','EXPORT01B.invno',DB::raw("to_char(EXPORT01B.invdt,'yyyy-mm-dd') AS invdt"),'EXPORT01B.br4',
+            'EXPORT01B.febric_code','EXPORT01B.mbm_order','o.byr','EXPORT01B.exqty','EXPORT01B.upx',DB::raw("(EXPORT01B.exqty * EXPORT01B.upx) AS value"),'EXPORT01B.po_code')
+            ->where(function($q) use ($po_no){
+                $q->where('br4','like',"%$po_no%")->orWhere('febric_code','like',"%$po_no%");
+            })
+            ->get();
+
+            $result['merchandise_po'] = $merchandise_po;
+            $result['commercial_po']  = $commercial_po;
+
+        }catch(\Throwable $e)
+        {
+            $result['type'] = 'error';
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
+    }
+
+    public function budget_and_costing_order_report_po_code_update(Request $request)
+    {
+        $result['type'] = 'success';
+        try {
+            $commercial_po = $request->commercial_po;
+            $counter = 0;
+            if(count($commercial_po) > 0)
+            {
+                foreach ($commercial_po as $key => $value) {
+                    $updated = DB::connection('oracle')->table('EXPORT01B')->where([
+                        'fno'=>$value['fno'],
+                        'invno'=>$value['invno'],
+                        'invdt'=>$value['invdt'],
+                    ])
+                    ->when(!empty($value['br4']),function($q) use ($value){
+                        $q->where('br4',$value['br4']);
+                    })
+                    ->when(!empty($value['febric_code']),function($q) use ($value){
+                        $q->where('febric_code',$value['febric_code']);
+                    })
+                    ->update(['po_code' => $value['po_code']]);
+                    if($updated)
+                    {
+                        $counter++;
+                    }
+                }
+            }
+
+            if($counter > 0)
+            {
+                $result['message'] = "Successfully to updated";
+            }else{
+                $result['type'] = 'error';
+                $result['message'] = "Failed to update";
+            }
+
+        }catch(\Throwable $e)
+        {
+            $result['type'] = 'error';
+            $result['message'] = $e->getMessage();
+        }
         return response()->json($result);
     }
 

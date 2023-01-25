@@ -26630,6 +26630,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Type",
+        value: "lc_status",
+        align: "center",
+        // width: "20%",
+        filterable: true,
+        divider: true
+      }, {
         text: "Ship Mode",
         value: "shipping_mode_name",
         align: "center",

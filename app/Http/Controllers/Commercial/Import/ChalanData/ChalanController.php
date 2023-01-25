@@ -380,7 +380,7 @@ class ChalanController extends Controller
     {
 
         $data = DB::table('mbmcomm.import_master AS a')
-            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
+            ->select('a.*', 'b.lc_number', 'b.lc_status', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
             ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
             ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
             ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')

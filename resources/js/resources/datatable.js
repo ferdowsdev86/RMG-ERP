@@ -3,4 +3,5 @@ Vue.component('thumbnail', require('../components/Datatable/Core/Avatar.vue').de
 Vue.component('action-button', require('../components/Datatable/Core/ActionButton.vue').default);
 Vue.component('loader', require('../components/Datatable/Core/Loader.vue').default);
 Vue.component('app-datatable', require('../components/Datatable/Core/App-Datatable').default);
+Vue.component('status', require('../components/Datatable/Core/Status.vue').default);
 

@@ -36497,9 +36497,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               case 0:
                 params = {
                   columns: _this.options.columns,
-                  filter: {
-                    search: _this.options.request.search
-                  }
+                  filter: Object.assign(_this.options.filter, _this.options.request)
                 };
                 if (type === 'print') {
                   _this.printFunction(url + '?q=' + JSON.stringify(params));
@@ -36516,6 +36514,18 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     printFunction: function printFunction(url) {
       window.open(url, "_blank", "height=600,width=800");
+    },
+    refreshTable: function refreshTable() {
+      this.options.request.search = "";
+      for (var keyIndex in this.options.filter) {
+        if (this.options.filter.hasOwnProperty(keyIndex)) {
+          if (keyIndex === 'status') {
+            this.options.filter[keyIndex] = 1;
+          } else {
+            this.options.filter[keyIndex] = '';
+          }
+        }
+      }
     }
   }
 });
@@ -36554,6 +36564,22 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Datatable/Core/Status.vue?vue&type=script&lang=js&":
+/*!********************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Datatable/Core/Status.vue?vue&type=script&lang=js& ***!
+  \********************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "Status",
+  props: ["value"]
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Datatable/Index.vue?vue&type=script&lang=js&":
 /*!**************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Datatable/Index.vue?vue&type=script&lang=js& ***!
@@ -36570,6 +36596,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Index",
   components: {},
+  props: ["departments", "designations", "sections", "lines"],
   data: function data() {
     return {
       dataUrl: "http://127.0.0.1:8000/get-datatable-data",
@@ -36632,12 +36659,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           componentName: 'thumbnail'
         }, {
           title: 'Status',
-          type: 'custom-html',
+          type: 'component',
           key: 'as_status',
           isVisible: true,
-          modifier: function modifier(item, row) {
-            return row.as_status === '1' ? '<span class="badge badge-info">Active</span>' : '<span class="badge badge-danger">In-active</span>';
-          }
+          componentName: 'status'
         }, {
           title: 'Action',
           type: 'action',
@@ -36656,19 +36681,44 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           excel: '/export-excel',
           pdf: '/export-pdf',
           print: '/export-print'
+        },
+        filter: {
+          department_id: '',
+          designation_id: '',
+          section_id: '',
+          line_id: '',
+          name: '',
+          contact: '',
+          status: 1
         }
-      },
-      filter: {
-        designation_id: ''
-      },
-      designations: [],
-      departments: [],
-      sections: [],
-      lines: []
+      }
     };
   },
   mounted: function mounted() {
     this.getListData();
+  },
+  watch: {
+    "options.filter.department_id": function optionsFilterDepartment_id() {
+      this.getListData();
+    },
+    "options.filter.designation_id": function optionsFilterDesignation_id() {
+      this.getListData();
+    },
+    "options.filter.section_id": function optionsFilterSection_id() {
+      this.getListData();
+    },
+    "options.filter.line_id": function optionsFilterLine_id() {
+      this.getListData();
+    },
+    "options.filter.name": function optionsFilterName() {
+      this.getListData();
+    },
+    "options.filter.contact": function optionsFilterContact() {
+      this.getListData();
+    },
+    "options.filter.status": function optionsFilterStatus() {
+      this.getListData();
+    }
   },
   methods: {
     getListData: function getListData(url) {
@@ -36684,7 +36734,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 _this.options.links = {};
                 _context.next = 6;
                 return axios.get(url !== null && url !== void 0 ? url : _this.dataUrl, {
-                  params: _this.options.request
+                  params: Object.assign(_this.options.request, _this.options.filter)
                 }).then(function (res) {
                   _this.options.responseData = res.data.data;
                   _this.options.links = res.data.links;
@@ -171271,7 +171321,20 @@ var render = function render() {
         }
       }
     }, [_vm._v(_vm._s(export_info.toUpperCase()))])];
-  })], 2), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-primary btn-sm rounded-pill mr-1",
+    attrs: {
+      href: "javascript:void(0)"
+    },
+    on: {
+      click: function click($event) {
+        $event.preventDefault();
+        return _vm.refreshTable.apply(null, arguments);
+      }
+    }
+  }, [_c("i", {
+    staticClass: "la la-refresh"
+  }), _vm._v(" Refresh\n                    ")])], 2), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-2"
   }, [_c("div", {
     staticClass: "form-group has-search"
@@ -171358,7 +171421,7 @@ var render = function render() {
     on: {
       click: function click($event) {
         $event.preventDefault();
-        return _vm.getListData(_vm.options.links.first);
+        return _vm.$parent.getListData(_vm.options.links.first);
       }
     }
   }, [_c("i", {
@@ -171374,7 +171437,7 @@ var render = function render() {
     on: {
       click: function click($event) {
         $event.preventDefault();
-        return _vm.getListData(_vm.options.links.prev);
+        return _vm.$parent.getListData(_vm.options.links.prev);
       }
     }
   }, [_c("i", {
@@ -171388,7 +171451,7 @@ var render = function render() {
       on: {
         click: function click($event) {
           $event.preventDefault();
-          return _vm.getListData(pagination.url);
+          return _vm.$parent.getListData(pagination.url);
         }
       }
     }, [_vm._v("\n                                            " + _vm._s(pagination.label) + "\n                                        ")])])];
@@ -171403,7 +171466,7 @@ var render = function render() {
     on: {
       click: function click($event) {
         $event.preventDefault();
-        return _vm.getListData(_vm.options.links.next);
+        return _vm.$parent.getListData(_vm.options.links.next);
       }
     }
   }, [_c("i", {
@@ -171416,7 +171479,7 @@ var render = function render() {
     on: {
       click: function click($event) {
         $event.preventDefault();
-        return _vm.getListData(_vm.options.links.last);
+        return _vm.$parent.getListData(_vm.options.links.last);
       }
     }
   }, [_vm._v("\n                                        Last "), _c("i", {
@@ -171513,6 +171576,40 @@ render._withStripped = true;
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Datatable/Core/Status.vue?vue&type=template&id=43154c5c&scoped=true&":
+/*!******************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Datatable/Core/Status.vue?vue&type=template&id=43154c5c&scoped=true& ***!
+  \******************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", [_vm.value === "1" ? _c("span", {
+    staticClass: "badge badge-success"
+  }, [_vm._v("Active")]) : _vm.value === "2" ? _c("span", {
+    staticClass: "badge badge-danger"
+  }, [_vm._v("Resign")]) : _vm.value === "3" ? _c("span", {
+    staticClass: "badge badge-secondary"
+  }, [_vm._v("Terminate")]) : _vm.value === "4" ? _c("span", {
+    staticClass: "badge badge-warning"
+  }, [_vm._v("Suspend")]) : _vm.value === "5" ? _c("span", {
+    staticClass: "badge badge-dark"
+  }, [_vm._v("Left")]) : _vm.value === "6" ? _c("span", {
+    staticClass: "badge badge-light"
+  }, [_vm._v("Maternity")]) : _vm._e()]);
+};
+var staticRenderFns = [];
+render._withStripped = true;
+
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Datatable/Index.vue?vue&type=template&id=3f1d3a2c&":
 /*!************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Datatable/Index.vue?vue&type=template&id=3f1d3a2c& ***!
@@ -171547,19 +171644,19 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.departments,
-      label: "department",
+      label: "hr_department_name",
       reduce: function reduce(department) {
-        return department.department;
+        return department.hr_department_id;
       },
       id: "designation_id",
       placeholder: "Type to search department ..."
     },
     model: {
-      value: _vm.filter.department_id,
+      value: _vm.options.filter.department_id,
       callback: function callback($$v) {
-        _vm.$set(_vm.filter, "department_id", $$v);
+        _vm.$set(_vm.options.filter, "department_id", $$v);
       },
-      expression: "filter.department_id"
+      expression: "options.filter.department_id"
     }
   }, [_c("template", {
     slot: "no-options"
@@ -171582,11 +171679,11 @@ var render = function render() {
       placeholder: "Type to search designation ..."
     },
     model: {
-      value: _vm.filter.designation_id,
+      value: _vm.options.filter.designation_id,
       callback: function callback($$v) {
-        _vm.$set(_vm.filter, "designation_id", $$v);
+        _vm.$set(_vm.options.filter, "designation_id", $$v);
       },
-      expression: "filter.designation_id"
+      expression: "options.filter.designation_id"
     }
   }, [_c("template", {
     slot: "no-options"
@@ -171601,19 +171698,19 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.sections,
-      label: "hr_designation_name",
-      reduce: function reduce(designation) {
-        return designation.hr_designation_id;
+      label: "hr_section_name",
+      reduce: function reduce(section) {
+        return section.hr_section_id;
       },
       id: "designation_id",
       placeholder: "Type to search sections ..."
     },
     model: {
-      value: _vm.filter.section_id,
+      value: _vm.options.filter.section_id,
       callback: function callback($$v) {
-        _vm.$set(_vm.filter, "section_id", $$v);
+        _vm.$set(_vm.options.filter, "section_id", $$v);
       },
-      expression: "filter.section_id"
+      expression: "options.filter.section_id"
     }
   }, [_c("template", {
     slot: "no-options"
@@ -171628,19 +171725,19 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.lines,
-      label: "hr_designation_name",
-      reduce: function reduce(designation) {
-        return designation.hr_designation_id;
+      label: "hr_line_name",
+      reduce: function reduce(line) {
+        return line.hr_line_id;
       },
       id: "designation_id",
       placeholder: "Type to search lines ..."
     },
     model: {
-      value: _vm.filter.line_id,
+      value: _vm.options.filter.line_id,
       callback: function callback($$v) {
-        _vm.$set(_vm.filter, "line_id", $$v);
+        _vm.$set(_vm.options.filter, "line_id", $$v);
       },
-      expression: "filter.line_id"
+      expression: "options.filter.line_id"
     }
   }, [_c("template", {
     slot: "no-options"
@@ -171655,22 +171752,24 @@ var render = function render() {
   }, [_c("input", {
     directives: [{
       name: "model",
-      rawName: "v-model",
-      value: _vm.filter.name,
-      expression: "filter.name"
+      rawName: "v-model.lazy",
+      value: _vm.options.filter.name,
+      expression: "options.filter.name",
+      modifiers: {
+        lazy: true
+      }
     }],
     staticClass: "form-control float-right",
     attrs: {
       type: "text",
-      placeholder: "Name..."
+      placeholder: "Type to search name..."
     },
     domProps: {
-      value: _vm.filter.name
+      value: _vm.options.filter.name
     },
     on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.filter, "name", $event.target.value);
+      change: function change($event) {
+        return _vm.$set(_vm.options.filter, "name", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
@@ -171684,22 +171783,24 @@ var render = function render() {
   }, [_c("input", {
     directives: [{
       name: "model",
-      rawName: "v-model",
-      value: _vm.filter.contact,
-      expression: "filter.contact"
+      rawName: "v-model.lazy",
+      value: _vm.options.filter.contact,
+      expression: "options.filter.contact",
+      modifiers: {
+        lazy: true
+      }
     }],
     staticClass: "form-control float-right",
     attrs: {
       type: "text",
-      placeholder: "Contact..."
+      placeholder: "Type to search contact..."
     },
     domProps: {
-      value: _vm.filter.contact
+      value: _vm.options.filter.contact
     },
     on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.filter, "contact", $event.target.value);
+      change: function change($event) {
+        return _vm.$set(_vm.options.filter, "contact", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
@@ -171707,34 +171808,35 @@ var render = function render() {
       "for": "buyer"
     }
   }, [_vm._v("Contact")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-4 col-md-2 px-1"
+    staticClass: "col-sm-12 col-md-6 px-1"
   }, [_c("div", {
     staticClass: "custom-control custom-radio custom-radio-color-checked custom-control-inline"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.filter.status,
-      expression: "filter.status"
+      value: _vm.options.filter.status,
+      expression: "options.filter.status"
     }],
     staticClass: "custom-control-input bg-success",
     attrs: {
       type: "radio",
-      id: "customRadio-2",
-      name: "customRadio-10"
+      id: "customRadio-1",
+      value: "1",
+      checked: "checked"
     },
     domProps: {
-      checked: _vm._q(_vm.filter.status, null)
+      checked: _vm._q(_vm.options.filter.status, "1")
     },
     on: {
       change: function change($event) {
-        return _vm.$set(_vm.filter, "status", null);
+        return _vm.$set(_vm.options.filter, "status", "1");
       }
     }
   }), _vm._v(" "), _c("label", {
     staticClass: "custom-control-label",
     attrs: {
-      "for": "customRadio-2"
+      "for": "customRadio-1"
     }
   }, [_vm._v(" Active ")])]), _vm._v(" "), _c("div", {
     staticClass: "custom-control custom-radio custom-radio-color-checked custom-control-inline"
@@ -171742,21 +171844,49 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.filter.status,
-      expression: "filter.status"
+      value: _vm.options.filter.status,
+      expression: "options.filter.status"
+    }],
+    staticClass: "custom-control-input bg-danger",
+    attrs: {
+      type: "radio",
+      id: "customRadio-2",
+      value: "2"
+    },
+    domProps: {
+      checked: _vm._q(_vm.options.filter.status, "2")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.options.filter, "status", "2");
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label",
+    attrs: {
+      "for": "customRadio-2"
+    }
+  }, [_vm._v(" Resign ")])]), _vm._v(" "), _c("div", {
+    staticClass: "custom-control custom-radio custom-radio-color-checked custom-control-inline"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.options.filter.status,
+      expression: "options.filter.status"
     }],
     staticClass: "custom-control-input bg-danger",
     attrs: {
       type: "radio",
       id: "customRadio-3",
-      name: "customRadio-10"
+      value: "3"
     },
     domProps: {
-      checked: _vm._q(_vm.filter.status, null)
+      checked: _vm._q(_vm.options.filter.status, "3")
     },
     on: {
       change: function change($event) {
-        return _vm.$set(_vm.filter, "status", null);
+        return _vm.$set(_vm.options.filter, "status", "3");
       }
     }
   }), _vm._v(" "), _c("label", {
@@ -171764,7 +171894,91 @@ var render = function render() {
     attrs: {
       "for": "customRadio-3"
     }
-  }, [_vm._v(" In-Active ")])])])])])])]), _vm._v(" "), _c("app-datatable", {
+  }, [_vm._v(" Terminate ")])]), _vm._v(" "), _c("div", {
+    staticClass: "custom-control custom-radio custom-radio-color-checked custom-control-inline"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.options.filter.status,
+      expression: "options.filter.status"
+    }],
+    staticClass: "custom-control-input bg-danger",
+    attrs: {
+      type: "radio",
+      id: "customRadio-4",
+      value: "4"
+    },
+    domProps: {
+      checked: _vm._q(_vm.options.filter.status, "4")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.options.filter, "status", "4");
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label",
+    attrs: {
+      "for": "customRadio-4"
+    }
+  }, [_vm._v(" Suspend ")])]), _vm._v(" "), _c("div", {
+    staticClass: "custom-control custom-radio custom-radio-color-checked custom-control-inline"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.options.filter.status,
+      expression: "options.filter.status"
+    }],
+    staticClass: "custom-control-input bg-danger",
+    attrs: {
+      type: "radio",
+      id: "customRadio-5",
+      value: "5"
+    },
+    domProps: {
+      checked: _vm._q(_vm.options.filter.status, "5")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.options.filter, "status", "5");
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label",
+    attrs: {
+      "for": "customRadio-5"
+    }
+  }, [_vm._v(" Left ")])]), _vm._v(" "), _c("div", {
+    staticClass: "custom-control custom-radio custom-radio-color-checked custom-control-inline"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.options.filter.status,
+      expression: "options.filter.status"
+    }],
+    staticClass: "custom-control-input bg-danger",
+    attrs: {
+      type: "radio",
+      id: "customRadio-6",
+      value: "6"
+    },
+    domProps: {
+      checked: _vm._q(_vm.options.filter.status, "6")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.options.filter, "status", "6");
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label",
+    attrs: {
+      "for": "customRadio-6"
+    }
+  }, [_vm._v(" Maternity ")])])])])])])]), _vm._v(" "), _c("app-datatable", {
     attrs: {
       options: _vm.options
     }
@@ -484828,6 +485042,75 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/Datatable/Core/Status.vue":
+/*!***********************************************************!*\
+  !*** ./resources/js/components/Datatable/Core/Status.vue ***!
+  \***********************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _Status_vue_vue_type_template_id_43154c5c_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Status.vue?vue&type=template&id=43154c5c&scoped=true& */ "./resources/js/components/Datatable/Core/Status.vue?vue&type=template&id=43154c5c&scoped=true&");
+/* harmony import */ var _Status_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Status.vue?vue&type=script&lang=js& */ "./resources/js/components/Datatable/Core/Status.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+  _Status_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _Status_vue_vue_type_template_id_43154c5c_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _Status_vue_vue_type_template_id_43154c5c_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "43154c5c",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Datatable/Core/Status.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Datatable/Core/Status.vue?vue&type=script&lang=js&":
+/*!************************************************************************************!*\
+  !*** ./resources/js/components/Datatable/Core/Status.vue?vue&type=script&lang=js& ***!
+  \************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Status_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Status.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Datatable/Core/Status.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Status_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Datatable/Core/Status.vue?vue&type=template&id=43154c5c&scoped=true&":
+/*!******************************************************************************************************!*\
+  !*** ./resources/js/components/Datatable/Core/Status.vue?vue&type=template&id=43154c5c&scoped=true& ***!
+  \******************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_Status_vue_vue_type_template_id_43154c5c_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Status.vue?vue&type=template&id=43154c5c&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Datatable/Core/Status.vue?vue&type=template&id=43154c5c&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_Status_vue_vue_type_template_id_43154c5c_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_Status_vue_vue_type_template_id_43154c5c_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/Datatable/Index.vue":
 /*!*****************************************************!*\
   !*** ./resources/js/components/Datatable/Index.vue ***!
@@ -500692,6 +500975,7 @@ Vue.component('thumbnail', __webpack_require__(/*! ../components/Datatable/Core/
 Vue.component('action-button', __webpack_require__(/*! ../components/Datatable/Core/ActionButton.vue */ "./resources/js/components/Datatable/Core/ActionButton.vue")["default"]);
 Vue.component('loader', __webpack_require__(/*! ../components/Datatable/Core/Loader.vue */ "./resources/js/components/Datatable/Core/Loader.vue")["default"]);
 Vue.component('app-datatable', __webpack_require__(/*! ../components/Datatable/Core/App-Datatable */ "./resources/js/components/Datatable/Core/App-Datatable.vue")["default"]);
+Vue.component('status', __webpack_require__(/*! ../components/Datatable/Core/Status.vue */ "./resources/js/components/Datatable/Core/Status.vue")["default"]);
 
 /***/ }),
 

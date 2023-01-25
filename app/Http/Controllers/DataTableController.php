@@ -3,10 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Exports\DataTable\CSV;
-use App\Http\Controllers\Controller;
-use App\Http\Resources\DataTableCollection;
-use App\Models\Commercial\ImportMaster;
 use App\Models\Employee;
+use App\Models\Hr\Department;
+use App\Models\Hr\Designation;
+use App\Models\Hr\Line;
+use App\Models\Hr\Section;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -16,14 +17,26 @@ class DataTableController extends Controller
 {
     public function datatable()
     {
-        return view('datatable.index');
+        return view('datatable.index', [
+                'departments' => Department::query()
+                ->where('hr_department_status', 1)
+                ->get(['hr_department_id', 'hr_department_name']),
+            'designations' => Designation::query()
+                ->where('hr_designation_status', 1)
+                ->get(['hr_designation_id', 'hr_designation_name']),
+            'sections' => Section::query()
+                ->where('hr_section_status', 1)
+                ->get(['hr_section_id', 'hr_section_name']),
+            'lines' => Line::query()
+                ->where('hr_line_status', 1)
+                ->get(['hr_line_id', 'hr_line_name']),
+        ]);
     }
 
     public function listData(Request $request)
     {
         $data = Employee::query()
             ->with('designation', 'department', 'section', 'line')
-            ->where('as_status', 1)
             ->where(function (Builder $builder) use ($request){
                 $builder->where('as_name', 'like', "%{$request->get('search')}%")
                     ->orWhere('as_contact', 'like', "%{$request->get('search')}%")
@@ -39,6 +52,27 @@ class DataTableController extends Controller
                     ->orWhereHas('line', function (Builder $builder) use ($request){
                         $builder->where('hr_line_name', 'like', "%{$request->get('search')}%");
                     });
+            })
+            ->when($request->filled('department_id'), function (Builder $builder) use ($request){
+                $builder->where('as_department_id', $request->department_id);
+            })
+            ->when($request->filled('designation_id'), function (Builder $builder) use ($request){
+                $builder->where('as_designation_id', $request->designation_id);
+            })
+            ->when($request->filled('section_id'), function (Builder $builder) use ($request){
+                $builder->where('as_section_id', $request->section_id);
+            })
+            ->when($request->filled('line_id'), function (Builder $builder) use ($request){
+                $builder->where('as_line_id', $request->line_id);
+            })
+            ->when($request->filled('status'), function (Builder $builder) use ($request){
+                $builder->where('as_status', $request->status);
+            })
+            ->when($request->filled('name'), function (Builder $builder) use ($request){
+                $builder->where('as_name', $request->name);
+            })
+            ->when($request->filled('contact'), function (Builder $builder) use ($request){
+                $builder->where('as_contact', $request->contact);
             })
             ->paginate($request->get('per_page', 10));
 
@@ -78,6 +112,27 @@ class DataTableController extends Controller
                     ->orWhereHas('line', function (Builder $builder) use ($filter){
                         $builder->where('hr_line_name', 'like', "%{$filter->search}%");
                     });
+            })
+            ->when($filter->department_id, function (Builder $builder) use ($filter){
+                $builder->where('as_department_id', $filter->department_id);
+            })
+            ->when($filter->designation_id, function (Builder $builder) use ($filter){
+                $builder->where('as_designation_id', $filter->designation_id);
+            })
+            ->when($filter->section_id, function (Builder $builder) use ($filter){
+                $builder->where('as_section_id', $filter->section_id);
+            })
+            ->when($filter->line_id, function (Builder $builder) use ($filter){
+                $builder->where('as_line_id', $filter->line_id);
+            })
+            ->when($filter->status, function (Builder $builder) use ($filter){
+                $builder->where('as_status', $filter->status);
+            })
+            ->when($filter->name, function (Builder $builder) use ($filter){
+                $builder->where('as_name', $filter->name);
+            })
+            ->when($filter->contact, function (Builder $builder) use ($filter){
+                $builder->where('as_contact', $filter->contact);
             })
             ->get()
             ->map(function ($item){
@@ -120,6 +175,27 @@ class DataTableController extends Controller
                         $builder->where('hr_line_name', 'like', "%{$filter->search}%");
                     });
             })
+            ->when($filter->department_id, function (Builder $builder) use ($filter){
+                $builder->where('as_department_id', $filter->department_id);
+            })
+            ->when($filter->designation_id, function (Builder $builder) use ($filter){
+                $builder->where('as_designation_id', $filter->designation_id);
+            })
+            ->when($filter->section_id, function (Builder $builder) use ($filter){
+                $builder->where('as_section_id', $filter->section_id);
+            })
+            ->when($filter->line_id, function (Builder $builder) use ($filter){
+                $builder->where('as_line_id', $filter->line_id);
+            })
+            ->when($filter->status, function (Builder $builder) use ($filter){
+                $builder->where('as_status', $filter->status);
+            })
+            ->when($filter->name, function (Builder $builder) use ($filter){
+                $builder->where('as_name', $filter->name);
+            })
+            ->when($filter->contact, function (Builder $builder) use ($filter){
+                $builder->where('as_contact', $filter->contact);
+            })
             ->get()
             ->map(function ($item){
                 return [
@@ -161,6 +237,27 @@ class DataTableController extends Controller
                     ->orWhereHas('line', function (Builder $builder) use ($filter){
                         $builder->where('hr_line_name', 'like', "%{$filter->search}%");
                     });
+            })
+            ->when($filter->department_id, function (Builder $builder) use ($filter){
+                $builder->where('as_department_id', $filter->department_id);
+            })
+            ->when($filter->designation_id, function (Builder $builder) use ($filter){
+                $builder->where('as_designation_id', $filter->designation_id);
+            })
+            ->when($filter->section_id, function (Builder $builder) use ($filter){
+                $builder->where('as_section_id', $filter->section_id);
+            })
+            ->when($filter->line_id, function (Builder $builder) use ($filter){
+                $builder->where('as_line_id', $filter->line_id);
+            })
+            ->when($filter->status, function (Builder $builder) use ($filter){
+                $builder->where('as_status', $filter->status);
+            })
+            ->when($filter->name, function (Builder $builder) use ($filter){
+                $builder->where('as_name', $filter->name);
+            })
+            ->when($filter->contact, function (Builder $builder) use ($filter){
+                $builder->where('as_contact', $filter->contact);
             })
             ->get()
             ->map(function ($item){
@@ -205,6 +302,27 @@ class DataTableController extends Controller
                     ->orWhereHas('line', function (Builder $builder) use ($filter){
                         $builder->where('hr_line_name', 'like', "%{$filter->search}%");
                     });
+            })
+            ->when($filter->department_id, function (Builder $builder) use ($filter){
+                $builder->where('as_department_id', $filter->department_id);
+            })
+            ->when($filter->designation_id, function (Builder $builder) use ($filter){
+                $builder->where('as_designation_id', $filter->designation_id);
+            })
+            ->when($filter->section_id, function (Builder $builder) use ($filter){
+                $builder->where('as_section_id', $filter->section_id);
+            })
+            ->when($filter->line_id, function (Builder $builder) use ($filter){
+                $builder->where('as_line_id', $filter->line_id);
+            })
+            ->when($filter->status, function (Builder $builder) use ($filter){
+                $builder->where('as_status', $filter->status);
+            })
+            ->when($filter->name, function (Builder $builder) use ($filter){
+                $builder->where('as_name', $filter->name);
+            })
+            ->when($filter->contact, function (Builder $builder) use ($filter){
+                $builder->where('as_contact', $filter->contact);
             })
             ->get()
             ->map(function ($item){

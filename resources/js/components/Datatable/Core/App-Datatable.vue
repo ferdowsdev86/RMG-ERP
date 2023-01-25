@@ -95,7 +95,11 @@
                                @click="exportData(options.exports[export_info], export_info)"
                                class="btn btn-outline-dark btn-sm rounded-pill mr-1">{{ export_info.toUpperCase() }}</a>
                         </template>
-
+                        <a href="javascript:void(0)"
+                           @click.prevent="refreshTable"
+                           class="btn btn-primary btn-sm rounded-pill mr-1">
+                            <i class="la la-refresh"></i> Refresh
+                        </a>
                     </div>
                     <div class="col-sm-12 col-md-2">
                         <div class="form-group has-search">
@@ -168,13 +172,13 @@
                                 <ul class="pagination justify-content-end">
                                     <li class="page-item"
                                         :class="options.meta.current_page === 1 ? 'disabled' : ''">
-                                        <a class="page-link" @click.prevent="getListData(options.links.first)">
+                                        <a class="page-link" @click.prevent="$parent.getListData(options.links.first)">
                                             <i class="las la-angle-double-left"></i> First
                                         </a>
                                     </li>
                                     <li class="page-item"
                                         :class="options.meta.current_page === 1 ? 'disabled' : ''">
-                                        <a class="page-link" @click.prevent="getListData(options.links.prev)"
+                                        <a class="page-link" @click.prevent="$parent.getListData(options.links.prev)"
                                            title="Previous">
                                             <i class="las la-angle-left"></i>
                                         </a>
@@ -184,7 +188,7 @@
                                         v-for="(pagination, pagination_index) in options.links.pagination_links">
                                         <li class="page-item"
                                             :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
-                                            <a class="page-link" @click.prevent="getListData(pagination.url)">
+                                            <a class="page-link" @click.prevent="$parent.getListData(pagination.url)">
                                                 {{ pagination.label }}
                                             </a>
                                         </li>
@@ -194,13 +198,13 @@
                                     <li class="page-item"
                                         :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
                                         <a class="page-link" title="Next"
-                                           @click.prevent="getListData(options.links.next)">
+                                           @click.prevent="$parent.getListData(options.links.next)">
                                             <i class="las la-angle-right"></i>
                                         </a>
                                     </li>
                                     <li class="page-item"
                                         :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
-                                        <a class="page-link" @click.prevent="getListData(options.links.last)">
+                                        <a class="page-link" @click.prevent="$parent.getListData(options.links.last)">
                                             Last <i class="las la-angle-double-right"></i>
                                         </a>
                                     </li>
@@ -256,10 +260,9 @@ export default {
         async exportData(url, type) {
             let params = {
                 columns: this.options.columns,
-                filter: {
-                    search: this.options.request.search
-                }
+                filter: Object.assign(this.options.filter, this.options.request)
             };
+
             if (type === 'print') {
                 this.printFunction(url + '?q=' + JSON.stringify(params))
             } else {
@@ -268,6 +271,18 @@ export default {
         },
         printFunction(url) {
             window.open(url, "_blank", "height=600,width=800");
+        },
+        refreshTable(){
+            this.options.request.search = "";
+            for (let keyIndex in this.options.filter) {
+                if (this.options.filter.hasOwnProperty(keyIndex)) {
+                    if (keyIndex === 'status'){
+                        this.options.filter[keyIndex] = 1;
+                    }else {
+                        this.options.filter[keyIndex] = '';
+                    }
+                }
+            }
         }
     }
 }

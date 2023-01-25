@@ -4,7 +4,12 @@
     <div class="main-content">
         <div class="main-content-inner">
 
-            <datatable></datatable>
+            <datatable
+                :departments="{{ $departments }}"
+                :designations="{{ $designations }}"
+                :sections="{{ $sections }}"
+                :lines="{{ $lines }}"
+            />
 
         </div>
     </div>

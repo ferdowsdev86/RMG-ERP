@@ -293,14 +293,14 @@ class sampleRequisitionController extends Controller
                         ->user()
                         ->buyer_permissions()
                 );
-            if (!login_user_team()->isEmpty()) {
-                $data->where(function ($q) {
-                    $q->whereIn("d.mr_team_id", login_user_team())->orWhere(
-                        "d.mr_team_id",
-                        null
-                    );
-                });
-            }
+            // if (!login_user_team()->isEmpty()) {
+            //     $data->where(function ($q) {
+            //         $q->whereIn("d.mr_team_id", login_user_team())->orWhere(
+            //             "d.mr_team_id",
+            //             null
+            //         );
+            //     });
+            // }
 
             $data = $data
                 ->orderBy("a.req_id", "desc")

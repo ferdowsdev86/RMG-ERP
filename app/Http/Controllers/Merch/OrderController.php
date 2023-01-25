@@ -2132,7 +2132,7 @@ class OrderController extends Controller
                     }
                 }
             }
-            // dd($up, $ins);
+            dd($up, $ins);
             return "success";
         } catch (\Exception $e) {
             // dd($e->getMessage());

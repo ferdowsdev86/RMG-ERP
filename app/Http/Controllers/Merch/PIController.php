@@ -230,7 +230,7 @@ class PIController extends Controller
 
             if(in_array($q->depends_on,[1,2,3,4,5]))
             {
-                if(in_array($q->item_name,['Zipper','Hidden Zipper']))
+                if(in_array($q->item_name,['Zipper','Hidden Zipper', 'Drawcord']))
                 {
                     $size_details = isset($pi_zipper_details[$q->id]) ? $pi_zipper_details[$q->id] : [];
                     $q->po_size_details = collect($size_details)->groupBy('clr_id')->map(function($z){
@@ -266,7 +266,7 @@ class PIController extends Controller
                         return $color;
 
                     })->values();
-                }elseif ($q->item_name == 'Thread') {
+                }elseif ($q->item_name == 'Thread' || $q->item_name == 'D-core') {
                     $details = collect([]);
 
                     $size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];

@@ -60,6 +60,11 @@
                                     </div>
                                 </div>
                                 <div class="form-group has-float-label">
+                                    <input type="date" v-model="inputField.btma_date" class="datepicker form-control"
+                                        id="btma_date" autocomplete="off" />
+                                    <label for="btma_date">BTMA DT.</label>
+                                </div>
+                                <div class="form-group has-float-label">
                                     <input type="text" id="btma_fileName" v-model="inputField.btma_filename"
                                         @click="download('btma')" class="form-control" autocomplete="off"
                                         readonly="readonly" style="cursor: pointer" />
@@ -69,6 +74,11 @@
                                     <input type="text" v-model="inputField.mushok_no" class="form-control"
                                         autocomplete="off" />
                                     <label for="mushok_no">Mushok No.</label>
+                                </div>
+                                <div class="form-group has-float-label">
+                                    <input type="date" v-model="inputField.mushok_date" class="datepicker form-control"
+                                        id="mushok_date" autocomplete="off" />
+                                    <label for="mushok_date">Mushok DT.</label>
                                 </div>
                                 <div class="form-group has-float-label">
                                     <input @change="onMushokFileChange($event)" type="file" id="mushok"
@@ -708,6 +718,7 @@
                                                 <th scope="col">Item</th>
                                                 <th scope="col">Color</th>
                                                 <th scope="col">Size</th>
+                                                <th scope="col">Country</th>
                                                 <th scope="col">Tape Color</th>
                                                 <th scope="col">Length</th>
                                                 <th scope="col">PC Nine</th>
@@ -720,14 +731,14 @@
                                                 <th scope="col">PI QTY</th>
                                                 <th scope="col">UOM</th>
                                                 <th scope="col">PI VALUE</th>
-                                                <th scope="col" style="width: 100px">IMP VALUE</th>
+                                                <th scope="col" style="width: 110px">IMP VALUE</th>
                                                 <th scope="col">
                                                     Previous Inv. Qty
                                                 </th>
                                                 <th scope="col">
                                                     Remaining qty
                                                 </th>
-                                                <th scope="col" style="width: 80px">
+                                                <th scope="col" style="width: 110px">
                                                     QTY
                                                 </th>
                                                 <!-- <th scope="col" style="width: 80px">
@@ -750,6 +761,9 @@
                                                 </td>
                                                 <td>
                                                     {{ pi_info_data.mr_product_size_name }}
+                                                </td>
+                                                <td>
+                                                    {{ pi_info_data.country_name }}
                                                 </td>
                                                 <td>
                                                     {{ pi_info_data.tape_color }}
@@ -789,8 +803,8 @@
                                                 </td>
                                                 <td>
                                                     <input type="number" @input="calculateTotalImpValue(pi_information)"
-                                                        v-model="pi_info_data.imp_value" class="form-control"
-                                                        autocomplete="off"
+                                                        v-model="pi_info_data.imp_value" class="p-0 form-control"
+                                                        style="width: 60px;    text-align: center;" autocomplete="off"
                                                         :readonly="pi_info_data.check ? false : true" />
                                                 </td>
                                                 <td>
@@ -805,8 +819,8 @@
                                                 </td>
                                                 <td>
                                                     <input type="number" @input="calculatePiInfo(pi_information)"
-                                                        v-model="pi_info_data.qty" class="form-control"
-                                                        autocomplete="off"
+                                                        v-model="pi_info_data.qty" class="p-0 form-control"
+                                                        style="width: 60px;    text-align: center;" autocomplete="off"
                                                         :readonly="pi_info_data.check ? false : true" />
                                                 </td>
                                                 <!-- <td>
@@ -1037,6 +1051,10 @@ export default {
             this.resultData.import_master.btma_no;
         this.inputField.mushok_no =
             this.resultData.import_master.mushok_no;
+        this.inputField.btma_date =
+            this.resultData.import_master.btma_date;
+        this.inputField.mushok_date =
+            this.resultData.import_master.mushok_date;
         this.inputField.inv_no = this.resultData.import_master.inv_no;
         this.inputField.inv_date = this.resultData.import_master.inv_date;
     },

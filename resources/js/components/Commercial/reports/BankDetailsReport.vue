@@ -1,0 +1,128 @@
+<template>
+    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="row">
+                        <div class="col-md-8 text-left d-flex">
+                            <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ buyer }} {{ bank }} Bank Details Report</h5>
+                        </div>
+                        <div class="col-md-4 text-right">
+                                <!-- <button
+                                type="button"
+                                class="btn btn-sm btn-primary hidden-print"
+                                @click="printReport()"
+                                data-toggle="tooltip"
+                                data-placement="top"
+                                title=""
+                                data-original-title="Print Report"
+                                style="font-size: 14px"
+                            >
+                                <i class="las la-print"></i>
+                            </button> -->
+                            <button @click="excelBankDetailsDownload"
+                                class="btn btn-sm btn-info hidden-print"
+                                data-toggle="tooltip"
+                                data-placement="top"
+                                title=""
+                                data-original-title="Excel Download"
+                                style="font-size: 14px"
+                            >
+                                <i class="fa fa-file-excel-o"></i>
+                            </button>
+
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-body" id="printBankDetailsData">
+                    <div class="row m-0">
+                        <div class="col-md-12 px-0">
+                            <table class="table table-bordered table-sm">
+
+                                <tbody>
+                                    <tr>
+                                        <td class="text-center" colspan="9" style="border:1px solid white;text-align: center;">
+                                            <h5 style="font-weight:bold;margin: 0;">{{ buyer }} - {{ bank }} Bank Details Report</h5>
+                                            <p style="font-weight:bold;margin: 0;">Date: {{ start_date }} To {{ end_date }}</p>
+                                            <p style="font-weight:bold;margin: 0;">Total Value: $ {{parseFloat(total_value).toFixed(2)}}</p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <!-- <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">SL.</th> -->
+                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">File No.</th>
+                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Invoice No.</th>
+                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Invoice Date</th>
+                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Order No.</th>
+                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">PO No.</th>
+                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">BL Date</th>
+                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Expected Receive Date</th>
+                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Value</th>
+                                    </tr>
+                                    <template v-if="Object.values(bank_order_data).length > 0">
+                                        <template v-for="(data,i) in Object.values(bank_order_data)">
+                                            <tr :key="i+'_'+j" v-for="(po,j) in Object.values(data.po_list)">
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ data.fno }}</td>
+                                                <td style="border: 1px solid #dee2e6;">{{ data.invno }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ data.invdt }}</td>
+                                                <td style="border: 1px solid #dee2e6;">{{ po.mbm_order }}</td>
+                                                <td style="border: 1px solid #dee2e6;">{{ po.br4 ? po.br4 : po.febric_code }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.vsl_sail }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_dt }}</td>
+                                                <td class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{ parseFloat(po.po_value).toFixed(2) }}</td>
+                                            </tr>
+                                        </template>
+                                        <tr class="bg-primary text-white">
+                                            <th colspan="7" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total PO Value</b></th>
+                                            <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{parseFloat(bank_po_value).toFixed(2)}}</th>
+                                        </tr>
+                                        <tr class="bg-primary text-white">
+                                            <th colspan="7" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total Invoice Value</b></th>
+                                            <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{parseFloat(total_value).toFixed(2)}}</th>
+                                        </tr>
+                                        <tr class="bg-primary text-white">
+                                            <th colspan="7" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total Value Difference</b></th>
+                                            <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{parseFloat(bank_value_diff).toFixed(2)}}</th>
+                                        </tr>
+                                    </template>
+                                    <template v-else>
+                                        <tr>
+                                            <td colspan="8" class="text-center text-danger"><b>No Data Found</b></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+export default {
+    name: "BankDetailsReport",
+    props: ["bank_order_data","start_date","end_date","buyer","total_value","bank","bank_value_diff","bank_po_value"],
+    methods: {
+        excelBankDetailsDownload() {
+            var url =
+                "data:application/vnd.ms-excel," +
+                encodeURIComponent($("#printBankDetailsData").html());
+            location.href = url;
+            return false;
+        },
+    },
+}
+</script>
+
+<style scoped>
+  .sticky-head2{
+    position: sticky;
+    top:0px;
+    z-index: 999;
+  }
+</style>

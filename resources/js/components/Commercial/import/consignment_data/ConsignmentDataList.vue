@@ -348,6 +348,14 @@ export default {
                     divider: true,
                 },
                 {
+                    text: "Ship Mode",
+                    value: "shipping_mode_name",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "S. G. Invoice No",
                     value: "imp_code",
                     align: "center",
@@ -406,6 +414,14 @@ export default {
                 {
                     text: "BL No",
                     value: "transp_doc_no1",
+                    align: "center",
+                    // width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "House BL",
+                    value: "transp_doc_no2",
                     align: "center",
                     // width: "25%",
                     filterable: true,

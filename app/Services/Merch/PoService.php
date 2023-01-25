@@ -380,11 +380,12 @@ class PoService
     {
         try {
             $shipEx = explode('Tracking', $page->getText());
-                
             if(strpos($page->getText(), 'ZS:') !== false || strpos($page->getText(), 'Z2:') !== false){
                 return 'Sea';
             }elseif(strpos($page->getText(), 'ZA:') !== false){
                 return 'Air';
+            }elseif(strpos($page->getText(), 'Z3:') !== false){
+                return 'Truck';
             }else{
                 if(isset($shipEx[1])){
                     $shipModeArray = array_filter(preg_split('/\r\n|\r|\n/', $shipEx[1]))??[];
@@ -1856,12 +1857,14 @@ class PoService
                 ->whereNotNull('o.erp_id')
                 ->get()
                 ->keyBy('po_order_code');
-            // dd($getOraPo[0]);
+            // dd($getPurchase[0], $getOraPo['140982-1244-20220101-21S.H&M024']);
             $d = [];
             $ex = [];
             foreach ($getPurchase as $po) {
                 // $d[] = $po;
                 if(!isset($getOraPo[$po->po_code.'-'.$po->order_code])){
+                    // $d[] = $po;
+                }elseif(isset($getOraPo[$po->po_code.'-'.$po->order_code]) && $getOraPo[$po->po_code.'-'.$po->order_code]->qty != $po->qty){
                     $d[] = $po;
                 }
                 /*else if(isset($getOraPo[$po->order_code.'-'.$po->po_code]) && $getOraPo[$po->order_code.'-'.$po->po_code]->qty != $po->qty){

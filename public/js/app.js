@@ -49156,7 +49156,8 @@ __webpack_require__.r(__webpack_exports__);
         precost_value: "0",
         thread_brand: "",
         total: "0",
-        total_value: "0"
+        total_value: "0",
+        booking_status: "0"
       },
       newItem: {},
       upItem: {},
@@ -201722,7 +201723,7 @@ var render = function render() {
   }, _vm._l(_vm.fields.fabric_bom, function (fab, k) {
     return _c("tr", {
       key: k
-    }, [_c("td", {}, [fab.booking_status == "0" ? _c("div", {
+    }, [_c("td", {}, [_vm.data.order.cost_ediable ? _c("div", [fab.booking_status == "0" ? _c("div", {
       staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
     }, [_c("input", {
       directives: [{
@@ -201767,7 +201768,7 @@ var render = function render() {
       attrs: {
         "for": "fabric-check-" + fab.mr_cat_item_id + fab.sl
       }
-    })]) : _vm._e()]), _vm._v(" "), _c("td", [_c("a", {
+    })]) : _vm._e()]) : _vm._e()]), _vm._v(" "), _c("td", [_vm.data.order.cost_ediable ? _c("a", {
       staticClass: "blue",
       attrs: {
         "data-toggle": "tooltip",
@@ -201780,7 +201781,7 @@ var render = function render() {
           return _vm.updateItem(k, "fabric");
         }
       }
-    }, [_vm._v(_vm._s(fab.item_name))])]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(fab.item_name))]) : _c("a", [_vm._v(_vm._s(fab.item_name))])]), _vm._v(" "), _c("td", {
       domProps: {
         innerHTML: _vm._s(_vm.dependsOn(fab))
       }
@@ -201863,7 +201864,7 @@ var render = function render() {
   }, _vm._l(_vm.fields.trims_bom, function (trims, k) {
     return _c("tr", {
       key: k
-    }, [_c("td", [trims.booking_status == "0" ? _c("div", {
+    }, [_c("td", [_vm.data.order.cost_ediable ? _c("div", [trims.booking_status == "0" ? _c("div", {
       staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
     }, [_c("input", {
       directives: [{
@@ -201908,7 +201909,7 @@ var render = function render() {
       attrs: {
         "for": "trims-check-" + trims.mr_cat_item_id + trims.sl
       }
-    })]) : _vm._e()]), _vm._v(" "), _c("td", [_c("a", {
+    })]) : _vm._e()]) : _vm._e()]), _vm._v(" "), _c("td", [_vm.data.order.cost_ediable ? _c("a", {
       staticClass: "blue",
       attrs: {
         "data-toggle": "tooltip",
@@ -201921,7 +201922,7 @@ var render = function render() {
           return _vm.updateItem(k, "trims");
         }
       }
-    }, [_vm._v(_vm._s(trims.item_name))])]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(trims.item_name))]) : _c("a", [_vm._v(_vm._s(trims.item_name))])]), _vm._v(" "), _c("td", {
       domProps: {
         innerHTML: _vm._s(_vm.dependsOn(trims))
       }
@@ -202011,7 +202012,8 @@ var render = function render() {
       attrs: {
         type: "number",
         step: "any",
-        id: "sp-input" + k
+        id: "sp-input" + k,
+        readonly: _vm.data.order.cost_ediable === false
       },
       domProps: {
         value: spo.unit_price
@@ -202034,7 +202036,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any"
+      step: "any",
+      readonly: _vm.data.order.cost_ediable === false
     },
     domProps: {
       value: _vm.fields.summary.testing_cost
@@ -202056,7 +202059,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any"
+      step: "any",
+      readonly: _vm.data.order.cost_ediable === false
     },
     domProps: {
       value: _vm.fields.summary.cm
@@ -202078,7 +202082,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any"
+      step: "any",
+      readonly: _vm.data.order.cost_ediable === false
     },
     domProps: {
       value: _vm.fields.summary.commercial_cost
@@ -202100,7 +202105,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any"
+      step: "any",
+      readonly: _vm.data.order.cost_ediable === false
     },
     domProps: {
       value: _vm.fields.summary.inspection_cost
@@ -202122,7 +202128,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any"
+      step: "any",
+      readonly: _vm.data.order.cost_ediable === false
     },
     domProps: {
       value: _vm.fields.summary.freight_cost
@@ -202144,7 +202151,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any"
+      step: "any",
+      readonly: _vm.data.order.cost_ediable === false
     },
     domProps: {
       value: _vm.fields.summary.courier_cost
@@ -202166,7 +202174,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any"
+      step: "any",
+      readonly: _vm.data.order.cost_ediable === false
     },
     domProps: {
       value: _vm.fields.summary.certificate_cost
@@ -202188,7 +202197,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any"
+      step: "any",
+      readonly: _vm.data.order.cost_ediable === false
     },
     domProps: {
       value: _vm.fields.summary.common_ho_cost
@@ -202210,7 +202220,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any"
+      step: "any",
+      readonly: _vm.data.order.cost_ediable === false
     },
     domProps: {
       value: _vm.fields.summary.tc_cost
@@ -202234,7 +202245,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any"
+      step: "any",
+      readonly: _vm.data.order.cost_ediable === false
     },
     domProps: {
       value: _vm.fields.commission.buyer_comission_percent
@@ -202256,7 +202268,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
-      step: "any"
+      step: "any",
+      readonly: _vm.data.order.cost_ediable === false
     },
     domProps: {
       value: _vm.fields.commission.agent_comission_percent
@@ -202314,7 +202327,8 @@ var render = function render() {
       role: "dialog",
       "aria-labelledby": "appsModalLabel",
       "aria-hidden": "true",
-      "data-backdrop": "false"
+      "data-backdrop": "static",
+      "data-keyboard": "false"
     }
   }, [_c("div", {
     staticClass: "modal-dialog modal-dialog-centered",
@@ -202346,7 +202360,7 @@ var render = function render() {
   }, [_vm._m(21), _vm._v(" "), _c("hr", {
     staticClass: "mt-2"
   }), _vm._v(" "), _vm._l(_vm.availColumn, function (column, k) {
-    return _c("div", {
+    return _vm.data.order.cost_ediable ? _c("div", {
       staticClass: "custom-control custom-checkbox custom-checkbox-color-check"
     }, [_c("input", {
       staticClass: "custom-control-input bg-primary",
@@ -202367,7 +202381,7 @@ var render = function render() {
       attrs: {
         "for": k
       }
-    }, [_vm._v(_vm._s(k) + " Cost")])]);
+    }, [_vm._v(_vm._s(k) + " Cost")])]) : _vm._e();
   })], 2), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "form-group mb-2 report-section-fixed1"
   }, [_vm._m(22), _vm._v(" "), _c("hr", {
@@ -202996,7 +203010,7 @@ var render = function render() {
     }
   }, [_vm._v("Freight Price")])]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label has-required"
-  }, [_vm.newItem.precost_fob > 0 || _vm.newItem.precost_lc > 0 || _vm.newItem.precost_freight > 0 ? _c("input", {
+  }, [_vm.data.order.cost_ediable ? _c("div", [_vm.newItem.precost_fob > 0 || _vm.newItem.precost_lc > 0 || _vm.newItem.precost_freight > 0 ? _c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
@@ -203045,7 +203059,31 @@ var render = function render() {
         return _vm.calPerValue("newItem");
       }]
     }
-  }), _vm._v(" "), _c("label", {
+  })]) : _c("div", [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.newItem.precost_unit_price,
+      expression: "newItem.precost_unit_price"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      required: "",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.newItem.precost_unit_price
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.newItem, "precost_unit_price", $event.target.value);
+      }, function ($event) {
+        return _vm.calPerValue("newItem");
+      }]
+    }
+  })]), _vm._v(" "), _c("label", {
     attrs: {
       "for": "size"
     }

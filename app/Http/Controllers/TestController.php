@@ -69,7 +69,7 @@ class TestController extends Controller
     {
 
 
-        // return $this->processLeftSalary();
+        return $this->processLeftSalary();
         return '';
 
     }
@@ -104,20 +104,20 @@ class TestController extends Controller
         $endDate = date('Y-m-t', strtotime($startDate));
         
         try{
-            $data = DB::table('hr_attendance_cew as a')
+            $data = DB::table('hr_attendance_ceil as a')
             ->select('b.associate_id', DB::raw('max(in_date) as in_date'))
             ->leftJoin('hr_as_basic_info as b','b.as_id','a.as_id')
             ->where('in_date', '>=', $startDate)
             ->where('in_date', '<=', $endDate)
             ->whereIn('b.as_status',[2,5])
             ->where('b.as_status_date', '<=', $endDate)
-            //->whereIn('b.associate_id',['22E119272N'])
+            ->whereIn('b.associate_id',['19L107569N'])
             ->groupBy('a.as_id')
             ->pluck('in_date','associate_id');
             
             //return $data;
-            $data = ['21J115369N' => '2022-07-18'];
-            
+            $data = ['19L107569N' => '2022-12-14'];
+            // dd($data);
             $leave = DB::table('hr_leave')
              ->select('leave_ass_id', DB::raw('max(leave_to) as in_date'))
              ->where('leave_to','>=', $startDate)
@@ -150,7 +150,7 @@ class TestController extends Controller
                     $dt = $this->isGlobalHoliday($v->as_unit_id, $dt);
                 }
                 //return $dt;
-                $dt = '2022-07-18';
+                // $dt = '2022-12-14';
                 $sp = clone $this->partialSalaryRepository;
                 $pq = $sp->process($v, $dt ,$v->as_status);
                 $h[$v->associate_id] = $pq->status.'-'.$dt;

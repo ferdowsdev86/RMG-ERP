@@ -63,13 +63,16 @@
 		                                <tbody is="draggable" :list="fields.fabric_bom" v-bind:element="'tbody'" v-on:move="rowMoved">
 		                                    <tr v-for="(fab,k) in fields.fabric_bom" v-bind:key="k">
 		                                    	<td class="">
-		                                    		<div class="custom-control custom-checkbox custom-control-inline move-checkbox" v-if="fab.booking_status=='0'">
-						                              <input type="checkbox" class="custom-control-input" :id="'fabric-check-'+fab.mr_cat_item_id+fab.sl" v-model="area.fabric" :value="fab" @change="checkBoxChange('fabric')">
-						                              <label class="custom-control-label" :for="'fabric-check-'+fab.mr_cat_item_id+fab.sl"></label>
-						                           </div>
+		                                    		<div v-if="data.order.cost_ediable">
+		                                    			<div class="custom-control custom-checkbox custom-control-inline move-checkbox" v-if="fab.booking_status=='0'">
+							                              <input type="checkbox" class="custom-control-input" :id="'fabric-check-'+fab.mr_cat_item_id+fab.sl" v-model="area.fabric" :value="fab" @change="checkBoxChange('fabric')">
+							                              <label class="custom-control-label" :for="'fabric-check-'+fab.mr_cat_item_id+fab.sl"></label>
+							                           </div>
+		                                    		</div>
 		                                    	</td>
 		                                    	<td>
-		                                    		<a data-toggle="tooltip" data-placement="top" title="" :data-original-title="fab.item_description"  class="blue" @click="updateItem(k, 'fabric')">{{ fab.item_name }}</a>
+		                                    		<a v-if="data.order.cost_ediable" data-toggle="tooltip" data-placement="top" title="" :data-original-title="fab.item_description"  class="blue" @click="updateItem(k, 'fabric')">{{ fab.item_name }}</a>
+		                                    		<a v-else>{{ fab.item_name }}</a>
 		                                    	</td>
 		                                    	<td v-html="dependsOn(fab)"></td>
 		                                    	<td> 
@@ -112,13 +115,16 @@
 		                                    <tr v-for="trims,k in fields.trims_bom" v-bind:key="k">
 		                                    	<td>
 		                                    		<!-- <button class="btn btn-sm btn-outline-danger" @click="removeRow('trims_bom', trims)"><i class="ace-icon fa fa-trash"></i></button> -->
-		                                    		<div class="custom-control custom-checkbox custom-control-inline move-checkbox" v-if="trims.booking_status=='0'">
-						                              <input type="checkbox" class="custom-control-input" :id="'trims-check-'+trims.mr_cat_item_id+trims.sl" v-model="area.trims" :value="trims" @change="checkBoxChange('trims')">
-						                              <label class="custom-control-label" :for="'trims-check-'+trims.mr_cat_item_id+trims.sl"></label>
-						                           </div>
+		                                    		<div v-if="data.order.cost_ediable">
+		                                    			<div class="custom-control custom-checkbox custom-control-inline move-checkbox" v-if="trims.booking_status=='0'">
+							                              <input type="checkbox" class="custom-control-input" :id="'trims-check-'+trims.mr_cat_item_id+trims.sl" v-model="area.trims" :value="trims" @change="checkBoxChange('trims')">
+							                              <label class="custom-control-label" :for="'trims-check-'+trims.mr_cat_item_id+trims.sl"></label>
+							                           </div>
+		                                    		</div>
 		                                    	</td>
 		                                    	<td>
-		                                    		<a data-toggle="tooltip" data-placement="top" title="" :data-original-title="trims.item_description" class="blue" @click="updateItem(k, 'trims')">{{ trims.item_name }}</a>
+		                                    		<a v-if="data.order.cost_ediable" data-toggle="tooltip" data-placement="top" title="" :data-original-title="trims.item_description" class="blue" @click="updateItem(k, 'trims')">{{ trims.item_name }}</a>
+		                                    		<a v-else>{{ trims.item_name }}</a>
 		                                    	</td>
 		                                    	<td v-html="dependsOn(trims)"></td>
 		                                    	<td> 
@@ -173,64 +179,64 @@
 												  </select>
 		                                    	</td>
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="spo.unit_price" @input="summaryChange" :id="'sp-input'+k">
+		                                    		<input type="number" step="any" class="form-control" v-model="spo.unit_price" @input="summaryChange" :id="'sp-input'+k" :readonly="data.order.cost_ediable === false">
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
 		                                    	<td colspan="4"><b>Testing Cost</b></td>
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.testing_cost" @input="summaryChange">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.testing_cost" @input="summaryChange" :readonly="data.order.cost_ediable === false">
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
 		                                    	<td colspan="4"><b>CM Cost</b></td>
 		                                    	
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.cm" @input="summaryChange">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.cm" @input="summaryChange" :readonly="data.order.cost_ediable === false">
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
 		                                    	<td colspan="4"><b>Commercial Cost</b></td>
 		                                    	
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.commercial_cost" @input="summaryChange">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.commercial_cost" @input="summaryChange" :readonly="data.order.cost_ediable === false">
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
 		                                    	<td colspan="4"><b>Inspection Cost</b></td>
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.inspection_cost" @input="summaryChange">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.inspection_cost" @input="summaryChange" :readonly="data.order.cost_ediable === false">
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
 		                                    	<td colspan="4"><b>Freight Cost</b></td>
 		                                    	
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.freight_cost" @input="summaryChange">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.freight_cost" @input="summaryChange" :readonly="data.order.cost_ediable === false">
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
 		                                    	<td colspan="4"><b>Courier Cost</b></td>
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.courier_cost" @input="summaryChange">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.courier_cost" @input="summaryChange" :readonly="data.order.cost_ediable === false">
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
 		                                    	<td colspan="4"><b>Certificate Cost</b></td>
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.certificate_cost" @input="summaryChange">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.certificate_cost" @input="summaryChange" :readonly="data.order.cost_ediable === false">
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
 		                                    	<td colspan="4"><b>Common HO Cost</b></td>
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.common_ho_cost" @input="summaryChange" >
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.common_ho_cost" @input="summaryChange" :readonly="data.order.cost_ediable === false">
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
 		                                    	<td colspan="4"><b>TC Cost</b></td>
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.tc_cost" @input="summaryChange" >
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.summary.tc_cost" @input="summaryChange" :readonly="data.order.cost_ediable === false">
 		                                    	</td>
 		                                    </tr>
 		                                    <tr>
@@ -240,7 +246,7 @@
 		                                    <tr>
 		                                    	<td><b>Buyer FOB</b></td>
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.commission.buyer_comission_percent" @input="toSummaryChange">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.commission.buyer_comission_percent" @input="toSummaryChange" :readonly="data.order.cost_ediable === false">
 		                                    	</td>
 		                                    	<td>%</td>
 		                                    	<td>
@@ -251,7 +257,7 @@
 		                                    <tr>
 		                                    	<td><b>Agent FOB</b></td>
 		                                    	<td>
-		                                    		<input type="number" step="any" class="form-control" v-model="fields.commission.agent_comission_percent" @input="toSummaryChange">
+		                                    		<input type="number" step="any" class="form-control" v-model="fields.commission.agent_comission_percent" @input="toSummaryChange" :readonly="data.order.cost_ediable === false">
 		                                    	</td>
 		                                    	<td>%</td>
 		                                    	<td><b>{{ fields.to_summary.agent_per_price }}</b></td>
@@ -295,7 +301,7 @@
 		</div>
 
         <!-- add item modal -->
-        <div class="modal fade apps-modal apps-data-modal" id="addNewItemModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+        <div class="modal fade apps-modal apps-data-modal" id="addNewItemModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content" style="height:auto;width: 70%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
@@ -308,7 +314,7 @@
 		                    		<div class="form-group mb-2 report-section-fixed1">
 			                            <label for="" class="m-0 fwb"><h5>Optional Column </h5></label> 
 			                            <hr class="mt-2"> 
-			                            <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column, k in availColumn">
+			                            <div v-if="data.order.cost_ediable" class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column, k in availColumn">
 			                                <input type="checkbox" :value="k" :id="k" class="custom-control-input bg-primary" @change="avaiColumnChagne(k)"> 
 			                                <label :for="k" class="custom-control-label capitalize">{{ k }} Cost</label>
 			                            </div>
@@ -454,8 +460,13 @@
 		                    					<label for="size">Freight Price</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
-		                    					<input v-if="newItem.precost_fob > 0 || newItem.precost_lc > 0 || newItem.precost_freight > 0" type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')" readonly>
-		                    					<input v-else type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')">
+		                    					<div v-if="data.order.cost_ediable">
+		                    						<input v-if="newItem.precost_fob > 0 || newItem.precost_lc > 0 || newItem.precost_freight > 0" type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')" readonly>
+		                    						<input v-else type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')">
+		                    					</div>
+		                    					<div v-else>
+		                    						<input type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')" readonly>
+		                    					</div>
 
 		                    					<label for="size">Unit Price <span v-if="categtoryType.category !== '1' && newItem.item_name === 'Thread'">(Cone)</span></label>
 		                    				</div>
@@ -812,6 +823,7 @@
                 thread_brand: "",
                 total:"0",
                 total_value:"0",
+                booking_status:"0"
             },
             newItem:{},
             upItem:{},

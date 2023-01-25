@@ -187,10 +187,10 @@ class BookingPiRepository
     {
 
         $query = DB::table('mr_order_bom_costing_booking AS c')
-            ->select('c.*', 'o.order_code', 'o.mr_season_se_id', 'o.order_delivery_date','o.order_type',DB::raw("'order_costing' as booking_type"),'s.stl_no','s.stl_product_name',DB::raw('(CASE 
+            ->select('c.*', 'o.order_code', 'o.mr_season_se_id', 'o.order_delivery_date','o.order_type',DB::raw("'order_costing' as booking_type"),'s.stl_no','s.stl_product_name',DB::raw('(CASE
             WHEN o.order_type = "1" THEN "Bulk"
             WHEN o.order_type = "2" THEN "Sample"
-            ELSE "" 
+            ELSE ""
             END) as order_type_data'),'c.order_id as order_id')
             ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
@@ -225,22 +225,22 @@ class BookingPiRepository
         ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
         ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
         ->get();
-        
+
         $sales_contact_info = collect($sales_contact_info)
         ->groupBy('mr_order_entry_order_id', true)
         ->map(function($q){
             $p = $q->first();
             return $p;
         });
-        $items = collect($items)->map(function ($q, $key)use($sales_contact_info) { 
+        $items = collect($items)->map(function ($q, $key)use($sales_contact_info) {
             $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
             return $q;
         });
-   
+
         return $items;
 
-       
-   
+
+
     }
 
     public function getOrderList($input)
@@ -281,10 +281,10 @@ class BookingPiRepository
     public function getOrderPoCostingList($input)
     {
         $queryOrders = DB::table('mr_order_bom_costing_booking AS c')
-            ->select('c.*', 'o.order_code', 'o.mr_season_se_id', 'o.order_delivery_date','o.order_type',DB::raw("'order_costing' as booking_type"), DB::raw('(CASE 
+            ->select('c.*', 'o.order_code', 'o.mr_season_se_id', 'o.order_delivery_date','o.order_type',DB::raw("'order_costing' as booking_type"), DB::raw('(CASE
             WHEN o.order_type = "1" THEN "Bulk"
             WHEN o.order_type = "2" THEN "Sample"
-            ELSE "" 
+            ELSE ""
             END) as order_type_data'),'s.stl_no','s.stl_product_name','c.order_id as order_id')
             ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
@@ -303,7 +303,9 @@ class BookingPiRepository
         }
 
         $orders = $queryOrders->orderBy('c.mr_material_category_mcat_id', 'asc')->get();
-       
+
+//        dd($orders->toArray());
+
         $queryPo = DB::table('mr_po_bom_costing_booking AS c')
             ->select('c.*', 'o.order_code', 'o.mr_season_se_id',DB::raw("'po_costing' as booking_type"),'s.stl_no','s.stl_product_name')
             ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
@@ -350,13 +352,13 @@ class BookingPiRepository
             $p = $q->first();
             return $p;
         });
-        
-        
-        $items = collect($items)->map(function ($q, $key)use($sales_contact_info) { 
+
+
+        $items = collect($items)->map(function ($q, $key)use($sales_contact_info) {
             $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
             return $q;
         });
-      
+
         return $items;
     }
 

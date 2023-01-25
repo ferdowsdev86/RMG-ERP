@@ -42,9 +42,10 @@ class OrderChangeLog extends Command
     public function handle()
     {
         $buyer = DB::table('mr_buyer')->pluck('b_shortname', 'b_id');
+        $unit = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
         $date = date('Y-m-d', strtotime('-1 day'));
         $data = DB::table('activity_log as a')
-            ->select('a.subject_id as order_id', 'a.causer_id as user_id', 'a.properties', 'a.created_at', 'o.order_code', 'o.mr_buyer_b_id')
+            ->select('a.subject_id as order_id', 'a.causer_id as user_id', 'a.properties', 'a.created_at', 'o.order_code', 'o.mr_buyer_b_id', 'o.unit_id', 'o.order_delivery_date')
             ->where('a.log_name', 'order')
             ->where('a.description', '!=', 'created')
             ->where('a.properties', '!=', '{"attributes":[],"old":[]}')
@@ -53,7 +54,7 @@ class OrderChangeLog extends Command
             ->orderBy('a.id', 'asc')
             ->get();
         $getUser = DB::table('users')->pluck('name', 'id');
-        $data = collect($data)->map(function($q) use($getUser, $buyer){
+        $data = collect($data)->map(function($q) use($getUser, $buyer, $unit){
             $attr = json_decode($q->properties);
             $flag = 0;
             foreach ($attr->old as $key => $value) {
@@ -69,6 +70,7 @@ class OrderChangeLog extends Command
             }
             $q->name = $getUser[$q->user_id]??'';
             $q->b_name = $buyer[$q->mr_buyer_b_id] ?? '';
+            $q->u_name = $unit[$q->unit_id] ?? '';
             if($flag == 1){
                 unset($q->properties);
                 return $q;
@@ -76,6 +78,7 @@ class OrderChangeLog extends Command
         })->filter();
         if(count($data) > 0){
             $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com'])->get();
+            // $users = User::whereIn('email',['ali.zinnah@mbm.group'])->get();
             if(!$users->isEmpty())
             {
                 foreach ($users as $user) {

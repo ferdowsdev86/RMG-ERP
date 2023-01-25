@@ -67,7 +67,7 @@
                                         ></i>
                                     </button>
                                     <a
-                                        href=""
+                                        :href="urldata"
                                         target="_blank"
                                         class="btn btn-sm btn-info hidden-print"
                                         data-toggle="tooltip"
@@ -80,6 +80,22 @@
                                     >
                                         <i
                                             class="fa fa-file-excel-o"
+                                        ></i>
+                                    </a>
+                                    <a
+                                        :href="urldata"
+                                        target="_blank"
+                                        class="btn btn-sm btn-secondary hidden-print"
+                                        data-toggle="tooltip"
+                                        data-placement="top"
+                                        title=""
+                                        data-original-title="Excel Download"
+                                        style="
+                                                                font-size: 14px;
+                                                            "
+                                    >
+                                        <i
+                                            class="fa fa-file-pdf-o"
                                         ></i>
                                     </a>
                                 </div>
@@ -103,9 +119,9 @@
                                                     :key="colIndex" class="capitalize cursor-pointer text-center bg-gradient"
                                                     @click="sortBy(col.name)">
                                                     {{ columnName(col) }}
-                                                    <span class="dataTables_filter">
+<!--                                                    <span class="dataTables_filter">
                                                         <i :class="sort.field === col.name && sort.desc ? 'las la-sort-amount-down' : 'las la-sort-amount-up' " ></i>
-                                                    </span>
+                                                    </span>-->
                                                 </th>
                                             </tr>
                                             </thead>
@@ -191,7 +207,7 @@ export default {
             },
         }
     },
-    props:["fields_columns", "data", "monitoring_type", "availcolumn", 'fields'],
+    props:["fields_columns", "data", "monitoring_type", "availcolumn", 'fields', "urldata"],
     computed: {
         columnSequence() {
             $(".app-loader").hide();

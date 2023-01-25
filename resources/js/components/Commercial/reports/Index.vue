@@ -277,6 +277,18 @@
                                     ></v-select>
                                     <label for="unit"> Monitoring Type </label>
                                 </div>
+
+                                <div class="form-group has-float-label select-search-group">
+                                    <v-select
+                                        v-model="fields.delivery_date"
+                                        label="key"
+                                        :options="delivery_dates"
+                                        :reduce="(delivery_date) => delivery_date.value"
+                                        placeholder="Choose Delivery Date..."
+                                        @input="reportChange"
+                                    ></v-select>
+                                    <label for="unit"> Delivery Date </label>
+                                </div>
                             </template>
                             <div
                                 class="form-group has-float-label select-search-group"
@@ -844,6 +856,8 @@ export default {
                     { sl: 13, name: "up" },
                     { sl: 14, name: "due_date" },
                 ],
+                monitoring_type:"",
+                delivery_date:""
             },
             availableColumn: [
                 { sl: 1, name: "file_no" },
@@ -933,9 +947,21 @@ export default {
                 // { key: "Fund Position Details", value: "fund_position_details" },
             ],
             monitor_type:[
-                {
+                /*{
                     key: "Ship Mode wise report",
                     value: "ship_mode_wise_report"
+                },*/
+                {
+                    key: "Sea/Ship wise report",
+                    value: "sea_ship_wise_report"
+                },
+                {
+                    key: "Air wise report",
+                    value: "air_wise_report"
+                },
+                {
+                    key: "Land/Road wise report",
+                    value: "land_road_wise_report"
                 },
                 {
                     key: "EPZ wise report",
@@ -946,6 +972,20 @@ export default {
                     value: "buyer_wise_report"
                 }
             ],
+            delivery_dates:[
+                {
+                    key: "Already Delivered",
+                    value: "already_delivered"
+                },
+                {
+                    key: "Not Delivered",
+                    value: "not_delivered"
+                },
+                {
+                    key: "All",
+                    value: "all"
+                }
+            ]
         };
     },
     props: ["attributes"],
@@ -1297,10 +1337,10 @@ export default {
                 this.availableColumn = this.fields.columns;
             }
             if (this.fields.report_type === "consignment_import_monitoring"){
-                if (this.fields.monitoring_type === "ship_mode_wise_report"){
+                if (this.fields.monitoring_type === 'sea_ship_wise_report' || this.fields.monitoring_type === 'air_wise_report' || this.fields.monitoring_type === 'land_road_wise_report'){
                     this.availableColumn = [
-                        { sl: 1, name: "ship_mode" },
-                        { sl: 2, name: "epz" },
+                        // { sl: 1, name: "ship_mode" },
+                        // { sl: 2, name: "epz" },
                         { sl: 3, name: "file_no" },
                         { sl: 4, name: "import_l_c_number" },
                         { sl: 5, name: "buyer" },
@@ -1327,8 +1367,8 @@ export default {
                         { sl: 26, name: "delivery_date" },
                     ]
                     this.fields.columns = [
-                        { sl: 1, name: "ship_mode" },
-                        { sl: 2, name: "epz" },
+                        // { sl: 1, name: "ship_mode" },
+                        // { sl: 2, name: "epz" },
                         { sl: 3, name: "file_no" },
                         { sl: 4, name: "import_l_c_number" },
                         { sl: 5, name: "buyer" },

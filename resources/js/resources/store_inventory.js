@@ -6,6 +6,9 @@ Vue.component("challan-received",require("../components/Store-Inventory/ChallanR
 Vue.component("initial-inventory",require("../components/Store-Inventory/InitialInventory/Index.vue").default);
 Vue.component("four-point-inspection",require("../components/Store-Inventory/FourPointInspection/Index.vue").default);
 Vue.component("fabric-defect-instruction-point",require("../components/Store-Inventory/FabricDefectInstructionPoint/Index.vue").default);
+Vue.component("fabric-inspection-report",require("../components/Store-Inventory/FabricInspectionReport/Index.vue").default);
+Vue.component("fabric-weight-record",require("../components/Store-Inventory/FabricWeightRecord/Index.vue").default);
+
 
 Vue.component("fabric-insp-create",require("../components/Store-Inventory/fabric_inspection/Create.vue").default);
 Vue.component("final-inventory",require("../components/Store-Inventory/final_inventory/Index.vue").default);

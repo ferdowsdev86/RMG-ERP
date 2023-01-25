@@ -24,14 +24,13 @@ class TransferShipmentScheduleController extends Controller
         $data['brands']         = DB::table('mr_brand')->select('br_id', 'br_name')->get();
         //$data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
 
-        $data['styles']  = DB::table('mr_style as s')
+        $data['styles']  = DB::table('mr_style')
         ->select([
-            "s.stl_id",
-            "s.stl_no",
-            DB::raw('CONCAT(s.stl_no,"-",se.se_name,"-",s.stl_year) AS full_name'),
+            "stl_id",
+            "stl_no"
         ])
-        ->join('mr_season as se', 'mr_season_se_id', '=', 'se.se_id')
-        ->orderBy('s.stl_id', 'desc')
+      
+        ->orderBy('stl_id', 'desc')
         ->get();
 
         $data['orders']         = DB::table('mr_order_entry')

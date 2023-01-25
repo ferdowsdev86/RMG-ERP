@@ -12,6 +12,7 @@ use App\Http\Resources\StoreInventory\FabricRollResource;
 
 class FabricDefectInstructionPointController extends Controller
 {
+    
     protected $commService;
 
     public function __construct(CommonService $commService)

@@ -42,8 +42,63 @@ class ReportBuilderController extends Controller
         $data['to_month_year'] = $date->format('Y-m-d');
         $data['oracle_files']  = DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
         $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
+// $merchandise_po = DB::connection('oracle')->table('order_po_info as po')
+// ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing','o.byr',
+// DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
+// DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
+// ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
+// ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
+// ->whereRaw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",['2023-01-01','2023-04-30'])
+// ->where('po.qty','<>',0)
+// // ->where('PO.PO_CODE','000640870A-20220131')
+// ->get();
 
-        return view('commercial.reports.index', compact('data'));
+// $comm_po = collect(DB::connection('oracle')->select(DB::raw("
+// SELECT * FROM (
+//     SELECT A.PO_CODE
+//     FROM ORDER_PO_INFO A , MBM_ORDER B
+//     WHERE A.MBM_ORDER = B.MBM_ORDER
+//     MINUS
+//   select EXPORT01B.PO_CODE
+//     from EXPORT01B left join EXPORT123 on EXPORT123.FNO = EXPORT01B.FNO and EXPORT123.INVNO = EXPORT01B.INVNO
+//     and EXPORT123.INVDT = EXPORT01B.INVDT where (EXPORT123.RDT >= '01-JAN-22' or EXPORT123.VSL_SAIL >= '01-JAN-22' or EXPORT123.EX_FTY >= '01-JAN-22')
+//     )
+// ")))->pluck('po_code')->all();
+
+// $taken = array_intersect(collect($merchandise_po)->pluck('po_code')->all(),$comm_po);
+// $merchandise_po = collect($merchandise_po)->whereIn('po_code',$taken)->whereBetween('expected_date',['2023-01-01','2023-01-31']);
+// dd($merchandise_po);
+// dd(DB::connection('oracle')->select(DB::raw(
+//     "select PO.*, O.GDD as ORDER_DELIVERY_DATE, O.ERP_ID, B.AGEING, O.BYR, to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date,
+//      to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as
+//      expected_date from ORDER_PO_INFO po left join MBM_ORDER o on PO.MBM_ORDER = O.MBM_ORDER
+//       left join BYER_PAYMENT_PLAN b on O.BYR = B.BUYER_NAME where PO.PO_CODE not in
+//       (select EXPORT01B.PO_CODE from EXPORT01B left join EXPORT123 on EXPORT123.FNO = EXPORT01B.FNO and EXPORT123.INVNO = EXPORT01B.INVNO
+//       and EXPORT123.INVDT = EXPORT01B.INVDT where (EXPORT123.RDT >= '2023-01-01' or EXPORT123.VSL_SAIL >= '2023-01-01' or EXPORT123.EX_FTY >= '2023-01-01'))"
+// )));
+//        DB::connection('oracle')->table('order_po_info as po')
+//        ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing','o.byr',
+//        DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
+//        DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
+//        ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
+//        ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
+//     //    ->whereRaw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",['2023-01-01','2023-01-31'])
+//        ->where('po.qty','<>',0)
+//        ->whereNotIn('po.po_code', function($query) {
+//             $query->select('EXPORT01B.po_code')->from('EXPORT01B')
+//             ->leftJoin('EXPORT123', function($q) {
+//                 $q->on('EXPORT123.fno', 'EXPORT01B.fno')
+//                   ->on('EXPORT123.invno','EXPORT01B.invno' )
+//                   ->on('EXPORT123.invdt', 'EXPORT01B.invdt');
+//             })
+//             ->where(function($q){
+//                 $q->where('EXPORT123.rdt','>=','2023-01-01')
+//                 ->orWhere('EXPORT123.vsl_sail','>=','2023-01-01')
+//                 ->orWhere('EXPORT123.ex_fty','>=','2023-01-01');
+//             });
+//         })
+//        ->get();
+       return view('commercial.reports.index', compact('data'));
     }
 
 
@@ -1491,15 +1546,15 @@ class ReportBuilderController extends Controller
         // ->get();
 
 
-        $po_data = DB::connection('oracle')
-        ->table('EXPORT01B')
-        ->leftjoin('order_po_info','EXPORT01B.po_code','order_po_info.po_code')
-        ->leftJoin('mbm_order','order_po_info.mbm_order','mbm_order.mbm_order')
-        ->leftJoin('BYER_PAYMENT_PLAN','mbm_order.byr','BYER_PAYMENT_PLAN.buyer_name')
-        ->select('EXPORT01B.fno','EXPORT01B.invno','EXPORT01B.invdt','EXPORT01B.mbm_order','EXPORT01B.po_code','order_po_info.po_nbr',
-        DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT01B.fno, '_'), EXPORT01B.invno), '_'),to_char(EXPORT01B.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"))
-        ->whereRaw("to_char(order_po_info.po_gdd + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])
-        ->get();
+        // $po_data = DB::connection('oracle')
+        // ->table('EXPORT01B')
+        // ->leftjoin('order_po_info','EXPORT01B.po_code','order_po_info.po_code')
+        // ->leftJoin('mbm_order','order_po_info.mbm_order','mbm_order.mbm_order')
+        // ->leftJoin('BYER_PAYMENT_PLAN','mbm_order.byr','BYER_PAYMENT_PLAN.buyer_name')
+        // ->select('EXPORT01B.fno','EXPORT01B.invno','EXPORT01B.invdt','EXPORT01B.mbm_order','EXPORT01B.po_code','order_po_info.po_nbr',
+        // DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT01B.fno, '_'), EXPORT01B.invno), '_'),to_char(EXPORT01B.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"))
+        // ->whereRaw("to_char(order_po_info.po_gdd + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])
+        // ->get();
 
         $received = DB::connection('oracle')->table('EXPORT123')
             ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
@@ -1569,23 +1624,49 @@ class ReportBuilderController extends Controller
 
 
         // dd($commercial_po_codes);
-        $comm_po = DB::connection('oracle')->table('order_po_info as po')
-        ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing',
+        $merchandise_po = DB::connection('oracle')->table('order_po_info as po')
+        ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing','o.byr',
+        DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
         DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
         ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
         ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
-        // ->where('po.po_gdd','>=',$from_start_date)
         ->whereRaw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])
         ->where('po.qty','<>',0)
-        // ->when(count($commercial_po_codes) > 0,function($q) use ($commercial_po_codes){
-        //     $q->whereNotIn('po_code',$commercial_po_codes);
-        // })
-        // ->where('o.byr','LVI')
+        // ->where('PO.PO_CODE','000640870A-20220131')
         ->get();
+
+        $comm_po = collect(DB::connection('oracle')->select(DB::raw("
+        SELECT * FROM (
+            SELECT A.PO_CODE
+            FROM ORDER_PO_INFO A , MBM_ORDER B
+            WHERE A.MBM_ORDER = B.MBM_ORDER
+            MINUS
+        select EXPORT01B.PO_CODE
+            from EXPORT01B left join EXPORT123 on EXPORT123.FNO = EXPORT01B.FNO and EXPORT123.INVNO = EXPORT01B.INVNO
+            and EXPORT123.INVDT = EXPORT01B.INVDT where (EXPORT123.RDT >= '01-JAN-22' or EXPORT123.VSL_SAIL >= '01-JAN-22' or EXPORT123.EX_FTY >= '01-JAN-22')
+            )
+        ")))->pluck('po_code')->all();
+
+        $taken = array_intersect(collect($merchandise_po)->pluck('po_code')->all(),$comm_po);
+        $merchandise_po = collect($merchandise_po)->whereIn('po_code',$taken);
+
+        // $comm_po = DB::connection('oracle')->table('order_po_info as po')
+        // ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing',
+        // DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
+        // ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
+        // ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
+        // // ->where('po.po_gdd','>=',$from_start_date)
+        // ->whereRaw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])
+        // ->where('po.qty','<>',0)
+        // // ->when(count($commercial_po_codes) > 0,function($q) use ($commercial_po_codes){
+        // //     $q->whereNotIn('po_code',$commercial_po_codes);
+        // // })
+        // // ->where('o.byr','LVI')
+        // ->get();
 
         $mr_order_entries = DB::table('mr_order_entry as o')
         ->leftJoin('mr_order_bom_other_costing as bm','o.order_id','bm.mr_order_entry_order_id')
-        ->whereIn('o.order_id',collect($comm_po)->pluck('erp_id')->unique()->all())
+        ->whereIn('o.order_id',collect($merchandise_po)->pluck('erp_id')->unique()->all())
         ->pluck('bm.agent_fob','o.order_id');
 
         //////////////////////////////
@@ -1617,23 +1698,26 @@ class ReportBuilderController extends Controller
                 $to_date = $toDate->format('Y-m-d');
             }
 
-            $commercial_po_codes = [];
-            $oracle_data = collect($oracle_po_orders)->whereBetween('expected_dt',[$from_date,$to_date])->pluck('fno_invno_invdt')->unique()->all();
-            foreach ($oracle_data as $value) {
-                $po = collect($po_data)->where('fno_invno_invdt',$value);
-                if($po->count() > 0)
-                {
-                    $poCode = $po->pluck('po_code')->filter()->unique()->values()->all();
-                    if(count($poCode) > 0)
-                    {
-                        foreach ($poCode as $code) {
-                            $commercial_po_codes[] = $code;
-                        }
-                    }
-                }
-            }
+            // $commercial_po_codes = [];
+            // $oracle_data = collect($oracle_po_orders)
+            // ->whereBetween('expected_dt',[$from_date,$to_date])
+            // ->pluck('fno_invno_invdt')->unique()->all();
+            // foreach ($oracle_data as $value) {
+            //     $po = collect($po_data)->where('fno_invno_invdt',$value);
+            //     if($po->count() > 0)
+            //     {
+            //         $poCode = $po->pluck('po_code')->filter()->unique()->values()->all();
+            //         if(count($poCode) > 0)
+            //         {
+            //             foreach ($poCode as $code) {
+            //                 $commercial_po_codes[] = $code;
+            //             }
+            //         }
+            //     }
+            // }
+
             // if($from_date == '2023-02-01'){
-                $comm_po_list = collect($comm_po)->whereNotIn('po_code',$commercial_po_codes)
+                $comm_po_list = collect($merchandise_po)
                 ->whereBetween('expected_date',[$from_date,$to_date])
                 ->map(function($q) use ($mr_order_entries){
                     $q->order_fob = $q->erp_id ?  (isset($mr_order_entries[$q->erp_id]) ? $mr_order_entries[$q->erp_id] : 0) : 0;
@@ -1668,16 +1752,16 @@ class ReportBuilderController extends Controller
             $expected_receive_amount += count($expected) > 0 ? collect($expected)->whereBetween('expected_dt',[$from_date,$to_date])->sum('value') : 0;
 
             $expected_receive_amount += count($exp_orders) > 0 ? collect($exp_orders)->whereBetween('exp_date',[$from_date,$to_date])->sum('order_value') : 0;
-            $expected_receive_amount += count($comm_po_list) > 0 ? collect($comm_po_list)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_value') : 0;
+            $expected_receive_amount += count($comm_po_list) > 0 ? collect($comm_po_list)->sum('po_value') : 0;
             // if($from_date == '2023-02-01'){
-            //     dd(
-            //         collect($received)->whereBetween('expected_dt',[$from_date,$to_date])->sum('ram'),
-            //         collect($transit)->whereBetween('expected_dt',[$from_date,$to_date])->sum('value'),
-            //         collect($expected)->whereBetween('expected_dt',[$from_date,$to_date])->sum('value'),
-            //         collect($exp_orders)->whereBetween('exp_date',[$from_date,$to_date])->sum('order_value'),
-            //         collect($comm_po_list)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_value'),
-            //         $expected_receive_amount
-            //     );
+                // dd(
+                //     collect($received)->whereBetween('expected_dt',[$from_date,$to_date])->sum('ram'),
+                //     collect($transit)->whereBetween('expected_dt',[$from_date,$to_date])->sum('value'),
+                //     collect($expected)->whereBetween('expected_dt',[$from_date,$to_date])->sum('value'),
+                //     collect($exp_orders)->whereBetween('exp_date',[$from_date,$to_date])->sum('order_value'),
+                //     collect($comm_po_list)->sum('po_value'),
+                //     $expected_receive_amount
+                // );
             // }
 
             $btb_payable_amount        = isset($bnk_btb_dad[date('Y-m',strtotime($from_date))]) ? $bnk_btb_dad[date('Y-m',strtotime($from_date))]->btb_liability : 0;
@@ -1773,7 +1857,7 @@ class ReportBuilderController extends Controller
             })
             ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
             ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.ram AS value','EXPORT123.bsd','EXPORT123.rdt',
-           'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
+           'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno','EXPORT01B.po_code',
             DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
             DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
             DB::raw("to_char(EXPORT123.rdt,'yyyy-mm-dd') AS expected_dt"),
@@ -1782,10 +1866,11 @@ class ReportBuilderController extends Controller
             )
             ->whereNotNull('EXPORT123.vsl_sail')
             ->whereNotNull('EXPORT123.rdt')
-            ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
+            // ->where('EXPORT01B.po_code','1000452119-20221208')
+            ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') <= ?",[$to_date])
             ->get();
 
-            // dd(collect($received_po)->where('fno_invno_invdt','CB467_224127_2022_11_22'));
+
             $transit = DB::connection('oracle')->table('EXPORT123')
             ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
             ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
@@ -1868,6 +1953,7 @@ class ReportBuilderController extends Controller
                 ->whereNull('EXPORT123.rdt')
                 ->whereRaw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') < ?",[$start_date])
                 ->get();
+
                 $transit_two_data = $transit_two;
                 $transit_two_total = collect($transit_two)->sum('value');
                 $transit = collect($transit)->merge($transit_two);
@@ -1913,44 +1999,70 @@ class ReportBuilderController extends Controller
             $oracle_po_orders = collect($received)->merge($transit);
             $oracle_po_orders = collect($oracle_po_orders)->merge($expected);
 
-            $commercial_po_codes = [];
-            $oracle_data = collect($oracle_po_orders)->pluck('fno_invno_invdt')->unique()->all();
-            foreach ($oracle_data as $value) {
-                $po = collect($po_data)->where('fno_invno_invdt',$value);
-                if($po->count() > 0)
-                {
-                    $poCode = $po->pluck('po_code')->filter()->unique()->values()->all();
-                    if(count($poCode) > 0)
-                    {
-                        foreach ($poCode as $code) {
-                            $commercial_po_codes[] = $code;
-                        }
-                    }
-                }
-            }
+            // $commercial_po_codes = [];
+            // $oracle_data = collect($oracle_po_orders)->pluck('fno_invno_invdt')->unique()->all();
+            // foreach ($oracle_data as $value) {
+            //     $po = collect($po_data)->where('fno_invno_invdt',$value);
+            //     if($po->count() > 0)
+            //     {
+            //         $poCode = $po->pluck('po_code')->filter()->unique()->values()->all();
+            //         if(count($poCode) > 0)
+            //         {
+            //             foreach ($poCode as $code) {
+            //                 $commercial_po_codes[] = $code;
+            //             }
+            //         }
+            //     }
+            // }
 
-
-            $comm_po = DB::connection('oracle')->table('order_po_info as po')
+            $merchandise_po = DB::connection('oracle')->table('order_po_info as po')
             ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing','o.byr',
             DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
             DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
             ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
             ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
-            // ->where('po.po_gdd','>=',$from_start_date)
             ->whereRaw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
             ->where('po.qty','<>',0)
-            ->when(count($commercial_po_codes) > 0,function($q) use ($commercial_po_codes){
-                $q->whereNotIn('po_code',$commercial_po_codes);
-            })
-            // ->whereNotIn('po_code',collect($oracle_po_orders)->pluck('po_code')->filter()->unique()->all())
-            // ->where('o.byr','LVI')
+            // ->where('PO.PO_CODE','000640870A-20220131')
             ->get();
+
+            $comm_po = collect(DB::connection('oracle')->select(DB::raw("
+            SELECT * FROM (
+                SELECT A.PO_CODE
+                FROM ORDER_PO_INFO A , MBM_ORDER B
+                WHERE A.MBM_ORDER = B.MBM_ORDER
+                MINUS
+            select EXPORT01B.PO_CODE
+                from EXPORT01B left join EXPORT123 on EXPORT123.FNO = EXPORT01B.FNO and EXPORT123.INVNO = EXPORT01B.INVNO
+                and EXPORT123.INVDT = EXPORT01B.INVDT where (EXPORT123.RDT >= '01-JAN-22' or EXPORT123.VSL_SAIL >= '01-JAN-22' or EXPORT123.EX_FTY >= '01-JAN-22')
+                )
+            ")))->pluck('po_code')->all();
+
+            $taken = array_intersect(collect($merchandise_po)->pluck('po_code')->all(),$comm_po);
+            $merchandise_po = collect($merchandise_po)->whereIn('po_code',$taken);
+
+
+            // $comm_po = DB::connection('oracle')->table('order_po_info as po')
+            // ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing','o.byr',
+            // DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
+            // DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
+            // ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
+            // ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
+            // // ->where('po.po_gdd','>=',$from_start_date)
+            // ->whereRaw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
+            // ->where('po.qty','<>',0)
+            // ->when(count($commercial_po_codes) > 0,function($q) use ($commercial_po_codes){
+            //     $q->whereNotIn('po_code',$commercial_po_codes);
+            // })
+            // // ->whereNotIn('po_code',collect($oracle_po_orders)->pluck('po_code')->filter()->unique()->all())
+            // // ->where('o.byr','LVI')
+            // ->get();
 
 
 
             $mr_order_entries = collect(DB::table('mr_order_entry as o')
             ->leftJoin('mr_order_bom_other_costing as bm','o.order_id','bm.mr_order_entry_order_id')
-            ->whereIn('o.order_id',collect($comm_po)->pluck('erp_id')->unique()->all())
+            ->whereIn('o.order_id',collect($merchandise_po)->pluck('erp_id')->unique()->all())
             ->select('bm.agent_fob','o.order_id','o.mr_buyer_b_id')->get())->groupBy('order_id')->map(function($q){
                 return collect($q)->first();
             });
@@ -1963,7 +2075,7 @@ class ReportBuilderController extends Controller
                 'SMR' => 'SANMAR'
             ];
 
-            $comm_po = collect($comm_po)->map(function($q) use ($mr_order_entries,$buyers,$oracle_buyer){
+            $comm_po = collect($merchandise_po)->map(function($q) use ($mr_order_entries,$buyers,$oracle_buyer){
                 $q->erp_po = $q->po_nbr;
                 $q->order_fob = $q->erp_id ?  (isset($mr_order_entries[$q->erp_id]) ? $mr_order_entries[$q->erp_id]->agent_fob : 0) : 0;
                 $q->po_value = $q->qty * $q->order_fob;

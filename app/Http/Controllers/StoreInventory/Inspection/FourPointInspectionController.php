@@ -64,6 +64,7 @@ class FourPointInspectionController extends Controller
             'f.inspection_status','f.total_point','f.avg_point','g.challan_no',DB::raw('DATE_FORMAT(f.inspection_date,"%d-%b-%Y") AS inspection_date'))
             ->orderByDesc('f.id');
 
+            
             if($limit == -1)
             {
                 $limit = $query->count();

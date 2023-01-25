@@ -14,6 +14,8 @@ Route::group(['prefix' => 'commercial'], function () {
             Route::get('fund_position_details_pdf', 'Commercial\Reports\ReportBuilderController@fund_position_details_pdf');
         });
         Route::get('budget-and-costing-order-report', 'Commercial\Reports\ReportBuilderController@budgeting_and_forcasting_orders_report');
+        Route::get('budget-and-costing-order-report-po-search', 'Commercial\Reports\ReportBuilderController@budgeting_and_forcasting_orders_report_po_search');
+        Route::post('budget-and-costing-order-report-po-code-update', 'Commercial\Reports\ReportBuilderController@budget_and_costing_order_report_po_code_update');
         // Route::get('/task', function () {
         //     return view('report');
         //  });
@@ -406,5 +408,7 @@ Route::resource('commercial/setup/declaration_setup', 'Commercial\Setup\Declarat
 Route::get('commercial/setup/declaration_setup_list', 'Commercial\Setup\DeclarationController@list');
 Route::resource('commercial/setup/export_delivery_address', 'Commercial\Setup\ExportDeliveryAddressController');
 Route::get('commercial/setup/export_delivery_list', 'Commercial\Setup\ExportDeliveryAddressController@list');
+Route::resource('commercial/setup/stuffing-location', 'Commercial\Setup\ExportStuffingLocationController');
+Route::get('commercial/setup/estuffing-location-list', 'Commercial\Setup\ExportStuffingLocationController@list');
 Route::resource('commercial/setup/incentive-port', 'Commercial\Setup\IncentivePortController');
 // });

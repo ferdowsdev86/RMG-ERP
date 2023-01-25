@@ -11,18 +11,18 @@
                             <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ buyer }} {{ type === 1 ? 'PO Stage Details' : 'Order Stage Details' }}</h5>
                         </div>
                         <div class="col-md-4 text-right">
-                                <!-- <button
+                                <button v-if="type === 1"
                                 type="button"
                                 class="btn btn-sm btn-primary hidden-print"
-                                @click="printReport()"
+                                @click="showPoCodeUpdateModal = true"
                                 data-toggle="tooltip"
                                 data-placement="top"
                                 title=""
                                 data-original-title="Print Report"
                                 style="font-size: 14px"
                             >
-                                <i class="las la-print"></i>
-                            </button> -->
+                                <i class="fa fa-plus-circle"></i>
+                            </button>
                             <button @click="excelPODownload"
                                 class="btn btn-sm btn-info hidden-print"
                                 data-toggle="tooltip"
@@ -119,13 +119,23 @@
                 </div>
             </div>
         </div>
+        <OraclePOCodeUpdate v-if="showPoCodeUpdateModal" @hideModal="showPoCodeUpdateModal = false" />
     </div>
 </template>
 
 <script>
+import OraclePOCodeUpdate from "./OraclePOCodeUpdate.vue";
 export default {
     name: "BFBuyerDetailsReport",
     props: ["order_data","start_date","end_date","buyer","type","total_value"],
+    components: {
+        OraclePOCodeUpdate
+    },
+    data() {
+      return {
+        showPoCodeUpdateModal: false,
+      };
+    },
     methods: {
         excelPODownload() {
             var url =

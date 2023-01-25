@@ -2,7 +2,6 @@
     .text-bold{font-weight:bold;font-size:14px;}
 </style>
 @php 
-    $unit = unit_by_id(); 
     $designation = designation_by_id(); 
     $section = section_by_id(); 
     $department = department_by_id(); 
@@ -29,15 +28,15 @@
             <p class="mb-0" ><b class="h-text-left">Oracle ID </b>: {{$employee->as_oracle_code}} </p>
             @endif
             <p class="mb-0" >
-                <b class="h-text-left">Designation </b>: {{$designation[$employee->as_designation_id]['hr_designation_name']}} 
+                <b class="h-text-left">Designation </b>: {{$designation[$employee->as_designation_id]['hr_designation_name']??''}} 
             </p>
             <p class="mb-0" >
                 <b class="h-text-left">Department </b>: 
-                {{$section[$employee->as_section_id]['hr_section_name']}}, 
-                <b>{{$department[$employee->as_department_id]['hr_department_name']}} </b>
+                {{$section[$employee->as_section_id]['hr_section_name']??''}}, 
+                <b>{{$department[$employee->as_department_id]['hr_department_name']??''}} </b>
             </p>
             <p class="mb-0" >
-                <b class="h-text-left">Unit </b>: {{$unit[$employee->as_unit_id]['hr_unit_name']}} 
+                <b class="h-text-left">Unit </b>: {{$unit[$employee->as_unit_id]['hr_unit_name']??''}} 
             </p>
             
             <p class="mb-0" ><b class="h-text-left">Date of Join </b>: {{$employee->as_doj->format('d F, Y')}} </p>

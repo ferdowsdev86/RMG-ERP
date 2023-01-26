@@ -23279,7 +23279,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "EditModal",
-  props: ['item', 'amend_currencies', 'btb_from_dates', 'lc_types', 'index'],
+  props: ['item', 'amend_currencies', 'btb_from_dates', 'lc_types', 'index', 'insurance_companies'],
   data: function data() {
     return {
       editRowDataModal: false,
@@ -23324,8 +23324,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         cancel_amount: "",
         cancel_date: "",
         close_date: "",
-        insurance_company: "",
-        insurance_company_address: "",
+        insurance_company_id: "",
         btb_child: [{
           id: '',
           btb_master_id: '',
@@ -23415,8 +23414,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     this.fields.lc_clause_charge = this.item.lc_clause_charge;
     this.fields.dc_amendment_charge = this.item.dc_amendment_charge;
     this.fields.minimum_charge = this.item.minimum_charge;
-    this.fields.insurance_company = this.item.insurance_company;
-    this.fields.insurance_company_address = this.item.insurance_company_address; // this.setInsuranceCompanyInfo();
+    this.fields.insurance_company_id = parseInt(this.item.insurance_company_id);
   },
   computed: {
     piList: function piList() {
@@ -23439,15 +23437,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     }
   },
   methods: (_methods = {
-    setInsuranceCompanyInfo: function setInsuranceCompanyInfo() {
-      if (this.fields.lc_status === "Foreign") {
-        this.fields.insurance_company = "SONAR BANGLA INSURANCE LIMITED";
-        this.fields.insurance_company_address = "Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000";
-      } else {
-        this.fields.insurance_company = "";
-        this.fields.insurance_company_address = "";
-      }
-    },
     showAmendPIList: function showAmendPIList(index) {
       this.amend_pi_list = [];
       this.amend_no = this.fields.btb_child[index].amend_no;
@@ -23803,8 +23792,7 @@ __webpack_require__.r(__webpack_exports__);
         cancel_amount: "",
         cancel_date: "",
         close_date: "",
-        insurance_company: "SONAR BANGLA INSURANCE LIMITED",
-        insurance_company_address: "Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000",
+        insurance_company_id: "",
         btb_child: [{
           id: '',
           btb_master_id: '',
@@ -24093,15 +24081,6 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    setInsuranceCompanyInfo: function setInsuranceCompanyInfo() {
-      if (this.fields.lc_status === "Foreign") {
-        this.fields.insurance_company = "SONAR BANGLA INSURANCE LIMITED";
-        this.fields.insurance_company_address = "Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000";
-      } else {
-        this.fields.insurance_company = "";
-        this.fields.insurance_company_address = "";
-      }
-    },
     filterLCNumber: function filterLCNumber(item) {
       var _item$lc_number;
 
@@ -24135,8 +24114,7 @@ __webpack_require__.r(__webpack_exports__);
         cancel_amount: "",
         cancel_date: "",
         close_date: "",
-        insurance_company: "SONAR BANGLA INSURANCE LIMITED",
-        insurance_company_address: "Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000",
+        insurance_company_id: "",
         btb_child: [{
           id: '',
           btb_master_id: '',
@@ -24313,8 +24291,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.cancel_amount = "";
       this.fields.cancel_date = "";
       this.fields.close_date = "";
-      this.fields.insurance_company = "SONAR BANGLA INSURANCE LIMITED";
-      this.fields.insurance_company_address = "Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000";
+      this.fields.insurance_company_id = "";
       this.fields.btb_child = [{
         id: '',
         btb_master_id: '',
@@ -132901,9 +132878,6 @@ var render = function render() {
       },
       placeholder: "Select L/C Status"
     },
-    on: {
-      input: _vm.setInsuranceCompanyInfo
-    },
     model: {
       value: _vm.fields.lc_status,
       callback: function callback($$v) {
@@ -133474,68 +133448,32 @@ var render = function render() {
       "for": "close_date"
     }
   }, [_vm._v("File Close Date")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3 px-1 py-0 pb-3"
+    staticClass: "col-md-4 px-1 py-0 pb-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.insurance_company,
-      expression: "fields.insurance_company"
-    }],
-    staticClass: "form-control",
+  }, [_c("v-select", {
     attrs: {
-      type: "text",
-      id: "insurance_company",
-      autocomplete: "off"
+      options: _vm.insurance_companies,
+      label: "company_name",
+      reduce: function reduce(company) {
+        return company.id;
+      },
+      id: "insurance_company_id"
     },
-    domProps: {
-      value: _vm.fields.insurance_company
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.fields, "insurance_company", $event.target.value);
-      }
+    model: {
+      value: _vm.fields.insurance_company_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "insurance_company_id", $$v);
+      },
+      expression: "fields.insurance_company_id"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "insurance_company"
+      "for": "insurance_company_id"
     }
-  }, [_vm._v("Insurance Company")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-7 px-1 py-0 pb-3"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.insurance_company_address,
-      expression: "fields.insurance_company_address"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "insurance_company_address",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.fields.insurance_company_address
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.fields, "insurance_company_address", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "insurance_company_address"
-    }
-  }, [_vm._v("Insurance Company Address")])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Insurance Company")]), _vm._v(" "), _vm.errors.insurance_company_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.insurance_company_id[0]))]) : _vm._e()], 1)])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "card"
@@ -135284,9 +135222,6 @@ var render = function render() {
       },
       placeholder: "Select L/C Status"
     },
-    on: {
-      input: _vm.setInsuranceCompanyInfo
-    },
     model: {
       value: _vm.fields.lc_status,
       callback: function callback($$v) {
@@ -135862,67 +135797,32 @@ var render = function render() {
       "for": "close_date"
     }
   }, [_vm._v("File Close Date")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3 px-1 py-0 pb-3"
+    staticClass: "col-md-4 px-1 py-0 pb-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.insurance_company,
-      expression: "fields.insurance_company"
-    }],
-    staticClass: "form-control",
+  }, [_c("v-select", {
     attrs: {
-      type: "text",
-      id: "insurance_company",
-      autocomplete: "off"
+      options: _vm.attributes.insurance_companies,
+      label: "company_name",
+      reduce: function reduce(company) {
+        return company.id;
+      },
+      id: "insurance_company_id"
     },
-    domProps: {
-      value: _vm.fields.insurance_company
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.fields, "insurance_company", $event.target.value);
-      }
+    model: {
+      value: _vm.fields.insurance_company_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "insurance_company_id", $$v);
+      },
+      expression: "fields.insurance_company_id"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "insurance_company"
+      "for": "insurance_company_id"
     }
-  }, [_vm._v("Insurance Company")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-7 px-1 py-0 pb-3"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.insurance_company_address,
-      expression: "fields.insurance_company_address"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "insurance_company_address"
-    },
-    domProps: {
-      value: _vm.fields.insurance_company_address
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.fields, "insurance_company_address", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "insurance_company_address"
-    }
-  }, [_vm._v("Insurance Company Address")])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Insurance Company")]), _vm._v(" "), _vm.errors.insurance_company_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.insurance_company_id[0]))]) : _vm._e()], 1)])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "card",
@@ -137237,6 +137137,7 @@ var render = function render() {
   }) : _vm._e(), _vm._v(" "), _vm.editModal ? _c("EditModal", {
     attrs: {
       item: _vm.editData,
+      insurance_companies: _vm.attributes.insurance_companies,
       btb_from_dates: _vm.attributes.btb_from_dates,
       lc_types: _vm.attributes.lc_types,
       index: _vm.editIndex,

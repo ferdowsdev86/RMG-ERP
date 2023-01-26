@@ -409,6 +409,6 @@ Route::get('commercial/setup/declaration_setup_list', 'Commercial\Setup\Declarat
 Route::resource('commercial/setup/export_delivery_address', 'Commercial\Setup\ExportDeliveryAddressController');
 Route::get('commercial/setup/export_delivery_list', 'Commercial\Setup\ExportDeliveryAddressController@list');
 Route::resource('commercial/setup/stuffing-location', 'Commercial\Setup\ExportStuffingLocationController');
-Route::get('commercial/setup/estuffing-location-list', 'Commercial\Setup\ExportStuffingLocationController@list');
+Route::get('commercial/setup/stuffing-location-list', 'Commercial\Setup\ExportStuffingLocationController@list');
 Route::resource('commercial/setup/incentive-port', 'Commercial\Setup\IncentivePortController');
 // });

@@ -14731,7 +14731,8 @@ __webpack_require__.r(__webpack_exports__);
         divider: true
       }],
       tableData: [],
-      errors: {}
+      errors: {},
+      index: ""
     };
   },
   computed: {
@@ -14769,7 +14770,7 @@ __webpack_require__.r(__webpack_exports__);
           sortDesc = _this$options.sortDesc,
           page = _this$options.page,
           itemsPerPage = _this$options.itemsPerPage;
-      axios.get(this.url + "/commercial/setup/stuffing-location", {
+      axios.get(this.url + "/commercial/setup/stuffing-location-list", {
         params: {
           search: self.search,
           columns: self.headers,
@@ -14833,13 +14834,22 @@ __webpack_require__.r(__webpack_exports__);
 
       axios.post("/commercial/setup/stuffing-location", this.fields).then(function (response) {
         if (response.data.status === true) {
-          _this.filteredData.unshift(response.data.value);
+          var data = response.data.value;
+
+          if (_this.fields.id) {
+            _this.filteredData[_this.index].id = data.id;
+            _this.filteredData[_this.index].code = data.code;
+            _this.filteredData[_this.index].address = data.address;
+          } else {
+            _this.filteredData.unshift(data);
+          }
 
           _this.fields = {
             id: "",
             code: "",
             address: ""
           };
+          _this.index = "";
           _this.dialog = false;
         }
 
@@ -15275,14 +15285,13 @@ __webpack_require__.r(__webpack_exports__);
       dialogDelete: false,
       dialog: false,
       fields: {
-        name: "",
-        short_code: ""
-      },
-      fieldsEdit: {
-        name: "",
+        id: "",
+        company_name: "",
         short_code: "",
-        id: ""
+        mc_code: "",
+        address: ""
       },
+      index: "",
       search: "",
       headers: [{
         text: "SL",
@@ -15296,15 +15305,25 @@ __webpack_require__.r(__webpack_exports__);
         text: "Name",
         value: "company_name",
         align: "center",
-        width: "40%",
         filterable: true,
         divider: true
       }, {
-        text: "Short Name",
+        text: "Short COde",
         value: "short_code",
         align: "center",
-        width: "35%",
         filterable: true,
+        divider: true
+      }, {
+        text: "MC Code",
+        value: "mc_code",
+        align: "center",
+        filterable: false,
+        divider: true
+      }, {
+        text: "Address",
+        value: "address",
+        align: "center",
+        filterable: false,
         divider: true
       }, {
         text: "Actions",
@@ -15317,11 +15336,7 @@ __webpack_require__.r(__webpack_exports__);
       tableData: []
     };
   },
-  props: ["dbdata"],
   mounted: function mounted() {// console.log('hi');
-  },
-  created: function created() {
-    this.tableData = this.dbdata; // console.log(this.tableData);
   },
   computed: {
     filteredData: function filteredData() {
@@ -15401,8 +15416,11 @@ __webpack_require__.r(__webpack_exports__);
 
           if (response.data.type === "success") {
             _this.fields = {
-              name: "",
-              short_code: ""
+              id: "",
+              company_name: "",
+              short_code: "",
+              mc_code: "",
+              address: ""
             };
           }
 
@@ -15414,54 +15432,34 @@ __webpack_require__.r(__webpack_exports__);
     },
     editInsuranceCompanyName: function editInsuranceCompanyName(data, k) {
       // console.log(data);
-      this.fieldsEdit.name = data.company_name;
-      this.fieldsEdit.short_code = data.short_code;
-      this.fieldsEdit.id = data.id;
-      this.fieldsEdit.index = k;
+      this.fields.company_name = data.company_name;
+      this.fields.short_code = data.short_code;
+      this.fields.mc_code = data.mc_code;
+      this.fields.address = data.address;
+      this.fields.id = data.id;
+      this.index = k;
       this.dialog = true; // $("#editModal").modal('show');
     },
     update: function update() {
       var _this2 = this;
 
       try {
-        axios.patch("/commercial/setup/insurance_company_name/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+        axios.patch("/commercial/setup/insurance_company_name/" + this.fields.id, this.fields).then(function (response) {
           // console.log(response.data);
           if (response.data.type === "success") {
-            var k = _this2.fieldsEdit.index;
-            _this2.filteredData[k].company_name = response.data.value.company_name;
-            _this2.filteredData[k].short_code = response.data.value.short_code;
+            _this2.filteredData[_this2.index].company_name = response.data.value.company_name;
+            _this2.filteredData[_this2.index].short_code = response.data.value.short_code;
+            _this2.filteredData[_this2.index].mc_code = response.data.value.mc_code;
+            _this2.filteredData[_this2.index].address = response.data.value.address;
             _this2.fieldsEdit = {
-              name: "",
+              id: "",
+              company_name: "",
               short_code: "",
-              id: ""
-            }; // $('.close').click();
-
+              mc_code: "",
+              address: ""
+            };
+            _this2.index = "";
             _this2.dialog = false;
-          }
-
-          $.notify(response.data.message, response.data.type);
-        });
-      } catch (e) {
-        console.log(e);
-      }
-    },
-    deleteInsuranceCompanyName: function deleteInsuranceCompanyName(data, k) {
-      this.dialogDelete = true;
-      this.fieldsEdit.id = data.id;
-      this.fieldsEdit.name = data.company_name;
-      this.fieldsEdit.index = k;
-    },
-    deleteConfirm: function deleteConfirm() {
-      var _this3 = this;
-
-      try {
-        axios["delete"]("/commercial/setup/insurance_company_name/" + this.fieldsEdit.id).then(function (response) {
-          if (response.data.type === "success") {
-            var k = _this3.fieldsEdit.index;
-
-            _this3.filteredData.splice(k, 1);
-
-            _this3.dialogDelete = false;
           }
 
           $.notify(response.data.message, response.data.type);
@@ -23388,8 +23386,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     this.fields.dc_amendment_charge = this.item.dc_amendment_charge;
     this.fields.minimum_charge = this.item.minimum_charge;
     this.fields.insurance_company = this.item.insurance_company;
-    this.fields.insurance_company_address = this.item.insurance_company_address;
-    this.setInsuranceCompanyInfo();
+    this.fields.insurance_company_address = this.item.insurance_company_address; // this.setInsuranceCompanyInfo();
   },
   computed: {
     piList: function piList() {
@@ -107148,8 +107145,8 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.fields.name,
-      expression: "fields.name"
+      value: _vm.fields.company_name,
+      expression: "fields.company_name"
     }],
     staticClass: "form-control",
     attrs: {
@@ -107160,13 +107157,13 @@ var render = function render() {
       required: ""
     },
     domProps: {
-      value: _vm.fields.name
+      value: _vm.fields.company_name
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.fields, "name", $event.target.value);
+        _vm.$set(_vm.fields, "company_name", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
@@ -107205,6 +107202,68 @@ var render = function render() {
       "for": "short_code"
     }
   }, [_vm._v(" Short Code")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.mc_code,
+      expression: "fields.mc_code"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "mc_code",
+      placeholder: "Enter Marine Cover Code",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fields.mc_code
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "mc_code", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "mc_code"
+    }
+  }, [_vm._v(" Marine Cover Code")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("textarea", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.address,
+      expression: "fields.address"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "adress",
+      placeholder: "Enter Address",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fields.address
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "address", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "adress"
+    }
+  }, [_vm._v(" Marine Cover Code")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group"
   }, [_c("button", {
     staticClass: "btn btn-outline-success",
@@ -107221,7 +107280,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                    Insurance Company Name List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Insurance Company List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -107394,15 +107453,6 @@ var render = function render() {
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-pencil bigger-120"
-        })]), _vm._v(" "), _c("a", {
-          staticClass: "btn btn-xs btn-danger text-white",
-          on: {
-            click: function click($event) {
-              _vm.deleteInsuranceCompanyName(item, _vm.tableData.indexOf(item));
-            }
-          }
-        }, [_c("i", {
-          staticClass: "fa fa-trash"
         })])];
       }
     }])
@@ -107441,11 +107491,11 @@ var render = function render() {
       label: "Name"
     },
     model: {
-      value: _vm.fieldsEdit.name,
+      value: _vm.fields.company_name,
       callback: function callback($$v) {
-        _vm.$set(_vm.fieldsEdit, "name", $$v);
+        _vm.$set(_vm.fields, "company_name", $$v);
       },
-      expression: "fieldsEdit.name"
+      expression: "fields.company_name"
     }
   })], 1), _vm._v(" "), _c("v-col", {
     attrs: {
@@ -107460,11 +107510,49 @@ var render = function render() {
       label: "Short Code"
     },
     model: {
-      value: _vm.fieldsEdit.short_code,
+      value: _vm.fields.short_code,
       callback: function callback($$v) {
-        _vm.$set(_vm.fieldsEdit, "short_code", $$v);
+        _vm.$set(_vm.fields, "short_code", $$v);
       },
-      expression: "fieldsEdit.short_code"
+      expression: "fields.short_code"
+    }
+  })], 1), _vm._v(" "), _c("v-col", {
+    attrs: {
+      cols: "12",
+      sm: "12",
+      md: "12"
+    }
+  }, [_c("v-text-field", {
+    staticClass: "v-text-custom-font",
+    attrs: {
+      placeholder: "Enter Marine Cover Code",
+      label: "Marine Cover Code"
+    },
+    model: {
+      value: _vm.fields.mc_code,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "mc_code", $$v);
+      },
+      expression: "fields.mc_code"
+    }
+  })], 1), _vm._v(" "), _c("v-col", {
+    attrs: {
+      cols: "12",
+      sm: "12",
+      md: "12"
+    }
+  }, [_c("v-text-field", {
+    staticClass: "v-text-custom-font",
+    attrs: {
+      placeholder: "Enter Address",
+      label: "Address"
+    },
+    model: {
+      value: _vm.fields.address,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "address", $$v);
+      },
+      expression: "fields.address"
     }
   })], 1)], 1)], 1), _vm._v(" "), _c("small", {
     staticClass: "required-indicator-color"
@@ -107490,38 +107578,7 @@ var render = function render() {
     }
   }, [_vm._v("\n                                        Update\n                                    ")])], 1)], 1)], 1)], 1)], 1), _vm._v(" "), _c("div", {
     staticClass: "table-footer-prepend d-flex pl-2 align-center"
-  })], 1)], 1), _vm._v(" "), _c("v-dialog", {
-    attrs: {
-      "max-width": "500px"
-    },
-    model: {
-      value: _vm.dialogDelete,
-      callback: function callback($$v) {
-        _vm.dialogDelete = $$v;
-      },
-      expression: "dialogDelete"
-    }
-  }, [_c("v-card", [_c("v-card-title", {
-    staticClass: "font-weight-bold text-center"
-  }, [_vm._v("Are you sure you want to delete " + _vm._s(_vm.fieldsEdit.name) + "?")]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
-    attrs: {
-      color: "blue darken-1",
-      text: ""
-    },
-    on: {
-      click: function click($event) {
-        _vm.dialogDelete = false;
-      }
-    }
-  }, [_vm._v("Cancel")]), _vm._v(" "), _c("v-btn", {
-    attrs: {
-      color: "blue darken-1",
-      text: ""
-    },
-    on: {
-      click: _vm.deleteConfirm
-    }
-  }, [_vm._v("OK")]), _vm._v(" "), _c("v-spacer")], 1)], 1)], 1)], 1)]);
+  })], 1)], 1)])]);
 };
 
 var staticRenderFns = [function () {

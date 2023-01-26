@@ -39,14 +39,18 @@ class OrderCostingController extends Controller
             
             $orderInfo->style_info = Style::getStyleIdWiseStyleSelectedInfo($orderInfo->mr_style_stl_id, ['stl_no']);
             $data['order_info'] = $orderInfo;
-
+            $cost_ediable = true;
+            if(auth()->user()->hasRole('Data Entry')){
+                $cost_ediable = false;
+            }
             $data['order'] = (object)[
                 'order_id' => $orderInfo->order_id,
                 'costing_status' => $orderInfo->costing_status,
                 'bom_status' => $orderInfo->bom_status,
                 'mr_team_id' => $orderInfo->mr_team_id,
                 'mr_buyer_b_id' => $orderInfo->mr_buyer_b_id,
-                'order_qty' => $orderInfo->order_qty
+                'order_qty' => $orderInfo->order_qty,
+                'cost_ediable' => $cost_ediable
             ];
             $data['getColor'] = DB::table("mr_material_color")->select('clr_id AS id', 'clr_name AS text')->get();
             $data['getUom'] = collect(uom_by_id())->values();

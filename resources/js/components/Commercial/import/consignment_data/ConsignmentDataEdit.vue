@@ -458,34 +458,48 @@
                         </div>
                     </div>
                     <hr />
-                    <a type="button" class="btn btn-sm btn-outline-success" @click="addPiInfo">
-                        <i class="ace-icon fa fa-plus bigger-120"></i> Add New
-                        PI
-                    </a>
-                    <div class="row consignment-pi-table table-responsive" style="height: 340px; width: auto">
-                        <table class="table table-hover table-sm table-bordered" style="text-align: center">
-                            <thead>
-                                <tr>
-                                    <th scope="col"></th>
-                                    <!-- <th scope="col">Inv. No.</th>
+                    <div class="row">
+                        <div class="col-4 pb-0">
+                            <div class="form-group has-float-label">
+                                <v-select @input="onInputPiTypeChange" class="select-data" v-model="inputField.pi_type"
+                                    :options="[{ label: 'System PI', value: 0 }, { label: 'Manual PI', value: 1 }]"
+                                    label="label" :reduce="(label) => label.value" placeholder="Choose PI Type...">
+                                </v-select>
+
+                                <label for="pi_type">PI Type</label>
+                            </div>
+                        </div>
+                    </div>
+                    <hr />
+                    <div v-if="inputField.pi_type == 0">
+                        <a type="button" class="btn btn-sm btn-outline-success" @click="addPiInfo">
+                            <i class="ace-icon fa fa-plus bigger-120"></i> Add New
+                            PI
+                        </a>
+                        <div class="row consignment-pi-table table-responsive" style="height: 340px; width: auto">
+                            <table class="table table-hover table-sm table-bordered" style="text-align: center">
+                                <thead>
+                                    <tr>
+                                        <th scope="col"></th>
+                                        <!-- <th scope="col">Inv. No.</th>
                                     <th scope="col">Inv. Date</th> -->
-                                    <th scope="col">PI. No.</th>
-                                    <!-- <th scope="col">U. Price</th> -->
-                                    <th scope="col">Qty</th>
-                                    <th scope="col">Value</th>
-                                </tr>
-                            </thead>
+                                        <th scope="col">PI. No.</th>
+                                        <!-- <th scope="col">U. Price</th> -->
+                                        <th scope="col">Qty</th>
+                                        <th scope="col">Value</th>
+                                    </tr>
+                                </thead>
 
-                            <tbody>
-                                <tr v-for="(pi_data, index) in inputField.pi" :key="index">
-                                    <td>
-                                        <button class="btn btn-xs btn-outline-danger" @click="removePiRow(index)">
-                                            <i class="ace-icon fa fa-trash">
-                                            </i>
-                                        </button>
-                                    </td>
+                                <tbody>
+                                    <tr v-for="(pi_data, index) in inputField.pi" :key="index">
+                                        <td>
+                                            <button class="btn btn-xs btn-outline-danger" @click="removePiRow(index)">
+                                                <i class="ace-icon fa fa-trash">
+                                                </i>
+                                            </button>
+                                        </td>
 
-                                    <!-- <td>
+                                        <!-- <td>
                                         <a
                                             href="#"
                                             @click="editPiInfo(pi_data, index)"
@@ -496,34 +510,99 @@
                                     <td>
                                         {{ pi_data.inv_date }}
                                     </td> -->
-                                    <td>
-                                        <a href="#" @click="editPiInfo(pi_data, index)">
-                                            {{ pi_data.pi_no }}
-                                        </a>
-                                    </td>
-                                    <!-- <td>
+                                        <td>
+                                            <a href="#" @click="editPiInfo(pi_data, index)">
+                                                {{ pi_data.pi_no }}
+                                            </a>
+                                        </td>
+                                        <!-- <td>
                                         {{ pi_data.u_price }}
                                     </td> -->
 
-                                    <td>
-                                        {{ pi_data.f_qty }}
-                                    </td>
+                                        <td>
+                                            {{ pi_data.f_qty }}
+                                        </td>
 
-                                    <td>
-                                        {{ pi_data.value }}
-                                    </td>
-                                </tr>
-                                <tr v-if="inputField.pi.length > 0">
-                                    <td colspan="2">Total</td>
-                                    <td :style="totalPiInputedQtyCheck ? 'background: red;' : ''">
-                                        {{ totalPiQuantity }} (Fab)
-                                    </td>
-                                    <td :style="totalPiInputedValueCheck ? 'background: red;' : ''">
-                                        {{ totalPiValue }}
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                                        <td>
+                                            {{ pi_data.value }}
+                                        </td>
+                                    </tr>
+                                    <tr v-if="inputField.pi.length > 0">
+                                        <td colspan="2">Total</td>
+                                        <td :style="totalPiInputedQtyCheck ? 'background: red;' : ''">
+                                            {{ totalPiQuantity }} (Fab)
+                                        </td>
+                                        <td :style="totalPiInputedValueCheck ? 'background: red;' : ''">
+                                            {{ totalPiValue }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div v-if="inputField.pi_type == 1">
+                        <div class="row consignment-pi-table table-responsive" style="height: 340px; width: auto">
+                            <table class="table table-hover table-sm table-bordered" style="text-align: center">
+                                <thead>
+                                    <tr>
+                                        <th scope="col" style="width: 50px">
+                                            <button class="btn btn-xs btn-outline-success" @click="addManualPiRow">
+                                                <i class="ace-icon fa fa-plus"></i>
+                                            </button>
+                                        </th>
+                                        <th scope="col" style="width: 140px;">PI. No.</th>
+                                        <th scope="col" style="width: 140px;">Item</th>
+                                        <th scope="col">Qty</th>
+                                        <th scope="col">UOM</th>
+                                        <th scope="col">Value</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <tr v-for="(manual_pi_data, index) in inputField.manual_pi" :key="index">
+                                        <td>
+                                            <button class="btn btn-xs btn-outline-danger"
+                                                @click="removeManualPiRow(index)">
+                                                <i class="ace-icon fa fa-trash">
+                                                </i>
+                                            </button>
+                                        </td>
+                                        <td>
+                                            <v-select class="select-data " v-model="manual_pi_data.pi_id"
+                                                :options="manual_pi" label="pi_no" :reduce="(pi) => pi.id"
+                                                placeholder="PI..." autocomplete="off"
+                                                style="width: 140px;text-align: center;">
+                                            </v-select>
+                                        </td>
+                                        <td>
+                                            <v-select class="select-data " v-model="manual_pi_data.item_id"
+                                                :options="item_list" label="item_name" :reduce="(item) => item.id"
+                                                placeholder="item..." autocomplete="off"
+                                                style="width: 140px;text-align: center;">
+                                            </v-select>
+                                        </td>
+                                        <td>
+                                            <input type="number" v-model="manual_pi_data.imp_qty"
+                                                class="p-0 form-control" style="width: 60px;    text-align: center;"
+                                                autocomplete="off" />
+                                        </td>
+                                        <td>
+                                            <v-select class="select-data " v-model="manual_pi_data.imp_uom"
+                                                :options="resultData.uomList" label="measurement_short_name"
+                                                :reduce="(measurement_short_name) => measurement_short_name.id"
+                                                placeholder="UOM" autocomplete="off">
+                                            </v-select>
+                                        </td>
+                                        <td>
+                                            <input type="number" v-model="manual_pi_data.imp_value"
+                                                class="p-0 form-control" style="width: 60px;    text-align: center;"
+                                                autocomplete="off" />
+                                        </td>
+
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                     <div class="row my-0">
                         <div class="col-sm-12 py-0">
@@ -928,6 +1007,8 @@ export default {
                 container: [],
                 btmafile: null,
                 mushokfile: null,
+                pi_type: 0,
+                manual_pi: [],
             },
             pi_input:
             {
@@ -949,6 +1030,8 @@ export default {
             Accessories_field: false,
             from_uom: null,
             to_uom: null,
+            item_list: [],
+            manual_pi: [],
         };
     },
 
@@ -1057,6 +1140,11 @@ export default {
             this.resultData.import_master.mushok_date;
         this.inputField.inv_no = this.resultData.import_master.inv_no;
         this.inputField.inv_date = this.resultData.import_master.inv_date;
+        this.inputField.pi_type = this.resultData.import_master.pi_type ? parseInt(this.resultData.import_master.pi_type) : null;
+        if (this.inputField.pi_type == 1) {
+            this.onInputPiTypeChange();
+            this.inputField.manual_pi = Object.values(this.resultData.import_child_manual_pi);
+        }
     },
     computed: {
         filteredOptions() {
@@ -1436,6 +1524,8 @@ export default {
             this.totalPiInputedQtyCheck = false;
             this.totalPiInputedValueCheck = false;
             this.inputField.pi = [];
+            this.inputField.pi_type = null;
+            this.inputField.manual_pi = [];
             if (this.inputField.ilc_nbr) {
                 this.resultData.btb_list.forEach((val) => {
                     if (val.id == this.inputField.ilc_nbr) {
@@ -1773,6 +1863,45 @@ export default {
                 this.inputField.import_master_id +
                 "/" +
                 type;
+        },
+        onInputPiTypeChange() {
+            if (this.inputField.pi_type == 1) {
+                if (typeof this.inputField.ilc_nbr == "undefined" ||
+                    this.inputField.ilc_nbr == null ||
+                    this.inputField.ilc_nbr == "") {
+                    this.inputField.pi_type = null;
+                    $.notify("Please select ILC Nbr. First!", "error");
+                } else {
+                    axios
+                        .get(
+                            "/commercial/import/local_chalan/getPiDataAtSuggestions",
+                            {
+                                params: {
+                                    btb_id: this.inputField.ilc_nbr,
+                                    pi_type: 'manual_pi',
+                                },
+                            }
+                        )
+                        .then((response) => {
+                            if (response.data.type === "success") {
+                                this.manual_pi = Object.values(response.data.value);
+                                this.item_list = Object.values(response.data.item);
+                            }
+                        });
+                }
+            }
+        },
+        addManualPiRow() {
+            this.inputField.manual_pi.push({
+                pi_id: null,
+                item_id: null,
+                imp_qty: null,
+                imp_uom: null,
+                imp_value: null,
+            });
+        },
+        removeManualPiRow(index) {
+            this.inputField.manual_pi.splice(index, 1);
         },
     },
 };

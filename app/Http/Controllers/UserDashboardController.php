@@ -269,7 +269,8 @@ class UserDashboardController extends Controller
         try {
             $associateId = $request->associate;
             $employee = Employee::where('associate_id', $associateId)->first();
-            $view = view('common.employee-basic', compact('employee'))->render();
+            $unit = Unit::orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray();
+            $view = view('common.employee-basic', compact('employee', 'unit'))->render();
             return $view;
         } catch (\Exception $e) {
             return 'error';

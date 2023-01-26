@@ -90,7 +90,7 @@ Route::group(['middleware' => 'auth'], function(){
 	include('modules/bill_tracking.php');
 	include('modules/machine_inventory.php');
 	include('modules/indent_tracking.php');
-	
+
 
 
 // Administrator
@@ -123,7 +123,12 @@ Route::group(['prefix' => 'adminstrator','namespace' => 'Adminstrator'], functio
 });
 
 
-
+    Route::get('/datatable', [\App\Http\Controllers\DataTableController::class, 'datatable']);
+    Route::get('/get-datatable-data', [\App\Http\Controllers\DataTableController::class, 'listData']);
+    Route::get('/export-csv', [\App\Http\Controllers\DataTableController::class, 'exportCsv']);
+    Route::get('/export-excel', [\App\Http\Controllers\DataTableController::class, 'exportExcel']);
+    Route::get('/export-pdf', [\App\Http\Controllers\DataTableController::class, 'exportPDF']);
+    Route::get('/export-print', [\App\Http\Controllers\DataTableController::class, 'exportPrint']);
 });
 
 Route::get('test-check', 'TestXYZController@rfidUpdate');

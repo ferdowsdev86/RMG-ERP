@@ -26874,7 +26874,7 @@ __webpack_require__.r(__webpack_exports__);
     return {
       dialog: false,
       filterIlcNbrInput: "",
-      search: "",
+      search: JSON.parse(localStorage.getItem('search')),
       ShippingGuaranteeModal: false,
       IndemnityBondsModal: false,
       SubmissionOfBankGuaranteeModal: false,
@@ -27064,6 +27064,7 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.tableData = this.data;
     console.log(this.tableData.length);
+    console.log(this.search);
   },
   computed: {
     filteredData: function filteredData() {
@@ -27091,6 +27092,10 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
+    storeSearchValue: function storeSearchValue() {
+      console.log(this.search);
+      localStorage.setItem('search', JSON.stringify(this.search));
+    },
     filterIlcNbr: function filterIlcNbr(item) {
       var _item$lc_number;
       return (_item$lc_number = item.lc_number) === null || _item$lc_number === void 0 ? void 0 : _item$lc_number.toLowerCase().includes(this.filterIlcNbrInput.toLowerCase());
@@ -143620,8 +143625,7 @@ var render = function render() {
   }, [_c("a", {
     staticClass: "btn btn-primary btn-sm",
     attrs: {
-      href: "entry",
-      target: "_blank"
+      href: "entry"
     }
   }, [_c("i", {
     staticClass: "las la-plus-circle"
@@ -143636,6 +143640,9 @@ var render = function render() {
       label: "Search",
       "single-line": "",
       "hide-details": ""
+    },
+    on: {
+      input: _vm.storeSearchValue
     },
     model: {
       value: _vm.search,
@@ -143756,8 +143763,7 @@ var render = function render() {
             "data-toggle": "tooltip",
             "data-placement": "top",
             title: "Consignment View",
-            href: "view/".concat(item.id),
-            target: "_blank"
+            href: "view/".concat(item.id)
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-eye bigger-120"
@@ -143770,8 +143776,7 @@ var render = function render() {
             "data-toggle": "tooltip",
             "data-placement": "top",
             title: "Consignment Edit",
-            href: "edit/".concat(item.id),
-            target: "_blank"
+            href: "edit/".concat(item.id)
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-pencil bigger-120"
@@ -143784,8 +143789,7 @@ var render = function render() {
             "data-toggle": "tooltip",
             "data-placement": "top",
             title: "Consignment on High Seas",
-            href: "/comm/import/import-data-update/consignment/seas/".concat(item.id),
-            target: "_blank"
+            href: "/comm/import/import-data-update/consignment/seas/".concat(item.id)
           }
         }, [_c("i", {
           staticClass: "btn btn-xs btn-success text-white ace-icon fa fa-pencil bigger-120"
@@ -143798,8 +143802,7 @@ var render = function render() {
             "data-toggle": "tooltip",
             "data-placement": "top",
             title: item.vsl_berth ? "Consignment on Port" : "Insert vsl berth first",
-            href: item.vsl_berth ? "/comm/import/import-data-update/consignment/port/".concat(item.id) : "#",
-            target: "_blank"
+            href: item.vsl_berth ? "/comm/import/import-data-update/consignment/port/".concat(item.id) : "#"
           }
         }, [_c("i", {
           staticClass: "btn btn-xs text-white ace-icon fa fa-pencil bigger-120",
@@ -143813,8 +143816,7 @@ var render = function render() {
             "data-toggle": "tooltip",
             "data-placement": "top",
             title: "High Seas/Port View",
-            href: "/comm/import/import-data-update/consignment/view/".concat(item.id),
-            target: "_blank"
+            href: "/comm/import/import-data-update/consignment/view/".concat(item.id)
           }
         }, [_c("i", {
           staticClass: "btn btn-xs btn-warning text-white ace-icon fa fa-eye bigger-120"

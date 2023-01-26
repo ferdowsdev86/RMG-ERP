@@ -2,7 +2,7 @@
     <div class="panel panel-info">
         <div class="panel-body">
             <div class="col-md-12 text-right">
-                <a class="btn btn-primary btn-sm" :href="`entry`" target="_blank">
+                <a class="btn btn-primary btn-sm" :href="`entry`" >
                     <i class="las la-plus-circle"></i> Add New
                 </a>
             </div>
@@ -14,11 +14,11 @@
                                 <v-card-title class="custom-header">
                                     Consignment List
                                     <v-spacer></v-spacer>
-                                    <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify"
-                                        label="Search" single-line hide-details></v-text-field>
+                                    <v-text-field class="search-modify" @input="storeSearchValue" v-model="search"
+                                        append-icon="mdi-magnify" label="Search" single-line
+                                        hide-details></v-text-field>
                                 </v-card-title>
                             </div>
-
                             <div class="panel-body">
                                 <v-data-table :headers="headers" :items="filteredData" @dblclick:row="rowClick"
                                     :items-per-page="10" :search="search" class="elevation-2" :item-class="rowClass">
@@ -55,14 +55,14 @@
                                                 <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     data-toggle="tooltip" data-placement="top" title="Consignment View"
-                                                    :href="`view/${item.id}`" target="_blank"><i
+                                                    :href="`view/${item.id}`" ><i
                                                         class="ace-icon fa fa-eye bigger-120"></i>
                                                     <span class="text-black">View</span>
                                                 </a>
                                                 <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     data-toggle="tooltip" data-placement="top" title="Consignment Edit"
-                                                    :href="`edit/${item.id}`" target="_blank"><i
+                                                    :href="`edit/${item.id}`" ><i
                                                         class="ace-icon fa fa-pencil bigger-120"></i>
                                                     <span class="text-black">Edit</span>
                                                 </a>
@@ -71,7 +71,7 @@
                                                     data-toggle="tooltip" data-placement="top"
                                                     title="Consignment on High Seas"
                                                     :href="`/comm/import/import-data-update/consignment/seas/${item.id}`"
-                                                    target="_blank">
+                                                    >
                                                     <i
                                                         class="btn btn-xs btn-success text-white ace-icon fa fa-pencil bigger-120"></i>
                                                     <span class="text-black">Consignment on High Seas</span>
@@ -81,7 +81,7 @@
                                                     data-toggle="tooltip" data-placement="top"
                                                     :title="item.vsl_berth ? 'Consignment on Port' : 'Insert vsl berth first'"
                                                     :href="item.vsl_berth ? `/comm/import/import-data-update/consignment/port/${item.id}` : '#'"
-                                                    target="_blank">
+                                                    >
                                                     <i class="btn btn-xs  text-white ace-icon fa fa-pencil bigger-120"
                                                         :class="item.vsl_berth ? 'btn-primary' : 'btn-secondary'"></i>
                                                     <span class="text-black">Consignment on Port</span>
@@ -91,7 +91,7 @@
                                                     data-toggle="tooltip" data-placement="top"
                                                     title="High Seas/Port View"
                                                     :href="`/comm/import/import-data-update/consignment/view/${item.id}`"
-                                                    target="_blank">
+                                                    >
                                                     <i
                                                         class="btn btn-xs btn-warning text-white ace-icon fa fa-eye bigger-120"></i>
                                                     <span class="text-black">High Seas/Port View</span>
@@ -296,7 +296,7 @@ export default {
         return {
             dialog: false,
             filterIlcNbrInput: "",
-            search: "",
+            search: JSON.parse(localStorage.getItem('search')),
             ShippingGuaranteeModal: false,
             IndemnityBondsModal: false,
             SubmissionOfBankGuaranteeModal: false,
@@ -504,6 +504,7 @@ export default {
     created() {
         this.tableData = this.data;
         console.log(this.tableData.length);
+        console.log(this.search)
     },
     computed: {
         filteredData() {
@@ -534,6 +535,10 @@ export default {
         },
     },
     methods: {
+        storeSearchValue() {
+            console.log(this.search)
+            localStorage.setItem('search', JSON.stringify(this.search))
+        },
         filterIlcNbr(item) {
             return item.lc_number
                 ?.toLowerCase()

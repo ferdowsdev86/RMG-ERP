@@ -25406,6 +25406,7 @@ __webpack_require__.r(__webpack_exports__);
       from_uom: null,
       to_uom: null,
       item_list: [],
+      color_list: [],
       manual_pi: []
     };
   },
@@ -26059,6 +26060,7 @@ __webpack_require__.r(__webpack_exports__);
             if (response.data.type === "success") {
               _this9.manual_pi = Object.values(response.data.value);
               _this9.item_list = Object.values(response.data.item);
+              _this9.color_list = Object.values(response.data.color);
             }
           });
         }
@@ -26068,6 +26070,7 @@ __webpack_require__.r(__webpack_exports__);
       this.inputField.manual_pi.push({
         pi_id: null,
         item_id: null,
+        clr_id: null,
         imp_qty: null,
         imp_uom: null,
         imp_value: null
@@ -26178,6 +26181,7 @@ __webpack_require__.r(__webpack_exports__);
       from_uom: null,
       to_uom: null,
       item_list: [],
+      color_list: [],
       manual_pi: []
     };
   },
@@ -26789,9 +26793,11 @@ __webpack_require__.r(__webpack_exports__);
             if (response.data.type === "success") {
               _this10.manual_pi = Object.values(response.data.value);
               _this10.item_list = Object.values(response.data.item);
+              _this10.color_list = Object.values(response.data.color);
             } else {
               _this10.manual_pi = [];
               _this10.item_list = [];
+              _this10.color_list = [];
               _this10.inputField.manual_pi = [];
             }
           });
@@ -26804,6 +26810,7 @@ __webpack_require__.r(__webpack_exports__);
       this.inputField.manual_pi.push({
         pi_id: null,
         item_id: null,
+        clr_id: null,
         imp_qty: null,
         imp_uom: null,
         imp_value: null
@@ -140379,19 +140386,26 @@ var render = function render() {
     staticClass: "ace-icon fa fa-plus"
   })])]), _vm._v(" "), _c("th", {
     staticStyle: {
-      width: "140px"
+      width: "100px"
     },
     attrs: {
       scope: "col"
     }
   }, [_vm._v("PI. No.")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      width: "140px"
+      width: "100px"
     },
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "100px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -140418,7 +140432,7 @@ var render = function render() {
     })])]), _vm._v(" "), _c("td", [_c("v-select", {
       staticClass: "select-data",
       staticStyle: {
-        width: "140px",
+        width: "100px",
         "text-align": "center"
       },
       attrs: {
@@ -140440,7 +140454,7 @@ var render = function render() {
     })], 1), _vm._v(" "), _c("td", [_c("v-select", {
       staticClass: "select-data",
       staticStyle: {
-        width: "140px",
+        width: "100px",
         "text-align": "center"
       },
       attrs: {
@@ -140459,6 +140473,28 @@ var render = function render() {
         },
         expression: "manual_pi_data.item_id"
       }
+    })], 1), _vm._v(" "), _c("td", [_c("v-select", {
+      staticClass: "select-data",
+      staticStyle: {
+        width: "100px",
+        "text-align": "center"
+      },
+      attrs: {
+        options: _vm.color_list,
+        label: "clr_name",
+        reduce: function reduce(color) {
+          return color.clr_id;
+        },
+        placeholder: "color...",
+        autocomplete: "off"
+      },
+      model: {
+        value: manual_pi_data.clr_id,
+        callback: function callback($$v) {
+          _vm.$set(manual_pi_data, "clr_id", $$v);
+        },
+        expression: "manual_pi_data.clr_id"
+      }
     })], 1), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
@@ -140468,7 +140504,7 @@ var render = function render() {
       }],
       staticClass: "p-0 form-control",
       staticStyle: {
-        width: "60px",
+        width: "50px",
         "text-align": "center"
       },
       attrs: {
@@ -140511,7 +140547,7 @@ var render = function render() {
       }],
       staticClass: "p-0 form-control",
       staticStyle: {
-        width: "60px",
+        width: "50px",
         "text-align": "center"
       },
       attrs: {
@@ -142624,19 +142660,26 @@ var render = function render() {
     staticClass: "ace-icon fa fa-plus"
   })])]), _vm._v(" "), _c("th", {
     staticStyle: {
-      width: "140px"
+      width: "100px"
     },
     attrs: {
       scope: "col"
     }
   }, [_vm._v("PI. No.")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      width: "140px"
+      width: "100px"
     },
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "100px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -142663,7 +142706,7 @@ var render = function render() {
     })])]), _vm._v(" "), _c("td", [_c("v-select", {
       staticClass: "select-data",
       staticStyle: {
-        width: "140px",
+        width: "100px",
         "text-align": "center"
       },
       attrs: {
@@ -142685,7 +142728,7 @@ var render = function render() {
     })], 1), _vm._v(" "), _c("td", [_c("v-select", {
       staticClass: "select-data",
       staticStyle: {
-        width: "140px",
+        width: "100px",
         "text-align": "center"
       },
       attrs: {
@@ -142704,6 +142747,28 @@ var render = function render() {
         },
         expression: "manual_pi_data.item_id"
       }
+    })], 1), _vm._v(" "), _c("td", [_c("v-select", {
+      staticClass: "select-data",
+      staticStyle: {
+        width: "100px",
+        "text-align": "center"
+      },
+      attrs: {
+        options: _vm.color_list,
+        label: "clr_name",
+        reduce: function reduce(color) {
+          return color.clr_id;
+        },
+        placeholder: "color...",
+        autocomplete: "off"
+      },
+      model: {
+        value: manual_pi_data.clr_id,
+        callback: function callback($$v) {
+          _vm.$set(manual_pi_data, "clr_id", $$v);
+        },
+        expression: "manual_pi_data.clr_id"
+      }
     })], 1), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
@@ -142713,7 +142778,7 @@ var render = function render() {
       }],
       staticClass: "p-0 form-control",
       staticStyle: {
-        width: "60px",
+        width: "50px",
         "text-align": "center"
       },
       attrs: {
@@ -142756,7 +142821,7 @@ var render = function render() {
       }],
       staticClass: "p-0 form-control",
       staticStyle: {
-        width: "60px",
+        width: "50px",
         "text-align": "center"
       },
       attrs: {

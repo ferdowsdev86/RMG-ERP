@@ -550,8 +550,9 @@
                                                 <i class="ace-icon fa fa-plus"></i>
                                             </button>
                                         </th>
-                                        <th scope="col" style="width: 140px;">PI. No.</th>
-                                        <th scope="col" style="width: 140px;">Item</th>
+                                        <th scope="col" style="width: 100px;">PI. No.</th>
+                                        <th scope="col" style="width: 100px;">Item</th>
+                                        <th scope="col" style="width: 100px;">Color</th>
                                         <th scope="col">Qty</th>
                                         <th scope="col">UOM</th>
                                         <th scope="col">Value</th>
@@ -571,19 +572,26 @@
                                             <v-select class="select-data " v-model="manual_pi_data.pi_id"
                                                 :options="manual_pi" label="pi_no" :reduce="(pi) => pi.id"
                                                 placeholder="PI..." autocomplete="off"
-                                                style="width: 140px;text-align: center;">
+                                                style="width: 100px;text-align: center;">
                                             </v-select>
                                         </td>
                                         <td>
                                             <v-select class="select-data " v-model="manual_pi_data.item_id"
                                                 :options="item_list" label="item_name" :reduce="(item) => item.id"
                                                 placeholder="item..." autocomplete="off"
-                                                style="width: 140px;text-align: center;">
+                                                style="width: 100px;text-align: center;">
+                                            </v-select>
+                                        </td>
+                                        <td>
+                                            <v-select class="select-data " v-model="manual_pi_data.clr_id"
+                                                :options="color_list" label="clr_name" :reduce="(color) => color.clr_id"
+                                                placeholder="color..." autocomplete="off"
+                                                style="width: 100px;text-align: center;">
                                             </v-select>
                                         </td>
                                         <td>
                                             <input type="number" v-model="manual_pi_data.imp_qty"
-                                                class="p-0 form-control" style="width: 60px;    text-align: center;"
+                                                class="p-0 form-control" style="width: 50px;    text-align: center;"
                                                 autocomplete="off" />
                                         </td>
                                         <td>
@@ -595,7 +603,7 @@
                                         </td>
                                         <td>
                                             <input type="number" v-model="manual_pi_data.imp_value"
-                                                class="p-0 form-control" style="width: 60px;    text-align: center;"
+                                                class="p-0 form-control" style="width: 50px;    text-align: center;"
                                                 autocomplete="off" />
                                         </td>
 
@@ -1031,6 +1039,7 @@ export default {
             from_uom: null,
             to_uom: null,
             item_list: [],
+            color_list: [],
             manual_pi: [],
         };
     },
@@ -1886,6 +1895,7 @@ export default {
                             if (response.data.type === "success") {
                                 this.manual_pi = Object.values(response.data.value);
                                 this.item_list = Object.values(response.data.item);
+                                this.color_list = Object.values(response.data.color);
                             }
                         });
                 }
@@ -1895,6 +1905,7 @@ export default {
             this.inputField.manual_pi.push({
                 pi_id: null,
                 item_id: null,
+                clr_id: null,
                 imp_qty: null,
                 imp_uom: null,
                 imp_value: null,

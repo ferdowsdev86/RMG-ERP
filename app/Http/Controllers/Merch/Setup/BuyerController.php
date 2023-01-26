@@ -184,15 +184,13 @@ class BuyerController extends BaseController
             }
 
             $this->logFileWrite("Buyer Added", $last_id); //log entry
-
+            if (Cache::has('buyer_by_id')) {
+                Cache::forget('buyer_by_id');
+            }
             $preUrl = redirect()->back()->getTargetUrl();
             if (strpos($preUrl, '?pre=')) {
                 $exPreUrl = explode('=', $preUrl);
                 $preUrlPath = $exPreUrl[1];
-
-                if (Cache::has('buyer_by_id')) {
-                    Cache::forget('buyer_by_id');
-                }
 
                 return redirect($preUrlPath . '?bNewId=' . $last_id . '#buyerSection')
                     ->with('success', 'New buyer add success!!');
@@ -465,14 +463,6 @@ class BuyerController extends BaseController
                 ]);
             }
 
-            
-
-
-            
-
-            
-            
-
             $this->logFileWrite("Buyer Updated", $request->buyer_id);
 
             if (Cache::has('buyer_by_id')){
@@ -497,7 +487,7 @@ class BuyerController extends BaseController
             foreach ($getSize as $size) {
                 // DB::table('mr_product_size')->where('mr_product_size_group_id', $size->id)->delete();
             }
-            DB::table('mr_product_size_group')->where('b_id', $id)->delete();
+            // DB::table('mr_product_size_group')->where('b_id', $id)->delete();
             $this->logFileWrite("Buyer Deleted", $id);
             DB::commit();
 
@@ -1708,8 +1698,7 @@ class BuyerController extends BaseController
                 }
                 if(!empty($remove_size) && count($remove_size) > 0)
                 {
-                    DB::table("mr_product_size")->where('mr_product_size_group_id',$buyer_size_group->id)
-                    ->whereIn('mr_product_pallete_name',$remove_size)->delete();
+                    // DB::table("mr_product_size")->where('mr_product_size_group_id',$buyer_size_group->id)->whereIn('mr_product_pallete_name',$remove_size)->delete();
                 }
             }
 
@@ -1762,9 +1751,13 @@ class BuyerController extends BaseController
                     ])->all());
                 }
             }
+            if (Cache::has('buyer_by_id')) {
+                Cache::forget('buyer_by_id');
+            }
             $data['value'] = DB::table('mr_buyer')->where('b_id', $buyer->b_id)->first();
             $data['status'] = true;
             $data['message'] = "Data Has Been Updated Successfully";
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

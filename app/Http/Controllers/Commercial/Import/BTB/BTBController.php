@@ -470,7 +470,7 @@ class BTBController extends Controller
     public function update_supplier_code()
     {
         try {
-            $oracle_suppliers = DB::connection('oracle')->table('comp_lb')
+            $oracle_suppliers = oracle_db()->table('comp_lb')
             ->select('cod',DB::raw("LOWER(name) as name"))->get();
             if(!$oracle_suppliers->isEmpty())
             {

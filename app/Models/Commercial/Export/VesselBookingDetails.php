@@ -3,6 +3,7 @@
 namespace App\Models\Commercial\Export;
 use App\Models\Merch\PurchaseOrder;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Merch\OrderEntry;
 
 class VesselBookingDetails extends Model
 {
@@ -24,4 +25,7 @@ class VesselBookingDetails extends Model
     {
         return $this->belongsTo(VesselBooking::class,'vessel_id','id');
     }
+
+    
+
 }

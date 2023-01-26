@@ -2,7 +2,7 @@
     <div class="panel panel-info">
         <div class="panel-body">
             <div class="col-md-12 text-right">
-                <a class="btn btn-primary btn-sm" :href="`entry`">
+                <a class="btn btn-primary btn-sm" :href="`entry`" target="_blank">
                     <i class="las la-plus-circle"></i> Add New
                 </a>
             </div>
@@ -55,14 +55,14 @@
                                                 <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     data-toggle="tooltip" data-placement="top" title="Consignment View"
-                                                    :href="`view/${item.id}`"><i
+                                                    :href="`view/${item.id}`" target="_blank"><i
                                                         class="ace-icon fa fa-eye bigger-120"></i>
                                                     <span class="text-black">View</span>
                                                 </a>
                                                 <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     data-toggle="tooltip" data-placement="top" title="Consignment Edit"
-                                                    :href="`edit/${item.id}`"><i
+                                                    :href="`edit/${item.id}`" target="_blank"><i
                                                         class="ace-icon fa fa-pencil bigger-120"></i>
                                                     <span class="text-black">Edit</span>
                                                 </a>
@@ -70,7 +70,8 @@
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     data-toggle="tooltip" data-placement="top"
                                                     title="Consignment on High Seas"
-                                                    :href="`/comm/import/import-data-update/consignment/seas/${item.id}`">
+                                                    :href="`/comm/import/import-data-update/consignment/seas/${item.id}`"
+                                                    target="_blank">
                                                     <i
                                                         class="btn btn-xs btn-success text-white ace-icon fa fa-pencil bigger-120"></i>
                                                     <span class="text-black">Consignment on High Seas</span>
@@ -79,7 +80,8 @@
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     data-toggle="tooltip" data-placement="top"
                                                     :title="item.vsl_berth ? 'Consignment on Port' : 'Insert vsl berth first'"
-                                                    :href="item.vsl_berth ? `/comm/import/import-data-update/consignment/port/${item.id}` : '#'">
+                                                    :href="item.vsl_berth ? `/comm/import/import-data-update/consignment/port/${item.id}` : '#'"
+                                                    target="_blank">
                                                     <i class="btn btn-xs  text-white ace-icon fa fa-pencil bigger-120"
                                                         :class="item.vsl_berth ? 'btn-primary' : 'btn-secondary'"></i>
                                                     <span class="text-black">Consignment on Port</span>
@@ -88,7 +90,8 @@
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     data-toggle="tooltip" data-placement="top"
                                                     title="High Seas/Port View"
-                                                    :href="`/comm/import/import-data-update/consignment/view/${item.id}`">
+                                                    :href="`/comm/import/import-data-update/consignment/view/${item.id}`"
+                                                    target="_blank">
                                                     <i
                                                         class="btn btn-xs btn-warning text-white ace-icon fa fa-eye bigger-120"></i>
                                                     <span class="text-black">High Seas/Port View</span>

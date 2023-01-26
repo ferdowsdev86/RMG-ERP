@@ -2,9 +2,30 @@
     <div class="row">
         <div class="col-sm-12">
             <div class="panel panel-info">
-                <div class="col-md-12 text-right">
-                    <a class="btn btn-primary btn-sm text-white" :href="url+'/commercial/export/vessel_booking'"><i class="fa fa-list"></i>Vessel Booking List</a>
+                <div class="row p-2">
+                    <div class="col-md-2">
+                        <div class="form-group has-required has-float-label">
+                            <input type="date" v-model="inputFieldExcel.excel_from_date" @change="setExcelFromDate" class="report_date datepicker form-control" id="from_date" placeholder="Y-m-d" autocomplete="off" />
+                            <label for="from_date">From Date</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group has-required has-float-label">
+                            <input type="date" v-model="inputFieldExcel.excel_to_date" @change="setExcelToDate" class="report_date datepicker form-control" id="to_date" placeholder="Y-m-d" autocomplete="off" />
+                            <label for="to_date">To Date</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <a :href="urldata" target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" v-if="enableReport">
+                            <i class="fa fa-file-excel-o"></i>
+                        </a>
+                    </div>
+
+                    <div class="col-md-6 text-right">
+                        <a class="btn btn-primary btn-sm text-white" :href="url+'/commercial/export/vessel_booking'"><i class="fa fa-list"></i>Vessel Booking List</a>
                     <button class="btn btn-primary btn-sm" @click="addVesselBooking"><i class="las la-plus-circle"></i> Add New</button>
+
+                    </div>
                 </div>
                 <v-app>
                     <v-main>
@@ -431,6 +452,7 @@
             return {
                 url: window.location.origin,
                 resultData: null,
+                enableReport: false,
                 increment: 1,
                 searchValue: "",
                 vesselBookingModal: false,
@@ -475,6 +497,11 @@
                 },
                 po_all_check: false,
 
+                inputFieldExcel:{
+                    excel_from_date:'',
+                    excel_to_date:'',
+                },
+
                 viewField: {
                     total_po: "",
                     booking_qty: "",
@@ -506,7 +533,7 @@
                     },
                     {
                         text: "Unit",
-                        value: "vessel_booking.unit_id",
+                        value: "unit",
                         align: "center",
                         //   width: "20%",
                         filterable: true,
@@ -638,6 +665,32 @@
             },
         },
         methods: {
+            inputFieldExcel:{
+                    excel_from_date:'',
+                    excel_to_date:'',
+                },
+            setExcelFromDate() {
+                this.inputFieldExcel.excel_to_date = null;
+                this.enableReport = false;
+            },
+            setExcelToDate() {
+                let self = this;
+                if (this.inputFieldExcel.excel_from_date === "") {
+                    $.notify("From date is required", "error");
+                    this.inputFieldExcel.excel_to_date = null;
+                } else if (this.inputFieldExcel.excel_from_date && this.inputFieldExcel.excel_to_date) {
+                    if (Date.parse(this.inputFieldExcel.excel_to_date) < Date.parse(this.inputFieldExcel.excel_from_date)) {
+                        $.notify("To date must be greater than or equal from date", "error");
+                        self.enableReport = false;
+                    } else {
+
+                        var query = $.param(self.inputFieldExcel);
+                        self.enableReport = true;
+                        self.urldata = this.url + "/commercial/export/excel?" + query;
+                      
+                    }
+                }
+            },
             closeModel() {
                 this.fields = {
                     good_handover_date: new Date().toJSON().slice(0, 10).replace(/-/g, "-"),

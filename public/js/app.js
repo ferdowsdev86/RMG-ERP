@@ -22651,6 +22651,7 @@ __webpack_require__.r(__webpack_exports__);
     return {
       url: window.location.origin,
       resultData: null,
+      enableReport: false,
       increment: 1,
       searchValue: "",
       vesselBookingModal: false,
@@ -22694,6 +22695,10 @@ __webpack_require__.r(__webpack_exports__);
         po_no: []
       },
       po_all_check: false,
+      inputFieldExcel: {
+        excel_from_date: '',
+        excel_to_date: ''
+      },
       viewField: {
         total_po: "",
         booking_qty: "",
@@ -22721,7 +22726,7 @@ __webpack_require__.r(__webpack_exports__);
         "class": "custom-header"
       }, {
         text: "Unit",
-        value: "vessel_booking.unit_id",
+        value: "unit",
         align: "center",
         //   width: "20%",
         filterable: true,
@@ -22842,6 +22847,31 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
+    inputFieldExcel: {
+      excel_from_date: '',
+      excel_to_date: ''
+    },
+    setExcelFromDate: function setExcelFromDate() {
+      this.inputFieldExcel.excel_to_date = null;
+      this.enableReport = false;
+    },
+    setExcelToDate: function setExcelToDate() {
+      var self = this;
+
+      if (this.inputFieldExcel.excel_from_date === "") {
+        $.notify("From date is required", "error");
+        this.inputFieldExcel.excel_to_date = null;
+      } else if (this.inputFieldExcel.excel_from_date && this.inputFieldExcel.excel_to_date) {
+        if (Date.parse(this.inputFieldExcel.excel_to_date) < Date.parse(this.inputFieldExcel.excel_from_date)) {
+          $.notify("To date must be greater than or equal from date", "error");
+          self.enableReport = false;
+        } else {
+          var query = $.param(self.inputFieldExcel);
+          self.enableReport = true;
+          self.urldata = this.url + "/commercial/export/excel?" + query;
+        }
+      }
+    },
     closeModel: function closeModel() {
       this.fields = {
         good_handover_date: new Date().toJSON().slice(0, 10).replace(/-/g, "-"),
@@ -130847,7 +130877,90 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "panel panel-info"
   }, [_c("div", {
-    staticClass: "col-md-12 text-right"
+    staticClass: "row p-2"
+  }, [_c("div", {
+    staticClass: "col-md-2"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputFieldExcel.excel_from_date,
+      expression: "inputFieldExcel.excel_from_date"
+    }],
+    staticClass: "report_date datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "from_date",
+      placeholder: "Y-m-d",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputFieldExcel.excel_from_date
+    },
+    on: {
+      change: _vm.setExcelFromDate,
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputFieldExcel, "excel_from_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "from_date"
+    }
+  }, [_vm._v("From Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputFieldExcel.excel_to_date,
+      expression: "inputFieldExcel.excel_to_date"
+    }],
+    staticClass: "report_date datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "to_date",
+      placeholder: "Y-m-d",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputFieldExcel.excel_to_date
+    },
+    on: {
+      change: _vm.setExcelToDate,
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputFieldExcel, "excel_to_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "to_date"
+    }
+  }, [_vm._v("To Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2"
+  }, [_vm.enableReport ? _c("a", {
+    staticClass: "btn btn-sm btn-info hidden-print",
+    attrs: {
+      href: _vm.urldata,
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6 text-right"
   }, [_c("a", {
     staticClass: "btn btn-primary btn-sm text-white",
     attrs: {
@@ -130862,7 +130975,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-plus-circle"
-  }), _vm._v(" Add New")])]), _vm._v(" "), _c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
+  }), _vm._v(" Add New")])])]), _vm._v(" "), _c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"

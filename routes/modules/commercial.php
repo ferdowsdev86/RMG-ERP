@@ -263,6 +263,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('get_po_data', 'VesselBookingController@getPoData');
         Route::get('po_wise_booking', 'VesselBookingController@poWiseBooking');
         Route::patch('po_wise_booking/{id}', 'VesselBookingController@poWiseBookingUpdate');
+        Route::get('/{type}', 'VesselBookingController@downloadFile');
     });
 
 });

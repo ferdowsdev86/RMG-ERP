@@ -503,8 +503,6 @@ export default {
     mounted() { },
     created() {
         this.tableData = this.data;
-        console.log(this.tableData.length);
-        console.log(this.search)
     },
     computed: {
         filteredData() {
@@ -536,7 +534,6 @@ export default {
     },
     methods: {
         storeSearchValue() {
-            console.log(this.search)
             localStorage.setItem('search', JSON.stringify(this.search))
         },
         filterIlcNbr(item) {

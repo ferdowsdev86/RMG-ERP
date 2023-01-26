@@ -245,6 +245,7 @@ class ChalanController extends Controller
                             'import_id' => $import_master_id,
                             'pi_id' => $pi['pi_id'] ?? null,
                             'item_id' => $pi['item_id'] ?? null,
+                            'clr_id' => $pi['clr_id'] ?? null,
                             'imp_qty' => $pi['imp_qty'] ?? null,
                             'imp_uom' => $pi['imp_uom'] ?? null,
                             'imp_value' => $pi['imp_value'] ?? null,
@@ -1048,6 +1049,7 @@ class ChalanController extends Controller
                             'import_id' => $import_master_id,
                             'pi_id' => $pi['pi_id'] ?? null,
                             'item_id' => $pi['item_id'] ?? null,
+                            'clr_id' => $pi['clr_id'] ?? null,
                             'imp_qty' => $pi['imp_qty'] ?? null,
                             'imp_uom' => $pi['imp_uom'] ?? null,
                             'imp_value' => $pi['imp_value'] ?? null,
@@ -1254,11 +1256,14 @@ class ChalanController extends Controller
                 ->groupBy('a.pi_no')
                 ->get();
             $item = [];
+            $color = [];
             if (isset($request->pi_type) && $request->pi_type == "manual_pi") {
                 $item = item_by_id();
+                $color = material_color_by_id();
             }
             $data['value'] = $pi;
             $data['item'] = $item;
+            $data['color'] = $color;
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {

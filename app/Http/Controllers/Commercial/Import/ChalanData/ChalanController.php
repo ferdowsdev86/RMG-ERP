@@ -245,6 +245,7 @@ class ChalanController extends Controller
                             'import_id' => $import_master_id,
                             'pi_id' => $pi['pi_id'] ?? null,
                             'item_id' => $pi['item_id'] ?? null,
+                            'clr_id' => $pi['clr_id'] ?? null,
                             'imp_qty' => $pi['imp_qty'] ?? null,
                             'imp_uom' => $pi['imp_uom'] ?? null,
                             'imp_value' => $pi['imp_value'] ?? null,
@@ -719,7 +720,7 @@ class ChalanController extends Controller
                 ->first();
 
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
-                ->select('btb.*', 'bc.marine_cover_no', 'bc.marine_cover_date', 'bc.amend_date', 'bc.mc_code', 's.sup_name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
+                ->select('btb.*', 'bc.marine_cover_no', 'bc.marine_cover_date', 'bc.amend_date','bc.last_ship_date', 'bc.mc_code', 's.sup_name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
                 ->join('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
                 ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
                 ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
@@ -729,10 +730,11 @@ class ChalanController extends Controller
                 ->orderByDesc('btb.id')
                 ->get();
 
+
             $data['last_shipment_date'] = collect($data['btb_list'])->count() > 0 ?
                 collect($data['btb_list'])
-                ->sortByDesc("amend_date")
-                ->first()->amend_date : '';
+                ->sortByDesc("last_ship_date")
+                ->first()->last_ship_date : '';
 
             $data['insurance_covernote'] = collect($data['btb_list'])->count() > 0 ?
                 collect($data['btb_list'])
@@ -1047,6 +1049,7 @@ class ChalanController extends Controller
                             'import_id' => $import_master_id,
                             'pi_id' => $pi['pi_id'] ?? null,
                             'item_id' => $pi['item_id'] ?? null,
+                            'clr_id' => $pi['clr_id'] ?? null,
                             'imp_qty' => $pi['imp_qty'] ?? null,
                             'imp_uom' => $pi['imp_uom'] ?? null,
                             'imp_value' => $pi['imp_value'] ?? null,
@@ -1253,11 +1256,14 @@ class ChalanController extends Controller
                 ->groupBy('a.pi_no')
                 ->get();
             $item = [];
+            $color = [];
             if (isset($request->pi_type) && $request->pi_type == "manual_pi") {
                 $item = item_by_id();
+                $color = material_color_by_id();
             }
             $data['value'] = $pi;
             $data['item'] = $item;
+            $data['color'] = $color;
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {

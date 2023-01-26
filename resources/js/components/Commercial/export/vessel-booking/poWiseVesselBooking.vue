@@ -349,6 +349,7 @@
                                                                                 <th scope="col" style="width: 5% !important; background-color: #e5faff;">
                                                                                     <input v-if="po_data.length != 0" type="checkbox" v-model="po_all_check" @change="checkAll()" :id="'checkAll'" />
                                                                                 </th>
+                                                                                
                                                                             </tr>
                                                                         </thead>
                                                                         <tbody>

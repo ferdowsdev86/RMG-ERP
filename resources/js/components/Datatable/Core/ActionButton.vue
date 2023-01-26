@@ -6,7 +6,7 @@
                     <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action">
                         <i class="las la-cog icon-action action-icon-group"></i>
                     </a>
-                    <div class="dropdown-menu dropdown-menu-right" x-placement="bottom-start"   >
+                    <div class="dropdown-menu dropdown-menu-right" :id="'action-dropdown-'+row_index" x-placement="bottom-start">
                         <template v-for="(action, action_name) in Object.keys(value)">
                             <template v-if="action === 'show'">
                                 <a :href="value[action]" class="dropdown-item text-left text-info">
@@ -39,10 +39,10 @@
 <script>
 export default {
     name: "ActionButton",
-    props:["value"],
+    props:["value", "row_index"],
     mounted() {
 
-    }
+    },
 }
 </script>
 

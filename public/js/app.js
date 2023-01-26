@@ -143387,7 +143387,8 @@ var render = function render() {
   }, [_c("a", {
     staticClass: "btn btn-primary btn-sm",
     attrs: {
-      href: "entry"
+      href: "entry",
+      target: "_blank"
     }
   }, [_c("i", {
     staticClass: "las la-plus-circle"
@@ -143522,7 +143523,8 @@ var render = function render() {
             "data-toggle": "tooltip",
             "data-placement": "top",
             title: "Consignment View",
-            href: "view/".concat(item.id)
+            href: "view/".concat(item.id),
+            target: "_blank"
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-eye bigger-120"
@@ -143535,7 +143537,8 @@ var render = function render() {
             "data-toggle": "tooltip",
             "data-placement": "top",
             title: "Consignment Edit",
-            href: "edit/".concat(item.id)
+            href: "edit/".concat(item.id),
+            target: "_blank"
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-pencil bigger-120"
@@ -143548,7 +143551,8 @@ var render = function render() {
             "data-toggle": "tooltip",
             "data-placement": "top",
             title: "Consignment on High Seas",
-            href: "/comm/import/import-data-update/consignment/seas/".concat(item.id)
+            href: "/comm/import/import-data-update/consignment/seas/".concat(item.id),
+            target: "_blank"
           }
         }, [_c("i", {
           staticClass: "btn btn-xs btn-success text-white ace-icon fa fa-pencil bigger-120"
@@ -143561,7 +143565,8 @@ var render = function render() {
             "data-toggle": "tooltip",
             "data-placement": "top",
             title: item.vsl_berth ? "Consignment on Port" : "Insert vsl berth first",
-            href: item.vsl_berth ? "/comm/import/import-data-update/consignment/port/".concat(item.id) : "#"
+            href: item.vsl_berth ? "/comm/import/import-data-update/consignment/port/".concat(item.id) : "#",
+            target: "_blank"
           }
         }, [_c("i", {
           staticClass: "btn btn-xs text-white ace-icon fa fa-pencil bigger-120",
@@ -143575,7 +143580,8 @@ var render = function render() {
             "data-toggle": "tooltip",
             "data-placement": "top",
             title: "High Seas/Port View",
-            href: "/comm/import/import-data-update/consignment/view/".concat(item.id)
+            href: "/comm/import/import-data-update/consignment/view/".concat(item.id),
+            target: "_blank"
           }
         }, [_c("i", {
           staticClass: "btn btn-xs btn-warning text-white ace-icon fa fa-eye bigger-120"

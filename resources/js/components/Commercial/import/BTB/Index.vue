@@ -115,7 +115,7 @@
                                                         </div>
                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
-                                                                <v-select v-model="fields.lc_status" id="lc_status" :options="lcStatus" @input="setInsuranceCompanyInfo" label="value" :reduce="status=>status.key" placeholder="Select L/C Status">
+                                                                <v-select v-model="fields.lc_status" id="lc_status" :options="lcStatus" label="value" :reduce="status=>status.key" placeholder="Select L/C Status">
 
                                                                 </v-select>
                                                                 <label for="lc_status" >L/C Status</label>
@@ -261,16 +261,12 @@
                                                                 <label for="close_date" >File Close Date</label>
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-3 px-1 py-0 pb-3">
+                                                        <div class="col-md-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-float-label">
-                                                                <input type="text" id="insurance_company" class="form-control" v-model="fields.insurance_company" autocomplete="off" />
-                                                                <label for="insurance_company" >Insurance Company</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-7 px-1 py-0 pb-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" id="insurance_company_address" class="form-control" v-model="fields.insurance_company_address" >
-                                                                <label for="insurance_company_address" >Insurance Company Address</label>
+                                                                <v-select v-model="fields.insurance_company_id" :options="attributes.insurance_companies" label="company_name" :reduce="company=>company.id" id="insurance_company_id">
+                                                                </v-select>
+                                                                <label for="insurance_company_id" >Insurance Company</label>
+                                                                <small v-if="errors.insurance_company_id" class="text-danger">{{ errors.insurance_company_id[0] }}</small>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -693,7 +689,7 @@
         <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false"  />
         <ODCFromBankModal v-if="ODCFromBankModal" :item="viewODCFromBankData" @hideModal="ODCFromBankModal = false"  />
         <ODCCopyFromBankModal v-if="ODCCopyFromBankModal" :item="viewODCCopyFromBankData" @hideModal="ODCCopyFromBankModal = false"  />
-        <EditModal v-if="editModal" :item="editData" :btb_from_dates="attributes.btb_from_dates" :lc_types="attributes.lc_types" :index="editIndex" :amend_currencies="amend_currencies" @update="update"  @hideModal="editModal = false"  />
+        <EditModal v-if="editModal" :item="editData" :insurance_companies="attributes.insurance_companies" :btb_from_dates="attributes.btb_from_dates" :lc_types="attributes.lc_types" :index="editIndex" :amend_currencies="amend_currencies" @update="update"  @hideModal="editModal = false"  />
 
          <div id="right_modal_item" v-if="bankTermsConditionsViewModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
             <div class="modal-dialog modal-lg right-modal-width" role="document" >
@@ -854,8 +850,7 @@ export default {
                 cancel_amount:"",
                 cancel_date:"",
                 close_date:"",
-                insurance_company:"SONAR BANGLA INSURANCE LIMITED",
-                insurance_company_address:"Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000",
+                insurance_company_id:"",
                 btb_child:[{
                     id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
                     amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
@@ -1137,17 +1132,7 @@ export default {
     },
 
     methods: {
-        setInsuranceCompanyInfo()
-        {
-            if(this.fields.lc_status === "Foreign")
-            {
-                this.fields.insurance_company = "SONAR BANGLA INSURANCE LIMITED";
-                this.fields.insurance_company_address = "Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000";
-            }else{
-                this.fields.insurance_company = "";
-                this.fields.insurance_company_address = "";
-            }
-        },
+
 
         filterLCNumber(item) {
             return item.lc_number
@@ -1183,8 +1168,7 @@ export default {
                 cancel_amount:"",
                 cancel_date:"",
                 close_date:"",
-                insurance_company:"SONAR BANGLA INSURANCE LIMITED",
-                insurance_company_address:"Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000",
+                insurance_company_id:"",
                 btb_child:[{
                     id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
                     amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
@@ -1344,8 +1328,7 @@ export default {
             this.fields.cancel_amount="";
             this.fields.cancel_date="";
             this.fields.close_date="";
-            this.fields.insurance_company="SONAR BANGLA INSURANCE LIMITED";
-            this.fields.insurance_company_address="Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000";
+            this.fields.insurance_company_id="";
             this.fields.btb_child=[{
                 id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
                 amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",

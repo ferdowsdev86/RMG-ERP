@@ -1573,71 +1573,6 @@ if(!function_exists('module_name')){
     }
 }
 
-// if(!function_exists('style_costing_approval_count')){
-//     function style_costing_approval_count()
-//     {
-//         $getBuyer = buyer_by_id();
-//         $queryData = Style::with('process')
-//         ->whereHas('process')
-//         ->select('stl_id', 'costing_status','stl_no','mr_buyer_b_id')
-//         ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
-//         ->where('costing_status', 2)->get();
-//         if(!$queryData->isEmpty())
-//         {
-//             $styleData = collect($queryData)->map(function($q) use($getBuyer){
-//                 $q->buyer = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
-//                 if(count($q->process) > 0){
-//                     foreach($q->process as $pp){
-//                         if(auth()->user()->canany([$pp->permission])){
-//                             $process_details = MrCommonApproval::with('process_details','creator','modifier','approver')->find($pp->id);
-//                             $q->has_process = $pp;
-//                             $q->process_details = $process_details ? $process_details->process_details : null;
-//                             $q->sender = $process_details ? $process_details->creator : null;
-//                             $q->approver = $process_details ? $process_details->approver : null;
-//                             $q->modifier = $process_details ? $process_details->modifier : null;
-//                             $q->notification_date = $pp->created_at;
-//                             return json_decode(json_encode((object) $q), FALSE);
-//                         }
-//                     }
-//                 }
-//                 return null;
-//             })->sortByDesc('notification_date')->filter()->all();
-//             return $styleData;
-//         }
-//         return null;
-//     }
-// }
-
-// if(!function_exists('order_unit_change_approval_count')){
-//     function order_unit_change_approval_count()
-//     {
-//         $getBuyer = buyer_by_id();
-//         $queryData = OrderEntry::with('process')->whereHas('process')->select('order_id', 'unit_change_status','order_code','mr_buyer_b_id')
-//         ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
-//             ->where('unit_change_status', 1)->get();
-//         $orderData = collect($queryData)->map(function($q) use($getBuyer){
-//             $q->buyer = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
-//             if(count($q->process) > 0){
-//                 foreach($q->process as $pp){
-//                     if(auth()->user()->canany([$pp->permission])){
-//                         $process_details = MrCommonApproval::with('process_details','creator','modifier','approver')->find($pp->id);
-//                         $q->has_process = $pp;
-//                         $q->process_details = $process_details ? $process_details->process_details : null;
-//                         $q->sender = $process_details ? $process_details->creator : null;
-//                         $q->approver = $process_details ? $process_details->approver : null;
-//                         $q->modifier = $process_details ? $process_details->modifier : null;
-//                         $q->notification_date = $pp->created_at;
-//                         return json_decode(json_encode((object) $q), FALSE);
-//                     }
-//                 }
-//             }
-//             return null;
-//         })->sortByDesc('notification_date')->filter()->all();
-//         // dd($orderData);
-//         return $orderData;
-//     }
-// }
-
 if(!function_exists('merchandise_approval_notification')){
     function merchandise_approval_notification()
     {
@@ -1650,13 +1585,14 @@ if(!function_exists('merchandise_approval_notification')){
         $getBuyer = buyer_by_id();
         $styleData = Style::with('process')
         ->whereHas('process')
-        ->select('stl_id', 'costing_status','stl_no','mr_buyer_b_id');
-        if(!$team->isEmpty())
-        {
-            $styleData->whereIn('mr_team_id',$team);
-        }else{
-            $styleData->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
-        }
+        ->select('stl_id', 'costing_status','stl_no','mr_buyer_b_id')
+        ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        // if(!$team->isEmpty())
+        // {
+        //     $styleData->whereIn('mr_team_id',$team);
+        // }else{
+        //     $styleData->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        // }
         $styleData = $styleData->where('costing_status', 2)->get();
 
         if(!$styleData->isEmpty())
@@ -1679,12 +1615,13 @@ if(!function_exists('merchandise_approval_notification')){
             $q->where('approval_name','order_costing');
         })
         ->whereHas('style',function($q) use ($team,$buyer_permission){
-            if(!$team->isEmpty())
-            {
-                $q->whereIn('mr_team_id',$team);
-            }else{
-                $q->whereIn('mr_buyer_b_id', $buyer_permission);
-            }
+            $q->whereIn('mr_buyer_b_id', $buyer_permission);
+            // if(!$team->isEmpty())
+            // {
+            //     $q->whereIn('mr_team_id',$team);
+            // }else{
+            //     $q->whereIn('mr_buyer_b_id', $buyer_permission);
+            // }
         })
         ->where('costing_status', 2)
         ->select('order_id',  'costing_status', 'unit_change_status','order_code','mr_buyer_b_id')
@@ -1710,12 +1647,13 @@ if(!function_exists('merchandise_approval_notification')){
             $q->where('approval_name','order_unit');
         })
         ->whereHas('style',function($q) use ($team,$buyer_permission){
-            if(!$team->isEmpty())
-            {
-                $q->whereIn('mr_team_id',$team);
-            }else{
-                $q->whereIn('mr_buyer_b_id', $buyer_permission);
-            }
+            $q->whereIn('mr_buyer_b_id', $buyer_permission);
+            // if(!$team->isEmpty())
+            // {
+            //     $q->whereIn('mr_team_id',$team);
+            // }else{
+            //     $q->whereIn('mr_buyer_b_id', $buyer_permission);
+            // }
         })->where('unit_change_status', 1)
         ->select('order_id',  'costing_status', 'unit_change_status','order_code','mr_buyer_b_id')
         ->get();
@@ -1768,5 +1706,27 @@ if (!function_exists('data_for_datatable')){
                 'meta'  => (object)[]
             ];
         }
+    }
+}
+
+
+function oracle_db(){
+    try {
+        if(DB::connection('oracle')->getPdo()){
+            return DB::connection('oracle');
+        }else{
+            return DB::connection('oracle_radio');
+        }
+    } catch (\Exception $e) {
+        try {
+            if(DB::connection('oracle_radio')->getPdo()){
+                return DB::connection('oracle_radio');
+            }
+        } catch (\Exception $e) {
+            $msg = "Sorry for the inconvenience! Oracle connectivity issues, Please contact the IT team";
+            dd($msg);
+        }
+        $msg = "Sorry for the inconvenience! Oracle connectivity issues, Please contact the IT team";
+        dd($msg);
     }
 }

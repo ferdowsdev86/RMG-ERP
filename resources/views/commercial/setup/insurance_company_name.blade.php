@@ -8,22 +8,22 @@
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#"> Commercial </a>
-                </li> 
+                </li>
                 <li>
                     <a href="#"> Setup </a>
                 </li>
                 <li class="active"> Insurance Company Name </li>
-            </ul><!-- /.breadcrumb --> 
+            </ul><!-- /.breadcrumb -->
         </div>
         @include('inc/message')
-        <insurance-company-name :dbdata="{{ json_encode($insurance_company_name) }}"/>
+        <insurance-company-name />
 
     </div>
 </div>
 
 @push('js')
     <script type="text/javascript">
-    
+
     </script>
 @endpush
 @endsection

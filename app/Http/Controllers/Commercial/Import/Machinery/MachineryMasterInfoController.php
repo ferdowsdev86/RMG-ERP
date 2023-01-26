@@ -180,7 +180,8 @@ class MachineryMasterInfoController extends Controller
     public function timeactionDelete($id){
         ACL::check(["permission" => "mr_setup"]);
         #----------------------------------# 
-
+        return back()
+        ->with('error', " Something wrong, please contact IT Team");
         ProductSize::where('prdsz_id', $id)->delete();
     
         return back()

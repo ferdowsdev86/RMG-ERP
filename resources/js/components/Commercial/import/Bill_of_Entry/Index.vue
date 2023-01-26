@@ -418,7 +418,7 @@ export default {
                 },
                 {
                     text: "Value $",
-                    value: "value",
+                    value: "pkg_value",
                     align: "right",
                     // width: "20%",
                     filterable: true,

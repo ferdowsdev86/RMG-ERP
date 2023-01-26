@@ -45,14 +45,14 @@
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Value</th>
                                     </tr>
                                     <template v-if="Object.values(order_data).length > 0">
-                                        <tr v-for="(data,i) in Object.values(order_data.bank_adivese_stage_orders)" :key="i">
-                                            <td :rowspan="Object.values(order_data.bank_adivese_stage_orders).length" v-if="i == 0" class="text-center" style="border: 1px solid #dee2e6;">Bank Advise Stage</td>
+                                        <tr v-for="(data,i) in Object.values(order_data.bank_advise_stage_orders)" :key="i">
+                                            <td :rowspan="Object.values(order_data.bank_advise_stage_orders).length" v-if="i == 0" class="text-center" style="border: 1px solid #dee2e6;">Bank Advise Stage</td>
                                             <td @click="viewBankReport(data.buyer,data.banks,data.value,1)" style="border: 1px solid #dee2e6;cursor: pointer;">{{ data.buyer }}</td>
                                             <td @click="viewBankReport(data.buyer,data.banks,data.value,1)" class="text-right" style="border: 1px solid #dee2e6;text-align: right;cursor: pointer;">$ {{ parseFloat(data.value).toFixed(2) }}</td>
                                         </tr>
                                         <tr>
                                             <td colspan="2" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Bank Advise Stage Total</b></td>
-                                            <td class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>${{ order_data.bank_adivese_stage_orders_total }}</b></td>
+                                            <td class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>${{ order_data.bank_advise_stage_orders_total }}</b></td>
                                         </tr>
 
                                         <tr v-for="(data,i) in Object.values(order_data.not_received_stage_orders)" :key="i">
@@ -117,7 +117,7 @@
         </div>
         <BFBuyerDetailsReport v-if="bf_buyerDetailsReport" :order_data="buyer_order_data" :start_date="start_date" :end_date="end_date" :buyer="buyer" :type="type" :total_value="total_value" @hideModal="bf_buyerDetailsReport = false" />
         <BFBuyerBankDetailsReport v-if="bf_buyerbBankDetailsReport" :bank_data="bank_data" :start_date="start_date" :end_date="end_date" :buyer="buyer" :type="bank_report_type" :total_value="total_value" @hideModal="bf_buyerbBankDetailsReport = false" />
-        <NotReceivedStageDetailsReport v-if="notReceiveDetailsReport" :not_stage_data="not_stage_data" :start_date="start_date" :end_date="end_date" :type="not_stage_type" :total_value="not_stage_total" @hideModal="notReceiveDetailsReport = false" />
+        <NotReceivedStageDetailsReport v-if="notReceiveDetailsReport" :not_stage_data="not_stage_data" :start_date="start_date" :end_date="end_date" :type="not_stage_type" :total_value="not_stage_total" :total_po_value="not_stage_total_po_value" :total_diff="not_stage_total_diff" @hideModal="notReceiveDetailsReport = false" />
     </div>
 </template>
 
@@ -142,10 +142,14 @@ export default {
             buyer_order_data:[],
             type:"",
             total_value:0,
+            total_po_value:0,
+            total_value_diff:0,
             bank_data:[],
             bank_report_type:"",
             not_stage_data:[],
             not_stage_total:0,
+            not_stage_total_po_value:0,
+            not_stage_total_diff:0,
             not_stage_type:""
         }
     },
@@ -183,10 +187,14 @@ export default {
             {
                 this.not_stage_data = this.order_data.not_received_stage_one;
                 this.not_stage_total = this.order_data.not_received_stage_one_total;
+                this.not_stage_total_po_value = this.order_data.not_received_stage_one_total_po_value;
+                this.not_stage_total_diff = this.order_data.not_received_stage_one_total_diff;
                 this.not_stage_type = "Not Receive Stage Current Data";
             }else{
                 this.not_stage_data = this.order_data.not_received_stage_two;
                 this.not_stage_total = this.order_data.not_received_stage_two_total;
+                this.not_stage_total_po_value = this.order_data.not_received_stage_two_total_po_value;
+                this.not_stage_total_diff = this.order_data.not_received_stage_two_total_diff;
                 this.not_stage_type = "Not Receive Stage Previous Data";
             }
             this.notReceiveDetailsReport = true;

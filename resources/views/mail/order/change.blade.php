@@ -7,10 +7,10 @@ This is to inform you that yesterday order quantity change log report.
 @endcomponent
 
 @component('mail::table')
-| Order Code | Buyer | Before Qty | Updated Qty | Updated By  |
-| :---------  | :----------------  | :-------------  | :---------------- | :------------------------ |
+| MBMOrderNo | UnitName | BuyerName | BeforeQty | UpdatedQty | ExFactoryDate | UpdatedBy  |
+| :-----------  | :----------------  | :----------------  | :-------------  | :----------------  | :---------------- | :------------------------ |
 @foreach ($data as $d)
-| {{ $d->order_code }} | {{ $d->b_name }} | {{ $d->old_order_qty }} | {{ $d->chanage_order_qty }} | {{ $d->name }} |
+| {{ $d->order_code }} | {{ $d->u_name }} | {{ $d->b_name }} | {{ $d->old_order_qty }} | {{ $d->chanage_order_qty }} |{{ $d->order_delivery_date }} | {{ $d->name }} |
 @endforeach
 
 @endcomponent

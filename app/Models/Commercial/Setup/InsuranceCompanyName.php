@@ -8,7 +8,7 @@ class InsuranceCompanyName extends Model
 {
 	protected $table = 'mbmcomm.setup_insurance_company_name';
 	protected $primaryKey = 'id';
-    protected $fillable = ['company_name','short_code'];
+    protected $fillable = ['company_name','short_code','address','mc_code','created_by','updated_by'];
 
     protected $dates = [
         'created_at', 'updated_at'

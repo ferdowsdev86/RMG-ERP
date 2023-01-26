@@ -788,7 +788,7 @@
             this.fields.minimum_charge = this.item.minimum_charge;
             this.fields.insurance_company=this.item.insurance_company;
             this.fields.insurance_company_address=this.item.insurance_company_address;
-            this.setInsuranceCompanyInfo();
+            // this.setInsuranceCompanyInfo();
         },
         computed:{
             piList() {

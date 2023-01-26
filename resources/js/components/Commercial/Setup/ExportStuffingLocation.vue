@@ -129,6 +129,7 @@
                 ],
                 tableData: [],
                 errors: {},
+                index:""
             };
         },
         computed: {
@@ -161,7 +162,7 @@
                 let self = this;
                 const { sortBy, sortDesc, page, itemsPerPage } = this.options;
                 axios
-                    .get(this.url + "/commercial/setup/stuffing-location", {
+                    .get(this.url + "/commercial/setup/stuffing-location-list", {
                         params: {
                             search: self.search,
                             columns: self.headers,
@@ -229,12 +230,22 @@
             save() {
                 axios.post("/commercial/setup/stuffing-location", this.fields).then((response) => {
                     if (response.data.status === true) {
-                        this.filteredData.unshift(response.data.value);
+                        let data = response.data.value;
+                        if(this.fields.id)
+                        {
+                            this.filteredData[this.index].id = data.id;
+                            this.filteredData[this.index].code = data.code;
+                            this.filteredData[this.index].address = data.address;
+                        }else{
+                            this.filteredData.unshift(data);
+
+                        }
                         this.fields = {
                             id: "",
                             code: "",
                             address: "",
                         };
+                        this.index = "";
                         this.dialog = false;
                     }
 

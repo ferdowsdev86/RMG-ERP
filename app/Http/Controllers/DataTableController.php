@@ -74,6 +74,16 @@ class DataTableController extends Controller
             ->when($request->filled('contact'), function (Builder $builder) use ($request){
                 $builder->where('as_contact', $request->contact);
             })
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function (Builder $builder) use ($request){
+                if ($request->get('orderBy') === 'department'){
+
+                    $builder->join('hr_department', 'hr_as_basic_info.as_department_id', '=', 'hr_department.hr_department_id')
+                        ->orderBy('hr_department_name', $request->orderDir);
+
+                }else{
+                    $builder->orderBy($request->get('orderBy'), $request->get('orderDir'));
+                }
+            })
             ->paginate($request->get('per_page', 10));
 
         $actions = [

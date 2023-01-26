@@ -130,6 +130,7 @@ export default {
                         title: 'SL',
                         type: 'sl',
                         isVisible: false,
+                        orderable:false
                     },
                     {
                         title: 'Name',
@@ -137,18 +138,21 @@ export default {
                         key: 'as_name',
                         url: '/datatable',
                         isVisible: true,
+                        orderable:true
                     },
                     {
                         title: 'Contact',
                         type: 'text',
                         key: 'as_contact',
                         isVisible: true,
+                        orderable:true
                     },
                     {
                         title: 'Designation',
                         type: 'object',
                         key: 'designation',
                         isVisible: true,
+                        orderable:false,
                         modifier: (item, row) => {
                             return item?.hr_designation_name
                         }
@@ -158,6 +162,7 @@ export default {
                         type: 'object',
                         key: 'department',
                         isVisible: true,
+                        orderable:true,
                         modifier: (item, row) => {
                             return item?.hr_department_name
                         }
@@ -167,6 +172,7 @@ export default {
                         type: 'object',
                         key: 'section',
                         isVisible: true,
+                        orderable:false,
                         modifier: (item, row) => {
                             return item?.hr_section_name
                         }
@@ -176,6 +182,7 @@ export default {
                         type: 'object',
                         key: 'line',
                         isVisible: true,
+                        orderable:false,
                         modifier: (item, row) => {
                             return item?.hr_line_name
                         }
@@ -185,6 +192,7 @@ export default {
                         type: 'component',
                         key: 'as_pic',
                         isVisible: true,
+                        orderable:true,
                         componentName: 'thumbnail'
                     },
                     {
@@ -192,6 +200,7 @@ export default {
                         type: 'component',
                         key: 'as_status',
                         isVisible: true,
+                        orderable:true,
                         componentName: 'status',
                     },
                     {
@@ -199,6 +208,7 @@ export default {
                         type: 'action',
                         key: 'actions',
                         isVisible: true,
+                        orderable:false,
                         componentName: 'action-button'
                     }
                 ],
@@ -206,7 +216,9 @@ export default {
                 links: {},
                 request: {
                     per_page: 30,
-                    search: ""
+                    search: "",
+                    orderBy: "",
+                    orderDir: ""
                 },
                 exports: {
                     csv: '/export-csv',
@@ -269,6 +281,11 @@ export default {
                     console.log(err)
                 })
         },
+        setOrderable(orderBy, orderDir) {
+            this.options.request.orderBy = orderBy;
+            this.options.request.orderDir = orderDir;
+            this.getListData()
+        }
     },
 }
 </script>

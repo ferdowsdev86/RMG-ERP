@@ -36476,6 +36476,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   data: function data() {
     return {
       viewMenu: false,
+      defaultOrder: 'desc',
       checkPerPage: '',
       showPerPage: [10, 20, 30, 50, 100, 'All']
     };
@@ -36543,6 +36544,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             this.options.filter[keyIndex] = '';
           }
         }
+      }
+    },
+    orderable: function orderable(column) {
+      if (this.defaultOrder === 'desc') {
+        this.defaultOrder = 'asc';
+        this.$parent.setOrderable(column.key, this.defaultOrder);
+      } else {
+        this.defaultOrder = 'desc';
+        this.$parent.setOrderable(column.key, this.defaultOrder);
       }
     }
     /*setMenu: function(top, left) {
@@ -36644,23 +36654,27 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         columns: [{
           title: 'SL',
           type: 'sl',
-          isVisible: false
+          isVisible: false,
+          orderable: false
         }, {
           title: 'Name',
           type: 'link',
           key: 'as_name',
           url: '/datatable',
-          isVisible: true
+          isVisible: true,
+          orderable: true
         }, {
           title: 'Contact',
           type: 'text',
           key: 'as_contact',
-          isVisible: true
+          isVisible: true,
+          orderable: true
         }, {
           title: 'Designation',
           type: 'object',
           key: 'designation',
           isVisible: true,
+          orderable: false,
           modifier: function modifier(item, row) {
             return item === null || item === void 0 ? void 0 : item.hr_designation_name;
           }
@@ -36669,6 +36683,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           type: 'object',
           key: 'department',
           isVisible: true,
+          orderable: true,
           modifier: function modifier(item, row) {
             return item === null || item === void 0 ? void 0 : item.hr_department_name;
           }
@@ -36677,6 +36692,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           type: 'object',
           key: 'section',
           isVisible: true,
+          orderable: false,
           modifier: function modifier(item, row) {
             return item === null || item === void 0 ? void 0 : item.hr_section_name;
           }
@@ -36685,6 +36701,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           type: 'object',
           key: 'line',
           isVisible: true,
+          orderable: false,
           modifier: function modifier(item, row) {
             return item === null || item === void 0 ? void 0 : item.hr_line_name;
           }
@@ -36693,25 +36710,30 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           type: 'component',
           key: 'as_pic',
           isVisible: true,
+          orderable: true,
           componentName: 'thumbnail'
         }, {
           title: 'Status',
           type: 'component',
           key: 'as_status',
           isVisible: true,
+          orderable: true,
           componentName: 'status'
         }, {
           title: 'Action',
           type: 'action',
           key: 'actions',
           isVisible: true,
+          orderable: false,
           componentName: 'action-button'
         }],
         meta: {},
         links: {},
         request: {
           per_page: 30,
-          search: ""
+          search: "",
+          orderBy: "",
+          orderDir: ""
         },
         exports: {
           csv: '/export-csv',
@@ -36787,6 +36809,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           }
         }, _callee);
       }))();
+    },
+    setOrderable: function setOrderable(orderBy, orderDir) {
+      this.options.request.orderBy = orderBy;
+      this.options.request.orderDir = orderDir;
+      this.getListData();
     }
   }
 });
@@ -171477,7 +171504,31 @@ var render = function render() {
     return column.isVisible ? _c("th", {
       key: index,
       staticClass: "text-center table-title"
-    }, [_vm._v(_vm._s(column.title) + "\n                                    ")]) : _vm._e();
+    }, [_vm._v("\n                                        " + _vm._s(column.title) + "\n\n                                        "), column.orderable ? [_vm.options.request.orderDir === "asc" ? _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                ↓\n                                            ")]) : _vm.options.request.orderDir === "desc" ? _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                ↑\n                                            ")]) : _c("span", {
+      staticClass: "pull-right cursor-pointer",
+      on: {
+        click: function click($event) {
+          $event.preventDefault();
+          return _vm.orderable(column);
+        }
+      }
+    }, [_vm._v("\n                                                ↑\n                                                ↓\n                                            ")])] : _vm._e()], 2) : _vm._e();
   }), 0)]), _vm._v(" "), _c("tbody", _vm._l(_vm.options.responseData, function (row, row_index) {
     return _c("tr", {
       key: row_index

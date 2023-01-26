@@ -122,7 +122,27 @@
                                     <th class="text-center table-title"
                                         v-for="(column, index) in options.columns"
                                         v-if="column.isVisible"
-                                        :key="index">{{ column.title }}
+                                        :key="index">
+                                        {{ column.title }}
+
+                                        <template v-if="column.orderable">
+                                            <span class="pull-right cursor-pointer"
+                                                  v-if="options.request.orderDir === 'asc'"
+                                                  @click.prevent="orderable(column)">
+                                                &#8595;
+                                            </span>
+                                            <span class="pull-right cursor-pointer"
+                                                  v-else-if="options.request.orderDir === 'desc'"
+                                                  @click.prevent="orderable(column)">
+                                                &#8593;
+                                            </span>
+                                            <span class="pull-right cursor-pointer"
+                                                  v-else
+                                                  @click.prevent="orderable(column)">
+                                                &#8593;
+                                                &#8595;
+                                            </span>
+                                        </template>
                                     </th>
                                 </tr>
                                 </thead>
@@ -233,6 +253,7 @@ export default {
     data() {
         return {
             viewMenu: false,
+            defaultOrder: 'desc',
             checkPerPage: '',
             showPerPage: [
                 10, 20, 30, 50, 100, 'All'
@@ -293,8 +314,15 @@ export default {
                 }
             }
         },
-
-
+        orderable(column){
+            if (this.defaultOrder === 'desc'){
+                this.defaultOrder = 'asc';
+                this.$parent.setOrderable(column.key, this.defaultOrder)
+            }else {
+                this.defaultOrder = 'desc';
+                this.$parent.setOrderable(column.key, this.defaultOrder)
+            }
+        }
 
         /*setMenu: function(top, left) {
             let largestHeight = window.innerHeight - this.$$.right.offsetHeight - 25;

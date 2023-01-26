@@ -231,10 +231,21 @@ class ReportBuilderController extends Controller
                 $result['input']    = $input;
                 return response()->json($result);
             }elseif ($input['report_type'] == 'consignment_import_monitoring'){
-//                dd($input);
                 $data = $this->consignmentMonitoringReport($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
+                if (isset($input['pdf']) && $input['pdf'] == 'true'){
+                    $filename = $input['monitoring_type'];
+                    return view('commercial.reports.consignment_monitoring_report_pdf', $result);
+                    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('commercial.reports.consignment_monitoring_report_pdf', $result)
+                        ->setPaper('a4', 'landscape');
+                    return $pdf->download($filename.'.pdf');
+
+                }else if (isset($input['export']) && $input['export'] == 'excel'){
+                    $filename = $input['monitoring_type'];
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
                 return response()->json($result);
             }
 
@@ -861,25 +872,6 @@ class ReportBuilderController extends Controller
 
     private function makeBuyerWiseReport($queryData)
     {
-        /*array:17 [
-            0 => "{"sl":1,"name":"file_no"}"
-            1 => "{"sl":2,"name":"bank"}"
-            2 => "{"sl":3,"name":"lc_number"}"
-            3 => "{"sl":4,"name":"supplier"}"
-            4 => "{"sl":5,"name":"consignment_value"}"
-            5 => "{"sl":6,"name":"item"}"
-            6 => "{"sl":7,"name":"pkg"}"
-            7 => "{"sl":8,"name":"mother_vessel"}"
-            8 => "{"sl":9,"name":"container_and_size"}"
-            9 => "{"sl":10,"name":"bl"}"
-            10 => "{"sl":11,"name":"bl_date"}"
-            11 => "{"sl":12,"name":"feeder_vessel"}"
-            12 => "{"sl":13,"name":"eta"}"
-            13 => "{"sl":14,"name":"outer"}"
-            14 => "{"sl":15,"name":"cbm"}"
-            15 => "{"sl":16,"name":"kg"}"
-            16 => "{"sl":17,"name":"document_dispatch"}"
-          ]*/
 
         $report_data = [];
         $buyer_ids = [];

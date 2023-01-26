@@ -1363,7 +1363,7 @@ export default {
                         { sl: 22, name: "age" },
                         { sl: 23, name: "noting" },
                         { sl: 24, name: "assesment" },
-                        { sl: 25, name: "examin" },
+                        { sl: 25, name: "examine" },
                         { sl: 26, name: "delivery_date" },
                     ]
                     this.fields.columns = [
@@ -1391,7 +1391,7 @@ export default {
                         { sl: 22, name: "age" },
                         { sl: 23, name: "noting" },
                         { sl: 24, name: "assesment" },
-                        { sl: 25, name: "examin" },
+                        { sl: 25, name: "examine" },
                         { sl: 26, name: "delivery_date" },
                     ];
                 }else if (this.fields.monitoring_type === "buyer_wise_report") {
@@ -1458,7 +1458,7 @@ export default {
                         { sl: 22, name: "age" },
                         { sl: 23, name: "noting" },
                         { sl: 24, name: "assesment" },
-                        { sl: 25, name: "examin" },
+                        { sl: 25, name: "examine" },
                         { sl: 26, name: "delivery_date" },
                     ]
                     this.fields.columns = [
@@ -1485,7 +1485,7 @@ export default {
                         { sl: 22, name: "age" },
                         { sl: 23, name: "noting" },
                         { sl: 24, name: "assesment" },
-                        { sl: 25, name: "examin" },
+                        { sl: 25, name: "examine" },
                         { sl: 26, name: "delivery_date" },
                     ];
                 }

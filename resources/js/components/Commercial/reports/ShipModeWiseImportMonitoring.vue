@@ -27,6 +27,7 @@
                                     :id="column.sl"
                                     checked="checked"
                                     class="custom-control-input bg-primary sta"
+                                    @change="$parent.availableColumnChagne"
                                 />
                                 <label
                                     :for="column.sl"
@@ -56,20 +57,6 @@
                                     >
                                         <i class="las la-bars"></i>
                                     </button>
-                                    <button
-                                        type="button"
-                                        class="btn btn-sm btn-primary hidden-print"
-                                        @click=""
-                                        data-toggle="tooltip"
-                                        data-placement="top"
-                                        title=""
-                                        data-original-title="Print Report"
-                                        style="font-size: 14px;"
-                                    >
-                                        <i
-                                            class="las la-print"
-                                        ></i>
-                                    </button>
                                     <a
                                         :href="urldata"
                                         target="_blank"
@@ -87,7 +74,7 @@
                                         ></i>
                                     </a>
                                     <a
-                                        :href="urldata"
+                                        :href="urldata+'&pdf=true'"
                                         target="_blank"
                                         class="btn btn-sm btn-secondary hidden-print"
                                         data-toggle="tooltip"
@@ -99,7 +86,7 @@
                                                             "
                                     >
                                         <i
-                                            class="fa fa-file-pdf-o"
+                                            class="fa fa-print"
                                         ></i>
                                     </a>
                                 </div>
@@ -161,7 +148,6 @@
                                                                                 v-if="(getIndexNumber(ship_mode_name) + container_index + index) === getIndexNumber(ship_mode_name)"
                                                                             >
                                                                                 {{ ship_mode_name }}
-
 
                                                                             </td>
                                                                         </template>
@@ -510,7 +496,10 @@ export default {
 </script>
 
 <style scoped>
-    .td_color td{
-        background-color: #e796b4;
+    .td_color{
+        background-color: #a5cace;
+    }
+    .td_color td p{
+        font-size: 18px;
     }
 </style>

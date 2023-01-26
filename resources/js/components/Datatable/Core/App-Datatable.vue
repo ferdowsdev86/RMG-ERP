@@ -212,6 +212,14 @@
                             </nav>
                         </div>
                     </div>
+<!--                    <div class="row">
+                        <div class="col-12">
+                            <ul id="right-click-menu" tabindex="-1" @el v-if="viewMenu" @blur="closeMenu">
+                                <li>First list item</li>
+                                <li>Second list item</li>
+                            </ul>
+                        </div>
+                    </div>-->
                 </template>
             </div>
         </div>
@@ -224,6 +232,7 @@ export default {
     props: ["options"],
     data() {
         return {
+            viewMenu: false,
             checkPerPage: '',
             showPerPage: [
                 10, 20, 30, 50, 100, 'All'
@@ -283,7 +292,36 @@ export default {
                     }
                 }
             }
-        }
+        },
+
+
+
+        /*setMenu: function(top, left) {
+            let largestHeight = window.innerHeight - this.$$.right.offsetHeight - 25;
+            let largestWidth = window.innerWidth - this.$$.right.offsetWidth - 25;
+
+            if (top > largestHeight) top = largestHeight;
+
+            if (left > largestWidth) left = largestWidth;
+
+            this.top = top + 'px';
+            this.left = left + 'px';
+        },
+
+        closeMenu: function() {
+            this.viewMenu = false;
+        },
+
+        openMenu: function(e) {
+            this.viewMenu = true;
+
+            Vue.nextTick(function() {
+                this.$$.right.focus();
+
+                this.setMenu(e.y, e.x)
+            }.bind(this));
+            e.preventDefault();
+        }*/
     }
 }
 </script>
@@ -359,5 +397,33 @@ export default {
 
 .row-pagination {
     margin-top: 0px
+}
+
+#right-click-menu{
+    background: #FAFAFA;
+    border: 1px solid #BDBDBD;
+    box-shadow: 0 2px 2px 0 rgba(0,0,0,.14),0 3px 1px -2px rgba(0,0,0,.2),0 1px 5px 0 rgba(0,0,0,.12);
+    display: block;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: absolute;
+    width: 250px;
+    z-index: 999999;
+}
+
+#right-click-menu li {
+    border-bottom: 1px solid #E0E0E0;
+    margin: 0;
+    padding: 5px 35px;
+}
+
+#right-click-menu li:last-child {
+    border-bottom: none;
+}
+
+#right-click-menu li:hover {
+    background: #1E88E5;
+    color: #FAFAFA;
 }
 </style>

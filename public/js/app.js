@@ -32973,7 +32973,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
             name: "assesment"
           }, {
             sl: 25,
-            name: "examin"
+            name: "examine"
           }, {
             sl: 26,
             name: "delivery_date"
@@ -33049,7 +33049,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
             name: "assesment"
           }, {
             sl: 25,
-            name: "examin"
+            name: "examine"
           }, {
             sl: 26,
             name: "delivery_date"
@@ -33231,7 +33231,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
             name: "assesment"
           }, {
             sl: 25,
-            name: "examin"
+            name: "examine"
           }, {
             sl: 26,
             name: "delivery_date"
@@ -33307,7 +33307,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
             name: "assesment"
           }, {
             sl: 25,
-            name: "examin"
+            name: "examine"
           }, {
             sl: 26,
             name: "delivery_date"
@@ -36475,6 +36475,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   props: ["options"],
   data: function data() {
     return {
+      viewMenu: false,
       checkPerPage: '',
       showPerPage: [10, 20, 30, 50, 100, 'All']
     };
@@ -36544,6 +36545,25 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }
       }
     }
+    /*setMenu: function(top, left) {
+        let largestHeight = window.innerHeight - this.$$.right.offsetHeight - 25;
+        let largestWidth = window.innerWidth - this.$$.right.offsetWidth - 25;
+         if (top > largestHeight) top = largestHeight;
+         if (left > largestWidth) left = largestWidth;
+         this.top = top + 'px';
+        this.left = left + 'px';
+    },
+     closeMenu: function() {
+        this.viewMenu = false;
+    },
+     openMenu: function(e) {
+        this.viewMenu = true;
+         Vue.nextTick(function() {
+            this.$$.right.focus();
+             this.setMenu(e.y, e.x)
+        }.bind(this));
+        e.preventDefault();
+    }*/
   }
 });
 
@@ -163007,23 +163027,6 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-bars"
-  })]), _vm._v(" "), _c("button", {
-    staticClass: "btn btn-sm btn-primary hidden-print",
-    staticStyle: {
-      "font-size": "14px"
-    },
-    attrs: {
-      type: "button",
-      "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "Print Report"
-    },
-    on: {
-      click: function click($event) {}
-    }
-  }, [_c("i", {
-    staticClass: "las la-print"
   })]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-sm btn-info hidden-print",
     staticStyle: {
@@ -163045,7 +163048,7 @@ var render = function render() {
       "font-size": "14px"
     },
     attrs: {
-      href: _vm.urldata,
+      href: _vm.urldata + "&pdf=true",
       target: "_blank",
       "data-toggle": "tooltip",
       "data-placement": "top",
@@ -163053,7 +163056,7 @@ var render = function render() {
       "data-original-title": "Excel Download"
     }
   }, [_c("i", {
-    staticClass: "fa fa-file-pdf-o"
+    staticClass: "fa fa-print"
   })])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-6"
   }, [_c("h4", {
@@ -165944,7 +165947,7 @@ var render = function render() {
         checked: Array.isArray(_vm.fields.columns) ? _vm._i(_vm.fields.columns, column) > -1 : _vm.fields.columns
       },
       on: {
-        change: function change($event) {
+        change: [function ($event) {
           var $$a = _vm.fields.columns,
             $$el = $event.target,
             $$c = $$el.checked ? true : false;
@@ -165959,7 +165962,7 @@ var render = function render() {
           } else {
             _vm.$set(_vm.fields, "columns", $$c);
           }
-        }
+        }, _vm.$parent.availableColumnChagne]
       }
     }), _vm._v(" "), _c("label", {
       staticClass: "custom-control-label capitalize",
@@ -166004,23 +166007,6 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-bars"
-  })]), _vm._v(" "), _c("button", {
-    staticClass: "btn btn-sm btn-primary hidden-print",
-    staticStyle: {
-      "font-size": "14px"
-    },
-    attrs: {
-      type: "button",
-      "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "Print Report"
-    },
-    on: {
-      click: function click($event) {}
-    }
-  }, [_c("i", {
-    staticClass: "las la-print"
   })]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-sm btn-info hidden-print",
     staticStyle: {
@@ -166042,7 +166028,7 @@ var render = function render() {
       "font-size": "14px"
     },
     attrs: {
-      href: _vm.urldata,
+      href: _vm.urldata + "&pdf=true",
       target: "_blank",
       "data-toggle": "tooltip",
       "data-placement": "top",
@@ -166050,7 +166036,7 @@ var render = function render() {
       "data-original-title": "Excel Download"
     }
   }, [_c("i", {
-    staticClass: "fa fa-file-pdf-o"
+    staticClass: "fa fa-print"
   })])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-6"
   }, [_c("h4", {
@@ -166120,7 +166106,7 @@ var render = function render() {
             attrs: {
               rowspan: _vm.countShipModeTotalContainer(ship_mode_data)
             }
-          }, [_vm._v("\n                                                                            " + _vm._s(ship_mode_name) + "\n\n\n                                                                        ")]) : _vm._e()] : col.name === "container" ? [_c("td", {
+          }, [_vm._v("\n                                                                            " + _vm._s(ship_mode_name) + "\n\n                                                                        ")]) : _vm._e()] : col.name === "container" ? [_c("td", {
             staticClass: "text-center"
           }, [_vm._v("\n                                                                            " + _vm._s(container.name) + "/" + _vm._s(container.size) + "\n                                                                        ")])] : col.name === "epz" ? void 0 : [container_index === 0 ? _c("td", {
             staticClass: "text-center",
@@ -171310,7 +171296,7 @@ var render = function render() {
       "aria-haspopup": "true",
       "aria-expanded": "false"
     }
-  }, [_vm._v("\n                            " + _vm._s(_vm.checkPerPage !== "" ? _vm.checkPerPage : _vm.options.request.per_page) + "\n                        ")]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                " + _vm._s(_vm.checkPerPage !== "" ? _vm.checkPerPage : _vm.options.request.per_page) + "\n                            ")]), _vm._v(" "), _c("div", {
     staticClass: "dropdown-menu",
     attrs: {
       "aria-labelledby": "btnGroupDrop1"
@@ -171386,7 +171372,7 @@ var render = function render() {
     on: {
       click: _vm.resetColumnHide
     }
-  }, [_vm._v("Clear\n                                ")])])])]), _vm._v(" "), _vm._l(Object.keys(_vm.options.exports), function (export_info, export_index) {
+  }, [_vm._v("Clear\n                                    ")])])])]), _vm._v(" "), _vm._l(Object.keys(_vm.options.exports), function (export_info, export_index) {
     return [export_info === "csv" ? _c("a", {
       staticClass: "btn btn-outline-success btn-sm rounded-pill mr-1",
       attrs: {
@@ -171451,7 +171437,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "la la-refresh"
-  }), _vm._v(" Refresh\n                    ")])], 2), _vm._v(" "), _c("div", {
+  }), _vm._v(" Refresh\n                        ")])], 2), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-2"
   }, [_c("div", {
     staticClass: "form-group has-search"
@@ -171491,7 +171477,7 @@ var render = function render() {
     return column.isVisible ? _c("th", {
       key: index,
       staticClass: "text-center table-title"
-    }, [_vm._v(_vm._s(column.title) + "\n                                ")]) : _vm._e();
+    }, [_vm._v(_vm._s(column.title) + "\n                                    ")]) : _vm._e();
   }), 0)]), _vm._v(" "), _c("tbody", _vm._l(_vm.options.responseData, function (row, row_index) {
     return _c("tr", {
       key: row_index
@@ -171499,11 +171485,11 @@ var render = function render() {
       return column.isVisible ? _c("td", {
         key: column_index,
         staticClass: "text-center"
-      }, [column.type === "sl" ? [_vm._v("\n                                        " + _vm._s(row_index + 1) + "\n                                    ")] : column.type === "text" ? [_vm._v("\n                                        " + _vm._s(row[column.key]) + "\n                                    ")] : column.type === "link" ? [_c("a", {
+      }, [column.type === "sl" ? [_vm._v("\n                                            " + _vm._s(row_index + 1) + "\n                                        ")] : column.type === "text" ? [_vm._v("\n                                            " + _vm._s(row[column.key]) + "\n                                        ")] : column.type === "link" ? [_c("a", {
         attrs: {
           href: column.url
         }
-      }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "object" ? [_vm._v("\n                                        " + _vm._s(column.modifier(row[column.key], row)) + "\n                                    ")] : column.type === "component" ? [_c(column.componentName, {
+      }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "object" ? [_vm._v("\n                                            " + _vm._s(column.modifier(row[column.key], row)) + "\n                                        ")] : column.type === "component" ? [_c(column.componentName, {
         tag: "component",
         attrs: {
           value: row[column.key]
@@ -171543,7 +171529,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-angle-double-left"
-  }), _vm._v(" First\n                                    ")])]), _vm._v(" "), _c("li", {
+  }), _vm._v(" First\n                                        ")])]), _vm._v(" "), _c("li", {
     staticClass: "page-item",
     "class": _vm.options.meta.current_page === 1 ? "disabled" : ""
   }, [_c("a", {
@@ -171571,7 +171557,7 @@ var render = function render() {
           return _vm.$parent.getListData(pagination.url);
         }
       }
-    }, [_vm._v("\n                                            " + _vm._s(pagination.label) + "\n                                        ")])])];
+    }, [_vm._v("\n                                                " + _vm._s(pagination.label) + "\n                                            ")])])];
   }), _vm._v(" "), _c("li", {
     staticClass: "page-item",
     "class": _vm.options.meta.last_page === _vm.options.meta.current_page ? "disabled" : ""
@@ -171599,7 +171585,7 @@ var render = function render() {
         return _vm.$parent.getListData(_vm.options.links.last);
       }
     }
-  }, [_vm._v("\n                                        Last "), _c("i", {
+  }, [_vm._v("\n                                            Last "), _c("i", {
     staticClass: "las la-angle-double-right"
   })])])], 2)])])])]], 2)])]);
 };
@@ -171625,7 +171611,7 @@ var staticRenderFns = [function () {
     staticClass: "dropdown-item"
   }, [_c("h6", {
     staticClass: "bold"
-  }, [_vm._v("\n                                    You can show or hide your specific column\n                                ")])]);
+  }, [_vm._v("\n                                        You can show or hide your specific column\n                                    ")])]);
 }];
 render._withStripped = true;
 
@@ -304205,7 +304191,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.td_color td[data-v-3e7821ac]{\n    background-color: #e796b4;\n}\n", ""]);
+exports.push([module.i, "\n.td_color[data-v-3e7821ac]{\n    background-color: #a5cace;\n}\n.td_color td p[data-v-3e7821ac]{\n    font-size: 18px;\n}\n", ""]);
 
 // exports
 
@@ -304414,7 +304400,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.table-title[data-v-28379dc4] {\n    background-color: #089bab;\n    color: #ffffff\n}\n.per_page[data-v-28379dc4] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-28379dc4] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-28379dc4] {\n    position: absolute;\n    z-index: 2;\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-28379dc4] {\n    position: relative;\n    z-index: 2;\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-28379dc4] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-28379dc4]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-28379dc4] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-28379dc4]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-28379dc4]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-28379dc4]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-28379dc4]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-28379dc4]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-28379dc4] {\n    margin-top: 0px\n}\n", ""]);
+exports.push([module.i, "\n.table-title[data-v-28379dc4] {\n    background-color: #089bab;\n    color: #ffffff\n}\n.per_page[data-v-28379dc4] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-28379dc4] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-28379dc4] {\n    position: absolute;\n    z-index: 2;\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-28379dc4] {\n    position: relative;\n    z-index: 2;\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-28379dc4] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-28379dc4]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-28379dc4] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-28379dc4]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-28379dc4]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-28379dc4]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-28379dc4]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-28379dc4]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-28379dc4] {\n    margin-top: 0px\n}\n#right-click-menu[data-v-28379dc4]{\n    background: #FAFAFA;\n    border: 1px solid #BDBDBD;\n    box-shadow: 0 2px 2px 0 rgba(0,0,0,.14),0 3px 1px -2px rgba(0,0,0,.2),0 1px 5px 0 rgba(0,0,0,.12);\n    display: block;\n    list-style: none;\n    margin: 0;\n    padding: 0;\n    position: absolute;\n    width: 250px;\n    z-index: 999999;\n}\n#right-click-menu li[data-v-28379dc4] {\n    border-bottom: 1px solid #E0E0E0;\n    margin: 0;\n    padding: 5px 35px;\n}\n#right-click-menu li[data-v-28379dc4]:last-child {\n    border-bottom: none;\n}\n#right-click-menu li[data-v-28379dc4]:hover {\n    background: #1E88E5;\n    color: #FAFAFA;\n}\n", ""]);
 
 // exports
 
@@ -485074,7 +485060,7 @@ __webpack_require__.r(__webpack_exports__);
 /*!*************************************************************************************************************!*\
   !*** ./resources/js/components/Datatable/Core/App-Datatable.vue?vue&type=template&id=28379dc4&scoped=true& ***!
   \*************************************************************************************************************/
-/*! exports provided: render, staticRenderFns */
+/*! no static exports found */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";

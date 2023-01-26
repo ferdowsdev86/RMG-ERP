@@ -52,20 +52,6 @@
                                     >
                                         <i class="las la-bars"></i>
                                     </button>
-                                    <button
-                                        type="button"
-                                        class="btn btn-sm btn-primary hidden-print"
-                                        @click=""
-                                        data-toggle="tooltip"
-                                        data-placement="top"
-                                        title=""
-                                        data-original-title="Print Report"
-                                        style="font-size: 14px;"
-                                    >
-                                        <i
-                                            class="las la-print"
-                                        ></i>
-                                    </button>
                                     <a
                                         :href="urldata"
                                         target="_blank"
@@ -83,7 +69,7 @@
                                         ></i>
                                     </a>
                                     <a
-                                        :href="urldata"
+                                        :href="urldata+'&pdf=true'"
                                         target="_blank"
                                         class="btn btn-sm btn-secondary hidden-print"
                                         data-toggle="tooltip"
@@ -95,7 +81,7 @@
                                                             "
                                     >
                                         <i
-                                            class="fa fa-file-pdf-o"
+                                            class="fa fa-print"
                                         ></i>
                                     </a>
                                 </div>

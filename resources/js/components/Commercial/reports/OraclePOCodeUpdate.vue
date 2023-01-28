@@ -123,6 +123,7 @@
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Invoice Date</th>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Order No.</th>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">PO No.</th>
+                                            <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Color Code</th>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">PO Quantity</th>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Value</th>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">PO Code</th>
@@ -136,6 +137,7 @@
                                                 <td style="border: 1px solid #dee2e6;">{{ po.invdt }}</td>
                                                 <td style="border: 1px solid #dee2e6;">{{ po.mbm_order }}</td>
                                                 <td style="border: 1px solid #dee2e6;">{{ po.br4 ? po.br4 : febric_code }}</td>
+                                                <td style="border: 1px solid #dee2e6;">{{ po.clrcd }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.exqty ? po.exqty : 0 }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.value ? parseFloat(po.value).toFixed(2) : 0 }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;width:220px;">

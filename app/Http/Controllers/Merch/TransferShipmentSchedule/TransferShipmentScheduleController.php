@@ -80,6 +80,7 @@ class TransferShipmentScheduleController extends Controller
                     'cnt.cnt_name as country',
                     'a.po_qty',
                     'a.request_status',
+                    'a.sent_commercial',
                     'mc.clr_name as color_name',
                     'f.br_name as brand',
                     'a.po_qty as color_qty',

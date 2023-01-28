@@ -41,11 +41,10 @@ class ReportBuilderController extends Controller
         $date->modify('last day of this month');
         $data['to_month_year'] = $date->format('Y-m-d');
         $oracleDB = oracle_db();
-
         $data['oracle_files']  = $oracleDB->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
         $data['banks'] = $oracleDB->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
 
-       return view('commercial.reports.index', compact('data'));
+        return view('commercial.reports.index', compact('data'));
     }
 
 
@@ -1853,15 +1852,15 @@ class ReportBuilderController extends Controller
             $buyers = buyer_by_id();
             $from_start_date = '2022-10-01';
             $oracleDB = oracle_db();
-            $po_data = $oracleDB->table('EXPORT01B')
-            ->leftjoin('order_po_info','EXPORT01B.po_code','order_po_info.po_code')
-            ->leftJoin('mbm_order','order_po_info.mbm_order','mbm_order.mbm_order')
-            ->leftJoin('BYER_PAYMENT_PLAN','mbm_order.byr','BYER_PAYMENT_PLAN.buyer_name')
-            ->select('EXPORT01B.fno','EXPORT01B.invno','EXPORT01B.invdt','EXPORT01B.mbm_order',
-            'EXPORT01B.po_code','order_po_info.po_nbr','EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS value"),
-            DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT01B.fno, '_'), EXPORT01B.invno), '_'),to_char(EXPORT01B.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"))
-            ->whereRaw("to_char(order_po_info.po_gdd + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
-            ->get();
+            // $po_data = $oracleDB->table('EXPORT01B')
+            // ->leftjoin('order_po_info','EXPORT01B.po_code','order_po_info.po_code')
+            // ->leftJoin('mbm_order','order_po_info.mbm_order','mbm_order.mbm_order')
+            // ->leftJoin('BYER_PAYMENT_PLAN','mbm_order.byr','BYER_PAYMENT_PLAN.buyer_name')
+            // ->select('EXPORT01B.fno','EXPORT01B.invno','EXPORT01B.invdt','EXPORT01B.mbm_order',
+            // 'EXPORT01B.po_code','order_po_info.po_nbr','EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS value"),
+            // DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT01B.fno, '_'), EXPORT01B.invno), '_'),to_char(EXPORT01B.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"))
+            // ->whereRaw("to_char(order_po_info.po_gdd + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
+            // ->get();
 
             $received = $oracleDB->table('EXPORT123')
             ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
@@ -2401,7 +2400,7 @@ class ReportBuilderController extends Controller
 
             $commercial_po = $oracleDB->table('EXPORT01B')
             ->leftJoin('mbm_order as o','EXPORT01B.mbm_order','o.mbm_order')
-            ->select('EXPORT01B.fno','EXPORT01B.invno',DB::raw("to_char(EXPORT01B.invdt,'yyyy-mm-dd') AS invdt"),'EXPORT01B.br4',
+            ->select('EXPORT01B.fno','EXPORT01B.invno',DB::raw("to_char(EXPORT01B.invdt,'yyyy-mm-dd') AS invdt"),'EXPORT01B.br4','EXPORT01B.clrcd',
             'EXPORT01B.febric_code','EXPORT01B.mbm_order','o.byr','EXPORT01B.exqty','EXPORT01B.upx',DB::raw("(EXPORT01B.exqty * EXPORT01B.upx) AS value"),'EXPORT01B.po_code')
             ->where(function($q) use ($po_no){
                 $q->where('br4','like',"%$po_no%")->orWhere('febric_code','like',"%$po_no%");

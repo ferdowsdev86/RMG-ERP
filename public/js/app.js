@@ -67759,7 +67759,7 @@ __webpack_require__.r(__webpack_exports__);
       if (this.isCheckAll && this.tableDataList.length > 0) {
         // Check all
         Object.values(this.tableDataList).forEach(function (item) {
-          if (item.request_status === '0') {
+          if (item.request_status === '0' || item.sent_commercial === '2') {
             _this2.po_id.push(item.po_id);
             item.checked = "1";
           }
@@ -245528,7 +245528,7 @@ var render = function render() {
       "class": item.request_status === "1" ? "table-warning" : ""
     }, [_c("td", {
       staticClass: "text-center"
-    }, [item.request_status === "0" ? _c("input", {
+    }, [item.request_status === "0" || item.sent_commercial === "2" ? _c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",

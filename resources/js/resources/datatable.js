@@ -4,5 +4,6 @@ Vue.component('action-button', require('../components/Datatable/Core/ActionButto
 Vue.component('loader', require('../components/Datatable/Core/Loader.vue').default);
 Vue.component('app-datatable', require('../components/Datatable/Core/App-Datatable').default);
 Vue.component('status', require('../components/Datatable/Core/Status.vue').default);
-Vue.component('right-button-menu', require('../components/Datatable/right-button-menu.vue').default);
+Vue.component('right-button-action', require('../components/Datatable/Core/RightButtonAction.vue').default);
+// Vue.component('right-button-menu', require('../components/Datatable/right-button-menu.vue').default);
 

@@ -147,11 +147,17 @@
                                 </thead>
                                 <tbody>
                                 <loader v-if="options.loader" :columns="options.columns"/>
-                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" @contextmenu.prevent="openMenu">
+                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
                                     <td class="text-center"
                                         v-for="(column, column_index) in options.columns"
                                         v-if="column.isVisible"
+                                        @contextmenu.prevent="openAction(row_index)"
+                                        @click="closeAction"
                                         :key="column_index">
+                                        <right-button-action
+                                            :value="row.actions"
+                                            :row_index="row_index"
+                                        />
                                         <template v-if="column.type === 'sl'">
                                             {{ (row_index + 1) }}
                                         </template>
@@ -185,7 +191,7 @@
                                 </tr>
                                 </tbody>
                             </table>
-                            
+
                         </div>
                     </div>
                     <div class="row row-pagination" v-if="options.loader === false">
@@ -251,6 +257,7 @@ export default {
             left: '0px',
             defaultOrder: '',
             checkPerPage: '',
+            oldRowIndex: '',
             showPerPage: [
                 10, 20, 30, 50, 100, 'All'
             ],
@@ -323,7 +330,7 @@ export default {
             }
         },
 
-        setMenu: function(top, left) {
+       /* setMenu: function(top, left) {
 
             let largestHeight = window.innerHeight - this.$$.right.offsetHeight - 25;
             let largestWidth = window.innerWidth - this.$$.right.offsetWidth - 25;
@@ -349,15 +356,27 @@ export default {
                 this.setMenu(e.y, e.x)
             }.bind(this));
             e.preventDefault();
-        }
+        }*/
 
-        // openAction(e){
-        //     let element = document.getElementById('right_button_menu')
-        //     element.classList.toggle("show");
-        // },
-        // closeAction(row_index){
-        //     document.getElementById('right_button_menu').classList.remove('show')
-        // }
+        openAction(row_index){
+            this.closeAction()
+            let ele = document.getElementById('right-action-dropdown-'+row_index);
+            let e = event
+            let newLeft = (window.innerWidth - (e.pageX - 280)) < ele.offsetWidth ? e.pageX - ele.offsetWidth : (e.pageX - 280);
+            ele.style.left = newLeft + 'px';
+
+            let newTop = (window.innerHeight - e.pageY) < ele.offsetHeight ? e.pageY - ele.offsetHeight : (e.pageY - 280);
+            ele.style.top = newTop + 'px';
+            document.getElementById('right-action-dropdown-'+row_index).classList.toggle("show");
+        },
+        closeAction(){
+            let dropdownCollection = document.getElementsByClassName('dropdown-menu-right');
+            for (let i = 0; i < dropdownCollection.length; ++i) {
+                let item = dropdownCollection[i];
+                item.classList.remove('show')
+            }
+            // document.getElementsByClassName('dropdown-menu-right').classList.remove('show');
+        }
 
 
     }
@@ -439,7 +458,7 @@ export default {
 
 
 /*for right button menu*/
-
+/*
 #right_button_menu{
     background: #FAFAFA;
     border: 1px solid #BDBDBD;
@@ -466,6 +485,6 @@ export default {
 #right_button_menu li:hover {
     background: #1E88E5;
     color: #FAFAFA;
-}
+}*/
 
 </style>

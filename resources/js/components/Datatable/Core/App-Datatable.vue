@@ -147,7 +147,7 @@
                                 </thead>
                                 <tbody>
                                 <loader v-if="options.loader" :columns="options.columns"/>
-                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" @contextmenu.prevent="openAction" @click="closeAction">
+                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" @contextmenu.prevent="openMenu">
                                     <td class="text-center"
                                         v-for="(column, column_index) in options.columns"
                                         v-if="column.isVisible"
@@ -185,13 +185,7 @@
                                 </tr>
                                 </tbody>
                             </table>
-
-                            <div class="dropdown">
-                                <ul class="dropdown-menu" id="right_button_menu" role="menu" aria-labelledby="menuitems">
-                                    <li role="presentation"><a role="menuitem" tabindex="-1" href="#"</i>Link 1</a></li>
-                                    <li role="presentation"><a role="menuitem" tabindex="-1" href="#"</i>Link 2</a></li>
-                                </ul>
-                            </div>
+                            
                         </div>
                     </div>
                     <div class="row row-pagination" v-if="options.loader === false">
@@ -253,6 +247,8 @@ export default {
     data() {
         return {
             viewMenu: false,
+            top: '0px',
+            left: '0px',
             defaultOrder: '',
             checkPerPage: '',
             showPerPage: [
@@ -326,24 +322,9 @@ export default {
                 this.$parent.setOrderable(column.key, this.defaultOrder)
             }
         },
-        openAction(e){
-            let bodyOffsets = document.body.getBoundingClientRect();
-            let tempX = e.pageX - bodyOffsets.left;
-            let tempY = e.pageY;
-            console.log(tempX);
 
-            document.getElementById('right_button_menu').style.top = tempY;
-            document.getElementById('right_button_menu').style.left = tempX;
+        setMenu: function(top, left) {
 
-            // $("#xxx").css({ 'top': tempY, 'left': tempX });
-
-            document.getElementById('right_button_menu').classList.add('show')
-        },
-        closeAction(row_index){
-            document.getElementById('right_button_menu').classList.remove('show')
-        }
-
-        /*setMenu: function(top, left) {
             let largestHeight = window.innerHeight - this.$$.right.offsetHeight - 25;
             let largestWidth = window.innerWidth - this.$$.right.offsetWidth - 25;
 
@@ -368,7 +349,17 @@ export default {
                 this.setMenu(e.y, e.x)
             }.bind(this));
             e.preventDefault();
-        }*/
+        }
+
+        // openAction(e){
+        //     let element = document.getElementById('right_button_menu')
+        //     element.classList.toggle("show");
+        // },
+        // closeAction(row_index){
+        //     document.getElementById('right_button_menu').classList.remove('show')
+        // }
+
+
     }
 }
 </script>
@@ -446,10 +437,13 @@ export default {
     margin-top: 0px
 }
 
-#right-click-menu {
+
+/*for right button menu*/
+
+#right_button_menu{
     background: #FAFAFA;
     border: 1px solid #BDBDBD;
-    box-shadow: 0 2px 2px 0 rgba(0, 0, 0, .14), 0 3px 1px -2px rgba(0, 0, 0, .2), 0 1px 5px 0 rgba(0, 0, 0, .12);
+    box-shadow: 0 2px 2px 0 rgba(0,0,0,.14),0 3px 1px -2px rgba(0,0,0,.2),0 1px 5px 0 rgba(0,0,0,.12);
     display: block;
     list-style: none;
     margin: 0;
@@ -459,18 +453,19 @@ export default {
     z-index: 999999;
 }
 
-#right-click-menu li {
+#right_button_menu li {
     border-bottom: 1px solid #E0E0E0;
     margin: 0;
     padding: 5px 35px;
 }
 
-#right-click-menu li:last-child {
+#right_button_menu li:last-child {
     border-bottom: none;
 }
 
-#right-click-menu li:hover {
+#right_button_menu li:hover {
     background: #1E88E5;
     color: #FAFAFA;
 }
+
 </style>

@@ -42,6 +42,7 @@ class ReportBuilderController extends Controller
         $date->modify('last day of this month');
         $data['to_month_year'] = $date->format('Y-m-d');
         $oracleDB = oracle_db();
+        
         $data['oracle_files']  = $oracleDB->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
         $data['banks'] = $oracleDB->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
 

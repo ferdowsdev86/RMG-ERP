@@ -320,7 +320,15 @@
                 <thead>
                   <tr>
                     <th style="vertical-align: middle" width="1%">
-                      &nbsp;
+                      <div class="
+                          custom-control custom-checkbox custom-control-inline
+                          move-checkbox
+                        ">
+                          <input v-if="piData.length != 0" type="checkbox" class="custom-control-input"
+                            :id="'item-check-pi'" v-model="pi_all_check" @change="checkPIAll()" />
+                          <label class="custom-control-label"
+                            :for="'item-check-pi'"></label>
+                        </div>
                     </th>
                     <th style="vertical-align: middle" width="10%">Order No</th>
                     <th style="vertical-align: middle" width="10%">PI No</th>
@@ -407,7 +415,15 @@
                 <thead>
                   <tr>
                     <th style="vertical-align: middle" width="2%">
-                      &nbsp; &nbsp;
+                      <div class="
+                          custom-control custom-checkbox custom-control-inline
+                          move-checkbox
+                        ">
+                          <input v-if="foc_data.length != 0" type="checkbox" class="custom-control-input"
+                            :id="'item-check-foc'" v-model="foc_all_check" @change="checkFocAll()" />
+                          <label class="custom-control-label"
+                            :for="'item-check-foc'"></label>
+                        </div>
                     </th>
                     <th style="vertical-align: middle" width="10%">Contract No</th>
                     <th style="vertical-align: middle" width="10%">Contract Value</th>
@@ -582,6 +598,8 @@ export default {
         selected_amend_no: null,
         foc_id: null,
       },
+      pi_all_check:false,
+      foc_all_check:false,
       checkedItems: [],
       piData: [],
       foc_data: [],
@@ -791,6 +809,48 @@ export default {
         this.fields.ud_amend_no = item.amend_no;
       }, 1500);
     },
+    checkPIAll() {
+
+                if (this.pi_all_check) {
+                    this.checkedItems = [];
+                    Object.values(this.piData).forEach((item) => {
+                        
+                        item.checked = "1";
+                        this.checkedItems.push(item);
+                    });
+                } else {
+                    Object.values(this.piData).forEach((item) => {
+                        item.checked = "0";
+                    });
+                    this.checkedItems = [];
+                }
+                console.log(this.checkedItems);
+            },	
+
+            checkFocAll() {
+              alert('k');
+                if (this.foc_all_check) {
+                    this.checkedItems = [];
+                    Object.values(this.foc_data).forEach((item) => {
+                        item.checked = "1";
+                        this.checkedItems.push(item);
+
+                        let sum = this.checkedItems.reduce((a, b) =>
+                         a + b.consumption
+                         , 0);
+
+                         console.log();
+                        
+                    });
+                } else {
+                    Object.values(this.foc_data).forEach((item) => {
+                        item.checked = "0";
+                    });
+                    this.checkedItems = [];
+                }
+
+                console.log(this.checkedItems);
+            },	
   },
 };
 </script>

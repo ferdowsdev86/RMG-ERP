@@ -245568,9 +245568,9 @@ var render = function render() {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Remarks")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
-  }, [_vm._v("Per Carton Qty")]), _vm._v(" "), _c("th", {
-    staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Carton Size")]), _vm._v(" "), _c("th", {
+    staticClass: "capitalize cursor-pointer text-center"
+  }, [_vm._v("Per Carton Qty")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Month")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
@@ -245700,34 +245700,6 @@ var render = function render() {
       directives: [{
         name: "model",
         rawName: "v-model",
-        value: item.carton_qty,
-        expression: "item.carton_qty"
-      }],
-      staticClass: "form-control text-right",
-      "class": _vm.errors["po_data.".concat(i, ".carton_qty")] ? "is-invalid" : "",
-      staticStyle: {
-        width: "80px"
-      },
-      attrs: {
-        type: "text",
-        disabled: item.checked === "1" ? false : true,
-        id: "carton_qty_" + i
-      },
-      domProps: {
-        value: item.carton_qty
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-          _vm.$set(item, "carton_qty", $event.target.value);
-        }
-      }
-    })]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
         value: item.carton_size,
         expression: "item.carton_size"
       }],
@@ -245748,6 +245720,34 @@ var render = function render() {
         input: function input($event) {
           if ($event.target.composing) return;
           _vm.$set(item, "carton_size", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.carton_qty,
+        expression: "item.carton_qty"
+      }],
+      staticClass: "form-control text-right",
+      "class": _vm.errors["po_data.".concat(i, ".carton_qty")] ? "is-invalid" : "",
+      staticStyle: {
+        width: "80px"
+      },
+      attrs: {
+        type: "text",
+        disabled: item.checked === "1" ? false : true,
+        id: "carton_qty_" + i
+      },
+      domProps: {
+        value: item.carton_qty
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "carton_qty", $event.target.value);
         }
       }
     })]), _vm._v(" "), _c("td", {
@@ -312273,7 +312273,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-table td[data-v-c3148634]{\r\n    white-space:nowrap;\n}\n.modal-open .apps-modal .request-dialog[data-v-c3148634] {\r\n    max-width: 100%;\r\n    width: 100%;\r\n    left: 0;\r\n    top: 10px;\r\n    border-radius: 15px;\n}\r\n", ""]);
+exports.push([module.i, "\n.custom-table td[data-v-c3148634]{\r\n    white-space:nowrap;\n}\n.modal-open .apps-modal .request-dialog[data-v-c3148634] {\r\n    max-width: 100%;\r\n    width: 100%;\r\n    left: 0;\r\n    top: 10px;\r\n    border-radius: 15px;\n}\ntr>th[data-v-c3148634]:first-child,\r\ntr>td[data-v-c3148634]:first-child {\r\n    position: sticky !important;\r\n    left: 0;\n}\ntr>td[data-v-c3148634]:first-child {\r\n    background: white;\n}\ntr>th[data-v-c3148634]:first-child {\r\n    background: #089eaf;\n}\r\n", ""]);
 
 // exports
 

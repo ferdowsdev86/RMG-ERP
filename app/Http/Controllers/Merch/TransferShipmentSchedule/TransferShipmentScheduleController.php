@@ -74,7 +74,7 @@ class TransferShipmentScheduleController extends Controller
                 ->select('a.po_id',
                     'e.hr_unit_short_name as unit',
                     'b.order_code as order_no',
-                    'd.b_name as buyer','b.mr_buyer_b_id as b_id',
+                    'd.b_shortname as buyer','b.mr_buyer_b_id as b_id',
                     'c.stl_no as style',
                     'a.po_no',
                     'cnt.cnt_name as country',

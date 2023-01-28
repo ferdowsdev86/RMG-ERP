@@ -26913,14 +26913,16 @@ __webpack_require__.r(__webpack_exports__);
         // width: "20%",
         filterable: true,
         divider: true
-      }, {
-        text: "S. G. Invoice No",
-        value: "imp_code",
-        align: "center",
-        // width: "20%",
-        filterable: true,
-        divider: true
-      }, {
+      },
+      // {
+      //     text: "S. G. Invoice No",
+      //     value: "imp_code",
+      //     align: "center",
+      //     // width: "20%",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      {
         text: "Invoice No",
         value: "inv_no",
         align: "center",

@@ -173259,6 +173259,10 @@ var render = function render() {
         border: "1px solid #dee2e6"
       }
     }, [_vm._v(_vm._s(po.br4 ? po.br4 : _vm.febric_code))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        border: "1px solid #dee2e6"
+      }
+    }, [_vm._v(_vm._s(po.clrcd))]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       staticStyle: {
         border: "1px solid #dee2e6",
@@ -173475,6 +173479,12 @@ var staticRenderFns = [function () {
       "text-align": "center"
     }
   }, [_vm._v("PO No.")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-white text-center sticky-head2",
+    staticStyle: {
+      border: "1px solid #dee2e6",
+      "text-align": "center"
+    }
+  }, [_vm._v("Color Code")]), _vm._v(" "), _c("th", {
     staticClass: "bg-primary text-white text-center sticky-head2",
     staticStyle: {
       border: "1px solid #dee2e6",

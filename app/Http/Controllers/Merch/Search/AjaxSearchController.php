@@ -341,7 +341,8 @@ class AjaxSearchController extends Controller
         if ($request->has('keyword')) {
             $search = $request->keyword;
             $data = DB::table('mr_style as s')
-                ->select("s.stl_id", 's.stl_no')
+                ->select("s.stl_id", 's.stl_no', 's.stl_year', 'se.se_name')
+                ->leftJoin('mr_season as se', 's.mr_season_se_id', 'se.se_id')
                 ->whereIn('s.mr_buyer_b_id', auth()->user()->buyer_permissions())
                 ->where("s.stl_no", "LIKE", "%{$search}%")
                 ->where('s.bom_status', 1)

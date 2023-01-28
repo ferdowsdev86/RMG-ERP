@@ -375,8 +375,8 @@
                                         <th class="capitalize cursor-pointer text-center">cm</th>
                                         <th class="capitalize cursor-pointer text-center">Unit Price</th>
                                         <th class="capitalize cursor-pointer text-center">Remarks</th>
-                                        <th class="capitalize cursor-pointer text-center">Per Carton Qty</th>
                                         <th class="capitalize cursor-pointer text-center">Carton Size</th>
+                                        <th class="capitalize cursor-pointer text-center">Per Carton Qty</th>
                                         <th class="capitalize cursor-pointer text-center">Month</th>
                                         <th class="capitalize cursor-pointer text-center">Year</th>
                                         <th class="capitalize cursor-pointer text-center">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
@@ -423,11 +423,12 @@
                                             <td class="text-center">
                                                 <v-select v-model="item.comments" :options="comments" :class="errors[`po_data.${i}.comments`] ? 'is-invalid' : ''"  label="value" :reduce="comment=>comment.value"    :id="'comment_'+i" style="width:200px;" :disabled="item.checked === '1' ? false : true"> </v-select>
                                             </td>
+                                            <td class="text-center"><input type="text" :class="errors[`po_data.${i}.carton_size`] ? 'is-invalid' : ''" v-model="item.carton_size"  :disabled="item.checked === '1' ? false : true" class="form-control text-right"   :id="'carton_size_'+i" style="width:80px;" /></td>
                                             <td class="text-center">
                                                 <input type="text" :class="errors[`po_data.${i}.carton_qty`] ? 'is-invalid' : ''" v-model="item.carton_qty" :disabled="item.checked === '1' ? false : true" class="form-control text-right"  :id="'carton_qty_'+i" style="width:80px;" />
 
                                             </td>
-                                            <td class="text-center"><input type="text" :class="errors[`po_data.${i}.carton_size`] ? 'is-invalid' : ''" v-model="item.carton_size"  :disabled="item.checked === '1' ? false : true" class="form-control text-right"   :id="'carton_size_'+i" style="width:80px;" /></td>
+                                            
                                             <td class="text-center">{{ item.order_month }}</td>
                                             <td class="text-center">{{ item.order_year }}</td>
                                             <td class="text-center">{{item.dc_code_plant }}</td>
@@ -813,5 +814,18 @@ export default {
     left: 0;
     top: 10px;
     border-radius: 15px;
+}
+tr>th:first-child,
+tr>td:first-child {
+    position: sticky !important;
+    left: 0;
+}
+
+tr>td:first-child {
+    background: white;
+}
+
+tr>th:first-child {
+    background: #089eaf;
 }
 </style>

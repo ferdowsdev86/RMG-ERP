@@ -34,7 +34,6 @@ class ReportBuilderController extends Controller
         $data['erp_banks'] = DB::table('bank')->select('id','bank_name')->get();
         $data['export_master'] = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
         $data['lc_no'] = DB::table('mbmcomm.btb_master')->select('lc_number','id')->whereNotNull('lc_number')->get();
-
         $data['erp_files'] = DB::table('cm_file')->select('id','file_no')->get();
         $data['from_month_year'] = date('Y-m').'-01';
         $to_month_year   = date("Y-m-d", strtotime("110 DAYS", strtotime($data['from_month_year'])));
@@ -42,6 +41,7 @@ class ReportBuilderController extends Controller
         $date->modify('last day of this month');
         $data['to_month_year'] = $date->format('Y-m-d');
         $oracleDB = oracle_db();
+
         $data['oracle_files']  = $oracleDB->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
         $data['banks'] = $oracleDB->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
 
@@ -2029,21 +2029,6 @@ class ReportBuilderController extends Controller
             $oracle_po_orders = collect($received)->merge($transit);
             $oracle_po_orders = collect($oracle_po_orders)->merge($expected);
 
-            // $commercial_po_codes = [];
-            // $oracle_data = collect($oracle_po_orders)->pluck('fno_invno_invdt')->unique()->all();
-            // foreach ($oracle_data as $value) {
-            //     $po = collect($po_data)->where('fno_invno_invdt',$value);
-            //     if($po->count() > 0)
-            //     {
-            //         $poCode = $po->pluck('po_code')->filter()->unique()->values()->all();
-            //         if(count($poCode) > 0)
-            //         {
-            //             foreach ($poCode as $code) {
-            //                 $commercial_po_codes[] = $code;
-            //             }
-            //         }
-            //     }
-            // }
 
             $merchandise_po = $oracleDB->table('order_po_info as po')
             ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing','o.byr',
@@ -2070,25 +2055,6 @@ class ReportBuilderController extends Controller
 
             $taken = array_intersect(collect($merchandise_po)->pluck('po_code')->all(),$comm_po);
             $merchandise_po = collect($merchandise_po)->whereIn('po_code',$taken);
-
-
-            // $comm_po = oracle_db()->table('order_po_info as po')
-            // ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing','o.byr',
-            // DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
-            // DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
-            // ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
-            // ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
-            // // ->where('po.po_gdd','>=',$from_start_date)
-            // ->whereRaw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
-            // ->where('po.qty','<>',0)
-            // ->when(count($commercial_po_codes) > 0,function($q) use ($commercial_po_codes){
-            //     $q->whereNotIn('po_code',$commercial_po_codes);
-            // })
-            // // ->whereNotIn('po_code',collect($oracle_po_orders)->pluck('po_code')->filter()->unique()->all())
-            // // ->where('o.byr','LVI')
-            // ->get();
-
-
 
             $mr_order_entries = collect(DB::table('mr_order_entry as o')
             ->leftJoin('mr_order_bom_other_costing as bm','o.order_id','bm.mr_order_entry_order_id')
@@ -2397,15 +2363,41 @@ class ReportBuilderController extends Controller
         try {
             $po_no = $request->po_no;
             $oracleDB = oracle_db();
-            $merchandise_po = $oracleDB->table('order_po_info as po')
-            ->select('po.*','o.byr',
+            $merchandise_po = collect($oracleDB->table('order_po_info as po')
+            // $merchandise_po = collect(DB::connection('oracle')->table('order_po_info as po')
+            ->select('po.*','o.byr','order_color.color_code','order_color.qty as color_qty',DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(po.mbm_order, '_'), po.po_nbr), '_'),po.po_code) AS order_po_code"),
             DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
             DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
             ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
             ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
+            ->leftJoin('order_color', function($q) {
+                    $q->on('order_color.mbm_order', 'po.mbm_order')
+                      ->on('order_color.po_code','po.po_code');
+            })
             ->where('po.po_nbr','like',"%$po_no%")
-            ->get();
+            ->get())->groupBy('order_po_code')->map(function($q){
+                return collect($q)->groupBy('po_nbr')->map(function($p){
+                    $po = collect($p)->first();
+                    return (object)[
+                       "byr"=> $po->byr,
+                       "mbm_order"=> $po->mbm_order,
+                       "po_code"=> $po->po_code,
+                       "po_nbr"=> $po->po_nbr,
+                       "qty"=> $po->qty,
+                       "po_delivery_date"=> $po->po_delivery_date,
+                       "expected_date"=> $po->expected_date,
+                       "colors" => collect($p)->map(function($c){
+                            if($c->color_code){
+                                return (object)[
+                                    "color_code" => $c->color_code,
+                                    "color_qty" => $c->color_qty,
+                                ];
+                            }
 
+                       })->filter()->values()->all()
+                    ];
+                })->values()->all();
+            })->values()->all();
 
             $commercial_po = $oracleDB->table('EXPORT01B')
             ->leftJoin('mbm_order as o','EXPORT01B.mbm_order','o.mbm_order')

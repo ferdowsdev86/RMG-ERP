@@ -64,7 +64,7 @@
                                 <table class="table table-bordered table-sm">
                                     <tbody>
                                         <tr>
-                                            <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">SL.</th>
+                                            <!-- <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">SL.</th> -->
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Buyer</th>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Order No.</th>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">PO No.</th>
@@ -72,18 +72,41 @@
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">PO Delivery Date</th>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Expected Receive Date</th>
                                             <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">PO Code</th>
+                                            <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Color Code</th>
+                                            <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Color Qty</th>
                                         </tr>
                                         <template v-if="Object.values(merchandise_po).length > 0">
-                                            <tr v-for="(po,i) in Object.values(merchandise_po)" :key="i">
-                                                <td class="text-center" style="border: 1px solid #dee2e6;">{{ i+1 }}</td>
-                                                <td style="border: 1px solid #dee2e6;">{{ po.byr }}</td>
-                                                <td style="border: 1px solid #dee2e6;">{{ po.mbm_order }}</td>
-                                                <td style="border: 1px solid #dee2e6;">{{ po.po_nbr }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.qty }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_delivery_date }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_date }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_code }}</td>
-                                            </tr>
+                                            <template v-for="(po_data,i) in Object.values(merchandise_po)">
+                                                <template v-for="(po,j) in Object.values(po_data)">
+                                                    <template v-if="Object.values(po.colors).length > 0">
+                                                        <tr v-for="(color,k) in Object.values(po.colors)" :key="i+'_'+j+'_'+k">
+                                                            <td v-if="k == 0" :rowspan="Object.values(po.colors).length" style="border: 1px solid #dee2e6;">{{ po.byr }}</td>
+                                                            <td v-if="k == 0" :rowspan="Object.values(po.colors).length" style="border: 1px solid #dee2e6;">{{ po.mbm_order }}</td>
+                                                            <td v-if="k == 0" :rowspan="Object.values(po.colors).length" style="border: 1px solid #dee2e6;">{{ po.po_nbr }}</td>
+                                                            <td v-if="k == 0" :rowspan="Object.values(po.colors).length" class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.qty }}</td>
+                                                            <td v-if="k == 0" :rowspan="Object.values(po.colors).length" class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_delivery_date }}</td>
+                                                            <td v-if="k == 0" :rowspan="Object.values(po.colors).length" class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_date }}</td>
+                                                            <td v-if="k == 0" :rowspan="Object.values(po.colors).length" class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_code }}</td>
+                                                            <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ color.color_code }}</td>
+                                                            <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ color.color_qty }}</td>
+                                                        </tr>
+                                                    </template>
+                                                    <template v-else>
+                                                        <tr :key="i+'_'+j">
+                                                            <td style="border: 1px solid #dee2e6;">{{ po.byr }}</td>
+                                                            <td style="border: 1px solid #dee2e6;">{{ po.mbm_order }}</td>
+                                                            <td style="border: 1px solid #dee2e6;">{{ po.po_nbr }}</td>
+                                                            <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.qty }}</td>
+                                                            <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_delivery_date }}</td>
+                                                            <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_date }}</td>
+                                                            <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_code }}</td>
+                                                            <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;"></td>
+                                                            <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;"></td>
+                                                        </tr>
+                                                    </template>
+
+                                                </template>
+                                            </template>
                                         </template>
                                     </tbody>
                                 </table>

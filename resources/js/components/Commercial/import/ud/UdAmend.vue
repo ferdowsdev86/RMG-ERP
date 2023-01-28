@@ -3,7 +3,7 @@
     <div class="panel">
       <div class="panel-body">
         <div class="row">
-          <div class="col-3">
+          <div class="col-2">
             <div class="form-group has-required has-float-label">
               <input type="text" id="ud_no" placeholder="Enter UD No" class="form-control" v-model="fields.ud_no"
                 autocomplete="off" required readonly />
@@ -14,6 +14,18 @@
               <input type="date" id="ud_date" placeholder="Enter UD Date" class="form-control" v-model="fields.ud_date"
                 autocomplete="off" required readonly />
               <label for="ud_date"> UD Date </label>
+            </div>
+          </div>
+          <div class="col-2">
+            <div class="form-group has-float-label">
+              <input type="text" id="contract_no" placeholder="Contract No" class="form-control"
+                v-model="fields.contract_no" autocomplete="off" readonly />
+              <label for="contract_no">Sales Contract No</label>
+            </div>
+            <div class="form-group has-float-label">
+              <input type="text" id="contract_value" placeholder="Contract Value" class="form-control"
+                v-model="fields.contract_value" autocomplete="off" readonly />
+              <label for="contract_value">Sales Contract Value</label>
             </div>
           </div>
           <div class="col-3">
@@ -320,7 +332,14 @@
                 <thead>
                   <tr>
                     <th style="vertical-align: middle" width="1%">
-                      &nbsp;
+                      <div class="
+                          custom-control custom-checkbox custom-control-inline
+                          move-checkbox
+                        ">
+                        <input v-if="piData.length != 0" type="checkbox" class="custom-control-input"
+                          :id="'item-check-pi'" v-model="pi_all_check" @change="checkPIAll()" />
+                        <label class="custom-control-label" :for="'item-check-pi'"></label>
+                      </div>
                     </th>
                     <th style="vertical-align: middle" width="10%">Order No</th>
                     <th style="vertical-align: middle" width="10%">PI No</th>
@@ -407,7 +426,14 @@
                 <thead>
                   <tr>
                     <th style="vertical-align: middle" width="2%">
-                      &nbsp; &nbsp;
+                      <div class="
+                          custom-control custom-checkbox custom-control-inline
+                          move-checkbox
+                        ">
+                        <input v-if="foc_data.length != 0" type="checkbox" class="custom-control-input"
+                          :id="'item-check-foc'" v-model="foc_all_check" @change="checkFocAll()" />
+                        <label class="custom-control-label" :for="'item-check-foc'"></label>
+                      </div>
                     </th>
                     <th style="vertical-align: middle" width="10%">Contract No</th>
                     <th style="vertical-align: middle" width="10%">Contract Value</th>
@@ -582,6 +608,8 @@ export default {
         selected_amend_no: null,
         foc_id: null,
       },
+      pi_all_check: false,
+      foc_all_check: false,
       checkedItems: [],
       piData: [],
       foc_data: [],
@@ -614,6 +642,8 @@ export default {
     this.fields.lc_no = Object.values(this.data.btb_lc_no).length > 0 ? this.data.btb_lc_no[0].lc_number : null;
     this.amendMentData = this.data;
     this.invoiceNo = this.data.invoiceNo;
+    this.fields.contract_value=  this.data.contract_value;
+    this.fields.contract_no = this.data.contract_no;
   },
   computed: {},
 
@@ -790,6 +820,48 @@ export default {
         this.fields.ud_amend_id = item.id;
         this.fields.ud_amend_no = item.amend_no;
       }, 1500);
+    },
+    checkPIAll() {
+
+      if (this.pi_all_check) {
+        this.checkedItems = [];
+        Object.values(this.piData).forEach((item) => {
+
+          item.checked = "1";
+          this.checkedItems.push(item);
+        });
+      } else {
+        Object.values(this.piData).forEach((item) => {
+          item.checked = "0";
+        });
+        this.checkedItems = [];
+      }
+      console.log(this.checkedItems);
+    },
+
+    checkFocAll() {
+      alert('k');
+      if (this.foc_all_check) {
+        this.checkedItems = [];
+        Object.values(this.foc_data).forEach((item) => {
+          item.checked = "1";
+          this.checkedItems.push(item);
+
+          let sum = this.checkedItems.reduce((a, b) =>
+            a + b.consumption
+            , 0);
+
+          console.log();
+
+        });
+      } else {
+        Object.values(this.foc_data).forEach((item) => {
+          item.checked = "0";
+        });
+        this.checkedItems = [];
+      }
+
+      console.log(this.checkedItems);
     },
   },
 };

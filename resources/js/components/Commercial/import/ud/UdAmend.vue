@@ -3,7 +3,7 @@
     <div class="panel">
       <div class="panel-body">
         <div class="row">
-          <div class="col-3">
+          <div class="col-2">
             <div class="form-group has-required has-float-label">
               <input type="text" id="ud_no" placeholder="Enter UD No" class="form-control" v-model="fields.ud_no"
                 autocomplete="off" required readonly />
@@ -16,7 +16,34 @@
               <label for="ud_date"> UD Date </label>
             </div>
           </div>
-          <div class="col-3">
+          <div class="col-2">
+                    <div class="form-group has-float-label">
+                      <input type="text" id="contract_no" placeholder="Contract No" class="form-control"
+                        v-model="fields.contract_no" autocomplete="off" required readonly/>
+                      <label for="contract_no">Sales Contract No</label>
+                    </div>
+                   
+                    <div class="form-group has-float-label">
+                      <input type="text" id="contract_value" placeholder="Contract Value" class="form-control"
+                        v-model="fields.contract_value" autocomplete="off" required readonly/>
+                      <label for="contract_value">Sales Contract Value</label>
+                    </div>
+
+                  </div>
+                  <div class="col-2">
+                    <div class="form-group has-float-label">
+                      <input type="text" id="total_pi_qty" placeholder="Total PI QTY" class="form-control"
+                        v-model="fields.pi_qty" autocomplete="off" required readonly/>
+                      <label for="total_pi_qty">Total PI QTY</label>
+                    </div>
+
+                    <div class="form-group has-float-label">
+                      <input type="text" id="consumption_avg" placeholder="Consumption Avg" class="form-control"
+                        v-model="fields.consumption_avg" autocomplete="off" readonly/>
+                      <label for="consumption_avg">	Consumption Avg</label>
+                    </div>
+                  </div>
+          <div class="col-2">
             <div class="form-group has-float-label">
               <input type="text" id="ud_remarks" placeholder="Enter Remarks" class="form-control"
                 v-model="fields.remarks" autocomplete="off" readonly />
@@ -28,7 +55,7 @@
               <label for="ud_gmt_qty"> Garment Qty </label>
             </div>
           </div>
-          <div class="col-3">
+          <div class="col-2">
             <!-- <div class="form-group has-float-label">
               <input
                 type="text"
@@ -67,7 +94,7 @@
             </div>
 
           </div>
-          <div class="col-md-3">
+          <div class="col-md-2">
             <div class="row">
               <div class="col">
                 <div class="form-group">
@@ -628,6 +655,10 @@ export default {
     this.fields.ud_amend_id = this.data.last_amend_id;
     this.fields.lc = this.data.btb_master_id;
     this.files = this.data.file_no;
+    this.fields.contract_no  = this.data.ud.contract_no;
+    this.fields.contract_value = this.data.ud.contract_value;
+    this.fields.pi_qty = this.data.ud.pi_qty;
+    this.fields.consumption_avg = this.data.ud.consumption_avg;
     this.btbMaster = this.data.BTBMaster;
     this.fields.lc_no = Object.values(this.data.btb_lc_no).length > 0 ? this.data.btb_lc_no[0].lc_number : null;
     this.amendMentData = this.data;

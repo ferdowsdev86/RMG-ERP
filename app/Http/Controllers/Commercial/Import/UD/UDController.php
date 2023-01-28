@@ -53,6 +53,7 @@ class UDController extends Controller
      */
     public function store(Request $request)
     {
+    
         $validator = Validator::make($request->all(), [
             'ud_no' => 'required',
             'ud_date' => 'required',
@@ -81,6 +82,10 @@ class UDController extends Controller
             $ud->ud_date = $request->ud_date;
             $ud->remarks = $request->remarks;
             $ud->cm_file_id = $request->file_no;
+            $ud->contract_no = $request->contract_no;
+            $ud->contract_value = $request->contract_value;
+            $ud->pi_qty = $request->pi_qty;
+            $ud->consumption_avg = $request->consumption_avg;
             $ud->ud_type = $type;
             $ud->garment_qty = $request->garment_qty ?? 0;
             $ud->created_by = auth()->user()->id;
@@ -253,9 +258,24 @@ class UDController extends Controller
 
         $data['type'] = 'error';
         try {
-            
-            $data['btbMaster'] = BTBMaster::where('file_id', $file_id)
-                ->get()->toArray();
+           // $data['btbMaster']
+                $data['btbMaster'] = BTBMaster::where('file_id', $file_id)
+                        ->get()->toArray();
+                      
+               
+                // $cm_sales_contract = DB::table('cm_sales_contract')
+                //  ->where('file_no_id', $file_id)
+                //  ->first();
+
+                // $data['amend'] = SalesContractAmend::where('cm_sales_contract_id', $cm_sales_contract->id)
+                //     ->get()->keyBy('id');
+                // // $data['total_qty'] = collect($data['amend'])->sum('contract_qty');
+                // // $data['total_value'] = collect($data['amend'])->sum('contract_value');
+                // $data['total_qty'] = collect($data['amend'])->last()->contract_qty;
+                // $data['total_value'] = collect($data['amend'])->last()->contract_value;
+                //     dd($data['total_qty']);
+
+
             $data['invoiceNo'] = DB::table('mbmcomm.import_foc')->where('file_id', $file_id)
                 ->get()->toArray();
             return response()->json($data);
@@ -269,7 +289,6 @@ class UDController extends Controller
     {  
         $data = $this->amendmentData($id);
         return view('commercial.import.ud.udView', compact('data'));
-
     }
 
     public function amendmentView($id)

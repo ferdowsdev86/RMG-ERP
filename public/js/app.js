@@ -31964,25 +31964,63 @@ __webpack_require__.r(__webpack_exports__);
   computed: {},
   methods: {
     removeFocRow: function removeFocRow(index) {
+      var _this = this;
+
       this.fields.foc_data.splice(index, 1);
+
+      if (this.fields.foc_data.length != 0) {
+        Object.values(this.fields.foc_data).forEach(function (item) {
+          _this.consumption_total = parseFloat(parseFloat(_this.consumption_total) - parseFloat(item.consumption));
+          _this.pi_total = parseFloat(parseFloat(_this.pi_total) - parseFloat(item.total_pi_qty));
+        });
+        this.fields.pi_qty = this.pi_total;
+        this.fields.consumption_avg = this.consumption_total / this.fields.foc_data.length;
+      } else {
+        this.fields.pi_qty = 0;
+        this.fields.consumption_avg = 0;
+      }
+
       this.uniqueItemsOnChange();
     },
     removePiRow: function removePiRow(index) {
+      var _this2 = this;
+
       this.fields.items.splice(index, 1);
+
+      if (this.fields.items.length != 0) {
+        Object.values(this.fields.items).forEach(function (item) {
+          _this2.consumption_total = parseFloat(parseFloat(_this2.consumption_total) - parseFloat(item.consumption));
+          _this2.pi_total = parseFloat(parseFloat(_this2.pi_total) - parseFloat(item.total_pi_qty));
+        });
+        this.fields.pi_qty = this.pi_total;
+        this.fields.consumption_avg = this.consumption_total / this.fields.items.length;
+      } else {
+        this.fields.pi_qty = 0;
+        this.fields.consumption_avg = 0;
+      }
+
       this.uniqueItemsOnChange();
     },
     selectItem: function selectItem() {
-      var _this = this;
+      var _this3 = this;
 
       if (this.checkedItems.length > 0) {
         if (this.fields.items.length == 0) {
           this.fields.items = this.checkedItems;
         } else {
           this.checkedItems.forEach(function (val) {
-            _this.fields.items.push(val);
+            _this3.fields.items.push(val);
           });
         }
 
+        this.consumption_total = 0;
+        this.pi_total = 0;
+        Object.values(this.fields.items).forEach(function (item) {
+          _this3.consumption_total = parseFloat(parseFloat(_this3.consumption_total) + parseFloat(item.consumption));
+          _this3.pi_total = parseFloat(parseFloat(_this3.pi_total) + parseFloat(item.total_pi_qty));
+        });
+        this.fields.pi_qty = this.pi_total;
+        this.fields.consumption_avg = this.piData.length != 0 ? this.consumption_total / this.fields.items.length : 0;
         this.uniqueItemsOnChange();
         this.pi_select_dialog = false;
         this.pi_dialog = false;
@@ -31991,17 +32029,25 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     selectFocItem: function selectFocItem() {
-      var _this2 = this;
+      var _this4 = this;
 
       if (this.checkedItems.length > 0) {
         if (this.fields.foc_data.length == 0) {
           this.fields.foc_data = this.checkedItems;
         } else {
           this.checkedItems.forEach(function (val) {
-            _this2.fields.foc_data.push(val);
+            _this4.fields.foc_data.push(val);
           });
         }
 
+        this.consumption_total = 0;
+        this.pi_total = 0;
+        Object.values(this.fields.foc_data).forEach(function (item) {
+          _this4.consumption_total = parseFloat(parseFloat(_this4.consumption_total) + parseFloat(item.consumption));
+          _this4.pi_total = parseFloat(parseFloat(_this4.pi_total) + parseFloat(item.total_pi_qty));
+        });
+        this.fields.pi_qty = this.pi_total;
+        this.fields.consumption_avg = this.piData.length != 0 ? this.consumption_total / this.fields.foc_data.length : 0;
         this.uniqueItemsOnChange();
         this.pi_select_dialog = false;
         this.pi_dialog = false;
@@ -32010,25 +32056,25 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     sendFocId: function sendFocId() {
-      var _this3 = this;
+      var _this5 = this;
 
       if (this.fields.foc_id) {
         this.saveButton = false;
         this.checkedItems = [];
         this.foc_data = [];
         axios.get("/commercial/import/ud/get_child_foc_info/" + this.fields.foc_id).then(function (response) {
-          _this3.foc_data = Object.values(response.data.foc_child_info);
-          _this3.pi_select_dialog = false;
-          _this3.pi_dialog = false;
-          _this3.foc_dialog = false;
-          _this3.foc_select_dialog = true;
+          _this5.foc_data = Object.values(response.data.foc_child_info);
+          _this5.pi_select_dialog = false;
+          _this5.pi_dialog = false;
+          _this5.foc_dialog = false;
+          _this5.foc_select_dialog = true;
         })["catch"](function (err) {
           console.log(err);
         });
       }
     },
     searchPiItem: function searchPiItem() {
-      var _this4 = this;
+      var _this6 = this;
 
       if (this.fields.lc.length > 0) {
         this.saveButton = false;
@@ -32037,25 +32083,25 @@ __webpack_require__.r(__webpack_exports__);
         this.checkedItems = [];
         axios.post("/commercial/import/ud/get_pi_info", this.fields.lc).then(function (response) {
           self.piData = Object.values(response.data.pi_data);
-          _this4.pi_dialog = false;
-          _this4.foc_dialog = false;
-          _this4.pi_select_dialog = true;
+          _this6.pi_dialog = false;
+          _this6.foc_dialog = false;
+          _this6.pi_select_dialog = true;
         })["catch"](function (err) {
           console.log(err);
         });
       }
     },
     slectFileNo: function slectFileNo() {
-      var _this5 = this;
+      var _this7 = this;
 
       if (this.file_id) {
         axios.get("/commercial/import/ud/filter/".concat(this.file_id)).then(function (response) {
-          _this5.btbMaster = response.data.btbMaster;
-          _this5.invoiceNo = response.data.invoiceNo;
-          _this5.fields.file_no = _this5.file_id;
+          _this7.btbMaster = response.data.btbMaster;
+          _this7.invoiceNo = response.data.invoiceNo;
+          _this7.fields.file_no = _this7.file_id;
         })["catch"](function (error) {
           console.log(error);
-          _this5.errors = true;
+          _this7.errors = true;
         });
       }
     },
@@ -32094,13 +32140,13 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.garment_qty = totalGermentQty;
     },
     saveUd: function saveUd() {
-      var _this6 = this;
+      var _this8 = this;
 
       try {
         axios.post("/commercial/import/ud", this.fields).then(function (response) {
           //    console.log(response.data);
           if (response.data.type === "success") {
-            _this6.fields = {
+            _this8.fields = {
               ud_no: '',
               ud_date: '',
               remarks: '',
@@ -32111,13 +32157,13 @@ __webpack_require__.r(__webpack_exports__);
               pi_qty: '',
               consumption_avg: ''
             };
-            _this6.fields.items = [];
-            _this6.file_id = "";
-            _this6.piData = [];
-            _this6.btbMaster = [];
-            _this6.btb_master_id = [];
+            _this8.fields.items = [];
+            _this8.file_id = "";
+            _this8.piData = [];
+            _this8.btbMaster = [];
+            _this8.btb_master_id = [];
 
-            _this6.$emit('hideCreateUdModal');
+            _this8.$emit('hideCreateUdModal');
 
             window.location.href = "/commercial/import/ud";
           }
@@ -32190,60 +32236,57 @@ __webpack_require__.r(__webpack_exports__);
       $("#addUdInfoModal").modal("hide");
     },
     checkPIAll: function checkPIAll() {
-      var _this7 = this;
+      var _this9 = this;
 
       this.consumption_total = 0;
       this.pi_total = 0;
 
       if (this.pi_all_check) {
-        this.checkedItems = [];
         Object.values(this.piData).forEach(function (item) {
           item.checked = "1";
 
-          _this7.checkedItems.push(item);
-
-          _this7.consumption_total = parseFloat(parseFloat(_this7.consumption_total) + parseFloat(item.consumption));
-          _this7.pi_total = parseFloat(parseFloat(_this7.pi_total) + parseFloat(item.total_pi_qty));
+          _this9.checkedItems.push(item);
         });
       } else {
         Object.values(this.piData).forEach(function (item) {
           item.checked = "0";
-          _this7.consumption_total = parseFloat(parseFloat(_this7.consumption_total) - parseFloat(item.consumption));
-          _this7.pi_total = parseFloat(parseFloat(_this7.pi_total) - parseFloat(item.total_pi_qty));
         });
-        this.checkedItems = [];
       }
 
       this.fields.pi_qty = this.fields.pi_qty == 0 ? this.pi_total : this.fields.pi_qty + this.pi_total;
       this.fields.consumption_avg = this.piData.length != 0 ? this.consumption_total / this.piData.length : 0;
     },
     checkFocAll: function checkFocAll() {
-      var _this8 = this;
+      var _this10 = this;
 
       this.consumption_total = 0;
       this.pi_total = 0;
 
       if (this.foc_all_check) {
-        this.checkedItems = [];
         Object.values(this.foc_data).forEach(function (item) {
           item.checked = "1";
 
-          _this8.checkedItems.push(item);
-
-          _this8.consumption_total = parseFloat(parseFloat(_this8.consumption_total) + parseFloat(item.consumption));
-          _this8.pi_total = parseFloat(parseFloat(_this8.pi_total) + parseFloat(item.total_pi_qty));
+          _this10.checkedItems.push(item);
         });
       } else {
         Object.values(this.foc_data).forEach(function (item) {
           item.checked = "0";
-          _this8.consumption_total = parseFloat(parseFloat(_this8.consumption_total) - parseFloat(item.consumption));
-          _this8.pi_total = parseFloat(parseFloat(_this8.pi_total) - parseFloat(item.total_pi_qty));
         });
-        this.checkedItems = [];
       }
-
-      this.fields.pi_qty = this.fields.pi_qty == 0 ? this.pi_total : this.fields.pi_qty + this.pi_total;
-      this.fields.consumption_avg = this.piData.length != 0 ? this.consumption_total / this.piData.length : 0;
+    },
+    selectedPIItem: function selectedPIItem() {
+      if (this.checkedItems.length == this.piData.length) {
+        document.getElementById('item-check-pi').checked = true;
+      } else {
+        document.getElementById('item-check-pi').checked = false;
+      }
+    },
+    selectedFocItem: function selectedFocItem() {
+      if (this.checkedItems.length == this.foc_data.length) {
+        document.getElementById('item-check-foc').checked = true;
+      } else {
+        document.getElementById('item-check-foc').checked = false;
+      }
     }
   }
 });
@@ -32391,6 +32434,10 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.ud_amend_id = this.data.last_amend_id;
     this.fields.lc = this.data.btb_master_id;
     this.files = this.data.file_no;
+    this.fields.contract_no = this.data.ud.contract_no;
+    this.fields.contract_value = this.data.ud.contract_value;
+    this.fields.pi_qty = this.data.ud.pi_qty;
+    this.fields.consumption_avg = this.data.ud.consumption_avg;
     this.btbMaster = this.data.BTBMaster;
     this.fields.lc_no = Object.values(this.data.btb_lc_no).length > 0 ? this.data.btb_lc_no[0].lc_number : null;
     this.amendMentData = this.data;
@@ -32988,6 +33035,10 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.ud_id = this.data.ud.id;
     this.fields.ud_amend_id = this.data.last_amend_id;
     this.fields.lc = this.data.btb_master_id;
+    this.fields.contract_no = this.data.ud.contract_no;
+    this.fields.contract_value = this.data.ud.contract_value;
+    this.fields.pi_qty = this.data.ud.pi_qty;
+    this.fields.consumption_avg = this.data.ud.consumption_avg;
     this.files = this.data.file_no;
     this.btbMaster = this.data.BTBMaster;
     this.fields.lc_no = Object.values(this.data.btb_lc_no).length > 0 ? this.data.btb_lc_no[0].lc_number : null;
@@ -163500,7 +163551,7 @@ var render = function render() {
         checked: Array.isArray(_vm.checkedItems) ? _vm._i(_vm.checkedItems, item) > -1 : _vm.checkedItems
       },
       on: {
-        change: function change($event) {
+        change: [function ($event) {
           var $$a = _vm.checkedItems,
               $$el = $event.target,
               $$c = $$el.checked ? true : false;
@@ -163517,7 +163568,9 @@ var render = function render() {
           } else {
             _vm.checkedItems = $$c;
           }
-        }
+        }, function ($event) {
+          return _vm.selectedPIItem();
+        }]
       }
     }), _vm._v(" "), _c("label", {
       staticClass: "custom-control-label",
@@ -163771,7 +163824,7 @@ var render = function render() {
         checked: Array.isArray(_vm.checkedItems) ? _vm._i(_vm.checkedItems, item) > -1 : _vm.checkedItems
       },
       on: {
-        change: function change($event) {
+        change: [function ($event) {
           var $$a = _vm.checkedItems,
               $$el = $event.target,
               $$c = $$el.checked ? true : false;
@@ -163788,7 +163841,9 @@ var render = function render() {
           } else {
             _vm.checkedItems = $$c;
           }
-        }
+        }, function ($event) {
+          return _vm.selectedFocItem();
+        }]
       }
     }), _vm._v(" "), _c("label", {
       staticClass: "custom-control-label",
@@ -164286,7 +164341,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-3"
+    staticClass: "col-2"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
@@ -164352,7 +164407,138 @@ var render = function render() {
       "for": "ud_date"
     }
   }, [_vm._v(" UD Date ")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-3"
+    staticClass: "col-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.contract_no,
+      expression: "fields.contract_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "contract_no",
+      placeholder: "Contract No",
+      autocomplete: "off",
+      required: "",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.contract_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "contract_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "contract_no"
+    }
+  }, [_vm._v("Sales Contract No")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.contract_value,
+      expression: "fields.contract_value"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "contract_value",
+      placeholder: "Contract Value",
+      autocomplete: "off",
+      required: "",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.contract_value
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "contract_value", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "contract_value"
+    }
+  }, [_vm._v("Sales Contract Value")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.pi_qty,
+      expression: "fields.pi_qty"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "total_pi_qty",
+      placeholder: "Total PI QTY",
+      autocomplete: "off",
+      required: "",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.pi_qty
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "pi_qty", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "total_pi_qty"
+    }
+  }, [_vm._v("Total PI QTY")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.consumption_avg,
+      expression: "fields.consumption_avg"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "consumption_avg",
+      placeholder: "Consumption Avg",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.consumption_avg
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "consumption_avg", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "consumption_avg"
+    }
+  }, [_vm._v("\tConsumption Avg")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
@@ -164415,7 +164601,7 @@ var render = function render() {
       "for": "ud_gmt_qty"
     }
   }, [_vm._v(" Garment Qty ")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-3"
+    staticClass: "col-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
@@ -164495,7 +164681,7 @@ var render = function render() {
       "aria-hidden": "true"
     }
   }), _vm._v("FOC\n                ")])])])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3"
+    staticClass: "col-md-2"
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
@@ -167232,7 +167418,7 @@ var render = function render() {
     staticClass: "col-12"
   }, [_c("table", {
     staticClass: "table table-sm table-bordered table-hover"
-  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("UD NO")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.fields.ud_no))]), _vm._v(" "), _c("th", [_vm._v("UD Date")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.fields.ud_date))]), _vm._v(" "), _c("th", [_vm._v("Remarks")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.fields.remarks))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Garment Qty")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.fields.garment_qty))]), _vm._v(" "), _c("th", [_vm._v("File No")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.fields.file_no))])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("UD NO")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.fields.ud_no))]), _vm._v(" "), _c("th", [_vm._v("UD Date")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.fields.ud_date))]), _vm._v(" "), _c("th", [_vm._v("Remarks")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.fields.remarks))]), _vm._v(" "), _c("th", [_vm._v("Contract No")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.fields.contract_no))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Contract Value")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.fields.contract_value))]), _vm._v(" "), _c("th", [_vm._v("Total PI QTY")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.fields.pi_qty))]), _vm._v(" "), _c("th", [_vm._v("Consumption Avg")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.fields.consumption_avg))]), _vm._v(" "), _c("th", [_vm._v("Garment Qty")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.fields.garment_qty))]), _vm._v(" "), _c("th", [_vm._v("File No")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.fields.file_no))])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "panel"
   }, [_vm._m(0), _vm._v(" "), _c("div", {
     staticClass: "panel-body"

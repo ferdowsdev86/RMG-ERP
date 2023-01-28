@@ -373,7 +373,7 @@
                           move-checkbox
                         ">
                           <input type="checkbox" class="custom-control-input"
-                            :id="'item-check-' + item.item_id + item.pi_id + k" v-model="checkedItems" :value="item"  />
+                            :id="'item-check-' + item.item_id + item.pi_id + k" v-model="checkedItems" :value="item"  @change="selectedPIItem()"/>
                           <label class="custom-control-label"
                             :for="'item-check-' + item.item_id + item.pi_id + k"></label>
                         </div>
@@ -468,7 +468,7 @@
                         move-checkbox
                       ">
                           <input type="checkbox" class="custom-control-input" :id="'item-check-' + item.id + k"
-                            v-model="checkedItems" :value="item"/>
+                            v-model="checkedItems" :value="item" @change="selectedFocItem()"/>
                           <label class="custom-control-label" :for="'item-check-' + item.id + k"></label>
                         </div>
                       </td>
@@ -566,11 +566,44 @@ export default {
   methods: {
     removeFocRow(index) {
       this.fields.foc_data.splice(index, 1);
-      this.uniqueItemsOnChange();
+     
+        if(this.fields.foc_data.length!=0)
+        {
+          Object.values(this.fields.foc_data).forEach((item) => 
+            {             
+              this.consumption_total = parseFloat(parseFloat(this.consumption_total) - parseFloat(item.consumption));
+              this.pi_total = parseFloat(parseFloat(this.pi_total) - parseFloat(item.total_pi_qty));
+            });
+              this.fields.pi_qty = this.pi_total;
+              this.fields.consumption_avg =(this.consumption_total)/(this.fields.foc_data.length);
+        }
+        else
+        {
+        this.fields.pi_qty = 0;
+        this.fields.consumption_avg = 0;
+        }
+        
+        this.uniqueItemsOnChange();
 
     },
     removePiRow(index) {
       this.fields.items.splice(index, 1);
+
+      if(this.fields.items.length!=0)
+      {
+      Object.values(this.fields.items).forEach((item) => 
+        {             
+          this.consumption_total = parseFloat(parseFloat(this.consumption_total) - parseFloat(item.consumption));
+          this.pi_total = parseFloat(parseFloat(this.pi_total) - parseFloat(item.total_pi_qty));
+        });
+
+          this.fields.pi_qty = this.pi_total;
+          this.fields.consumption_avg =(this.consumption_total)/(this.fields.items.length);
+      }
+      else{
+        this.fields.pi_qty = 0;
+        this.fields.consumption_avg = 0;
+      }
       this.uniqueItemsOnChange();
     },
     selectItem() {
@@ -583,6 +616,16 @@ export default {
             this.fields.items.push(val);
           });
         }
+        this.consumption_total = 0;
+        this.pi_total = 0;
+        Object.values(this.fields.items).forEach((item) => 
+        {             
+         this.consumption_total = parseFloat(parseFloat(this.consumption_total) + parseFloat(item.consumption));
+         this.pi_total = parseFloat(parseFloat(this.pi_total) + parseFloat(item.total_pi_qty));
+        });
+        this.fields.pi_qty = this.pi_total;
+        this.fields.consumption_avg = this.piData.length != 0?(this.consumption_total)/(this.fields.items.length) : 0;
+        
         this.uniqueItemsOnChange();
         this.pi_select_dialog = false;
         this.pi_dialog = false;
@@ -600,6 +643,17 @@ export default {
             this.fields.foc_data.push(val);
           });
         }
+        this.consumption_total = 0;
+        this.pi_total = 0;
+        Object.values(this.fields.foc_data).forEach((item) => 
+        {             
+         this.consumption_total = parseFloat(parseFloat(this.consumption_total) + parseFloat(item.consumption));
+         this.pi_total = parseFloat(parseFloat(this.pi_total) + parseFloat(item.total_pi_qty));
+        });
+
+        this.fields.pi_qty = this.pi_total;
+        this.fields.consumption_avg = this.piData.length != 0?(this.consumption_total)/(this.fields.foc_data.length) : 0;
+
         this.uniqueItemsOnChange();
         this.pi_select_dialog = false;
         this.pi_dialog = false;
@@ -809,21 +863,16 @@ export default {
       this.consumption_total = 0;
       this.pi_total = 0;
                 if (this.pi_all_check) {
-                    this.checkedItems = [];
+                    
                     Object.values(this.piData).forEach((item) => {
-                        
                         item.checked = "1";
                         this.checkedItems.push(item);
-                        this.consumption_total = parseFloat(parseFloat(this.consumption_total) + parseFloat(item.consumption));
-                        this.pi_total = parseFloat(parseFloat(this.pi_total) + parseFloat(item.total_pi_qty));
                     });
                 } else {
                     Object.values(this.piData).forEach((item) => {
                         item.checked = "0";
-                        this.consumption_total = parseFloat(parseFloat(this.consumption_total) - parseFloat(item.consumption));
-                        this.pi_total = parseFloat(parseFloat(this.pi_total) - parseFloat(item.total_pi_qty));
                     });
-                    this.checkedItems = [];
+                   
                 }
 
                 this.fields.pi_qty = this.fields.pi_qty == 0 ? this.pi_total : this.fields.pi_qty +this.pi_total;
@@ -832,30 +881,46 @@ export default {
                
             },	
 
-            checkFocAll() {
+        checkFocAll() {
                this.consumption_total = 0;
-                this.pi_total = 0;
+               this.pi_total = 0;
                 if (this.foc_all_check) {
-                    this.checkedItems = [];
+                   
                     Object.values(this.foc_data).forEach((item) => {
                         item.checked = "1";
                         this.checkedItems.push(item);
-                        this.consumption_total = parseFloat(parseFloat(this.consumption_total) + parseFloat(item.consumption));
-                        this.pi_total = parseFloat(parseFloat(this.pi_total) + parseFloat(item.total_pi_qty));
                     });
                 } else {
                     Object.values(this.foc_data).forEach((item) => {
                         item.checked = "0";
-                        this.consumption_total = parseFloat(parseFloat(this.consumption_total) - parseFloat(item.consumption));
-                        this.pi_total = parseFloat(parseFloat(this.pi_total) - parseFloat(item.total_pi_qty));
                     });
-                    this.checkedItems = [];
+                   
                 }
-
-                this.fields.pi_qty = this.fields.pi_qty == 0 ? this.pi_total : this.fields.pi_qty +this.pi_total;
-                this.fields.consumption_avg = this.piData.length != 0?(this.consumption_total)/(this.piData.length) : 0;
-
             },	
+
+            selectedPIItem() 
+            {
+                if(this.checkedItems.length == this.piData.length)
+                {
+                  document.getElementById('item-check-pi').checked = true;
+                }
+                else
+                {
+                  document.getElementById('item-check-pi').checked = false;
+                }
+            },
+
+            selectedFocItem() 
+            {
+                if(this.checkedItems.length == this.foc_data.length)
+                {
+                  document.getElementById('item-check-foc').checked = true;
+                }
+                else
+                {
+                  document.getElementById('item-check-foc').checked = false;
+                }
+            },
 
   },
 

@@ -52919,10 +52919,10 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("The pi consumption can't exceed the booking unit consumption!", 'error');
         flag = 1;
       }
-      if (this.priceFlag) {
-        $.notify("The pi price can't exceed the booking unit price!", 'error');
-        flag = 1;
-      }
+      // if (this.priceFlag) {
+      //     $.notify("The pi price can't exceed the booking unit price!", 'error');
+      //     flag = 1;
+      // }
       // if (this.qtyFlag || (parseInt(Math.round(this.totalPiQty)) > parseInt(this.totalBookingQty))) {
       //     $.notify("The pi qty can't exceed the booking qty!", 'error');
       //     flag = 1;
@@ -67765,7 +67765,7 @@ __webpack_require__.r(__webpack_exports__);
       if (this.isCheckAll && this.tableDataList.length > 0) {
         // Check all
         Object.values(this.tableDataList).forEach(function (item) {
-          if (item.request_status === '0') {
+          if (item.request_status === '0' || item.sent_commercial === '2') {
             _this2.po_id.push(item.po_id);
             item.checked = "1";
           }
@@ -168201,6 +168201,10 @@ var render = function render() {
         border: "1px solid #dee2e6"
       }
     }, [_vm._v(_vm._s(po.br4 ? po.br4 : _vm.febric_code))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        border: "1px solid #dee2e6"
+      }
+    }, [_vm._v(_vm._s(po.clrcd))]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       staticStyle: {
         border: "1px solid #dee2e6",
@@ -168411,6 +168415,12 @@ var staticRenderFns = [function () {
       "text-align": "center"
     }
   }, [_vm._v("PO No.")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-white text-center sticky-head2",
+    staticStyle: {
+      border: "1px solid #dee2e6",
+      "text-align": "center"
+    }
+  }, [_vm._v("Color Code")]), _vm._v(" "), _c("th", {
     staticClass: "bg-primary text-white text-center sticky-head2",
     staticStyle: {
       border: "1px solid #dee2e6",
@@ -245596,7 +245606,7 @@ var render = function render() {
       "class": item.request_status === "1" ? "table-warning" : ""
     }, [_c("td", {
       staticClass: "text-center"
-    }, [item.request_status === "0" ? _c("input", {
+    }, [item.request_status === "0" || item.sent_commercial === "2" ? _c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -266031,7 +266041,7 @@ var render = function render() {
       }
     }, [_vm._v("\n                                                            Barcode\n                                                        ")])])]), _vm._v(" "), _c("tbody", _vm._l(item.rolls, function (roll, i) {
       return _c("tr", {
-        key: i
+        key: item.color.clr_name + "_" + i
       }, [_c("td", {
         staticClass: "text-center"
       }, [_vm._v("\n                                                            " + _vm._s(i + 1) + "\n                                                        ")]), _vm._v(" "), _c("td", {

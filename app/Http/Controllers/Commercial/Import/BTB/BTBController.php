@@ -10,6 +10,7 @@ use App\Models\Commercial\BTBMaster;
 use App\Models\Commercial\BTBChildPI;
 use App\Models\Commercial\SalesContract;
 use App\Http\Requests\Commercial\BTBFormRequest;
+use App\Models\Commercial\Setup\InsuranceCompanyName;
 
 class BTBController extends Controller
 {
@@ -45,6 +46,7 @@ class BTBController extends Controller
         $data['btb_from_dates'] = DB::table('mbmcomm.setup_btb_from_date')->select('id','name')->where('status','A')->get();
         $data['currencies'] = DB::table('currencies')->select('id','currency_name')->where('status',1)->get();
         $data['lc_charge'] = DB::table('mbmcomm.lc_charge')->first();
+        $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
         return view('commercial.import.BTB.index',compact('data'));
     }
 
@@ -71,14 +73,14 @@ class BTBController extends Controller
 
                 if($btb_master)
                 {
+                    $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];
                     if($request->has('btb_child'))
                     {
                         foreach ($request->btb_child as $key => $value) {
-                            if(!empty($value['marine_cover_no']))
+                            $value['mc_code'] = '';
+                            if(!empty($value['marine_cover_no']) && $insurance_company)
                             {
-                                $value['mc_code'] = $value['amend_no'] == 0 ? 'SBIL/DIL/MC' : 'SBIL/DIL/MC/ADDN';
-                            }else{
-                                $value['mc_code'] = '';
+                                $value['mc_code'] = $value['amend_no'] == 0 ? $insurance_company->mc_code : $insurance_company->mc_code.'/ADDN';
                             }
                             $btb_child = BTBChild::create(collect($value)->except(['id','pi_id'])
                             ->merge(['btb_master_id' => $btb_master->id,'created_by'=>auth()->user()->id])->all());
@@ -212,12 +214,13 @@ class BTBController extends Controller
                 $collection = collect($request->validated())->only(["lc_number","lc_date","lc_status",
                     "lc_currency","lc_period","from_date_id","interest_type","lc_type_id","supplier_period","remarks","bbk_reference_no",
                     "cancel_amount","cancel_date","close_date","total_amend_amount","lc_open_charge","stamp_charge","credit_report_charge",
-                    "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge","insurance_company","insurance_company_address"
+                    "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge","insurance_company_id"
                 ])->merge(['updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
                 $btb_master = BTBMaster::with('has_btb_child')->find($request->id);
 
                 if($btb_master->update($collection))
                 {
+                    $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];
                     if($request->has('btb_child'))
                     {
                         $btb_old_child    = collect($btb_master->has_btb_child)->pluck('id')->all();
@@ -225,11 +228,10 @@ class BTBController extends Controller
                         $btb_remove_child = array_diff($btb_old_child,$btb_new_child);
 
                         foreach ($request->btb_child as $key => $value) {
-                            if(!empty($value['marine_cover_no']))
+                            $value['mc_code'] = '';
+                            if(!empty($value['marine_cover_no']) && $insurance_company)
                             {
-                                $value['mc_code'] = $value['amend_no'] == 0 ? 'SBIL/DIL/MC' : 'SBIL/DIL/MC/ADDN';
-                            }else{
-                                $value['mc_code'] = '';
+                                $value['mc_code'] = $value['amend_no'] == 0 ? $insurance_company->mc_code : $insurance_company->mc_code.'/ADDN';
                             }
                             if(!empty($value['id']))
                             {
@@ -470,7 +472,7 @@ class BTBController extends Controller
     public function update_supplier_code()
     {
         try {
-            $oracle_suppliers = DB::connection('oracle')->table('comp_lb')
+            $oracle_suppliers = oracle_db()->table('comp_lb')
             ->select('cod',DB::raw("LOWER(name) as name"))->get();
             if(!$oracle_suppliers->isEmpty())
             {

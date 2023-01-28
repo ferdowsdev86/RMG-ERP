@@ -13,6 +13,7 @@
                         <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
+
                     <div class="modal-body" style="padding-top: 40px;">
                         <div class="row">
                             <div class="col-sm-12 py-0">
@@ -97,7 +98,7 @@
                                     </table>
                                 </div>
                             </div>
-                            
+
                             <div class="col-sm-12 py-0">
                                 <div class="panel-body py-0">
                                     <table class="table table-bordered">
@@ -139,7 +140,7 @@
                                             <template v-else>
                                                 <tr><td class="text-center text-danger" colspan="13">No Data Found</td></tr>
                                             </template>
-                                            
+
                                         </tbody>
                                     </table>
                                 </div>
@@ -181,9 +182,9 @@ export default {
     name:"ViewModal",
     props:['item'],
     created(){
-        // console.log(this.item);    
+        // console.log(this.item);
     },
-    
+
 }
 </script>
 

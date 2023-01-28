@@ -403,7 +403,7 @@
                                     <template v-if="tableData.length">
                                         <tr v-for="(item,i) in tableDataList" :key="i" :class="item.request_status === '1'?'table-warning':''">
                                             <td class="text-center">
-                                                <input type="checkbox" v-model="po_id" :id="'checkbox_'+i" :value="item.po_id" @change='updateCheckall()' v-if="item.request_status === '0'">
+                                                <input type="checkbox" v-model="po_id" :id="'checkbox_'+i" :value="item.po_id" @change='updateCheckall()' v-if="item.request_status === '0' || item.sent_commercial === '2'">
                                             </td>
                                             <td class="text-center">{{ item.unit }}</td>
                                             <td class="text-center">{{ item.order_no }}</td>
@@ -606,7 +606,7 @@ export default {
             this.po_id = [];
             if(this.isCheckAll && this.tableDataList.length > 0){ // Check all
                 Object.values(this.tableDataList).forEach((item) => {
-                    if(item.request_status === '0'){
+                    if(item.request_status === '0' || item.sent_commercial === '2'){
                         this.po_id.push(item.po_id);
                         item.checked = "1";
                     }

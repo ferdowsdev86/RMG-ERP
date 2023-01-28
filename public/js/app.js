@@ -31956,8 +31956,14 @@ __webpack_require__.r(__webpack_exports__);
         lc: '',
         foc_id: null,
         items: [],
-        foc_data: []
+        foc_data: [],
+        contract_no: '',
+        contract_value: '',
+        pi_qty: '',
+        consumption_avg: ''
       },
+      pi_all_check: false,
+      foc_all_check: false,
       file_id: "",
       filesUd: [],
       piData: [],
@@ -31965,7 +31971,9 @@ __webpack_require__.r(__webpack_exports__);
       btbMaster: [],
       invoiceNo: [],
       btb_master_id: [],
-      checkedItems: []
+      checkedItems: [],
+      consumption_total: 0,
+      pi_total: 0
     };
   },
   props: ["item", "detailsInfo", 'gmt_qty'],
@@ -32118,7 +32126,11 @@ __webpack_require__.r(__webpack_exports__);
               ud_date: '',
               remarks: '',
               garment_qty: '',
-              lc: ''
+              lc: '',
+              contract_no: '',
+              contract_value: '',
+              pi_qty: '',
+              consumption_avg: ''
             };
             _this6.fields.items = [];
             _this6.file_id = "";
@@ -32197,6 +32209,62 @@ __webpack_require__.r(__webpack_exports__);
       this.FocInfoModal = false;
       this.change_ud_to_foc = false;
       $("#addUdInfoModal").modal("hide");
+    },
+    checkPIAll: function checkPIAll() {
+      var _this7 = this;
+
+      this.consumption_total = 0;
+      this.pi_total = 0;
+
+      if (this.pi_all_check) {
+        this.checkedItems = [];
+        Object.values(this.piData).forEach(function (item) {
+          item.checked = "1";
+
+          _this7.checkedItems.push(item);
+
+          _this7.consumption_total = parseFloat(parseFloat(_this7.consumption_total) + parseFloat(item.consumption));
+          _this7.pi_total = parseFloat(parseFloat(_this7.pi_total) + parseFloat(item.total_pi_qty));
+        });
+      } else {
+        Object.values(this.piData).forEach(function (item) {
+          item.checked = "0";
+          _this7.consumption_total = parseFloat(parseFloat(_this7.consumption_total) - parseFloat(item.consumption));
+          _this7.pi_total = parseFloat(parseFloat(_this7.pi_total) - parseFloat(item.total_pi_qty));
+        });
+        this.checkedItems = [];
+      }
+
+      this.fields.pi_qty = this.fields.pi_qty == 0 ? this.pi_total : this.fields.pi_qty + this.pi_total;
+      this.fields.consumption_avg = this.piData.length != 0 ? this.consumption_total / this.piData.length : 0;
+    },
+    checkFocAll: function checkFocAll() {
+      var _this8 = this;
+
+      this.consumption_total = 0;
+      this.pi_total = 0;
+
+      if (this.foc_all_check) {
+        this.checkedItems = [];
+        Object.values(this.foc_data).forEach(function (item) {
+          item.checked = "1";
+
+          _this8.checkedItems.push(item);
+
+          _this8.consumption_total = parseFloat(parseFloat(_this8.consumption_total) + parseFloat(item.consumption));
+          _this8.pi_total = parseFloat(parseFloat(_this8.pi_total) + parseFloat(item.total_pi_qty));
+        });
+      } else {
+        Object.values(this.foc_data).forEach(function (item) {
+          item.checked = "0";
+          _this8.consumption_total = parseFloat(parseFloat(_this8.consumption_total) - parseFloat(item.consumption));
+          _this8.pi_total = parseFloat(parseFloat(_this8.pi_total) - parseFloat(item.total_pi_qty));
+        });
+        this.checkedItems = [];
+      }
+
+      this.fields.pi_qty = this.fields.pi_qty == 0 ? this.pi_total : this.fields.pi_qty + this.pi_total;
+      this.fields.consumption_avg = this.piData.length != 0 ? this.consumption_total / this.piData.length : 0;
     }
   }
 });
@@ -32313,6 +32381,8 @@ __webpack_require__.r(__webpack_exports__);
         selected_amend_no: null,
         foc_id: null
       },
+      pi_all_check: false,
+      foc_all_check: false,
       checkedItems: [],
       piData: [],
       foc_data: [],
@@ -32515,6 +32585,52 @@ __webpack_require__.r(__webpack_exports__);
         _this7.fields.ud_amend_id = item.id;
         _this7.fields.ud_amend_no = item.amend_no;
       }, 1500);
+    },
+    checkPIAll: function checkPIAll() {
+      var _this8 = this;
+
+      if (this.pi_all_check) {
+        this.checkedItems = [];
+        Object.values(this.piData).forEach(function (item) {
+          item.checked = "1";
+
+          _this8.checkedItems.push(item);
+        });
+      } else {
+        Object.values(this.piData).forEach(function (item) {
+          item.checked = "0";
+        });
+        this.checkedItems = [];
+      }
+
+      console.log(this.checkedItems);
+    },
+    checkFocAll: function checkFocAll() {
+      var _this9 = this;
+
+      alert('k');
+
+      if (this.foc_all_check) {
+        this.checkedItems = [];
+        Object.values(this.foc_data).forEach(function (item) {
+          item.checked = "1";
+
+          _this9.checkedItems.push(item);
+
+          var sum = _this9.checkedItems.reduce(function (a, b) {
+            return a + b.consumption;
+          }, 0);
+
+          console.log();
+        });
+      } else {
+        Object.values(this.foc_data).forEach(function (item) {
+          item.checked = "0";
+        });
+        this.checkedItems = [];
+      }
+
+      console.log(this.checkedItems);
     }
   }
 });
@@ -162199,7 +162315,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-3"
+    staticClass: "col-2"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
@@ -162263,7 +162379,134 @@ var render = function render() {
       "for": "ud_date"
     }
   }, [_vm._v(" UD Date ")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-3"
+    staticClass: "col-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.contract_no,
+      expression: "fields.contract_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "contract_no",
+      placeholder: "Contract No",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fields.contract_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "contract_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "contract_no"
+    }
+  }, [_vm._v("Sales Contract No")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.contract_value,
+      expression: "fields.contract_value"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "contract_value",
+      placeholder: "Contract Value",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fields.contract_value
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "contract_value", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "contract_value"
+    }
+  }, [_vm._v("Sales Contract Value")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.pi_qty,
+      expression: "fields.pi_qty"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "total_pi_qty",
+      placeholder: "Total PI QTY",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fields.pi_qty
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "pi_qty", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "total_pi_qty"
+    }
+  }, [_vm._v("Total PI QTY")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.consumption_avg,
+      expression: "fields.consumption_avg"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "consumption_avg",
+      placeholder: "Consumption Avg",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.consumption_avg
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "consumption_avg", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "consumption_avg"
+    }
+  }, [_vm._v("\tConsumption Avg")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
@@ -162308,8 +162551,7 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "ud_gmt_qty",
-      autocomplete: "off",
-      readonly: ""
+      autocomplete: "off"
     },
     domProps: {
       value: _vm.fields.garment_qty
@@ -162326,7 +162568,7 @@ var render = function render() {
       "for": "ud_gmt_qty"
     }
   }, [_vm._v(" Garment Qty ")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-3"
+    staticClass: "col-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -162401,7 +162643,7 @@ var render = function render() {
       "aria-hidden": "true"
     }
   }), _vm._v("FOC\n                        ")])])])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3"
+    staticClass: "col-md-2"
   }, [_c("div", {
     staticClass: "form-group"
   }, [_c("button", {
@@ -162798,7 +163040,51 @@ var render = function render() {
     attrs: {
       width: "1%"
     }
-  }, [_vm._v("\n                       \n                    ")]), _vm._v(" "), _c("th", {
+  }, [_c("div", {
+    staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
+  }, [_vm.piData.length != 0 ? _c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.pi_all_check,
+      expression: "pi_all_check"
+    }],
+    staticClass: "custom-control-input",
+    attrs: {
+      type: "checkbox",
+      id: "item-check-pi"
+    },
+    domProps: {
+      checked: Array.isArray(_vm.pi_all_check) ? _vm._i(_vm.pi_all_check, null) > -1 : _vm.pi_all_check
+    },
+    on: {
+      change: [function ($event) {
+        var $$a = _vm.pi_all_check,
+            $$el = $event.target,
+            $$c = $$el.checked ? true : false;
+
+        if (Array.isArray($$a)) {
+          var $$v = null,
+              $$i = _vm._i($$a, $$v);
+
+          if ($$el.checked) {
+            $$i < 0 && (_vm.pi_all_check = $$a.concat([$$v]));
+          } else {
+            $$i > -1 && (_vm.pi_all_check = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+          }
+        } else {
+          _vm.pi_all_check = $$c;
+        }
+      }, function ($event) {
+        return _vm.checkPIAll();
+      }]
+    }
+  }) : _vm._e(), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label",
+    attrs: {
+      "for": "item-check-pi"
+    }
+  })])]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },
@@ -163032,7 +163318,51 @@ var render = function render() {
     attrs: {
       width: "2%"
     }
-  }, [_vm._v("\n                         \n                    ")]), _vm._v(" "), _c("th", {
+  }, [_c("div", {
+    staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
+  }, [_vm.foc_data.length != 0 ? _c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.foc_all_check,
+      expression: "foc_all_check"
+    }],
+    staticClass: "custom-control-input",
+    attrs: {
+      type: "checkbox",
+      id: "item-check-foc"
+    },
+    domProps: {
+      checked: Array.isArray(_vm.foc_all_check) ? _vm._i(_vm.foc_all_check, null) > -1 : _vm.foc_all_check
+    },
+    on: {
+      change: [function ($event) {
+        var $$a = _vm.foc_all_check,
+            $$el = $event.target,
+            $$c = $$el.checked ? true : false;
+
+        if (Array.isArray($$a)) {
+          var $$v = null,
+              $$i = _vm._i($$a, $$v);
+
+          if ($$el.checked) {
+            $$i < 0 && (_vm.foc_all_check = $$a.concat([$$v]));
+          } else {
+            $$i > -1 && (_vm.foc_all_check = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+          }
+        } else {
+          _vm.foc_all_check = $$c;
+        }
+      }, function ($event) {
+        return _vm.checkFocAll();
+      }]
+    }
+  }) : _vm._e(), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label",
+    attrs: {
+      "for": "item-check-foc"
+    }
+  })])]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },
@@ -164257,7 +164587,142 @@ var render = function render() {
       cellspacing: "0",
       border: "0"
     }
-  }, [_vm._m(6), _vm._v(" "), _c("tbody", _vm._l(_vm.piData, function (item, k) {
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "1%"
+    }
+  }, [_c("div", {
+    staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
+  }, [_vm.piData.length != 0 ? _c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.pi_all_check,
+      expression: "pi_all_check"
+    }],
+    staticClass: "custom-control-input",
+    attrs: {
+      type: "checkbox",
+      id: "item-check-pi"
+    },
+    domProps: {
+      checked: Array.isArray(_vm.pi_all_check) ? _vm._i(_vm.pi_all_check, null) > -1 : _vm.pi_all_check
+    },
+    on: {
+      change: [function ($event) {
+        var $$a = _vm.pi_all_check,
+            $$el = $event.target,
+            $$c = $$el.checked ? true : false;
+
+        if (Array.isArray($$a)) {
+          var $$v = null,
+              $$i = _vm._i($$a, $$v);
+
+          if ($$el.checked) {
+            $$i < 0 && (_vm.pi_all_check = $$a.concat([$$v]));
+          } else {
+            $$i > -1 && (_vm.pi_all_check = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+          }
+        } else {
+          _vm.pi_all_check = $$c;
+        }
+      }, function ($event) {
+        return _vm.checkPIAll();
+      }]
+    }
+  }) : _vm._e(), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label",
+    attrs: {
+      "for": "item-check-pi"
+    }
+  })])]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Order No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("PI No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Category")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Supplier")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Delivery Date")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Garment Qty")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Pi Qty")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Consumption")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Unit Price")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Value")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.piData, function (item, k) {
     return _c("tr", {
       key: k
     }, [_c("td", {}, [_c("div", {
@@ -164400,7 +164865,135 @@ var render = function render() {
       cellspacing: "0",
       border: "0"
     }
-  }, [_vm._m(7), _vm._v(" "), _c("tbody", _vm._l(_vm.foc_data, function (item, k) {
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "2%"
+    }
+  }, [_c("div", {
+    staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
+  }, [_vm.foc_data.length != 0 ? _c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.foc_all_check,
+      expression: "foc_all_check"
+    }],
+    staticClass: "custom-control-input",
+    attrs: {
+      type: "checkbox",
+      id: "item-check-foc"
+    },
+    domProps: {
+      checked: Array.isArray(_vm.foc_all_check) ? _vm._i(_vm.foc_all_check, null) > -1 : _vm.foc_all_check
+    },
+    on: {
+      change: [function ($event) {
+        var $$a = _vm.foc_all_check,
+            $$el = $event.target,
+            $$c = $$el.checked ? true : false;
+
+        if (Array.isArray($$a)) {
+          var $$v = null,
+              $$i = _vm._i($$a, $$v);
+
+          if ($$el.checked) {
+            $$i < 0 && (_vm.foc_all_check = $$a.concat([$$v]));
+          } else {
+            $$i > -1 && (_vm.foc_all_check = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+          }
+        } else {
+          _vm.foc_all_check = $$c;
+        }
+      }, function ($event) {
+        return _vm.checkFocAll();
+      }]
+    }
+  }) : _vm._e(), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label",
+    attrs: {
+      "for": "item-check-foc"
+    }
+  })])]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Contract No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Contract Value")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Order No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Invoice No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Supplier")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Delivery Date")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Garment Qty")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Import Qty")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Consumption")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.foc_data, function (item, k) {
     return _c("tr", {
       key: k
     }, [_c("td", {}, [_c("div", {
@@ -164894,191 +165487,6 @@ var staticRenderFns = [function () {
       width: "10%"
     }
   }, [_vm._v("Consumption")]), _vm._v(" "), _c("th")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("thead", [_c("tr", [_c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "1%"
-    }
-  }, [_vm._v("\n                     \n                  ")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Order No")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("PI No")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Category")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Supplier")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Delivery Date")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Garment Qty")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Pi Qty")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Consumption")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Unit Price")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Value")])])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("thead", [_c("tr", [_c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "2%"
-    }
-  }, [_vm._v("\n                       \n                  ")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Contract No")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Contract Value")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Order No")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Invoice No")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Supplier")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Delivery Date")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Garment Qty")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Import Qty")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Consumption")])])]);
 }];
 render._withStripped = true;
 

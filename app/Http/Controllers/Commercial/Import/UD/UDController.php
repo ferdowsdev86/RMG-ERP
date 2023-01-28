@@ -253,6 +253,7 @@ class UDController extends Controller
 
         $data['type'] = 'error';
         try {
+            
             $data['btbMaster'] = BTBMaster::where('file_id', $file_id)
                 ->get()->toArray();
             $data['invoiceNo'] = DB::table('mbmcomm.import_foc')->where('file_id', $file_id)

@@ -12,6 +12,7 @@ use App\Models\Merch\OrderEntry;
 use App\Models\Merch\Style;
 use Carbon\Carbon;
 use DB, Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 
@@ -41,6 +42,7 @@ class ReportBuilderController extends Controller
         $date->modify('last day of this month');
         $data['to_month_year'] = $date->format('Y-m-d');
         $oracleDB = oracle_db();
+        
         $data['oracle_files']  = $oracleDB->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
         $data['banks'] = $oracleDB->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
 
@@ -234,6 +236,18 @@ class ReportBuilderController extends Controller
                 $data = $this->consignmentMonitoringReport($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
+                if (isset($input['pdf']) && $input['pdf'] == 'true'){
+                    $filename = $input['monitoring_type'];
+                    return view('commercial.reports.consignment_monitoring_report_pdf', $result);
+                    $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('commercial.reports.consignment_monitoring_report_pdf', $result)
+                        ->setPaper('a4', 'landscape');
+                    return $pdf->download($filename.'.pdf');
+
+                }else if (isset($input['export']) && $input['export'] == 'excel'){
+                    $filename = $input['monitoring_type'];
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
                 return response()->json($result);
             }
 
@@ -719,7 +733,8 @@ class ReportBuilderController extends Controller
     public function consignmentMonitoringReport($input)
     {
         $monitoring_type = array_key_exists('monitoring_type', $input) ? $input['monitoring_type'] : '';
-        if ($monitoring_type == 'ship_mode_wise_report') {
+
+        if ($monitoring_type == 'land_road_wise_report') {
             $import_master = ImportMaster::query()
                 ->with([
                     'btb_master.file',
@@ -729,10 +744,72 @@ class ReportBuilderController extends Controller
                     'uom',
                     'epz',
                     'btb_master.has_btb_child_pi.cm_pi',
-                    'import_container'
+                    'import_container',
+                    'import_child.cm_pi_master_for_buyer'
                 ])
                 ->whereHas('btb_master')
-                ->where('ship_mode_id', '!=', 5)
+                ->where('ship_mode_id', '=', 4)
+                ->when($input['delivery_date'] != '', function (Builder $builder) use ($input){
+                    if ($input['delivery_date'] == 'already_delivered'){
+                        $builder->where('delivery', '<', date('Y-m-d'));
+                    }else if ($input['delivery_date'] == 'not_delivered'){
+                        $builder->where('delivery', '>=', date('Y-m-d'));
+                    }
+                })
+                ->get()
+                ->groupBy('ship_mode_id');
+
+            return $this->makeShipModeAndEpzReportData($import_master);
+
+        }elseif ($monitoring_type == 'sea_ship_wise_report') {
+            $import_master = ImportMaster::query()
+                ->with([
+                    'btb_master.file',
+                    'btb_master.supplier',
+                    'ship_mode',
+                    'feeder_vessel',
+                    'uom',
+                    'epz',
+                    'btb_master.has_btb_child_pi.cm_pi',
+                    'import_container',
+                    'import_child.cm_pi_master_for_buyer'
+                ])
+                ->whereHas('btb_master')
+                ->where('ship_mode_id', '=', 2)
+                ->when($input['delivery_date'] != '', function (Builder $builder) use ($input){
+                    if ($input['delivery_date'] == 'already_delivered'){
+                        $builder->where('delivery', '<', date('Y-m-d'));
+                    }else if ($input['delivery_date'] == 'not_delivered'){
+                        $builder->where('delivery', '>=', date('Y-m-d'));
+                    }
+                })
+                ->get()
+                ->groupBy('ship_mode_id');
+
+            return $this->makeShipModeAndEpzReportData($import_master);
+
+        }elseif ($monitoring_type == 'air_wise_report') {
+            $import_master = ImportMaster::query()
+                ->with([
+                    'btb_master.file',
+                    'btb_master.supplier',
+                    'ship_mode',
+                    'feeder_vessel',
+                    'uom',
+                    'epz',
+                    'btb_master.has_btb_child_pi.cm_pi',
+                    'import_container',
+                    'import_child.cm_pi_master_for_buyer'
+                ])
+                ->whereHas('btb_master')
+                ->where('ship_mode_id', '=', 3)
+                ->when($input['delivery_date'] != '', function (Builder $builder) use ($input){
+                    if ($input['delivery_date'] == 'already_delivered'){
+                        $builder->where('delivery', '<', date('Y-m-d'));
+                    }else if ($input['delivery_date'] == 'not_delivered'){
+                        $builder->where('delivery', '>=', date('Y-m-d'));
+                    }
+                })
                 ->get()
                 ->groupBy('ship_mode_id');
 
@@ -748,13 +825,22 @@ class ReportBuilderController extends Controller
                     'feeder_vessel',
                     'uom',
                     'btb_master.has_btb_child_pi.cm_pi',
-                    'import_container'
+                    'import_container',
+                    'import_child.cm_pi_master_for_buyer'
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', '=', 5)
+                ->when($input['delivery_date'] != '', function (Builder $builder) use ($input){
+                    if ($input['delivery_date'] == 'already_delivered'){
+                        $builder->where('delivery', '<', date('Y-m-d'));
+                    }else if ($input['delivery_date'] == 'not_delivered'){
+                        $builder->where('delivery', '>=', date('Y-m-d'));
+                    }
+                })
                 ->orderByDesc('epz_id')
                 ->get()
                 ->groupBy('epz_id');
+
             return $this->makeEpzReportData($import_master);
 
         }elseif ($monitoring_type == 'buyer_wise_report'){
@@ -768,9 +854,17 @@ class ReportBuilderController extends Controller
                     'feeder_vessel',
                     'uom',
                     'btb_master.has_btb_child_pi.cm_pi',
-                    'import_container'
+                    'import_container',
+                    'import_child.cm_pi_master_for_buyer'
                 ])
                 ->whereHas('btb_master')
+                ->when($input['delivery_date'] != '', function (Builder $builder) use ($input){
+                    if ($input['delivery_date'] == 'already_delivered'){
+                        $builder->where('delivery', '<', date('Y-m-d'));
+                    }else if ($input['delivery_date'] == 'not_delivered'){
+                        $builder->where('delivery', '>=', date('Y-m-d'));
+                    }
+                })
                 ->get();
 
             return $this->makeBuyerWiseReport($import_master);
@@ -779,25 +873,6 @@ class ReportBuilderController extends Controller
 
     private function makeBuyerWiseReport($queryData)
     {
-        /*array:17 [
-            0 => "{"sl":1,"name":"file_no"}"
-            1 => "{"sl":2,"name":"bank"}"
-            2 => "{"sl":3,"name":"lc_number"}"
-            3 => "{"sl":4,"name":"supplier"}"
-            4 => "{"sl":5,"name":"consignment_value"}"
-            5 => "{"sl":6,"name":"item"}"
-            6 => "{"sl":7,"name":"pkg"}"
-            7 => "{"sl":8,"name":"mother_vessel"}"
-            8 => "{"sl":9,"name":"container_and_size"}"
-            9 => "{"sl":10,"name":"bl"}"
-            10 => "{"sl":11,"name":"bl_date"}"
-            11 => "{"sl":12,"name":"feeder_vessel"}"
-            12 => "{"sl":13,"name":"eta"}"
-            13 => "{"sl":14,"name":"outer"}"
-            14 => "{"sl":15,"name":"cbm"}"
-            15 => "{"sl":16,"name":"kg"}"
-            16 => "{"sl":17,"name":"document_dispatch"}"
-          ]*/
 
         $report_data = [];
         $buyer_ids = [];
@@ -809,7 +884,8 @@ class ReportBuilderController extends Controller
             }else{
                 $item = $item_array[0] == 1 ? 'Fab' : ($item_array[0] == 2 ? 'Acc' : '');
             }
-            $buyer_id = optional(optional(optional(optional($import_data->btb_master)->has_btb_child_pi)->first())->cm_pi_master)->mr_buyer_b_id;
+            /*$buyer_id = optional(optional(optional(optional($import_data->btb_master)->has_btb_child_pi)->first())->cm_pi_master)->mr_buyer_b_id;*/
+            $buyer_id = optional(optional(optional($import_data->import_child)->first())->cm_pi_master_for_buyer)->mr_buyer_b_id;
             $report_data[] = [
                 'buyer_id' => $buyer_id,
                 'file_no' => optional(optional($import_data->btb_master)->file)->file_no,
@@ -854,8 +930,14 @@ class ReportBuilderController extends Controller
             foreach ($epz_group as $import_data){
 
                 $epz_name = optional($epzs->where('id', $key)->first())->name ?? '';
-                $buyer_id = optional(optional(optional(optional($import_data->btb_master)->has_btb_child_pi)->first())->cm_pi_master)->mr_buyer_b_id;
-                $buyer_info = optional($buyers->where('b_id', $buyer_id))->first()->b_shortname??''; //optional(buyer_by_id()->get($buyer_id))->b_shortname;
+                /*$buyer_id = optional(optional(optional(optional($import_data->btb_master)->has_btb_child_pi)->first())->cm_pi_master)->mr_buyer_b_id;
+                $buyer_info = optional($buyers->where('b_id', $buyer_id))->first()->b_shortname??''; //optional(buyer_by_id()->get($buyer_id))->b_shortname;*/
+
+                $buyer_id = optional(optional(optional($import_data->import_child)->first())->cm_pi_master_for_buyer)->mr_buyer_b_id;
+                $buyer_info = optional($buyers->where('b_id', $buyer_id))->first()->b_shortname??'';
+
+
+
                 $fclInfo = ['LCL', 'FCL'];
                 $vesselBerth = $import_data->ship_mode_id == 3 ? Carbon::createFromDate($import_data->transp_doc_date) : Carbon::createFromDate($import_data->vsl_berth);
                 $today = Carbon::now();
@@ -904,8 +986,12 @@ class ReportBuilderController extends Controller
             foreach ($ship_mode_group as $import_data){
 
                 $shipping_mode_name = $ship_mode->where('id', $key)->first()->shipping_mode_name;
-                $buyer_id = optional(optional(optional(optional($import_data->btb_master)->has_btb_child_pi)->first())->cm_pi_master)->mr_buyer_b_id;
-                $buyer_info = optional($buyers->where('b_id', $buyer_id))->first()->b_shortname??''; //optional(buyer_by_id()->get($buyer_id))->b_shortname;
+                /*$buyer_id = optional(optional(optional(optional($import_data->btb_master)->has_btb_child_pi)->first())->cm_pi_master)->mr_buyer_b_id;
+                $buyer_info = optional($buyers->where('b_id', $buyer_id))->first()->b_shortname??''; //optional(buyer_by_id()->get($buyer_id))->b_shortname;*/
+
+                $buyer_id = optional(optional(optional($import_data->import_child)->first())->cm_pi_master_for_buyer)->mr_buyer_b_id;
+                $buyer_info = optional($buyers->where('b_id', $buyer_id))->first()->b_shortname??'';
+
                 $fclInfo = ['LCL', 'FCL'];
                 $vesselBerth = $import_data->ship_mode_id == 3 ? Carbon::createFromDate($import_data->transp_doc_date) : Carbon::createFromDate($import_data->vsl_berth);
                 $today = Carbon::now();
@@ -1944,21 +2030,6 @@ class ReportBuilderController extends Controller
             $oracle_po_orders = collect($received)->merge($transit);
             $oracle_po_orders = collect($oracle_po_orders)->merge($expected);
 
-            // $commercial_po_codes = [];
-            // $oracle_data = collect($oracle_po_orders)->pluck('fno_invno_invdt')->unique()->all();
-            // foreach ($oracle_data as $value) {
-            //     $po = collect($po_data)->where('fno_invno_invdt',$value);
-            //     if($po->count() > 0)
-            //     {
-            //         $poCode = $po->pluck('po_code')->filter()->unique()->values()->all();
-            //         if(count($poCode) > 0)
-            //         {
-            //             foreach ($poCode as $code) {
-            //                 $commercial_po_codes[] = $code;
-            //             }
-            //         }
-            //     }
-            // }
 
             $merchandise_po = $oracleDB->table('order_po_info as po')
             ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing','o.byr',
@@ -1985,25 +2056,6 @@ class ReportBuilderController extends Controller
 
             $taken = array_intersect(collect($merchandise_po)->pluck('po_code')->all(),$comm_po);
             $merchandise_po = collect($merchandise_po)->whereIn('po_code',$taken);
-
-
-            // $comm_po = oracle_db()->table('order_po_info as po')
-            // ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing','o.byr',
-            // DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
-            // DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
-            // ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
-            // ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
-            // // ->where('po.po_gdd','>=',$from_start_date)
-            // ->whereRaw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
-            // ->where('po.qty','<>',0)
-            // ->when(count($commercial_po_codes) > 0,function($q) use ($commercial_po_codes){
-            //     $q->whereNotIn('po_code',$commercial_po_codes);
-            // })
-            // // ->whereNotIn('po_code',collect($oracle_po_orders)->pluck('po_code')->filter()->unique()->all())
-            // // ->where('o.byr','LVI')
-            // ->get();
-
-
 
             $mr_order_entries = collect(DB::table('mr_order_entry as o')
             ->leftJoin('mr_order_bom_other_costing as bm','o.order_id','bm.mr_order_entry_order_id')
@@ -2312,15 +2364,41 @@ class ReportBuilderController extends Controller
         try {
             $po_no = $request->po_no;
             $oracleDB = oracle_db();
-            $merchandise_po = $oracleDB->table('order_po_info as po')
-            ->select('po.*','o.byr',
+            $merchandise_po = collect($oracleDB->table('order_po_info as po')
+            // $merchandise_po = collect(DB::connection('oracle')->table('order_po_info as po')
+            ->select('po.*','o.byr','order_color.color_code','order_color.qty as color_qty',DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(po.mbm_order, '_'), po.po_nbr), '_'),po.po_code) AS order_po_code"),
             DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
             DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
             ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
             ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
+            ->leftJoin('order_color', function($q) {
+                    $q->on('order_color.mbm_order', 'po.mbm_order')
+                      ->on('order_color.po_code','po.po_code');
+            })
             ->where('po.po_nbr','like',"%$po_no%")
-            ->get();
+            ->get())->groupBy('order_po_code')->map(function($q){
+                return collect($q)->groupBy('po_nbr')->map(function($p){
+                    $po = collect($p)->first();
+                    return (object)[
+                       "byr"=> $po->byr,
+                       "mbm_order"=> $po->mbm_order,
+                       "po_code"=> $po->po_code,
+                       "po_nbr"=> $po->po_nbr,
+                       "qty"=> $po->qty,
+                       "po_delivery_date"=> $po->po_delivery_date,
+                       "expected_date"=> $po->expected_date,
+                       "colors" => collect($p)->map(function($c){
+                            if($c->color_code){
+                                return (object)[
+                                    "color_code" => $c->color_code,
+                                    "color_qty" => $c->color_qty,
+                                ];
+                            }
 
+                       })->filter()->values()->all()
+                    ];
+                })->values()->all();
+            })->values()->all();
 
             $commercial_po = $oracleDB->table('EXPORT01B')
             ->leftJoin('mbm_order as o','EXPORT01B.mbm_order','o.mbm_order')

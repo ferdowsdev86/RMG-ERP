@@ -2,7 +2,9 @@
 
 namespace App\Models\Commercial\Import;
 
+use App\Models\Commercial\CmPiMaster;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ImportChild extends Model
 {
@@ -13,4 +15,9 @@ class ImportChild extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    public function cm_pi_master_for_buyer(): BelongsTo
+    {
+        return $this->belongsTo(CmPiMaster::class, 'cm_pi_master_id', 'id')->select(['id', 'mr_buyer_b_id']);
+    }
 }

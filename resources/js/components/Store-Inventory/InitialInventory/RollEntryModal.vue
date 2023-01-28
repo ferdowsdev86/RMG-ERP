@@ -59,7 +59,7 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        <tr v-for="(roll,i) in item.rolls" :key="i" >
+                                                        <tr v-for="(roll,i) in item.rolls" :key="item.color.clr_name+'_'+i" >
                                                             <td class="text-center">
                                                                 {{ i + 1 }}
                                                             </td>

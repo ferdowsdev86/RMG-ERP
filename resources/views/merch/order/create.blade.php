@@ -57,11 +57,12 @@
 		                                	@else
 		                                    {{ Form::select('stl_id', [Request::get('stl_id') => Request::get('stl_id')], Request::get('stl_id'), ['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=> 'bulk-style-no no-select ','style', 'required'=>'required']) }}
 		                                    @endif --}}
-		                                    @php
+		                                    
+		                                  @if(isset($style) && $style != null)
+		                                  	@php
 		                                		$seName = $season[$style->mr_season_se_id]->se_name??'';
 		                                		$stlInfo = $style->stl_no.' - '.$seName.'-'.$style->stl_year;
 		                                	@endphp
-		                                  @if(isset($style) && $style != null)
 		                                	{{ Form::select('stl_id', [$style->stl_id=>$stlInfo], $style->stl_id, ['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=> 'bulk-style-no no-select ','style', 'required'=>'required']) }}
 		                                	@else
 		                                    {{ Form::select('stl_id', [Request::get('stl_id') => Request::get('stl_id')], Request::get('stl_id'), ['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=> 'bulk-style-no no-select ','style', 'required'=>'required']) }}

@@ -34,7 +34,6 @@ class ReportBuilderController extends Controller
         $data['erp_banks'] = DB::table('bank')->select('id','bank_name')->get();
         $data['export_master'] = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
         $data['lc_no'] = DB::table('mbmcomm.btb_master')->select('lc_number','id')->whereNotNull('lc_number')->get();
-
         $data['erp_files'] = DB::table('cm_file')->select('id','file_no')->get();
         $data['from_month_year'] = date('Y-m').'-01';
         $to_month_year   = date("Y-m-d", strtotime("110 DAYS", strtotime($data['from_month_year'])));
@@ -42,7 +41,7 @@ class ReportBuilderController extends Controller
         $date->modify('last day of this month');
         $data['to_month_year'] = $date->format('Y-m-d');
         $oracleDB = oracle_db();
-        
+
         $data['oracle_files']  = $oracleDB->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
         $data['banks'] = $oracleDB->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
 

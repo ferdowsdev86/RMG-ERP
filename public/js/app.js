@@ -52816,10 +52816,10 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("The pi consumption can't exceed the booking unit consumption!", 'error');
         flag = 1;
       }
-      if (this.priceFlag) {
-        $.notify("The pi price can't exceed the booking unit price!", 'error');
-        flag = 1;
-      }
+      // if (this.priceFlag) {
+      //     $.notify("The pi price can't exceed the booking unit price!", 'error');
+      //     flag = 1;
+      // }
       // if (this.qtyFlag || (parseInt(Math.round(this.totalPiQty)) > parseInt(this.totalBookingQty))) {
       //     $.notify("The pi qty can't exceed the booking qty!", 'error');
       //     flag = 1;

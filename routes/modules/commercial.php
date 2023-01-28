@@ -81,6 +81,7 @@ Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Comm
     Route::get('getCountryWisePortData', 'ChalanController@getCountryWisePortData');
     Route::get('getPiInformation', 'ChalanController@getPiInformation');
     Route::get('list', 'ChalanController@showList');
+    Route::get('list-data-get', 'ChalanController@listDataGet');
     Route::get('sg-letter/{id}', 'ChalanController@sgLetter');
     Route::get('ib-letter/{id}', 'ChalanController@ibLetter');
     Route::get('sobg-letter/{id}', 'ChalanController@sobgLetter');

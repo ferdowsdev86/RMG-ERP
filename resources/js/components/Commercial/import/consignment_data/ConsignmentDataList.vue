@@ -1,266 +1,36 @@
 <template>
-    <div class="panel panel-info">
-        <div class="panel-body">
-            <div class="col-md-12 text-right">
-                <a class="btn btn-primary btn-sm" :href="`entry`" >
-                    <i class="las la-plus-circle"></i> Add New
-                </a>
+    <div>
+        <div class="panel panel-info">
+            <div class="panel-body">
+                <div class="col-md-12 text-right">
+                    <a class="btn btn-primary btn-sm" :href="`entry`" >
+                        <i class="las la-plus-circle"></i> Add New
+                    </a>
+                </div>
+                <app-datatable :options="options" />
             </div>
-            <v-app>
-                <v-main>
-                    <v-row>
-                        <v-col>
-                            <div class="panel-heading">
-                                <v-card-title class="custom-header">
-                                    Consignment List
-                                    <v-spacer></v-spacer>
-                                    <v-text-field class="search-modify" @input="storeSearchValue" v-model="search"
-                                        append-icon="mdi-magnify" label="Search" single-line
-                                        hide-details></v-text-field>
-                                </v-card-title>
-                            </div>
-                            <div class="panel-body">
-                                <v-data-table :headers="headers" :items="filteredData" @dblclick:row="rowClick"
-                                    :items-per-page="10" :search="search" class="elevation-2" :item-class="rowClass">
-                                    <template #item.index="{ item }">
-                                        {{ tableData.indexOf(item) + 1 }}
-                                    </template>
-                                    <template v-slot:header.lc_number="{ header }">
-                                        {{ header.text }}
-                                        <v-menu offset-y :close-on-content-click="false">
-                                            <template v-slot:activator="{ on, attrs }">
-                                                <v-btn icon v-bind="attrs" v-on="on">
-                                                    <v-icon small :color="filterIlcNbrInput ? '#089bab' : ''">
-                                                        mdi-filter
-                                                    </v-icon>
-                                                </v-btn>
-                                            </template>
-                                            <div style="background-color: white; width: 280px;">
-                                                <v-text-field v-model="filterIlcNbrInput" autofocus class="pa-4"
-                                                    type="text" label="Enter the search term"></v-text-field>
-                                                <v-btn @click="filterIlcNbrInput = ''" small text color="primary"
-                                                    class="ml-2 mb-2">Clean</v-btn>
-                                            </div>
-                                        </v-menu>
-                                    </template>
-
-                                    <template v-slot:item.actions="{ item }">
-                                        <div class="btn-group">
-                                            <a type="button" class="action-btn dropdown-toggle" data-toggle="dropdown"
-                                                aria-haspopup="true" aria-expanded="false" title="Action">
-                                                <i class="las la-cog action-icon-group"></i>
-                                            </a>
-                                            <div class="dropdown-menu"
-                                                style=" position: absolute;  will-change: transform; top: -15px; left: 0px; transform: translate3d( -150px, -52px, 0px  ); ">
-                                                <a type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip" data-placement="top" title="Consignment View"
-                                                    :href="`view/${item.id}`" ><i
-                                                        class="ace-icon fa fa-eye bigger-120"></i>
-                                                    <span class="text-black">View</span>
-                                                </a>
-                                                <a type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip" data-placement="top" title="Consignment Edit"
-                                                    :href="`edit/${item.id}`" ><i
-                                                        class="ace-icon fa fa-pencil bigger-120"></i>
-                                                    <span class="text-black">Edit</span>
-                                                </a>
-                                                <a type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip" data-placement="top"
-                                                    title="Consignment on High Seas"
-                                                    :href="`/comm/import/import-data-update/consignment/seas/${item.id}`"
-                                                    >
-                                                    <i
-                                                        class="btn btn-xs btn-success text-white ace-icon fa fa-pencil bigger-120"></i>
-                                                    <span class="text-black">Consignment on High Seas</span>
-                                                </a>
-                                                <a type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip" data-placement="top"
-                                                    :title="item.vsl_berth ? 'Consignment on Port' : 'Insert vsl berth first'"
-                                                    :href="item.vsl_berth ? `/comm/import/import-data-update/consignment/port/${item.id}` : '#'"
-                                                    >
-                                                    <i class="btn btn-xs  text-white ace-icon fa fa-pencil bigger-120"
-                                                        :class="item.vsl_berth ? 'btn-primary' : 'btn-secondary'"></i>
-                                                    <span class="text-black">Consignment on Port</span>
-                                                </a>
-                                                <a type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip" data-placement="top"
-                                                    title="High Seas/Port View"
-                                                    :href="`/comm/import/import-data-update/consignment/view/${item.id}`"
-                                                    >
-                                                    <i
-                                                        class="btn btn-xs btn-warning text-white ace-icon fa fa-eye bigger-120"></i>
-                                                    <span class="text-black">High Seas/Port View</span>
-                                                </a>
-                                                <a type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip" data-placement="top"
-                                                    title="Original Document Latter"
-                                                    @click="viewOriginalDocument(item)"><i
-                                                        class="text-warning fa fa-file bigger-120"></i>
-                                                    <span class="text-black">Original Document</span>
-                                                </a>
-                                                <a type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip" data-placement="top" title="LTR"
-                                                    @click="viewLtrDocument(item)"><i
-                                                        class="text-warning fa fa-file bigger-120"></i>
-                                                    <span class="text-black">LTR</span>
-                                                </a>
-                                                <a type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip" data-placement="top"
-                                                    :title="item.cnf_agent_child_id && item.document_dsp ? 'C&F Forwarding Latter' : 'Insert C&F agent and dispatch DT first'"
-                                                    @click="viewCFForwardingDocument(item)"><i
-                                                        class="fa fa-file bigger-120"
-                                                        :class="item.cnf_agent_child_id && item.document_dsp ? 'text-warning' : 'text-muted'"></i>
-                                                    <span class="text-black">C&amp;F Forwarding
-                                                        Document</span>
-                                                </a>
-                                                <a type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip" data-placement="top"
-                                                    title="Original Document Latter"
-                                                    @click="viewFreightCertificateDocument(item)"><i
-                                                        class="text-warning fa fa-file bigger-120"></i>
-                                                    <span class="text-black">Freight
-                                                        Certificate</span>
-                                                </a>
-
-                                                <a type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip" data-placement="top"
-                                                    title="Shipping Guarantee Latter"
-                                                    @click="viewShippingGuarantee(item)">
-                                                    <i class="text-warning fa fa-file bigger-120"></i>
-                                                    <span class="text-black">Shipping
-                                                        Guarantee</span>
-                                                </a>
-                                                <a type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip" data-placement="top"
-                                                    title="Indemnity Bonds Latter" @click="viewIndemnityBonds(item)">
-                                                    <i class="text-warning fa fa-file bigger-120"></i>
-                                                    <span class="text-black">Indemnity Bonds</span>
-                                                </a>
-                                                <a type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip" data-placement="top"
-                                                    title="Submission of Bank Guarantee"
-                                                    @click="dialog = true; selectedItemForSubmission = item;">
-                                                    <i class="text-warning fa fa-file bigger-120"></i>
-                                                    <span class="text-black">Submission of Bank Guarantee</span>
-                                                </a>
-                                                <a type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip" data-placement="top"
-                                                    title="Indemnity for Shipping Guarantee"
-                                                    @click="viewIndemnityForShippingGuarantee(item)">
-                                                    <i class="text-warning fa fa-file bigger-120"></i>
-                                                    <span class="text-black">Indemnity for Shipping Guarantee</span>
-                                                </a>
-                                                <a type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip" data-placement="top"
-                                                    title="Inspection Certificate"
-                                                    @click="viewInspectionCertificate(item)">
-                                                    <i class="text-warning fa fa-file bigger-120"></i>
-                                                    <span class="text-black">Inspection Certificate</span>
-                                                </a>
-                                                <a type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip" data-placement="top"
-                                                    title="Freight Charges Certificate"
-                                                    @click="viewFreightchargesCertificate(item)">
-                                                    <i class="text-warning fa fa-file bigger-120"></i>
-                                                    <span class="text-black">Freight Charges
-                                                        Certificate</span>
-                                                </a>
-                                                <a type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip" data-placement="top" title="Assessment
-                                                            Purpose Latter" @click="viewAssessmentPurpose(item)">
-                                                    <i class="text-warning fa fa-file bigger-120"></i>
-                                                    <span class="text-black">Assessment Purpose</span>
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </template>
-                                </v-data-table>
-                            </div>
-                        </v-col>
-                    </v-row>
-                </v-main>
-                <!-- Submission of bank Guarantee modal -->
-                <v-dialog v-model="dialog" persistent max-width="500px">
-                    <v-card>
-                        <v-card-title class="modal-card-title">
-                            <h6 class="font-weight-bold modal-h4 text-center">
-                                Submission of bank Guarantee
-                            </h6>
-                        </v-card-title>
-
-                        <v-card-text class="card-padding">
-                            <v-container>
-                                <div class="row">
-                                    <div class="col-6">
-                                        <div class="form-group has-float-label">
-                                            <input type="text" id="attn" v-model="submissionOfBankGuaranteeInput.attn"
-                                                class="form-control" autocomplete="off" />
-                                            <label for="attn">ATTN</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-6">
-                                        <div class="form-group has-required has-float-label">
-                                            <v-select class="select-data" v-model="submissionOfBankGuaranteeInput.type"
-                                                :options="['RELEASED', 'CANCELED',]" placeholder="Choose Type...">
-                                            </v-select>
-
-                                            <label for="type"> Type </label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </v-container>
-                        </v-card-text>
-                        <v-card-actions>
-                            <v-spacer></v-spacer>
-                            <v-btn color="blue darken-1" text @click="dialog = false">
-                                Close
-                            </v-btn>
-                            <v-btn color="blue darken-1" style="color: white" @click="viewSubmissionOfBankGuarantee()">
-                                Done
-                            </v-btn>
-                        </v-card-actions>
-                    </v-card>
-                </v-dialog>
-                <!-- Submission of bank Guarantee modal -->
-            </v-app>
+            <ShippingGuaranteeModal v-if="ShippingGuaranteeModal" :item="viewShippingGuaranteeData"
+                                    @hideModal="ShippingGuaranteeModal = false" />
+            <IndemnityBondsModal v-if="IndemnityBondsModal" :item="viewIndemnityBondsData"
+                                 @hideModal="IndemnityBondsModal = false" />
+            <SubmissionOfBankGuaranteeModal v-if="SubmissionOfBankGuaranteeModal" :item="viewSubmissionOfBankGuaranteeData"
+                                            :inputData="submissionOfBankGuaranteeInput" @hideModal="SubmissionOfBankGuaranteeModal = false" />
+            <IndemnityForShippingGuaranteeModal v-if="IndemnityForShippingGuaranteeModal"
+                                                :item="viewIndemnityForShippingGuaranteeData" @hideModal="IndemnityForShippingGuaranteeModal = false" />
+            <InspectionCertificateModal v-if="InspectionCertificateModal" :item="viewInspectionCertificateData"
+                                        @hideModal="InspectionCertificateModal = false" />
+            <freightchargesCertificateModal v-if="freightchargesCertificateModal" :item="viewFreightchargesCertificateData"
+                                            @hideModal="freightchargesCertificateModal = false" />
+            <FreightCertificate v-if="freightCertificateModal" :item="freightCertificateData"
+                                @hideModal="freightCertificateModal = false" />
+            <CFForwardingDocument v-if="cfForwardingModal" :item="cfForwardingData"
+                                  @hideModal="cfForwardingModal = false" />
+            <OriginalDocumentModal v-if="originalDocumentModal" :item="viewOriginalDocumentData"
+                                   @hideModal="originalDocumentModal = false" />
+            <LtrDocumentModal v-if="ltrDocumentModal" :item="viewLtrDocumentData" @hideModal="ltrDocumentModal = false" />
+            <AssessmentPurposeModal v-if="assessmentPurposeModal" :item="viewAssessmentPurposeData"
+                                    @hideModal="assessmentPurposeModal = false" />
         </div>
-        <ShippingGuaranteeModal v-if="ShippingGuaranteeModal" :item="viewShippingGuaranteeData"
-            @hideModal="ShippingGuaranteeModal = false" />
-        <IndemnityBondsModal v-if="IndemnityBondsModal" :item="viewIndemnityBondsData"
-            @hideModal="IndemnityBondsModal = false" />
-        <SubmissionOfBankGuaranteeModal v-if="SubmissionOfBankGuaranteeModal" :item="viewSubmissionOfBankGuaranteeData"
-            :inputData="submissionOfBankGuaranteeInput" @hideModal="SubmissionOfBankGuaranteeModal = false" />
-        <IndemnityForShippingGuaranteeModal v-if="IndemnityForShippingGuaranteeModal"
-            :item="viewIndemnityForShippingGuaranteeData" @hideModal="IndemnityForShippingGuaranteeModal = false" />
-        <InspectionCertificateModal v-if="InspectionCertificateModal" :item="viewInspectionCertificateData"
-            @hideModal="InspectionCertificateModal = false" />
-        <freightchargesCertificateModal v-if="freightchargesCertificateModal" :item="viewFreightchargesCertificateData"
-            @hideModal="freightchargesCertificateModal = false" />
-        <FreightCertificate v-if="freightCertificateModal" :item="freightCertificateData"
-            @hideModal="freightCertificateModal = false" />
-        <CFForwardingDocument v-if="cfForwardingModal" :item="cfForwardingData"
-            @hideModal="cfForwardingModal = false" />
-        <OriginalDocumentModal v-if="originalDocumentModal" :item="viewOriginalDocumentData"
-            @hideModal="originalDocumentModal = false" />
-        <LtrDocumentModal v-if="ltrDocumentModal" :item="viewLtrDocumentData" @hideModal="ltrDocumentModal = false" />
-        <AssessmentPurposeModal v-if="assessmentPurposeModal" :item="viewAssessmentPurposeData"
-            @hideModal="assessmentPurposeModal = false" />
     </div>
 </template>
 
@@ -296,7 +66,6 @@ export default {
         return {
             dialog: false,
             filterIlcNbrInput: "",
-            search: JSON.parse(localStorage.getItem('search')),
             ShippingGuaranteeModal: false,
             IndemnityBondsModal: false,
             SubmissionOfBankGuaranteeModal: false,
@@ -324,420 +93,199 @@ export default {
                 attn: "",
                 type: "",
             },
-            headers: [
-                {
-                    text: "SL",
-                    align: "center",
-                    sortable: false,
-                    value: "index",
-                    // width: "7px",
-                    divider: true,
-                    class: "custom-header",
+
+            dataUrl: "/commercial/import/local_chalan/list-data-get",
+            options: {
+                loader: false,
+                title: 'Custom Datatable',
+                responseData: [],
+                columns: [
+                    {
+                        title: 'SL',
+                        type: 'sl',
+                        isVisible: false,
+                        orderable:false
+                    },
+                    {
+                        title: 'File No',
+                        type: 'text',
+                        key: 'file_no',
+                        isVisible: true,
+                        orderable:true
+                    },
+                    {
+                        title: 'ILC No',
+                        type: 'text',
+                        key: 'lc_number',
+                        isVisible: true,
+                        orderable:true
+                    },
+                    {
+                        title: 'Type',
+                        type: 'text',
+                        key: 'lc_status',
+                        isVisible: true,
+                        orderable:false,
+                    },
+                    {
+                        title: 'Ship Mode',
+                        type: 'text',
+                        key: 'shipping_mode_name',
+                        isVisible: true,
+                        orderable:true,
+                    },
+                    {
+                        title: 'S. G. Invoice No',
+                        type: 'text',
+                        key: 'imp_code',
+                        isVisible: true,
+                        orderable:false,
+                    },
+                    {
+                        title: 'Invoice No',
+                        type: 'text',
+                        key: 'inv_no',
+                        isVisible: true,
+                        orderable:false,
+                    },
+                    {
+                        title: 'BL No',
+                        type: 'text',
+                        key: 'transp_doc_no1',
+                        isVisible: true,
+                        orderable:true,
+                    },
+                    {
+                        title: 'House BL',
+                        type: 'text',
+                        key: 'transp_doc_no2',
+                        isVisible: true,
+                        orderable:true,
+                    },
+                    {
+                        title: 'BL Date',
+                        type: 'text',
+                        key: 'transp_doc_date',
+                        isVisible: true,
+                        orderable:true,
+                    },
+                    {
+                        title: 'pkg',
+                        type: 'text',
+                        key: 'package',
+                        isVisible: true,
+                        orderable:true,
+                    },
+                    {
+                        title: 'Value',
+                        type: 'text',
+                        key: 'pkg_value',
+                        isVisible: true,
+                        orderable:true,
+                    },
+                    {
+                        title: 'Bill Of Entry Bank Sub Date',
+                        type: 'text',
+                        key: 'control_bank_sub_date',
+                        isVisible: true,
+                        orderable:true,
+                    },
+                    {
+                        title: 'Delivery Date',
+                        type: 'text',
+                        key: 'delivery',
+                        isVisible: true,
+                        orderable:true,
+                    },
+                    {
+                        title: 'Supplier',
+                        type: 'text',
+                        key: 'sup_name',
+                        isVisible: true,
+                        orderable:true,
+                    },
+                    {
+                        title: 'Action',
+                        type: 'action',
+                        key: 'actions',
+                        isVisible: true,
+                        orderable:false,
+                        componentName: 'consignment-action'
+                    }
+                ],
+                meta: {},
+                links: {},
+                request: {
+                    per_page: 30,
+                    search: "",
+                    orderBy: "",
+                    orderDir: ""
                 },
-                {
-                    text: "File No",
-                    value: "file_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
+                exports: {
+                    csv: '/export-csv',
+                    excel: '/export-excel',
+                    pdf: '/export-pdf',
+                    print: '/export-print',
                 },
-                {
-                    text: "ILC No",
-                    value: "lc_number",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
+                filter:{
+                    department_id:'',
+                    designation_id:'',
+                    section_id:'',
+                    line_id:'',
+                    name:'',
+                    contact:'',
+                    status: 1,
                 },
-                {
-                    text: "Type",
-                    value: "lc_status",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Ship Mode",
-                    value: "shipping_mode_name",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "S. G. Invoice No",
-                    value: "imp_code",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Invoice No",
-                    value: "inv_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-                // {
-                //     text: "Country",
-                //     value: "cnt_name",
-                //     align: "center",
-                //     // width: "20%",
-                //     filterable: true,
-                //     divider: true,
-                // },
-                // {
-                //     text: "Port",
-                //     value: "port_name",
-                //     align: "center",
-                //     // width: "25%",
-                //     filterable: true,
-                //     divider: true,
-                // },
-                // {
-                //     text: "Ship Mode",
-                //     value: "shipping_mode_name",
-                //     align: "center",
-                //     // width: "25%",
-                //     filterable: true,
-                //     divider: true,
-                // },
-                // {
-                //     text: "Ship. Co",
-                //     value: "shipping_company_name",
-                //     align: "center",
-                //     // width: "25%",
-                //     filterable: true,
-                //     divider: true,
-                // },
-                // {
-                //     text: "Freight",
-                //     value: "freight",
-                //     align: "center",
-                //     // width: "25%",
-                //     filterable: true,
-                //     divider: true,
-                // },
-                {
-                    text: "BL No",
-                    value: "transp_doc_no1",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "House BL",
-                    value: "transp_doc_no2",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "BL Date",
-                    value: "transp_doc_date",
-                    align: "center",
-                    width: "105px",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "pkg",
-                    value: "package",
-                    align: "center",
-                    // width: "60px",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Value",
-                    value: "pkg_value",
-                    align: "center",
-                    // width: "105px",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Bill Of Entry Bank Sub Date",
-                    value: "control_bank_sub_date",
-                    align: "center",
-                    width: "105px",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Delivery Date",
-                    value: "delivery",
-                    align: "center",
-                    width: "105px",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Supplier",
-                    value: "sup_name",
-                    align: "center",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Actions",
-                    value: "actions",
-                    // width: "100px",
-                    align: "center",
-                    sortable: false,
-                    divider: true,
-                },
-            ],
-            tableData: [],
-        };
+            },
+        }
     },
-
-    props: ["data"],
-
-    mounted() { },
-    created() {
-        this.tableData = this.data;
+    mounted() {
+        this.getListData()
     },
-    computed: {
-        filteredData() {
-            let conditions = [];
-
-            if (this.filterIlcNbrInput) {
-                conditions.push(this.filterIlcNbr);
-            }
-            if (this.filterItemNameInput) {
-                conditions.push(this.filterItemName);
-            }
-            if (this.filterItemCodeInput) {
-                conditions.push(this.filterItemCode);
-            }
-            if (this.filterDescriptionInput) {
-                conditions.push(this.filterDescription);
-            }
-
-            if (conditions.length > 0) {
-                return this.tableData.filter((data) => {
-                    return conditions.every((condition) => {
-                        return condition(data);
-                    });
-                });
-            }
-
-            return this.tableData;
+    watch:{
+        "options.filter.department_id" : function (){
+            this.getListData()
+        },
+        "options.filter.designation_id" : function (){
+            this.getListData()
+        },
+        "options.filter.section_id" : function (){
+            this.getListData()
+        },
+        "options.filter.line_id" : function (){
+            this.getListData()
+        },
+        "options.filter.name" : function (){
+            this.getListData()
+        },
+        "options.filter.contact" : function (){
+            this.getListData()
+        },
+        "options.filter.status" : function (){
+            this.getListData()
         },
     },
     methods: {
-        storeSearchValue() {
-            localStorage.setItem('search', JSON.stringify(this.search))
+        async getListData(url) {
+            this.options.loader = true
+            this.options.responseData = [];
+            this.options.meta = {};
+            this.options.links = {};
+            await axios.get(url ?? this.dataUrl, {params: Object.assign(this.options.request, this.options.filter)})
+                .then(res => {
+                    this.options.responseData = res.data.data
+                    this.options.links = res.data.links
+                    this.options.meta = res.data.meta
+                    this.options.loader = false
+                })
+                .catch(err => {
+                    console.log(err)
+                })
         },
-        filterIlcNbr(item) {
-            return item.lc_number
-                ?.toLowerCase()
-                .includes(this.filterIlcNbrInput.toLowerCase());
-        },
-        viewShippingGuarantee(data) {
-            this.viewShippingGuaranteeData = [];
-            try {
-                axios
-                    .get("/commercial/import/local_chalan/sg-letter/" + data.id)
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.viewShippingGuaranteeData = response.data;
-                            this.ShippingGuaranteeModal = true;
-                        }
-                    });
-            } catch (e) {
-                console.log(e);
-            }
-        },
-        viewIndemnityBonds(data) {
-            this.viewIndemnityBondsData = [];
-            try {
-                axios
-                    .get("/commercial/import/local_chalan/ib-letter/" + data.id)
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.viewIndemnityBondsData = response.data;
-                            this.IndemnityBondsModal = true;
-                        }
-                    });
-            } catch (e) {
-                console.log(e);
-            }
-        },
-        viewSubmissionOfBankGuarantee() {
-            let data = this.selectedItemForSubmission;
-            this.viewSubmissionOfBankGuaranteeData = [];
-            try {
-                axios
-                    .get(
-                        "/commercial/import/local_chalan/sobg-letter/" + data.id
-                    )
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.viewSubmissionOfBankGuaranteeData =
-                                response.data;
-                            this.dialog = false;
-                            this.SubmissionOfBankGuaranteeModal = true;
-                        }
-                    });
-            } catch (e) {
-                console.log(e);
-            }
-        },
-        viewIndemnityForShippingGuarantee(data) {
-            this.viewIndemnityForShippingGuaranteeData = [];
-            try {
-                axios
-                    .get(
-                        "/commercial/import/local_chalan/ifsg-letter/" + data.id
-                    )
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.viewIndemnityForShippingGuaranteeData =
-                                response.data;
-                            this.IndemnityForShippingGuaranteeModal = true;
-                        }
-                    });
-            } catch (e) {
-                console.log(e);
-            }
-        },
-        viewInspectionCertificate(data) {
-            this.viewInspectionCertificateData = [];
-            try {
-                axios
-                    .get("/commercial/import/local_chalan/ic-letter/" + data.id)
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.viewInspectionCertificateData = response.data;
-                            this.InspectionCertificateModal = true;
-                        }
-                    });
-            } catch (e) {
-                console.log(e);
-            }
-        },
-        viewFreightchargesCertificate(data) {
-            this.viewFreightchargesCertificateData = [];
-            try {
-                axios
-                    .get(
-                        "/commercial/import/local_chalan/fcc-letter/" + data.id
-                    )
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.viewFreightchargesCertificateData =
-                                response.data;
-                            this.freightchargesCertificateModal = true;
-                        }
-                    });
-            } catch (e) {
-                console.log(e);
-            }
-        },
-        viewOriginalDocument(data) {
-            this.viewOriginalDocumentData = [];
-            try {
-                axios
-                    .get("/commercial/import/local_chalan/sg-letter/" + data.id)
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.viewOriginalDocumentData = response.data;
-                            this.originalDocumentModal = true;
-                        }
-                    });
-            } catch (e) {
-                console.log(e);
-            }
-        },
-        viewLtrDocument(data) {
-            this.viewLtrDocumentData = [];
-            try {
-                axios
-                    .get("/commercial/import/local_chalan/sg-letter/" + data.id)
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.viewLtrDocumentData = response.data;
-                            this.ltrDocumentModal = true;
-                        }
-                    });
-            } catch (e) {
-                console.log(e);
-            }
-        },
-        viewCFForwardingDocument(data) {
-            if (data.cnf_agent_child_id && data.document_dsp) {
-                this.cfForwardingData = [];
-                try {
-                    axios
-                        .get(
-                            "/commercial/import/local_chalan/cf-forwarding/" +
-                            data.id
-                        )
-                        .then((response) => {
-                            if (response.data.type === "success") {
-                                this.cfForwardingData = response.data;
-                                this.cfForwardingModal = true;
-                            }
-                        });
-                } catch (e) {
-                    console.log(e);
-                }
-            } else {
-                if (!data.cnf_agent_child_id) {
-                    $.notify("Insert C&F agent on High Seas stage!", "error");
-                }
-
-                if (!data.document_dsp) {
-                    $.notify("Insert Document dispatch DT on Port Stage!", "error");
-                }
-            }
-        },
-        viewFreightCertificateDocument(data) {
-            this.freightCertificateData = [];
-            try {
-                axios
-                    .get("/commercial/import/local_chalan/sg-letter/" + data.id)
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.freightCertificateData = response.data;
-                            this.freightCertificateModal = true;
-                        }
-                    });
-            } catch (e) {
-                console.log(e);
-            }
-        },
-        viewAssessmentPurpose(data) {
-            this.viewAssessmentPurposeData = [];
-            try {
-                axios
-                    .get("/commercial/import/local_chalan/sg-letter/" + data.id)
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.viewAssessmentPurposeData = response.data;
-                            this.assessmentPurposeModal = true;
-                        }
-                    });
-            } catch (e) {
-                console.log(e);
-            }
-        },
-        rowClick(cellData, item) {
-            window.location.href = window.location.origin + '/commercial/import/local_chalan/view/' + item.item.id;
-        },
-        rowClass(cellData) {
-            if (cellData.delivery != null) {
-                return 'consignment-delivery-date';
-            }
-
+        setOrderable(orderBy, orderDir) {
+            this.options.request.orderBy = orderBy;
+            this.options.request.orderDir = orderDir;
+            this.getListData()
         }
     },
 };

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Commercial\Import\ChalanData;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Commercial\ConsignmentListDataTableCollection;
 use App\Models\Commercial\Port;
 use App\Models\Commercial\Setup\Epz;
 use App\Models\Commercial\Setup\ShippingCompany;
@@ -412,6 +413,34 @@ class ChalanController extends Controller
             ->get();
 
         return view('commercial/import/local_chalan/local_chalan_list', compact('data'));
+    }
+
+    public function listDataGet(Request $request)
+    {
+        $data = DB::table('mbmcomm.import_master AS a')
+            ->select('a.*', 'b.lc_number', 'b.lc_status', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
+            ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+            ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
+            ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
+            ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+            ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+            ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
+            ->leftjoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
+            ->orderByDesc('a.id')
+            ->get();
+
+
+        $formateData = [];
+        foreach ($data as $d){
+            $formateData [] = (array)$d;
+        }
+
+        $data = collect($formateData)->paginate($request->per_page);
+
+//         dd($data);
+//        return data_for_datatable($data, $actions);
+        return new ConsignmentListDataTableCollection($data, []);
     }
 
     //get Import Data List Data

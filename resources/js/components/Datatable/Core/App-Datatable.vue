@@ -1,7 +1,8 @@
 <template>
-    <div class="col-sm-12">
-        <div class="panel">
-            <div class="panel-body">
+<!--    <div class="col-sm-12">-->
+<!--        <div class="panel">-->
+<!--            <div class="panel-body">-->
+            <div>
                 <div class="row">
                     <div class="col-sm-12 col-md-10">
                         <div class="btn-group" role="group">
@@ -242,8 +243,10 @@
                     </div>
                 </template>
             </div>
-        </div>
-    </div>
+
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
 </template>
 
 <script>

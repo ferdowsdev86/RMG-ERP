@@ -10,7 +10,7 @@ class ImportDueMonitoringController extends Controller
 {
     public function index()
     {
-    	 $DueData=DB::connection('oracle')
+    	 $DueData=oracle_db()
     	          ->select(
     	          	      DB::raw("SELECT DISTINCT  FNO, BYR, ILC_NBR, 
 									a.SUPPLIER, ITEM, SUM(FAB_QTY) FAB_QTY, SUM(PKG)PKG, CCS6, 

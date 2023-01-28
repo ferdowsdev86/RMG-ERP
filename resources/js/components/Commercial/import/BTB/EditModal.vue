@@ -32,7 +32,7 @@
                                                   </div>
                                                   <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                       <div class="form-group has-required has-float-label">
-                                                          <v-select v-model="fields.lc_status" :options="lcStatus" @input="setInsuranceCompanyInfo" label="value" :reduce="status=>status.key" placeholder="Select L/C Status">
+                                                          <v-select v-model="fields.lc_status" :options="lcStatus" label="value" :reduce="status=>status.key" placeholder="Select L/C Status">
 
                                                           </v-select>
                                                           <label for="file_no" >L/C Status</label>
@@ -178,18 +178,14 @@
                                                           <label for="close_date" >File Close Date</label>
                                                       </div>
                                                   </div>
-                                                  <div class="col-md-3 px-1 py-0 pb-3">
-                                                      <div class="form-group has-float-label">
-                                                          <input type="text" id="insurance_company" class="form-control" v-model="fields.insurance_company" autocomplete="off" />
-                                                          <label for="insurance_company" >Insurance Company</label>
-                                                      </div>
-                                                  </div>
-                                                  <div class="col-md-7 px-1 py-0 pb-3">
-                                                      <div class="form-group has-float-label">
-                                                          <input type="text" id="insurance_company_address" class="form-control" v-model="fields.insurance_company_address" autocomplete="off" />
-                                                          <label for="insurance_company_address" >Insurance Company Address</label>
-                                                      </div>
-                                                  </div>
+                                                  <div class="col-md-4 px-1 py-0 pb-3">
+                                                        <div class="form-group has-float-label">
+                                                            <v-select v-model="fields.insurance_company_id" :options="insurance_companies" label="company_name" :reduce="company=>company.id" id="insurance_company_id">
+                                                            </v-select>
+                                                            <label for="insurance_company_id" >Insurance Company</label>
+                                                            <small v-if="errors.insurance_company_id" class="text-danger">{{ errors.insurance_company_id[0] }}</small>
+                                                        </div>
+                                                    </div>
                                               </div>
                                           </div>
                                       </div>
@@ -675,7 +671,7 @@
   <script>
     export default {
         name:"EditModal",
-        props:['item','amend_currencies','btb_from_dates','lc_types','index'],
+        props:['item','amend_currencies','btb_from_dates','lc_types','index','insurance_companies'],
         data(){
             return {
                 editRowDataModal:false,
@@ -720,8 +716,7 @@
                     cancel_amount:"",
                     cancel_date:"",
                     close_date:"",
-                    insurance_company:"",
-                    insurance_company_address:"",
+                    insurance_company_id:"",
                     btb_child:[{
                         id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
                         amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
@@ -786,9 +781,7 @@
             this.fields.lc_clause_charge= this.item.lc_clause_charge;
             this.fields.dc_amendment_charge= this.item.dc_amendment_charge;
             this.fields.minimum_charge = this.item.minimum_charge;
-            this.fields.insurance_company=this.item.insurance_company;
-            this.fields.insurance_company_address=this.item.insurance_company_address;
-            this.setInsuranceCompanyInfo();
+            this.fields.insurance_company_id=parseInt(this.item.insurance_company_id);
         },
         computed:{
             piList() {
@@ -810,17 +803,7 @@
             }
         },
         methods:{
-            setInsuranceCompanyInfo()
-            {
-                if(this.fields.lc_status === "Foreign")
-                {
-                    this.fields.insurance_company = "SONAR BANGLA INSURANCE LIMITED";
-                    this.fields.insurance_company_address = "Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000";
-                }else{
-                    this.fields.insurance_company = "";
-                    this.fields.insurance_company_address = "";
-                }
-            },
+
             showAmendPIList(index)
             {
                 this.amend_pi_list = [];

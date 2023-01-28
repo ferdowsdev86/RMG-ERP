@@ -22,40 +22,25 @@ class InsuranceCompanyNameController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index()
-    {   
-        //$insurance_company_name = InsuranceCompanyName::orderBy('id', 'desc')->get();
-        $insurance_company_name =[];
-        return view('commercial.setup.insurance_company_name',compact('insurance_company_name'));
+    {
+
+        return view('commercial.setup.insurance_company_name');
     }
 
     public function list(Request $request)
    {
-	$query = InsuranceCompanyName::select('id','company_name','short_code','created_by','created_at','updated_at','status');
+	$query = InsuranceCompanyName::select('id','company_name','short_code','address','mc_code','status');
 	return $this->commService->sortPaginate($query, $request);
     }
 
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
         $validator= Validator::make($request->all(),[
-            'name' => 'required',
-            'short_code' => 'required'
+            'company_name' => 'required',
+            'short_code' => 'required',
+            'address' => 'required',
+            'mc_code' => 'required',
         ]);
 
         if($validator->fails()){
@@ -68,16 +53,12 @@ class InsuranceCompanyNameController extends Controller
         $data['type'] = 'error';
 
         try {
-            $insurance_company_name = new InsuranceCompanyName();
-            $insurance_company_name->company_name = $request->name;
-            $insurance_company_name->short_code = $request->short_code;
-            $insurance_company_name->created_by = auth()->user()->id;
-            $insurance_company_name->save();
-            $last_id  = $insurance_company_name->id;
+            $result = InsuranceCompanyName::create(collect($request->all())->only(['company_name','short_code','address','mc_code'])->merge(['created_by'=>auth()->user()->id])->all());
+            $last_id  = $result->id;
             $this->logFileWrite("Insurance Company Name Saved", $last_id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Created';
-            $data['value'] = $insurance_company_name;
+            $data['value'] = $result;
             return response($data);
         } catch (\Exception $e) {
             $errorCode = $e->errorInfo[1];
@@ -90,40 +71,13 @@ class InsuranceCompanyNameController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Commercial\Setup\InsuranceCompanyName  $insuranceCompanyName
-     * @return \Illuminate\Http\Response
-     */
-    public function show(InsuranceCompanyName $insuranceCompanyName)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Commercial\Setup\InsuranceCompanyName  $insuranceCompanyName
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(InsuranceCompanyName $insuranceCompanyName)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Commercial\Setup\InsuranceCompanyName  $insuranceCompanyName
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, InsuranceCompanyName $insuranceCompanyName)
     {
         $validator= Validator::make($request->all(),[
-            'name' =>'required',
-            'short_code' =>'required'
+            'company_name' => 'required',
+            'short_code' => 'required',
+            'address' => 'required',
+            'mc_code' => 'required',
     	]);
 
         if($validator->fails()){
@@ -136,17 +90,17 @@ class InsuranceCompanyNameController extends Controller
         }
         $data['type'] = 'error';
         try {
-            
-            $insurance_company_name = InsuranceCompanyName::find($request->id);
-            $insurance_company_name->company_name = $request->name;
-            $insurance_company_name->short_code = $request->short_code;
-            $insurance_company_name->updated_by = auth()->user()->id;
-            $insurance_company_name->save();
+
+            $insurance_company = InsuranceCompanyName::find($request->id);
+            if($insurance_company)
+            {
+                $insurance_company->update(collect($request->all())->only(['company_name','short_code','address','mc_code'])->merge(['created_by'=>auth()->user()->id])->all());
+            }
             $id = $request->id;
             $this->logFileWrite("Insurance Company Updated", $id);
             $data['type'] = 'success';
             $data['message']= 'Successfully Updated';
-            $data['value'] = $insurance_company_name;
+            $data['value'] = $insurance_company;
             return response($data);
         } catch (\Exception $e) {
             $errorCode = $e->errorInfo[1];
@@ -155,29 +109,9 @@ class InsuranceCompanyNameController extends Controller
               }else{
                 $data['message'] = $e->getMessage();
               }
-            
+
             return response($data);
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Commercial\Setup\InsuranceCompanyName  $insuranceCompanyName
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(InsuranceCompanyName $insuranceCompanyName)
-    {
-        $data['type'] = 'error';
-        try {
-            $insurance_company_name = InsuranceCompanyName::findOrFail($insuranceCompanyName->id);
-            $insurance_company_name->delete();
-            $data['type'] = 'success';
-            $data['message']= 'Successfully Deleted';
-            return response($data);
-        } catch (\Exception $e) {
-            $data['message'] = $e->getMessage();
-            return response($data);
-        }
-    }
 }

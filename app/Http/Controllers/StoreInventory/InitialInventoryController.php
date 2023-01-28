@@ -321,7 +321,7 @@ class InitialInventoryController extends Controller
                                 'sup_roll_no' => '',
                                 'roll_no' => date('dis') . substr(number_format(time() * rand(), 0, '', ''), 0, 7),
                                 'inv_width' => $inspection_master->width,
-                                'act_width' => $inspection_master->width,
+                                'act_width' => '',
                                 'lot_no' => '',
                                 'inv_yds' => '',
                                 'act_yds' => '',

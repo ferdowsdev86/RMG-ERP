@@ -8,6 +8,7 @@ use App\Helpers\PaginationHelper;
 use App\Http\Controllers\Controller;
 use App\Services\Common\CommonService;
 use App\Http\Resources\StoreInventory\FabricInspectionResource;
+use App\Models\StoreInventory\InspectionFabric;
 
 class FabricInspectionController extends Controller
 {
@@ -25,6 +26,13 @@ class FabricInspectionController extends Controller
      */
     public function index()
     {
+        $data['styles']  = DB::table('mr_style')->select([
+            "stl_id",
+            "stl_no"
+        ])
+        ->orderBy('stl_id', 'desc')
+        ->get();
+
         $data['color'] = material_color_by_id();
         $data['buyers'] = DB::table('mr_buyer')->select('b_name','b_id')->get();
         $data['suppliers'] = DB::table('mr_supplier')->select('sup_name','sup_id')->get();
@@ -248,5 +256,35 @@ class FabricInspectionController extends Controller
             return $data;
         }
 
+    }
+    public function styleUpdate(Request $request, $id)
+    {
+        $data['status'] = false;
+        DB::beginTransaction();
+        try {
+
+            $stl_no = DB::table('mr_style')
+            ->select('stl_no')
+            ->where('stl_id',$request->stl_id)
+            ->first();
+      
+
+            $inspectionFabric = InspectionFabric::findOrFail($id);
+            $inspectionFabric->stl_id = $request->stl_id;
+            $inspectionFabric->save();
+
+            $inspectionFabricReturnData =InspectionFabric::findOrFail($id);
+            $inspectionFabricReturnData->stl_no = $stl_no->stl_no;
+
+            $data['value'] = $inspectionFabricReturnData;
+            $data['status'] = true;
+            $data['message'] = 'Data Update Successfully';
+           
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
 }

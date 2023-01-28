@@ -241,6 +241,7 @@ class ExportDocumentController extends Controller
                     'a.delivery_address',
                     'a.bl_no',
                     'a.port_of_loading',
+                    'a.forwarder_name',
                     'b.lc_contract_no',
                     'b.contract_issue_date',
                     'c.hr_unit_name',

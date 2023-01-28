@@ -38,8 +38,7 @@ class BTBFormRequest extends CustomFormRequest
             "cancel_amount" => 'nullable|numeric',
             "cancel_date" => 'nullable',
             "close_date" => 'nullable',
-            "insurance_company" => 'nullable',
-            "insurance_company_address" => 'nullable',
+            "insurance_company_id" => 'nullable',
             "total_amend_amount" => 'required',
             "lc_open_charge" => 'nullable|numeric',
             "stamp_charge" => 'nullable|numeric',
@@ -53,6 +52,7 @@ class BTBFormRequest extends CustomFormRequest
         {
             $this->rules['lc_number'] = "required";//|unique:mysql_commercial.mbmcomm.btb_master,lc_number,".request()->id
         }
+
         $this->messages = [
             "file_id.required" => "The file no. is required",
             "lc_status.required" => "The l/c status is requied",

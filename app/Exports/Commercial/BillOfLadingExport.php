@@ -67,6 +67,8 @@ class BillOfLadingExport extends DefaultValueBinder implements FromView, WithHea
         return [
 
             AfterSheet::class    => function (AfterSheet $event) {
+                // $event->sheet->getStyle('A16')->getAlignment()->setWrapText(true);
+                // $event->sheet->getStyle('G16')->getAlignment()->setWrapText(true);
                 // $export = $this->data;
                 // $event->sheet->getDelegate()->getRowDimension('1')->setRowHeight(25);
                 // $also_notify_row_span = count($export['export']->also_notify_party);
@@ -104,7 +106,7 @@ class BillOfLadingExport extends DefaultValueBinder implements FromView, WithHea
 
 
 
-                // // $event->sheet->getDelegate()->getColumnDimension('A')->setWidth(50);
+                // $event->sheet->getDelegate()->getColumnDimension('A')->setWidth(50);
 
 
             },

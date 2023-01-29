@@ -25,40 +25,41 @@
                     <thead style="font-weight: bold; font-size:14px; text-align: center;">
                         <tr>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">SL</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Unit</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Order NO.</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Month</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Buyer</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Brand</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Style</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Sales&nbsp;Contract</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">File&nbsp;Number</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Order NO.</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Production Unit</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">PO&nbsp;Vendor&nbsp;Code</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">PO Ex Fty</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Color Name</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">PO NO.</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Country</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Storage Location</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Ship&nbsp;Mode</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">PO Qty</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Color Name</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Color Qty</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Carton Qty</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Carton Size</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Unit&nbsp;Price</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Remarks</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Storage Location</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">final inspection date</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">PO Ex Fty</th>
+                            
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">TOD</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Month</th>
+                            
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Year</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Mill&nbsp;Name</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Article</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Mill&nbsp;Country</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Season&nbsp;Code</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">RFID&nbsp;Requirement</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Sales&nbsp;Contract</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">File&nbsp;Number</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Ship&nbsp;Mode</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Inco&nbsp;Term</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Tier&nbsp;Position</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Unit&nbsp;Price</th>
-                                                        <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Remarks</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Vendor&nbsp;Code</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
-
                         </tr>
                     </thead>
                     <tbody>
@@ -66,40 +67,39 @@
                         @foreach ($data['report'] as $key => $item)
                         <tr>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $key+1 }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->unit }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->order_no }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->order_month}}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->buyer }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->brand }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->style }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->lc_contract_no }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->file_no }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->order_no }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->unit }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->vendor_code }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->po_ex_fty }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->ex_fty_date }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->color_name }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->po_no }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->country }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->b_id == 49 ? ($item->country_address ? explode(",",$item->country_address)[1] : '') : '' }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->dc_code_plant }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->ship_mode }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->po_qty }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->color_name }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->color_qty }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->carton_qty }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->carton_size }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->unit_price_po }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->comments}}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->b_id == 49 ? ($item->country_address ? explode(",",$item->country_address)[1] : '') : '' }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->final_inspection_date }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->po_ex_fty }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->tod }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->order_month}}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->order_year}}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->dc_code_plant }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->sup_name  }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->article }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->cnt_name }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->season_code }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;"></td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->lc_contract_no }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->file_no }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->ship_mode }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->inco_term }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;"></td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->unit_price_po }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->comments}}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{$item->vendor_code }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->ex_fty_date }}</td>
-
                         </tr>
                         @endforeach
                         @endif

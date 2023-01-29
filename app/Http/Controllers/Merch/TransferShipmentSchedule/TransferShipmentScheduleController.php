@@ -24,14 +24,13 @@ class TransferShipmentScheduleController extends Controller
         $data['brands']         = DB::table('mr_brand')->select('br_id', 'br_name')->get();
         //$data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
 
-        $data['styles']  = DB::table('mr_style as s')
+        $data['styles']  = DB::table('mr_style')
         ->select([
-            "s.stl_id",
-            "s.stl_no",
-            DB::raw('CONCAT(s.stl_no,"-",se.se_name,"-",s.stl_year) AS full_name'),
+            "stl_id",
+            "stl_no"
         ])
-        ->join('mr_season as se', 'mr_season_se_id', '=', 'se.se_id')
-        ->orderBy('s.stl_id', 'desc')
+      
+        ->orderBy('stl_id', 'desc')
         ->get();
 
         $data['orders']         = DB::table('mr_order_entry')
@@ -75,12 +74,13 @@ class TransferShipmentScheduleController extends Controller
                 ->select('a.po_id',
                     'e.hr_unit_short_name as unit',
                     'b.order_code as order_no',
-                    'd.b_name as buyer','b.mr_buyer_b_id as b_id',
+                    'd.b_shortname as buyer','b.mr_buyer_b_id as b_id',
                     'c.stl_no as style',
                     'a.po_no',
                     'cnt.cnt_name as country',
                     'a.po_qty',
                     'a.request_status',
+                    'a.sent_commercial',
                     'mc.clr_name as color_name',
                     'f.br_name as brand',
                     'a.po_qty as color_qty',

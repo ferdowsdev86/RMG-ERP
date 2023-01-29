@@ -2,14 +2,19 @@
 
 namespace App\Http\Controllers\Commercial\Import\ChalanData;
 
+use App\Exports\Commercial\ConsignmentListExport;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Commercial\ConsignmentListDataTableCollection;
 use App\Models\Commercial\Port;
 use App\Models\Commercial\Setup\Epz;
+use App\Models\Commercial\Setup\SetupShippingMode;
 use App\Models\Commercial\Setup\ShippingCompany;
 use App\Models\Commercial\Setup\Vessel;
 use App\Models\Currency;
 use App\Models\Merch\Country;
+use App\Models\Merch\Supplier;
 use Auth;
+use Barryvdh\DomPDF\Facade\Pdf;
 use DataTables;
 use DB;
 use Illuminate\Http\Request;
@@ -17,6 +22,7 @@ use Illuminate\Support\Facades\File;
 use App\Models\Commercial\Import\ImportChild;
 use App\Models\Commercial\Import\ImportChildItemDetail;
 use App\Models\Commercial\BillOfEntry;
+use Maatwebsite\Excel\Facades\Excel;
 use Validator;
 
 class ChalanController extends Controller
@@ -226,6 +232,7 @@ class ChalanController extends Controller
                 'btma_date' => $inputField->btma_date ??  null,
                 'mushok_no' => $inputField->mushok_no ??  null,
                 'mushok_date' => $inputField->mushok_date ??  null,
+                'pi_type' => $inputField->pi_type ??  null,
                 'created_by' => auth()->user()->id,
             ]);
             if ($import_master_id) {
@@ -236,6 +243,24 @@ class ChalanController extends Controller
                     $bill_of_entry->entry_date = $inputField->btma_date ??  null;
                     $bill_of_entry->created_by = auth()->user()->id;
                     $bill_of_entry->save();
+                }
+                if ($inputField->pi_type == 1) {
+                    $import_child_manual_pi = [];
+                    foreach ($inputField->manual_pi as $pi) {
+                        $import_child_manual_pi[] = [
+                            'import_id' => $import_master_id,
+                            'pi_id' => $pi['pi_id'] ?? null,
+                            'item_id' => $pi['item_id'] ?? null,
+                            'clr_id' => $pi['clr_id'] ?? null,
+                            'imp_qty' => $pi['imp_qty'] ?? null,
+                            'imp_uom' => $pi['imp_uom'] ?? null,
+                            'imp_value' => $pi['imp_value'] ?? null,
+                            'created_by' => auth()->user()->id,
+                        ];
+                    }
+                    if (!empty($import_child_manual_pi)) {
+                        DB::table('mbmcomm.import_child_manual_pi')->insert($import_child_manual_pi);
+                    }
                 }
 
                 foreach ($inputField->pi as $pi) {
@@ -380,7 +405,7 @@ class ChalanController extends Controller
     {
 
         $data = DB::table('mbmcomm.import_master AS a')
-            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
+            ->select('a.*', 'b.lc_number', 'b.lc_status', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
             ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
             ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
             ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
@@ -392,7 +417,474 @@ class ChalanController extends Controller
             ->orderByDesc('a.id')
             ->get();
 
-        return view('commercial/import/local_chalan/local_chalan_list', compact('data'));
+        $shipModes = SetupShippingMode::query()->get(['shipping_mode_name', 'id']);
+        $suppliers = Supplier::query()->get(['sup_name', 'sup_id']);
+
+        return view('commercial/import/local_chalan/local_chalan_list', compact('data', 'shipModes', 'suppliers'));
+    }
+
+    public function consignmentListExportCSV()
+    {
+        $exportRequestInfo = json_decode(request()->get('q'));
+        $columns = $exportRequestInfo->columns;
+        $filter = $exportRequestInfo->filter;
+
+        $data = DB::table('mbmcomm.import_master AS a')
+            ->select('a.*', 'b.lc_number', 'b.lc_status', 'c.cnt_name', 'd.port_name',
+                'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
+            ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+            ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
+            ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
+            ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+            ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+            ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
+            ->leftjoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
+            ->when($filter->search, function ($q) use ($filter){
+                $q->where('b.lc_number', 'like', "%{$filter->search}%")
+                    ->orWhere('b.lc_status', 'like', "%{$filter->search}%")
+                    ->orWhere('c.cnt_name', 'like', "%{$filter->search}%")
+                    ->orWhere('d.port_name', 'like', "%{$filter->search}%")
+                    ->orWhere('e.shipping_mode_name', 'like', "%{$filter->search}%")
+                    ->orWhere('f.short_name', 'like', "%{$filter->search}%")
+                    ->orWhere('cf.file_no', 'like', "%{$filter->search}%")
+                    ->orWhere('boe.control_bank_sub_date', 'like', "%{$filter->search}%")
+                    ->orWhere('inv_no', 'like', "%{$filter->search}%")
+                    ->orWhere('imp_code', 'like', "%{$filter->search}%")
+                    ->orWhere('transp_doc_no1', 'like', "%{$filter->search}%")
+                    ->orWhere('transp_doc_no2', 'like', "%{$filter->search}%")
+                    ->orWhere('transp_doc_date', 'like', "%{$filter->search}%")
+                    ->orWhere('package', 'like', "%{$filter->search}%")
+                    ->orWhere('pkg_value', 'like', "%{$filter->search}%")
+                    ->orWhere('delivery', 'like', "%{$filter->search}%")
+                    ->orWhere('s.sup_name', 'like', "%{$filter->search}%");
+            })
+            ->when($filter->supplier, function ($q) use ($filter){
+                $q->where('mr_supplier_id', $filter->supplier);
+            })
+            ->when($filter->file_no, function ($q) use ($filter){
+                $q->where('cf.file_no', $filter->file_no);
+            })
+            ->when($filter->ilc_no, function ($q) use ($filter){
+                $q->where('b.lc_number', $filter->ilc_no);
+            })
+            ->when($filter->type, function ($q) use ($filter){
+                $q->where('b.lc_status', $filter->type);
+            })
+            ->when($filter->ship_mode, function ($q) use ($filter){
+                $q->where('ship_mode_id', $filter->ship_mode);
+            })
+            ->when($filter->sg_invoice_no, function ($q) use ($filter){
+                $q->where('imp_code', $filter->sg_invoice_no);
+            })
+            ->when($filter->invoice_no, function ($q) use ($filter){
+                $q->where('inv_no', $filter->invoice_no);
+            })
+            ->when($filter->bl_no, function ($q) use ($filter){
+                $q->where('transp_doc_no1', $filter->bl_no);
+            })
+            ->when($filter->house_bl, function ($q) use ($filter){
+                $q->where('transp_doc_no2', $filter->house_bl);
+            })
+            ->when($filter->bl_date, function ($q) use ($filter){
+                $q->where('transp_doc_date', $filter->bl_date);
+            })
+            ->when($filter->pkg, function ($q) use ($filter){
+                $q->where('package', $filter->pkg);
+            })
+            ->when($filter->value, function ($q) use ($filter){
+                $q->where('pkg_value', $filter->value);
+            })
+            ->when($filter->bill_of_entry_sub_date, function ($q) use ($filter){
+                $q->where('boe.control_bank_sub_date', $filter->bill_of_entry_sub_date);
+            })
+            ->when($filter->delivery_date, function ($q) use ($filter){
+                $q->where('delivery', $filter->delivery_date);
+            })
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+                $q->orderBy($filter->orderBy, $filter->orderDir);
+            })
+            ->when(!$filter->orderBy && !$filter->orderDir, function ($q) use ($filter){
+                $q->orderByDesc('a.id');
+            })
+            ->get();
+
+        return Excel::download(new ConsignmentListExport($data, $columns), 'Consignment-list.csv');
+
+    }
+
+    public function consignmentListExportExcel()
+    {
+        $exportRequestInfo = json_decode(request()->get('q'));
+        $columns = $exportRequestInfo->columns;
+        $filter = $exportRequestInfo->filter;
+
+        $data = DB::table('mbmcomm.import_master AS a')
+            ->select('a.*', 'b.lc_number', 'b.lc_status', 'c.cnt_name', 'd.port_name',
+                'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
+            ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+            ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
+            ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
+            ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+            ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+            ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
+            ->leftjoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
+            ->when($filter->search, function ($q) use ($filter){
+                $q->where('b.lc_number', 'like', "%{$filter->search}%")
+                    ->orWhere('b.lc_status', 'like', "%{$filter->search}%")
+                    ->orWhere('c.cnt_name', 'like', "%{$filter->search}%")
+                    ->orWhere('d.port_name', 'like', "%{$filter->search}%")
+                    ->orWhere('e.shipping_mode_name', 'like', "%{$filter->search}%")
+                    ->orWhere('f.short_name', 'like', "%{$filter->search}%")
+                    ->orWhere('cf.file_no', 'like', "%{$filter->search}%")
+                    ->orWhere('boe.control_bank_sub_date', 'like', "%{$filter->search}%")
+                    ->orWhere('inv_no', 'like', "%{$filter->search}%")
+                    ->orWhere('imp_code', 'like', "%{$filter->search}%")
+                    ->orWhere('transp_doc_no1', 'like', "%{$filter->search}%")
+                    ->orWhere('transp_doc_no2', 'like', "%{$filter->search}%")
+                    ->orWhere('transp_doc_date', 'like', "%{$filter->search}%")
+                    ->orWhere('package', 'like', "%{$filter->search}%")
+                    ->orWhere('pkg_value', 'like', "%{$filter->search}%")
+                    ->orWhere('delivery', 'like', "%{$filter->search}%")
+                    ->orWhere('s.sup_name', 'like', "%{$filter->search}%");
+            })
+            ->when($filter->supplier, function ($q) use ($filter){
+                $q->where('mr_supplier_id', $filter->supplier);
+            })
+            ->when($filter->file_no, function ($q) use ($filter){
+                $q->where('cf.file_no', $filter->file_no);
+            })
+            ->when($filter->ilc_no, function ($q) use ($filter){
+                $q->where('b.lc_number', $filter->ilc_no);
+            })
+            ->when($filter->type, function ($q) use ($filter){
+                $q->where('b.lc_status', $filter->type);
+            })
+            ->when($filter->ship_mode, function ($q) use ($filter){
+                $q->where('ship_mode_id', $filter->ship_mode);
+            })
+            ->when($filter->sg_invoice_no, function ($q) use ($filter){
+                $q->where('imp_code', $filter->sg_invoice_no);
+            })
+            ->when($filter->invoice_no, function ($q) use ($filter){
+                $q->where('inv_no', $filter->invoice_no);
+            })
+            ->when($filter->bl_no, function ($q) use ($filter){
+                $q->where('transp_doc_no1', $filter->bl_no);
+            })
+            ->when($filter->house_bl, function ($q) use ($filter){
+                $q->where('transp_doc_no2', $filter->house_bl);
+            })
+            ->when($filter->bl_date, function ($q) use ($filter){
+                $q->where('transp_doc_date', $filter->bl_date);
+            })
+            ->when($filter->pkg, function ($q) use ($filter){
+                $q->where('package', $filter->pkg);
+            })
+            ->when($filter->value, function ($q) use ($filter){
+                $q->where('pkg_value', $filter->value);
+            })
+            ->when($filter->bill_of_entry_sub_date, function ($q) use ($filter){
+                $q->where('boe.control_bank_sub_date', $filter->bill_of_entry_sub_date);
+            })
+            ->when($filter->delivery_date, function ($q) use ($filter){
+                $q->where('delivery', $filter->delivery_date);
+            })
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+                $q->orderBy($filter->orderBy, $filter->orderDir);
+            })
+            ->when(!$filter->orderBy && !$filter->orderDir, function ($q) use ($filter){
+                $q->orderByDesc('a.id');
+            })
+            ->get();
+
+        return Excel::download(new ConsignmentListExport($data, $columns), 'Consignment-list.xlsx');
+
+    }
+
+    public function consignmentListExportPDF()
+    {
+        $exportRequestInfo = json_decode(request()->get('q'));
+        $columns = $exportRequestInfo->columns;
+        $filter = $exportRequestInfo->filter;
+
+        $data = DB::table('mbmcomm.import_master AS a')
+            ->select('a.*', 'b.lc_number', 'b.lc_status', 'c.cnt_name', 'd.port_name',
+                'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
+            ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+            ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
+            ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
+            ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+            ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+            ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
+            ->leftjoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
+            ->when($filter->search, function ($q) use ($filter){
+                $q->where('b.lc_number', 'like', "%{$filter->search}%")
+                    ->orWhere('b.lc_status', 'like', "%{$filter->search}%")
+                    ->orWhere('c.cnt_name', 'like', "%{$filter->search}%")
+                    ->orWhere('d.port_name', 'like', "%{$filter->search}%")
+                    ->orWhere('e.shipping_mode_name', 'like', "%{$filter->search}%")
+                    ->orWhere('f.short_name', 'like', "%{$filter->search}%")
+                    ->orWhere('cf.file_no', 'like', "%{$filter->search}%")
+                    ->orWhere('boe.control_bank_sub_date', 'like', "%{$filter->search}%")
+                    ->orWhere('inv_no', 'like', "%{$filter->search}%")
+                    ->orWhere('imp_code', 'like', "%{$filter->search}%")
+                    ->orWhere('transp_doc_no1', 'like', "%{$filter->search}%")
+                    ->orWhere('transp_doc_no2', 'like', "%{$filter->search}%")
+                    ->orWhere('transp_doc_date', 'like', "%{$filter->search}%")
+                    ->orWhere('package', 'like', "%{$filter->search}%")
+                    ->orWhere('pkg_value', 'like', "%{$filter->search}%")
+                    ->orWhere('delivery', 'like', "%{$filter->search}%")
+                    ->orWhere('s.sup_name', 'like', "%{$filter->search}%");
+            })
+            ->when($filter->supplier, function ($q) use ($filter){
+                $q->where('mr_supplier_id', $filter->supplier);
+            })
+            ->when($filter->file_no, function ($q) use ($filter){
+                $q->where('cf.file_no', $filter->file_no);
+            })
+            ->when($filter->ilc_no, function ($q) use ($filter){
+                $q->where('b.lc_number', $filter->ilc_no);
+            })
+            ->when($filter->type, function ($q) use ($filter){
+                $q->where('b.lc_status', $filter->type);
+            })
+            ->when($filter->ship_mode, function ($q) use ($filter){
+                $q->where('ship_mode_id', $filter->ship_mode);
+            })
+            ->when($filter->sg_invoice_no, function ($q) use ($filter){
+                $q->where('imp_code', $filter->sg_invoice_no);
+            })
+            ->when($filter->invoice_no, function ($q) use ($filter){
+                $q->where('inv_no', $filter->invoice_no);
+            })
+            ->when($filter->bl_no, function ($q) use ($filter){
+                $q->where('transp_doc_no1', $filter->bl_no);
+            })
+            ->when($filter->house_bl, function ($q) use ($filter){
+                $q->where('transp_doc_no2', $filter->house_bl);
+            })
+            ->when($filter->bl_date, function ($q) use ($filter){
+                $q->where('transp_doc_date', $filter->bl_date);
+            })
+            ->when($filter->pkg, function ($q) use ($filter){
+                $q->where('package', $filter->pkg);
+            })
+            ->when($filter->value, function ($q) use ($filter){
+                $q->where('pkg_value', $filter->value);
+            })
+            ->when($filter->bill_of_entry_sub_date, function ($q) use ($filter){
+                $q->where('boe.control_bank_sub_date', $filter->bill_of_entry_sub_date);
+            })
+            ->when($filter->delivery_date, function ($q) use ($filter){
+                $q->where('delivery', $filter->delivery_date);
+            })
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+                $q->orderBy($filter->orderBy, $filter->orderDir);
+            })
+            ->when(!$filter->orderBy && !$filter->orderDir, function ($q) use ($filter){
+                $q->orderByDesc('a.id');
+            })
+            ->get();
+
+        $pdf = Pdf::loadView('commercial.import.local_chalan.consignment_list_pdf', compact('data', 'columns'))
+            ->setPaper('a4', 'landscape');
+        return $pdf->download('Consignment-list.pdf');
+
+    }
+
+    public function consignmentListExportPrint()
+    {
+        $exportRequestInfo = json_decode(request()->get('q'));
+        $columns = $exportRequestInfo->columns;
+        $filter = $exportRequestInfo->filter;
+
+        $data = DB::table('mbmcomm.import_master AS a')
+            ->select('a.*', 'b.lc_number', 'b.lc_status', 'c.cnt_name', 'd.port_name',
+                'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
+            ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+            ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
+            ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
+            ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+            ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+            ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
+            ->leftjoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
+            ->when($filter->search, function ($q) use ($filter){
+                $q->where('b.lc_number', 'like', "%{$filter->search}%")
+                    ->orWhere('b.lc_status', 'like', "%{$filter->search}%")
+                    ->orWhere('c.cnt_name', 'like', "%{$filter->search}%")
+                    ->orWhere('d.port_name', 'like', "%{$filter->search}%")
+                    ->orWhere('e.shipping_mode_name', 'like', "%{$filter->search}%")
+                    ->orWhere('f.short_name', 'like', "%{$filter->search}%")
+                    ->orWhere('cf.file_no', 'like', "%{$filter->search}%")
+                    ->orWhere('boe.control_bank_sub_date', 'like', "%{$filter->search}%")
+                    ->orWhere('inv_no', 'like', "%{$filter->search}%")
+                    ->orWhere('imp_code', 'like', "%{$filter->search}%")
+                    ->orWhere('transp_doc_no1', 'like', "%{$filter->search}%")
+                    ->orWhere('transp_doc_no2', 'like', "%{$filter->search}%")
+                    ->orWhere('transp_doc_date', 'like', "%{$filter->search}%")
+                    ->orWhere('package', 'like', "%{$filter->search}%")
+                    ->orWhere('pkg_value', 'like', "%{$filter->search}%")
+                    ->orWhere('delivery', 'like', "%{$filter->search}%")
+                    ->orWhere('s.sup_name', 'like', "%{$filter->search}%");
+            })
+            ->when($filter->supplier, function ($q) use ($filter){
+                $q->where('mr_supplier_id', $filter->supplier);
+            })
+            ->when($filter->file_no, function ($q) use ($filter){
+                $q->where('cf.file_no', $filter->file_no);
+            })
+            ->when($filter->ilc_no, function ($q) use ($filter){
+                $q->where('b.lc_number', $filter->ilc_no);
+            })
+            ->when($filter->type, function ($q) use ($filter){
+                $q->where('b.lc_status', $filter->type);
+            })
+            ->when($filter->ship_mode, function ($q) use ($filter){
+                $q->where('ship_mode_id', $filter->ship_mode);
+            })
+            ->when($filter->sg_invoice_no, function ($q) use ($filter){
+                $q->where('imp_code', $filter->sg_invoice_no);
+            })
+            ->when($filter->invoice_no, function ($q) use ($filter){
+                $q->where('inv_no', $filter->invoice_no);
+            })
+            ->when($filter->bl_no, function ($q) use ($filter){
+                $q->where('transp_doc_no1', $filter->bl_no);
+            })
+            ->when($filter->house_bl, function ($q) use ($filter){
+                $q->where('transp_doc_no2', $filter->house_bl);
+            })
+            ->when($filter->bl_date, function ($q) use ($filter){
+                $q->where('transp_doc_date', $filter->bl_date);
+            })
+            ->when($filter->pkg, function ($q) use ($filter){
+                $q->where('package', $filter->pkg);
+            })
+            ->when($filter->value, function ($q) use ($filter){
+                $q->where('pkg_value', $filter->value);
+            })
+            ->when($filter->bill_of_entry_sub_date, function ($q) use ($filter){
+                $q->where('boe.control_bank_sub_date', $filter->bill_of_entry_sub_date);
+            })
+            ->when($filter->delivery_date, function ($q) use ($filter){
+                $q->where('delivery', $filter->delivery_date);
+            })
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+                $q->orderBy($filter->orderBy, $filter->orderDir);
+            })
+            ->when(!$filter->orderBy && !$filter->orderDir, function ($q) use ($filter){
+                $q->orderByDesc('a.id');
+            })
+            ->get();
+
+        return view('commercial.import.local_chalan.consignment_list_print', compact('data', 'columns'));
+    }
+
+
+    public function listDataGet(Request $request)
+    {
+        $data = DB::table('mbmcomm.import_master AS a')
+            ->select('a.*', 'b.lc_number', 'b.lc_status', 'c.cnt_name', 'd.port_name',
+                'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
+            ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+            ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
+            ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
+            ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+            ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+            ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
+            ->leftjoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
+            ->when($request->filled('search'), function ($q) use ($request){
+                $q->where('b.lc_number', 'like', "%{$request->search}%")
+                    ->orWhere('b.lc_status', 'like', "%{$request->search}%")
+                    ->orWhere('c.cnt_name', 'like', "%{$request->search}%")
+                    ->orWhere('d.port_name', 'like', "%{$request->search}%")
+                    ->orWhere('e.shipping_mode_name', 'like', "%{$request->search}%")
+                    ->orWhere('f.short_name', 'like', "%{$request->search}%")
+                    ->orWhere('cf.file_no', 'like', "%{$request->search}%")
+                    ->orWhere('boe.control_bank_sub_date', 'like', "%{$request->search}%")
+                    ->orWhere('inv_no', 'like', "%{$request->search}%")
+                    ->orWhere('imp_code', 'like', "%{$request->search}%")
+                    ->orWhere('transp_doc_no1', 'like', "%{$request->search}%")
+                    ->orWhere('transp_doc_no2', 'like', "%{$request->search}%")
+                    ->orWhere('transp_doc_date', 'like', "%{$request->search}%")
+                    ->orWhere('package', 'like', "%{$request->search}%")
+                    ->orWhere('pkg_value', 'like', "%{$request->search}%")
+                    ->orWhere('delivery', 'like', "%{$request->search}%")
+                    ->orWhere('s.sup_name', 'like', "%{$request->search}%");
+            })
+            ->when($request->filled('supplier'), function ($q) use ($request){
+                $q->where('mr_supplier_id', $request->supplier);
+            })
+            ->when($request->filled('file_no'), function ($q) use ($request){
+                $q->where('cf.file_no', $request->file_no);
+            })
+            ->when($request->filled('ilc_no'), function ($q) use ($request){
+                $q->where('b.lc_number', $request->ilc_no);
+            })
+            ->when($request->filled('type'), function ($q) use ($request){
+                $q->where('b.lc_status', $request->type);
+            })
+            ->when($request->filled('ship_mode'), function ($q) use ($request){
+                $q->where('ship_mode_id', $request->ship_mode);
+            })
+            ->when($request->filled('sg_invoice_no'), function ($q) use ($request){
+                $q->where('imp_code', $request->sg_invoice_no);
+            })
+            ->when($request->filled('invoice_no'), function ($q) use ($request){
+                $q->where('inv_no', $request->invoice_no);
+            })
+            ->when($request->filled('bl_no'), function ($q) use ($request){
+                $q->where('transp_doc_no1', $request->bl_no);
+            })
+            ->when($request->filled('house_bl'), function ($q) use ($request){
+                $q->where('transp_doc_no2', $request->house_bl);
+            })
+            ->when($request->filled('bl_date'), function ($q) use ($request){
+                $q->where('transp_doc_date', $request->bl_date);
+            })
+            ->when($request->filled('pkg'), function ($q) use ($request){
+                $q->where('package', $request->pkg);
+            })
+            ->when($request->filled('value'), function ($q) use ($request){
+                $q->where('pkg_value', $request->value);
+            })
+            ->when($request->filled('bill_of_entry_sub_date'), function ($q) use ($request){
+                $q->where('boe.control_bank_sub_date', $request->bill_of_entry_sub_date);
+            })
+            ->when($request->filled('delivery_date'), function ($q) use ($request){
+                $q->where('delivery', $request->delivery_date);
+            })
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
+                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+            })
+            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request){
+                $q->orderByDesc('a.id');
+            })
+            ->get();
+
+
+        $formateData = [];
+        foreach ($data as $d){
+            $formateData [] = (array)$d;
+        }
+        if ($request->per_page == 'All'){
+            if ($data->count() > 0){
+                $data = collect($formateData)->paginate($data->count());
+            }else{
+                $data = collect($formateData)->paginate(1);
+            }
+        }else{
+            $data = collect($formateData)->paginate($request->per_page);
+        }
+
+        /*return data_for_datatable($data, $actions);*/
+
+        return new ConsignmentListDataTableCollection($data, []);
     }
 
     //get Import Data List Data
@@ -596,6 +1088,7 @@ class ChalanController extends Controller
                 }
                 return $q;
             });
+            $data['import_child_manual_pi'] = DB::table('mbmcomm.import_child_manual_pi')->where('import_id', $id)->get()->toArray();
             return view('commercial/import/consignment_data/consignment_data_edit', compact('data'));
         } catch (\Exception $e) {
             $msg = $e->getMessage();
@@ -700,7 +1193,7 @@ class ChalanController extends Controller
                 ->first();
 
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
-                ->select('btb.*', 'bc.marine_cover_no', 'bc.marine_cover_date', 'bc.amend_date', 'bc.mc_code', 's.sup_name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
+                ->select('btb.*', 'bc.marine_cover_no', 'bc.marine_cover_date', 'bc.amend_date','bc.last_ship_date', 'bc.mc_code', 's.sup_name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
                 ->join('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
                 ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
                 ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
@@ -710,10 +1203,11 @@ class ChalanController extends Controller
                 ->orderByDesc('btb.id')
                 ->get();
 
+
             $data['last_shipment_date'] = collect($data['btb_list'])->count() > 0 ?
                 collect($data['btb_list'])
-                ->sortByDesc("amend_date")
-                ->first()->amend_date : '';
+                ->sortByDesc("last_ship_date")
+                ->first()->last_ship_date : '';
 
             $data['insurance_covernote'] = collect($data['btb_list'])->count() > 0 ?
                 collect($data['btb_list'])
@@ -996,6 +1490,7 @@ class ChalanController extends Controller
                 'btma_date' => $inputField->btma_date ??  null,
                 'mushok_no' => $inputField->mushok_no ??  null,
                 'mushok_date' => $inputField->mushok_date ??  null,
+                'pi_type' => $inputField->pi_type ??  null,
             ]);
 
             if ($inputField->lc_status == "Local" && $inputField->item == "Fab") {
@@ -1017,146 +1512,179 @@ class ChalanController extends Controller
             $new_import_child_pi_ids = [];
             $new_import_child_item_details_ids = [];
 
-            foreach ($inputField->pi as $pi) {
-                $import_child_pi = [];
-                $import_child = ImportChild::updateOrCreate(
-                    ['id' => $pi['id'] ?? null],
-                    [
-                        'import_id' => $import_master_id,
-                        'cm_pi_master_id' => collect($pi['final_pi_info'])->first()['id'] ?? null,
-                        'total_qty' => $pi['f_qty'] ?? null,
-                        'total_value' => $pi['value'] ?? null,
-                        'created_by' => auth()->user()->id,
-                    ]
-                );
-                $new_import_child_ids[] = $import_child_id = $import_child->id;
-
-
-                foreach ($pi['final_pi_info'] as $final_pi_info) {
-
-                    $import_child_pi[] = [
-                        'import_child_item_details_id' => $final_pi_info['import_child_item_details_id'] ?? null,
-                        'import_child_pi_id' => $final_pi_info['import_child_pi_id'] ?? null,
-                        'import_child_id' => $import_child_id,
-                        'cm_pi_master_id' => $final_pi_info['id'] ?? null,
-                        'mr_cat_item_id' => $final_pi_info['mr_cat_item_id'] ?? null,
-                        'clr_id' => $final_pi_info['clr_id'] ?? null,
-                        'mr_product_size_id' => $final_pi_info['mr_product_size_id'] ?? null,
-                        'mr_product_size_name' => $final_pi_info['mr_product_size_name'] ?? null,
-                        'tape_id' => $final_pi_info['tape_id'] ?? null,
-                        'size_length' => $final_pi_info['size_length'] ?? null,
-                        'pc_nine' => $final_pi_info['pc_nine'] ?? null,
-                        'shade_id' => $final_pi_info['shade_id'] ?? null,
-                        'brand' => $final_pi_info['brand'] ?? null,
-                        'brand_id' => $final_pi_info['brand_id'] ?? null,
-                        'stl_description' => $final_pi_info['stl_description'] ?? null,
-                        'tex_id' => $final_pi_info['tex_id'] ?? null,
-                        'pi_qty' => $final_pi_info['pi_qty'] ?? null,
-                        'pi_value' => $final_pi_info['pi_value'] ?? null,
-                        'pi_unit_price' => $final_pi_info['pi_unit_price'] ?? null,
-                        'cm_pi_details_id' => $final_pi_info['cm_pi_details_id'] ?? null,
-                        'qty' => $final_pi_info['qty'] ?? null,
-                        'mr_cat_item_mcat_id' => $final_pi_info['mr_cat_item_mcat_id'] ?? null,
-                        'uom' => $final_pi_info['uom'] ?? null,
-                        'imp_uom' => $final_pi_info['imp_uom'] ?? null,
-                        'imp_value' => $final_pi_info['imp_value'] ?? null,
-                        'depends_on' => $final_pi_info['depends_on'] ?? null,
-                        'order_id' => $final_pi_info['order_id'] ?? null,
-                        'consumption' => $final_pi_info['consumption'] ?? null,
-                        'garment_qty' => $final_pi_info['garment_qty'] ?? null,
-                        'teeth_color' => $final_pi_info['teeth_color'] ?? null,
-                        'puller_color' => $final_pi_info['puller_color'] ?? null,
-                        'teeth_color_reference' => $final_pi_info['teeth_color_reference'] ?? null,
-                        'puller_color_reference' => $final_pi_info['puller_color_reference'] ?? null,
-                        'cm_pi_size_details_id' => $final_pi_info['size_details_id'] ?? null,
-                        'cm_pi_zipper_details_id' => $final_pi_info['zipper_details_id'] ?? null,
-                        'country_id' => $final_pi_info['country_id'] ?? null,
-                    ];
-                }
-
-
-                $item_wise_pi1 = collect($import_child_pi)->where('mr_cat_item_mcat_id', 1)->groupBy('clr_id')->toArray();
-                $item_wise_pi2 = collect($import_child_pi)->where('mr_cat_item_mcat_id', '!=', 1)->groupBy('mr_cat_item_id')->toArray();
-                $item_wise_pi = collect(array_merge($item_wise_pi1, $item_wise_pi2));
-
-
-                foreach ($item_wise_pi as $pi_item) {
-                    $pi_item = collect($pi_item);
-
-                    $import_child_item_details = ImportChildItemDetail::updateOrCreate(
-                        ['id' => $pi_item->first()['import_child_item_details_id'] ?? null],
+            if ($inputField->pi_type == 1) {
+                $import_child_manual_pi_ids = DB::table('mbmcomm.import_child_manual_pi')->where('import_id', $import_master_id)->pluck('id');
+                $new_import_child_manual_pi_ids = [];
+                foreach ($inputField->manual_pi as $pi) {
+                    DB::table('mbmcomm.import_child_manual_pi')->updateOrInsert(
+                        ['id' => $pi['id'] ?? null],
                         [
-                            'mr_cat_item_id' => $pi_item->first()['mr_cat_item_id'] ?? null,
-                            'mr_cat_item_mcat_id' => $pi_item->first()['mr_cat_item_mcat_id'] ?? null,
-                            'import_id' => $import_master_id ?? null,
-                            'import_child_id' => $import_child_id ?? null,
-                            'cm_pi_master_id' => $pi_item->first()['cm_pi_master_id'] ?? null,
-                            'clr_id' => $pi_item->first()['clr_id'] ?? null,
-                            'order_id' => $pi_item->first()['order_id'] ?? null,
-                            'uom' => $pi_item->first()['uom'] ?? null,
-                            'pi_qty' => $pi_item->sum('pi_qty') ?? null,
-                            'qty' => $pi_item->sum('qty') ?? null,
-                            'depends_on' => $pi_item->first()['depends_on'] ?? null,
-                            'cm_pi_details_id' => $pi_item->first()['cm_pi_details_id'] ?? null,
+                            'import_id' => $import_master_id,
+                            'pi_id' => $pi['pi_id'] ?? null,
+                            'item_id' => $pi['item_id'] ?? null,
+                            'clr_id' => $pi['clr_id'] ?? null,
+                            'imp_qty' => $pi['imp_qty'] ?? null,
+                            'imp_uom' => $pi['imp_uom'] ?? null,
+                            'imp_value' => $pi['imp_value'] ?? null,
+                            'updated_by' => auth()->user()->id,
                         ]
                     );
-                    $new_import_child_item_details_ids[] = $import_child_item_details_id = $import_child_item_details->id;
+                    if (isset($pi['id'])) {
+                        $new_import_child_manual_pi_ids[] = $pi['id'];
+                    }
+                }
+                $removed_import_child_manual_pi_ids = array_diff($import_child_manual_pi_ids->toArray(), $new_import_child_manual_pi_ids);
+                DB::table('mbmcomm.import_child_manual_pi')->whereIn('id', $removed_import_child_manual_pi_ids)->delete();
 
-                    foreach ($pi_item as $pi_item) {
-                        DB::table('mbmcomm.import_child_pi')->updateOrInsert(
-                            ['id' => $pi_item['import_child_pi_id']],
+                //delete system pi
+                DB::table('mbmcomm.import_child')->whereIn('id', $import_child_ids)->delete();
+                DB::table('mbmcomm.import_child_pi')->whereIn('id', $import_child_pi_ids)->delete();
+                DB::table('mbmcomm.import_child_item_details')->whereIn('id', $import_child_item_details_ids)->delete();
+            } else {
+                //delete Manual pi
+                DB::table('mbmcomm.import_child_manual_pi')->where('import_id', $import_master_id)->delete();
+
+                foreach ($inputField->pi as $pi) {
+                    $import_child_pi = [];
+                    $import_child = ImportChild::updateOrCreate(
+                        ['id' => $pi['id'] ?? null],
+                        [
+                            'import_id' => $import_master_id,
+                            'cm_pi_master_id' => collect($pi['final_pi_info'])->first()['id'] ?? null,
+                            'total_qty' => $pi['f_qty'] ?? null,
+                            'total_value' => $pi['value'] ?? null,
+                            'created_by' => auth()->user()->id,
+                        ]
+                    );
+                    $new_import_child_ids[] = $import_child_id = $import_child->id;
+
+
+                    foreach ($pi['final_pi_info'] as $final_pi_info) {
+
+                        $import_child_pi[] = [
+                            'import_child_item_details_id' => $final_pi_info['import_child_item_details_id'] ?? null,
+                            'import_child_pi_id' => $final_pi_info['import_child_pi_id'] ?? null,
+                            'import_child_id' => $import_child_id,
+                            'cm_pi_master_id' => $final_pi_info['id'] ?? null,
+                            'mr_cat_item_id' => $final_pi_info['mr_cat_item_id'] ?? null,
+                            'clr_id' => $final_pi_info['clr_id'] ?? null,
+                            'mr_product_size_id' => $final_pi_info['mr_product_size_id'] ?? null,
+                            'mr_product_size_name' => $final_pi_info['mr_product_size_name'] ?? null,
+                            'tape_id' => $final_pi_info['tape_id'] ?? null,
+                            'size_length' => $final_pi_info['size_length'] ?? null,
+                            'pc_nine' => $final_pi_info['pc_nine'] ?? null,
+                            'shade_id' => $final_pi_info['shade_id'] ?? null,
+                            'brand' => $final_pi_info['brand'] ?? null,
+                            'brand_id' => $final_pi_info['brand_id'] ?? null,
+                            'stl_description' => $final_pi_info['stl_description'] ?? null,
+                            'tex_id' => $final_pi_info['tex_id'] ?? null,
+                            'pi_qty' => $final_pi_info['pi_qty'] ?? null,
+                            'pi_value' => $final_pi_info['pi_value'] ?? null,
+                            'pi_unit_price' => $final_pi_info['pi_unit_price'] ?? null,
+                            'cm_pi_details_id' => $final_pi_info['cm_pi_details_id'] ?? null,
+                            'qty' => $final_pi_info['qty'] ?? null,
+                            'mr_cat_item_mcat_id' => $final_pi_info['mr_cat_item_mcat_id'] ?? null,
+                            'uom' => $final_pi_info['uom'] ?? null,
+                            'imp_uom' => $final_pi_info['imp_uom'] ?? null,
+                            'imp_value' => $final_pi_info['imp_value'] ?? null,
+                            'depends_on' => $final_pi_info['depends_on'] ?? null,
+                            'order_id' => $final_pi_info['order_id'] ?? null,
+                            'consumption' => $final_pi_info['consumption'] ?? null,
+                            'garment_qty' => $final_pi_info['garment_qty'] ?? null,
+                            'teeth_color' => $final_pi_info['teeth_color'] ?? null,
+                            'puller_color' => $final_pi_info['puller_color'] ?? null,
+                            'teeth_color_reference' => $final_pi_info['teeth_color_reference'] ?? null,
+                            'puller_color_reference' => $final_pi_info['puller_color_reference'] ?? null,
+                            'cm_pi_size_details_id' => $final_pi_info['size_details_id'] ?? null,
+                            'cm_pi_zipper_details_id' => $final_pi_info['zipper_details_id'] ?? null,
+                            'country_id' => $final_pi_info['country_id'] ?? null,
+                        ];
+                    }
+
+
+                    $item_wise_pi1 = collect($import_child_pi)->where('mr_cat_item_mcat_id', 1)->groupBy('clr_id')->toArray();
+                    $item_wise_pi2 = collect($import_child_pi)->where('mr_cat_item_mcat_id', '!=', 1)->groupBy('mr_cat_item_id')->toArray();
+                    $item_wise_pi = collect(array_merge($item_wise_pi1, $item_wise_pi2));
+
+
+                    foreach ($item_wise_pi as $pi_item) {
+                        $pi_item = collect($pi_item);
+
+                        $import_child_item_details = ImportChildItemDetail::updateOrCreate(
+                            ['id' => $pi_item->first()['import_child_item_details_id'] ?? null],
                             [
-                                'import_child_item_details_id' => $import_child_item_details_id,
-                                'import_child_id' => $import_child_id,
-                                'cm_pi_master_id' => $pi_item['cm_pi_master_id'] ?? null,
-                                'mr_cat_item_id' => $pi_item['mr_cat_item_id'] ?? null,
-                                'clr_id' => $pi_item['clr_id'] ?? null,
-                                'mr_product_size_id' => $pi_item['mr_product_size_id'] ?? null,
-                                'mr_product_size_name' => $pi_item['mr_product_size_name'] ?? null,
-                                'tape_id' => $pi_item['tape_id'] ?? null,
-                                'size_length' => $pi_item['size_length'] ?? null,
-                                'pc_nine' => $pi_item['pc_nine'] ?? null,
-                                'shade_id' => $pi_item['shade_id'] ?? null,
-                                'brand' => $pi_item['brand'] ?? null,
-                                'brand_id' => $pi_item['brand_id'] ?? null,
-                                'stl_description' => $final_pi_info['stl_description'] ?? null,
-                                'tex_id' => $pi_item['tex_id'] ?? null,
-                                'pi_qty' => $pi_item['pi_qty'] ?? null,
-                                'pi_value' => $pi_item['pi_value'] ?? null,
-                                'pi_unit_price' => $pi_item['pi_unit_price'] ?? null,
-                                'cm_pi_details_id' => $pi_item['cm_pi_details_id'] ?? null,
-                                'qty' => $pi_item['qty'] ?? null,
-                                'mr_cat_item_mcat_id' => $pi_item['mr_cat_item_mcat_id'] ?? null,
-                                'uom' => $pi_item['uom'] ?? null,
-                                'imp_uom' => $pi_item['imp_uom'] ?? null,
-                                'imp_value' => $pi_item['imp_value'] ?? null,
-                                'depends_on' => $pi_item['depends_on'] ?? null,
-                                'order_id' => $pi_item['order_id'] ?? null,
-                                'consumption' => $pi_item['consumption'] ?? null,
-                                'garment_qty' => $pi_item['garment_qty'] ?? null,
-                                'teeth_color' => $pi_item['teeth_color'] ?? null,
-                                'puller_color' => $pi_item['puller_color'] ?? null,
-                                'teeth_color_reference' => $pi_item['teeth_color_reference'] ?? null,
-                                'puller_color_reference' => $pi_item['puller_color_reference'] ?? null,
-                                'cm_pi_size_details_id' => $pi_item['cm_pi_size_details_id'] ?? null,
-                                'cm_pi_zipper_details_id' => $pi_item['cm_pi_zipper_details_id'] ?? null,
-                                'country_id' => $pi_item['country_id'] ?? null,
+                                'mr_cat_item_id' => $pi_item->first()['mr_cat_item_id'] ?? null,
+                                'mr_cat_item_mcat_id' => $pi_item->first()['mr_cat_item_mcat_id'] ?? null,
+                                'import_id' => $import_master_id ?? null,
+                                'import_child_id' => $import_child_id ?? null,
+                                'cm_pi_master_id' => $pi_item->first()['cm_pi_master_id'] ?? null,
+                                'clr_id' => $pi_item->first()['clr_id'] ?? null,
+                                'order_id' => $pi_item->first()['order_id'] ?? null,
+                                'uom' => $pi_item->first()['uom'] ?? null,
+                                'pi_qty' => $pi_item->sum('pi_qty') ?? null,
+                                'qty' => $pi_item->sum('qty') ?? null,
+                                'depends_on' => $pi_item->first()['depends_on'] ?? null,
+                                'cm_pi_details_id' => $pi_item->first()['cm_pi_details_id'] ?? null,
                             ]
                         );
-                        if (isset($pi_item['import_child_pi_id'])) {
-                            $new_import_child_pi_ids[] = $pi_item['import_child_pi_id'];
+                        $new_import_child_item_details_ids[] = $import_child_item_details_id = $import_child_item_details->id;
+
+                        foreach ($pi_item as $pi_item) {
+                            DB::table('mbmcomm.import_child_pi')->updateOrInsert(
+                                ['id' => $pi_item['import_child_pi_id']],
+                                [
+                                    'import_child_item_details_id' => $import_child_item_details_id,
+                                    'import_child_id' => $import_child_id,
+                                    'cm_pi_master_id' => $pi_item['cm_pi_master_id'] ?? null,
+                                    'mr_cat_item_id' => $pi_item['mr_cat_item_id'] ?? null,
+                                    'clr_id' => $pi_item['clr_id'] ?? null,
+                                    'mr_product_size_id' => $pi_item['mr_product_size_id'] ?? null,
+                                    'mr_product_size_name' => $pi_item['mr_product_size_name'] ?? null,
+                                    'tape_id' => $pi_item['tape_id'] ?? null,
+                                    'size_length' => $pi_item['size_length'] ?? null,
+                                    'pc_nine' => $pi_item['pc_nine'] ?? null,
+                                    'shade_id' => $pi_item['shade_id'] ?? null,
+                                    'brand' => $pi_item['brand'] ?? null,
+                                    'brand_id' => $pi_item['brand_id'] ?? null,
+                                    'stl_description' => $final_pi_info['stl_description'] ?? null,
+                                    'tex_id' => $pi_item['tex_id'] ?? null,
+                                    'pi_qty' => $pi_item['pi_qty'] ?? null,
+                                    'pi_value' => $pi_item['pi_value'] ?? null,
+                                    'pi_unit_price' => $pi_item['pi_unit_price'] ?? null,
+                                    'cm_pi_details_id' => $pi_item['cm_pi_details_id'] ?? null,
+                                    'qty' => $pi_item['qty'] ?? null,
+                                    'mr_cat_item_mcat_id' => $pi_item['mr_cat_item_mcat_id'] ?? null,
+                                    'uom' => $pi_item['uom'] ?? null,
+                                    'imp_uom' => $pi_item['imp_uom'] ?? null,
+                                    'imp_value' => $pi_item['imp_value'] ?? null,
+                                    'depends_on' => $pi_item['depends_on'] ?? null,
+                                    'order_id' => $pi_item['order_id'] ?? null,
+                                    'consumption' => $pi_item['consumption'] ?? null,
+                                    'garment_qty' => $pi_item['garment_qty'] ?? null,
+                                    'teeth_color' => $pi_item['teeth_color'] ?? null,
+                                    'puller_color' => $pi_item['puller_color'] ?? null,
+                                    'teeth_color_reference' => $pi_item['teeth_color_reference'] ?? null,
+                                    'puller_color_reference' => $pi_item['puller_color_reference'] ?? null,
+                                    'cm_pi_size_details_id' => $pi_item['cm_pi_size_details_id'] ?? null,
+                                    'cm_pi_zipper_details_id' => $pi_item['cm_pi_zipper_details_id'] ?? null,
+                                    'country_id' => $pi_item['country_id'] ?? null,
+                                ]
+                            );
+                            if (isset($pi_item['import_child_pi_id'])) {
+                                $new_import_child_pi_ids[] = $pi_item['import_child_pi_id'];
+                            }
                         }
                     }
                 }
+
+                $removed_import_child_ids = array_diff($import_child_ids->toArray(), $new_import_child_ids);
+                $removed_import_child_pi_ids = array_diff($import_child_pi_ids->toArray(), $new_import_child_pi_ids);
+                $removed_import_child_item_details_ids = array_diff($import_child_item_details_ids->toArray(), $new_import_child_item_details_ids);
+
+                DB::table('mbmcomm.import_child')->whereIn('id', $removed_import_child_ids)->delete();
+                DB::table('mbmcomm.import_child_pi')->whereIn('id', $removed_import_child_pi_ids)->delete();
+                DB::table('mbmcomm.import_child_item_details')->whereIn('id', $removed_import_child_item_details_ids)->delete();
             }
-
-            $removed_import_child_ids = array_diff($import_child_ids->toArray(), $new_import_child_ids);
-            $removed_import_child_pi_ids = array_diff($import_child_pi_ids->toArray(), $new_import_child_pi_ids);
-            $removed_import_child_item_details_ids = array_diff($import_child_item_details_ids->toArray(), $new_import_child_item_details_ids);
-
-            DB::table('mbmcomm.import_child')->whereIn('id', $removed_import_child_ids)->delete();
-            DB::table('mbmcomm.import_child_pi')->whereIn('id', $removed_import_child_pi_ids)->delete();
-            DB::table('mbmcomm.import_child_item_details')->whereIn('id', $removed_import_child_item_details_ids)->delete();
 
             $import_child_container_ids = DB::table('mbmcomm.import_child_container')->where('import_id', $import_master_id)->pluck('id');
             $new_import_child_container_ids = [];
@@ -1195,13 +1723,20 @@ class ChalanController extends Controller
         try {
             $pi_ids = DB::table('mbmcomm.btb_child_pi')->where('btb_master_id', $request->btb_id)->pluck('cm_pi_master_id')->toArray();
             $pi = DB::table('cm_pi_master as a')
-                ->select('a.pi_no')
+                ->select('a.pi_no', 'a.id')
                 ->whereIn('a.id', $pi_ids)
                 ->orderBy('a.pi_no', 'ASC')
                 ->groupBy('a.pi_no')
                 ->get();
-
+            $item = [];
+            $color = [];
+            if (isset($request->pi_type) && $request->pi_type == "manual_pi") {
+                $item = item_by_id();
+                $color = material_color_by_id();
+            }
             $data['value'] = $pi;
+            $data['item'] = $item;
+            $data['color'] = $color;
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {

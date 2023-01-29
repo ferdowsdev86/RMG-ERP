@@ -515,7 +515,7 @@ class DashboardController extends Controller
 
     public function getShipmentInfo($from_date, $to_date)
     {
-        return DB::connection('oracle')
+        return oracle_db()
                 ->select(DB::raw("select UNIT, SUM(QTY_PCS) pcs,SUM(VALUE) value   from 
                     (SELECT A.FNO,
                                 A.INVNO,
@@ -730,7 +730,7 @@ class DashboardController extends Controller
 
     public function getShipmentDateWiseInfo($from_date, $to_date)
     {
-        return DB::connection('oracle')
+        return oracle_db()
                 ->select(DB::raw("select UNIT, EX_FTY, SUM(QTY_PCS) pcs,SUM(VALUE) value   from 
                     (SELECT A.FNO,
                                 A.INVNO,

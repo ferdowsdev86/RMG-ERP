@@ -11,18 +11,18 @@
                             <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ buyer }} {{ type === 1 ? 'PO Stage Details' : 'Order Stage Details' }}</h5>
                         </div>
                         <div class="col-md-4 text-right">
-                                <!-- <button
+                                <button v-if="type === 1"
                                 type="button"
                                 class="btn btn-sm btn-primary hidden-print"
-                                @click="printReport()"
+                                @click="showPoCodeUpdateModal = true"
                                 data-toggle="tooltip"
                                 data-placement="top"
                                 title=""
                                 data-original-title="Print Report"
                                 style="font-size: 14px"
                             >
-                                <i class="las la-print"></i>
-                            </button> -->
+                                <i class="fa fa-plus-circle"></i>
+                            </button>
                             <button @click="excelPODownload"
                                 class="btn btn-sm btn-info hidden-print"
                                 data-toggle="tooltip"
@@ -45,14 +45,14 @@
 
                                 <tbody>
                                     <tr>
-                                        <td class="text-center" :colspan="type === 1 ? 9 : 7" style="border:1px solid white;text-align: center;">
+                                        <td class="text-center" :colspan="type === 1 ? 8 : 6" style="border:1px solid white;text-align: center;">
                                             <h5 style="font-weight:bold;margin: 0;">{{ buyer }} {{ type === 1 ? 'PO Stage Details' : 'Order Stage Details' }}</h5>
                                             <p style="font-weight:bold;margin: 0;">Date: {{ start_date }} To {{ end_date }}</p>
                                             <p style="font-weight:bold;margin: 0;">Total Value: $ {{parseFloat(total_value).toFixed(2)}}</p>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">SL.</th>
+                                        <!-- <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">SL.</th> -->
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Buyer</th>
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Order No.</th>
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Quantity</th>
@@ -70,7 +70,7 @@
                                         <template v-for="(data,i) in Object.values(order_data)">
                                             <template v-if="parseInt(data.total_po) > 0">
                                                 <tr v-for="(po,k) in data.po_list" :key="i+'_'+k">
-                                                    <td class="text-center" style="border: 1px solid #dee2e6;">{{ i+1 }}</td>
+                                                    <!-- <td class="text-center" style="border: 1px solid #dee2e6;">{{ i+1 }}</td> -->
                                                     <td style="border: 1px solid #dee2e6;">{{ data.buyer }}</td>
                                                     <td style="border: 1px solid #dee2e6;">{{ data.order_code }}</td>
                                                     <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ data.order_qty }}</td>
@@ -87,7 +87,7 @@
                                             </template>
                                             <template v-else>
                                                 <tr :key="i">
-                                                    <td style="border: 1px solid #dee2e6;">{{ i+1 }}</td>
+                                                    <!-- <td style="border: 1px solid #dee2e6;">{{ i+1 }}</td> -->
                                                     <td style="border: 1px solid #dee2e6;">{{ data.buyer }}</td>
                                                     <td style="border: 1px solid #dee2e6;">{{ data.order_code }}</td>
                                                     <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ data.order_qty }}</td>
@@ -103,13 +103,13 @@
                                             </template>
                                         </template>
                                         <tr class="bg-primary text-white">
-                                            <th :colspan="type === 1 ? 8 : 6" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total</b></th>
+                                            <th :colspan="type === 1 ? 7 : 5" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total</b></th>
                                             <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{parseFloat(total_value).toFixed(2)}}</th>
                                         </tr>
                                     </template>
                                     <template v-else>
                                         <tr>
-                                            <td :colspan="type === 1 ? 9 : 7" class="text-center text-danger"><b>No Data Found</b></td>
+                                            <td :colspan="type === 1 ? 8 : 6" class="text-center text-danger"><b>No Data Found</b></td>
                                         </tr>
                                     </template>
                                 </tbody>
@@ -119,13 +119,23 @@
                 </div>
             </div>
         </div>
+        <OraclePOCodeUpdate v-if="showPoCodeUpdateModal" @hideModal="showPoCodeUpdateModal = false" />
     </div>
 </template>
 
 <script>
+import OraclePOCodeUpdate from "./OraclePOCodeUpdate.vue";
 export default {
     name: "BFBuyerDetailsReport",
     props: ["order_data","start_date","end_date","buyer","type","total_value"],
+    components: {
+        OraclePOCodeUpdate
+    },
+    data() {
+      return {
+        showPoCodeUpdateModal: false,
+      };
+    },
     methods: {
         excelPODownload() {
             var url =

@@ -52,22 +52,8 @@
                                     >
                                         <i class="las la-bars"></i>
                                     </button>
-                                    <button
-                                        type="button"
-                                        class="btn btn-sm btn-primary hidden-print"
-                                        @click=""
-                                        data-toggle="tooltip"
-                                        data-placement="top"
-                                        title=""
-                                        data-original-title="Print Report"
-                                        style="font-size: 14px;"
-                                    >
-                                        <i
-                                            class="las la-print"
-                                        ></i>
-                                    </button>
                                     <a
-                                        href=""
+                                        :href="urldata"
                                         target="_blank"
                                         class="btn btn-sm btn-info hidden-print"
                                         data-toggle="tooltip"
@@ -80,6 +66,22 @@
                                     >
                                         <i
                                             class="fa fa-file-excel-o"
+                                        ></i>
+                                    </a>
+                                    <a
+                                        :href="urldata+'&pdf=true'"
+                                        target="_blank"
+                                        class="btn btn-sm btn-secondary hidden-print"
+                                        data-toggle="tooltip"
+                                        data-placement="top"
+                                        title=""
+                                        data-original-title="Excel Download"
+                                        style="
+                                                                font-size: 14px;
+                                                            "
+                                    >
+                                        <i
+                                            class="fa fa-print"
                                         ></i>
                                     </a>
                                 </div>
@@ -103,9 +105,9 @@
                                                     :key="colIndex" class="capitalize cursor-pointer text-center bg-gradient"
                                                     @click="sortBy(col.name)">
                                                     {{ columnName(col) }}
-                                                    <span class="dataTables_filter">
+<!--                                                    <span class="dataTables_filter">
                                                         <i :class="sort.field === col.name && sort.desc ? 'las la-sort-amount-down' : 'las la-sort-amount-up' " ></i>
-                                                    </span>
+                                                    </span>-->
                                                 </th>
                                             </tr>
                                             </thead>
@@ -157,13 +159,20 @@
                                             </tbody>
                                             <tfoot>
                                                 <tr>
-                                                    <td><b>Total: {{ report_data.length }}</b></td>
-                                                    <td colspan="3"></td>
-                                                    <td class="text-center"><b>$ {{ calculateTotalValue(report_data).total_consignment_value }}</b></td>
-                                                    <td colspan="9"></td>
-                                                    <td class="text-center"><b> {{ calculateTotalValue(report_data).total_cmb }} M3</b></td>
-                                                    <td class="text-center"><b> {{ calculateTotalValue(report_data).total_weight }} kg</b></td>
-                                                    <td colspan="2"></td>
+                                                    <td v-for="(col, colIndex) in columnSequence" style="text-align: center">
+                                                        <template v-if="col.name === 'file_no'">
+                                                            <b>Total: {{ report_data.length }}</b>
+                                                        </template>
+                                                        <template v-else-if="col.name === 'consignment_value'">
+                                                            <b>$ {{ calculateTotalValue(report_data).total_consignment_value }}</b>
+                                                        </template>
+                                                        <template v-else-if="col.name === 'cbm'">
+                                                            <b> {{ calculateTotalValue(report_data).total_cmb }} M3</b>
+                                                        </template>
+                                                        <template v-else-if="col.name === 'weight'">
+                                                            <b> {{ calculateTotalValue(report_data).total_weight }} kg</b>
+                                                        </template>
+                                                    </td>
                                                 </tr>
                                             </tfoot>
                                         </table>
@@ -191,7 +200,7 @@ export default {
             },
         }
     },
-    props:["fields_columns", "data", "monitoring_type", "availcolumn", 'fields'],
+    props:["fields_columns", "data", "monitoring_type", "availcolumn", 'fields', "urldata"],
     computed: {
         columnSequence() {
             $(".app-loader").hide();

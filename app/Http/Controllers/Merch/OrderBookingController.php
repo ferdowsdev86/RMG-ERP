@@ -2240,17 +2240,17 @@ class OrderBookingController extends Controller
                     // dd($size,$check_size,$check_size_integer);
                     // dd($style_reference,$size,$size_measurements);
                     if ($style_reference) {
-                        $measurement = $k ? collect($size_measurements)->where('style_reference', $style_reference)->where('size', $size)->first() : '';
+                        $measurement = $k || $k == '0' ? collect($size_measurements)->where('style_reference', $style_reference)->where('size', $size)->first() : '';
                         // if($size == '3XL')
                         // {
                         // dd($style_reference,$size,$measurement,collect($size_measurements)->where('style_reference',$style_reference),$size_measurements);
                         // // dd(collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first());
                         // }
                         if (!$measurement) {
-                            $measurement = $k ? collect($size_measurements)->where('style_id', $bd->mr_style_stl_id)->where('size', $size)->first() : '';
+                            $measurement = $k || $k == '0' ? collect($size_measurements)->where('style_id', $bd->mr_style_stl_id)->where('size', $size)->first() : '';
                         }
                         if (!$measurement) {
-                            $measurement = $k ? collect($size_measurements)->where('supplier_id', $booking_supplier_id)->where('size', $size)->first() : '';
+                            $measurement = $k || $k == '0' ? collect($size_measurements)->where('supplier_id', $booking_supplier_id)->where('size', $size)->first() : '';
                         }
 
                         if ($bd->item_name == 'Hidden Zipper') {
@@ -2261,10 +2261,10 @@ class OrderBookingController extends Controller
                             $ps->size_length = $measurement ? $measurement->measurement : '';
                         }
                     } else {
-                        $measurement = $k ? collect($size_measurements)->where('style_id', $bd->mr_style_stl_id)->where('size', $size)->first() : '';
+                        $measurement = $k || $k == '0' ? collect($size_measurements)->where('style_id', $bd->mr_style_stl_id)->where('size', $size)->first() : '';
 
                         if (!$measurement) {
-                            $measurement = $k ? collect($size_measurements)->where('supplier_id', $booking_supplier_id)->where('size', $size)->first() : '';
+                            $measurement = $k || $k == '0' ? collect($size_measurements)->where('supplier_id', $booking_supplier_id)->where('size', $size)->first() : '';
                         }
                         if ($bd->item_name == 'Hidden Zipper') {
                             $ps->size_length = $measurement ? $measurement->additional_measurement : '';

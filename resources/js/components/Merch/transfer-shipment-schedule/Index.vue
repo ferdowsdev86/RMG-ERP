@@ -375,8 +375,8 @@
                                         <th class="capitalize cursor-pointer text-center">cm</th>
                                         <th class="capitalize cursor-pointer text-center">Unit Price</th>
                                         <th class="capitalize cursor-pointer text-center">Remarks</th>
-                                        <th class="capitalize cursor-pointer text-center">Per Carton Qty</th>
                                         <th class="capitalize cursor-pointer text-center">Carton Size</th>
+                                        <th class="capitalize cursor-pointer text-center">Per Carton Qty</th>
                                         <th class="capitalize cursor-pointer text-center">Month</th>
                                         <th class="capitalize cursor-pointer text-center">Year</th>
                                         <th class="capitalize cursor-pointer text-center">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
@@ -403,7 +403,7 @@
                                     <template v-if="tableData.length">
                                         <tr v-for="(item,i) in tableDataList" :key="i" :class="item.request_status === '1'?'table-warning':''">
                                             <td class="text-center">
-                                                <input type="checkbox" v-model="po_id" :id="'checkbox_'+i" :value="item.po_id" @change='updateCheckall()' v-if="item.request_status === '0'">
+                                                <input type="checkbox" v-model="po_id" :id="'checkbox_'+i" :value="item.po_id" @change='updateCheckall()' v-if="item.request_status === '0' || item.sent_commercial === '2'">
                                             </td>
                                             <td class="text-center">{{ item.unit }}</td>
                                             <td class="text-center">{{ item.order_no }}</td>
@@ -423,11 +423,12 @@
                                             <td class="text-center">
                                                 <v-select v-model="item.comments" :options="comments" :class="errors[`po_data.${i}.comments`] ? 'is-invalid' : ''"  label="value" :reduce="comment=>comment.value"    :id="'comment_'+i" style="width:200px;" :disabled="item.checked === '1' ? false : true"> </v-select>
                                             </td>
+                                            <td class="text-center"><input type="text" :class="errors[`po_data.${i}.carton_size`] ? 'is-invalid' : ''" v-model="item.carton_size"  :disabled="item.checked === '1' ? false : true" class="form-control text-right"   :id="'carton_size_'+i" style="width:80px;" /></td>
                                             <td class="text-center">
                                                 <input type="text" :class="errors[`po_data.${i}.carton_qty`] ? 'is-invalid' : ''" v-model="item.carton_qty" :disabled="item.checked === '1' ? false : true" class="form-control text-right"  :id="'carton_qty_'+i" style="width:80px;" />
 
                                             </td>
-                                            <td class="text-center"><input type="text" :class="errors[`po_data.${i}.carton_size`] ? 'is-invalid' : ''" v-model="item.carton_size"  :disabled="item.checked === '1' ? false : true" class="form-control text-right"   :id="'carton_size_'+i" style="width:80px;" /></td>
+                                            
                                             <td class="text-center">{{ item.order_month }}</td>
                                             <td class="text-center">{{ item.order_year }}</td>
                                             <td class="text-center">{{item.dc_code_plant }}</td>
@@ -606,7 +607,7 @@ export default {
             this.po_id = [];
             if(this.isCheckAll && this.tableDataList.length > 0){ // Check all
                 Object.values(this.tableDataList).forEach((item) => {
-                    if(item.request_status === '0'){
+                    if(item.request_status === '0' || item.sent_commercial === '2'){
                         this.po_id.push(item.po_id);
                         item.checked = "1";
                     }
@@ -813,5 +814,18 @@ export default {
     left: 0;
     top: 10px;
     border-radius: 15px;
+}
+tr>th:first-child,
+tr>td:first-child {
+    position: sticky !important;
+    left: 0;
+}
+
+tr>td:first-child {
+    background: white;
+}
+
+tr>th:first-child {
+    background: #089eaf;
 }
 </style>

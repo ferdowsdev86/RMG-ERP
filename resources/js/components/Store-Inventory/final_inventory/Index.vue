@@ -424,6 +424,8 @@
                     });
             },
             addFinalInventory(data, k) {
+
+                console.log('1',data);
                 
                 this.tableIndex = k;
                 this.fields.roll_no = data.roll_no;

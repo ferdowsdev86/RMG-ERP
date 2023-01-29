@@ -2686,6 +2686,7 @@
                         :data="getData.data"
                         :fields_columns="fields.columns"
                         :fields="fields"
+                        :urldata="urldata"
                         :availcolumn="availcolumn"
                         :monitoring_type="fields.monitoring_type"
                     ></BuyerWiseImportMonitoring>
@@ -2696,6 +2697,7 @@
                         :fields_columns="fields.columns"
                         :fields="fields"
                         :availcolumn="availcolumn"
+                        :urldata="urldata"
                         :monitoring_type="fields.monitoring_type"
                     >
                     </ShipModeWiseImportMonitoring>

@@ -60,7 +60,7 @@ class ReportBuilderController extends Controller
         $data['reqMonth'] = [date('M-Y'), date('M-Y', strtotime('+1 month'))];
         $data['role'] = auth()->user()->hasRole('Super Admin') || auth()->user()->canany(['File Search']) ? true : false;
         try {
-            $data['oracle_files'] = $data['role'] ? DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get() : [];
+            $data['oracle_files'] = $data['role'] ? oracle_db()->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get() : [];
         } catch (\Exception $e) {
             $data['oracle_files'] = [];
         }
@@ -720,7 +720,7 @@ class ReportBuilderController extends Controller
                     'a.order_id',
                     'c.stl_id', 'a.mr_buyer_b_id as b_id',
                     DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),
-                    // DB::connection('oracle')->select("SELECT fno AS file_no from mbm_order WHERE erp_id=? ",['a.order_id'])
+                    // oracle_db()->select("SELECT fno AS file_no from mbm_order WHERE erp_id=? ",['a.order_id'])
                     // DB::raw('null as file_no')
                 )
                 // ->leftJoin('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
@@ -799,7 +799,7 @@ class ReportBuilderController extends Controller
         // dd($salesContract);
         // dd($order_ids,$erpOrders);
         if (empty($brand) && count($brand) == 0) {
-            $MonthlyOracleOrders = DB::connection('oracle')->table('mbm_order as a')
+            $MonthlyOracleOrders = oracle_db()->table('mbm_order as a')
                 ->select(
                     // 'a.company as unit',
                     DB::raw("CASE
@@ -1062,6 +1062,7 @@ class ReportBuilderController extends Controller
 
     protected function orderPODetailsReportData($input)
     {
+        $oracleDB = oracle_db();
         $wash_types = $this->style_wash_types();
         $unit = [];
         $brand = [];
@@ -1168,7 +1169,7 @@ class ReportBuilderController extends Controller
                 ->get())->all();
 
         // dd($monthlyOrder);
-        $MonthlyOracleOrders = collect(DB::connection('oracle')->table('mbm_order as a')
+        $MonthlyOracleOrders = collect($oracleDB->table('mbm_order as a')
                 ->select(
                     'a.company as unit',
                     'a.mbm_order as order_no',
@@ -1298,7 +1299,7 @@ class ReportBuilderController extends Controller
             ->whereIn('a.mr_order_entry_order_id', $orderId)
             ->get()->groupBy('mbm_order');
 
-        $mbmPoList = DB::connection('oracle')->table('order_po_info')
+        $mbmPoList = $oracleDB->table('order_po_info')
             ->select('po_code as id', 'mbm_order', 'po_nbr as po_no', 'qty as po_qty', 'po_gdd as po_ex_fty', DB::raw('null as clr_name'),DB::raw('null as country'))
             ->whereIn('mbm_order', $mbmorderId)
             ->get()->groupBy('mbm_order');
@@ -1413,7 +1414,7 @@ class ReportBuilderController extends Controller
         // dd($input);
         // if (empty($brand) && count($brand) == 0) {
 
-        //     $oracleOrderList = collect(DB::connection('oracle')->table('order_po_info as po')
+        //     $oracleOrderList = collect(oracle_db()->table('order_po_info as po')
         //             ->join('mbm_order as o', 'po.mbm_order', '=', 'o.mbm_order')
         //             ->join('style_information as s', 'o.auto_code', '=', 's.auto_code')
         //             ->join('byr_info as b', 'o.byr', '=', 'b.byr')
@@ -1777,7 +1778,7 @@ class ReportBuilderController extends Controller
             });
         });
 
-        /*$mornthYear1 = collect(DB::connection('oracle')->table('mbm_order as a')
+        /*$mornthYear1 = collect(oracle_db()->table('mbm_order as a')
             ->select(
                 DB::raw("CASE WHEN a.company = 'CEG' THEN 'CEIL'
                          ELSE a.company END AS hr_unit_short_name"),
@@ -2180,7 +2181,7 @@ class ReportBuilderController extends Controller
             return $q;
         });
 
-        $getOrder1 = DB::connection('oracle')->table('mbm_order as a')
+        $getOrder1 = oracle_db()->table('mbm_order as a')
             ->select(
                 'a.company as hr_unit_short_name', //fuad
                 'a.mbm_order as order_no',
@@ -3009,7 +3010,7 @@ class ReportBuilderController extends Controller
                     ->orderBy('a.order_month', 'desc')
                     ->get());
 
-            /*$MonthlyOracleOrders = DB::connection('oracle')->table('mbm_order as a')
+            /*$MonthlyOracleOrders = oracle_db()->table('mbm_order as a')
                 ->select(
                     // 'a.company as unit',
                     DB::raw("CASE
@@ -3288,7 +3289,7 @@ class ReportBuilderController extends Controller
                 ->orderByDesc('a.po_ex_fty')
                 ->get());
 
-            $oracleOrderList = collect(DB::connection('oracle')->table('order_po_info as po')
+            $oracleOrderList = collect(oracle_db()->table('order_po_info as po')
                     ->join('mbm_order as o', 'po.mbm_order', '=', 'o.mbm_order')
                     ->join('style_information as s', 'o.auto_code', '=', 's.auto_code')
                     ->join('byr_info as b', 'o.byr', '=', 'b.byr')

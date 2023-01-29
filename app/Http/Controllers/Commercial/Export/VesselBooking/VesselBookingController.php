@@ -8,6 +8,9 @@ use App\Models\Commercial\Export\VesselBooking;
 use App\Models\Commercial\Export\VesselBookingDetails;
 use App\Models\Merch\PurchaseOrder;
 use DB;
+use Carbon\Carbon;
+use Validator, Excel;
+use App\Exports\Commercial\VesselBookingExport;
 
 class VesselBookingController extends Controller
 {
@@ -273,7 +276,20 @@ class VesselBookingController extends Controller
     $data['unit'] = unit_by_id();
     $data['buyer'] = buyer_by_id();
     $data['getCountry'] = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
-    $data['vesselBooking'] = VesselBookingDetails::orderBy('id', 'desc')->get();
+    $vesselBooking = VesselBookingDetails::orderBy('id', 'desc')->get();
+
+    $data['vesselBooking']  = collect($vesselBooking)->map(function ($item, $key) { 
+
+        $unit = DB::table('mr_order_entry as oe')
+        ->leftJoin('hr_unit as u', 'oe.unit_id', 'u.hr_unit_id')
+        ->select(['u.hr_unit_short_name'])
+        ->where('oe.order_id',$item->po->mr_order_entry_order_id)
+        ->first();
+
+        $item->unit = $unit->hr_unit_short_name;
+        return $item;
+    });
+
     $data['getColor'] = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
     $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->get();
     return view('commercial.export.vessel_booking.po_wise_booking', compact('data'));
@@ -302,4 +318,46 @@ class VesselBookingController extends Controller
         }
         return response()->json($data);
     }
+
+    public function downloadFile($type, Request $request)
+    {
+        $unit = unit_by_id();
+        $buyer = buyer_by_id();
+        $getCountry = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+        $fromDate = Carbon::create($request->excel_from_date)->toDateTimeString();
+        $toDate = Carbon::create($request->excel_to_date)->toDateTimeString();
+       
+
+        if ($type == "excel") {
+
+           $vesselBooking = VesselBookingDetails::when($fromDate && $toDate, function($q) use ($fromDate,$toDate){
+            $q->whereHas('vessel_booking',function ($q) use ($fromDate,$toDate){
+                $q->whereBetween('good_handover_date',[$fromDate,$toDate]);
+            });
+            })
+            ->orderBy('id', 'desc')
+            ->get();
+
+            $data['vesselBooking']  = collect($vesselBooking)->map(function ($item, $key) use ($unit,$getCountry,$buyer){ 
+
+                $unit = DB::table('mr_order_entry as oe')
+                ->leftJoin('hr_unit as u', 'oe.unit_id', 'u.hr_unit_id')
+                ->select(['u.hr_unit_short_name'])
+                ->where('oe.order_id',$item->po->mr_order_entry_order_id)
+                ->first();
+        
+                $item->unit = $unit->hr_unit_short_name;
+                $item->country =   $item->po->po_delivery_country !=null? $getCountry[$item->po->po_delivery_country]:'';
+                $item->buyer = $item->vessel_booking->buyer_id !=null? $buyer[$item->vessel_booking->buyer_id]->b_name:'';
+               
+                return $item;
+            });
+           
+            $filename = "vessel_report.xlsx";
+            return Excel::download(new VesselBookingExport($data), $filename);
+        }
+
+      
+    }
+
 }

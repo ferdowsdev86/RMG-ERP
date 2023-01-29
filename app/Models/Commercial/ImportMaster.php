@@ -4,7 +4,9 @@ namespace App\Models\Commercial;
 
 use App\Models\Commercial\BTBMaster;
 use App\Models\Commercial\BillOfEntry;
+use App\Models\Commercial\Import\ImportChild;
 use App\Models\Commercial\Import\ImportChildContainer;
+use App\Models\Commercial\Import\ImportChildManualPi;
 use App\Models\Commercial\Setup\Epz;
 use App\Models\Commercial\Setup\SetupShippingMode;
 use App\Models\Commercial\Setup\SetupVesselName;
@@ -54,5 +56,15 @@ class ImportMaster extends Model
     public function epz()
     {
         return $this->belongsTo(Epz::class, 'epz_id', 'id');
+    }
+
+    public function import_child()
+    {
+        return $this->hasMany(ImportChild::class, 'import_id', 'id');
+    }
+
+    public function import_child_manual_pi()
+    {
+        return $this->hasMany(ImportChildManualPi::class, 'import_id', 'id');
     }
 }

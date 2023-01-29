@@ -5,12 +5,12 @@
                 <div class="row">
                     <div class="col-2">
                         <div class="form-group has-required has-float-label">
-                            <input type="text" id="ud_no" placeholder="Enter UD No" class="form-control" v-model="fields.ud_no" autocomplete="off" required readonly />
+                            <input type="text" id="ud_no" placeholder="Enter UD No" class="form-control" v-model="fields.ud_no" autocomplete="off" required  />
                             <label for="ud_no"> UD NO </label>
                         </div>
 
                         <div class="form-group has-required has-float-label">
-                            <input type="date" id="ud_date" placeholder="Enter UD Date" class="form-control" v-model="fields.ud_date" autocomplete="off" required readonly />
+                            <input type="date" id="ud_date" placeholder="Enter UD Date" class="form-control" v-model="fields.ud_date" autocomplete="off" required  />
                             <label for="ud_date"> UD Date </label>
                         </div>
                     </div>
@@ -27,23 +27,23 @@
 
                     <div class="col-2">
                         <div class="form-group has-float-label">
-                            <input type="text" id="total_pi_qty" placeholder="Total Qty" class="form-control" v-model="fields.pi_qty" autocomplete="off" required readonly />
+                            <input type="text" id="total_pi_qty" placeholder="Total Qty" class="form-control" v-model="fields.pi_qty" autocomplete="off" required  />
                             <label for="total_pi_qty">Total Qty</label>
                         </div>
 
                         <div class="form-group has-float-label">
-                            <input type="text" id="consumption_avg" placeholder="Consumption Avg" class="form-control" v-model="fields.consumption_avg" autocomplete="off" readonly />
+                            <input type="text" id="consumption_avg" placeholder="Consumption Avg" class="form-control" v-model="fields.consumption_avg" autocomplete="off"  />
                             <label for="consumption_avg"> Consumption Avg</label>
                         </div>
                     </div>
 
                     <div class="col-2">
                         <div class="form-group has-float-label">
-                            <input type="text" id="ud_remarks" placeholder="Enter Remarks" class="form-control" v-model="fields.remarks" autocomplete="off" readonly />
+                            <input type="text" id="ud_remarks" placeholder="Enter Remarks" class="form-control" v-model="fields.remarks" autocomplete="off"  />
                             <label for="ud_remarks"> Remarks </label>
                         </div>
                         <div class="form-group has-float-label">
-                            <input type="text" id="ud_gmt_qty" class="form-control" v-model="fields.garment_qty" autocomplete="off" readonly />
+                            <input type="text" id="ud_gmt_qty" class="form-control" v-model="fields.garment_qty" autocomplete="off"  />
                             <label for="ud_gmt_qty"> Garment Qty </label>
                         </div>
                     </div>
@@ -62,7 +62,7 @@
             <label for="lc_no"> Lc NO </label>
           </div> -->
                         <div class="form-group has-float-label">
-                            <input type="text" id="ud_file_no" class="form-control" v-model="fields.file_no" autocomplete="off" readonly />
+                            <input type="text" id="ud_file_no" class="form-control" v-model="fields.file_no" autocomplete="off"  />
                             <label for="ud_file_no"> File No </label>
                         </div>
                         <div class="row">
@@ -341,7 +341,7 @@
                                     <tr v-for="(item, k) in piData" v-bind:key="k">
                                         <td class="">
                                             <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                <input type="checkbox" class="custom-control-input" :id="'item-check-' + item.item_id + item.pi_id + k" v-model="checkedItems" :value="item" />
+                                                <input type="checkbox" class="custom-control-input" :id="'item-check-' + item.item_id + item.pi_id + k" v-model="checkedItems" :value="item" @input="selectedPIItem()" />
                                                 <label class="custom-control-label" :for="'item-check-' + item.item_id + item.pi_id + k"></label>
                                             </div>
                                         </td>
@@ -413,7 +413,7 @@
                                     <tr v-for="(item, k) in foc_data" v-bind:key="k">
                                         <td class="">
                                             <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                <input type="checkbox" class="custom-control-input" :id="'item-check-' + item.id + k" v-model="checkedItems" :value="item" />
+                                                <input type="checkbox" class="custom-control-input" :id="'item-check-' + item.id + k" v-model="checkedItems" :value="item" @input="selectedFocItem()"/>
                                                 <label class="custom-control-label" :for="'item-check-' + item.id + k"></label>
                                             </div>
                                         </td>
@@ -457,7 +457,7 @@
                             <div class="row">
                                 <div class="col">
                                     <div class="form-group has-float-label">
-                                        <v-select v-model="fields.lc" :options="btbMaster" label="lc_number" :reduce="(lc_number) => lc_number.id" placeholder="Select Lc No" multiple> </v-select>
+                                        <v-select v-model="fields.lc" :options="btbMaster" label="lc_number" :reduce="(lc_number) =>parseInt(lc_number.id)" placeholder="Select Lc No" multiple> </v-select>
                                         <label for="lc"> Lc No </label>
                                     </div>
                                 </div>
@@ -647,6 +647,7 @@
                 }
             },
             selectItem() {
+                document.getElementById("item-check-pi").checked = false;
                 if (this.checkedItems.length > 0) {
                     if (this.fields.selected_amend_no) {
                         this.checkedItems.forEach((val) => {
@@ -664,6 +665,7 @@
                         this.foc_dialog = false;
                         this.fields.selected_amend_no = null;
                         this.foc_select_dialog = false;
+                       
                     } else {
                         this.fields.items = this.checkedItems;
                         this.qtyAndConsumptionAvgCalculation();
@@ -672,10 +674,12 @@
                         this.pi_dialog = false;
                         this.foc_dialog = false;
                         this.foc_select_dialog = false;
+                       
                     }
                 }
             },
             selectFocItem() {
+                document.getElementById("item-check-foc").checked = false;
                 if (this.checkedItems.length > 0) {
                     if (this.amendMentData.foc_data.length == 0) {
                         this.amendMentData.foc_data = this.checkedItems;
@@ -691,6 +695,7 @@
                     this.foc_dialog = false;
                     this.fields.selected_amend_no = null;
                     this.foc_select_dialog = false;
+                   
                 }
             },
             save() {
@@ -794,6 +799,7 @@
                 }, 1500);
             },
             checkPIAll() {
+                this.checkedItems=[];
                 if (this.pi_all_check) {
                     Object.values(this.piData).forEach((item) => {
                         item.checked = "1";
@@ -803,10 +809,12 @@
                     Object.values(this.piData).forEach((item) => {
                         item.checked = "0";
                     });
+                    this.checkedItems=[];
                 }
             },
 
             checkFocAll() {
+                this.checkedItems=[];
                 if (this.foc_all_check) {
                     Object.values(this.foc_data).forEach((item) => {
                         item.checked = "1";
@@ -816,10 +824,12 @@
                     Object.values(this.foc_data).forEach((item) => {
                         item.checked = "0";
                     });
+                    this.checkedItems=[];
                 }
             },
 
             selectedPIItem() {
+                console.log(this.checkedItems.length,this.piData.length);
                 if (this.checkedItems.length == this.piData.length) {
                     document.getElementById("item-check-pi").checked = true;
                 } else {
@@ -828,6 +838,7 @@
             },
 
             selectedFocItem() {
+                console.log(this.checkedItems.length,this.piData.length);
                 if (this.checkedItems.length == this.foc_data.length) {
                     document.getElementById("item-check-foc").checked = true;
                 } else {

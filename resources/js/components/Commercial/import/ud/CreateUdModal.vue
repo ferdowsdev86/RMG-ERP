@@ -47,13 +47,13 @@
                   <div class="col-2">
                     <div class="form-group has-float-label">
                       <input type="text" id="total_pi_qty" placeholder="Total Qty" class="form-control"
-                        v-model="fields.pi_qty" autocomplete="off" required readonly/>
+                        v-model="fields.pi_qty" autocomplete="off" required />
                       <label for="total_pi_qty">Total Qty</label>
                     </div>
 
                     <div class="form-group has-float-label">
                       <input type="text" id="consumption_avg" placeholder="Consumption Avg" class="form-control"
-                        v-model="fields.consumption_avg" autocomplete="off" readonly/>
+                        v-model="fields.consumption_avg" autocomplete="off" />
                       <label for="consumption_avg"> Consumption Avg</label>
                     </div>
                   </div>
@@ -575,6 +575,7 @@ export default {
       this.uniqueItemsOnChange();
     },
     selectItem() {
+      document.getElementById('item-check-pi').checked = false;
       if (this.checkedItems.length > 0) {
         if (this.fields.items.length == 0) {
           this.fields.items = this.checkedItems;
@@ -590,7 +591,8 @@ export default {
         this.pi_select_dialog = false;
         this.pi_dialog = false;
         this.foc_dialog = false;
-        this.foc_select_dialog = false
+        this.foc_select_dialog = false;
+      
       }
     },
     qtyAndConsumptionAvgCalculation(){
@@ -614,9 +616,10 @@ export default {
 
         this.fields.pi_qty =parseFloat(this.pi_total)+parseFloat(this.foc_total)!=0? parseFloat(this.pi_total)+parseFloat(this.foc_total):0;
         this.fields.consumption_avg = (parseInt(this.fields.foc_data.length)+parseInt(this.fields.items.length))!=0?((parseFloat(this.consumption_total_pi)+parseFloat(this.consumption_total_foc))/(parseInt(this.fields.foc_data.length)+parseInt(this.fields.items.length))).toFixed(2):0;
-
+        
     },
     selectFocItem() {
+      document.getElementById('item-check-foc').checked = false;
       if (this.checkedItems.length > 0) {
         if (this.fields.foc_data.length == 0) {
           this.fields.foc_data = this.checkedItems;
@@ -633,7 +636,9 @@ export default {
         this.pi_select_dialog = false;
         this.pi_dialog = false;
         this.foc_dialog = false;
-        this.foc_select_dialog = false
+        this.foc_select_dialog = false;
+        
+       
       }
     },
     sendFocId() {
@@ -837,8 +842,8 @@ export default {
     },
 
     checkPIAll() {
+               this.checkedItems=[];
                 if (this.pi_all_check) {
-                    
                     Object.values(this.piData).forEach((item) => {
                         item.checked = "1";
                         this.checkedItems.push(item);
@@ -847,13 +852,15 @@ export default {
                     Object.values(this.piData).forEach((item) => {
                         item.checked = "0";
                     });
+
+                    this.checkedItems=[];
                    
                 }
               },
 
         checkFocAll() {
+                     this.checkedItems=[];
                 if (this.foc_all_check) {
-                   
                     Object.values(this.foc_data).forEach((item) => {
                         item.checked = "1";
                         this.checkedItems.push(item);
@@ -862,6 +869,7 @@ export default {
                     Object.values(this.foc_data).forEach((item) => {
                         item.checked = "0";
                     });
+                    this.checkedItems=[];
                    
                 }
             },	

@@ -46,14 +46,14 @@
                   </div>
                   <div class="col-2">
                     <div class="form-group has-float-label">
-                      <input type="text" id="total_pi_qty" placeholder="Total PI QTY" class="form-control"
-                        v-model="fields.pi_qty" autocomplete="off" required />
-                      <label for="total_pi_qty">Total PI QTY</label>
+                      <input type="text" id="total_pi_qty" placeholder="Total Qty" class="form-control"
+                        v-model="fields.pi_qty" autocomplete="off" required readonly/>
+                      <label for="total_pi_qty">Total Qty</label>
                     </div>
 
                     <div class="form-group has-float-label">
                       <input type="text" id="consumption_avg" placeholder="Consumption Avg" class="form-control"
-                        v-model="fields.consumption_avg" autocomplete="off" />
+                        v-model="fields.consumption_avg" autocomplete="off" readonly/>
                       <label for="consumption_avg"> Consumption Avg</label>
                     </div>
                   </div>
@@ -156,7 +156,7 @@
                           <td>{{ item.total_pi_qty }}</td>
                           <td>
                             <input type="number" v-model="item.consumption" class="form-control" autocomplete="off"
-                              required />
+                            @input="qtyAndConsumptionAvgCalculation()" required />
                           </td>
                           <td>
                             <button class="btn btn-xs btn-outline-danger" @click="removePiRow(k)">
@@ -192,6 +192,7 @@
                           <th style="vertical-align: middle;" width="10%">Delivery Date</th>
                           <th style="vertical-align: middle;" width="10%">UOM</th>
                           <th style="vertical-align: middle;" width="10%">Garments Qty</th>
+                      
                           <th style="vertical-align: middle;" width="10%">Import Qty</th>
                           <th style="vertical-align: middle;" width="10%">Consumption</th>
                           <th></th>
@@ -213,9 +214,10 @@
                             <input type="text" v-model="item.garments_qty" class="form-control"
                               @input="uniqueItemsOnChange()" autocomplete="off" required />
                           </td>
+                         
                           <td>{{ item.import_qty }}</td>
                           <td>
-                            <input type="text" v-model="item.consumption" class="form-control" autocomplete="off"
+                            <input type="text" v-model="item.consumption" class="form-control" @input="qtyAndConsumptionAvgCalculation()" autocomplete="off"
                               required />
                           </td>
                           <td>
@@ -543,8 +545,10 @@ export default {
       invoiceNo: [],
       btb_master_id: [],
       checkedItems: [],
-      consumption_total: 0,
+      consumption_total_pi: 0,
       pi_total: 0,
+      consumption_total_foc : 0,
+      foc_total : 0,
 
     };
   },
@@ -561,44 +565,13 @@ export default {
   methods: {
     removeFocRow(index) {
       this.fields.foc_data.splice(index, 1);
-     
-        if(this.fields.foc_data.length!=0)
-        {
-          Object.values(this.fields.foc_data).forEach((item) => 
-            {             
-              this.consumption_total = parseFloat(parseFloat(this.consumption_total) - parseFloat(item.consumption));
-              this.pi_total = parseFloat(parseFloat(this.pi_total) - parseFloat(item.total_pi_qty));
-            });
-              this.fields.pi_qty = this.pi_total;
-              this.fields.consumption_avg =(this.consumption_total)/(this.fields.foc_data.length);
-        }
-        else
-        {
-        this.fields.pi_qty = 0;
-        this.fields.consumption_avg = 0;
-        }
-        
+        this.qtyAndConsumptionAvgCalculation();
         this.uniqueItemsOnChange();
 
     },
     removePiRow(index) {
       this.fields.items.splice(index, 1);
-
-      if(this.fields.items.length!=0)
-      {
-      Object.values(this.fields.items).forEach((item) => 
-        {             
-          this.consumption_total = parseFloat(parseFloat(this.consumption_total) - parseFloat(item.consumption));
-          this.pi_total = parseFloat(parseFloat(this.pi_total) - parseFloat(item.total_pi_qty));
-        });
-
-          this.fields.pi_qty = this.pi_total;
-          this.fields.consumption_avg =(this.consumption_total)/(this.fields.items.length);
-      }
-      else{
-        this.fields.pi_qty = 0;
-        this.fields.consumption_avg = 0;
-      }
+      this.qtyAndConsumptionAvgCalculation();
       this.uniqueItemsOnChange();
     },
     selectItem() {
@@ -611,22 +584,37 @@ export default {
             this.fields.items.push(val);
           });
         }
-        this.consumption_total = 0;
-        this.pi_total = 0;
-        Object.values(this.fields.items).forEach((item) => 
-        {             
-         this.consumption_total = parseFloat(parseFloat(this.consumption_total) + parseFloat(item.consumption));
-         this.pi_total = parseFloat(parseFloat(this.pi_total) + parseFloat(item.total_pi_qty));
-        });
-        this.fields.pi_qty = this.pi_total;
-        this.fields.consumption_avg = this.piData.length != 0?(this.consumption_total)/(this.fields.items.length) : 0;
-        
+
+        this.qtyAndConsumptionAvgCalculation();
         this.uniqueItemsOnChange();
         this.pi_select_dialog = false;
         this.pi_dialog = false;
         this.foc_dialog = false;
         this.foc_select_dialog = false
       }
+    },
+    qtyAndConsumptionAvgCalculation(){
+    ///pi
+      this.consumption_total_pi = 0;
+      this.pi_total = 0;
+        Object.values(this.fields.items).forEach((item) => 
+        {             
+         this.consumption_total_pi = parseFloat(parseFloat(this.consumption_total_pi) + parseFloat(item.consumption));
+         this.pi_total = parseFloat(parseFloat(this.pi_total) + parseFloat(item.total_pi_qty));
+        });
+      
+      ///foc
+        this.consumption_total_foc = 0;
+        this.foc_total = 0;
+        Object.values(this.fields.foc_data).forEach((item) => 
+        {             
+         this.consumption_total_foc = parseFloat(parseFloat(this.consumption_total_foc) + parseFloat(item.consumption));
+         this.foc_total = parseFloat(parseFloat(this.foc_total) + parseFloat(item.import_qty));
+        });
+
+        this.fields.pi_qty =parseFloat(this.pi_total)+parseFloat(this.foc_total)!=0? parseFloat(this.pi_total)+parseFloat(this.foc_total):0;
+        this.fields.consumption_avg = (parseInt(this.fields.foc_data.length)+parseInt(this.fields.items.length))!=0?((parseFloat(this.consumption_total_pi)+parseFloat(this.consumption_total_foc))/(parseInt(this.fields.foc_data.length)+parseInt(this.fields.items.length))).toFixed(2):0;
+
     },
     selectFocItem() {
       if (this.checkedItems.length > 0) {
@@ -638,17 +626,9 @@ export default {
             this.fields.foc_data.push(val);
           });
         }
-        this.consumption_total = 0;
-        this.pi_total = 0;
-        Object.values(this.fields.foc_data).forEach((item) => 
-        {             
-         this.consumption_total = parseFloat(parseFloat(this.consumption_total) + parseFloat(item.consumption));
-         this.pi_total = parseFloat(parseFloat(this.pi_total) + parseFloat(item.total_pi_qty));
-        });
 
-        this.fields.pi_qty = this.pi_total;
-        this.fields.consumption_avg = this.piData.length != 0?(this.consumption_total)/(this.fields.foc_data.length) : 0;
-
+      
+        this.qtyAndConsumptionAvgCalculation();
         this.uniqueItemsOnChange();
         this.pi_select_dialog = false;
         this.pi_dialog = false;
@@ -857,9 +837,6 @@ export default {
     },
 
     checkPIAll() {
-      this.consumption_total = 0;
-      this.pi_total = 0;
-
                 if (this.pi_all_check) {
                     
                     Object.values(this.piData).forEach((item) => {
@@ -875,8 +852,6 @@ export default {
               },
 
         checkFocAll() {
-               this.consumption_total = 0;
-               this.pi_total = 0;
                 if (this.foc_all_check) {
                    
                     Object.values(this.foc_data).forEach((item) => {

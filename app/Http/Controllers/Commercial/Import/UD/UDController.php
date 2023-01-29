@@ -917,6 +917,8 @@ class UDController extends Controller
 
             UdMaster::where('id', $request->fields['ud_id'])
                 ->update([
+                    'pi_qty' => $request->fields['pi_qty'],
+                    'consumption_avg' => $request->fields['consumption_avg'],
                     'garment_qty' => $total_garment_qty,
                     'updated_by' => auth()->user()->id
                 ]);
@@ -1000,10 +1002,13 @@ class UDController extends Controller
                     'a.booking_consumption as consumption',
                     'i.order_qty',
                     'i.order_code',
+                    
 
                 )
                 ->where('a.import_foc_id', $foc_id)
                 ->get();
+
+
 
             $sales_contract = SalesContractAmend::whereIn('cm_sales_contract_id', $foc_child_info->pluck('sales_contract_id')->toArray())->orderBy('id', 'DESC')->get();
 

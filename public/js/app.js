@@ -31952,8 +31952,10 @@ __webpack_require__.r(__webpack_exports__);
       invoiceNo: [],
       btb_master_id: [],
       checkedItems: [],
-      consumption_total: 0,
-      pi_total: 0
+      consumption_total_pi: 0,
+      pi_total: 0,
+      consumption_total_foc: 0,
+      foc_total: 0
     };
   },
   props: ["item", "detailsInfo", 'gmt_qty'],
@@ -31965,63 +31967,28 @@ __webpack_require__.r(__webpack_exports__);
   computed: {},
   methods: {
     removeFocRow: function removeFocRow(index) {
-      var _this = this;
-
       this.fields.foc_data.splice(index, 1);
-
-      if (this.fields.foc_data.length != 0) {
-        Object.values(this.fields.foc_data).forEach(function (item) {
-          _this.consumption_total = parseFloat(parseFloat(_this.consumption_total) - parseFloat(item.consumption));
-          _this.pi_total = parseFloat(parseFloat(_this.pi_total) - parseFloat(item.total_pi_qty));
-        });
-        this.fields.pi_qty = this.pi_total;
-        this.fields.consumption_avg = this.consumption_total / this.fields.foc_data.length;
-      } else {
-        this.fields.pi_qty = 0;
-        this.fields.consumption_avg = 0;
-      }
-
+      this.qtyAndConsumptionAvgCalculation();
       this.uniqueItemsOnChange();
     },
     removePiRow: function removePiRow(index) {
-      var _this2 = this;
-
       this.fields.items.splice(index, 1);
-
-      if (this.fields.items.length != 0) {
-        Object.values(this.fields.items).forEach(function (item) {
-          _this2.consumption_total = parseFloat(parseFloat(_this2.consumption_total) - parseFloat(item.consumption));
-          _this2.pi_total = parseFloat(parseFloat(_this2.pi_total) - parseFloat(item.total_pi_qty));
-        });
-        this.fields.pi_qty = this.pi_total;
-        this.fields.consumption_avg = this.consumption_total / this.fields.items.length;
-      } else {
-        this.fields.pi_qty = 0;
-        this.fields.consumption_avg = 0;
-      }
-
+      this.qtyAndConsumptionAvgCalculation();
       this.uniqueItemsOnChange();
     },
     selectItem: function selectItem() {
-      var _this3 = this;
+      var _this = this;
 
       if (this.checkedItems.length > 0) {
         if (this.fields.items.length == 0) {
           this.fields.items = this.checkedItems;
         } else {
           this.checkedItems.forEach(function (val) {
-            _this3.fields.items.push(val);
+            _this.fields.items.push(val);
           });
         }
 
-        this.consumption_total = 0;
-        this.pi_total = 0;
-        Object.values(this.fields.items).forEach(function (item) {
-          _this3.consumption_total = parseFloat(parseFloat(_this3.consumption_total) + parseFloat(item.consumption));
-          _this3.pi_total = parseFloat(parseFloat(_this3.pi_total) + parseFloat(item.total_pi_qty));
-        });
-        this.fields.pi_qty = this.pi_total;
-        this.fields.consumption_avg = this.piData.length != 0 ? this.consumption_total / this.fields.items.length : 0;
+        this.qtyAndConsumptionAvgCalculation();
         this.uniqueItemsOnChange();
         this.pi_select_dialog = false;
         this.pi_dialog = false;
@@ -32029,26 +31996,39 @@ __webpack_require__.r(__webpack_exports__);
         this.foc_select_dialog = false;
       }
     },
+    qtyAndConsumptionAvgCalculation: function qtyAndConsumptionAvgCalculation() {
+      var _this2 = this;
+
+      ///pi
+      this.consumption_total_pi = 0;
+      this.pi_total = 0;
+      Object.values(this.fields.items).forEach(function (item) {
+        _this2.consumption_total_pi = parseFloat(parseFloat(_this2.consumption_total_pi) + parseFloat(item.consumption));
+        _this2.pi_total = parseFloat(parseFloat(_this2.pi_total) + parseFloat(item.total_pi_qty));
+      }); ///foc
+
+      this.consumption_total_foc = 0;
+      this.foc_total = 0;
+      Object.values(this.fields.foc_data).forEach(function (item) {
+        _this2.consumption_total_foc = parseFloat(parseFloat(_this2.consumption_total_foc) + parseFloat(item.consumption));
+        _this2.foc_total = parseFloat(parseFloat(_this2.foc_total) + parseFloat(item.import_qty));
+      });
+      this.fields.pi_qty = parseFloat(this.pi_total) + parseFloat(this.foc_total) != 0 ? parseFloat(this.pi_total) + parseFloat(this.foc_total) : 0;
+      this.fields.consumption_avg = parseInt(this.fields.foc_data.length) + parseInt(this.fields.items.length) != 0 ? ((parseFloat(this.consumption_total_pi) + parseFloat(this.consumption_total_foc)) / (parseInt(this.fields.foc_data.length) + parseInt(this.fields.items.length))).toFixed(2) : 0;
+    },
     selectFocItem: function selectFocItem() {
-      var _this4 = this;
+      var _this3 = this;
 
       if (this.checkedItems.length > 0) {
         if (this.fields.foc_data.length == 0) {
           this.fields.foc_data = this.checkedItems;
         } else {
           this.checkedItems.forEach(function (val) {
-            _this4.fields.foc_data.push(val);
+            _this3.fields.foc_data.push(val);
           });
         }
 
-        this.consumption_total = 0;
-        this.pi_total = 0;
-        Object.values(this.fields.foc_data).forEach(function (item) {
-          _this4.consumption_total = parseFloat(parseFloat(_this4.consumption_total) + parseFloat(item.consumption));
-          _this4.pi_total = parseFloat(parseFloat(_this4.pi_total) + parseFloat(item.total_pi_qty));
-        });
-        this.fields.pi_qty = this.pi_total;
-        this.fields.consumption_avg = this.piData.length != 0 ? this.consumption_total / this.fields.foc_data.length : 0;
+        this.qtyAndConsumptionAvgCalculation();
         this.uniqueItemsOnChange();
         this.pi_select_dialog = false;
         this.pi_dialog = false;
@@ -32057,25 +32037,25 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     sendFocId: function sendFocId() {
-      var _this5 = this;
+      var _this4 = this;
 
       if (this.fields.foc_id) {
         this.saveButton = false;
         this.checkedItems = [];
         this.foc_data = [];
         axios.get("/commercial/import/ud/get_child_foc_info/" + this.fields.foc_id).then(function (response) {
-          _this5.foc_data = Object.values(response.data.foc_child_info);
-          _this5.pi_select_dialog = false;
-          _this5.pi_dialog = false;
-          _this5.foc_dialog = false;
-          _this5.foc_select_dialog = true;
+          _this4.foc_data = Object.values(response.data.foc_child_info);
+          _this4.pi_select_dialog = false;
+          _this4.pi_dialog = false;
+          _this4.foc_dialog = false;
+          _this4.foc_select_dialog = true;
         })["catch"](function (err) {
           console.log(err);
         });
       }
     },
     searchPiItem: function searchPiItem() {
-      var _this6 = this;
+      var _this5 = this;
 
       if (this.fields.lc.length > 0) {
         this.saveButton = false;
@@ -32084,27 +32064,27 @@ __webpack_require__.r(__webpack_exports__);
         this.checkedItems = [];
         axios.post("/commercial/import/ud/get_pi_info", this.fields.lc).then(function (response) {
           self.piData = Object.values(response.data.pi_data);
-          _this6.pi_dialog = false;
-          _this6.foc_dialog = false;
-          _this6.pi_select_dialog = true;
+          _this5.pi_dialog = false;
+          _this5.foc_dialog = false;
+          _this5.pi_select_dialog = true;
         })["catch"](function (err) {
           console.log(err);
         });
       }
     },
     slectFileNo: function slectFileNo() {
-      var _this7 = this;
+      var _this6 = this;
 
       if (this.file_id) {
         axios.get("/commercial/import/ud/filter/".concat(this.file_id)).then(function (response) {
-          _this7.btbMaster = response.data.btbMaster;
-          _this7.invoiceNo = response.data.invoiceNo;
-          _this7.fields.file_no = _this7.file_id;
-          _this7.fields.contract_no = response.data.contract_no;
-          _this7.fields.contract_value = response.data.contract_value;
+          _this6.btbMaster = response.data.btbMaster;
+          _this6.invoiceNo = response.data.invoiceNo;
+          _this6.fields.file_no = _this6.file_id;
+          _this6.fields.contract_no = response.data.contract_no;
+          _this6.fields.contract_value = response.data.contract_value;
         })["catch"](function (error) {
           console.log(error);
-          _this7.errors = true;
+          _this6.errors = true;
         });
       }
     },
@@ -32143,13 +32123,13 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.garment_qty = totalGermentQty;
     },
     saveUd: function saveUd() {
-      var _this8 = this;
+      var _this7 = this;
 
       try {
         axios.post("/commercial/import/ud", this.fields).then(function (response) {
           //    console.log(response.data);
           if (response.data.type === "success") {
-            _this8.fields = {
+            _this7.fields = {
               ud_no: '',
               ud_date: '',
               remarks: '',
@@ -32160,13 +32140,13 @@ __webpack_require__.r(__webpack_exports__);
               pi_qty: '',
               consumption_avg: ''
             };
-            _this8.fields.items = [];
-            _this8.file_id = "";
-            _this8.piData = [];
-            _this8.btbMaster = [];
-            _this8.btb_master_id = [];
+            _this7.fields.items = [];
+            _this7.file_id = "";
+            _this7.piData = [];
+            _this7.btbMaster = [];
+            _this7.btb_master_id = [];
 
-            _this8.$emit('hideCreateUdModal');
+            _this7.$emit('hideCreateUdModal');
 
             window.location.href = "/commercial/import/ud";
           }
@@ -32239,16 +32219,13 @@ __webpack_require__.r(__webpack_exports__);
       $("#addUdInfoModal").modal("hide");
     },
     checkPIAll: function checkPIAll() {
-      var _this9 = this;
-
-      this.consumption_total = 0;
-      this.pi_total = 0;
+      var _this8 = this;
 
       if (this.pi_all_check) {
         Object.values(this.piData).forEach(function (item) {
           item.checked = "1";
 
-          _this9.checkedItems.push(item);
+          _this8.checkedItems.push(item);
         });
       } else {
         Object.values(this.piData).forEach(function (item) {
@@ -32257,16 +32234,13 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     checkFocAll: function checkFocAll() {
-      var _this10 = this;
-
-      this.consumption_total = 0;
-      this.pi_total = 0;
+      var _this9 = this;
 
       if (this.foc_all_check) {
         Object.values(this.foc_data).forEach(function (item) {
           item.checked = "1";
 
-          _this10.checkedItems.push(item);
+          _this9.checkedItems.push(item);
         });
       } else {
         Object.values(this.foc_data).forEach(function (item) {
@@ -32412,7 +32386,12 @@ __webpack_require__.r(__webpack_exports__);
       files: [],
       btbMaster: [],
       btb_master_id: [],
-      saveButton: false
+      saveButton: false,
+      consumption_total_pi: 0,
+      pi_total: 0,
+      consumption_total_foc: 0,
+      foc_total: 0,
+      pi_length: 0
     };
   },
   props: ["data"],
@@ -32442,22 +32421,23 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.lc_no = Object.values(this.data.btb_lc_no).length > 0 ? this.data.btb_lc_no[0].lc_number : null;
     this.amendMentData = this.data;
     this.invoiceNo = this.data.invoiceNo;
-    this.fields.contract_value = this.data.contract_value;
-    this.fields.contract_no = this.data.contract_no;
   },
   computed: {},
   methods: {
     removePiRow: function removePiRow(details, index) {
       details.splice(index, 1);
+      this.qtyAndConsumptionAvgCalculation();
       this.uniqueItemsOnChange();
     },
     removeAmendItem: function removeAmendItem(item, k) {
       Vue["delete"](item.amendData, k);
       Vue["delete"](item.amend, k);
+      this.qtyAndConsumptionAvgCalculation();
       this.uniqueItemsOnChange();
     },
     removeFocRow: function removeFocRow(index) {
       this.amendMentData.foc_data.splice(index, 1);
+      this.qtyAndConsumptionAvgCalculation();
       this.uniqueItemsOnChange();
     },
     sendFocId: function sendFocId() {
@@ -32509,6 +32489,7 @@ __webpack_require__.r(__webpack_exports__);
 
             _this4.amendMentData.amend[_this4.fields.selected_amend_no].details.push(val);
           });
+          this.qtyAndConsumptionAvgCalculation();
           this.uniqueItemsOnChange();
           this.pi_select_dialog = false;
           this.pi_dialog = false;
@@ -32517,6 +32498,7 @@ __webpack_require__.r(__webpack_exports__);
           this.foc_select_dialog = false;
         } else {
           this.fields.items = this.checkedItems;
+          this.qtyAndConsumptionAvgCalculation();
           this.uniqueItemsOnChange();
           this.pi_select_dialog = false;
           this.pi_dialog = false;
@@ -32537,6 +32519,7 @@ __webpack_require__.r(__webpack_exports__);
           });
         }
 
+        this.qtyAndConsumptionAvgCalculation();
         this.uniqueItemsOnChange();
         this.pi_select_dialog = false;
         this.pi_dialog = false;
@@ -32570,6 +32553,31 @@ __webpack_require__.r(__webpack_exports__);
       //   $.notify('Please Select Items', 'error');
       // }
 
+    },
+    qtyAndConsumptionAvgCalculation: function qtyAndConsumptionAvgCalculation() {
+      var _this7 = this;
+
+      ///pi
+      this.consumption_total_pi = 0;
+      this.pi_total = 0;
+      this.pi_length = 0;
+      console.log(this.amendMentData.amendData);
+      Object.values(this.amendMentData.amendData).forEach(function (val) {
+        Object.values(val.details).forEach(function (item) {
+          _this7.consumption_total_pi = parseFloat(parseFloat(_this7.consumption_total_pi) + parseFloat(item.consumption));
+          _this7.pi_total = parseFloat(parseFloat(_this7.pi_total) + parseFloat(item.total_pi_qty));
+        });
+        _this7.pi_length = parseInt(parseInt(_this7.pi_length) + parseInt(val.details.length));
+      }); ///foc
+
+      this.consumption_total_foc = 0;
+      this.foc_total = 0;
+      Object.values(this.amendMentData.foc_data).forEach(function (item) {
+        _this7.consumption_total_foc = parseFloat(parseFloat(_this7.consumption_total_foc) + parseFloat(item.consumption));
+        _this7.foc_total = parseFloat(parseFloat(_this7.foc_total) + parseFloat(item.import_qty));
+      });
+      this.fields.pi_qty = parseFloat(this.pi_total) + parseFloat(this.foc_total) != 0 ? parseFloat(this.pi_total) + parseFloat(this.foc_total) : 0;
+      this.fields.consumption_avg = parseInt(this.amendMentData.foc_data.length) + parseInt(this.pi_length) != 0 ? ((parseFloat(this.consumption_total_pi) + parseFloat(this.consumption_total_foc)) / (parseInt(this.amendMentData.foc_data.length) + parseInt(this.pi_length))).toFixed(2) : 0;
     },
     uniqueItemsOnChange: function uniqueItemsOnChange() {
       var Order_wise_item = Object.values(this.fields.items).reduce(function (group, item) {
@@ -32607,58 +32615,56 @@ __webpack_require__.r(__webpack_exports__);
       return amend_qty.toFixed(2);
     },
     setAmendId: function setAmendId(item) {
-      var _this7 = this;
+      var _this8 = this;
 
       setInterval(function () {
-        _this7.fields.ud_amend_id = item.id;
-        _this7.fields.ud_amend_no = item.amend_no;
+        _this8.fields.ud_amend_id = item.id;
+        _this8.fields.ud_amend_no = item.amend_no;
       }, 1500);
     },
     checkPIAll: function checkPIAll() {
-      var _this8 = this;
-
-      if (this.pi_all_check) {
-        this.checkedItems = [];
-        Object.values(this.piData).forEach(function (item) {
-          item.checked = "1";
-
-          _this8.checkedItems.push(item);
-        });
-      } else {
-        Object.values(this.piData).forEach(function (item) {
-          item.checked = "0";
-        });
-        this.checkedItems = [];
-      }
-
-      console.log(this.checkedItems);
-    },
-    checkFocAll: function checkFocAll() {
       var _this9 = this;
 
-      alert("k");
-
-      if (this.foc_all_check) {
-        this.checkedItems = [];
-        Object.values(this.foc_data).forEach(function (item) {
+      if (this.pi_all_check) {
+        Object.values(this.piData).forEach(function (item) {
           item.checked = "1";
 
           _this9.checkedItems.push(item);
+        });
+      } else {
+        Object.values(this.piData).forEach(function (item) {
+          item.checked = "0";
+        });
+      }
+    },
+    checkFocAll: function checkFocAll() {
+      var _this10 = this;
 
-          var sum = _this9.checkedItems.reduce(function (a, b) {
-            return a + b.consumption;
-          }, 0);
+      if (this.foc_all_check) {
+        Object.values(this.foc_data).forEach(function (item) {
+          item.checked = "1";
 
-          console.log();
+          _this10.checkedItems.push(item);
         });
       } else {
         Object.values(this.foc_data).forEach(function (item) {
           item.checked = "0";
         });
-        this.checkedItems = [];
       }
-
-      console.log(this.checkedItems);
+    },
+    selectedPIItem: function selectedPIItem() {
+      if (this.checkedItems.length == this.piData.length) {
+        document.getElementById("item-check-pi").checked = true;
+      } else {
+        document.getElementById("item-check-pi").checked = false;
+      }
+    },
+    selectedFocItem: function selectedFocItem() {
+      if (this.checkedItems.length == this.foc_data.length) {
+        document.getElementById("item-check-foc").checked = true;
+      } else {
+        document.getElementById("item-check-foc").checked = false;
+      }
     }
   }
 });
@@ -162819,9 +162825,10 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "total_pi_qty",
-      placeholder: "Total PI QTY",
+      placeholder: "Total Qty",
       autocomplete: "off",
-      required: ""
+      required: "",
+      readonly: ""
     },
     domProps: {
       value: _vm.fields.pi_qty
@@ -162837,7 +162844,7 @@ var render = function render() {
     attrs: {
       "for": "total_pi_qty"
     }
-  }, [_vm._v("Total PI QTY")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Total Qty")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -162851,7 +162858,8 @@ var render = function render() {
       type: "text",
       id: "consumption_avg",
       placeholder: "Consumption Avg",
-      autocomplete: "off"
+      autocomplete: "off",
+      readonly: ""
     },
     domProps: {
       value: _vm.fields.consumption_avg
@@ -163083,11 +163091,13 @@ var render = function render() {
         value: item.consumption
       },
       on: {
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
 
           _vm.$set(item, "consumption", $event.target.value);
-        }
+        }, function ($event) {
+          return _vm.qtyAndConsumptionAvgCalculation();
+        }]
       }
     })]), _vm._v(" "), _c("td", [_c("button", {
       staticClass: "btn btn-xs btn-outline-danger",
@@ -163160,11 +163170,13 @@ var render = function render() {
         value: item.consumption
       },
       on: {
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
 
           _vm.$set(item, "consumption", $event.target.value);
-        }
+        }, function ($event) {
+          return _vm.qtyAndConsumptionAvgCalculation();
+        }]
       }
     })]), _vm._v(" "), _c("td", [_c("button", {
       staticClass: "btn btn-xs btn-outline-danger",
@@ -164486,7 +164498,7 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "total_pi_qty",
-      placeholder: "Total PI QTY",
+      placeholder: "Total Qty",
       autocomplete: "off",
       required: "",
       readonly: ""
@@ -164505,7 +164517,7 @@ var render = function render() {
     attrs: {
       "for": "total_pi_qty"
     }
-  }, [_vm._v("Total PI QTY")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Total Qty")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -164762,11 +164774,13 @@ var render = function render() {
         value: item.consumption
       },
       on: {
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
 
           _vm.$set(item, "consumption", $event.target.value);
-        }
+        }, function ($event) {
+          return _vm.qtyAndConsumptionAvgCalculation();
+        }]
       }
     })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.pi_unit_price))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_pi_value))])]);
   }), 0)])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
@@ -164912,11 +164926,13 @@ var render = function render() {
           value: detailsData.ud_consumption
         },
         on: {
-          input: function input($event) {
+          input: [function ($event) {
             if ($event.target.composing) return;
 
             _vm.$set(detailsData, "ud_consumption", $event.target.value);
-          }
+          }, function ($event) {
+            return _vm.qtyAndConsumptionAvgCalculation();
+          }]
         }
       })]), _vm._v(" "), _c("td", {
         attrs: {
@@ -164998,11 +165014,13 @@ var render = function render() {
         value: item.consumption
       },
       on: {
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
 
           _vm.$set(item, "consumption", $event.target.value);
-        }
+        }, function ($event) {
+          return _vm.qtyAndConsumptionAvgCalculation();
+        }]
       }
     })]), _vm._v(" "), _c("td", [_c("button", {
       staticClass: "btn btn-xs btn-outline-danger",

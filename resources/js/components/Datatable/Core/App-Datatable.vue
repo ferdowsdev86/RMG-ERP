@@ -160,7 +160,7 @@
                                             :row_index="row_index"
                                         />
                                         <template v-if="column.type === 'sl'">
-                                            {{ (row_index + 1) }}
+                                            {{ (parseInt(row_index) + parseInt(1)) }}
                                         </template>
                                         <template v-else-if="column.type === 'text'">
                                             {{ row[column.key] }}
@@ -181,8 +181,6 @@
                                             <component
                                                 :is="column.componentName"
                                                 :item="row"
-                                                :selectedItemForSubmission="selectedItemForSubmission"
-                                                :dialog="dialog"
                                                 :value="row[column.key]"
                                                 :row_index="row_index"
                                             />

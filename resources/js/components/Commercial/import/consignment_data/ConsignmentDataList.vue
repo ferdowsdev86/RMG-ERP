@@ -300,7 +300,7 @@
                                             :key="column_index">
 
 
-                                            <center hidden="">
+                                            <center>
                                                 <div class="dropdown-menu dropdown-menu-right" :id="'right-action-dropdown-'+row_index" x-placement="bottom-start"
                                                      style="position: absolute; transform: translate3d(-24px, 25px, 0px); top: 0px; left: 0px; will-change: transform;">
 
@@ -439,16 +439,8 @@
                                                     </a>
                                                 </div>
                                             </center>
-
-<!--                                            <right-button-action-->
-<!--                                                :value="row.actions"-->
-<!--                                                :row_index="row_index"-->
-<!--                                            />-->
-
-
-
                                             <template v-if="column.type === 'sl'">
-                                                {{ (row_index + 1) }}
+                                                {{ (parseInt(row_index) + parseInt(1)) }}
                                             </template>
                                             <template v-else-if="column.type === 'text'">
                                                 {{ row[column.key] }}
@@ -1306,7 +1298,7 @@ export default {
             let newLeft = (window.innerWidth - (e.pageX - 280)) < ele.offsetWidth ? e.pageX - ele.offsetWidth : (e.pageX - 280);
             ele.style.left = newLeft + 'px';
 
-            let newTop = (window.innerHeight - e.pageY) < ele.offsetHeight ? e.pageY - ele.offsetHeight : (e.pageY - 280);
+            let newTop = (window.innerHeight - e.pageY) < ele.offsetHeight ? e.pageY - ele.offsetHeight : (e.pageY - 450);
             ele.style.top = newTop + 'px';
             document.getElementById('right-action-dropdown-'+row_index).classList.toggle("show");
         },

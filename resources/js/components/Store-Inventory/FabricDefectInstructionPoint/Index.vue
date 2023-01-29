@@ -147,7 +147,7 @@
                         <a class="view prev_btn-job" @click="fabricEditModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
                             <i class="las la-chevron-left"></i>
                         </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ fabricInputs.roll }} Fabric Defect Instruction Point for Cutting</h5>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Fabric Defect Instruction Point for Cutting</h5>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
@@ -173,7 +173,7 @@
                                                                 <td style="width: 40%;">{{ fabricInputs.b_shortname }}</td>
 
                                                                 <td style="width: 25%;"><b>Date</b></td>
-                                                                <td style="width: 25%;">{{ fabricInputs.inspection_date }}</td>
+                                                                <td style="width: 25%;"><input type="date" class="form-control" v-model="fabricInputs.inspection_date" /></td>
                                                             </tr>
                                                             <tr>
                                                                 <td><b>Style No.</b></td>

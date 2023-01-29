@@ -31979,6 +31979,8 @@ __webpack_require__.r(__webpack_exports__);
     selectItem: function selectItem() {
       var _this = this;
 
+      document.getElementById('item-check-pi').checked = false;
+
       if (this.checkedItems.length > 0) {
         if (this.fields.items.length == 0) {
           this.fields.items = this.checkedItems;
@@ -32018,6 +32020,8 @@ __webpack_require__.r(__webpack_exports__);
     },
     selectFocItem: function selectFocItem() {
       var _this3 = this;
+
+      document.getElementById('item-check-foc').checked = false;
 
       if (this.checkedItems.length > 0) {
         if (this.fields.foc_data.length == 0) {
@@ -32221,6 +32225,8 @@ __webpack_require__.r(__webpack_exports__);
     checkPIAll: function checkPIAll() {
       var _this8 = this;
 
+      this.checkedItems = [];
+
       if (this.pi_all_check) {
         Object.values(this.piData).forEach(function (item) {
           item.checked = "1";
@@ -32231,10 +32237,13 @@ __webpack_require__.r(__webpack_exports__);
         Object.values(this.piData).forEach(function (item) {
           item.checked = "0";
         });
+        this.checkedItems = [];
       }
     },
     checkFocAll: function checkFocAll() {
       var _this9 = this;
+
+      this.checkedItems = [];
 
       if (this.foc_all_check) {
         Object.values(this.foc_data).forEach(function (item) {
@@ -32246,6 +32255,7 @@ __webpack_require__.r(__webpack_exports__);
         Object.values(this.foc_data).forEach(function (item) {
           item.checked = "0";
         });
+        this.checkedItems = [];
       }
     },
     selectedPIItem: function selectedPIItem() {
@@ -32477,6 +32487,8 @@ __webpack_require__.r(__webpack_exports__);
     selectItem: function selectItem() {
       var _this4 = this;
 
+      document.getElementById("item-check-pi").checked = false;
+
       if (this.checkedItems.length > 0) {
         if (this.fields.selected_amend_no) {
           this.checkedItems.forEach(function (val) {
@@ -32509,6 +32521,8 @@ __webpack_require__.r(__webpack_exports__);
     },
     selectFocItem: function selectFocItem() {
       var _this5 = this;
+
+      document.getElementById("item-check-foc").checked = false;
 
       if (this.checkedItems.length > 0) {
         if (this.amendMentData.foc_data.length == 0) {
@@ -32625,6 +32639,8 @@ __webpack_require__.r(__webpack_exports__);
     checkPIAll: function checkPIAll() {
       var _this9 = this;
 
+      this.checkedItems = [];
+
       if (this.pi_all_check) {
         Object.values(this.piData).forEach(function (item) {
           item.checked = "1";
@@ -32635,10 +32651,13 @@ __webpack_require__.r(__webpack_exports__);
         Object.values(this.piData).forEach(function (item) {
           item.checked = "0";
         });
+        this.checkedItems = [];
       }
     },
     checkFocAll: function checkFocAll() {
       var _this10 = this;
+
+      this.checkedItems = [];
 
       if (this.foc_all_check) {
         Object.values(this.foc_data).forEach(function (item) {
@@ -32650,9 +32669,12 @@ __webpack_require__.r(__webpack_exports__);
         Object.values(this.foc_data).forEach(function (item) {
           item.checked = "0";
         });
+        this.checkedItems = [];
       }
     },
     selectedPIItem: function selectedPIItem() {
+      console.log(this.checkedItems.length, this.piData.length);
+
       if (this.checkedItems.length == this.piData.length) {
         document.getElementById("item-check-pi").checked = true;
       } else {
@@ -32660,6 +32682,8 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     selectedFocItem: function selectedFocItem() {
+      console.log(this.checkedItems.length, this.piData.length);
+
       if (this.checkedItems.length == this.foc_data.length) {
         document.getElementById("item-check-foc").checked = true;
       } else {
@@ -162827,8 +162851,7 @@ var render = function render() {
       id: "total_pi_qty",
       placeholder: "Total Qty",
       autocomplete: "off",
-      required: "",
-      readonly: ""
+      required: ""
     },
     domProps: {
       value: _vm.fields.pi_qty
@@ -162858,8 +162881,7 @@ var render = function render() {
       type: "text",
       id: "consumption_avg",
       placeholder: "Consumption Avg",
-      autocomplete: "off",
-      readonly: ""
+      autocomplete: "off"
     },
     domProps: {
       value: _vm.fields.consumption_avg
@@ -164370,8 +164392,7 @@ var render = function render() {
       id: "ud_no",
       placeholder: "Enter UD No",
       autocomplete: "off",
-      required: "",
-      readonly: ""
+      required: ""
     },
     domProps: {
       value: _vm.fields.ud_no
@@ -164402,8 +164423,7 @@ var render = function render() {
       id: "ud_date",
       placeholder: "Enter UD Date",
       autocomplete: "off",
-      required: "",
-      readonly: ""
+      required: ""
     },
     domProps: {
       value: _vm.fields.ud_date
@@ -164500,8 +164520,7 @@ var render = function render() {
       id: "total_pi_qty",
       placeholder: "Total Qty",
       autocomplete: "off",
-      required: "",
-      readonly: ""
+      required: ""
     },
     domProps: {
       value: _vm.fields.pi_qty
@@ -164531,8 +164550,7 @@ var render = function render() {
       type: "text",
       id: "consumption_avg",
       placeholder: "Consumption Avg",
-      autocomplete: "off",
-      readonly: ""
+      autocomplete: "off"
     },
     domProps: {
       value: _vm.fields.consumption_avg
@@ -164564,8 +164582,7 @@ var render = function render() {
       type: "text",
       id: "ud_remarks",
       placeholder: "Enter Remarks",
-      autocomplete: "off",
-      readonly: ""
+      autocomplete: "off"
     },
     domProps: {
       value: _vm.fields.remarks
@@ -164594,8 +164611,7 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "ud_gmt_qty",
-      autocomplete: "off",
-      readonly: ""
+      autocomplete: "off"
     },
     domProps: {
       value: _vm.fields.garment_qty
@@ -164626,8 +164642,7 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "ud_file_no",
-      autocomplete: "off",
-      readonly: ""
+      autocomplete: "off"
     },
     domProps: {
       value: _vm.fields.file_no
@@ -165257,6 +165272,9 @@ var render = function render() {
         checked: Array.isArray(_vm.checkedItems) ? _vm._i(_vm.checkedItems, item) > -1 : _vm.checkedItems
       },
       on: {
+        input: function input($event) {
+          return _vm.selectedPIItem();
+        },
         change: function change($event) {
           var $$a = _vm.checkedItems,
               $$el = $event.target,
@@ -165528,6 +165546,9 @@ var render = function render() {
         checked: Array.isArray(_vm.checkedItems) ? _vm._i(_vm.checkedItems, item) > -1 : _vm.checkedItems
       },
       on: {
+        input: function input($event) {
+          return _vm.selectedFocItem();
+        },
         change: function change($event) {
           var $$a = _vm.checkedItems,
               $$el = $event.target,
@@ -165610,7 +165631,7 @@ var render = function render() {
       options: _vm.btbMaster,
       label: "lc_number",
       reduce: function reduce(lc_number) {
-        return lc_number.id;
+        return parseInt(lc_number.id);
       },
       placeholder: "Select Lc No",
       multiple: ""
@@ -267316,6 +267337,9 @@ var render = function render() {
       height: "20px",
       border: "1px solid #000",
       "margin-left": "50px"
+    },
+    attrs: {
+      id: "checkStyle"
     }
   }, [_vm.viewData.selvedge_center_shading == 1 ? _c("img", {
     staticStyle: {
@@ -267333,6 +267357,9 @@ var render = function render() {
       height: "20px",
       border: "1px solid #000",
       "margin-left": "50px"
+    },
+    attrs: {
+      id: "checkStyle"
     }
   }, [_vm.viewData.selvedge_center_shading == 2 ? _c("img", {
     staticStyle: {
@@ -267368,6 +267395,9 @@ var render = function render() {
       height: "20px",
       border: "1px solid #000",
       "margin-left": "50px"
+    },
+    attrs: {
+      id: "checkStyle"
     }
   }, [_vm.viewData.running_shading == 1 ? _c("img", {
     staticStyle: {
@@ -267383,6 +267413,9 @@ var render = function render() {
       height: "20px",
       border: "1px solid #000",
       "margin-left": "50px"
+    },
+    attrs: {
+      id: "checkStyle"
     }
   }, [_vm.viewData.running_shading == 2 ? _c("img", {
     staticStyle: {
@@ -267415,6 +267448,9 @@ var render = function render() {
       height: "20px",
       border: "1px solid #000",
       "margin-left": "50px"
+    },
+    attrs: {
+      id: "checkStyle"
     }
   }, [_vm.viewData.print_check_bowing == 1 ? _c("img", {
     staticStyle: {
@@ -267432,6 +267468,9 @@ var render = function render() {
       height: "20px",
       border: "1px solid #000",
       "margin-left": "50px"
+    },
+    attrs: {
+      id: "checkStyle"
     }
   }, [_vm.viewData.print_check_bowing == 2 ? _c("img", {
     staticStyle: {
@@ -267467,6 +267506,9 @@ var render = function render() {
       height: "20px",
       border: "1px solid #000",
       "margin-left": "50px"
+    },
+    attrs: {
+      id: "checkStyle"
     }
   }, [_vm.viewData.shade_color == 1 ? _c("img", {
     staticStyle: {
@@ -267484,6 +267526,9 @@ var render = function render() {
       height: "20px",
       border: "1px solid #000",
       "margin-left": "50px"
+    },
+    attrs: {
+      id: "checkStyle"
     }
   }, [_vm.viewData.shade_color == 2 ? _c("img", {
     staticStyle: {
@@ -267516,6 +267561,9 @@ var render = function render() {
       height: "20px",
       border: "1px solid #000",
       "margin-left": "50px"
+    },
+    attrs: {
+      id: "checkStyle"
     }
   }, [_vm.viewData.selvedge_wavy == 1 ? _c("img", {
     staticStyle: {
@@ -267533,6 +267581,9 @@ var render = function render() {
       height: "20px",
       border: "1px solid #000",
       "margin-left": "50px"
+    },
+    attrs: {
+      id: "checkStyle"
     }
   }, [_vm.viewData.selvedge_wavy == 2 ? _c("img", {
     staticStyle: {

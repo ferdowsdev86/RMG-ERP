@@ -1,39 +1,18 @@
 <template>
-    <div
-        id="right_modal_item"
-        role="dialog"
-        aria-labelledby="right_modal_item"
-        class="modal right fade show"
-        aria-modal="true"
-        style="display: block; background: rgba(0, 0, 0, 0.5)"
-    >
+    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
+        aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <a
-                        class="view prev_btn-job"
-                        @click="$emit('hideModal')"
-                        data-toggle="tooltip"
-                        data-dismiss="modal"
-                        data-placement="top"
-                        title=""
-                        data-original-title="Payment Planning"
-                    >
+                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
+                        data-placement="top" title="" data-original-title="Payment Planning">
                         <i class="las la-chevron-right"></i>
                     </a>
-                    <h5
-                        class="modal-title right-modal-title text-center capitalize"
-                        id="modal-title-right"
-                    >
+                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
                         Edit
                     </h5>
-                    <button
-                        type="button"
-                        class="close"
-                        @click="$emit('hideModal')"
-                        data-dismiss="modal"
-                        aria-label="Close"
-                    >
+                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal"
+                        aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -41,70 +20,36 @@
                     <div class="container-fluid">
                         <div class="row">
                             <div class="col-3">
-                                <div
-                                    class="form-group has-required has-float-label"
-                                >
-                                <input
-                                            type="text"
-                                        id="unit"
-
-                                            v-model="
-                                                inputField.unit
-                                            "
-                                            class="form-control"
-                                            autocomplete="off"
-                                            readonly="readonly"
-
-                                        />
+                                <div class="form-group has-required has-float-label">
+                                    <input type="text" id="unit" v-model="
+                                        inputField.unit
+                                    " class="form-control" autocomplete="off" readonly="readonly" />
 
                                     <label for="unit">Unit</label>
                                 </div>
                             </div>
                             <div class="col-3">
-                                <div
-                                    class="form-group has-required has-float-label"
-                                >
-                                <input
-                                            type="text"
-                                        id="bank"
-
-                                            v-model="
-                                                inputField.bank
-                                            "
-                                            class="form-control"
-                                            autocomplete="off"
-                                            readonly="readonly"
-
-                                        />
+                                <div class="form-group has-required has-float-label">
+                                    <input type="text" id="bank" v-model="
+                                        inputField.bank
+                                    " class="form-control" autocomplete="off" readonly="readonly" />
 
                                     <label for="bank">Bank</label>
                                 </div>
                             </div>
 
                         </div>
-                        <hr/>
+                        <hr />
                         <div style="display: flex; justify-content: space-between">
                             <div class="form-group has-float-label" style="width: 175px;">
-                                <input
-                                    type="date"
-                                    v-model="inputField.submission_date"
-                                    class="datepicker form-control"
-                                    id="rcv_date"
-                                    autocomplete="off"
-                                />
+                                <input type="date" v-model="inputField.submission_date" class="datepicker form-control"
+                                    id="rcv_date" autocomplete="off" />
                                 <label for="submission_date">Application Sub. Date :</label>
                             </div>
                             <div>
-                                <input
-                                    v-model="filter_text"
-                                    type="text"
-                                    name="filter"
-                                    id="filter_text"
-                                    class="form-control mb-1"
-                                    autocomplete="off"
-                                    placeholder="Filter L/C or Inv or Bill"
-                                    style="width: auto !important"
-                                />
+                                <input v-model="filter_text" type="text" name="filter" id="filter_text"
+                                    class="form-control mb-1" autocomplete="off"
+                                    placeholder="Filter L/C or Inv or Bill or Value" style="width: auto !important" />
                             </div>
                         </div>
                         <div class="row">
@@ -114,9 +59,7 @@
                             <div class="col">
                                 <div class="panel">
                                     <div class="panel-body pt-5">
-                                        <div
-                                            class="pageload report-section-fixed"
-                                        >
+                                        <div class="pageload report-section-fixed">
                                             <div class="animationLoading">
                                                 <div id="container-loader">
                                                     <div id="one"></div>
@@ -132,35 +75,20 @@
                                 </div>
                             </div>
                         </div>
-                        <div
-                            v-else
-                            class="w-100 table-responsive"
-                            style="max-height: 380px; z-index: 0"
-                        >
-                            <table
-                                class="table table-sm table-bordered table-hover table-striped"
-                                style="display: table"
-                            >
+                        <div v-else class="w-100 table-responsive" style="max-height: 380px; z-index: 0">
+                            <table class="table table-sm table-bordered table-hover table-striped"
+                                style="display: table">
                                 <thead>
-                                    <tr
-                                        class="sticky-top"
-                                        style="background: aliceblue"
-                                    >
+                                    <tr class="sticky-top" style="background: aliceblue">
                                         <th style="text-align: center">
-                                            <input
-                                                v-if="
-                                                    inputField.import_master
-                                                        .length > 0 &&
-                                                    filter_text.trim().length ==
-                                                        0
-                                                "
-                                                v-model="import_select_all"
-                                                id="import_select_all"
-                                                name="import_select_all"
-                                                @change="import_data_select_all"
-                                                type="checkbox"
-                                                style="vertical-align: middle"
-                                            />
+                                            <input v-if="
+                                                inputField.import_master
+                                                    .length > 0 &&
+                                                filter_text.trim().length ==
+                                                0
+                                            " v-model="import_select_all" id="import_select_all"
+                                                name="import_select_all" @change="import_data_select_all"
+                                                type="checkbox" style="vertical-align: middle" />
                                         </th>
                                         <th scope="col">File No.</th>
                                         <th scope="col">L/C No</th>
@@ -168,44 +96,35 @@
                                         <th scope="col">Value</th>
                                         <th scope="col">Currency</th>
                                         <th scope="col">Bill of Entry</th>
-                                        <th scope="col" >
+                                        <th scope="col">
                                             Bill of Entry date
                                         </th>
-                                        <th scope="col" >Bank Branch</th>
+                                        <th scope="col">Bank Branch</th>
+                                        <th scope="col">Supplier</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr
-                                        v-if="
-                                            inputField.import_master.length == 0
-                                        "
-                                        style="text-align: center"
-                                    >
-                                        <td colspan="9">No data Found!</td>
+                                    <tr v-if="
+                                        inputField.import_master.length == 0
+                                    " style="text-align: center">
+                                        <td colspan="10">No data Found!</td>
                                     </tr>
-                                    <tr
-                                        v-for="(
+                                    <tr v-for="(
                                             imp_bill, index
-                                        ) in filteredImportData"
-                                        :key="index"
-                                    >
+                                        ) in filteredImportData" :key="index">
                                         <td style="text-align: center">
-                                            <input
-                                                type="checkbox"
-                                                v-model="imp_bill.check"
-
-                                                style="vertical-align: middle"
-                                            />
+                                            <input type="checkbox" v-model="imp_bill.check"
+                                                @change="check_all_check_data" style="vertical-align: middle" />
                                         </td>
                                         <td>{{ imp_bill.file_no }}</td>
                                         <td>{{ imp_bill.lc_number }}</td>
-                                        <td>{{ imp_bill.imp_code }}</td>
-
+                                        <td>{{ imp_bill.inv_no }}</td>
                                         <td>{{ imp_bill.pkg_value }}</td>
                                         <td>{{ imp_bill.currency_name }}{{ imp_bill.currency_symbol }}</td>
-                                        <td>{{imp_bill.entry_no}}</td>
-                                        <td>{{imp_bill.entry_date}}</td>
-                                        <td>{{imp_bill.branch_name}}</td>
+                                        <td>{{ imp_bill.entry_no }}</td>
+                                        <td>{{ imp_bill.entry_date }}</td>
+                                        <td>{{ imp_bill.branch_name }}</td>
+                                        <td>{{ imp_bill.supplier_name }}</td>
 
                                     </tr>
 
@@ -214,20 +133,12 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button
-                            type="button"
-                            data-dismiss="modal"
-                            class="btn btn-danger btn-sm text-white mr-2"
-                            @click="$emit('hideModal')"
-                        >
+                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                            @click="$emit('hideModal')">
                             <i class="las la-times"></i> Close
                         </button>
-                        <button
-                            type="button"
-                            id="splTrackDone"
-                            class="btn btn-primary btn-sm text-white"
-                            @click="update"
-                        >
+                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                            @click="update">
                             <i class="las la-check"></i> Update
                         </button>
                     </div>
@@ -256,13 +167,11 @@ export default {
     },
     created() {
         this.resultData = this.data;
-        console.log(this.resultData);
         this.inputField.unit = this.resultData.master_data.unit_name;
         this.inputField.bank = this.resultData.master_data.bank_name;
 
         this.inputField.submission_date = this.resultData.master_data.submission_date;
-        console.log(this.resultData.master_data.id);
-
+        this.import_select_all = this.resultData.check_all;
         this.inputField.import_master = Object.values(
             this.resultData.child_data
         );
@@ -273,13 +182,14 @@ export default {
             if (this.filter_text && this.filter_text.lenght != 0) {
                 filteredImport = filteredImport.filter((value) => {
 
-                    this.import_select_all = false;
+                    this.check_all_check_data();
                     return (
                         value.lc_number.search(this.filter_text.trim()) !=
-                            -1 ||
-                        value.imp_code.search(this.filter_text.trim()) !=
-                            -1 ||
-                        value.entry_no.search(this.filter_text.trim()) != -1
+                        -1 ||
+                        value.inv_no.search(this.filter_text.trim()) !=
+                        -1 ||
+                        value.entry_no.search(this.filter_text.trim()) != -1 ||
+                        value.pkg_value.search(this.filter_text.trim()) != -1
                     );
                 });
             }
@@ -305,36 +215,43 @@ export default {
         },
         update() {
 
-                let check = false;
-                Object.values(this.inputField.import_master).forEach((val) => {
-                    if (val.check == true) {
-                        check = true;
-                    }
-                });
-                if (check) {
-                    axios
-                        .put(
-                            "/commercial/import/bill-of-entry-submission/" +
-                                this.resultData.master_data.id,
-                            this.inputField
-                        )
-                        .then(function (response) {
-                            if (response.data.type === "success") {
-                                setTimeout(function () {
-                                    window.location.href =
-                                        window.location.origin +
-                                        "/commercial/import/bill-of-entry-submission";
-                                }, 500);
-                            }
-
-                            $.notify(response.data.message, response.data.type);
-                        });
-                } else {
-                    $.notify("Please Check at least one Invoice", "error");
+            let check = false;
+            Object.values(this.inputField.import_master).forEach((val) => {
+                if (val.check == true) {
+                    check = true;
                 }
+            });
+            if (check) {
+                axios
+                    .put(
+                        "/commercial/import/bill-of-entry-submission/" +
+                        this.resultData.master_data.id,
+                        this.inputField
+                    )
+                    .then(function (response) {
+                        if (response.data.type === "success") {
+                            setTimeout(function () {
+                                window.location.href =
+                                    window.location.origin +
+                                    "/commercial/import/bill-of-entry-submission";
+                            }, 500);
+                        }
+
+                        $.notify(response.data.message, response.data.type);
+                    });
+            } else {
+                $.notify("Please Check at least one Invoice", "error");
+            }
 
         },
-
+        check_all_check_data() {
+            this.import_select_all = true;
+            Object.values(this.inputField.import_master).forEach((val) => {
+                if (val.check == false) {
+                    this.import_select_all = false;
+                }
+            });
+        }
         // store() {
         //     if (this.inputField.unit_id == null) {
         //         $.notify("Unit is required", "error");
@@ -386,6 +303,7 @@ ul.vs__dropdown-menu {
     background-color: inherit;
     z-index: 1055;
 }
+
 .modal-header {
     display: flex;
     align-items: flex-start;
@@ -395,6 +313,7 @@ ul.vs__dropdown-menu {
     border-top-left-radius: calc(0.3rem - 1px);
     border-top-right-radius: calc(0.3rem - 1px);
 }
+
 .modal-footer {
     position: fixed;
     bottom: 0;
@@ -404,6 +323,7 @@ ul.vs__dropdown-menu {
     z-index: 1055;
     background: #fff;
 }
+
 .modal-footer {
     display: flex;
     flex-wrap: wrap;
@@ -414,10 +334,12 @@ ul.vs__dropdown-menu {
     border-bottom-right-radius: calc(0.3rem - 1px);
     border-bottom-left-radius: calc(0.3rem - 1px);
 }
+
 .form-control {
     height: 35px !important;
     width: 100% !important;
 }
+
 .form-group label {
     color: black !important;
 }
@@ -425,6 +347,7 @@ ul.vs__dropdown-menu {
 .vs__search {
     height: 20px !important;
 }
+
 /* .v-select.select-data.vs--single.vs--searchable {
     width: 95px;
 } */
@@ -446,6 +369,7 @@ input::-webkit-inner-spin-button {
 input[type="number"] {
     -moz-appearance: textfield;
 }
+
 .sticky-footer {
     background: aliceblue;
     position: sticky;

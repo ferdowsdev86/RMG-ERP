@@ -45,7 +45,7 @@
             <div class="panel-body pb-2">
             	<div class="row">
 		            <div class="offset-sm-2 col-sm-8">
-		              <form role="form" method="get" action="{{ url("merch/orders/create")}}" class="style" id="styleForm">
+		              <form role="form" method="get" action="{{ url('merch/orders/create')}}" class="style" id="styleForm">
 		                <div class="panel" style="margin-bottom: 0;">
 
 		                    <div class="panel-body" style="padding-bottom: 5px;">
@@ -57,9 +57,13 @@
 		                                	@else
 		                                    {{ Form::select('stl_id', [Request::get('stl_id') => Request::get('stl_id')], Request::get('stl_id'), ['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=> 'bulk-style-no no-select ','style', 'required'=>'required']) }}
 		                                    @endif --}}
-
+		                                    
 		                                  @if(isset($style) && $style != null)
-		                                	{{ Form::select('stl_id', [$style->stl_id=>$style->stl_no], $style->stl_id, ['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=> 'bulk-style-no no-select ','style', 'required'=>'required']) }}
+		                                  	@php
+		                                		$seName = $season[$style->mr_season_se_id]->se_name??'';
+		                                		$stlInfo = $style->stl_no.' - '.$seName.'-'.$style->stl_year;
+		                                	@endphp
+		                                	{{ Form::select('stl_id', [$style->stl_id=>$stlInfo], $style->stl_id, ['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=> 'bulk-style-no no-select ','style', 'required'=>'required']) }}
 		                                	@else
 		                                    {{ Form::select('stl_id', [Request::get('stl_id') => Request::get('stl_id')], Request::get('stl_id'), ['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=> 'bulk-style-no no-select ','style', 'required'=>'required']) }}
 		                                  @endif

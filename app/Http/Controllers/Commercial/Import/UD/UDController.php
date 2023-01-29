@@ -53,6 +53,7 @@ class UDController extends Controller
      */
     public function store(Request $request)
     {
+    
         $validator = Validator::make($request->all(), [
             'ud_no' => 'required',
             'ud_date' => 'required',
@@ -81,6 +82,10 @@ class UDController extends Controller
             $ud->ud_date = $request->ud_date;
             $ud->remarks = $request->remarks;
             $ud->cm_file_id = $request->file_no;
+            $ud->contract_no = $request->contract_no;
+            $ud->contract_value = $request->contract_value;
+            $ud->pi_qty = $request->pi_qty;
+            $ud->consumption_avg = $request->consumption_avg;
             $ud->ud_type = $type;
             $ud->garment_qty = $request->garment_qty ?? 0;
             $ud->created_by = auth()->user()->id;
@@ -253,11 +258,27 @@ class UDController extends Controller
 
         $data['type'] = 'error';
         try {
-            
+
             $data['btbMaster'] = BTBMaster::where('file_id', $file_id)
                 ->get()->toArray();
             $data['invoiceNo'] = DB::table('mbmcomm.import_foc')->where('file_id', $file_id)
                 ->get()->toArray();
+
+            $data['sales'] = SalesContract::where('file_no_id', $file_id)->get();
+            $amend = SalesContractAmend::whereIn('cm_sales_contract_id', $data['sales']->pluck('id'))
+                ->get()->keyBy('id');
+            $data['contract_value'] = collect($amend)->sum('contract_value');
+
+            $data['contract_no'] = '';
+            $numItems = $data['sales']->count();
+            $i = 0;
+            foreach ($data['sales']->pluck('lc_contract_no') as $key => $contract_no) {
+                $data['contract_no'] .= $contract_no;
+                if (++$i != $numItems) {
+                    $data['contract_no'] .= ', ';
+                }
+            }
+
             return response()->json($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
@@ -266,10 +287,9 @@ class UDController extends Controller
     }
 
     public function udView($id)
-    {  
+    {
         $data = $this->amendmentData($id);
         return view('commercial.import.ud.udView', compact('data'));
-
     }
 
     public function amendmentView($id)
@@ -694,7 +714,16 @@ class UDController extends Controller
                 return $q;
             })->toArray();
 
-
+            $data['contract_value'] = collect($sales_contract)->sum('contract_value');
+            $data['contract_no'] = '';
+            $numItems = $foc_child_info->pluck('lc_contract_no')->unique()->count();
+            $i = 0;
+            foreach ($foc_child_info->pluck('lc_contract_no')->unique() as $key => $contract_no) {
+                $data['contract_no'] .= $contract_no;
+                if (++$i != $numItems) {
+                    $data['contract_no'] .= ', ';
+                }
+            }
             $data['type'] = 'success';
 
             return $data;
@@ -888,6 +917,8 @@ class UDController extends Controller
 
             UdMaster::where('id', $request->fields['ud_id'])
                 ->update([
+                    'pi_qty' => $request->fields['pi_qty'],
+                    'consumption_avg' => $request->fields['consumption_avg'],
                     'garment_qty' => $total_garment_qty,
                     'updated_by' => auth()->user()->id
                 ]);
@@ -971,10 +1002,13 @@ class UDController extends Controller
                     'a.booking_consumption as consumption',
                     'i.order_qty',
                     'i.order_code',
+                    
 
                 )
                 ->where('a.import_foc_id', $foc_id)
                 ->get();
+
+
 
             $sales_contract = SalesContractAmend::whereIn('cm_sales_contract_id', $foc_child_info->pluck('sales_contract_id')->toArray())->orderBy('id', 'DESC')->get();
 

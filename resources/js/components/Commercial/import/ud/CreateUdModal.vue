@@ -35,28 +35,26 @@
                   <div class="col-2">
                     <div class="form-group has-float-label">
                       <input type="text" id="contract_no" placeholder="Contract No" class="form-control"
-                        v-model="fields.contract_no" autocomplete="off" required />
+                        v-model="fields.contract_no" autocomplete="off" readonly />
                       <label for="contract_no">Sales Contract No</label>
                     </div>
-                   
                     <div class="form-group has-float-label">
                       <input type="text" id="contract_value" placeholder="Contract Value" class="form-control"
-                        v-model="fields.contract_value" autocomplete="off" required />
+                        v-model="fields.contract_value" autocomplete="off" readonly />
                       <label for="contract_value">Sales Contract Value</label>
                     </div>
-
                   </div>
                   <div class="col-2">
                     <div class="form-group has-float-label">
-                      <input type="text" id="total_pi_qty" placeholder="Total PI QTY" class="form-control"
+                      <input type="text" id="total_pi_qty" placeholder="Total Qty" class="form-control"
                         v-model="fields.pi_qty" autocomplete="off" required />
-                      <label for="total_pi_qty">Total PI QTY</label>
+                      <label for="total_pi_qty">Total Qty</label>
                     </div>
 
                     <div class="form-group has-float-label">
                       <input type="text" id="consumption_avg" placeholder="Consumption Avg" class="form-control"
-                        v-model="fields.consumption_avg" autocomplete="off"/>
-                      <label for="consumption_avg">	Consumption Avg</label>
+                        v-model="fields.consumption_avg" autocomplete="off" />
+                      <label for="consumption_avg"> Consumption Avg</label>
                     </div>
                   </div>
                   <div class="col-2">
@@ -75,7 +73,6 @@
                     <div class="form-group has-float-label">
                       <v-select v-model="file_id" :options="filesUd" label="file_no" :reduce="(file_no) => file_no.id"
                         placeholder="Select File No" @input="slectFileNo">
-
                       </v-select>
                       <label for="file_no"> File</label>
                     </div>
@@ -101,11 +98,11 @@
                   </div>
                   <div class="col-md-2">
                     <!-- <div class="form-group">
-                      <button type="button" class="btn btn-outline-success btn-md" @click="searchPiForUd()"
-                        style="width: 100%; border-radius: 5px">
-                        <i class="fa fa-refresh"></i> Search
-                      </button>
-                    </div> -->
+                    <button type="button" class="btn btn-outline-success btn-md" @click="searchPiForUd()"
+                      style="width: 100%; border-radius: 5px">
+                      <i class="fa fa-refresh"></i> Search
+                    </button>
+                  </div> -->
                     <div class="form-group">
                       <button type="button" class="btn btn-primary btn-sm" @click="saveUd()"
                         style="width: 100%; border-radius: 5px">
@@ -159,7 +156,7 @@
                           <td>{{ item.total_pi_qty }}</td>
                           <td>
                             <input type="number" v-model="item.consumption" class="form-control" autocomplete="off"
-                              required />
+                            @input="qtyAndConsumptionAvgCalculation()" required />
                           </td>
                           <td>
                             <button class="btn btn-xs btn-outline-danger" @click="removePiRow(k)">
@@ -195,6 +192,7 @@
                           <th style="vertical-align: middle;" width="10%">Delivery Date</th>
                           <th style="vertical-align: middle;" width="10%">UOM</th>
                           <th style="vertical-align: middle;" width="10%">Garments Qty</th>
+                      
                           <th style="vertical-align: middle;" width="10%">Import Qty</th>
                           <th style="vertical-align: middle;" width="10%">Consumption</th>
                           <th></th>
@@ -216,9 +214,10 @@
                             <input type="text" v-model="item.garments_qty" class="form-control"
                               @input="uniqueItemsOnChange()" autocomplete="off" required />
                           </td>
+                         
                           <td>{{ item.import_qty }}</td>
                           <td>
-                            <input type="text" v-model="item.consumption" class="form-control" autocomplete="off"
+                            <input type="text" v-model="item.consumption" class="form-control" @input="qtyAndConsumptionAvgCalculation()" autocomplete="off"
                               required />
                           </td>
                           <td>
@@ -341,13 +340,12 @@
                     <tr>
                       <th style="vertical-align: middle" width="1%">
                         <div class="
-                          custom-control custom-checkbox custom-control-inline
-                          move-checkbox
-                        ">
+                        custom-control custom-checkbox custom-control-inline
+                        move-checkbox
+                      ">
                           <input v-if="piData.length != 0" type="checkbox" class="custom-control-input"
                             :id="'item-check-pi'" v-model="pi_all_check" @change="checkPIAll()" />
-                          <label class="custom-control-label"
-                            :for="'item-check-pi'"></label>
+                          <label class="custom-control-label" :for="'item-check-pi'"></label>
                         </div>
                       </th>
                       <th style="vertical-align: middle" width="10%">Order No</th>
@@ -369,11 +367,11 @@
                     <tr v-for="(item, k) in piData" v-bind:key="k">
                       <td class="">
                         <div class="
-                          custom-control custom-checkbox custom-control-inline
-                          move-checkbox
-                        ">
+                        custom-control custom-checkbox custom-control-inline
+                        move-checkbox
+                      ">
                           <input type="checkbox" class="custom-control-input"
-                            :id="'item-check-' + item.item_id + item.pi_id + k" v-model="checkedItems" :value="item"  />
+                            :id="'item-check-' + item.item_id + item.pi_id + k" v-model="checkedItems" :value="item"  @change="selectedPIItem()"/>
                           <label class="custom-control-label"
                             :for="'item-check-' + item.item_id + item.pi_id + k"></label>
                         </div>
@@ -436,13 +434,12 @@
                     <tr>
                       <th style="vertical-align: middle" width="2%">
                         <div class="
-                          custom-control custom-checkbox custom-control-inline
-                          move-checkbox
-                        ">
+                        custom-control custom-checkbox custom-control-inline
+                        move-checkbox
+                      ">
                           <input v-if="foc_data.length != 0" type="checkbox" class="custom-control-input"
                             :id="'item-check-foc'" v-model="foc_all_check" @change="checkFocAll()" />
-                          <label class="custom-control-label"
-                            :for="'item-check-foc'"></label>
+                          <label class="custom-control-label" :for="'item-check-foc'"></label>
                         </div>
                       </th>
                       <th style="vertical-align: middle" width="10%">Contract No</th>
@@ -464,11 +461,11 @@
                     <tr v-for="(item, k) in foc_data" v-bind:key="k">
                       <td class="">
                         <div class="
-                        custom-control custom-checkbox custom-control-inline
-                        move-checkbox
-                      ">
+                      custom-control custom-checkbox custom-control-inline
+                      move-checkbox
+                    ">
                           <input type="checkbox" class="custom-control-input" :id="'item-check-' + item.id + k"
-                            v-model="checkedItems" :value="item"/>
+                            v-model="checkedItems" :value="item" @change="selectedFocItem()"/>
                           <label class="custom-control-label" :for="'item-check-' + item.id + k"></label>
                         </div>
                       </td>
@@ -509,7 +506,7 @@
 </template>
 
 
-  
+
 <script>
 
 
@@ -533,13 +530,13 @@ export default {
         foc_id: null,
         items: [],
         foc_data: [],
-        contract_no:'',
-        contract_value:'',
-        pi_qty:'',
-        consumption_avg:''
+        contract_no: '',
+        contract_value: '',
+        pi_qty: '',
+        consumption_avg: ''
       },
-      pi_all_check:false,
-      foc_all_check:false,
+      pi_all_check: false,
+      foc_all_check: false,
       file_id: "",
       filesUd: [],
       piData: [],
@@ -548,8 +545,10 @@ export default {
       invoiceNo: [],
       btb_master_id: [],
       checkedItems: [],
-      consumption_total:0,
-      pi_total:0,           
+      consumption_total_pi: 0,
+      pi_total: 0,
+      consumption_total_foc : 0,
+      foc_total : 0,
 
     };
   },
@@ -566,14 +565,17 @@ export default {
   methods: {
     removeFocRow(index) {
       this.fields.foc_data.splice(index, 1);
-      this.uniqueItemsOnChange();
+        this.qtyAndConsumptionAvgCalculation();
+        this.uniqueItemsOnChange();
 
     },
     removePiRow(index) {
       this.fields.items.splice(index, 1);
+      this.qtyAndConsumptionAvgCalculation();
       this.uniqueItemsOnChange();
     },
     selectItem() {
+      document.getElementById('item-check-pi').checked = false;
       if (this.checkedItems.length > 0) {
         if (this.fields.items.length == 0) {
           this.fields.items = this.checkedItems;
@@ -583,14 +585,41 @@ export default {
             this.fields.items.push(val);
           });
         }
+
+        this.qtyAndConsumptionAvgCalculation();
         this.uniqueItemsOnChange();
         this.pi_select_dialog = false;
         this.pi_dialog = false;
         this.foc_dialog = false;
-        this.foc_select_dialog = false
+        this.foc_select_dialog = false;
+      
       }
     },
+    qtyAndConsumptionAvgCalculation(){
+    ///pi
+      this.consumption_total_pi = 0;
+      this.pi_total = 0;
+        Object.values(this.fields.items).forEach((item) => 
+        {             
+         this.consumption_total_pi = parseFloat(parseFloat(this.consumption_total_pi) + parseFloat(item.consumption));
+         this.pi_total = parseFloat(parseFloat(this.pi_total) + parseFloat(item.total_pi_qty));
+        });
+      
+      ///foc
+        this.consumption_total_foc = 0;
+        this.foc_total = 0;
+        Object.values(this.fields.foc_data).forEach((item) => 
+        {             
+         this.consumption_total_foc = parseFloat(parseFloat(this.consumption_total_foc) + parseFloat(item.consumption));
+         this.foc_total = parseFloat(parseFloat(this.foc_total) + parseFloat(item.import_qty));
+        });
+
+        this.fields.pi_qty =parseFloat(this.pi_total)+parseFloat(this.foc_total)!=0? parseFloat(this.pi_total)+parseFloat(this.foc_total):0;
+        this.fields.consumption_avg = (parseInt(this.fields.foc_data.length)+parseInt(this.fields.items.length))!=0?((parseFloat(this.consumption_total_pi)+parseFloat(this.consumption_total_foc))/(parseInt(this.fields.foc_data.length)+parseInt(this.fields.items.length))).toFixed(2):0;
+        
+    },
     selectFocItem() {
+      document.getElementById('item-check-foc').checked = false;
       if (this.checkedItems.length > 0) {
         if (this.fields.foc_data.length == 0) {
           this.fields.foc_data = this.checkedItems;
@@ -600,11 +629,16 @@ export default {
             this.fields.foc_data.push(val);
           });
         }
+
+      
+        this.qtyAndConsumptionAvgCalculation();
         this.uniqueItemsOnChange();
         this.pi_select_dialog = false;
         this.pi_dialog = false;
         this.foc_dialog = false;
-        this.foc_select_dialog = false
+        this.foc_select_dialog = false;
+        
+       
       }
     },
     sendFocId() {
@@ -655,6 +689,8 @@ export default {
             this.btbMaster = response.data.btbMaster;
             this.invoiceNo = response.data.invoiceNo;
             this.fields.file_no = this.file_id;
+            this.fields.contract_no = response.data.contract_no;
+            this.fields.contract_value = response.data.contract_value;
 
           })
           .catch((error) => {
@@ -712,10 +748,10 @@ export default {
                 remarks: '',
                 garment_qty: '',
                 lc: '',
-                contract_no:'',
-                contract_value:'',
-                pi_qty:'',
-                consumption_avg:''
+                contract_no: '',
+                contract_value: '',
+                pi_qty: '',
+                consumption_avg: ''
               };
               this.fields.items = [];
               this.file_id = "";
@@ -806,63 +842,69 @@ export default {
     },
 
     checkPIAll() {
-      this.consumption_total = 0;
-      this.pi_total = 0;
+               this.checkedItems=[];
                 if (this.pi_all_check) {
-                    this.checkedItems = [];
                     Object.values(this.piData).forEach((item) => {
-                        
                         item.checked = "1";
                         this.checkedItems.push(item);
-                        this.consumption_total = parseFloat(parseFloat(this.consumption_total) + parseFloat(item.consumption));
-                        this.pi_total = parseFloat(parseFloat(this.pi_total) + parseFloat(item.total_pi_qty));
                     });
                 } else {
                     Object.values(this.piData).forEach((item) => {
                         item.checked = "0";
-                        this.consumption_total = parseFloat(parseFloat(this.consumption_total) - parseFloat(item.consumption));
-                        this.pi_total = parseFloat(parseFloat(this.pi_total) - parseFloat(item.total_pi_qty));
                     });
-                    this.checkedItems = [];
+
+                    this.checkedItems=[];
+                   
                 }
+              },
 
-                this.fields.pi_qty = this.fields.pi_qty == 0 ? this.pi_total : this.fields.pi_qty +this.pi_total;
-                this.fields.consumption_avg = this.piData.length != 0?(this.consumption_total)/(this.piData.length) : 0;
-
-               
-            },	
-
-            checkFocAll() {
-               this.consumption_total = 0;
-                this.pi_total = 0;
+        checkFocAll() {
+                     this.checkedItems=[];
                 if (this.foc_all_check) {
-                    this.checkedItems = [];
                     Object.values(this.foc_data).forEach((item) => {
                         item.checked = "1";
                         this.checkedItems.push(item);
-                        this.consumption_total = parseFloat(parseFloat(this.consumption_total) + parseFloat(item.consumption));
-                        this.pi_total = parseFloat(parseFloat(this.pi_total) + parseFloat(item.total_pi_qty));
                     });
                 } else {
                     Object.values(this.foc_data).forEach((item) => {
                         item.checked = "0";
-                        this.consumption_total = parseFloat(parseFloat(this.consumption_total) - parseFloat(item.consumption));
-                        this.pi_total = parseFloat(parseFloat(this.pi_total) - parseFloat(item.total_pi_qty));
                     });
-                    this.checkedItems = [];
+                    this.checkedItems=[];
+                   
                 }
-
-                this.fields.pi_qty = this.fields.pi_qty == 0 ? this.pi_total : this.fields.pi_qty +this.pi_total;
-                this.fields.consumption_avg = this.piData.length != 0?(this.consumption_total)/(this.piData.length) : 0;
-
             },	
+
+
+            selectedPIItem() 
+            {
+                if(this.checkedItems.length == this.piData.length)
+                {
+                  document.getElementById('item-check-pi').checked = true;
+                }
+                else
+                {
+                  document.getElementById('item-check-pi').checked = false;
+                }
+            },
+
+            selectedFocItem() 
+            {
+                if(this.checkedItems.length == this.foc_data.length)
+                {
+                  document.getElementById('item-check-foc').checked = true;
+                }
+                else
+                {
+                  document.getElementById('item-check-foc').checked = false;
+                }
+            },
 
   },
 
- 
+
 };
 </script>
-  
+
 <style scoped>
 .modal-footer {
   position: sticky;
@@ -873,4 +915,3 @@ export default {
   /* [2] */
 }
 </style>
-  

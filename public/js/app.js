@@ -27902,14 +27902,15 @@ __webpack_require__.r(__webpack_exports__);
         // width: "20%",
         filterable: true,
         divider: true
-      }, {
-        text: "S. G. Invoice No",
-        value: "imp_code",
-        align: "center",
-        // width: "20%",
-        filterable: true,
-        divider: true
-      }, {
+      }, // {
+      //     text: "S. G. Invoice No",
+      //     value: "imp_code",
+      //     align: "center",
+      //     // width: "20%",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      {
         text: "Invoice No",
         value: "inv_no",
         align: "center",
@@ -32053,6 +32054,8 @@ __webpack_require__.r(__webpack_exports__);
           _this5.btbMaster = response.data.btbMaster;
           _this5.invoiceNo = response.data.invoiceNo;
           _this5.fields.file_no = _this5.file_id;
+          _this5.fields.contract_no = response.data.contract_no;
+          _this5.fields.contract_value = response.data.contract_value;
         })["catch"](function (error) {
           console.log(error);
           _this5.errors = true;
@@ -32395,6 +32398,8 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.lc_no = Object.values(this.data.btb_lc_no).length > 0 ? this.data.btb_lc_no[0].lc_number : null;
     this.amendMentData = this.data;
     this.invoiceNo = this.data.invoiceNo;
+    this.fields.contract_value = this.data.contract_value;
+    this.fields.contract_no = this.data.contract_no;
   },
   computed: {},
   methods: {
@@ -162704,7 +162709,7 @@ var render = function render() {
       id: "contract_no",
       placeholder: "Contract No",
       autocomplete: "off",
-      required: ""
+      readonly: ""
     },
     domProps: {
       value: _vm.fields.contract_no
@@ -162735,7 +162740,7 @@ var render = function render() {
       id: "contract_value",
       placeholder: "Contract Value",
       autocomplete: "off",
-      required: ""
+      readonly: ""
     },
     domProps: {
       value: _vm.fields.contract_value
@@ -162814,7 +162819,7 @@ var render = function render() {
     attrs: {
       "for": "consumption_avg"
     }
-  }, [_vm._v("\tConsumption Avg")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(" Consumption Avg")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -164285,7 +164290,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-3"
+    staticClass: "col-2"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
@@ -164351,6 +164356,70 @@ var render = function render() {
       "for": "ud_date"
     }
   }, [_vm._v(" UD Date ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.contract_no,
+      expression: "fields.contract_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "contract_no",
+      placeholder: "Contract No",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.contract_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "contract_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "contract_no"
+    }
+  }, [_vm._v("Sales Contract No")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.contract_value,
+      expression: "fields.contract_value"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "contract_value",
+      placeholder: "Contract Value",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.contract_value
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "contract_value", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "contract_value"
+    }
+  }, [_vm._v("Sales Contract Value")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -252595,9 +252664,9 @@ var render = function render() {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Remarks")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
-  }, [_vm._v("Per Carton Qty")]), _vm._v(" "), _c("th", {
-    staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Carton Size")]), _vm._v(" "), _c("th", {
+    staticClass: "capitalize cursor-pointer text-center"
+  }, [_vm._v("Per Carton Qty")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Month")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
@@ -252729,35 +252798,6 @@ var render = function render() {
       directives: [{
         name: "model",
         rawName: "v-model",
-        value: item.carton_qty,
-        expression: "item.carton_qty"
-      }],
-      staticClass: "form-control text-right",
-      "class": _vm.errors["po_data.".concat(i, ".carton_qty")] ? "is-invalid" : "",
-      staticStyle: {
-        width: "80px"
-      },
-      attrs: {
-        type: "text",
-        disabled: item.checked === "1" ? false : true,
-        id: "carton_qty_" + i
-      },
-      domProps: {
-        value: item.carton_qty
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-
-          _vm.$set(item, "carton_qty", $event.target.value);
-        }
-      }
-    })]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
         value: item.carton_size,
         expression: "item.carton_size"
       }],
@@ -252779,6 +252819,35 @@ var render = function render() {
           if ($event.target.composing) return;
 
           _vm.$set(item, "carton_size", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.carton_qty,
+        expression: "item.carton_qty"
+      }],
+      staticClass: "form-control text-right",
+      "class": _vm.errors["po_data.".concat(i, ".carton_qty")] ? "is-invalid" : "",
+      staticStyle: {
+        width: "80px"
+      },
+      attrs: {
+        type: "text",
+        disabled: item.checked === "1" ? false : true,
+        id: "carton_qty_" + i
+      },
+      domProps: {
+        value: item.carton_qty
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(item, "carton_qty", $event.target.value);
         }
       }
     })]), _vm._v(" "), _c("td", {
@@ -320189,7 +320258,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-table td[data-v-c3148634]{\r\n    white-space:nowrap;\n}\n.modal-open .apps-modal .request-dialog[data-v-c3148634] {\r\n    max-width: 100%;\r\n    width: 100%;\r\n    left: 0;\r\n    top: 10px;\r\n    border-radius: 15px;\n}\r\n", ""]);
+exports.push([module.i, "\n.custom-table td[data-v-c3148634]{\r\n    white-space:nowrap;\n}\n.modal-open .apps-modal .request-dialog[data-v-c3148634] {\r\n    max-width: 100%;\r\n    width: 100%;\r\n    left: 0;\r\n    top: 10px;\r\n    border-radius: 15px;\n}\ntr>th[data-v-c3148634]:first-child,\r\ntr>td[data-v-c3148634]:first-child {\r\n    position: -webkit-sticky !important;\r\n    position: sticky !important;\r\n    left: 0;\n}\ntr>td[data-v-c3148634]:first-child {\r\n    background: white;\n}\ntr>th[data-v-c3148634]:first-child {\r\n    background: #089eaf;\n}\r\n", ""]);
 
 // exports
 

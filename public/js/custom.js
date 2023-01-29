@@ -143,7 +143,7 @@ $(function() {
                 return {
                     results:  $.map(data, function (item) {
                         return {
-                            text: item.stl_no,
+                            text: item.stl_no+' - '+item.se_name+'-'+item.stl_year,
                             id: item.stl_id
                         }
                     }) 

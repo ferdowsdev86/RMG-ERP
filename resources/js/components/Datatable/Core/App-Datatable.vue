@@ -180,6 +180,9 @@
                                         <template v-else-if="column.type === 'action'">
                                             <component
                                                 :is="column.componentName"
+                                                :item="row"
+                                                :selectedItemForSubmission="selectedItemForSubmission"
+                                                :dialog="dialog"
                                                 :value="row[column.key]"
                                                 :row_index="row_index"
                                             />
@@ -252,7 +255,7 @@
 <script>
 export default {
     name: "App-Datatable",
-    props: ["options"],
+    props: ["options", "selectedItemForSubmission", "dialog"],
     data() {
         return {
             viewMenu: false,
@@ -333,33 +336,6 @@ export default {
             }
         },
 
-       /* setMenu: function(top, left) {
-
-            let largestHeight = window.innerHeight - this.$$.right.offsetHeight - 25;
-            let largestWidth = window.innerWidth - this.$$.right.offsetWidth - 25;
-
-            if (top > largestHeight) top = largestHeight;
-
-            if (left > largestWidth) left = largestWidth;
-
-            this.top = top + 'px';
-            this.left = left + 'px';
-        },
-
-        closeMenu: function() {
-            this.viewMenu = false;
-        },
-
-        openMenu: function(e) {
-            this.viewMenu = true;
-
-            Vue.nextTick(function() {
-                this.$$.right.focus();
-
-                this.setMenu(e.y, e.x)
-            }.bind(this));
-            e.preventDefault();
-        }*/
 
         openAction(row_index){
             this.closeAction()
@@ -379,8 +355,7 @@ export default {
                 item.classList.remove('show')
             }
             // document.getElementsByClassName('dropdown-menu-right').classList.remove('show');
-        }
-
+        },
 
     }
 }

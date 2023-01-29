@@ -143,12 +143,12 @@ class ConsignmentListDataTableCollection extends BaseDataTableCollection
                 'view' => [
                     'name' => 'View',
                     'type' => 'url',
-                    'url' => '/view/'.$item['id']
+                    'url' => '/commercial/import/local_chalan/view/'.$item['id']
                 ],
                 'edit' => [
                     'name' => 'Edit',
                     'type' => 'url',
-                    'url' => '/edit/'.$item['id']
+                    'url' => '/commercial/import/local_chalan/edit/'.$item['id']
                 ],
                 'consignment_on_high_seas' => [
                     'name' => 'Consignment on High Seas',
@@ -176,7 +176,7 @@ class ConsignmentListDataTableCollection extends BaseDataTableCollection
                     'url' => ''
                 ],
                 'c_and_f_forwarding_document' => [
-                    'name' => 'C&amp;F Forwarding Document',
+                    'name' => 'C & F Forwarding Document',
                     'type' => 'modal',
                     'url' => ''
                 ],

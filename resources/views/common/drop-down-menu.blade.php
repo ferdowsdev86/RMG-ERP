@@ -19,6 +19,7 @@
 
 		$(document).ready(function() {
 		  $('#example').on('contextmenu', 'tr', function (e) {
+              console.log(e)
 		    // // Get the rows id value
 		    let htmldata = dt.rows(this).data()[0].hidden_action;
 		    // var id = $(this).parents('tr').attr('id');

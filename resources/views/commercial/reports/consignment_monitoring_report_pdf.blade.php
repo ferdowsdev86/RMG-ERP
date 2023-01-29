@@ -92,6 +92,14 @@
             {
                 display: none !important;
             }
+
+            #customers th {
+                padding-top: 12px;
+                padding-bottom: 12px;
+                text-align: left;
+                background-color: rgb(203, 217, 218);
+                color: black;
+            }
         }
     </style>
 </head>
@@ -101,7 +109,7 @@
 <h3 style="text-transform: capitalize;text-align: center;font-family: 'Arial Black'"> {{ ucwords(str_replace('_',' ',$input['monitoring_type'])) }} </h3>
 @if($input['monitoring_type'] == 'buyer_wise_report')
     @foreach($data as $buyer => $reportData)
-    <table id="customers" class="table table-bordered">
+    <table id="customers" class="table table-bordered" style="margin-bottom: 30px">
         <thead>
         <tr>
             <td colspan="17" style="text-align: left">

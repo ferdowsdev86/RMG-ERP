@@ -101,10 +101,10 @@
                             </div>
                         </div>
                     </div>
+                    <app-datatable :options="options"/>
                 </div>
             </div>
         </div>
-        <app-datatable :options="options"/>
     </div>
 </template>
 

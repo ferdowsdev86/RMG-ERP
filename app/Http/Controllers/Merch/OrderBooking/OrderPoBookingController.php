@@ -40,8 +40,8 @@ class OrderPoBookingController extends Controller
     }
 
     public function showList()
-    {  
-    
+    {
+
         try {
             $unitList = collect(unit_by_id())->pluck(
                 "hr_unit_name",
@@ -95,8 +95,8 @@ class OrderPoBookingController extends Controller
         $delete_booking = auth()->user()->can("Delete Booking");
         $new_booking_po = auth()->user()->can("New Booking");
         $create_pi = auth()->user()->can("Create PI Booking");
-       
-        
+
+
         $team = login_user_team();
         $supplier = supplier_by_id();
         $buyer = buyer_by_id();
@@ -115,7 +115,7 @@ class OrderPoBookingController extends Controller
         if(!auth()->user()->hasRole('Super Admin')){
             $queryBooking->where("o.order_type", 1);
         }
-            
+
         $bookingDetails = $queryBooking->get()
             ->groupBy('mr_booking_id', true);
             // dd($bookingDetails);
@@ -314,10 +314,10 @@ class OrderPoBookingController extends Controller
                         '"' .
                         $editDisble .
                         '><i class="ace-icon fa fa-pencil icon-color-edit bigger-120"></i>  Booking Edit</a>';
-                      
+
                 }
 
-                  
+
 
                 if (
                     $data->category == "Greige" &&
@@ -329,7 +329,7 @@ class OrderPoBookingController extends Controller
                         '" class="dropdown-item btn btn-md iq-header popover-text "><i class="las la-shopping-cart icon-action"></i> Create Assort Booking</a>';
                 }
 
-            
+
 
                 if ($data->pi_status == 2)
                 {
@@ -612,7 +612,7 @@ class OrderPoBookingController extends Controller
     public function bookingReport(Request $request, $booking_id)
     {
         $data = $this->bookingReportData($booking_id);
-          
+
         $booking_info = $data["booking_info"];
         // $booking_items_id = $booking_info->mr_cat_item_id;
         $booking_order_id = $booking_info->order_id;
@@ -635,7 +635,7 @@ class OrderPoBookingController extends Controller
         $uom = uom_by_id();
         $carton_type = carton_by_id();
         $getCountry = country_by_id();
-        
+
         $thread_brand = DB::table("mr_thread_brand")
             ->get()
             ->keyBy("id");
@@ -928,9 +928,9 @@ class OrderPoBookingController extends Controller
             ) {
                 $getDetails = collect($getDetails)->chunk(10);
             }
-            
+
         }
-        
+
         $styleWash = $data["styleWash"];
         $poNo = $data["poNo"];
         $garment_exfactory_date = $data["garment_exfactory_date"];
@@ -989,7 +989,7 @@ class OrderPoBookingController extends Controller
             $pdf = PDF::loadView('merch.order_booking.order_po_booking.order_po_booking_report_pdf', compact('bookingMaster','bookingMasterInformation','reportDetails','bookingTerms','styleWash', 'userName','export'));
             return $pdf->download('order-po-booking-'.$booking_id.'.pdf');
         }
-        
+
         if ($request->export == "mesaurementPdf") {
             $pdf = PDF::loadView(
                 "merch.order_booking.order_po_booking.order_po_booking_report_pdf",

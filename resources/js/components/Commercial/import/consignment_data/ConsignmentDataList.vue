@@ -2,14 +2,17 @@
     <div>
         <div class="panel panel-info">
             <div class="panel-body">
-                <div class="col-md-12 text-right">
-                    <a class="btn btn-primary btn-sm" :href="`entry`" >
-                        <i class="las la-plus-circle"></i> Add New
-                    </a>
-                </div>
 <!--                <app-datatable :options="options" :dialog="dialog" :selectedItemForSubmission="selectedItemForSubmission"/>-->
 
                 <div>
+                    <div class="row">
+                        <div class="col-md-12 px-1">
+                            <a class="btn btn-primary btn-sm float-right" :href="`entry`" >
+                                <i class="las la-plus-circle"></i> Add New
+                            </a>
+                        </div>
+                    </div>
+
                     <div class="row">
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
@@ -934,7 +937,7 @@ export default {
                 links: {},
                 request: {
                     per_page: 'All',
-                    search: "",
+                    search: localStorage.getItem('consignment_search'),
                     orderBy: "",
                     orderDir: ""
                 },
@@ -979,6 +982,7 @@ export default {
             this.getListData()
         },
         'options.request.search': function () {
+            localStorage.setItem('consignment_search', this.options.request.search)
             this.getListData()
         },
 

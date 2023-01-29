@@ -26994,7 +26994,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         links: {},
         request: {
           per_page: 'All',
-          search: "",
+          search: localStorage.getItem('consignment_search'),
           orderBy: "",
           orderDir: ""
         },
@@ -27036,6 +27036,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.getListData();
     },
     'options.request.search': function optionsRequestSearch() {
+      localStorage.setItem('consignment_search', this.options.request.search);
       this.getListData();
     },
     'options.filter.file_no': function optionsFilterFile_no() {
@@ -144190,16 +144191,18 @@ var render = function render() {
     staticClass: "panel panel-info"
   }, [_c("div", {
     staticClass: "panel-body"
+  }, [_c("div", [_c("div", {
+    staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-md-12 text-right"
+    staticClass: "col-md-12 px-1"
   }, [_c("a", {
-    staticClass: "btn btn-primary btn-sm",
+    staticClass: "btn btn-primary btn-sm float-right",
     attrs: {
       href: "entry"
     }
   }, [_c("i", {
     staticClass: "las la-plus-circle"
-  }), _vm._v(" Add New\n                    ")])]), _vm._v(" "), _c("div", [_c("div", {
+  }), _vm._v(" Add New\n                            ")])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-4 col-md-2 px-1"

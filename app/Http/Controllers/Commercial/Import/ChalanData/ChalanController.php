@@ -782,7 +782,6 @@ class ChalanController extends Controller
             ->get();
 
         return view('commercial.import.local_chalan.consignment_list_print', compact('data', 'columns'));
-
     }
 
 

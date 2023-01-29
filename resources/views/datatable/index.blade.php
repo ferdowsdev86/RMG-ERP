@@ -11,6 +11,8 @@
                 :lines="{{ $lines }}"
             />
 
+{{--            <right-button-menu/>--}}
+
         </div>
     </div>
 @endsection

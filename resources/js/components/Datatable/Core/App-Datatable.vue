@@ -1,7 +1,8 @@
 <template>
-    <div class="col-sm-12">
-        <div class="panel">
-            <div class="panel-body">
+<!--    <div class="col-sm-12">-->
+<!--        <div class="panel">-->
+<!--            <div class="panel-body">-->
+            <div>
                 <div class="row">
                     <div class="col-sm-12 col-md-10">
                         <div class="btn-group" role="group">
@@ -112,8 +113,7 @@
                         </div>
                     </div>
                 </div>
-                <loader v-if="options.loader"/>
-                <template v-else>
+                <template>
                     <div class="row">
                         <div class="col-sm-12 col-md-12">
                             <table class="table table-striped table-hover table-bordered">
@@ -127,12 +127,12 @@
 
                                         <template v-if="column.orderable">
                                             <span class="pull-right cursor-pointer"
-                                                  v-if="options.request.orderDir === 'asc'"
+                                                  v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
                                                   @click.prevent="orderable(column)">
                                                 &#8595;
                                             </span>
                                             <span class="pull-right cursor-pointer"
-                                                  v-else-if="options.request.orderDir === 'desc'"
+                                                  v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
                                                   @click.prevent="orderable(column)">
                                                 &#8593;
                                             </span>
@@ -147,11 +147,18 @@
                                 </tr>
                                 </thead>
                                 <tbody>
-                                <tr v-for="(row, row_index) in options.responseData" :key="row_index">
+                                <loader v-if="options.loader" :columns="options.columns"/>
+                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
                                     <td class="text-center"
                                         v-for="(column, column_index) in options.columns"
                                         v-if="column.isVisible"
+                                        @contextmenu.prevent="openAction(row_index)"
+                                        @click="closeAction"
                                         :key="column_index">
+                                        <right-button-action
+                                            :value="row.actions"
+                                            :row_index="row_index"
+                                        />
                                         <template v-if="column.type === 'sl'">
                                             {{ (row_index + 1) }}
                                         </template>
@@ -173,7 +180,11 @@
                                         <template v-else-if="column.type === 'action'">
                                             <component
                                                 :is="column.componentName"
+                                                :item="row"
+                                                :selectedItemForSubmission="selectedItemForSubmission"
+                                                :dialog="dialog"
                                                 :value="row[column.key]"
+                                                :row_index="row_index"
                                             />
                                         </template>
                                         <template v-else-if="column.type === 'custom-html'">
@@ -184,9 +195,10 @@
                                 </tr>
                                 </tbody>
                             </table>
+
                         </div>
                     </div>
-                    <div class="row row-pagination">
+                    <div class="row row-pagination" v-if="options.loader === false">
                         <div class="col-sm-12 col-md-12">
                             <nav aria-label="Page navigation example">
                                 <ul class="pagination justify-content-end">
@@ -232,29 +244,26 @@
                             </nav>
                         </div>
                     </div>
-<!--                    <div class="row">
-                        <div class="col-12">
-                            <ul id="right-click-menu" tabindex="-1" @el v-if="viewMenu" @blur="closeMenu">
-                                <li>First list item</li>
-                                <li>Second list item</li>
-                            </ul>
-                        </div>
-                    </div>-->
                 </template>
             </div>
-        </div>
-    </div>
+
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
 </template>
 
 <script>
 export default {
     name: "App-Datatable",
-    props: ["options"],
+    props: ["options", "selectedItemForSubmission", "dialog"],
     data() {
         return {
             viewMenu: false,
-            defaultOrder: 'desc',
+            top: '0px',
+            left: '0px',
+            defaultOrder: '',
             checkPerPage: '',
+            oldRowIndex: '',
             showPerPage: [
                 10, 20, 30, 50, 100, 'All'
             ],
@@ -302,54 +311,52 @@ export default {
         printFunction(url) {
             window.open(url, "_blank", "height=600,width=800");
         },
-        refreshTable(){
+        refreshTable() {
             this.options.request.search = "";
             for (let keyIndex in this.options.filter) {
                 if (this.options.filter.hasOwnProperty(keyIndex)) {
-                    if (keyIndex === 'status'){
+                    if (keyIndex === 'status') {
                         this.options.filter[keyIndex] = 1;
-                    }else {
+                    } else {
                         this.options.filter[keyIndex] = '';
                     }
                 }
             }
         },
-        orderable(column){
-            if (this.defaultOrder === 'desc'){
-                this.defaultOrder = 'asc';
-                this.$parent.setOrderable(column.key, this.defaultOrder)
-            }else {
+        orderable(column) {
+            if (this.defaultOrder === '') {
                 this.defaultOrder = 'desc';
                 this.$parent.setOrderable(column.key, this.defaultOrder)
+            } else if (this.defaultOrder === 'desc') {
+                this.defaultOrder = 'asc';
+                this.$parent.setOrderable(column.key, this.defaultOrder)
+            } else {
+                this.defaultOrder = '';
+                this.$parent.setOrderable(column.key, this.defaultOrder)
             }
-        }
-
-        /*setMenu: function(top, left) {
-            let largestHeight = window.innerHeight - this.$$.right.offsetHeight - 25;
-            let largestWidth = window.innerWidth - this.$$.right.offsetWidth - 25;
-
-            if (top > largestHeight) top = largestHeight;
-
-            if (left > largestWidth) left = largestWidth;
-
-            this.top = top + 'px';
-            this.left = left + 'px';
         },
 
-        closeMenu: function() {
-            this.viewMenu = false;
+
+        openAction(row_index){
+            this.closeAction()
+            let ele = document.getElementById('right-action-dropdown-'+row_index);
+            let e = event
+            let newLeft = (window.innerWidth - (e.pageX - 280)) < ele.offsetWidth ? e.pageX - ele.offsetWidth : (e.pageX - 280);
+            ele.style.left = newLeft + 'px';
+
+            let newTop = (window.innerHeight - e.pageY) < ele.offsetHeight ? e.pageY - ele.offsetHeight : (e.pageY - 280);
+            ele.style.top = newTop + 'px';
+            document.getElementById('right-action-dropdown-'+row_index).classList.toggle("show");
+        },
+        closeAction(){
+            let dropdownCollection = document.getElementsByClassName('dropdown-menu-right');
+            for (let i = 0; i < dropdownCollection.length; ++i) {
+                let item = dropdownCollection[i];
+                item.classList.remove('show')
+            }
+            // document.getElementsByClassName('dropdown-menu-right').classList.remove('show');
         },
 
-        openMenu: function(e) {
-            this.viewMenu = true;
-
-            Vue.nextTick(function() {
-                this.$$.right.focus();
-
-                this.setMenu(e.y, e.x)
-            }.bind(this));
-            e.preventDefault();
-        }*/
     }
 }
 </script>
@@ -427,7 +434,10 @@ export default {
     margin-top: 0px
 }
 
-#right-click-menu{
+
+/*for right button menu*/
+/*
+#right_button_menu{
     background: #FAFAFA;
     border: 1px solid #BDBDBD;
     box-shadow: 0 2px 2px 0 rgba(0,0,0,.14),0 3px 1px -2px rgba(0,0,0,.2),0 1px 5px 0 rgba(0,0,0,.12);
@@ -440,18 +450,19 @@ export default {
     z-index: 999999;
 }
 
-#right-click-menu li {
+#right_button_menu li {
     border-bottom: 1px solid #E0E0E0;
     margin: 0;
     padding: 5px 35px;
 }
 
-#right-click-menu li:last-child {
+#right_button_menu li:last-child {
     border-bottom: none;
 }
 
-#right-click-menu li:hover {
+#right_button_menu li:hover {
     background: #1E88E5;
     color: #FAFAFA;
-}
+}*/
+
 </style>

@@ -81,6 +81,13 @@ Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Comm
     Route::get('getCountryWisePortData', 'ChalanController@getCountryWisePortData');
     Route::get('getPiInformation', 'ChalanController@getPiInformation');
     Route::get('list', 'ChalanController@showList');
+    Route::get('list-data-get', 'ChalanController@listDataGet');
+
+    Route::get('export-consignment-list-csv', 'ChalanController@consignmentListExportCSV');
+    Route::get('export-consignment-list-excel', 'ChalanController@consignmentListExportExcel');
+    Route::get('export-consignment-list-print', 'ChalanController@consignmentListExportPDF');
+    Route::get('export-consignment-list-pdf', 'ChalanController@consignmentListExportPrint');
+
     Route::get('sg-letter/{id}', 'ChalanController@sgLetter');
     Route::get('ib-letter/{id}', 'ChalanController@ibLetter');
     Route::get('sobg-letter/{id}', 'ChalanController@sobgLetter');

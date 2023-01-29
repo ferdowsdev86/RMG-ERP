@@ -6,7 +6,7 @@
         <div class="modal-header">
           <a class="view prev_btn-job" @click="$emit('hideCreateUdModal')" data-toggle="tooltip" data-dismiss="modal"
             data-placement="top" title="" data-original-title="Back to BTB List">
-            <i class="las la-chevron-right"></i>
+            <i class="las la-chevron-left"></i>
           </a>
           <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
           <button type="button" class="close" @click="$emit('hideCreateUdModal')" data-dismiss="modal"
@@ -19,57 +19,7 @@
             <div class="panel">
               <div class="panel-body">
                 <div class="row">
-                  <div class="col-2">
-                    <div class="form-group has-required has-float-label">
-                      <input type="text" id="ud_no" placeholder="Enter UD No" class="form-control"
-                        v-model="fields.ud_no" autocomplete="off" required />
-                      <label for="ud_no"> UD NO </label>
-                    </div>
-
-                    <div class="form-group has-required has-float-label">
-                      <input type="date" id="ud_date" placeholder="Enter UD Date" class="form-control"
-                        v-model="fields.ud_date" autocomplete="off" required />
-                      <label for="ud_date"> UD Date </label>
-                    </div>
-                  </div>
-                  <div class="col-2">
-                    <div class="form-group has-float-label">
-                      <input type="text" id="contract_no" placeholder="Contract No" class="form-control"
-                        v-model="fields.contract_no" autocomplete="off" readonly />
-                      <label for="contract_no">Sales Contract No</label>
-                    </div>
-                    <div class="form-group has-float-label">
-                      <input type="text" id="contract_value" placeholder="Contract Value" class="form-control"
-                        v-model="fields.contract_value" autocomplete="off" readonly />
-                      <label for="contract_value">Sales Contract Value</label>
-                    </div>
-                  </div>
-                  <div class="col-2">
-                    <div class="form-group has-float-label">
-                      <input type="text" id="total_pi_qty" placeholder="Total Qty" class="form-control"
-                        v-model="fields.pi_qty" autocomplete="off" required readonly/>
-                      <label for="total_pi_qty">Total Qty</label>
-                    </div>
-
-                    <div class="form-group has-float-label">
-                      <input type="text" id="consumption_avg" placeholder="Consumption Avg" class="form-control"
-                        v-model="fields.consumption_avg" autocomplete="off" readonly/>
-                      <label for="consumption_avg"> Consumption Avg</label>
-                    </div>
-                  </div>
-                  <div class="col-2">
-                    <div class="form-group has-float-label">
-                      <input type="text" id="ud_remarks" placeholder="Enter Remarks" class="form-control"
-                        v-model="fields.remarks" autocomplete="off" required />
-                      <label for="ud_remarks"> Remarks </label>
-                    </div>
-                    <div class="form-group has-float-label">
-                      <input type="text" id="ud_gmt_qty" class="form-control" v-model="fields.garment_qty"
-                        autocomplete="off" />
-                      <label for="ud_gmt_qty"> Garment Qty </label>
-                    </div>
-                  </div>
-                  <div class="col-2">
+                  <div class="col-3">
                     <div class="form-group has-float-label">
                       <v-select v-model="file_id" :options="filesUd" label="file_no" :reduce="(file_no) => file_no.id"
                         placeholder="Select File No" @input="slectFileNo">
@@ -96,20 +46,72 @@
                     </div>
 
                   </div>
-                  <div class="col-md-2">
-                    <!-- <div class="form-group">
-                    <button type="button" class="btn btn-outline-success btn-md" @click="searchPiForUd()"
-                      style="width: 100%; border-radius: 5px">
-                      <i class="fa fa-refresh"></i> Search
-                    </button>
-                  </div> -->
-                    <div class="form-group">
+                  <div class="col-3">
+                    <div class="form-group has-float-label">
+                      <input type="text" id="contract_no" placeholder="Contract No" class="form-control"
+                        v-model="fields.contract_no" autocomplete="off" readonly />
+                      <label for="contract_no">Sales Contract No</label>
+                    </div>
+                    <div class="form-group has-float-label">
+                      <input type="text" id="contract_value" placeholder="Contract Value" class="form-control"
+                        v-model="fields.contract_value" autocomplete="off" readonly />
+                      <label for="contract_value">Sales Contract Value</label>
+                    </div>
+                  </div>
+                  <div class="col-2">
+                    <div class="form-group has-required has-float-label">
+                      <input type="text" id="ud_no" placeholder="Enter UD No" class="form-control"
+                        v-model="fields.ud_no" autocomplete="off" required />
+                      <label for="ud_no"> UD NO </label>
+                    </div>
+
+                    <div class="form-group has-required has-float-label">
+                      <input type="date" id="ud_date" placeholder="Enter UD Date" class="form-control"
+                        v-model="fields.ud_date" autocomplete="off" required />
+                      <label for="ud_date"> UD Date </label>
+                    </div>
+                  </div>
+
+                  <div class="col-2">
+                    <div class="form-group has-float-label">
+                      <input type="text" id="total_pi_qty" placeholder="Total Qty" class="form-control"
+                        v-model="fields.pi_qty" autocomplete="off" required />
+                      <label for="total_pi_qty">Total Qty</label>
+                    </div>
+
+                    <div class="form-group has-float-label">
+                      <input type="text" id="consumption_avg" placeholder="Consumption Avg" class="form-control"
+                        v-model="fields.consumption_avg" autocomplete="off" />
+                      <label for="consumption_avg"> Consumption Avg</label>
+                    </div>
+                  </div>
+                  <div class="col-2">
+                    <div class="form-group has-float-label">
+                      <input type="text" id="ud_remarks" placeholder="Enter Remarks" class="form-control"
+                        v-model="fields.remarks" autocomplete="off" required />
+                      <label for="ud_remarks"> Remarks </label>
+                    </div>
+                    <div class="form-group has-float-label">
+                      <input type="text" id="ud_gmt_qty" class="form-control" v-model="fields.garment_qty"
+                        autocomplete="off" />
+                      <label for="ud_gmt_qty"> Garment Qty </label>
+                    </div>
+                  </div>
+
+                  <!-- <div class="col-md-2"> -->
+                  <!-- <div class="form-group">
+                      <button type="button" class="btn btn-outline-success btn-md" @click="searchPiForUd()"
+                        style="width: 100%; border-radius: 5px">
+                        <i class="fa fa-refresh"></i> Search
+                      </button>
+                    </div> -->
+                  <!-- <div class="form-group">
                       <button type="button" class="btn btn-primary btn-sm" @click="saveUd()"
                         style="width: 100%; border-radius: 5px">
                         Save
                       </button>
-                    </div>
-                  </div>
+                    </div> -->
+                  <!-- </div> -->
                 </div>
               </div>
             </div>
@@ -156,7 +158,7 @@
                           <td>{{ item.total_pi_qty }}</td>
                           <td>
                             <input type="number" v-model="item.consumption" class="form-control" autocomplete="off"
-                            @input="qtyAndConsumptionAvgCalculation()" required />
+                              @input="qtyAndConsumptionAvgCalculation()" required />
                           </td>
                           <td>
                             <button class="btn btn-xs btn-outline-danger" @click="removePiRow(k)">
@@ -192,7 +194,7 @@
                           <th style="vertical-align: middle;" width="10%">Delivery Date</th>
                           <th style="vertical-align: middle;" width="10%">UOM</th>
                           <th style="vertical-align: middle;" width="10%">Garments Qty</th>
-                      
+
                           <th style="vertical-align: middle;" width="10%">Import Qty</th>
                           <th style="vertical-align: middle;" width="10%">Consumption</th>
                           <th></th>
@@ -214,11 +216,11 @@
                             <input type="text" v-model="item.garments_qty" class="form-control"
                               @input="uniqueItemsOnChange()" autocomplete="off" required />
                           </td>
-                         
+
                           <td>{{ item.import_qty }}</td>
                           <td>
-                            <input type="text" v-model="item.consumption" class="form-control" @input="qtyAndConsumptionAvgCalculation()" autocomplete="off"
-                              required />
+                            <input type="text" v-model="item.consumption" class="form-control"
+                              @input="qtyAndConsumptionAvgCalculation()" autocomplete="off" required />
                           </td>
                           <td>
                             <button class="btn btn-xs btn-outline-danger" @click="removeFocRow(k)">
@@ -237,9 +239,10 @@
         </div>
         <div class="modal-footer">
           <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"
-            @click="$emit('hideCreateUdModal')"><i class="las la-times"></i> Cancel
+            @click="$emit('hideCreateUdModal')"> Cancel
           </a>
-
+          <button type="button" class="btn btn-primary btn-sm" @click="saveUd()"> Save
+          </button>
         </div>
       </div>
     </div>
@@ -325,7 +328,7 @@
             <div class="modal-header">
               <a class="view prev_btn-job" @click="pi_select_dialog = false" data-toggle="tooltip" data-dismiss="modal"
                 data-placement="top" title="" data-original-title="Payment Planning">
-                <i class="las la-chevron-right"></i>
+                <i class="las la-chevron-left"></i>
               </a>
               <button type="button" class="close" @click="pi_select_dialog = false" data-dismiss="modal"
                 aria-label="Close">
@@ -371,7 +374,8 @@
                         move-checkbox
                       ">
                           <input type="checkbox" class="custom-control-input"
-                            :id="'item-check-' + item.item_id + item.pi_id + k" v-model="checkedItems" :value="item"  @change="selectedPIItem()"/>
+                            :id="'item-check-' + item.item_id + item.pi_id + k" v-model="checkedItems" :value="item"
+                            @change="selectedPIItem()" />
                           <label class="custom-control-label"
                             :for="'item-check-' + item.item_id + item.pi_id + k"></label>
                         </div>
@@ -419,7 +423,7 @@
             <div class="modal-header">
               <a class="view prev_btn-job" @click="foc_select_dialog = false" data-toggle="tooltip" data-dismiss="modal"
                 data-placement="top" title="" data-original-title="Payment Planning">
-                <i class="las la-chevron-right"></i>
+                <i class="las la-chevron-left"></i>
               </a>
               <button type="button" class="close" @click="foc_select_dialog = false" data-dismiss="modal"
                 aria-label="Close">
@@ -465,7 +469,7 @@
                       move-checkbox
                     ">
                           <input type="checkbox" class="custom-control-input" :id="'item-check-' + item.id + k"
-                            v-model="checkedItems" :value="item" @change="selectedFocItem()"/>
+                            v-model="checkedItems" :value="item" @change="selectedFocItem()" />
                           <label class="custom-control-label" :for="'item-check-' + item.id + k"></label>
                         </div>
                       </td>
@@ -547,8 +551,8 @@ export default {
       checkedItems: [],
       consumption_total_pi: 0,
       pi_total: 0,
-      consumption_total_foc : 0,
-      foc_total : 0,
+      consumption_total_foc: 0,
+      foc_total: 0,
 
     };
   },
@@ -565,8 +569,8 @@ export default {
   methods: {
     removeFocRow(index) {
       this.fields.foc_data.splice(index, 1);
-        this.qtyAndConsumptionAvgCalculation();
-        this.uniqueItemsOnChange();
+      this.qtyAndConsumptionAvgCalculation();
+      this.uniqueItemsOnChange();
 
     },
     removePiRow(index) {
@@ -575,7 +579,9 @@ export default {
       this.uniqueItemsOnChange();
     },
     selectItem() {
+      // document.getElementById('item-check-pi').checked = false;
       if (this.checkedItems.length > 0) {
+        this.fields.items = [];
         if (this.fields.items.length == 0) {
           this.fields.items = this.checkedItems;
 
@@ -590,34 +596,35 @@ export default {
         this.pi_select_dialog = false;
         this.pi_dialog = false;
         this.foc_dialog = false;
-        this.foc_select_dialog = false
+        this.foc_select_dialog = false;
+
       }
     },
-    qtyAndConsumptionAvgCalculation(){
-    ///pi
+    qtyAndConsumptionAvgCalculation() {
+      ///pi
       this.consumption_total_pi = 0;
       this.pi_total = 0;
-        Object.values(this.fields.items).forEach((item) => 
-        {             
-         this.consumption_total_pi = parseFloat(parseFloat(this.consumption_total_pi) + parseFloat(item.consumption));
-         this.pi_total = parseFloat(parseFloat(this.pi_total) + parseFloat(item.total_pi_qty));
-        });
-      
-      ///foc
-        this.consumption_total_foc = 0;
-        this.foc_total = 0;
-        Object.values(this.fields.foc_data).forEach((item) => 
-        {             
-         this.consumption_total_foc = parseFloat(parseFloat(this.consumption_total_foc) + parseFloat(item.consumption));
-         this.foc_total = parseFloat(parseFloat(this.foc_total) + parseFloat(item.import_qty));
-        });
+      Object.values(this.fields.items).forEach((item) => {
+        this.consumption_total_pi = parseFloat(parseFloat(this.consumption_total_pi) + parseFloat(item.consumption));
+        this.pi_total = parseFloat(parseFloat(this.pi_total) + parseFloat(item.total_pi_qty));
+      });
 
-        this.fields.pi_qty =parseFloat(this.pi_total)+parseFloat(this.foc_total)!=0? parseFloat(this.pi_total)+parseFloat(this.foc_total):0;
-        this.fields.consumption_avg = (parseInt(this.fields.foc_data.length)+parseInt(this.fields.items.length))!=0?((parseFloat(this.consumption_total_pi)+parseFloat(this.consumption_total_foc))/(parseInt(this.fields.foc_data.length)+parseInt(this.fields.items.length))).toFixed(2):0;
+      ///foc
+      this.consumption_total_foc = 0;
+      this.foc_total = 0;
+      Object.values(this.fields.foc_data).forEach((item) => {
+        this.consumption_total_foc = parseFloat(parseFloat(this.consumption_total_foc) + parseFloat(item.consumption));
+        this.foc_total = parseFloat(parseFloat(this.foc_total) + parseFloat(item.import_qty));
+      });
+
+      this.fields.pi_qty = parseFloat(this.pi_total) + parseFloat(this.foc_total) != 0 ? parseFloat(this.pi_total) + parseFloat(this.foc_total) : 0;
+      this.fields.consumption_avg = (parseInt(this.fields.foc_data.length) + parseInt(this.fields.items.length)) != 0 ? ((parseFloat(this.consumption_total_pi) + parseFloat(this.consumption_total_foc)) / (parseInt(this.fields.foc_data.length) + parseInt(this.fields.items.length))).toFixed(2) : 0;
 
     },
     selectFocItem() {
+      // document.getElementById('item-check-foc').checked = false;
       if (this.checkedItems.length > 0) {
+        this.fields.foc_data = [];
         if (this.fields.foc_data.length == 0) {
           this.fields.foc_data = this.checkedItems;
 
@@ -627,13 +634,15 @@ export default {
           });
         }
 
-      
+
         this.qtyAndConsumptionAvgCalculation();
         this.uniqueItemsOnChange();
         this.pi_select_dialog = false;
         this.pi_dialog = false;
         this.foc_dialog = false;
-        this.foc_select_dialog = false
+        this.foc_select_dialog = false;
+
+
       }
     },
     sendFocId() {
@@ -641,6 +650,7 @@ export default {
         this.saveButton = false;
         this.checkedItems = [];
         this.foc_data = [];
+        this.foc_all_check = false;
         axios
           .get("/commercial/import/ud/get_child_foc_info/" + this.fields.foc_id)
           .then((response) => {
@@ -662,6 +672,7 @@ export default {
         let self = this;
         this.piData = [];
         this.checkedItems = [];
+        this.pi_all_check = false;
         axios
           .post("/commercial/import/ud/get_pi_info", this.fields.lc)
           .then((response) => {
@@ -837,59 +848,56 @@ export default {
     },
 
     checkPIAll() {
-                if (this.pi_all_check) {
-                    
-                    Object.values(this.piData).forEach((item) => {
-                        item.checked = "1";
-                        this.checkedItems.push(item);
-                    });
-                } else {
-                    Object.values(this.piData).forEach((item) => {
-                        item.checked = "0";
-                    });
-                   
-                }
-              },
+      this.checkedItems = [];
+      if (this.pi_all_check) {
+        Object.values(this.piData).forEach((item) => {
+          item.checked = "1";
+          this.checkedItems.push(item);
+        });
+      } else {
+        Object.values(this.piData).forEach((item) => {
+          item.checked = "0";
+        });
 
-        checkFocAll() {
-                if (this.foc_all_check) {
-                   
-                    Object.values(this.foc_data).forEach((item) => {
-                        item.checked = "1";
-                        this.checkedItems.push(item);
-                    });
-                } else {
-                    Object.values(this.foc_data).forEach((item) => {
-                        item.checked = "0";
-                    });
-                   
-                }
-            },	
+        this.checkedItems = [];
+
+      }
+    },
+
+    checkFocAll() {
+      this.checkedItems = [];
+      if (this.foc_all_check) {
+        Object.values(this.foc_data).forEach((item) => {
+          item.checked = "1";
+          this.checkedItems.push(item);
+        });
+      } else {
+        Object.values(this.foc_data).forEach((item) => {
+          item.checked = "0";
+        });
+        this.checkedItems = [];
+
+      }
+    },
 
 
-            selectedPIItem() 
-            {
-                if(this.checkedItems.length == this.piData.length)
-                {
-                  document.getElementById('item-check-pi').checked = true;
-                }
-                else
-                {
-                  document.getElementById('item-check-pi').checked = false;
-                }
-            },
+    selectedPIItem() {
+      if (this.checkedItems.length == this.piData.length) {
+        document.getElementById('item-check-pi').checked = true;
+      }
+      else {
+        document.getElementById('item-check-pi').checked = false;
+      }
+    },
 
-            selectedFocItem() 
-            {
-                if(this.checkedItems.length == this.foc_data.length)
-                {
-                  document.getElementById('item-check-foc').checked = true;
-                }
-                else
-                {
-                  document.getElementById('item-check-foc').checked = false;
-                }
-            },
+    selectedFocItem() {
+      if (this.checkedItems.length == this.foc_data.length) {
+        document.getElementById('item-check-foc').checked = true;
+      }
+      else {
+        document.getElementById('item-check-foc').checked = false;
+      }
+    },
 
   },
 

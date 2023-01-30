@@ -45,7 +45,7 @@
             <div class="panel-body pb-2">
             	<div class="row">
 		            <div class="offset-sm-2 col-sm-8">
-		              <form role="form" method="get" action="{{ url("merch/orders/create")}}" class="style" id="styleForm">
+		              <form role="form" method="get" action='{{ url("merch/orders/create")}}' class="style" id="styleForm">
 		                <div class="panel" style="margin-bottom: 0;">
 		                    
 		                    <div class="panel-body" style="padding-bottom: 5px;">

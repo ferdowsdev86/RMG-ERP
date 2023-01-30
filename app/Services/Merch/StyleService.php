@@ -477,7 +477,10 @@ class StyleService
             $this->styleRepository->stlOtherCostStore($otherCosting, $request->stl_id);
             // type approval process
             $this->styleUpdateProcess($style, $request->type);
-
+            // oracle data inset
+            if(config('app.env') != 'local'){
+                $this->styleOrcStore($request->stl_id);
+            }
             DB::commit();
             $data['message'] = "Style Successfully Created";
             return $data;
@@ -840,27 +843,27 @@ class StyleService
             $stlOpr = DB::table('mr_style_operation_smv')
                 ->where('mr_style_stl_id', $stlId)
                 ->get();
-            // $style->WSH = DB::table('mr_style_operation_n_cost')
-            //     ->where('mr_style_stl_id', $stlId)
-            //     ->where('mr_operation_opr_id', 9)
-            //     ->pluck('unit_price')
-            //     ->first()??0;
-            /*$sewOpr['CUTTING'] = $stlOpr->where('mr_operation_opr_id', 1)->pluck('unit_price')->first()??0;
-            $sewOpr['DOWN_FILLING'] = $stlOpr->where('mr_operation_opr_id', 15)->pluck('unit_price')->first()??0;
-            $sewOpr['QUILTING'] = $stlOpr->where('mr_operation_opr_id', 14)->pluck('unit_price')->first()??0;
-            $sewOpr['PRINT'] = $stlOpr->where('mr_operation_opr_id', 11)->pluck('unit_price')->first()??0;
-            $sewOpr['EMBROIDERY'] = $stlOpr->where('mr_operation_opr_id', 10)->pluck('unit_price')->first()??0;
-            $sewOpr['FINISHING'] = $stlOpr->where('mr_operation_opr_id', 3)->pluck('unit_price')->first()??0;
-            $sewOpr['PACK'] = $stlOpr->where('mr_operation_opr_id', 4)->pluck('unit_price')->first()??0;
-            $sewOpr['SHIP'] = $stlOpr->where('mr_operation_opr_id', 5)->pluck('unit_price')->first()??0;
-            $sewOpr['WASH'] = $stlOpr->where('mr_operation_opr_id', 9)->pluck('unit_price')->first()??0;
-            $style->WSH = $sewOpr['WASH'];*/
-            // $style->INPUTDT = date('Y-m-d', strtotime($style->INPUTDT));
+            $style->WSH = DB::table('mr_style_operation_n_cost')
+                ->where('mr_style_stl_id', $stlId)
+                ->where('mr_operation_opr_id', 9)
+                ->pluck('unit_price')
+                ->first()??0;
+            $sewOpr['CUTTING'] = 1;
+            $sewOpr['DOWN_FILLING'] = $stlOpr->where('mr_operation_opr_id', 15)->pluck('mr_style_stl_id')->count()??0;
+            $sewOpr['QUILTING'] = $stlOpr->where('mr_operation_opr_id', 14)->pluck('mr_style_stl_id')->count()??0;
+            $sewOpr['PRINT'] = $stlOpr->where('mr_operation_opr_id', 11)->pluck('mr_style_stl_id')->count()??0;
+            $sewOpr['EMBROIDERY'] = $stlOpr->where('mr_operation_opr_id', 10)->pluck('mr_style_stl_id')->count()??0;
+            $sewOpr['FINISHING'] = 1;
+            $sewOpr['SMV'] = $style->SMV;
+            $sewOpr['PACK'] = 1;
+            $sewOpr['SHIP'] = 1;
+            $sewOpr['WASH'] = $stlOpr->where('mr_operation_opr_id', 9)->pluck('mr_style_stl_id')->count()??0;
+            
             $style->PRODUCT_ID = str_pad(($style->PRODUCT_ID), 3, "80", STR_PAD_LEFT);
             if($style->BRAND != ''){
                 $style->BRAND = $brand[$style->BRAND]->br_name??'';
             }
-            
+            // dd($sewOpr, $style);
             $style = (array)$style;
             // dd($style);
             $check = DB::connection('oracle')
@@ -872,14 +875,14 @@ class StyleService
                 ->table('style_information')
                 ->where(['ERP_ID' => $style['ERP_ID']])
                 ->update($style);
-                $style['AUTO_CODE'] = $check->AUTO_CODE;
+                $style['AUTO_CODE'] = $check->auto_code;
             }else{
                 $style['AUTO_CODE'] = $this->getAutoCodeFromOracle();
                 DB::connection('oracle')
                 ->table('style_information')
                 ->insert($style);
             }
-            /*$sewOpr['AUTO_CODE'] = $style['AUTO_CODE'];
+            $sewOpr['AUTO_CODE'] = $style['AUTO_CODE'];
             // check sew operation
             $getSew = DB::connection('oracle')
             ->table('SEW_OPERATION')
@@ -893,7 +896,7 @@ class StyleService
                 DB::connection('oracle')
                 ->table('SEW_OPERATION')
                 ->insert($sewOpr);
-            }*/
+            }
             return "success";
         } catch (\Exception $e) {
             // dd($e->getMessage());
@@ -906,6 +909,7 @@ class StyleService
     public function styleOrcMultiStore()
     {
         try {
+            $stlId = [];
             $getStyle = DB::table('mr_style as a')
                 ->select('a.stl_id as ERP_ID', 'a.stl_no as BYR_STYLE', 'a.prd_type_id as PRODUCT_ID', 'a.gender as GENDER', 'a.mr_brand_br_id as BRAND', DB::raw("CASE WHEN b.b_shortname = 'LEVIS' THEN 'LVI'
                             WHEN b.b_shortname = 'H&M' THEN 'HNM'
@@ -918,9 +922,15 @@ class StyleService
                 ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
                 ->join('mr_season as d', 'a.mr_season_se_id', '=', 'd.se_id')
                 ->leftjoin('v_style_other_cost as u','u.mr_style_stl_id', '=','a.stl_id')
-                // ->where('a.stl_id', $stlId)
+                // ->leftjoin('mr_stl_bom_other_costing as us','us.mr_style_stl_id', '=','a.stl_id')
+                // ->whereIn('a.stl_id', $stlId)
+                // ->where('a.costing_status', 1)
+                // ->whereNull('us.cm')
+                // ->orWhere('us.cm', 0)
                 ->orderBy('a.stl_id','asc')
                 ->get();
+            dd($getStyle);
+            // dd(collect($getStyle)->pluck('ERP_ID'));
             // dd(collect($getStyle)->pluck('ERP_ID')->all());
             $brand = brand_by_id();
             // $getStyle = collect($getStyle)->map(function($q)use($brand){
@@ -930,46 +940,75 @@ class StyleService
             //     }
             //     return $q;
             // });
-            $stlOpr = DB::table('mr_style_operation_n_cost')->get()->groupBy('mr_style_stl_id', true);
-            dd(DB::connection('oracle'));
+            $stlOpr = DB::table('mr_style_operation_smv')->get()->groupBy('mr_style_stl_id', true);
+            
             $getStyles = collect($getStyle)->chunk(20);
             $oracleDB = oracle_db();
             $oracleStyle = $oracleDB
                 ->table('style_information')
                 ->whereNotNull('erp_id')
+                // ->whereNull('cm')
                 ->get()
                 ->keyBy('erp_id');
-
+            dd($oracleStyle);
+            $getSew = $oracleDB
+            ->table('SEW_OPERATION')
+            ->get()
+            ->keyBy('auto_code');
+            // dd($getSew);
             $newStyle = [];
             $updated = [];
             $created = [];
+            // dd('hi');
             foreach ($getStyles as $getStyle) {
                 foreach ($getStyle as $key => $style) {
                     $newStyle[] = $style;
+                    $style->PRODUCT_ID = str_pad(($style->PRODUCT_ID), 3, "80", STR_PAD_LEFT);
+                    if($style->BRAND != ''){
+                        $style->BRAND = $brand[$style->BRAND]->br_name??'';
+                    }
                     if(!isset($oracleStyle[$style->ERP_ID])){
-                        $style->AUTO_CODE = $this->getAutoCodeFromOracle();
-                        $style->PRODUCT_ID = str_pad(($style->PRODUCT_ID), 3, "80", STR_PAD_LEFT);
-                        if($style->BRAND != ''){
-                            $style->BRAND = $brand[$style->BRAND]->br_name??'';
-                        }
+                        /*$style->AUTO_CODE = $this->getAutoCodeFromOracle();
+                        
                         $style = (array)$style;
-                        // dd($style);
+                        $created[] = $style['ERP_ID'];
+                        dd($style);
                         $oracleDB->table('style_information')
                             ->insert($style);
-                        $created[] = $style['ERP_ID'];
                         $sewOpr = $stlOpr[$style['ERP_ID']]??'';
                         if($sewOpr != ''){
-                            $this->sewOprStore($sewOpr, $style['AUTO_CODE']);
-                        }
+                            $this->sewOprStore($oracleDB, $sewOpr,$style['SMV'], $style['AUTO_CODE'],$getSew, $style['ERP_ID']);
+                        }*/
                     }elseif(isset($oracleStyle[$style->ERP_ID])){
-                        $sewOpr = $stlOpr[$style->ERP_ID]??'';
+                        $style = (array)$style;
+                        // $updated[] = $style['ERP_ID'];
+                        // $oracleDB->table('style_information')
+                        //     ->where(['ERP_ID' => $style['ERP_ID']])
+                        //     ->update([
+                        //         'GENDER' => $style['GENDER'],
+                        //         'BRAND' => $style['BRAND']
+                        //     ]);
+                        $sewOpr = $stlOpr[$style['ERP_ID']]??'';
                         if($sewOpr != ''){
-                            $this->sewOprStore($sewOpr, $oracleStyle[$style->ERP_ID]->auto_code);
+                            // dd($sewOpr);
+                            $checkSew = $sewOpr->whereIn('mr_operation_opr_id', [1,2,3,4,5,9,10,11,12,14,15])->pluck('mr_style_stl_id')->count();
+                            if($checkSew > 0){
+                                // $autoCode = $oracleStyle[$style['ERP_ID']]->auto_code;
+                                // dd($autoCode);
+                                // if(isset($getSew[$autoCode])){
+                                //     $updated[] = $style['ERP_ID'];
+                                // }else{
+                                //     $updated[] = $style['ERP_ID'];
+                                // }
+                                // $updated[] = $style['ERP_ID'];
+                                // dd($style['ERP_ID'], $checkSew);
+                                $this->sewOprStore($oracleDB,$sewOpr,$style['SMV'], $oracleStyle[$style['ERP_ID']]->auto_code, $getSew, $style['ERP_ID']);
+                            }
                         }
                     }
                 }
             }
-            dd($created);
+            // dd($created, $updated);
             return "success";
         } catch (\Exception $e) {
             dd($e->getMessage());
@@ -1001,33 +1040,29 @@ class StyleService
         }
     }
 
-    public function sewOprStore($stlOpr, $autoCode)
+    public function sewOprStore($oracleDB, $stlOpr, $smv, $autoCode, $getSew, $id)
     {
-        $oracleDB = oracle_db();
+        // $oracleDB = oracle_db();
 
-        $sewOpr['CUTTING'] = $stlOpr->where('mr_operation_opr_id', 1)->pluck('unit_price')->first()??0;
-        $sewOpr['DOWN_FILLING'] = $stlOpr->where('mr_operation_opr_id', 15)->pluck('unit_price')->first()??0;
-        $sewOpr['QUILTING'] = $stlOpr->where('mr_operation_opr_id', 14)->pluck('unit_price')->first()??0;
-        $sewOpr['PRINT'] = $stlOpr->where('mr_operation_opr_id', 11)->pluck('unit_price')->first()??0;
-        $sewOpr['EMBROIDERY'] = $stlOpr->where('mr_operation_opr_id', 10)->pluck('unit_price')->first()??0;
-        $sewOpr['FINISHING'] = $stlOpr->where('mr_operation_opr_id', 3)->pluck('unit_price')->first()??0;
-        $sewOpr['PACK'] = $stlOpr->where('mr_operation_opr_id', 4)->pluck('unit_price')->first()??0;
-        $sewOpr['SHIP'] = $stlOpr->where('mr_operation_opr_id', 5)->pluck('unit_price')->first()??0;
-        $sewOpr['WASH'] = $stlOpr->where('mr_operation_opr_id', 9)->pluck('unit_price')->first()??0;
+        $sewOpr['CUTTING'] = 1;
+        $sewOpr['DOWN_FILLING'] = $stlOpr->where('mr_operation_opr_id', 15)->pluck('mr_style_stl_id')->count()??0;
+        $sewOpr['QUILTING'] = $stlOpr->where('mr_operation_opr_id', 14)->pluck('mr_style_stl_id')->count()??0;
+        $sewOpr['PRINT'] = $stlOpr->where('mr_operation_opr_id', 11)->pluck('mr_style_stl_id')->count()??0;
+        $sewOpr['EMBROIDERY'] = $stlOpr->where('mr_operation_opr_id', 10)->pluck('mr_style_stl_id')->count()??0;
+        $sewOpr['FINISHING'] = 1;
+        $sewOpr['PACK'] = 1;
+        $sewOpr['SHIP'] = 1;
+        $sewOpr['SMV'] = $smv;
+        $sewOpr['WASH'] = $stlOpr->where('mr_operation_opr_id', 9)->pluck('mr_style_stl_id')->count()??0;
         $sewOpr['AUTO_CODE'] = $autoCode;
-
-        $getSew = $oracleDB
-        ->table('SEW_OPERATION')
-        ->where(['AUTO_CODE' => $sewOpr['AUTO_CODE']])->exists();
+        // dd($getSew[$autoCode],$sewOpr, $id);
         
-        if($getSew){
-            $oracleDB
-            ->table('SEW_OPERATION')
+        if(isset($getSew[$autoCode])){
+            $oracleDB->table('SEW_OPERATION')
             ->where(['AUTO_CODE' => $sewOpr['AUTO_CODE']])
             ->update($sewOpr);
         }else{
-            $oracleDB
-            ->table('SEW_OPERATION')
+            $oracleDB->table('SEW_OPERATION')
             ->insert($sewOpr);
         }
         return "success";

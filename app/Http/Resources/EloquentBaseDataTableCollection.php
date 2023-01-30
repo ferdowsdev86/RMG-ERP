@@ -4,7 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\ResourceCollection;
 
-class BaseDataTableCollection extends ResourceCollection
+class EloquentBaseDataTableCollection extends ResourceCollection
 {
     public $actions;
     public function __construct($resource, array $actions)

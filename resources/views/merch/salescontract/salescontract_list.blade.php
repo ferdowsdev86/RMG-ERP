@@ -99,8 +99,9 @@
                                             <th width="10%">Export LC / Contract No</th>
                                             <th width="10%">Buyer</th>
                                             <th width="15%">Unit</th>
-                                            <th width="15%">Contract Number By</th>
-                                            <th width="15%">Contract Qty</th>
+                                            <th width="15%">Contract By</th>
+                                            <th width="15%">Quantity</th>
+                                            <th width="15%">Value</th>
                                             <th width="15%">Issue Date</th>
                                             <th width="15%">LC Type</th>
                                             <th width="15%">Status</th>
@@ -146,18 +147,17 @@
 <script type="text/javascript">
             var dt;
             $(document).ready(function () {
-
-                var searchable = [1,2, 4, 3,5, 6,7];
-                // var selectable = [2, 3, 7];
-
+                var searchable = [1,2, 4, 3,5, 6,7,8];
+                var selectable = [];
+                var exportColName = ['Sl','Export LC / Contract No','Buyer', 'Unit','Contract By', 'Contract Qty', 'Contract Value','Issue Date','LC Type', 'Status'];
                 var dropdownList = {
 
                     '2': [@foreach($buyer as $e) <?php echo "\"$e\"," ?> @endforeach],
                     '3': [@foreach($unit as $e) <?php echo "\"$e\"," ?> @endforeach],
                     '7': ['ELC', 'Contract'],
                 };
-
-               dt =  $('#example').DataTable({
+                var exportCol = [0,1,2,3,4,5,6,7,8,9];
+                dt =  $('#example').DataTable({
                     order: [], //reset auto order
                     processing: true,
                     responsive: false,
@@ -176,95 +176,120 @@
                         {data: 'hr_unit_name', name: 'hr_unit_name'},
                         {data: 'contract_no_by', name: 'contract_no_by'},
                         {data: 'contract_qty', name: 'contract_qty'},
+                        {data: 'contract_value', name: 'contract_value'},
                         {data: 'contract_issue_date', name: 'contract_issue_date'},
                         {data: 'lc_contract_type', name: 'lc_contract_type'},
                         {data: 'buyer_status', name: 'buyer_status'},
                         {data: 'action', name: 'action', orderable: false, searchable: false},
                     ],
                     buttons: [
-                        {
-                            extend: 'copy',
-                            className: 'btn-sm btn-info',
-                            exportOptions: {
-                                columns: ':visible'
-                            },
-                            header: false,
-                            footer: true
-                        },
+                        
                         {
                             extend: 'csv',
                             className: 'btn-sm btn-success',
+                            header: true,
+                            footer: false,
+                            title: 'Sales contract list',
                             exportOptions: {
-                                columns: ':visible'
+                                columns: exportCol,
+                                format: {
+                                    header: function ( data, columnIdx ) {
+                                        return exportColName[columnIdx];
+                                    }
+                                }
                             },
-                            header: false,
-                            footer: true
+                            "action": allExport,
+                            messageTop: ''
                         },
                         {
                             extend: 'excel',
                             className: 'btn-sm btn-warning',
+                            header: true,
+                            footer: false,
+                            title: 'Sales contract list',
                             exportOptions: {
-                                columns: ':visible'
+                                columns: exportCol,
+                                format: {
+                                    header: function ( data, columnIdx ) {
+                                        return exportColName[columnIdx];
+                                    }
+                                }
                             },
-                            header: false,
-                            footer: true
+                            "action": allExport,
+                            messageTop: ''
                         },
                         {
                             extend: 'pdf',
                             className: 'btn-sm btn-primary',
+                            header: true,
+                            footer: false,
                             exportOptions: {
-                                columns: ':visible'
+                                columns: exportCol,
+                                format: {
+                                    header: function ( data, columnIdx ) {
+                                        return exportColName[columnIdx];
+                                    }
+                                }
                             },
-                            header: false,
-                            footer: true
+                            "action": allExport,
+                            messageTop: ''
                         },
                         {
                             extend: 'print',
                             className: 'btn-sm btn-default',
+                            header: true,
+                            footer: false,
                             exportOptions: {
-                                columns: ':visible'
+                                columns: exportCol,
+                                format: {
+                                    header: function ( data, columnIdx ) {
+                                        return exportColName[columnIdx];
+                                    }
+                                }
                             },
-                            header: false,
-                            footer: true
+                            "action": allExport,
+                            messageTop: ''
                         }
                     ],
-                    initComplete: function () {
-                        var api = this.api();
+                    initComplete: function () {   
+                        var api =  this.api();
 
-                        // Apply the search
+                        // Apply the search 
                         api.columns(searchable).every(function () {
-                            var column = this;
-                            var input = document.createElement("input");
+                            var column = this; 
+                            var input = document.createElement("input"); 
                             input.setAttribute('placeholder', $(column.header()).text());
+                            input.setAttribute('style', 'width: 120px; height:25px; border:1px solid whitesmoke;');
 
                             $(input).appendTo($(column.header()).empty())
-                                .on('keyup', function () {
-                                    column.search($(this).val(), false, false, true).draw();
-                                });
+                            .on('keyup', function () {
+                                column.search($(this).val(), false, false, true).draw();
+                            });
 
-                            $('input', this.column(column).header()).on('click', function (e) {
+                            $('input', this.column(column).header()).on('click', function(e) {
                                 e.stopPropagation();
                             });
                         });
+                        api.columns(selectable).every( function (i, x) {
+                            var column = this;
 
-                        // each column select list
-                        // api.columns(selectable).every(function (i, x) {
-                        //     var column = this;
+                            var select = $('<select style="width: 140px; height:25px; border:1px solid whitesmoke; font-size: 12px; font-weight:bold;"><option value="">'+$(column.header()).text()+'</option></select>')
+                                .appendTo($(column.header()).empty())
+                                .on('change', function(e){
+                                    var val = $.fn.dataTable.util.escapeRegex(
+                                        $(this).val()
+                                    );
+                                    
+                                    column.search(val ? '^'+val+'$' : '', true, false ).draw();
+                                    column.search(val ? val.toUpperCase().replace("'S","").replace( /&/g, '&amp;' ): '', true, false ).draw();
+                                    e.stopPropagation();
+                                });
 
-                        //     var select = $('<select><option value="">' + $(column.header()).text() + '</option></select>')
-                        //         .appendTo($(column.header()).empty())
-                        //         .on('change', function (e) {
-                        //             var val = $.fn.dataTable.util.escapeRegex(
-                        //                 $(this).val()
-                        //             );
-                        //             column.search(val ? val : '', true, false).draw();
-                        //             e.stopPropagation();
-                        //         });
-
-                        //     $.each(dropdownList[i], function (j, v) {
-                        //         select.append('<option value="' + v + '">' + v + '</option>')
-                        //     });
-                        // });
+                            $.each(dropdownList[i], function(j, v) {
+                                select.append('<option value="'+v+'">'+v+'</option>')
+                            });
+                        // }, 1000);
+                        });
                     }
                 });
             });

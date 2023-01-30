@@ -1423,14 +1423,32 @@ class SalesContractController extends Controller
         }
 
         // dd($data);
+        $getSales = SalesContractAmend::orderBy('id', 'desc')->get()->groupBy('cm_sales_contract_id', true);
 
         return DataTables::of($data)
 
-            ->addColumn('contract_qty', function ($data) {
+            ->addColumn('contract_qty', function ($data)use($getSales) {
 
-                return SalesContractAmend::where('cm_sales_contract_id', $data->id)
-                    ->orderBy('id', 'desc')
-                    ->pluck('contract_qty')->first()??0;
+                // return SalesContractAmend::where('cm_sales_contract_id', $data->id)
+                //     ->orderBy('id', 'desc')
+                //     ->pluck('contract_qty')->first()??0;
+                $salesCont = $getSales[$data->id]??'';
+                if($salesCont != ''){
+                    return collect($getSales[$data->id])
+                        ->sortByDesc('id')
+                        ->pluck('contract_qty')->first()??0;
+                }
+                return 0;
+
+            })
+            ->addColumn('contract_value', function ($data)use($getSales) {
+                $salesCont = $getSales[$data->id]??'';
+                if($salesCont != ''){
+                    return collect($getSales[$data->id])
+                        ->sortByDesc('id')
+                        ->pluck('contract_value')->first()??0;
+                }
+                return 0;
 
             })
             ->addColumn("buyer_status", function ($data) {
@@ -1562,6 +1580,7 @@ class SalesContractController extends Controller
                 "serial_no",
                 "action",
                 "contract_qty",
+                "contract_value",
                 "elc_date",
                 "buyer_status",
                 "hidden_action",

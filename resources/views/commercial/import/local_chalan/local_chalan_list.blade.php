@@ -23,7 +23,7 @@
                 </ul><!-- /.breadcrumb -->
             </div>
             @include('inc/message')
-            <consignment-data-list :data="{{ json_encode($data) }}"/>
+            <consignment-data-list :data="{{ json_encode($data) }}" :ship_modes="{{ $shipModes }}" :suppliers="{{ $suppliers }}"/>
         </div>
     </div><!--main-content-->
 @push('js')

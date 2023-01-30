@@ -170297,8 +170297,8 @@ var render = function render() {
   })]], 2), _vm._v(" "), _c("tbody", [_vm.monitoring_type === "sea_ship_wise_report" || _vm.monitoring_type === "air_wise_report" || _vm.monitoring_type === "land_road_wise_report" ? [_vm._l(_vm.data, function (ship_mode_data, ship_mode_name) {
     return [_vm._l(ship_mode_data, function (report_info, index) {
       return [report_info.container.length > 0 ? [_vm._l(report_info.container, function (container, container_index) {
-        return [report_info.vsl_berth ? [_c("tr", {
-          staticClass: "td_color"
+        return [report_info.vsl_berth || report_info.document_dispatch ? [_c("tr", {
+          "class": report_info.vsl_berth && report_info.document_dispatch ? "td_color" : report_info.vsl_berth ? "vsl_berth_color" : "doc_disp_color"
         }, [_vm._l(_vm.columnSequence, function (col, key2) {
           return [col.name === "ship_mode" ? [_vm.getIndexNumber(ship_mode_name) + container_index + index === _vm.getIndexNumber(ship_mode_name) ? _c("td", {
             staticClass: "text-center",
@@ -170328,8 +170328,8 @@ var render = function render() {
             }
           }, [_c("p", [_vm._v(_vm._s(report_info[col.name]))])]) : _vm._e()]];
         })], 2)]];
-      })] : [report_info.vsl_berth ? [_c("tr", {
-        staticClass: "td_color"
+      })] : [report_info.vsl_berth || report_info.document_dispatch ? [_c("tr", {
+        "class": report_info.vsl_berth && report_info.document_dispatch ? "td_color" : report_info.vsl_berth ? "vsl_berth_color" : "doc_disp_color"
       }, [_vm._l(_vm.columnSequence, function (col, key2) {
         return [col.name === "ship_mode" ? [_vm.getIndexNumber(ship_mode_name) + index === _vm.getIndexNumber(ship_mode_name) ? _c("td", {
           attrs: {
@@ -170351,8 +170351,8 @@ var render = function render() {
   })] : [_vm._l(_vm.data, function (ship_mode_data, ship_mode_name) {
     return [_vm._l(ship_mode_data, function (report_info, index) {
       return [report_info.container.length > 0 ? [_vm._l(report_info.container, function (container, container_index) {
-        return [report_info.vsl_berth ? [_c("tr", {
-          staticClass: "td_color"
+        return [report_info.vsl_berth || report_info.document_dispatch ? [_c("tr", {
+          "class": report_info.vsl_berth && report_info.document_dispatch ? "td_color" : report_info.vsl_berth ? "vsl_berth_color" : "doc_disp_color"
         }, [_vm._l(_vm.columnSequence, function (col, key2) {
           return [col.name === "epz" ? [_vm.getIndexNumber(ship_mode_name) + index + container_index === _vm.getIndexNumber(ship_mode_name) ? _c("td", {
             staticClass: "text-center",
@@ -170382,8 +170382,8 @@ var render = function render() {
             }
           }, [_vm._v("\n                                                                                    " + _vm._s(report_info[col.name]) + "\n                                                                                ")]) : _vm._e()]];
         })], 2)]];
-      })] : [report_info.vsl_berth ? [_c("tr", {
-        staticClass: "td_color"
+      })] : [report_info.vsl_berth || report_info.document_dispatch ? [_c("tr", {
+        "class": report_info.vsl_berth && report_info.document_dispatch ? "td_color" : report_info.vsl_berth ? "vsl_berth_color" : "doc_disp_color"
       }, [_vm._l(_vm.columnSequence, function (col, key2) {
         return [col.name === "epz" ? [_vm.getIndexNumber(ship_mode_name) + index === _vm.getIndexNumber(ship_mode_name) ? _c("td", {
           staticClass: "text-center",
@@ -312014,7 +312014,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.td_color[data-v-3e7821ac]{\n    background-color: #a5cace;\n}\n.td_color td p[data-v-3e7821ac]{\n    font-size: 18px;\n}\n", ""]);
+exports.push([module.i, "\n.td_color[data-v-3e7821ac]{\n    background-color: #a5cace;\n}\n.doc_disp_color[data-v-3e7821ac]{\n    background-color: #a9a4e3;\n}\n.vsl_berth_color[data-v-3e7821ac]{\n    background-color: #8dc289;\n}\n.td_color td p[data-v-3e7821ac]{\n    font-size: 18px;\n}\n.doc_disp_color td p[data-v-3e7821ac]{\n    font-size: 18px;\n}\n", ""]);
 
 // exports
 

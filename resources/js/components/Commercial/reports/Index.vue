@@ -1413,6 +1413,7 @@ export default {
                         { sl: 15, name: "cbm" },
                         { sl: 16, name: "weight" },
                         { sl: 17, name: "document_dispatch"},
+                        { sl: 18, name: "delivery_date"},
                     ]
                     this.fields.columns = [
                         { sl: 1, name: "file_no" },
@@ -1432,6 +1433,7 @@ export default {
                         { sl: 15, name: "cbm" },
                         { sl: 16, name: "weight" },
                         { sl: 17, name: "document_dispatch"},
+                        { sl: 18, name: "delivery_date"},
                     ];
                 }else {
                     this.availableColumn = [

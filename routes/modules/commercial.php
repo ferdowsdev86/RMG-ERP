@@ -120,6 +120,14 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
         Route::get('get_import_data/{unit_id}/{bank_id}', 'BillOfEntrySubmissionController@get_import_data');
         Route::post('file_upload_data', 'BillOfEntrySubmissionController@file_upload_data');
     });
+    Route::group(['prefix' => 'cf_import_bill', 'namespace' => 'BillOfEntrySubmission'], function () {
+        Route::resource('/', 'BillOfEntrySubmissionController');
+        Route::get('/{id}', 'BillOfEntrySubmissionController@show');
+        Route::get('/{id}/edit', 'BillOfEntrySubmissionController@edit');
+        Route::put('/{id}', 'BillOfEntrySubmissionController@update');
+        Route::get('get_import_data/{unit_id}/{bank_id}', 'BillOfEntrySubmissionController@get_import_data');
+        Route::post('file_upload_data', 'BillOfEntrySubmissionController@file_upload_data');
+    });
 });
 
 Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], function () {

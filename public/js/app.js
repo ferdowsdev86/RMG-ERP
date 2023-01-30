@@ -9898,9 +9898,12 @@ __webpack_require__.r(__webpack_exports__);
       axios.get("/commercial/bank/bank-advice-invoice-list/".concat(this.fields.bill_no)).then(function (response) {
         if (response.data.status === 'success') {
           var bill = response.data.bill;
+          _this4.fields.bank_name = bill.bank_name;
+          _this4.fields.file_no = bill.file_no;
           _this4.fields.dollar_rate = bill.dollar_rate;
           _this4.fields.fc_percentage = bill.fc_percentage;
           _this4.fields.cd_percentage = bill.cd_percentage;
+          _this4.fields.fcy_percentage = '';
           _this4.fields.rmg_percentage = bill.rmg_percentage;
           _this4.fields.tax_rate = bill.tax_rate;
           _this4.fields.date = bill.bl_date;
@@ -9934,9 +9937,12 @@ __webpack_require__.r(__webpack_exports__);
         invoice_id: "",
         invoice_type: "",
         bill_no: "",
+        bank_name: "",
+        file_no: "",
         dollar_rate: "",
         fc_percentage: "",
         cd_percentage: "",
+        fcy_percentage: "",
         rmg_percentage: "",
         tax_rate: "",
         currency_id: "",
@@ -9947,6 +9953,7 @@ __webpack_require__.r(__webpack_exports__);
         total_rim_value: 0,
         total_fc_amount: 0,
         total_cd_amount: 0,
+        total_fcy_amount: 0,
         total_tax_at_source: 0,
         total_rmg_fund: 0,
         total_fcc_charge: 0,
@@ -9962,8 +9969,8 @@ __webpack_require__.r(__webpack_exports__);
       var _this5 = this;
 
       Object.values(this.fields.invoice_list).forEach(function (item) {
-        item.fc_amount = parseFloat(item.invoice_value * (_this5.fields.fc_percentage / 100)).toFixed(2);
-        item.dad_amount = ((item.rim_value ? parseFloat(item.rim_value) : 0) - ((item.fc_amount ? parseFloat(item.fc_amount) : 0) + (item.cd_amount ? parseFloat(item.cd_amount) : 0))).toFixed(2);
+        item.fc_amount = parseFloat(item.rim_value * (_this5.fields.fc_percentage / 100)).toFixed(2);
+        item.dad_amount = ((item.rim_value ? parseFloat(item.rim_value) : 0) - ((item.fc_amount ? parseFloat(item.fc_amount) : 0) + (item.cd_amount ? parseFloat(item.cd_amount) : 0) + (item.fcy_amount ? parseFloat(item.fcy_amount) : 0))).toFixed(2);
       });
       this.calculateTotalValue();
     },
@@ -9971,40 +9978,53 @@ __webpack_require__.r(__webpack_exports__);
       var _this6 = this;
 
       Object.values(this.fields.invoice_list).forEach(function (item) {
-        item.cd_amount = parseFloat(item.invoice_value * (_this6.fields.cd_percentage / 100)).toFixed(2);
-        item.dad_amount = ((item.rim_value ? parseFloat(item.rim_value) : 0) - ((item.fc_amount ? parseFloat(item.fc_amount) : 0) + (item.cd_amount ? parseFloat(item.cd_amount) : 0))).toFixed(2);
+        item.cd_amount = parseFloat(item.rim_value * (_this6.fields.cd_percentage / 100)).toFixed(2);
+        item.dad_amount = ((item.rim_value ? parseFloat(item.rim_value) : 0) - ((item.fc_amount ? parseFloat(item.fc_amount) : 0) + (item.cd_amount ? parseFloat(item.cd_amount) : 0) + (item.fcy_amount ? parseFloat(item.fcy_amount) : 0))).toFixed(2);
+      });
+      this.calculateTotalValue();
+    },
+    fcyPercentage: function fcyPercentage() {
+      var _this7 = this;
+
+      Object.values(this.fields.invoice_list).forEach(function (item) {
+        item.fcy_amount = parseFloat(item.rim_value * (_this7.fields.fcy_percentage / 100)).toFixed(2);
+        item.dad_amount = ((item.rim_value ? parseFloat(item.rim_value) : 0) - ((item.fc_amount ? parseFloat(item.fc_amount) : 0) + (item.cd_amount ? parseFloat(item.cd_amount) : 0) + (item.fcy_amount ? parseFloat(item.fcy_amount) : 0))).toFixed(2);
       });
       this.calculateTotalValue();
     },
     taxRate: function taxRate() {
-      var _this7 = this;
+      var _this8 = this;
 
       Object.values(this.fields.invoice_list).forEach(function (item) {
-        item.tax_at_source = parseFloat(item.invoice_value * (_this7.fields.tax_rate / 100)).toFixed(2);
+        var tax = parseFloat(item.invoice_value * (_this8.fields.tax_rate / 100)).toFixed(2);
+        item.tax_at_source = _this8.fields.dollar_rate ? parseFloat(tax * _this8.fields.dollar_rate).toFixed(2) : tax;
       });
       this.calculateTotalValue();
     },
     rmgPercentage: function rmgPercentage() {
-      var _this8 = this;
+      var _this9 = this;
 
       Object.values(this.fields.invoice_list).forEach(function (item) {
-        item.rmg_fund = parseFloat(item.invoice_value * (_this8.fields.rmg_percentage / 100)).toFixed(2);
+        var rmg = parseFloat(item.invoice_value * (_this9.fields.rmg_percentage / 100)).toFixed(2);
+        item.rmg_fund = _this9.fields.dollar_rate ? parseFloat(rmg * _this9.fields.dollar_rate).toFixed(2) : rmg;
       });
       this.calculateTotalValue();
     },
     dollarRate: function dollarRate() {
-      var _this9 = this;
+      var _this10 = this;
 
       Object.values(this.fields.invoice_list).forEach(function (item) {
-        item.rate = _this9.fields.dollar_rate;
+        item.rate = _this10.fields.dollar_rate;
       });
+      this.taxRate();
+      this.rmgPercentage();
     },
     calculateFccValue: function calculateFccValue(invoice) {
       invoice.fcc_charge = ((invoice.invoice_value ? parseFloat(invoice.invoice_value) : 0) - (invoice.rim_value ? parseFloat(invoice.rim_value) : 0)).toFixed(2);
       this.calculateDadValue(invoice);
     },
     calculateDadValue: function calculateDadValue(invoice) {
-      invoice.dad_amount = ((invoice.rim_value ? parseFloat(invoice.rim_value) : 0) - ((invoice.fc_amount ? parseFloat(invoice.fc_amount) : 0) + (invoice.cd_amount ? parseFloat(invoice.cd_amount) : 0))).toFixed(2);
+      invoice.dad_amount = ((invoice.rim_value ? parseFloat(invoice.rim_value) : 0) - ((invoice.fc_amount ? parseFloat(invoice.fc_amount) : 0) + (invoice.cd_amount ? parseFloat(invoice.cd_amount) : 0) + (invoice.fcy_amount ? parseFloat(invoice.fcy_amount) : 0))).toFixed(2);
       this.calculateTotalValue();
     },
     calculateTotalValue: function calculateTotalValue() {
@@ -10012,6 +10032,7 @@ __webpack_require__.r(__webpack_exports__);
       var total_rim_value = 0;
       var total_fc_amount = 0;
       var total_cd_amount = 0;
+      var total_fcy_amount = 0;
       var total_tax_at_source = 0;
       var total_rmg_fund = 0;
       var total_fcc_charge = 0;
@@ -10022,6 +10043,7 @@ __webpack_require__.r(__webpack_exports__);
           total_rim_value += item.rim_value ? parseFloat(item.rim_value) : 0;
           total_fc_amount += item.fc_amount ? parseFloat(item.fc_amount) : 0;
           total_cd_amount += item.cd_amount ? parseFloat(item.cd_amount) : 0;
+          total_fcy_amount += item.fcy_amount ? parseFloat(item.fcy_amount) : 0;
           total_tax_at_source += item.tax_at_source ? parseFloat(item.tax_at_source) : 0;
           total_rmg_fund += item.rmg_fund ? parseFloat(item.rmg_fund) : 0;
           total_fcc_charge += item.fcc_charge ? parseFloat(item.fcc_charge) : 0;
@@ -10032,13 +10054,21 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.total_rim_value = parseFloat(total_rim_value).toFixed(2);
       this.fields.total_fc_amount = parseFloat(total_fc_amount).toFixed(2);
       this.fields.total_cd_amount = parseFloat(total_cd_amount).toFixed(2);
+      this.fields.total_fcy_amount = parseFloat(total_fcy_amount).toFixed(2);
       this.fields.total_tax_at_source = parseFloat(total_tax_at_source).toFixed(2);
       this.fields.total_rmg_fund = parseFloat(total_rmg_fund).toFixed(2);
       this.fields.total_fcc_charge = parseFloat(total_fcc_charge).toFixed(2);
       this.fields.total_dad_amount = parseFloat(total_dad_amount).toFixed(2);
     },
+    setRDT: function setRDT() {
+      var _this11 = this;
+
+      Object.values(this.fields.invoice_list).forEach(function (item) {
+        item.rdt = _this11.fields.date;
+      });
+    },
     save: function save() {
-      var _this10 = this;
+      var _this12 = this;
 
       if (!this.fields.bill_no) {
         $.notify('Bill No. field is required', 'error');
@@ -10051,9 +10081,9 @@ __webpack_require__.r(__webpack_exports__);
       } else {
         axios.post("/commercial/bank/bank-advice", this.fields).then(function (res) {
           if (res.data.type === 'success') {
-            _this10.filteredData.unshift(res.data.value);
+            _this12.filteredData.unshift(res.data.value);
 
-            _this10.dialog = false;
+            _this12.dialog = false;
           }
 
           $.notify(res.data.message, res.data.type);
@@ -10063,22 +10093,25 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     editItem: function editItem(item, index) {
-      var _this11 = this;
+      var _this13 = this;
 
       this.editIndex = index;
       this.loading = true;
       axios.get("/commercial/bank/bank-advice/".concat(item.id, "/edit")).then(function (response) {
-        _this11.fields = {};
+        _this13.fields = {};
 
         if (response.data.type === 'success') {
           var bill = response.data.bill;
-          _this11.invoice_list = [];
-          _this11.fields = {
+          _this13.invoice_list = [];
+          _this13.fields = {
             id: bill.bank_advice_master_id,
             bill_no: bill.bill_no,
+            bank_name: bill.bank_name,
+            file_no: bill.file_no,
             dollar_rate: bill.dollar_rate,
             fc_percentage: bill.fc_percentage,
             cd_percentage: bill.cd_percentage,
+            fcy_percentage: bill.fcy_percentage,
             rmg_percentage: bill.rmg_percentage,
             tax_rate: bill.tax_rate,
             planning_master_id: bill.planning_master_id,
@@ -10087,26 +10120,27 @@ __webpack_require__.r(__webpack_exports__);
             total_rim_value: bill.total_rim_value,
             total_fc_amount: bill.total_fc_amount,
             total_cd_amount: bill.total_cd_amount,
+            total_fcy_amount: bill.total_fcy_amount,
             total_tax_at_source: bill.total_tax_at_source,
             total_rmg_fund: bill.total_rmg_fund,
             total_fcc_charge: bill.total_fcc_charge,
             total_dad_amount: bill.total_dad_amount,
             invoice_list: bill.invoice_list
           };
-          _this11.dialog = true;
-          _this11.modalType = "Edit";
-          _this11.modalTitle = "Bank Advice Edit";
-          _this11.errors = {};
-          _this11.loader = false;
+          _this13.dialog = true;
+          _this13.modalType = "Edit";
+          _this13.modalTitle = "Bank Advice Edit";
+          _this13.errors = {};
+          _this13.loader = false;
         } else {
           $.notify(response.data.message, response.data.type);
         }
       })["catch"](function (error) {
-        _this11.errors = true;
+        _this13.errors = true;
       });
     },
     update: function update() {
-      var _this12 = this;
+      var _this14 = this;
 
       if (!this.fields.bill_no) {
         $.notify('Bill No. field is required', 'error');
@@ -10117,11 +10151,11 @@ __webpack_require__.r(__webpack_exports__);
       } else {
         axios.put("/commercial/bank/bank-advice/" + this.fields.id, this.fields).then(function (res) {
           if (res.data.type === 'success') {
-            var k = _this12.editIndex;
-            _this12.filteredData[k].total_dad_amount = res.data.value.total_dad_amount;
-            _this12.filteredData[k].date = res.data.value.bill_date;
-            _this12.dialog = false;
-            _this12.editIndex = '';
+            var k = _this14.editIndex;
+            _this14.filteredData[k].total_dad_amount = res.data.value.total_dad_amount;
+            _this14.filteredData[k].date = res.data.value.bill_date;
+            _this14.dialog = false;
+            _this14.editIndex = '';
           }
 
           $.notify(res.data.message, res.data.type);
@@ -10131,14 +10165,14 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     viewItem: function viewItem(item) {
-      var _this13 = this;
+      var _this15 = this;
 
       this.viewData = {};
 
       try {
         axios.get("/commercial/bank/bank-advice/" + item.id).then(function (response) {
-          _this13.viewData = response.data.bill;
-          _this13.viewModal = true;
+          _this15.viewData = response.data.bill;
+          _this15.viewModal = true;
         });
       } catch (e) {
         console.log(e);
@@ -10161,7 +10195,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ViewModal",
   props: ['item'],
-  created: function created() {// console.log(this.item);    
+  created: function created() {// console.log(this.item);
   },
   methods: {
     printReport: function printReport() {
@@ -10214,7 +10248,8 @@ __webpack_require__.r(__webpack_exports__);
         lc_open_bank_id: null,
         lc_bank_branch_id: null,
         export_bills: [],
-        total_export_value: null
+        total_export_value: null,
+        additional_terms: ""
       }
     };
   },
@@ -10230,9 +10265,22 @@ __webpack_require__.r(__webpack_exports__);
 
       if (this.filter_text && this.filter_text.lenght != 0) {
         filteredExport = filteredExport.filter(function (value) {
+          var _value$lc_contract_no, _value$invoice_no, _value$bill_no, _value$bank_name, _value$file_no, _JSON$stringify;
+
           value.check = false;
           _this.export_select_all = false;
-          return value.lc_contract_no.search(_this.filter_text.trim()) != -1 || value.invoice_no.search(_this.filter_text.trim()) != -1 || value.bill_no.search(_this.filter_text.trim()) != -1;
+          return ((_value$lc_contract_no = value.lc_contract_no) === null || _value$lc_contract_no === void 0 ? void 0 : _value$lc_contract_no.toLowerCase().includes(_this.filter_text.toLowerCase().trim())) || ((_value$invoice_no = value.invoice_no) === null || _value$invoice_no === void 0 ? void 0 : _value$invoice_no.toLowerCase().includes(_this.filter_text.toLowerCase().trim())) || ((_value$bill_no = value.bill_no) === null || _value$bill_no === void 0 ? void 0 : _value$bill_no.toLowerCase().includes(_this.filter_text.toLowerCase().trim())) || ((_value$bank_name = value.bank_name) === null || _value$bank_name === void 0 ? void 0 : _value$bank_name.toLowerCase().includes(_this.filter_text.toLowerCase().trim())) || ((_value$file_no = value.file_no) === null || _value$file_no === void 0 ? void 0 : _value$file_no.toLowerCase().includes(_this.filter_text.toLowerCase().trim())) || ((_JSON$stringify = JSON.stringify(value.value)) === null || _JSON$stringify === void 0 ? void 0 : _JSON$stringify.toLowerCase().includes(_this.filter_text.toLowerCase().trim())) // value.lc_contract_no.search(this.filter_text.trim()) !=
+          //     -1 ||
+          // value.invoice_no.search(this.filter_text.trim()) !=
+          //     -1 ||
+          // value.bill_no.search(this.filter_text.trim()) != -1 ||
+          // // value.file_no.search(this.filter_text.trim()) != -1 ||
+          // JSON.stringify(value.file_no)?.toLowerCase().includes(
+          //                 this.filter_text.toLowerCase().trim()
+          //             ) ||
+          // value.statement_date.search(this.filter_text.trim()) != -1 ||
+          // JSON.stringify(value.value.search(this.filter_text.trim()) != -1)
+          ;
         });
       }
 
@@ -10375,7 +10423,8 @@ __webpack_require__.r(__webpack_exports__);
         rmg_fund: "",
         currency_id: null,
         export_bills: [],
-        total_export_value: null
+        total_export_value: null,
+        additional_terms: ""
       }
     };
   },
@@ -10392,6 +10441,7 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.currency_id = this.resultData.master_data.currency_id ? parseInt(this.resultData.master_data.currency_id) : null;
     this.inputField.short_note = this.resultData.master_data.short_note;
     this.inputField.description = this.resultData.master_data.description;
+    this.inputField.additional_terms = this.resultData.master_data.additional_terms;
   },
   methods: {
     export_data_select_all: function export_data_select_all() {
@@ -10579,6 +10629,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Bank",
+        value: "bank_name",
+        align: "left",
+        // width: "60px",
+        filterable: true,
+        divider: true
+      }, {
         text: "File No",
         value: "file_no",
         align: "center",
@@ -10609,6 +10666,13 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "Total Value",
         value: "total_value",
+        align: "center",
+        // width: "60px",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Created At",
+        value: "create_date",
         align: "center",
         // width: "60px",
         filterable: true,
@@ -93295,7 +93359,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "com-md-12"
   }, [_c("table", {
-    staticClass: "table table-bordered",
+    staticClass: "table table-bordered table-sm",
     attrs: {
       id: "invoice_table"
     }
@@ -93370,8 +93434,83 @@ var render = function render() {
       "for": "bill_no"
     }
   }, [_vm._v("Bill No.")])])])]), _vm._v(" "), _c("td", {
-    staticClass: "header px-0"
-  }), _vm._v(" "), _c("td", {
+    staticClass: "header px-0",
+    attrs: {
+      colspan: "2"
+    }
+  }, [_c("div", {
+    staticClass: "col-md-12 px-1 pt-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.bank_name,
+      expression: "fields.bank_name"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "bank_name",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.bank_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "bank_name", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank_name"
+    }
+  }, [_vm._v("Bank")])])])]), _vm._v(" "), _c("td", {
+    staticClass: "header px-0",
+    attrs: {
+      colspan: _vm.modalType === "Add" ? 8 : 7
+    }
+  })]), _vm._v(" "), _c("tr", [_c("td", {
+    staticClass: "header px-0",
+    attrs: {
+      colspan: "4"
+    }
+  }, [_c("div", {
+    staticClass: "col-md-12 px-1 pt-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.file_no,
+      expression: "fields.file_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "file_no",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.file_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "file_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "file_no"
+    }
+  }, [_vm._v("File No.")])])])]), _vm._v(" "), _c("td", {
     staticClass: "header px-0"
   }, [_c("div", {
     staticClass: "col-md-12 px-1 pt-0 pb-3"
@@ -93446,6 +93585,43 @@ var render = function render() {
   }, [_vm._v("Cd (%)")]), _vm._v(" "), _vm.errors.cd_percentage ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.cd_percentage[0]))]) : _vm._e()])])]), _vm._v(" "), _c("td", {
+    staticClass: "header px-0"
+  }, [_c("div", {
+    staticClass: "col-md-12 px-1 pt-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.fcy_percentage,
+      expression: "fields.fcy_percentage"
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "text",
+      id: "fcy_percentage",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.fcy_percentage
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "fcy_percentage", $event.target.value);
+      }, function ($event) {
+        return _vm.fcyPercentage(_vm.fields);
+      }]
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "fcy_percentage"
+    }
+  }, [_vm._v("FCY (%)")]), _vm._v(" "), _vm.errors.fcy_percentage ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.fcy_percentage[0]))]) : _vm._e()])])]), _vm._v(" "), _c("td", {
     staticClass: "header px-0"
   }, [_c("div", {
     staticClass: "col-md-12 px-1 pt-0 pb-3"
@@ -93583,6 +93759,7 @@ var render = function render() {
       value: _vm.fields.date
     },
     on: {
+      change: _vm.setRDT,
       input: function input($event) {
         if ($event.target.composing) return;
 
@@ -93595,7 +93772,9 @@ var render = function render() {
     }
   }, [_vm._v("Date")]), _vm._v(" "), _vm.errors.date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.date[0]))]) : _vm._e()])])])]), _vm._v(" "), _c("tr", {
+  }, [_vm._v(_vm._s(_vm.errors.date[0]))]) : _vm._e()])])]), _vm._v(" "), _vm.modalType === "Add" ? _c("td", {
+    staticClass: "text-center"
+  }) : _vm._e()]), _vm._v(" "), _c("tr", {
     staticClass: "bg-primary"
   }, [_vm._m(2), _vm._v(" "), _vm._m(3), _vm._v(" "), _vm._m(4), _vm._v(" "), _vm._m(5), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm._m(7), _vm._v(" "), _vm._m(8), _vm._v(" "), _vm._m(9), _vm._v(" "), _vm._m(10), _vm._v(" "), _vm._m(11), _vm._v(" "), _vm._m(12), _vm._v(" "), _vm._m(13), _vm._v(" "), _vm._m(14), _vm._v(" "), _vm.modalType === "Add" ? _c("td", {
     staticClass: "text-center"
@@ -93647,8 +93826,6 @@ var render = function render() {
     }, [_c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(invoice.file_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(invoice.invoice_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
@@ -93726,6 +93903,32 @@ var render = function render() {
           if ($event.target.composing) return;
 
           _vm.$set(invoice, "cd_amount", $event.target.value);
+        }, function ($event) {
+          return _vm.calculateDadValue(invoice);
+        }]
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "table-warning"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: invoice.fcy_amount,
+        expression: "invoice.fcy_amount"
+      }],
+      staticClass: "form-control text-right input_size bg-white",
+      attrs: {
+        type: "text",
+        id: "fcy_amount_".concat(i)
+      },
+      domProps: {
+        value: invoice.fcy_amount
+      },
+      on: {
+        input: [function ($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(invoice, "fcy_amount", $event.target.value);
         }, function ($event) {
           return _vm.calculateDadValue(invoice);
         }]
@@ -93927,6 +94130,8 @@ var render = function render() {
     staticClass: "text-right"
   }, [_c("b", [_vm._v(_vm._s(_vm.fields.total_cd_amount))])]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
+  }, [_c("b", [_vm._v(_vm._s(_vm.fields.total_fcy_amount))])]), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
   }, [_c("b", [_vm._v(_vm._s(_vm.fields.total_tax_at_source))])]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_c("b", [_vm._v(_vm._s(_vm.fields.total_rmg_fund))])]), _vm._v(" "), _c("td", {
@@ -94049,13 +94254,6 @@ var staticRenderFns = [function () {
 
   return _c("td", {
     staticClass: "text-center"
-  }, [_c("b", [_vm._v("File No.")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("td", {
-    staticClass: "text-center"
   }, [_c("b", [_vm._v("Invoice No.")])]);
 }, function () {
   var _vm = this,
@@ -94085,6 +94283,13 @@ var staticRenderFns = [function () {
   return _c("td", {
     staticClass: "text-center"
   }, [_c("b", [_vm._v("Cd Amount")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("FCY Amount")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -94136,7 +94341,7 @@ var staticRenderFns = [function () {
 
   return _c("td", {
     attrs: {
-      colspan: "3"
+      colspan: "2"
     }
   }, [_c("b", [_vm._v("Total")])]);
 }];
@@ -94235,16 +94440,12 @@ var render = function render() {
       margin: "0",
       color: "black"
     }
-  }, [_vm._v("Bank Advice")]), _vm._v(" "), _c("p", [_c("b", [_vm._v(_vm._s(_vm.item.invoice_list[0].bank))])])])])])]), _vm._v(" "), _c("table", {
+  }, [_vm._v("Bank Advice")]), _vm._v(" "), _c("p", [_c("b", [_vm._v(_vm._s(_vm.item.invoice_list[0].bank))]), _c("br"), _c("b", [_vm._v("Date : ")]), _vm._v(_vm._s(_vm.item.bl_date))])])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered",
     attrs: {
       id: "invoice_table"
     }
-  }, [_c("tbody", [_c("tr", [_c("td", {
-    attrs: {
-      colspan: "3"
-    }
-  }, [_c("b", [_vm._v("Bill No. : ")]), _vm._v(_vm._s(_vm.item.bill_no))])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("Fc (%) : ")]), _vm._v(_vm._s(_vm.item.fc_percentage))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Cd (%) : ")]), _vm._v(_vm._s(_vm.item.cd_percentage))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Tax Rate (%) : ")]), _vm._v(_vm._s(_vm.item.tax_rate))])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("Rmg (%) : ")]), _vm._v(_vm._s(_vm.item.rmg_percentage))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Rate : ")]), _vm._v(_vm._s(_vm.item.dollar_rate))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Date : ")]), _vm._v(_vm._s(_vm.item.bl_date))])])])]), _vm._v(" "), _c("table", {
+  }, [_c("tbody", [_c("tr", [_c("td", [_c("b", [_vm._v("Bill No. : ")]), _vm._v(_vm._s(_vm.item.bill_no))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Bank Name : ")]), _vm._v(_vm._s(_vm.item.bank_name))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("File No. : ")]), _vm._v(_vm._s(_vm.item.file_no))])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("FC (%) : ")]), _vm._v(_vm._s(_vm.item.fc_percentage))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("CD (%) : ")]), _vm._v(_vm._s(_vm.item.cd_percentage))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("FCY (%) : ")]), _vm._v(_vm._s(_vm.item.fcy_percentage))])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("Tax Rate (%) : ")]), _vm._v(_vm._s(_vm.item.tax_rate))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Rmg (%) : ")]), _vm._v(_vm._s(_vm.item.rmg_percentage))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Rate : ")]), _vm._v(_vm._s(_vm.item.dollar_rate))])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered",
     attrs: {
       id: "invoice_table"
@@ -94262,8 +94463,6 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(invoice.file_no))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
     }, [_vm._v(_vm._s(invoice.invoice_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
     }, [_vm._v(_vm._s(invoice.invoice_value))]), _vm._v(" "), _c("td", {
@@ -94273,6 +94472,8 @@ var render = function render() {
     }, [_vm._v(_vm._s(invoice.fc_amount))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
     }, [_vm._v(_vm._s(invoice.cd_amount))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(invoice.fcy_amount))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
     }, [_vm._v(_vm._s(invoice.tax_at_source))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
@@ -94307,6 +94508,8 @@ var render = function render() {
     staticClass: "text-right"
   }, [_c("b", [_vm._v(_vm._s(_vm.item.total_cd_amount))])]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.total_fcy_amount))])]), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
   }, [_c("b", [_vm._v(_vm._s(_vm.item.total_tax_at_source))])]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_c("b", [_vm._v(_vm._s(_vm.item.total_rmg_fund))])]), _vm._v(" "), _c("td", {
@@ -94328,17 +94531,17 @@ var staticRenderFns = [function () {
     staticClass: "text-center"
   }, [_c("b", [_vm._v("SL.")])]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
-  }, [_c("b", [_vm._v("File No.")])]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
   }, [_c("b", [_vm._v("Invoice No.")])]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }, [_c("b", [_vm._v("Value")])]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }, [_c("b", [_vm._v("Rim Value")])]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
-  }, [_c("b", [_vm._v("Fc Amount")])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v("FC Amount")])]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
-  }, [_c("b", [_vm._v("Cd Amount")])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v("CD Amount")])]), _vm._v(" "), _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("FCY Amount")])]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }, [_c("b", [_vm._v("Tax At Source")])]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
@@ -94357,7 +94560,7 @@ var staticRenderFns = [function () {
 
   return _c("td", {
     attrs: {
-      colspan: "3"
+      colspan: "2"
     }
   }, [_c("b", [_vm._v("Total")])]);
 }];
@@ -94417,7 +94620,7 @@ var render = function render() {
       }
     }
   }, [_c("i", {
-    staticClass: "las la-chevron-right"
+    staticClass: "las la-chevron-left"
   })]), _vm._v(" "), _c("h5", {
     staticClass: "modal-title right-modal-title text-center capitalize",
     attrs: {
@@ -94467,7 +94670,7 @@ var render = function render() {
       name: "filter",
       id: "filter_text",
       autocomplete: "off",
-      placeholder: "Filter L/C or Inv or Bill"
+      placeholder: "Filter Data"
     },
     domProps: {
       value: _vm.filter_text
@@ -94487,16 +94690,14 @@ var render = function render() {
       "z-index": "0"
     }
   }, [_c("table", {
-    staticClass: "table table-sm table-bordered table-hover table-striped",
+    staticClass: "table table-sm table-bordered table-hover table-striped custom-table",
     staticStyle: {
       display: "table"
     }
   }, [_c("thead", [_c("tr", {
-    staticClass: "sticky-top",
-    staticStyle: {
-      background: "aliceblue"
-    }
+    staticClass: "sticky-top"
   }, [_c("th", {
+    staticClass: "bg-primary",
     staticStyle: {
       "text-align": "center"
     }
@@ -94539,26 +94740,47 @@ var render = function render() {
       }, _vm.export_data_select_all]
     }
   }) : _vm._e()]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Bank")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("File No.")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("L/C No")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Invoice No")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Invoice Date")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Bank Bill No")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Bill Date")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Statement Date")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     staticStyle: {
       width: "102px"
     },
@@ -94566,10 +94788,12 @@ var render = function render() {
       scope: "col"
     }
   }, [_vm._v("\n                                        Value\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Currency")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     staticStyle: {
       width: "102px"
     },
@@ -94577,6 +94801,7 @@ var render = function render() {
       scope: "col"
     }
   }, [_vm._v("\n                                        Realize Amount\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     attrs: {
       scope: "col"
     }
@@ -94586,7 +94811,7 @@ var render = function render() {
     }
   }, [_c("td", {
     attrs: {
-      colspan: "10"
+      colspan: "13"
     }
   }, [_vm._v("No data Found!")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.filteredExportData, function (exp_bill, index) {
     return _c("tr", {
@@ -94631,7 +94856,13 @@ var render = function render() {
           }
         }, _vm.calculate_total_export_value]
       }
-    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.lc_contract_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.invoice_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.invoice_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.bill_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.bill_date))]), _vm._v(" "), _c("td", [_c("input", {
+    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.bank_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.file_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.lc_contract_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.invoice_no))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(exp_bill.invoice_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.bill_no))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(exp_bill.bill_date))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(exp_bill.statement_date))]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -94640,7 +94871,7 @@ var render = function render() {
       }],
       staticClass: "form-control",
       staticStyle: {
-        "text-align": "center"
+        "text-align": "right"
       },
       attrs: {
         type: "number",
@@ -94657,7 +94888,9 @@ var render = function render() {
           _vm.$set(exp_bill, "value", $event.target.value);
         }
       }
-    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.currency))]), _vm._v(" "), _c("td", {
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(exp_bill.currency))]), _vm._v(" "), _c("td", {
       staticClass: "p-1"
     }, [_c("input", {
       directives: [{
@@ -94668,7 +94901,7 @@ var render = function render() {
       }],
       staticClass: "form-control",
       staticStyle: {
-        "text-align": "center"
+        "text-align": "right"
       },
       attrs: {
         type: "number",
@@ -94685,31 +94918,33 @@ var render = function render() {
           _vm.$set(exp_bill, "realize_amount", $event.target.value);
         }
       }
-    })]), _vm._v(" "), _c("td", [exp_bill.realize_amount != null && exp_bill.realize_amount != "" ? _c("span", [_vm._v("\n                                            " + _vm._s((exp_bill.value - exp_bill.realize_amount).toFixed(2)))]) : _vm._e()])]);
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [exp_bill.realize_amount != null && exp_bill.realize_amount != "" ? _c("span", [_vm._v("\n                                            " + _vm._s((exp_bill.value - exp_bill.realize_amount).toFixed(2)))]) : _vm._e()])]);
   }), _vm._v(" "), _vm.inputField.export_bills.length > 0 ? _c("tr", {
     staticStyle: {
       "font-weight": "bold !important"
     }
   }, [_c("td", {
-    staticClass: "sticky-footer",
+    staticClass: "sticky-footer bg-primary",
     attrs: {
-      colspan: "5"
+      colspan: "8"
     }
   }), _vm._v(" "), _c("td", {
-    staticClass: "sticky-footer"
+    staticClass: "sticky-footer bg-primary text-white text-center"
   }, [_vm._v("Total")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky-footer"
+    staticClass: "sticky-footer bg-primary text-right text-white"
   }, [_vm._v("\n                                        " + _vm._s(_vm.inputField.total_export_value) + "\n                                    ")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky-footer",
+    staticClass: "sticky-footer bg-primary",
     attrs: {
       colspan: "4"
     }
   })]) : _vm._e()], 2)])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-3"
+    staticClass: "col-3 pb-0"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-required has-float-label mb-0"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -94738,8 +94973,106 @@ var render = function render() {
     attrs: {
       "for": "fc_percantage"
     }
-  }, [_vm._v("FC %")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label mb-1"
+  }, [_vm._v("FC %")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3 pb-0"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.cd_percantage,
+      expression: "inputField.cd_percantage"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "cd_percantage",
+      autocomplete: "off",
+      placeholder: "Enter CD %"
+    },
+    domProps: {
+      value: _vm.inputField.cd_percantage
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "cd_percantage", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "cd_percantage"
+    }
+  }, [_vm._v("CD %")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3 pb-0"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.tax_at_source,
+      expression: "inputField.tax_at_source"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "tax_at_source",
+      autocomplete: "off",
+      placeholder: "Enter Tax At Source %"
+    },
+    domProps: {
+      value: _vm.inputField.tax_at_source
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "tax_at_source", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "tax_at_source"
+    }
+  }, [_vm._v("Tax At Source %")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3 pb-0"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.rmg_fund,
+      expression: "inputField.rmg_fund"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "rmg_fund",
+      autocomplete: "off",
+      placeholder: "Enter RMG Fund %"
+    },
+    domProps: {
+      value: _vm.inputField.rmg_fund
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "rmg_fund", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "rmg_fund"
+    }
+  }, [_vm._v("RMG Fund %")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3 pb-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label mb-0"
   }, [_c("textarea", {
     directives: [{
       name: "model",
@@ -94776,39 +95109,9 @@ var render = function render() {
       "for": "short_note"
     }
   }, [_vm._v("Short Note")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-3"
+    staticClass: "col-3 pb-0"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.cd_percantage,
-      expression: "inputField.cd_percantage"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "cd_percantage",
-      autocomplete: "off",
-      placeholder: "Enter CD %"
-    },
-    domProps: {
-      value: _vm.inputField.cd_percantage
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "cd_percantage", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "cd_percantage"
-    }
-  }, [_vm._v("CD %")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label mb-1"
+    staticClass: "form-group has-float-label mb-0"
   }, [_c("textarea", {
     directives: [{
       name: "model",
@@ -94845,39 +95148,9 @@ var render = function render() {
       "for": "attn_name"
     }
   }, [_vm._v("Attn Name")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-3"
+    staticClass: "col-3 pb-0"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.tax_at_source,
-      expression: "inputField.tax_at_source"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "tax_at_source",
-      autocomplete: "off",
-      placeholder: "Enter Tax At Source %"
-    },
-    domProps: {
-      value: _vm.inputField.tax_at_source
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "tax_at_source", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "tax_at_source"
-    }
-  }, [_vm._v("Tax At Source %")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
+    staticClass: "form-group has-float-label mb-0"
   }, [_c("textarea", {
     directives: [{
       name: "model",
@@ -94914,39 +95187,9 @@ var render = function render() {
       "for": "amount"
     }
   }, [_vm._v("Amount")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-3"
+    staticClass: "col-3 pb-0"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.rmg_fund,
-      expression: "inputField.rmg_fund"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "rmg_fund",
-      autocomplete: "off",
-      placeholder: "Enter RMG Fund %"
-    },
-    domProps: {
-      value: _vm.inputField.rmg_fund
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "rmg_fund", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "rmg_fund"
-    }
-  }, [_vm._v("RMG Fund %")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label mb-1"
+    staticClass: "form-group has-float-label mb-0"
   }, [_c("textarea", {
     directives: [{
       name: "model",
@@ -94982,7 +95225,46 @@ var render = function render() {
     attrs: {
       "for": "description"
     }
-  }, [_vm._v("Description")])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Description")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6 pb-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label mb-0"
+  }, [_c("textarea", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.additional_terms,
+      expression: "inputField.additional_terms"
+    }],
+    staticStyle: {
+      "border-radius": "6px",
+      border: "1px solid #d7dbda",
+      height: "35px",
+      "border-color": "#d7dbda",
+      width: "100%",
+      padding: "5px 12px"
+    },
+    attrs: {
+      id: "terms",
+      placeholder: "Enter Addiotional Terms",
+      autocomplete: "off",
+      rows: "1"
+    },
+    domProps: {
+      value: _vm.inputField.additional_terms
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "additional_terms", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "terms"
+    }
+  }, [_vm._v("Addiotional Terms")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -95120,7 +95402,7 @@ var render = function render() {
       }
     }
   }, [_c("i", {
-    staticClass: "las la-chevron-right"
+    staticClass: "las la-chevron-left"
   })]), _vm._v(" "), _c("h5", {
     staticClass: "modal-title right-modal-title text-center capitalize",
     attrs: {
@@ -95167,9 +95449,6 @@ var render = function render() {
       expression: "\n                                                resultData.master_data\n                                                    .file_no\n                                            "
     }],
     staticClass: "form-control",
-    staticStyle: {
-      "text-align": "center"
-    },
     attrs: {
       type: "text",
       id: "file",
@@ -95202,9 +95481,6 @@ var render = function render() {
       expression: "resultData.unit"
     }],
     staticClass: "form-control",
-    staticStyle: {
-      "text-align": "center"
-    },
     attrs: {
       type: "text",
       id: "unit",
@@ -95237,9 +95513,6 @@ var render = function render() {
       expression: "resultData.buyer"
     }],
     staticClass: "form-control",
-    staticStyle: {
-      "text-align": "center"
-    },
     attrs: {
       type: "text",
       id: "buyer",
@@ -95272,9 +95545,6 @@ var render = function render() {
       expression: "\n                                        resultData.master_data.branch_name\n                                    "
     }],
     staticClass: "form-control",
-    staticStyle: {
-      "text-align": "center"
-    },
     attrs: {
       type: "text",
       id: "lc_bank_branch_id",
@@ -95307,9 +95577,6 @@ var render = function render() {
       expression: "\n                                        resultData.master_data.bank_name\n                                    "
     }],
     staticClass: "form-control",
-    staticStyle: {
-      "text-align": "center"
-    },
     attrs: {
       type: "text",
       id: "supplier_bank",
@@ -95339,16 +95606,14 @@ var render = function render() {
       "z-index": "0"
     }
   }, [_c("table", {
-    staticClass: "table table-sm table-bordered table-hover table-striped",
+    staticClass: "table table-sm table-bordered table-hover table-striped custom-table",
     staticStyle: {
       display: "table"
     }
   }, [_c("thead", [_c("tr", {
-    staticClass: "sticky-top",
-    staticStyle: {
-      background: "aliceblue"
-    }
+    staticClass: "sticky-top"
   }, [_c("th", {
+    staticClass: "bg-primary",
     staticStyle: {
       "text-align": "center"
     }
@@ -95391,26 +95656,42 @@ var render = function render() {
       }, _vm.export_data_select_all]
     }
   }) : _vm._e()]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Bank")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("L/C No")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Invoice No")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Invoice Date")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Bank Bill No")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Bill Date")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Statement Date")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     staticStyle: {
       width: "102px"
     },
@@ -95418,10 +95699,12 @@ var render = function render() {
       scope: "col"
     }
   }, [_vm._v("\n                                        Value\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Currency")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     staticStyle: {
       width: "102px"
     },
@@ -95429,6 +95712,7 @@ var render = function render() {
       scope: "col"
     }
   }, [_vm._v("\n                                        Realize Amount\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
     attrs: {
       scope: "col"
     }
@@ -95484,7 +95768,13 @@ var render = function render() {
           }
         }, _vm.calculate_total_export_value]
       }
-    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.lc_contract_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.invoice_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.invoice_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.bill_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.bill_date))]), _vm._v(" "), _c("td", [_c("input", {
+    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.bank_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.lc_contract_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.invoice_no))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(exp_bill.invoice_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.bill_no))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(exp_bill.bill_date))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(exp_bill.statement_date))]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -95493,7 +95783,7 @@ var render = function render() {
       }],
       staticClass: "form-control",
       staticStyle: {
-        "text-align": "center"
+        "text-align": "right"
       },
       attrs: {
         type: "number",
@@ -95510,7 +95800,9 @@ var render = function render() {
           _vm.$set(exp_bill, "value", $event.target.value);
         }
       }
-    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.currency))]), _vm._v(" "), _c("td", {
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(exp_bill.currency))]), _vm._v(" "), _c("td", {
       staticClass: "p-1"
     }, [_c("input", {
       directives: [{
@@ -95521,9 +95813,9 @@ var render = function render() {
       }],
       staticClass: "form-control",
       staticStyle: {
-        "text-align": "center"
+        "text-align": "right"
       },
-      style: exp_bill.check ? "background: white;" : "",
+      style: exp_bill.check ? "background: white;" : "background: wheat;",
       attrs: {
         type: "number",
         autocomplete: "off",
@@ -95539,22 +95831,24 @@ var render = function render() {
           _vm.$set(exp_bill, "realize_amount", $event.target.value);
         }
       }
-    })]), _vm._v(" "), _c("td", [exp_bill.realize_amount != null && exp_bill.realize_amount != "" ? _c("span", [_vm._v("\n                                            " + _vm._s(exp_bill.value - exp_bill.realize_amount))]) : _vm._e()])]);
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [exp_bill.realize_amount != null && exp_bill.realize_amount != "" ? _c("span", [_vm._v("\n                                            " + _vm._s(parseFloat(exp_bill.value - exp_bill.realize_amount).toFixed(2)))]) : _vm._e()])]);
   }), _vm._v(" "), _vm.inputField.export_bills.length > 0 ? _c("tr", {
     staticStyle: {
       "font-weight": "bold !important"
     }
   }, [_c("td", {
-    staticClass: "sticky-footer",
+    staticClass: "sticky-footer bg-primary",
     attrs: {
-      colspan: "5"
+      colspan: "7"
     }
   }), _vm._v(" "), _c("td", {
-    staticClass: "sticky-footer"
+    staticClass: "sticky-footer bg-primary text-white text-center"
   }, [_vm._v("Total")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky-footer"
+    staticClass: "sticky-footer bg-primary text-right text-white"
   }, [_vm._v("\n                                        " + _vm._s(_vm.inputField.total_export_value) + "\n                                    ")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky-footer",
+    staticClass: "sticky-footer bg-primary",
     attrs: {
       colspan: "4"
     }
@@ -95592,7 +95886,105 @@ var render = function render() {
     attrs: {
       "for": "fc_percantage"
     }
-  }, [_vm._v("FC %")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("FC %")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.cd_percantage,
+      expression: "inputField.cd_percantage"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "cd_percantage",
+      autocomplete: "off",
+      placeholder: "Enter CD %"
+    },
+    domProps: {
+      value: _vm.inputField.cd_percantage
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "cd_percantage", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "cd_percantage"
+    }
+  }, [_vm._v("CD %")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.tax_at_source,
+      expression: "inputField.tax_at_source"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "tax_at_source",
+      autocomplete: "off",
+      placeholder: "Enter Tax At Source %"
+    },
+    domProps: {
+      value: _vm.inputField.tax_at_source
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "tax_at_source", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "tax_at_source"
+    }
+  }, [_vm._v("Tax At Source %")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.rmg_fund,
+      expression: "inputField.rmg_fund"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "rmg_fund",
+      autocomplete: "off",
+      placeholder: "Enter RMG Fund %"
+    },
+    domProps: {
+      value: _vm.inputField.rmg_fund
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "rmg_fund", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "rmg_fund"
+    }
+  }, [_vm._v("RMG Fund %")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3"
+  }, [_c("div", {
     staticClass: "form-group has-float-label mb-1"
   }, [_c("textarea", {
     directives: [{
@@ -95632,36 +96024,6 @@ var render = function render() {
   }, [_vm._v("Short Note")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.cd_percantage,
-      expression: "inputField.cd_percantage"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "cd_percantage",
-      autocomplete: "off",
-      placeholder: "Enter CD %"
-    },
-    domProps: {
-      value: _vm.inputField.cd_percantage
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "cd_percantage", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "cd_percantage"
-    }
-  }, [_vm._v("CD %")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label mb-1"
   }, [_c("textarea", {
     directives: [{
@@ -95701,36 +96063,6 @@ var render = function render() {
   }, [_vm._v("Attn Name")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.tax_at_source,
-      expression: "inputField.tax_at_source"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "tax_at_source",
-      autocomplete: "off",
-      placeholder: "Enter Tax At Source %"
-    },
-    domProps: {
-      value: _vm.inputField.tax_at_source
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "tax_at_source", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "tax_at_source"
-    }
-  }, [_vm._v("Tax At Source %")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("textarea", {
     directives: [{
@@ -95770,36 +96102,6 @@ var render = function render() {
   }, [_vm._v("Amount")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.rmg_fund,
-      expression: "inputField.rmg_fund"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "rmg_fund",
-      autocomplete: "off",
-      placeholder: "Enter RMG Fund %"
-    },
-    domProps: {
-      value: _vm.inputField.rmg_fund
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "rmg_fund", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "rmg_fund"
-    }
-  }, [_vm._v("RMG Fund %")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label mb-1"
   }, [_c("textarea", {
     directives: [{
@@ -95836,7 +96138,46 @@ var render = function render() {
     attrs: {
       "for": "description"
     }
-  }, [_vm._v("Description")])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Description")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6 pb-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label mb-0"
+  }, [_c("textarea", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.additional_terms,
+      expression: "inputField.additional_terms"
+    }],
+    staticStyle: {
+      "border-radius": "6px",
+      border: "1px solid #d7dbda",
+      height: "35px",
+      "border-color": "#d7dbda",
+      width: "100%",
+      padding: "5px 12px"
+    },
+    attrs: {
+      id: "terms",
+      placeholder: "Enter Addiotional Terms",
+      autocomplete: "off",
+      rows: "1"
+    },
+    domProps: {
+      value: _vm.inputField.additional_terms
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "additional_terms", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "terms"
+    }
+  }, [_vm._v("Addiotional Terms")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -95965,7 +96306,7 @@ var render = function render() {
       }
     }
   }, [_c("i", {
-    staticClass: "las la-chevron-right"
+    staticClass: "las la-chevron-left"
   })]), _vm._v(" "), _c("h5", {
     staticClass: "modal-title right-modal-title text-center capitalize",
     attrs: {
@@ -96009,16 +96350,21 @@ var render = function render() {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col py-0"
-  }, [_c("div", [_c("img", {
+  }, [_c("div", {
     staticStyle: {
-      "max-height": "70px"
+      "text-align": "right"
+    }
+  }, [_c("img", {
+    staticStyle: {
+      "max-height": "100px",
+      "margin-right": "20px"
     },
     attrs: {
       src: _vm.image_src,
       alt: "Image Not Found"
     }
   })])])]), _vm._v(" "), _c("div", {
-    staticClass: "row fixed-a4-height my-1"
+    staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col py-0"
   }, [_c("p", {
@@ -96029,16 +96375,18 @@ var render = function render() {
     staticClass: "mb-0"
   }, [_vm._v("The Manager,")]), _vm._v(" "), _c("p", {
     staticStyle: {
-      "font-weight": "bold"
+      "font-weight": "bold",
+      "text-transform": "uppercase"
     }
   }, [_vm._v("\n                                                " + _vm._s(_vm.item.bank.bank_name) + "\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                " + _vm._s(_vm.item.branch.address) + "\n                                            ")]), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-align": "center",
       "font-weight": "bold"
     }
-  }, [_vm._v("\n                                                Attn:\n                                                " + _vm._s(_vm.item.master_data.attn_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                                Attn:\n                                                " + _vm._s(_vm.item.master_data.attn_name) + "\n                                            ")]), _vm._v(" "), _c("p", {
     staticStyle: {
-      "font-weight": "600 !important"
+      "font-weight": "600 !important",
+      margin: "5px 0"
     }
   }, [_vm._v("\n                                                Subject: Settlement of\n                                                Bill(s) against Export L/C\n                                                No.\n                                                "), _vm._l(Object.values(_vm.item.lc_contract_no), function (con_val, con_key) {
     return _c("span", {
@@ -96048,25 +96396,19 @@ var render = function render() {
     return _c("span", {
       key: exp_key
     }, [_vm._v("\n                                                    INV#" + _vm._s(exp_val.invoice_no) + "\n                                                    for\n                                                    " + _vm._s(exp_val.currency_name) + _vm._s(exp_val.currency_symbol) + "\n                                                    " + _vm._s(exp_val.total_invoice_value)), exp_key != Object.keys(_vm.item.child_data).length - 1 ? _c("span", [_vm._v(",\n                                                    ")]) : _vm._e()]);
-  }), _vm._v("\n                                                has been received by\n                                                yourselves. Further there is\n                                                a balance of\n                                                "), this.item.child_data.length != 0 ? _c("span", [_vm._v("\n                                                    " + _vm._s(_vm.item.child_data[0].currency_name) + _vm._s(_vm.item.child_data[0].currency_symbol) + "\n                                                ")]) : _vm._e(), _vm._v("\n                                               \n                                                " + _vm._s(_vm.dad_amount) + " in our\n                                                MARGIN account against the\n                                                subject export L/C.\n                                            ")], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We request you to settle as\n                                                follows:\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                1. Credit\n                                                " + _vm._s(_vm.item.master_data.fc_percantage) + "% to our ERQ account.\n                                                "), _c("br"), _vm._v("\n                                                2. Transfer\n                                                " + _vm._s(_vm.item.master_data.cd_percantage) + "% to our Current account.\n                                                "), _c("br"), _vm._v("\n                                                3. Retain the balance amount\n                                                in our MARGIN account.\n                                                "), _c("br"), _vm._v("\n                                                4. Transfer\n                                                " + _vm._s(_vm.item.master_data.tax_at_source) + "% to our Tax At Source\n                                                account from our current\n                                                account. "), _c("br"), _vm._v("\n                                                5. Transfer\n                                                " + _vm._s(_vm.item.master_data.rmg_fund) + "% to Central fund account\n                                                (RMG Sector) from our\n                                                current account.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("p", [_vm._v("Yours truly,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("img", {
+  }), _vm._v("\n                                                has been received by\n                                                yourselves. Further there is\n                                                a balance of\n                                                "), this.item.child_data.length != 0 ? _c("span", [_vm._v("\n                                                    " + _vm._s(_vm.item.child_data[0].currency_name) + _vm._s(_vm.item.child_data[0].currency_symbol) + "\n                                                ")]) : _vm._e(), _vm._v("\n\n                                                " + _vm._s(_vm.dad_amount) + " in our\n                                                MARGIN account against the\n                                                subject export L/C.\n                                            ")], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We request you to settle as\n                                                follows:\n                                            ")]), _vm._v(" "), _vm.item.master_data.additional_terms ? _c("p", [_vm._v("\n                                                1. Credit " + _vm._s(_vm.item.master_data.fc_percantage) + "% to our ERQ account.\n                                                "), _c("br"), _vm._v("\n                                                2. Transfer " + _vm._s(_vm.item.master_data.cd_percantage) + "% to our Current account.\n                                                "), _c("br"), _vm._v("\n                                                3. "), _c("b", [_vm._v(_vm._s(_vm.item.master_data.additional_terms))]), _vm._v(" "), _c("br"), _vm._v("\n                                                4. Retain the balance amount in our MARGIN account.\n                                                "), _c("br"), _vm._v("\n                                                5. Transfer " + _vm._s(_vm.item.master_data.tax_at_source) + "% to our Tax At Source account from our current account.\n                                                "), _c("br"), _vm._v("\n                                                6. Transfer " + _vm._s(_vm.item.master_data.rmg_fund) + "% to Central fund account (RMG Sector) from our current account.\n                                            ")]) : _c("p", [_vm._v("\n                                                1. Credit " + _vm._s(_vm.item.master_data.fc_percantage) + "% to our ERQ account.\n                                                "), _c("br"), _vm._v("\n                                                2. Transfer " + _vm._s(_vm.item.master_data.cd_percantage) + "% to our Current account.\n                                                "), _c("br"), _vm._v("\n                                                3. Retain the balance amount in our MARGIN account.\n                                                "), _c("br"), _vm._v("\n                                                4. Transfer " + _vm._s(_vm.item.master_data.tax_at_source) + "% to our Tax At Source account from our current account.\n                                                "), _c("br"), _vm._v("\n                                                5. Transfer " + _vm._s(_vm.item.master_data.rmg_fund) + "% to Central fund account (RMG Sector) from our current account.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("p", [_vm._v("Yours truly,")]), _vm._v(" "), _c("p", {
     staticStyle: {
-      "max-height": "70px"
-    },
-    attrs: {
-      src: _vm.signature,
-      alt: "Image Not Found"
+      "margin-bottom": "70px"
     }
-  }), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                                For\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("p", {
     staticClass: "bt-1"
-  }, [_vm._v("\n                                                (Authorized Signature)\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                Printed By:\n                                                "), _c("span", {
-    staticClass: "bb-1"
-  }, [_vm._v("\n                                                    " + _vm._s(_vm.item.user.name))])]), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                                (Authorized Signature)\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                Printed By:\n                                                "), _c("span", [_vm._v("\n                                                    " + _vm._s(_vm.item.user.name))])]), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-align": "center",
       "font-weight": "bold",
       "font-size": "16px"
     }
-  }, [_vm._v("\n                                                " + _vm._s(_vm.item.master_data.amount) + "\n                                            ")]), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                                 " + _vm._s(_vm.item.master_data.amount) + "\n                                            ")]), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-align": "center",
       "font-weight": "bold",
@@ -96132,7 +96474,7 @@ var render = function render() {
     attrs: {
       colspan: "4"
     }
-  }), _vm._v(" "), _c("th", {
+  }, [_vm._v("Total")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "font-size": "11px"
     }
@@ -96331,17 +96673,6 @@ var render = function render() {
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
         }, [_vm._v("Edit")])]), _vm._v(" "), _c("a", {
-          staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-          on: {
-            click: function click($event) {
-              _vm.deletePlanning(item.id, _vm.tableData.indexOf(item));
-            }
-          }
-        }, [_c("i", {
-          staticClass: "fa fa-trash text-danger"
-        }), _vm._v(" "), _c("span", {
-          staticClass: "text-black"
-        }, [_vm._v("Delete")])]), _vm._v(" "), _c("a", {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           attrs: {
             type: "button",
@@ -315983,7 +316314,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.report-header[data-v-22dfe4e0] {\r\n    display: none;\n}\n.wd100[data-v-22dfe4e0] {\r\n    width: 100px !important;\n}\n.form-control[data-v-22dfe4e0] {\r\n    height: 35px !important;\n}\n.form-group label[data-v-22dfe4e0] {\r\n    color: black !important;\n}\n.vs__search[data-v-22dfe4e0] {\r\n    height: 16px !important;\n}\n.modal-header[data-v-22dfe4e0] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-22dfe4e0] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-22dfe4e0] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-22dfe4e0] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-22dfe4e0] {\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-22dfe4e0],\r\n#charge_section td[data-v-22dfe4e0] {\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-22dfe4e0] {\r\n    border: 1px solid #eee;\n}\n.cursor-pointer[data-v-22dfe4e0] {\r\n    cursor: pointer;\n}\n.font12[data-v-22dfe4e0] {\r\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-22dfe4e0],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-22dfe4e0],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-22dfe4e0] {\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-22dfe4e0] {\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-22dfe4e0]::after {\r\n    display: none !important;\n}\n.card[data-v-22dfe4e0] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-22dfe4e0] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-22dfe4e0] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-22dfe4e0] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.form-group[data-v-22dfe4e0] {\r\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-22dfe4e0] {\r\n    position: absolute;\r\n    top: 0px;\r\n    right: 16px;\r\n    background: white;\r\n    width: 35px;\r\n    height: 35px;\r\n    border-radius: 0 6px 6px 0;\r\n    padding: 9px 0;\r\n    font-size: 10px;\r\n    text-align: center;\r\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-22dfe4e0] {\r\n    width: 80px !important;\n}\n.icon-input[data-v-22dfe4e0] {\r\n    position: relative;\n}\n.icon-input i[data-v-22dfe4e0] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.remove-icon[data-v-22dfe4e0] {\r\n    position: absolute;\r\n    left: -5px;\r\n    top: -5px;\r\n    z-index: 99;\r\n    font-size: 17px;\r\n    color: red;\r\n    background: white;\r\n    border-radius: 50%;\n}\r\n\r\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-22dfe4e0] {\r\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-22dfe4e0] {\r\n    background: #ff6f00;\r\n    bottom: 100%;\r\n    color: #fff;\r\n    display: block;\r\n    left: 0;\r\n    margin-bottom: 5px;\r\n    opacity: 0;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    position: absolute;\r\n    width: 100%;\r\n    transform: translateY(10px);\r\n    transition: all 0.25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-22dfe4e0]:before {\r\n    bottom: -20px;\r\n    content: \" \";\r\n    display: block;\r\n    height: 20px;\r\n    left: 0;\r\n    position: absolute;\r\n    width: 100%;\n}\r\n\r\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-22dfe4e0]:after {\r\n    border-left: solid transparent 10px;\r\n    border-right: solid transparent 10px;\r\n    border-top: solid #ff6f00 10px;\r\n    bottom: -10px;\r\n    content: \" \";\r\n    height: 0;\r\n    left: 50%;\r\n    margin-left: -13px;\r\n    position: absolute;\r\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-22dfe4e0] {\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.custom-bg[data-v-22dfe4e0] {\r\n    background: #e9ecef;\n}\n#invoice_table .header[data-v-22dfe4e0]{\r\n    border: 1px solid white !important;\r\n    padding-top: 15px;\n}\n#invoice_table td b[data-v-22dfe4e0]{\r\n    font-size:10px;\n}\n.input_size[data-v-22dfe4e0]{\r\n    font-size:10px;\r\n    height:30px !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.report-header[data-v-22dfe4e0] {\n    display: none;\n}\n.wd100[data-v-22dfe4e0] {\n    width: 100px !important;\n}\n.form-control[data-v-22dfe4e0] {\n    height: 35px !important;\n}\n.form-group label[data-v-22dfe4e0] {\n    color: black !important;\n}\n.vs__search[data-v-22dfe4e0] {\n    height: 16px !important;\n}\n.modal-header[data-v-22dfe4e0] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-22dfe4e0] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-22dfe4e0] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-22dfe4e0] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-22dfe4e0] {\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-22dfe4e0],\n#charge_section td[data-v-22dfe4e0] {\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-22dfe4e0] {\n    border: 1px solid #eee;\n}\n.cursor-pointer[data-v-22dfe4e0] {\n    cursor: pointer;\n}\n.font12[data-v-22dfe4e0] {\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-22dfe4e0],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-22dfe4e0],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-22dfe4e0] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-22dfe4e0] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-22dfe4e0]::after {\n    display: none !important;\n}\n.card[data-v-22dfe4e0] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-22dfe4e0] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-22dfe4e0] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-22dfe4e0] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-22dfe4e0] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-22dfe4e0] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-22dfe4e0] {\n    width: 80px !important;\n}\n.icon-input[data-v-22dfe4e0] {\n    position: relative;\n}\n.icon-input i[data-v-22dfe4e0] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-22dfe4e0] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-22dfe4e0] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-22dfe4e0] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: 0;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 100%;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-22dfe4e0]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-22dfe4e0]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-22dfe4e0] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-22dfe4e0] {\n    background: #e9ecef;\n}\n#invoice_table .header[data-v-22dfe4e0]{\n    border: 1px solid white !important;\n    padding-top: 15px;\n}\n#invoice_table td b[data-v-22dfe4e0]{\n    font-size:10px;\n}\n#invoice_table th[data-v-22dfe4e0],\n#invoice_table th[data-v-22dfe4e0]{\n    white-space: nowrap;\n}\n.input_size[data-v-22dfe4e0]{\n    font-size:10px;\n    height:30px !important;\n}\n", ""]);
 
 // exports
 
@@ -316002,7 +316333,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-3cc285c6] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\r\n\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-3cc285c6] {\n  position: -webkit-sticky;\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n\n", ""]);
 
 // exports
 
@@ -316021,7 +316352,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\nul.vs__dropdown-menu {\r\n    z-index: 1111 !important;\n}\r\n", ""]);
+exports.push([module.i, "\nul.vs__dropdown-menu {\n    z-index: 1111 !important;\n}\n", ""]);
 
 // exports
 
@@ -316040,7 +316371,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-16372441] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-16372441] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-16372441] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\n}\n.modal-footer[data-v-16372441] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.form-control[data-v-16372441] {\r\n    height: 35px !important;\r\n    width: 100% !important;\n}\n.form-group label[data-v-16372441] {\r\n    color: black !important;\n}\n.vs__search[data-v-16372441] {\r\n    height: 20px !important;\n}\r\n/* .v-select.select-data.vs--single.vs--searchable {\r\n    width: 95px;\r\n} */\n.select-data .vs__selected-options[data-v-16372441] {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\r\n\r\n/* Chrome, Safari, Edge, Opera */\ninput[data-v-16372441]::-webkit-outer-spin-button,\r\ninput[data-v-16372441]::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"][data-v-16372441] {\r\n    -moz-appearance: textfield;\n}\n.sticky-footer[data-v-16372441] {\r\n    background: aliceblue;\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    z-index: 99;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-16372441] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-16372441] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-16372441] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n}\n.modal-footer[data-v-16372441] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.form-control[data-v-16372441] {\n    height: 35px !important;\n    width: 100% !important;\n}\n.form-group label[data-v-16372441] {\n    color: black !important;\n}\n.vs__search[data-v-16372441] {\n    height: 20px !important;\n}\n/* .v-select.select-data.vs--single.vs--searchable {\n    width: 95px;\n} */\n.select-data .vs__selected-options[data-v-16372441] {\n    white-space: nowrap;\n    flex-wrap: nowrap;\n    overflow: hidden;\n}\n\n/* Chrome, Safari, Edge, Opera */\ninput[data-v-16372441]::-webkit-outer-spin-button,\ninput[data-v-16372441]::-webkit-inner-spin-button {\n    -webkit-appearance: none;\n    margin: 0;\n}\n\n/* Firefox */\ninput[type=\"number\"][data-v-16372441] {\n    -moz-appearance: textfield;\n}\n.sticky-footer[data-v-16372441] {\n    background: aliceblue;\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\n    color: #000;\n    z-index: 99;\n}\n.custom-table th[data-v-16372441],.custom-table td[data-v-16372441]{\n    white-space: nowrap;\n}\n", ""]);
 
 // exports
 
@@ -316059,7 +316390,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\nul.vs__dropdown-menu {\r\n    z-index: 1111 !important;\n}\r\n", ""]);
+exports.push([module.i, "\nul.vs__dropdown-menu {\n    z-index: 1111 !important;\n}\n", ""]);
 
 // exports
 
@@ -316078,7 +316409,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-2a9d818f] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-2a9d818f] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-2a9d818f] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\n}\n.modal-footer[data-v-2a9d818f] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.form-control[data-v-2a9d818f] {\r\n    height: 35px !important;\r\n    width: 100% !important;\n}\n.form-group label[data-v-2a9d818f] {\r\n    color: black !important;\n}\n.vs__search[data-v-2a9d818f] {\r\n    height: 20px !important;\n}\r\n/* .v-select.select-data.vs--single.vs--searchable {\r\n    width: 95px;\r\n} */\n.select-data .vs__selected-options[data-v-2a9d818f] {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\r\n\r\n/* Chrome, Safari, Edge, Opera */\ninput[data-v-2a9d818f]::-webkit-outer-spin-button,\r\ninput[data-v-2a9d818f]::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"][data-v-2a9d818f] {\r\n    -moz-appearance: textfield;\n}\n.sticky-footer[data-v-2a9d818f] {\r\n    background: aliceblue;\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    z-index: 99;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-2a9d818f] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-2a9d818f] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-2a9d818f] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n}\n.modal-footer[data-v-2a9d818f] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.form-control[data-v-2a9d818f] {\n    height: 35px !important;\n    width: 100% !important;\n}\n.form-group label[data-v-2a9d818f] {\n    color: black !important;\n}\n.vs__search[data-v-2a9d818f] {\n    height: 20px !important;\n}\n/* .v-select.select-data.vs--single.vs--searchable {\n    width: 95px;\n} */\n.select-data .vs__selected-options[data-v-2a9d818f] {\n    white-space: nowrap;\n    flex-wrap: nowrap;\n    overflow: hidden;\n}\n\n/* Chrome, Safari, Edge, Opera */\ninput[data-v-2a9d818f]::-webkit-outer-spin-button,\ninput[data-v-2a9d818f]::-webkit-inner-spin-button {\n    -webkit-appearance: none;\n    margin: 0;\n}\n\n/* Firefox */\ninput[type=\"number\"][data-v-2a9d818f] {\n    -moz-appearance: textfield;\n}\n.sticky-footer[data-v-2a9d818f] {\n    background: aliceblue;\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\n    color: #000;\n    z-index: 99;\n}\n.custom-table th[data-v-2a9d818f],.custom-table td[data-v-2a9d818f]{\n    white-space: nowrap;\n}\n", ""]);
 
 // exports
 
@@ -316097,7 +316428,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\np[data-v-ae69fa9c] {\r\n    margin: 0;\n}\n.bt-1[data-v-ae69fa9c] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-ae69fa9c] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-ae69fa9c] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-ae69fa9c] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-ae69fa9c] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-ae69fa9c] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-ae69fa9c] {\r\n    /* height: 800px !important;\r\n    min-height: 800px !important; */\n}\n.modal-footer[data-v-ae69fa9c] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit; /* [1] */\r\n    z-index: 1055; /* [2] */\n}\nspan[data-v-ae69fa9c] {\r\n    font-size: 12px;\n}\r\n", ""]);
+exports.push([module.i, "\np[data-v-ae69fa9c] {\n    margin: 0;\n}\n.bt-1[data-v-ae69fa9c] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-ae69fa9c] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-ae69fa9c] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-ae69fa9c] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-ae69fa9c] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-ae69fa9c] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-ae69fa9c] {\n    /* height: 800px !important;\n    min-height: 800px !important; */\n}\n.modal-footer[data-v-ae69fa9c] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-ae69fa9c] {\n    font-size: 12px;\n}\n", ""]);
 
 // exports
 

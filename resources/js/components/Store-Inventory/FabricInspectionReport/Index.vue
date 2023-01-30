@@ -480,7 +480,7 @@
 <script>
     import Pagination from "../../Pagination.vue";
     export default {
-        name: "FabricDefectInstructionPoint",
+        name: "FabricInspectionReport",
         components: {
             Pagination,
         },

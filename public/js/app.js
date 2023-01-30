@@ -74588,7 +74588,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Pagination_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Pagination.vue */ "./resources/js/components/Pagination.vue");
 
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "FabricDefectInstructionPoint",
+  name: "FabricInspectionReport",
   components: {
     Pagination: _Pagination_vue__WEBPACK_IMPORTED_MODULE_0__["default"]
   },
@@ -74803,7 +74803,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Pagination_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Pagination.vue */ "./resources/js/components/Pagination.vue");
 
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "FabricDefectInstructionPoint",
+  name: "FabricWeightRecord",
   components: {
     Pagination: _Pagination_vue__WEBPACK_IMPORTED_MODULE_0__["default"]
   },
@@ -74906,7 +74906,7 @@ __webpack_require__.r(__webpack_exports__);
 
       var print = new SimplePrint({
         styles: [// base_url + "/assets/css/bootstrap-5-2-0.css",
-        base_url + "/assets/css/print/store_inventory/fabric-defect-instruction-point.css"]
+        base_url + "/assets/css/print/store_inventory/fabric-weight-record.css"]
       });
       print.render(document.getElementById("printarea"));
     },
@@ -271987,11 +271987,7 @@ var render = function render() {
     }, [_c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(rollData.roll_no))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
-      staticStyle: {
-        padding: "3px 0 !important",
-        "align-content": "center !important"
-      }
+      staticClass: "text-center"
     }, [_vm._v(_vm._s(rollData.fabric_length))]), _vm._v(" "), _c("td", {
       staticStyle: {
         padding: "3px 0 !important"
@@ -272263,29 +272259,45 @@ var render = function render() {
     }, [_c("td", {
       staticClass: "text-center",
       staticStyle: {
-        padding: "3px 0 !important",
-        "align-content": "center !important"
+        padding: "3px 0 !important"
+      },
+      attrs: {
+        id: "tableTD"
       }
     }, [_vm._v(_vm._s(rollData.roll_no))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
       staticStyle: {
         padding: "3px 0 !important"
+      },
+      attrs: {
+        id: "tableTD"
       }
     }, [_vm._v(_vm._s(rollData.fabric_length))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
+      staticClass: "text-center",
+      attrs: {
+        id: "tableTD"
+      }
     }, [_vm._v(_vm._s(rollData.declaration_weight))]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       staticStyle: {
-        padding: "3px 0 !important",
-        "align-content": "center !important"
+        padding: "3px 0 !important"
+      },
+      attrs: {
+        id: "tableTD"
       }
     }, [_vm._v(_vm._s(rollData.physical_weight))]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       staticStyle: {
-        padding: "3px 0 !important",
-        "align-content": "center !important"
+        padding: "3px 0 !important"
+      },
+      attrs: {
+        id: "tableTD"
       }
     }, [_vm._v(_vm._s(rollData.weight))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
+      staticClass: "text-center",
+      attrs: {
+        id: "tableTD"
+      }
     }, [_vm._v(_vm._s(rollData.weight_remarks))])]);
   })], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(23), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(24)])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
@@ -272479,32 +272491,32 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("tr", [_c("td", {
-    staticClass: "sticky_head text-left bg-primary text-white font-weight-bold",
-    attrs: {
-      width: "16%"
-    }
-  }, [_vm._v("Roll No")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-left bg-primary text-white font-weight-bold",
-    attrs: {
-      width: "16%"
-    }
-  }, [_vm._v("YDS/MTR")]), _vm._v(" "), _c("td", {
+  return _c("tr", [_c("th", {
     staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
     attrs: {
       width: "16%"
     }
-  }, [_vm._v("DECLARATION WEIGHT")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("Roll No")]), _vm._v(" "), _c("th", {
     staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
     attrs: {
       width: "16%"
     }
-  }, [_vm._v("PHYSICAL WEIGHT(g.m/cm2)")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("YDS/MTR")]), _vm._v(" "), _c("th", {
     staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
     attrs: {
       width: "16%"
     }
-  }, [_vm._v("(+/-) WEIGHT")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("DECLARATION WEIGHT")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
+    attrs: {
+      width: "16%"
+    }
+  }, [_vm._v("PHYSICAL WEIGHT(g.m/cm2)")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
+    attrs: {
+      width: "16%"
+    }
+  }, [_vm._v("(+/-) WEIGHT")]), _vm._v(" "), _c("th", {
     staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
     attrs: {
       width: "16%"
@@ -272570,35 +272582,41 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("tr", [_c("td", {
-    staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
+  return _c("tr", [_c("th", {
+    staticClass: "sticky_head text-center bg-primary text-white",
     attrs: {
-      width: "16%"
+      width: "16%",
+      id: "tableTD"
     }
-  }, [_vm._v("Roll No")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
+  }, [_vm._v("Roll No")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky_head text-center bg-primary text-white",
     attrs: {
-      width: "16%"
+      width: "16%",
+      id: "tableTD"
     }
-  }, [_vm._v("YDS/MTR")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
+  }, [_vm._v("YDS/MTR")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky_head text-center bg-primary text-white",
     attrs: {
-      width: "16%"
+      width: "16%",
+      id: "tableTD"
     }
-  }, [_vm._v("DECLARATION WEIGHT")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
+  }, [_vm._v("DECLARATION WEIGHT")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky_head text-center bg-primary text-white",
     attrs: {
-      width: "16%"
+      width: "16%",
+      id: "tableTD"
     }
-  }, [_vm._v("PHYSICAL WEIGHT(g.m/cm2)")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
+  }, [_vm._v("PHYSICAL WEIGHT(g.m/cm2)")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky_head text-center bg-primary text-white",
     attrs: {
-      width: "16%"
+      width: "16%",
+      id: "tableTD"
     }
-  }, [_vm._v("(+/-) WEIGHT")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
+  }, [_vm._v("(+/-) WEIGHT")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky_head text-center bg-primary text-white",
     attrs: {
-      width: "16%"
+      width: "16%",
+      id: "tableTD"
     }
   }, [_vm._v("REMARKS")])]);
 }, function () {

@@ -38,14 +38,6 @@ Vue.component(VueBarcode.name, VueBarcode);
 Vue.use(Vuetify)
 // import mixin from './plugins/mixin'
 //Vue.component('create-shift', require('./components/hr/shift/ShiftCreate.vue').default);
-import kiContext from '@kiyoaki_w/vue-context'
-Vue.use(kiContext)
-
-import { library } from '@fortawesome/fontawesome-svg-core'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faArrowRight, faArrowLeft, faArrowUp, faArrowDown } from '@fortawesome/free-solid-svg-icons'
-library.add(faArrowRight, faArrowLeft, faArrowUp, faArrowDown)
-Vue.component('font-awesome-icon', FontAwesomeIcon)
 
 // import  hr js components
 require('./resources/hr');

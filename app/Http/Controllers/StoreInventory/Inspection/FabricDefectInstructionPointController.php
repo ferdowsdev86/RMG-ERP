@@ -106,7 +106,7 @@ class FabricDefectInstructionPointController extends Controller
             'f.total_point','f.avg_point','g.challan_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
             'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
             'm.qty','um.measurement_short_name as uom','g.total_receive_qty','f.comment',
-            'f.inspection_id','f.inspection_date','fdip.relaxation_time','fdip.selvedge_wavy','fdip.shade_color','fdip.print_check_bowing','fdip.running_shading','fdip.selvedge_center_shading','fdip.selvedge_wavy_remarks','fdip.shade_color_remarks','fdip.print_check_bowing_remarks','fdip.running_shading_remarks','fdip.selvedge_center_shading_remarks','fdip.id as fdip_id')
+            'f.inspection_id','f.inspection_date','fdip.relaxation_time','fdip.selvedge_wavy','fdip.shade_color','fdip.print_check_bowing','fdip.running_shading','fdip.selvedge_center_shading','fdip.selvedge_wavy_remarks','fdip.shade_color_remarks','fdip.print_check_bowing_remarks','fdip.running_shading_remarks','fdip.selvedge_center_shading_remarks','fdip.id as fdip_id','fdip.defect_instruction_point_date as defect_instruction_point_date')
             ->where('g.challan_no',$challanNo)
             ->first();
 
@@ -181,6 +181,7 @@ class FabricDefectInstructionPointController extends Controller
             'print_check_bowing_remarks' => $request->print_check_bowing_remarks,
             'running_shading_remarks' => $request->running_shading_remarks,
             'selvedge_center_shading_remarks' => $request->selvedge_center_shading_remarks,
+            'defect_instruction_point_date' => $request->defect_instruction_point_date,
            ]);
          
            foreach($request->defect_points as $val)

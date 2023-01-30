@@ -2,23 +2,22 @@
     <div>
         <template v-if="Object.keys(value).length > 1">
             <center>
-                <div class="dropdown-menu dropdown-menu-right" :id="'right-action-dropdown-'+row_index" x-placement="bottom-start"
-                     style="position: absolute; transform: translate3d(-24px, 25px, 0px); top: 0px; left: 0px; will-change: transform;">
+                <div class="dropdown-menu dropdown-menu-right" :id="'right-action-dropdown-'+row_index" x-placement="bottom-start">
 
                     <template v-for="(action, action_name) in Object.keys(value)">
                         <template v-if="action === 'show'">
-                            <a :href="value[action]" class="dropdown-item text-left text-info">
-                                <i class="la la-eye"></i> Show
+                            <a :href="value[action]" class="dropdown-item btn btn-md iq-header popover-text">
+                                <i class="la la-eye icon-color-edit"></i> Show
                             </a>
                         </template>
                         <template v-else-if="action === 'edit'">
-                            <a :href="value[action]" class="dropdown-item text-left text-primary">
-                                <i class="las la-pencil-alt"></i> Edit
+                            <a :href="value[action]" class="dropdown-item btn btn-md iq-header popover-text">
+                                <i class="las la-pencil-alt icon-color-edit"></i> Edit
                             </a>
                         </template>
                         <template v-else-if="action === 'delete'">
-                            <a :href="value[action]" class="dropdown-item text-left text-danger">
-                                <i class="la la-trash"></i> Delete
+                            <a :href="value[action]" class="dropdown-item btn btn-md popover-text style-order">
+                                <i class="la la-trash icon-color-edit"></i> Delete
                             </a>
                         </template>
                     </template>

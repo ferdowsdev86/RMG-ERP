@@ -114,7 +114,7 @@
             <div class="row">
                 <div class="col-sm-12 col-md-12">
                     <div class="table-container">
-                        <table class="table table-striped table-hover table-bordered">
+                        <table class="table table-striped table-hover table-bordered" id="app-table">
                             <thead>
                             <tr>
                                 <th class="text-center table-title"
@@ -146,12 +146,12 @@
                             </thead>
                             <tbody>
                             <loader v-if="options.loader" :columns="options.columns"/>
+<!--                            @contextmenu.prevent="openAction(row_index)"-->
+<!--                            @click="closeAction"-->
                             <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
                                 <td class="text-center"
                                     v-for="(column, column_index) in options.columns"
                                     v-if="column.isVisible"
-                                    @contextmenu.prevent="openAction(row_index)"
-                                    @click="closeAction"
                                     :key="column_index">
                                     <right-button-action
                                         :value="row.actions"
@@ -194,6 +194,7 @@
                     </div>
                 </div>
             </div>
+
             <div class="row row-pagination" v-if="options.loader === false">
                 <div class="col-sm-12 col-md-12">
                     <nav aria-label="Page navigation example">
@@ -240,11 +241,36 @@
                     </nav>
                 </div>
             </div>
+
         </template>
+
+        <div class="dropdown-menu text-left" id="dialog-box" style="position: absolute; transform: translate3d(-24px, 25px, 0px); top: 0px; left: 0px; will-change: transform;" x-placement="bottom-start">
+            Some of drop down
+        </div>
+
     </div>
 </template>
 
 <script>
+$(document).on('contextmenu', '#app-table tr', function (event) {
+    return false;
+});
+
+$(document).on('click', 'body', function (event) {
+    if(event.target.id !== 'dialog-box'){
+        $("#dialog-box").removeClass('show')
+    }
+});
+
+$(document).on('contextmenu', '#app-table tr', function (e) {
+    let htmldata = $(this).find('.dropdown-menu-right').html();
+    $("#dialog-box").html(htmldata);
+    $("#dialog-box").css({"left":e.pageX-210, 'top':e.pageY-100});
+    $("#dialog-box").toggleClass('show');
+    return false;
+});
+
+
 export default {
     name: "App-Datatable",
     props: ["options", "selectedItemForSubmission", "dialog"],

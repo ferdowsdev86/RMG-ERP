@@ -787,7 +787,6 @@ export default {
             this.consumption_total_pi = 0;
             this.pi_total = 0;
             this.pi_length = 0;
-            console.log(this.amendMentData.amendData);
             Object.values(this.amendMentData.amendData).forEach((val) => {
                 Object.values(val.details).forEach((item) => {
                     this.consumption_total_pi = parseFloat(parseFloat(this.consumption_total_pi) + parseFloat(item.consumption));
@@ -887,17 +886,17 @@ export default {
 
         selectedPIItem() {
             if (this.checkedItems.length == this.piData.length) {
-                document.getElementById("item-check-pi").checked = true;
+                this.pi_all_check = true;
             } else {
-                document.getElementById("item-check-pi").checked = false;
+                this.pi_all_check = false;
             }
         },
 
         selectedFocItem() {
             if (this.checkedItems.length == this.foc_data.length) {
-                document.getElementById("item-check-foc").checked = true;
+                this.foc_all_check = true;
             } else {
-                document.getElementById("item-check-foc").checked = false;
+                this.foc_all_check = false;
             }
         },
     },

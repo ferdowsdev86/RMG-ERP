@@ -173,7 +173,7 @@
                                                                 <td style="width: 40%;">{{ fabricInputs.b_shortname }}</td>
 
                                                                 <td style="width: 25%;"><b>Date</b></td>
-                                                                <td style="width: 25%;"><input type="date" class="form-control" v-model="fabricInputs.inspection_date" /></td>
+                                                                <td style="width: 25%;"><input type="date" class="form-control" v-model="fabricInputs.defect_instruction_point_date" /></td>
                                                             </tr>
                                                             <tr>
                                                                 <td><b>Style No.</b></td>
@@ -396,7 +396,7 @@
                                                         <td style="width: 40%;">{{ viewData.b_shortname }}</td>
 
                                                         <td style="width: 25%;"><b>Date</b></td>
-                                                        <td style="width: 25%;">{{ viewData.inspection_date }}</td>
+                                                        <td style="width: 25%;">{{ viewData.defect_instruction_point_date }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td><b>Style No.</b></td>

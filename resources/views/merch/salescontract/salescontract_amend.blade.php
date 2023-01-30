@@ -576,10 +576,10 @@ function check_all() {
             var brand = $.trim($('#brandSearch').val().toLowerCase());
             var season = $.trim($('#seasonSearch').val().toLowerCase());
             var delivery = $.trim($('#deliverySearch').val().toLowerCase());
-
+            var createdBy = $.trim($('#createdBySearch').val().toLowerCase());
             $('#orderListTable tr').removeAttr('class');
             $("#orderListTable #order_info tr").filter(function() {
-                $(this).toggle($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1);
+                $(this).toggle($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1 && $(this).find("td:eq(6)").text().toLowerCase().indexOf(createdBy) > -1);
 
                 // if($(this).text().toLowerCase().indexOf(orderNo) > -1) {
                 //     $(this).attr('class','add');
@@ -591,7 +591,7 @@ function check_all() {
                 //         $('#checkAll').prop('checked', false);
                 //     }
                 // }
-                if($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1) {
+                if($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1  && $(this).find("td:eq(6)").text().toLowerCase().indexOf(createdBy) > -1) {
 
                     $(this).attr('class','add');
                     var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;

@@ -33,6 +33,7 @@ class FabricInspectionController extends Controller
         ->orderBy('stl_id', 'desc')
         ->get();
 
+        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->get();
         $data['color'] = material_color_by_id();
         $data['buyers'] = DB::table('mr_buyer')->select('b_name','b_id')->get();
         $data['suppliers'] = DB::table('mr_supplier')->select('sup_name','sup_id')->get();
@@ -185,7 +186,8 @@ class FabricInspectionController extends Controller
                 "shrinkage_width" => $request->shrinkage_width,
                 "shrinkage_group" => $request->shrinkage_group,
                 "shade" => $request->shade,
-                "remarks" => $request->remarks
+                "remarks" => $request->remarks,
+                "after_clr_id" => $request->after_clr_id
             ]);
             $data['type'] = 'success';
             $data['message'] = 'Successfully Updated inspection';
@@ -271,12 +273,11 @@ class FabricInspectionController extends Controller
 
             $inspectionFabric = InspectionFabric::findOrFail($id);
             $inspectionFabric->stl_id = $request->stl_id;
+            $inspectionFabric->po_id = $request->po_id;
             $inspectionFabric->save();
+            $inspectionFabric->stl_no = $stl_no->stl_no;
 
-            $inspectionFabricReturnData =InspectionFabric::findOrFail($id);
-            $inspectionFabricReturnData->stl_no = $stl_no->stl_no;
-
-            $data['value'] = $inspectionFabricReturnData;
+            $data['value'] = $inspectionFabric;
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
            

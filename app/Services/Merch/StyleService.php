@@ -918,18 +918,18 @@ class StyleService
                             WHEN b.b_shortname = 'SANMAR' THEN 'SMR'
                             WHEN b.b_shortname = 'JAAGO' THEN 'JGO'
                             WHEN b.b_shortname = 'Arav' THEN 'ArF'
-                             ELSE b.b_shortname END AS BYR"), 'a.stl_description as STL_DSC', 'a.stl_smv as SMV', 'd.se_name as SESS', 'a.created_at as INPUTDT','a.local_agent as AGENT_ID','u.cm as CM','u.wash_cm as WSH')
+                             ELSE b.b_shortname END AS BYR"), 'a.stl_description as STL_DSC', 'a.stl_smv as SMV', 'd.se_name as SESS', 'a.created_at as INPUTDT','a.local_agent as AGENT_ID','u.wash_cm as WSH', 'us.cm as CM')
                 ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
                 ->join('mr_season as d', 'a.mr_season_se_id', '=', 'd.se_id')
                 ->leftjoin('v_style_other_cost as u','u.mr_style_stl_id', '=','a.stl_id')
-                // ->leftjoin('mr_stl_bom_other_costing as us','us.mr_style_stl_id', '=','a.stl_id')
+                ->leftjoin('mr_stl_bom_other_costing as us','us.mr_style_stl_id', '=','a.stl_id')
                 // ->whereIn('a.stl_id', $stlId)
                 // ->where('a.costing_status', 1)
                 // ->whereNull('us.cm')
-                // ->orWhere('us.cm', 0)
+                ->where('us.cm', '>', 0)
                 ->orderBy('a.stl_id','asc')
                 ->get();
-            dd($getStyle);
+            // dd($getStyle);
             // dd(collect($getStyle)->pluck('ERP_ID'));
             // dd(collect($getStyle)->pluck('ERP_ID')->all());
             $brand = brand_by_id();
@@ -947,10 +947,10 @@ class StyleService
             $oracleStyle = $oracleDB
                 ->table('style_information')
                 ->whereNotNull('erp_id')
-                // ->whereNull('cm')
+                ->whereNull('cm')
                 ->get()
                 ->keyBy('erp_id');
-            dd($oracleStyle);
+            // dd($oracleStyle);
             $getSew = $oracleDB
             ->table('SEW_OPERATION')
             ->get()
@@ -960,8 +960,8 @@ class StyleService
             $updated = [];
             $created = [];
             // dd('hi');
-            foreach ($getStyles as $getStyle) {
-                foreach ($getStyle as $key => $style) {
+            foreach ($getStyles as $getStl) {
+                foreach ($getStl as $key => $style) {
                     $newStyle[] = $style;
                     $style->PRODUCT_ID = str_pad(($style->PRODUCT_ID), 3, "80", STR_PAD_LEFT);
                     if($style->BRAND != ''){
@@ -981,14 +981,13 @@ class StyleService
                         }*/
                     }elseif(isset($oracleStyle[$style->ERP_ID])){
                         $style = (array)$style;
-                        // $updated[] = $style['ERP_ID'];
+                        $updated[] = $style['ERP_ID'];
                         // $oracleDB->table('style_information')
                         //     ->where(['ERP_ID' => $style['ERP_ID']])
                         //     ->update([
-                        //         'GENDER' => $style['GENDER'],
-                        //         'BRAND' => $style['BRAND']
+                        //         'CM' => $style['CM']
                         //     ]);
-                        $sewOpr = $stlOpr[$style['ERP_ID']]??'';
+                        /*$sewOpr = $stlOpr[$style['ERP_ID']]??'';
                         if($sewOpr != ''){
                             // dd($sewOpr);
                             $checkSew = $sewOpr->whereIn('mr_operation_opr_id', [1,2,3,4,5,9,10,11,12,14,15])->pluck('mr_style_stl_id')->count();
@@ -1004,11 +1003,11 @@ class StyleService
                                 // dd($style['ERP_ID'], $checkSew);
                                 $this->sewOprStore($oracleDB,$sewOpr,$style['SMV'], $oracleStyle[$style['ERP_ID']]->auto_code, $getSew, $style['ERP_ID']);
                             }
-                        }
+                        }*/
                     }
                 }
             }
-            // dd($created, $updated);
+            dd($created, $updated);
             return "success";
         } catch (\Exception $e) {
             dd($e->getMessage());

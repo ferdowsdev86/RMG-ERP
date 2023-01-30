@@ -248,6 +248,12 @@
 
                             <div class="row">
                                 <div class="col-3">
+                                    <div class="form-group has-float-label select-search-group" style="margin-bottom: 0px;">
+                                        <v-select v-model="fields.after_clr_id"  :options=" Object.values(attributes.color)" label="clr_name" :reduce="(clr) => clr.clr_id" placeholder="After Color" id="after_color"></v-select>
+                                        <label for="after_color">After Color</label>
+                                    </div>
+                                </div>
+                                <div class="col-3">
                                     <div class="form-group has-float-label " style="margin-bottom: 0px;">
                                         <input type="text" class="form-control" id="shrinkage_group" v-model="fields.shrinkage_group" placeholder="Shrinkage Group" autocomplete="off"  />
                                         <label for="shrinkage_group">Shrinkage Group</label>
@@ -259,7 +265,7 @@
                                         <label for="shade">Shade</label>
                                     </div>
                                 </div>
-                                <div class="col-6">
+                                <div class="col-3">
                                     <div class="form-group has-float-label " style="margin-bottom: 0px;">
                                         <input type="text" class="form-control" id="remarks" v-model="fields.remarks" placeholder="Remarks" autocomplete="off"  />
                                         <label for="remarks">Remarks</label>
@@ -316,7 +322,7 @@
                             <hr>
 
                             <div class="row">
-                                <div class="col-12">
+                                <div class="col-6">
                                     <div class="form-group has-float-label select-search-group">
                                         <v-select
                                             v-model="style_info.stl_id"
@@ -326,6 +332,12 @@
                                             placeholder="Choose Style..."
                                         ></v-select>
                                         <label for="style">Style</label>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group has-float-label select-search-group">
+                                        <v-select v-model="style_info.po_id"  :options="attributes.po_list" label="po_no" :reduce="(po) => po.po_id" placeholder="Choose PO..."></v-select>
+                                        <label for="po_no">PO No.</label>
                                     </div>
                                 </div>
                             </div>
@@ -367,7 +379,8 @@
                 package_qty:"",
                 style_info:{
                    fab_inspection_id:'',
-                   stl_id:''
+                   stl_id:'',
+                   po_id:''
                 },
                 inv_no:"",
                 headers: [
@@ -634,12 +647,14 @@
                this.style_info={
                    fab_inspection_id:'',
                    stl_id:'',
+                   po_id:'',
                    index:''
                      },
 
                 this.fields = item;
                 this.style_info.fab_inspection_id = item.id;
                 this.style_info.stl_id = item.stl_id;
+                this.style_info.po_id = item.po_id;
                 this.style_info.index = key;
                
 
@@ -741,6 +756,7 @@
                         if (response.data.status === true) {
                             console.log(response.data.value);
                             this.filteredData[k].stl_id = response.data.value.stl_id;
+                            this.filteredData[k].po_id = response.data.value.po_id;
                             this.filteredData[k].stl_no  = response.data.value.stl_no ;
                             $("#inspectionStyleDialog").modal('hide');
                         }

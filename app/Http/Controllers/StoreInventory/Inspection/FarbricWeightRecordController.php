@@ -90,7 +90,6 @@ class FarbricWeightRecordController extends Controller
             $inspection_fabrics = DB::table('mbm_store_inventory.st_inspection_fabric as f')
             ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
             ->leftJoin('mbm_store_inventory.gate_in AS g', 'm.gi_id', 'g.id')
-            ->leftJoin('mbm_store_inventory.fabric_inspection_report_subsidiary as fsub', 'f.inspection_id', 'fsub.inspection_id')
             ->leftJoin('mr_style AS s', 'g.mr_style_stl_id', 's.stl_id')
             ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
             ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
@@ -105,28 +104,32 @@ class FarbricWeightRecordController extends Controller
             'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
             'm.qty','um.measurement_short_name as uom','g.total_receive_qty','f.comment',
             'f.inspection_id','f.inspection_date',
-            'fsub.selvedge_center_shading_roll_check',
-            'fsub.selvedge_center_shading_defective_roll',
-            'fsub.running_shading_defective_roll',
-            'fsub.running_shading_roll_check',
-            'fsub.print_check_bowing_defective_roll',
-            'fsub.print_check_bowing_roll_check',
-            'fsub.selvedge_wavy_defective_roll',
-            'fsub.selvedge_wavy_roll_check',
-            
+            'f.weight_record_prepared_by',
+            'f.weight_record_date',
+            'f.fab_weight'
            )
             ->where('g.challan_no',$challanNo)
             ->first();
 
             $rollDatalist = DB::table('mbm_store_inventory.st_inspection_fabric')
+            ->select('id',
+            'inspection_id',
+            'roll_no',
+            'fabric_length',
+            'declaration_weight',
+            'physical_weight',
+            'weight',
+            'fab_weight',
+            'weight_remarks',
+            'weight_record_date',
+            'weight_record_prepared_by',
+            )
             ->where('inspection_id',$inspection_fabrics->inspection_id)
             ->get();
-           
-            $inspection_fabrics->rollDatalist = $rollDatalist;
-            
-
+         
             if($inspection_fabrics)
             {
+                $inspection_fabrics->rollDatalist = $rollDatalist;
                 $data['inspection_fabrics'] = $inspection_fabrics;
                 $data['type'] = 'success';
             }else{
@@ -160,28 +163,19 @@ class FarbricWeightRecordController extends Controller
         //
         $data['type'] = 'error';
         DB::beginTransaction();
+       
         try {
-          
-           $inspectionFabric = InspectionFabric::findOrFail($request->id);
-           $inspectionFabric->relaxation_time = $request->relaxation_time;
-           $inspectionFabric->running_shading = $request->running_shading;
-           $inspectionFabric->selvedge_wavy = $request->selvedge_wavy;
-           $inspectionFabric->shade_color = $request->shade_color;
-           $inspectionFabric->print_check_bowing = $request->print_check_bowing;
-           $inspectionFabric->selvedge_center_shading = $request->selvedge_center_shading;
-           $inspectionFabric->selvedge_wavy_remarks = $request->selvedge_wavy_remarks;
-           $inspectionFabric->shade_color_remarks = $request->shade_color_remarks;
-           $inspectionFabric->print_check_bowing_remarks = $request->print_check_bowing_remarks;
-           $inspectionFabric->running_shading_remarks = $request->running_shading_remarks;
-           $inspectionFabric->selvedge_center_shading_remarks = $request->selvedge_center_shading_remarks;
+            foreach($request->rollDatalist as $val)
+            {
+           $inspectionFabric = InspectionFabric::findOrFail($val['id']);
+           $inspectionFabric->declaration_weight = $val['declaration_weight'];
+           $inspectionFabric->physical_weight = $val['physical_weight'];
+           $inspectionFabric->weight = $val['weight'];
+           $inspectionFabric->weight_remarks = $val['weight_remarks'];
+           $inspectionFabric->fab_weight = $request->fab_weight;
+           $inspectionFabric->weight_record_date = $request->weight_record_date;
+           $inspectionFabric->weight_record_prepared_by = $request->weight_record_prepared_by;
            $inspectionFabric->save();
-
-           foreach($request->defect_points as $val)
-           {
-           $inspectionFabricDefect = InspectionFabricDefect::findOrFail($val['fabric_defect_id']);
-           $inspectionFabricDefect->solution = $val['solution'];
-           $inspectionFabricDefect->save();
-
            }
            $data['type'] = 'success';
            $data['message'] = 'Insert Successfully';

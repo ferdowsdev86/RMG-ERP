@@ -1313,7 +1313,7 @@ export default {
     },
 };
 </script>
-<style >
+<style scoped>
 .consignment-delivery-date {
     background-color: #ceebee;
 }

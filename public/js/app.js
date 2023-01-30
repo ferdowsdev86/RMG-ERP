@@ -175864,18 +175864,7 @@ var render = function render() {
     }
   }, [_vm._v("\n                                    Last "), _c("i", {
     staticClass: "las la-angle-double-right"
-  })])])], 2)])])]) : _vm._e()], _vm._v(" "), _c("ki-context", {
-    ref: "kiContext",
-    attrs: {
-      minWidth: "1em",
-      maxWidth: "15em",
-      backgroundColor: "#fbfbfb",
-      fontSize: "15px",
-      textColor: "#35495e",
-      iconColor: "#41b883",
-      borderRadius: "0.1"
-    }
-  })], 2);
+  })])])], 2)])])]) : _vm._e()]], 2);
 };
 var staticRenderFns = [function () {
   var _vm = this,

@@ -235,11 +235,16 @@ class ReportBuilderController extends Controller
                 $result['data']     = $data;
                 $result['input']    = $input;
                 if (isset($input['pdf']) && $input['pdf'] == 'true'){
-                    $filename = $input['monitoring_type'];
-                    return view('commercial.reports.consignment_monitoring_report_pdf', $result);
+                    $filename = ($input['monitoring_type'] == 'depz_wise_report' ? 'epz_wise_report' : $input['monitoring_type']);
                     $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('commercial.reports.consignment_monitoring_report_pdf', $result)
                         ->setPaper('a4', 'landscape');
+
+//                    return $pdf->stream($filename.'.pdf');
                     return $pdf->download($filename.'.pdf');
+
+                }else if (isset($input['print']) && $input['print'] == 'true'){
+
+                    return view('commercial.reports.consignment_monitoring_report_print', $result);
 
                 }else if (isset($input['export']) && $input['export'] == 'excel'){
                     $filename = $input['monitoring_type'];

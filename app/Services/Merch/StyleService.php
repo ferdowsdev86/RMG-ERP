@@ -875,7 +875,7 @@ class StyleService
                 ->table('style_information')
                 ->where(['ERP_ID' => $style['ERP_ID']])
                 ->update($style);
-                $style['AUTO_CODE'] = $check->AUTO_CODE;
+                $style['AUTO_CODE'] = $check->auto_code;
             }else{
                 $style['AUTO_CODE'] = $this->getAutoCodeFromOracle();
                 DB::connection('oracle')

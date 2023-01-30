@@ -943,6 +943,7 @@ class ReportBuilderController extends Controller
                 'cbm' => $import_data->cubic_measurement,
                 'weight' => $import_data->weight,
                 'document_dispatch' => $import_data->document_dsp,
+                'delivery_date' => $import_data->delivery
             ];
             array_push($buyer_ids, $buyer_id);
         }

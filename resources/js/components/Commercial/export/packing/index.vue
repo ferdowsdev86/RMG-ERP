@@ -5,143 +5,75 @@
                 <div class="row">
                     <div class="col-3">
                         <div class="form-group has-required has-float-label">
-                            <v-select
-                                id="unit"
-                                class="select-data"
-                                v-model="inputField.unit"
-                                :options="Object.values(resultData.unit)"
-                                label="hr_unit_short_name"
-                                :reduce="
+                            <v-select id="unit" class="select-data" v-model="inputField.unit"
+                                :options="Object.values(resultData.unit)" label="hr_unit_short_name" :reduce="
                                     (hr_unit_short_name) =>
                                         hr_unit_short_name.hr_unit_id
-                                "
-                                placeholder="Select Unit..."
-                            ></v-select>
+                                " placeholder="Select Unit..."></v-select>
                             <label for="unit">Unit</label>
                         </div>
                         <div class="form-group has-float-label">
-                            <v-select
-                                class="select-data"
-                                v-model="inputField.packing_type"
-                                :options="[
-                                    { label: 'Initial', value: 1 },
-                                    { label: 'Shortage', value: 2 },
-                                    { label: 'All', value: 3 },
-                                ]"
-                                label="label"
-                                :reduce="(label) => label.value"
-                                placeholder="Choose Packing Type..."
-                            ></v-select>
+                            <v-select class="select-data" v-model="inputField.packing_type" :options="[
+                                { label: 'Initial', value: 1 },
+                                { label: 'Shortage', value: 2 },
+                                { label: 'All', value: 3 },
+                            ]" label="label" :reduce="(label) => label.value"
+                                placeholder="Choose Packing Type..."></v-select>
 
                             <label for="packing_type">Packing Type</label>
                         </div>
                     </div>
                     <div class="col-3">
                         <div class="form-group has-required has-float-label">
-                            <v-select
-                                id="buyer"
-                                class="select-data"
-                                v-model="inputField.buyer"
-                                :options="Object.values(resultData.buyer)"
-                                label="b_name"
-                                :reduce="(b_name) => b_name.b_id"
-                                placeholder="Select Buyer..."
-                            ></v-select>
+                            <v-select id="buyer" class="select-data" v-model="inputField.buyer"
+                                :options="Object.values(resultData.buyer)" label="b_name"
+                                :reduce="(b_name) => b_name.b_id" placeholder="Select Buyer..."></v-select>
                             <label for="buyer">Buyer</label>
                         </div>
                     </div>
                     <div class="col-3">
-                        <div
-                            class="d-flex"
-                            style="
+                        <div class="d-flex" style="
                                 justify-content: space-evenly;
                                 margin-top: 5px;
-                            "
-                        >
+                            ">
                             <div class="custom-control custom-radio">
-                                <input
-                                    type="radio"
-                                    id="form-week"
-                                    class="date_type custom-control-input"
-                                    v-model="inputField.date_type"
-                                    value="week"
-                                    checked
-                                />
-                                <label
-                                    class="custom-control-label cursor-pointer"
-                                    for="form-week"
-                                >
+                                <input type="radio" id="form-week" class="date_type custom-control-input"
+                                    v-model="inputField.date_type" value="week" checked />
+                                <label class="custom-control-label cursor-pointer" for="form-week">
                                     Week
                                 </label>
                             </div>
 
                             <div class="custom-control custom-radio">
-                                <input
-                                    type="radio"
-                                    id="form-range"
-                                    class="date_type custom-control-input"
-                                    v-model="inputField.date_type"
-                                    value="range"
-                                />
-                                <label
-                                    class="custom-control-label cursor-pointer"
-                                    for="form-range"
-                                >
+                                <input type="radio" id="form-range" class="date_type custom-control-input"
+                                    v-model="inputField.date_type" value="range" />
+                                <label class="custom-control-label cursor-pointer" for="form-range">
                                     Range
                                 </label>
                             </div>
                         </div>
                     </div>
                     <div class="col-3">
-                        <div
-                            class="form-group has-required has-float-label"
-                            v-if="inputField.date_type === 'week'"
-                        >
-                            <input
-                                type="week"
-                                id="week"
-                                v-model="inputField.week"
-                                placeholder="Enter week"
-                                required="required"
-                                autocomplete="off"
-                                class="form-control"
-                            />
+                        <div class="form-group has-required has-float-label" v-if="inputField.date_type === 'week'">
+                            <input type="week" id="week" v-model="inputField.week" placeholder="Enter week"
+                                required="required" autocomplete="off" class="form-control" />
                             <label for="week">Week</label>
                         </div>
-                        <div
-                            id="range-form"
-                            v-if="inputField.date_type === 'range'"
-                        >
+                        <div id="range-form" v-if="inputField.date_type === 'range'">
                             <div class="row">
                                 <div class="col-6" style="padding-right: 2px">
-                                    <div
-                                        class="form-group has-required has-float-label"
-                                    >
-                                        <input
-                                            type="date"
-                                            v-model="inputField.from_date"
-                                            @change="setFromDate"
-                                            class="report_date datepicker form-control"
-                                            id="from_date"
-                                            placeholder="Y-m-d"
-                                            autocomplete="off"
-                                        />
+                                    <div class="form-group has-required has-float-label">
+                                        <input type="date" v-model="inputField.from_date" @change="setFromDate"
+                                            class="report_date datepicker form-control" id="from_date"
+                                            placeholder="Y-m-d" autocomplete="off" />
                                         <label for="from_date">From Date</label>
                                     </div>
                                 </div>
                                 <div class="col-6" style="padding-left: 2px">
-                                    <div
-                                        class="form-group has-required has-float-label"
-                                    >
-                                        <input
-                                            type="date"
-                                            v-model="inputField.to_date"
-                                            @change="setToDate"
-                                            class="report_date datepicker form-control"
-                                            id="to_date"
-                                            placeholder="Y-m-d"
-                                            autocomplete="off"
-                                        />
+                                    <div class="form-group has-required has-float-label">
+                                        <input type="date" v-model="inputField.to_date" @change="setToDate"
+                                            class="report_date datepicker form-control" id="to_date" placeholder="Y-m-d"
+                                            autocomplete="off" />
                                         <label for="to_date">To Date</label>
                                     </div>
                                 </div>
@@ -150,11 +82,7 @@
                         <div class="row m-0">
                             <div class="col p-0">
                                 <div class="form-group text-center pull-right">
-                                    <button
-                                        type="button"
-                                        class="btn btn-success"
-                                        @click="generate"
-                                    >
+                                    <button type="button" class="btn btn-success" @click="generate">
                                         <i class="fa fa-search"></i> Generate
                                     </button>
                                 </div>
@@ -169,23 +97,14 @@
                 <div class="row">
                     <div class="col-12">
                         <div class="panel-heading p-0">
-                            <div
-                                class="d-flex justify-content-between"
-                                style="align-items: center; padding-bottom: 5px"
-                            >
+                            <div class="d-flex justify-content-between"
+                                style="align-items: center; padding-bottom: 5px">
                                 <div>
                                     <h6>Po List</h6>
                                 </div>
                                 <div>
-                                    <input
-                                        v-model="filter_po_no"
-                                        type="text"
-                                        name="filter"
-                                        id="filter_po_no"
-                                        class="form-control"
-                                        autocomplete="off"
-                                        placeholder="Filter Po No"
-                                    />
+                                    <input v-model="filter_po_no" type="text" name="filter" id="filter_po_no"
+                                        class="form-control" autocomplete="off" placeholder="Filter Po No" />
                                 </div>
                             </div>
                         </div>
@@ -194,9 +113,7 @@
                                 <div class="col">
                                     <div class="panel">
                                         <div class="panel-body pt-5">
-                                            <div
-                                                class="pageload report-section-fixed"
-                                            >
+                                            <div class="pageload report-section-fixed">
                                                 <div class="animationLoading">
                                                     <div id="container-loader">
                                                         <div id="one"></div>
@@ -212,23 +129,13 @@
                                     </div>
                                 </div>
                             </div>
-                            <div
-                                v-else
-                                class="table-responsive"
-                                style="max-height: calc(100vh - 450px)"
-                            >
-                                <table
-                                    class="table table-sm table-bordered table-hover"
-                                    style="display: table"
-                                >
+                            <div v-else class="table-responsive" style="max-height: calc(100vh - 450px)">
+                                <table class="table table-sm table-bordered table-hover" style="display: table">
                                     <thead>
-                                        <tr
-                                            class="sticky-top"
-                                            style="
+                                        <tr class="sticky-top" style="
                                                 background: aliceblue;
                                                 z-index: 0;
-                                            "
-                                        >
+                                            ">
                                             <th scope="col">Po NO</th>
                                             <th scope="col">Order Code</th>
                                             <th scope="col" style="width: 95px">
@@ -241,6 +148,7 @@
                                                 Po Delivery Date
                                             </th>
                                             <th scope="col">Po Qty</th>
+                                            <th>Pre Packing Qty</th>
                                             <th scope="col">
                                                 Final Qty
                                                 <i class="fa fa-plus"></i>
@@ -250,19 +158,13 @@
                                     </thead>
                                     <tbody>
                                         <tr v-if="po_data.length == 0">
-                                            <td
-                                                colspan="9"
-                                                style="text-align: center"
-                                            >
-                                                No Po Found
+                                            <td colspan="10" style="text-align: center">
+                                                No PO Found
                                             </td>
                                         </tr>
-                                        <tr
-                                            v-for="(
+                                        <tr v-for="(
                                                 po, index
-                                            ) in filteredPoData"
-                                            :key="index"
-                                        >
+                                            ) in filteredPoData" :key="index">
                                             <td>{{ po.po_no }}</td>
                                             <td>{{ po.order_code }}</td>
                                             <td>{{ po.stl_no }}</td>
@@ -275,24 +177,21 @@
 
                                             <td>{{ po.po_ex_fty }}</td>
                                             <td>{{ po.po_qty }}</td>
-                                            <td
-                                                @click="
-                                                    getPoSizeqty(
-                                                        po.po_id,
-                                                        index,
-                                                        po.total_packing_qty
-                                                    )
-                                                "
-                                                style="text-align: center"
-                                            >
+                                            <td>{{ po.pre_packing_qty }}</td>
+                                            <td @click="
+                                                getPoSizeqty(
+                                                    po.po_id,
+                                                    index,
+                                                    po.pre_packing_qty
+                                                )
+                                            " style="text-align: center">
                                                 <a href="#">
                                                     {{ po.total_packing_qty }}
                                                 </a>
                                             </td>
                                             <td>
                                                 {{
-                                                    po.po_qty -
-                                                    po.total_packing_qty
+                                                    po.po_qty - po.total_packing_qty - po.pre_packing_qty
                                                 }}
                                             </td>
                                         </tr>
@@ -302,20 +201,13 @@
                         </div>
                     </div>
                 </div>
-                <div
-                    class="row m-0"
-                    v-if="
-                        Object.keys(inputField.final_size_qty_and_carton_info)
-                            .length != 0
-                    "
-                >
+                <div class="row m-0" v-if="
+                    Object.keys(inputField.final_size_qty_and_carton_info)
+                        .length != 0
+                ">
                     <div class="col p-0">
                         <div class="form-group text-center pull-right">
-                            <button
-                                type="button"
-                                class="btn btn-success"
-                                @click="store"
-                            >
+                            <button type="button" class="btn btn-success" @click="store">
                                 Save
                             </button>
                         </div>
@@ -335,138 +227,82 @@
 
                     <v-card-text class="card-padding">
                         <v-container>
-                            <div
-                                class="row"
-                                v-if="
-                                    selected_po_id != null &&
-                                    inputField.po_carton_info[selected_po_id]
-                                "
-                            >
+                            <div class="row" v-if="
+                                selected_po_id != null &&
+                                inputField.po_carton_info[selected_po_id]
+                            ">
                                 <div class="col-6">
                                     <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            v-model="
-                                                inputField.po_carton_info[
-                                                    selected_po_id
-                                                ].carton_qty
-                                            "
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
-                                        <label for="carton_qty"
-                                            >Carton Qty</label
-                                        >
+                                        <input type="number" v-model="
+                                            inputField.po_carton_info[
+                                                selected_po_id
+                                            ].carton_qty
+                                        " class="form-control" autocomplete="off" />
+                                        <label for="carton_qty">Carton Qty</label>
                                     </div>
                                     <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            v-model="
-                                                inputField.po_carton_info[
-                                                    selected_po_id
-                                                ].cbm
-                                            "
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
+                                        <input type="number" v-model="
+                                            inputField.po_carton_info[
+                                                selected_po_id
+                                            ].cbm
+                                        " class="form-control" autocomplete="off" />
                                         <label for="cbm">CBM</label>
                                     </div>
                                     <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            v-model="
-                                                inputField.po_carton_info[
-                                                    selected_po_id
-                                                ].net_weight
-                                            "
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
-                                        <label for="net_weight"
-                                            >Net Weight</label
-                                        >
+                                        <input type="number" v-model="
+                                            inputField.po_carton_info[
+                                                selected_po_id
+                                            ].net_weight
+                                        " class="form-control" autocomplete="off" />
+                                        <label for="net_weight">Net Weight</label>
                                     </div>
                                 </div>
                                 <div class="col-6">
                                     <div class="form-group has-float-label">
-                                        <input
-                                            type="text"
-                                            v-model="
-                                                inputField.po_carton_info[
-                                                    selected_po_id
-                                                ].carton_size
-                                            "
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
-                                        <label for="carton_size"
-                                            >Carton Size</label
-                                        >
+                                        <input type="text" v-model="
+                                            inputField.po_carton_info[
+                                                selected_po_id
+                                            ].carton_size
+                                        " class="form-control" autocomplete="off" />
+                                        <label for="carton_size">Carton Size</label>
                                     </div>
                                     <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            v-model="
-                                                inputField.po_carton_info[
-                                                    selected_po_id
-                                                ].gross_weight
-                                            "
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
-                                        <label for="gross_weight"
-                                            >Gross Weight</label
-                                        >
+                                        <input type="number" v-model="
+                                            inputField.po_carton_info[
+                                                selected_po_id
+                                            ].gross_weight
+                                        " class="form-control" autocomplete="off" />
+                                        <label for="gross_weight">Gross Weight</label>
                                     </div>
                                     <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            v-model="
-                                                inputField.po_carton_info[
-                                                    selected_po_id
-                                                ].net_net_weight
-                                            "
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
-                                        <label for="net_net_weight"
-                                            >Net Net Weight</label
-                                        >
+                                        <input type="number" v-model="
+                                            inputField.po_carton_info[
+                                                selected_po_id
+                                            ].net_net_weight
+                                        " class="form-control" autocomplete="off" />
+                                        <label for="net_net_weight">Net Net Weight</label>
                                     </div>
                                 </div>
                             </div>
                             <div class="table-responsive" style="height: 245px">
-                                <table
-                                    class="table table-sm table-bordered table-hover"
-                                    style="display: table"
-                                >
+                                <table class="table table-sm table-bordered table-hover" style="display: table">
                                     <thead>
                                         <tr>
                                             <th scope="col">Size</th>
                                             <th scope="col">Qty</th>
-                                            <th
-                                                v-if="
-                                                    previous_packing_qty_column
-                                                "
-                                                scope="col"
-                                                style="width: 82px"
-                                            >
+                                            <th v-if="
+                                                previous_packing_qty_column
+                                            " scope="col" style="width: 82px">
                                                 Previous Packing Qty
                                             </th>
-                                            <th
-                                                scope="col"
-                                                style="width: 100px"
-                                            >
+                                            <th scope="col" style="width: 100px">
                                                 Packing Qty
                                             </th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr
-                                            v-for="(item, key) in inputField
-                                                .po_size_qty[selected_po_id]"
-                                            :key="key"
-                                        >
+                                        <tr v-for="(item, key) in inputField
+                                        .po_size_qty[selected_po_id]" :key="key">
                                             <td>
                                                 {{
                                                     item.mr_product_pallete_name
@@ -474,25 +310,19 @@
                                             </td>
 
                                             <td>{{ item.qty }}</td>
-                                            <td
-                                                v-if="
-                                                    previous_packing_qty_column
-                                                "
-                                            >
+                                            <td v-if="
+                                                previous_packing_qty_column
+                                            ">
                                                 {{ item.previous_packing_qty }}
                                             </td>
                                             <td>
-                                                <input
-                                                    type="number"
-                                                    v-model="item.packing_qty"
-                                                    style="
+                                                <input type="number" v-model="item.packing_qty" style="
                                                         width: 100%;
                                                         border: 1px solid
                                                             cadetblue;
                                                         border-radius: 5px;
                                                         text-align: center;
-                                                    "
-                                                />
+                                                    " />
                                             </td>
                                         </tr>
                                     </tbody>
@@ -502,18 +332,10 @@
                     </v-card-text>
                     <v-card-actions>
                         <v-spacer></v-spacer>
-                        <v-btn
-                            color="blue darken-1"
-                            text
-                            @click="all_dialog = false"
-                        >
+                        <v-btn color="blue darken-1" text @click="all_dialog = false">
                             Close
                         </v-btn>
-                        <v-btn
-                            color="blue darken-1"
-                            @click="done"
-                            style="color: white"
-                        >
+                        <v-btn color="blue darken-1" @click="done" style="color: white">
                             Done
                         </v-btn>
                     </v-card-actions>
@@ -531,224 +353,124 @@
 
                     <v-card-text class="card-padding">
                         <v-container>
-                            <div
-                                class="row"
-                                v-if="
-                                    selected_po_id != null &&
-                                    inputField.po_carton_info[selected_po_id]
-                                "
-                            >
+                            <div class="row" v-if="
+                                selected_po_id != null &&
+                                inputField.po_carton_info[selected_po_id]
+                            ">
                                 <div class="col-6">
                                     <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            readonly="readonly"
-                                            v-model="
-                                                inputField.po_carton_info[
-                                                    selected_po_id
-                                                ].carton_qty
-                                            "
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
-                                        <label for="carton_qty"
-                                            >Carton Qty</label
-                                        >
+                                        <input type="number" readonly="readonly" v-model="
+                                            inputField.po_carton_info[
+                                                selected_po_id
+                                            ].carton_qty
+                                        " class="form-control" autocomplete="off" />
+                                        <label for="carton_qty">Carton Qty</label>
                                     </div>
                                     <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            readonly="readonly"
-                                            v-model="
-                                                inputField.po_carton_info[
-                                                    selected_po_id
-                                                ].net_weight
-                                            "
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
-                                        <label for="net_weight"
-                                            >Net Weight</label
-                                        >
+                                        <input type="number" readonly="readonly" v-model="
+                                            inputField.po_carton_info[
+                                                selected_po_id
+                                            ].net_weight
+                                        " class="form-control" autocomplete="off" />
+                                        <label for="net_weight">Net Weight</label>
                                     </div>
                                     <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            v-model="
-                                                inputField.po_carton_info[
-                                                    selected_po_id
-                                                ].cbm
-                                            "
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
+                                        <input type="number" v-model="
+                                            inputField.po_carton_info[
+                                                selected_po_id
+                                            ].cbm
+                                        " class="form-control" autocomplete="off" />
                                         <label for="cbm">CBM</label>
                                     </div>
 
                                     <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            id="carton_weight"
-                                            v-model="
-                                                inputField.po_carton_info[
-                                                    selected_po_id
-                                                ].carton_weight
-                                            "
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
-                                        <label for="carton_weight"
-                                            >Carton Weight</label
-                                        >
+                                        <input type="number" id="carton_weight" v-model="
+                                            inputField.po_carton_info[
+                                                selected_po_id
+                                            ].carton_weight
+                                        " class="form-control" autocomplete="off" />
+                                        <label for="carton_weight">Carton Weight</label>
                                     </div>
                                 </div>
                                 <div class="col-6">
                                     <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            readonly="readonly"
-                                            v-model="
-                                                inputField.po_carton_info[
-                                                    selected_po_id
-                                                ].gross_weight
-                                            "
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
-                                        <label for="gross_weight"
-                                            >Gross Weight</label
-                                        >
+                                        <input type="number" readonly="readonly" v-model="
+                                            inputField.po_carton_info[
+                                                selected_po_id
+                                            ].gross_weight
+                                        " class="form-control" autocomplete="off" />
+                                        <label for="gross_weight">Gross Weight</label>
                                     </div>
                                     <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            v-model="
-                                                inputField.po_carton_info[
-                                                    selected_po_id
-                                                ].net_net_weight
-                                            "
-                                            readonly="readonly"
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
-                                        <label for="net_net_weight"
-                                            >Net Net Weight</label
-                                        >
+                                        <input type="number" v-model="
+                                            inputField.po_carton_info[
+                                                selected_po_id
+                                            ].net_net_weight
+                                        " readonly="readonly" class="form-control" autocomplete="off" />
+                                        <label for="net_net_weight">Net Net Weight</label>
                                     </div>
                                     <div class="form-group has-float-label">
-                                        <input
-                                            type="text"
-                                            v-model="
-                                                inputField.po_carton_info[
-                                                    selected_po_id
-                                                ].carton_size
-                                            "
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
-                                        <label for="carton_size"
-                                            >Carton Size</label
-                                        >
+                                        <input type="text" v-model="
+                                            inputField.po_carton_info[
+                                                selected_po_id
+                                            ].carton_size
+                                        " class="form-control" autocomplete="off" />
+                                        <label for="carton_size">Carton Size</label>
                                     </div>
 
                                     <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            id="other_weight"
-                                            v-model="
-                                                inputField.po_carton_info[
-                                                    selected_po_id
-                                                ].other_weight
-                                            "
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
-                                        <label for="other_weight"
-                                            >Other Weight</label
-                                        >
+                                        <input type="number" id="other_weight" v-model="
+                                            inputField.po_carton_info[
+                                                selected_po_id
+                                            ].other_weight
+                                        " class="form-control" autocomplete="off" />
+                                        <label for="other_weight">Other Weight</label>
                                     </div>
                                 </div>
                             </div>
                             <div class="table-responsive" style="height: 245px">
-                                <table
-                                    class="table table-sm table-bordered table-hover"
-                                    style="display: table"
-                                >
+                                <table class="table table-sm table-bordered table-hover" style="display: table">
                                     <thead>
                                         <tr>
                                             <th scope="col">Size</th>
                                             <th scope="col">Qty</th>
-                                            <th
-                                                v-if="
-                                                    previous_packing_qty_column
-                                                "
-                                                scope="col"
-                                                style="width: 82px"
-                                            >
+                                            <th v-if="
+                                                previous_packing_qty_column
+                                            " scope="col" style="width: 82px">
                                                 Previous Packing Qty
                                             </th>
-                                            <th
-                                                scope="col"
-                                                style="width: 100px"
-                                            >
+                                            <th scope="col" style="width: 100px">
                                                 Pcs/Ctn
                                             </th>
-                                            <th
-                                                scope="col"
-                                                style="width: 100px"
-                                            >
+                                            <th scope="col" style="width: 100px">
                                                 Carton
                                             </th>
-                                            <th
-                                                scope="col"
-                                                style="width: 100px"
-                                            >
+                                            <th scope="col" style="width: 100px">
                                                 Packing Qty
                                             </th>
-                                            <th
-                                                scope="col"
-                                                style="width: 100px"
-                                            >
+                                            <th scope="col" style="width: 100px">
                                                 Balance
                                             </th>
-                                            <th
-                                                scope="col"
-                                                style="width: 100px"
-                                            >
+                                            <th scope="col" style="width: 100px">
                                                 Gross Weight
                                             </th>
-                                            <th
-                                                scope="col"
-                                                style="width: 100px"
-                                            >
+                                            <th scope="col" style="width: 100px">
                                                 Net Weight
                                             </th>
-                                            <th
-                                                scope="col"
-                                                style="width: 100px"
-                                            >
+                                            <th scope="col" style="width: 100px">
                                                 Net Net Weight
                                             </th>
-                                            <th
-                                                scope="col"
-                                                style="width: 100px"
-                                            >
+                                            <th scope="col" style="width: 100px">
                                                 Total Weight
                                             </th>
-                                            <th
-                                                scope="col"
-                                                style="width: 100px"
-                                            >
+                                            <th scope="col" style="width: 100px">
                                                 Total Net Weight
                                             </th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr
-                                            v-for="(item, key) in inputField
-                                                .po_size_qty[selected_po_id]"
-                                            :key="key"
-                                        >
+                                        <tr v-for="(item, key) in inputField
+                                        .po_size_qty[selected_po_id]" :key="key">
                                             <td>
                                                 {{
                                                     item.mr_product_pallete_name
@@ -756,60 +478,44 @@
                                             </td>
 
                                             <td>{{ item.qty }}</td>
-                                            <td
-                                                v-if="
-                                                    previous_packing_qty_column
-                                                "
-                                            >
+                                            <td v-if="
+                                                previous_packing_qty_column
+                                            ">
                                                 {{ item.previous_packing_qty }}
                                             </td>
                                             <td>
-                                                <input
-                                                    type="number"
-                                                    v-model="item.pcs_per_ctn"
-                                                    @input="
-                                                        calculate_carton_and_packing_qty(
-                                                            item
-                                                        )
-                                                    "
-                                                    style="
+                                                <input type="number" v-model="item.pcs_per_ctn" @input="
+                                                    calculate_carton_and_packing_qty(
+                                                        item
+                                                    )
+                                                " style="
                                                         width: 100%;
                                                         border: 1px solid
                                                             cadetblue;
                                                         border-radius: 5px;
                                                         text-align: center;
-                                                    "
-                                                />
+                                                    " />
                                             </td>
                                             <td>
-                                                <input
-                                                    type="number"
-                                                    v-model="item.carton"
-                                                    @input="
-                                                        calculate_packing_qty_and_balance(
-                                                            item
-                                                        )
-                                                    "
-                                                    style="
+                                                <input type="number" v-model="item.carton" @input="
+                                                    calculate_packing_qty_and_balance(
+                                                        item
+                                                    )
+                                                " style="
                                                         width: 100%;
                                                         border: 1px solid
                                                             cadetblue;
                                                         border-radius: 5px;
                                                         text-align: center;
-                                                    "
-                                                />
+                                                    " />
                                             </td>
                                             <td>
-                                                <input
-                                                    type="number"
-                                                    v-model="item.packing_qty"
-                                                    readonly="readonly"
+                                                <input type="number" v-model="item.packing_qty" readonly="readonly"
                                                     @change="
                                                         calculate_total_weight_and_net_total_weight(
                                                             item
                                                         )
-                                                    "
-                                                    style="
+                                                    " style="
                                                         width: 100%;
                                                         border: 1px solid
                                                             cadetblue;
@@ -817,25 +523,19 @@
                                                         text-align: center;
                                                         background-color: #e9ecef;
                                                         opacity: 1;
-                                                    "
-                                                    :style="
+                                                    " :style="
                                                         item.packing_qty >
-                                                        parseFloat(item.qty) +
+                                                            parseFloat(item.qty) +
                                                             parseFloat(
                                                                 item.qty
                                                             ) *
-                                                                0.05
+                                                            0.05
                                                             ? 'background:red'
                                                             : 'background:#e9ecef'
-                                                    "
-                                                />
+                                                    " />
                                             </td>
                                             <td>
-                                                <input
-                                                    type="number"
-                                                    v-model="item.balance"
-                                                    readonly="readonly"
-                                                    style="
+                                                <input type="number" v-model="item.balance" readonly="readonly" style="
                                                         width: 100%;
                                                         border: 1px solid
                                                             cadetblue;
@@ -843,38 +543,28 @@
                                                         text-align: center;
                                                         background-color: #e9ecef;
                                                         opacity: 1;
-                                                    "
-                                                />
+                                                    " />
                                             </td>
                                             <td>
-                                                <input
-                                                    type="number"
-                                                    v-model="item.gross_weight"
-                                                    @input="
-                                                        calculate_net_weight_and_net_net_weight_and_total_weight_and_net_total_weight(
-                                                            item
-                                                        )
-                                                    "
-                                                    style="
+                                                <input type="number" v-model="item.gross_weight" @input="
+                                                    calculate_net_weight_and_net_net_weight_and_total_weight_and_net_total_weight(
+                                                        item
+                                                    )
+                                                " style="
                                                         width: 100%;
                                                         border: 1px solid
                                                             cadetblue;
                                                         border-radius: 5px;
                                                         text-align: center;
-                                                    "
-                                                />
+                                                    " />
                                             </td>
                                             <td>
-                                                <input
-                                                    type="number"
-                                                    v-model="item.net_weight"
-                                                    readonly="readonly"
+                                                <input type="number" v-model="item.net_weight" readonly="readonly"
                                                     @input="
                                                         calculate_total_weight_and_net_total_weight(
                                                             item
                                                         )
-                                                    "
-                                                    style="
+                                                    " style="
                                                         width: 100%;
                                                         border: 1px solid
                                                             cadetblue;
@@ -882,17 +572,12 @@
                                                         text-align: center;
                                                         background-color: #e9ecef;
                                                         opacity: 1;
-                                                    "
-                                                />
+                                                    " />
                                             </td>
                                             <td>
-                                                <input
-                                                    type="number"
-                                                    v-model="
-                                                        item.net_net_weight
-                                                    "
-                                                    readonly="readonly"
-                                                    style="
+                                                <input type="number" v-model="
+                                                    item.net_net_weight
+                                                " readonly="readonly" style="
                                                         width: 100%;
                                                         border: 1px solid
                                                             cadetblue;
@@ -900,14 +585,10 @@
                                                         text-align: center;
                                                         background-color: #e9ecef;
                                                         opacity: 1;
-                                                    "
-                                                />
+                                                    " />
                                             </td>
                                             <td>
-                                                <input
-                                                    type="number"
-                                                    v-model="item.total_weight"
-                                                    readonly="readonly"
+                                                <input type="number" v-model="item.total_weight" readonly="readonly"
                                                     style="
                                                         width: 100%;
                                                         border: 1px solid
@@ -916,17 +597,12 @@
                                                         text-align: center;
                                                         background-color: #e9ecef;
                                                         opacity: 1;
-                                                    "
-                                                />
+                                                    " />
                                             </td>
                                             <td>
-                                                <input
-                                                    type="number"
-                                                    v-model="
-                                                        item.total_net_weight
-                                                    "
-                                                    readonly="readonly"
-                                                    style="
+                                                <input type="number" v-model="
+                                                    item.total_net_weight
+                                                " readonly="readonly" style="
                                                         width: 100%;
                                                         border: 1px solid
                                                             cadetblue;
@@ -934,8 +610,7 @@
                                                         text-align: center;
                                                         background-color: #e9ecef;
                                                         opacity: 1;
-                                                    "
-                                                />
+                                                    " />
                                             </td>
                                         </tr>
                                     </tbody>
@@ -945,18 +620,10 @@
                     </v-card-text>
                     <v-card-actions>
                         <v-spacer></v-spacer>
-                        <v-btn
-                            color="blue darken-1"
-                            text
-                            @click="dialog = false"
-                        >
+                        <v-btn color="blue darken-1" text @click="dialog = false">
                             Close
                         </v-btn>
-                        <v-btn
-                            color="blue darken-1"
-                            @click="done"
-                            style="color: white"
-                        >
+                        <v-btn color="blue darken-1" @click="done" style="color: white">
                             Done
                         </v-btn>
                     </v-card-actions>
@@ -999,7 +666,7 @@ export default {
     },
 
     props: ["data"],
-    mounted() {},
+    mounted() { },
     created() {
         this.resultData = this.data;
         this.inputField.packing_type = 1;
@@ -1112,6 +779,7 @@ export default {
             }
 
             if (typeof this.inputField.po_size_qty[po_id] == "undefined") {
+                let self = this;
                 axios
                     .get("/production/packing/entry/" + po_id + "/edit")
                     .then((response) => {
@@ -1123,7 +791,10 @@ export default {
                             Object.values(
                                 this.inputField.po_size_qty[po_id]
                             ).forEach(function (val) {
-                                val.packing_qty = val.qty;
+                                // val.packing_qty = val.qty;
+                                // if (self.previous_packing_qty_column) {
+                                val.packing_qty = val.qty - val.previous_packing_qty;
+                                // }
                             });
                             // }
                             this.selectedModel = Object.values(
@@ -1322,6 +993,7 @@ export default {
     flex-wrap: nowrap;
     overflow: hidden;
 }
+
 /* Chrome, Safari, Edge, Opera */
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
@@ -1380,7 +1052,7 @@ input[type="number"] {
     padding: 15px;
 }
 
-#autosuggest ul:nth-child(1) > .autosuggest__results_title {
+#autosuggest ul:nth-child(1)>.autosuggest__results_title {
     border-top: none;
 }
 
@@ -1395,10 +1067,10 @@ input[type="number"] {
 .autosuggest__results .autosuggest__results-item:active,
 .autosuggest__results .autosuggest__results-item:hover,
 .autosuggest__results .autosuggest__results-item:focus,
-.autosuggest__results
-    .autosuggest__results-item.autosuggest__results-item--highlighted {
+.autosuggest__results .autosuggest__results-item.autosuggest__results-item--highlighted {
     background-color: #f6f6f6;
 }
+
 .autosuggest__results ul {
     height: 200px;
     overflow: auto;

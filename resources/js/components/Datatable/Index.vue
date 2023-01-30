@@ -204,6 +204,81 @@ export default {
                         componentName: 'status',
                     },
                     {
+                        title: 'Name',
+                        type: 'link',
+                        key: 'as_name',
+                        url: '/datatable',
+                        isVisible: true,
+                        orderable:true
+                    },
+                    {
+                        title: 'Contact',
+                        type: 'text',
+                        key: 'as_contact',
+                        isVisible: true,
+                        orderable:true
+                    },
+                    {
+                        title: 'Designation',
+                        type: 'object',
+                        key: 'designation',
+                        isVisible: true,
+                        orderable:false,
+                        modifier: (item, row) => {
+                            return item?.hr_designation_name
+                        }
+                    },
+                    {
+                        title: 'Name',
+                        type: 'link',
+                        key: 'as_name',
+                        url: '/datatable',
+                        isVisible: true,
+                        orderable:true
+                    },
+                    {
+                        title: 'Contact',
+                        type: 'text',
+                        key: 'as_contact',
+                        isVisible: true,
+                        orderable:true
+                    },
+                    {
+                        title: 'Designation',
+                        type: 'object',
+                        key: 'designation',
+                        isVisible: true,
+                        orderable:false,
+                        modifier: (item, row) => {
+                            return item?.hr_designation_name
+                        }
+                    },
+                    {
+                        title: 'Name',
+                        type: 'link',
+                        key: 'as_name',
+                        url: '/datatable',
+                        isVisible: true,
+                        orderable:true
+                    },
+                    {
+                        title: 'Contact',
+                        type: 'text',
+                        key: 'as_contact',
+                        isVisible: true,
+                        orderable:true
+                    },
+                    {
+                        title: 'Designation',
+                        type: 'object',
+                        key: 'designation',
+                        isVisible: true,
+                        orderable:false,
+                        modifier: (item, row) => {
+                            return item?.hr_designation_name
+                        }
+                    },
+                    {
                         title: 'Action',
                         type: 'action',
                         key: 'actions',

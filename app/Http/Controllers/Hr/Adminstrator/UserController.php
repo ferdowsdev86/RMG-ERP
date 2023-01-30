@@ -388,6 +388,7 @@ class UserController extends Controller
     {
         try{
             // dd($request->all());
+            
             $input = $request->all();
             $user = User::with('user_team')->findOrFail($id);
             if(isset($request->name)){
@@ -427,6 +428,9 @@ class UserController extends Controller
                 }
                 $user->user_team()->sync($teams);
             }
+            if(isset($request->reporting_to) && $request->reporting_to != ''){
+                Employee::where('associate_id', $request->associate_id)->update(['reporting_to' => $request->reporting_to]);
+            }
 
             toastr()->success('User information updated successfully.');
             return redirect()->back();
@@ -459,64 +463,22 @@ class UserController extends Controller
 
     public function getUserList()
     {
-        $data = User::where(function($q) {
+        $data = User::with(['roles'])->where(function($q) {
                     if (auth()->user()->associate_id != 9999999999)
                     {
                         $q->whereNotIn("users.associate_id", [9999999999]);
                     }
                 })
                 ->get();
-
         return DataTables::of($data)
-            /*->addColumn('units', function ($data) {
-                $result = "";
-                $units = explode(",", $data->unit_permissions);
-                foreach ($units as $unit):
-                    $name = DB::table("hr_unit")->where("hr_unit_id", $unit)->value("hr_unit_name");
-                    if (!empty($name))
-                    $result .= "<span class=\"label label-primary\">$name</span> ";
-                endforeach;
-                return $result;
-            })*/
             ->addColumn('roles', function ($data) {
                 $roles = "";
-                foreach ($data->roles()->pluck('name') as $role):
-                    $roles .= "<span class=\"label label-info\">$role</span> ";
+                foreach ($data->roles as $role):
+                    $roles .= "<span class=\"label label-info\">".collect($role)['name']."</span> ";
                 endforeach;
                 return $roles;
             })
-
-
-            /*->addColumn('buyer', function ($data) {
-                $i=1;
-                $result = "";
-
-                $buyerList = explode(",", $data->buyer_permissions);
-                foreach ($buyerList as $buyer):
-                    $name = DB::table("mr_buyer")->where("b_id", $buyer)->value("b_name");
-                    if (!empty($name)){
-                    $result .=$i.".".$name."<br/>";
-                    $i++;
-                    }
-                endforeach;
-                return $result;
-            })*/
-            /*->addColumn('management', function ($data) {
-                $i=1;
-                $result = "";
-
-                $managementList = explode(",", $data->management_restriction);
-                foreach ($managementList as $management):
-                    $name = DB::table("hr_as_basic_info")->where("as_id", $management)->value("as_name");
-                    if (!empty($name)){
-                    $result .=$i.".".$name."<br/>";
-                    $i++;
-                    }
-                endforeach;
-                return $result;
-            })*/
             ->addColumn('action', function ($data) {
-                
                 return "<a href=".url('hr/adminstrator/user/edit/'.$data->id)." class=\"btn btn-xs btn-primary\" data-toggle=\"tooltip\" title=\"Edit\">
                     <i class=\"fa fa-pencil\"></i>
                 </a>

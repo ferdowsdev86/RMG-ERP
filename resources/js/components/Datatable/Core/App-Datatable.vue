@@ -245,7 +245,6 @@
         </template>
 
         <div class="dropdown-menu text-left" id="dialog-box" style="position: absolute; transform: translate3d(-24px, 25px, 0px); top: 0px; left: 0px; will-change: transform;" x-placement="bottom-start">
-            Some of drop down
         </div>
 
     </div>
@@ -269,7 +268,6 @@ $(document).on('contextmenu', '#app-table tr', function (e) {
     $("#dialog-box").toggleClass('show');
     return false;
 });
-
 
 export default {
     name: "App-Datatable",
@@ -451,6 +449,11 @@ export default {
 .row-pagination {
     margin-top: 0px
 }
+
+
+
+
+/*Scrollable and fixed column table*/
 
 .table-container {
     width: 100%;

@@ -33791,6 +33791,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           }, {
             sl: 17,
             name: "document_dispatch"
+          }, {
+            sl: 18,
+            name: "delivery_date"
           }];
           this.fields.columns = [{
             sl: 1,
@@ -33843,6 +33846,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           }, {
             sl: 17,
             name: "document_dispatch"
+          }, {
+            sl: 18,
+            name: "delivery_date"
           }];
         } else {
           this.availableColumn = [{
@@ -37338,33 +37344,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         item.classList.remove('show');
       }
       // document.getElementsByClassName('dropdown-menu-right').classList.remove('show');
-    },
-    showContextMenu: function showContextMenu(event) {
-      var items = [{
-        icon: "arrow-up",
-        text: 'Default',
-        click: function click() {
-          alert('Option0!');
-        }
-      }, {
-        icon: 'arrow-right',
-        text: 'With divider',
-        divider: true,
-        click: function click() {
-          alert('Option2!');
-        }
-      }, {
-        icon: 'arrow-down',
-        text: 'Disabled',
-        disabled: true,
-        click: function click() {
-          alert('Option3!');
-        }
-      }];
-      this.$refs.kiContext.show(event, items);
-    },
-    hideContextMenu: function hideContextMenu() {
-      this.$refs.kiContext.hide();
     }
   }
 });
@@ -37529,6 +37508,72 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           isVisible: true,
           orderable: true,
           componentName: 'status'
+        }, {
+          title: 'Name',
+          type: 'link',
+          key: 'as_name',
+          url: '/datatable',
+          isVisible: true,
+          orderable: true
+        }, {
+          title: 'Contact',
+          type: 'text',
+          key: 'as_contact',
+          isVisible: true,
+          orderable: true
+        }, {
+          title: 'Designation',
+          type: 'object',
+          key: 'designation',
+          isVisible: true,
+          orderable: false,
+          modifier: function modifier(item, row) {
+            return item === null || item === void 0 ? void 0 : item.hr_designation_name;
+          }
+        }, {
+          title: 'Name',
+          type: 'link',
+          key: 'as_name',
+          url: '/datatable',
+          isVisible: true,
+          orderable: true
+        }, {
+          title: 'Contact',
+          type: 'text',
+          key: 'as_contact',
+          isVisible: true,
+          orderable: true
+        }, {
+          title: 'Designation',
+          type: 'object',
+          key: 'designation',
+          isVisible: true,
+          orderable: false,
+          modifier: function modifier(item, row) {
+            return item === null || item === void 0 ? void 0 : item.hr_designation_name;
+          }
+        }, {
+          title: 'Name',
+          type: 'link',
+          key: 'as_name',
+          url: '/datatable',
+          isVisible: true,
+          orderable: true
+        }, {
+          title: 'Contact',
+          type: 'text',
+          key: 'as_contact',
+          isVisible: true,
+          orderable: true
+        }, {
+          title: 'Designation',
+          type: 'object',
+          key: 'designation',
+          isVisible: true,
+          orderable: false,
+          modifier: function modifier(item, row) {
+            return item === null || item === void 0 ? void 0 : item.hr_designation_name;
+          }
         }, {
           title: 'Action',
           type: 'action',
@@ -166735,7 +166780,7 @@ var render = function render() {
       "font-size": "14px"
     },
     attrs: {
-      href: _vm.urldata + "&pdf=true",
+      href: _vm.urldata + "&print=true",
       target: "_blank",
       "data-toggle": "tooltip",
       "data-placement": "top",
@@ -166744,6 +166789,21 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-print"
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      href: _vm.urldata + "&pdf=true",
+      target: "_blank",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-pdf-o"
   })])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-6"
   }, [_c("h4", {
@@ -170271,7 +170331,7 @@ var render = function render() {
       "font-size": "14px"
     },
     attrs: {
-      href: _vm.urldata + "&pdf=true",
+      href: _vm.urldata + "&print=true",
       target: "_blank",
       "data-toggle": "tooltip",
       "data-placement": "top",
@@ -170280,6 +170340,21 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-print"
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      href: _vm.urldata + "&pdf=true",
+      target: "_blank",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-pdf-o"
   })])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-6"
   }, [_c("h4", {
@@ -175534,7 +175609,7 @@ var render = function render() {
       "aria-haspopup": "true",
       "aria-expanded": "false"
     }
-  }, [_vm._v("\n                        " + _vm._s(_vm.checkPerPage !== "" ? _vm.checkPerPage : _vm.options.request.per_page) + "\n                    ")]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                    " + _vm._s(_vm.checkPerPage !== "" ? _vm.checkPerPage : _vm.options.request.per_page) + "\n                ")]), _vm._v(" "), _c("div", {
     staticClass: "dropdown-menu",
     attrs: {
       "aria-labelledby": "btnGroupDrop1"
@@ -175610,7 +175685,7 @@ var render = function render() {
     on: {
       click: _vm.resetColumnHide
     }
-  }, [_vm._v("Clear\n                            ")])])])]), _vm._v(" "), _vm._l(Object.keys(_vm.options.exports), function (export_info, export_index) {
+  }, [_vm._v("Clear\n                        ")])])])]), _vm._v(" "), _vm._l(Object.keys(_vm.options.exports), function (export_info, export_index) {
     return [export_info === "csv" ? _c("a", {
       staticClass: "btn btn-outline-success btn-sm rounded-pill mr-1",
       attrs: {
@@ -175675,7 +175750,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "la la-refresh"
-  }), _vm._v(" Refresh\n                ")])], 2), _vm._v(" "), _c("div", {
+  }), _vm._v(" Refresh\n            ")])], 2), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-2"
   }, [_c("div", {
     staticClass: "form-group has-search"
@@ -175709,6 +175784,8 @@ var render = function render() {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12 col-md-12"
+  }, [_c("div", {
+    staticClass: "table-container"
   }, [_c("table", {
     staticClass: "table table-striped table-hover table-bordered"
   }, [_c("thead", [_c("tr", _vm._l(_vm.options.columns, function (column, index) {
@@ -175723,7 +175800,7 @@ var render = function render() {
           return _vm.orderable(column);
         }
       }
-    }, [_vm._v("\n                                                ↓\n                                            ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
+    }, [_vm._v("\n                                            ↓\n                                        ")]) : _vm.options.request.orderDir === "desc" && _vm.options.request.orderBy === column.key ? _c("span", {
       staticClass: "pull-right cursor-pointer",
       on: {
         click: function click($event) {
@@ -175731,7 +175808,7 @@ var render = function render() {
           return _vm.orderable(column);
         }
       }
-    }, [_vm._v("\n                                                ↑\n                                            ")]) : _c("span", {
+    }, [_vm._v("\n                                            ↑\n                                        ")]) : _c("span", {
       staticClass: "pull-right cursor-pointer",
       on: {
         click: function click($event) {
@@ -175739,7 +175816,7 @@ var render = function render() {
           return _vm.orderable(column);
         }
       }
-    }, [_vm._v("\n                                                ↑\n                                                ↓\n                                            ")])] : _vm._e()], 2) : _vm._e();
+    }, [_vm._v("\n                                            ↑\n                                            ↓\n                                        ")])] : _vm._e()], 2) : _vm._e();
   }), 0)]), _vm._v(" "), _c("tbody", [_vm.options.loader ? _c("loader", {
     attrs: {
       columns: _vm.options.columns
@@ -175752,15 +175829,18 @@ var render = function render() {
         key: column_index,
         staticClass: "text-center",
         on: {
-          click: function click($event) {
-            return _vm.hideContextMenu();
-          },
           contextmenu: function contextmenu($event) {
             $event.preventDefault();
-            return _vm.showContextMenu($event);
-          }
+            return _vm.openAction(row_index);
+          },
+          click: _vm.closeAction
         }
-      }, [column.type === "sl" ? [_vm._v("\n                                    " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                ")] : column.type === "text" ? [_vm._v("\n                                    " + _vm._s(row[column.key]) + "\n                                ")] : column.type === "link" ? [_c("a", {
+      }, [_c("right-button-action", {
+        attrs: {
+          value: row.actions,
+          row_index: row_index
+        }
+      }), _vm._v(" "), column.type === "sl" ? [_vm._v("\n                                    " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                ")] : column.type === "text" ? [_vm._v("\n                                    " + _vm._s(row[column.key]) + "\n                                ")] : column.type === "link" ? [_c("a", {
         attrs: {
           href: column.url
         }
@@ -175783,7 +175863,7 @@ var render = function render() {
         }
       })] : _vm._e()], 2) : _vm._e();
     }), 0);
-  })], 2)])])]), _vm._v(" "), _vm.options.loader === false ? _c("div", {
+  })], 2)])])])]), _vm._v(" "), _vm.options.loader === false ? _c("div", {
     staticClass: "row row-pagination"
   }, [_c("div", {
     staticClass: "col-sm-12 col-md-12"
@@ -175806,7 +175886,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-angle-double-left"
-  }), _vm._v(" First\n                                ")])]), _vm._v(" "), _c("li", {
+  }), _vm._v(" First\n                            ")])]), _vm._v(" "), _c("li", {
     staticClass: "page-item",
     "class": _vm.options.meta.current_page === 1 ? "disabled" : ""
   }, [_c("a", {
@@ -175834,7 +175914,7 @@ var render = function render() {
           return _vm.$parent.getListData(pagination.url);
         }
       }
-    }, [_vm._v("\n                                        " + _vm._s(pagination.label) + "\n                                    ")])])];
+    }, [_vm._v("\n                                    " + _vm._s(pagination.label) + "\n                                ")])])];
   }), _vm._v(" "), _c("li", {
     staticClass: "page-item",
     "class": _vm.options.meta.last_page === _vm.options.meta.current_page ? "disabled" : ""
@@ -175862,7 +175942,7 @@ var render = function render() {
         return _vm.$parent.getListData(_vm.options.links.last);
       }
     }
-  }, [_vm._v("\n                                    Last "), _c("i", {
+  }, [_vm._v("\n                                Last "), _c("i", {
     staticClass: "las la-angle-double-right"
   })])])], 2)])])]) : _vm._e()]], 2);
 };
@@ -175888,7 +175968,7 @@ var staticRenderFns = [function () {
     staticClass: "dropdown-item"
   }, [_c("h6", {
     staticClass: "bold"
-  }, [_vm._v("\n                                You can show or hide your specific column\n                            ")])]);
+  }, [_vm._v("\n                            You can show or hide your specific column\n                        ")])]);
 }];
 render._withStripped = true;
 
@@ -312040,7 +312120,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-50209348] {\r\n    min-width: 45px;\n}\n.sidepanel[data-v-50209348] {\r\n    width: auto;\r\n    position: absolute;\r\n    z-index: 1;\r\n    height: auto;\r\n    top: 0;\r\n    left: 0;\r\n    display: inline-block;\n}\n.form-control[data-v-50209348] {\r\n    height: 28px;\n}\n.custom-control[data-v-50209348] {\r\n    padding-top: 4px;\n}\n.report-top-section[data-v-50209348] {\r\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-50209348] {\r\n    z-index: 0;\n}\n.z-index-1[data-v-50209348] {\r\n    z-index: 1;\n}\n.z-index-2[data-v-50209348] {\r\n    z-index: 2;\n}\n.z-index-3[data-v-50209348] {\r\n    z-index: 3;\n}\n.column_section_content[data-v-50209348] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-50209348] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-50209348] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 10px;\n}\n.form-group.required label[data-v-50209348]::after {\r\n    content: \"*\";\r\n    color: red;\n}\r\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-50209348] {\n    min-width: 45px;\n}\n.sidepanel[data-v-50209348] {\n    width: auto;\n    position: absolute;\n    z-index: 1;\n    height: auto;\n    top: 0;\n    left: 0;\n    display: inline-block;\n}\n.form-control[data-v-50209348] {\n    height: 28px;\n}\n.custom-control[data-v-50209348] {\n    padding-top: 4px;\n}\n.report-top-section[data-v-50209348] {\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-50209348] {\n    z-index: 0;\n}\n.z-index-1[data-v-50209348] {\n    z-index: 1;\n}\n.z-index-2[data-v-50209348] {\n    z-index: 2;\n}\n.z-index-3[data-v-50209348] {\n    z-index: 3;\n}\n.column_section_content[data-v-50209348] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-50209348] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-50209348] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 10px;\n}\n.form-group.required label[data-v-50209348]::after {\n    content: \"*\";\n    color: red;\n}\n", ""]);
 
 // exports
 
@@ -312382,7 +312462,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.table-title[data-v-28379dc4] {\n    background-color: #089bab;\n    color: #ffffff\n}\n.per_page[data-v-28379dc4] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-28379dc4] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-28379dc4] {\n    position: absolute;\n    z-index: 2;\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-28379dc4] {\n    position: relative;\n    z-index: 2;\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-28379dc4] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-28379dc4]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-28379dc4] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-28379dc4]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-28379dc4]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-28379dc4]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-28379dc4]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-28379dc4]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-28379dc4] {\n    margin-top: 0px\n}\n.table-container[data-v-28379dc4] {\n    width: 100%;\n    height: 400px;\n    overflow: scroll;\n}\n\n", ""]);
+exports.push([module.i, "\n.table-title[data-v-28379dc4] {\n    background-color: #089bab;\n    color: #ffffff\n}\n.per_page[data-v-28379dc4] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-28379dc4] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-28379dc4] {\n    position: absolute;\n    z-index: 2;\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-28379dc4] {\n    position: relative;\n    z-index: 2;\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-28379dc4] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-28379dc4]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-28379dc4] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-28379dc4]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-28379dc4]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-28379dc4]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-28379dc4]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-28379dc4]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-28379dc4] {\n    margin-top: 0px\n}\n.table-container[data-v-28379dc4] {\n    width: 100%;\n    height: 500px;\n    overflow: scroll;\n}\ntable th[data-v-28379dc4],\ntable td[data-v-28379dc4] {\n    white-space: nowrap;\n}\ntable tr th[data-v-28379dc4]:first-child{\n    position: sticky;\n    width: auto;\n    left: 0;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td[data-v-28379dc4]:first-child {\n    position: sticky;\n    width: auto;\n    left: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-28379dc4]:first-child {\n    z-index: 11;\n}\ntable tr th[data-v-28379dc4]:nth-child(2){\n    position: sticky;\n    width: auto;\n    left: 194px;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td[data-v-28379dc4]:nth-child(2) {\n    position: sticky;\n    width: auto;\n    left: 194px;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-28379dc4]:nth-child(2) {\n    z-index: 11;\n}\ntable tr th[data-v-28379dc4]:last-child{\n    position: sticky;\n    width: 100px;\n    right: 0;\n    z-index: 10;\n    background: #089bab;\n}\ntable td[data-v-28379dc4]:last-child {\n    position: sticky;\n    width: 100px;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-28379dc4]:last-child {\n    z-index: 11;\n}\ntable tr th[data-v-28379dc4] {\n    position: sticky;\n    top: 0;\n    z-index: 9;\n    background: #089bab;\n}\n\n", ""]);
 
 // exports
 
@@ -312401,7 +312481,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.dropdown-menu-right[data-v-71b2f6ca]{\r\n    position: fixed;\r\n    z-index: 999;\r\n    overflow: hidden;\r\n    background: #FFF;\r\n    border-radius: 4px;\r\n    box-shadow: 0 1px 4px 0 #eee;\n}\r\n", ""]);
+exports.push([module.i, "\n.dropdown-menu-right[data-v-71b2f6ca]{\n    position: fixed;\n    z-index: 999;\n    overflow: hidden;\n    background: #FFF;\n    border-radius: 4px;\n    box-shadow: 0 1px 4px 0 #eee;\n}\n", ""]);
 
 // exports
 

@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Resources\BaseDataTableCollection;
+use App\Http\Resources\EloquentBaseDataTableCollection;
 use App\User;
 use Carbon\Carbon;
 use App\Models\Hr\Area;
@@ -1697,7 +1697,7 @@ if (!function_exists('data_for_datatable')){
     {
         if ($data instanceof LengthAwarePaginator){
 
-            return new BaseDataTableCollection($data, $actions);
+            return new EloquentBaseDataTableCollection($data, $actions);
 
         }else{
             return [

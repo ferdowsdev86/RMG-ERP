@@ -477,7 +477,10 @@ class StyleService
             $this->styleRepository->stlOtherCostStore($otherCosting, $request->stl_id);
             // type approval process
             $this->styleUpdateProcess($style, $request->type);
-
+            // oracle data inset
+            if(config('app.env') != 'local'){
+                $this->styleOrcStore($request->stl_id);
+            }
             DB::commit();
             $data['message'] = "Style Successfully Created";
             return $data;
@@ -872,7 +875,7 @@ class StyleService
                 ->table('style_information')
                 ->where(['ERP_ID' => $style['ERP_ID']])
                 ->update($style);
-                $style['AUTO_CODE'] = $check->AUTO_CODE;
+                $style['AUTO_CODE'] = $check->auto_code;
             }else{
                 $style['AUTO_CODE'] = $this->getAutoCodeFromOracle();
                 DB::connection('oracle')
@@ -919,9 +922,14 @@ class StyleService
                 ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
                 ->join('mr_season as d', 'a.mr_season_se_id', '=', 'd.se_id')
                 ->leftjoin('v_style_other_cost as u','u.mr_style_stl_id', '=','a.stl_id')
+                // ->leftjoin('mr_stl_bom_other_costing as us','us.mr_style_stl_id', '=','a.stl_id')
                 // ->whereIn('a.stl_id', $stlId)
+                // ->where('a.costing_status', 1)
+                // ->whereNull('us.cm')
+                // ->orWhere('us.cm', 0)
                 ->orderBy('a.stl_id','asc')
                 ->get();
+            dd($getStyle);
             // dd(collect($getStyle)->pluck('ERP_ID'));
             // dd(collect($getStyle)->pluck('ERP_ID')->all());
             $brand = brand_by_id();
@@ -939,9 +947,10 @@ class StyleService
             $oracleStyle = $oracleDB
                 ->table('style_information')
                 ->whereNotNull('erp_id')
+                // ->whereNull('cm')
                 ->get()
                 ->keyBy('erp_id');
-            
+            dd($oracleStyle);
             $getSew = $oracleDB
             ->table('SEW_OPERATION')
             ->get()

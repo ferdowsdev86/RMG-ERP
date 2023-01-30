@@ -748,11 +748,18 @@ class ReportBuilderController extends Controller
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', '=', 4)
+                ->where(function (Builder $builder){
+                    $builder->where('vsl_berth', '!=', null)
+                        ->orWhere('document_dsp', '!=', null);
+                })
                 ->when($input['delivery_date'] != '', function (Builder $builder) use ($input){
                     if ($input['delivery_date'] == 'already_delivered'){
                         $builder->where('delivery', '<', date('Y-m-d'));
                     }else if ($input['delivery_date'] == 'not_delivered'){
-                        $builder->where('delivery', '>=', date('Y-m-d'));
+                        $builder->where(function (Builder $builder){
+                            $builder->where('delivery', '>=', date('Y-m-d'))
+                                ->orWhere('delivery', '=', null);
+                        });
                     }
                 })
                 ->get()
@@ -776,11 +783,18 @@ class ReportBuilderController extends Controller
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', '=', 2)
+                ->where(function (Builder $builder){
+                    $builder->where('vsl_berth', '!=', null)
+                        ->orWhere('document_dsp', '!=', null);
+                })
                 ->when($input['delivery_date'] != '', function (Builder $builder) use ($input){
                     if ($input['delivery_date'] == 'already_delivered'){
                         $builder->where('delivery', '<', date('Y-m-d'));
                     }else if ($input['delivery_date'] == 'not_delivered'){
-                        $builder->where('delivery', '>=', date('Y-m-d'));
+                        $builder->where(function (Builder $builder){
+                            $builder->where('delivery', '>=', date('Y-m-d'))
+                                ->orWhere('delivery', '=', null);
+                        });
                     }
                 })
                 ->get()
@@ -804,11 +818,18 @@ class ReportBuilderController extends Controller
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', '=', 3)
+                ->where(function (Builder $builder){
+                    $builder->where('vsl_berth', '!=', null)
+                        ->orWhere('document_dsp', '!=', null);
+                })
                 ->when($input['delivery_date'] != '', function (Builder $builder) use ($input){
                     if ($input['delivery_date'] == 'already_delivered'){
                         $builder->where('delivery', '<', date('Y-m-d'));
                     }else if ($input['delivery_date'] == 'not_delivered'){
-                        $builder->where('delivery', '>=', date('Y-m-d'));
+                        $builder->where(function (Builder $builder){
+                            $builder->where('delivery', '>=', date('Y-m-d'))
+                                ->orWhere('delivery', '=', null);
+                        });
                     }
                 })
                 ->get()
@@ -832,11 +853,18 @@ class ReportBuilderController extends Controller
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', '=', 5)
+                ->where(function (Builder $builder){
+                    $builder->where('vsl_berth', '!=', null)
+                        ->orWhere('document_dsp', '!=', null);
+                })
                 ->when($input['delivery_date'] != '', function (Builder $builder) use ($input){
                     if ($input['delivery_date'] == 'already_delivered'){
                         $builder->where('delivery', '<', date('Y-m-d'));
                     }else if ($input['delivery_date'] == 'not_delivered'){
-                        $builder->where('delivery', '>=', date('Y-m-d'));
+                        $builder->where(function (Builder $builder){
+                            $builder->where('delivery', '>=', date('Y-m-d'))
+                                ->orWhere('delivery', '=', null);
+                        });
                     }
                 })
                 ->orderByDesc('epz_id')
@@ -865,7 +893,10 @@ class ReportBuilderController extends Controller
                     if ($input['delivery_date'] == 'already_delivered'){
                         $builder->where('delivery', '<', date('Y-m-d'));
                     }else if ($input['delivery_date'] == 'not_delivered'){
-                        $builder->where('delivery', '>=', date('Y-m-d'));
+                        $builder->where(function (Builder $builder){
+                            $builder->where('delivery', '>=', date('Y-m-d'))
+                                ->orWhere('delivery', '=', null);
+                        });
                     }
                 })
                 ->get();

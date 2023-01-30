@@ -4,7 +4,8 @@ namespace App\Http\Controllers\Commercial\Import\ChalanData;
 
 use App\Exports\Commercial\ConsignmentListExport;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\Commercial\ConsignmentListDataTableCollection;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Http\Resources\Commercial\ConsignmentListDataTableCollectionEloquent;
 use App\Models\Commercial\Port;
 use App\Models\Commercial\Setup\Epz;
 use App\Models\Commercial\Setup\SetupShippingMode;
@@ -798,25 +799,6 @@ class ChalanController extends Controller
             ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
             ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
             ->leftjoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
-            ->when($request->filled('search'), function ($q) use ($request){
-                $q->where('b.lc_number', 'like', "%{$request->search}%")
-                    ->orWhere('b.lc_status', 'like', "%{$request->search}%")
-                    ->orWhere('c.cnt_name', 'like', "%{$request->search}%")
-                    ->orWhere('d.port_name', 'like', "%{$request->search}%")
-                    ->orWhere('e.shipping_mode_name', 'like', "%{$request->search}%")
-                    ->orWhere('f.short_name', 'like', "%{$request->search}%")
-                    ->orWhere('cf.file_no', 'like', "%{$request->search}%")
-                    ->orWhere('boe.control_bank_sub_date', 'like', "%{$request->search}%")
-                    ->orWhere('inv_no', 'like', "%{$request->search}%")
-                    ->orWhere('imp_code', 'like', "%{$request->search}%")
-                    ->orWhere('transp_doc_no1', 'like', "%{$request->search}%")
-                    ->orWhere('transp_doc_no2', 'like', "%{$request->search}%")
-                    ->orWhere('transp_doc_date', 'like', "%{$request->search}%")
-                    ->orWhere('package', 'like', "%{$request->search}%")
-                    ->orWhere('pkg_value', 'like', "%{$request->search}%")
-                    ->orWhere('delivery', 'like', "%{$request->search}%")
-                    ->orWhere('s.sup_name', 'like', "%{$request->search}%");
-            })
             ->when($request->filled('supplier'), function ($q) use ($request){
                 $q->where('mr_supplier_id', $request->supplier);
             })
@@ -859,32 +841,43 @@ class ChalanController extends Controller
             ->when($request->filled('delivery_date'), function ($q) use ($request){
                 $q->where('delivery', $request->delivery_date);
             })
+            ->when($request->filled('search'), function ($q) use ($request){
+                $q->where('b.lc_number', 'like', "%{$request->search}%")
+                    ->orWhere('b.lc_status', 'like', "%{$request->search}%")
+                    ->orWhere('c.cnt_name', 'like', "%{$request->search}%")
+                    ->orWhere('d.port_name', 'like', "%{$request->search}%")
+                    ->orWhere('e.shipping_mode_name', 'like', "%{$request->search}%")
+                    ->orWhere('f.short_name', 'like', "%{$request->search}%")
+                    ->orWhere('cf.file_no', 'like', "%{$request->search}%")
+                    ->orWhere('boe.control_bank_sub_date', 'like', "%{$request->search}%")
+                    ->orWhere('inv_no', 'like', "%{$request->search}%")
+                    ->orWhere('imp_code', 'like', "%{$request->search}%")
+                    ->orWhere('transp_doc_no1', 'like', "%{$request->search}%")
+                    ->orWhere('transp_doc_no2', 'like', "%{$request->search}%")
+                    ->orWhere('transp_doc_date', 'like', "%{$request->search}%")
+                    ->orWhere('package', 'like', "%{$request->search}%")
+                    ->orWhere('pkg_value', 'like', "%{$request->search}%")
+                    ->orWhere('delivery', 'like', "%{$request->search}%")
+                    ->orWhere('s.sup_name', 'like', "%{$request->search}%");
+            })
             ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
                 $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
             })
             ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request){
                 $q->orderByDesc('a.id');
-            })
-            ->get();
+            });
 
-
-        $formateData = [];
-        foreach ($data as $d){
-            $formateData [] = (array)$d;
-        }
-        if ($request->per_page == 'All'){
-            if ($data->count() > 0){
-                $data = collect($formateData)->paginate($data->count());
-            }else{
-                $data = collect($formateData)->paginate(1);
-            }
+        if ($request->per_page == 'All' && $data->count() > 0){
+            $per_page = $data->count();
+        }else if ($request->per_page == 'All' && $data->count() == 0){
+            $per_page = 1;
         }else{
-            $data = collect($formateData)->paginate($request->per_page);
+            $per_page = $request->per_page;
         }
 
-        /*return data_for_datatable($data, $actions);*/
+        $data = $data->paginate($per_page);
 
-        return new ConsignmentListDataTableCollection($data, []);
+        return new ConsignmentListDataTableCollectionEloquent($data, []);
     }
 
     //get Import Data List Data

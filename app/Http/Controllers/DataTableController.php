@@ -93,7 +93,7 @@ class DataTableController extends Controller
         ];
 
         // For Custom action
-//        return new DataTableCollection($data, $actions);
+//        return new DataTableCollectionEloquent($data, $actions);
 
         return data_for_datatable($data, $actions);
     }

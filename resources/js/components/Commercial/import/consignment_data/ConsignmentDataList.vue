@@ -258,7 +258,7 @@
                     </div>
                     <template>
                         <div class="row">
-                            <div class="col-sm-12 col-md-12">
+                            <div class="col-sm-12 col-md-12 table-responsive">
                                 <table class="table table-striped table-hover table-bordered">
                                     <thead>
                                     <tr>
@@ -439,16 +439,8 @@
                                                     </a>
                                                 </div>
                                             </center>
-
-<!--                                            <right-button-action-->
-<!--                                                :value="row.actions"-->
-<!--                                                :row_index="row_index"-->
-<!--                                            />-->
-
-
-
                                             <template v-if="column.type === 'sl'">
-                                                {{ (row_index + 1) }}
+                                                {{ (parseInt(row_index) + parseInt(1)) }}
                                             </template>
                                             <template v-else-if="column.type === 'text'">
                                                 {{ row[column.key] }}
@@ -1306,7 +1298,7 @@ export default {
             let newLeft = (window.innerWidth - (e.pageX - 280)) < ele.offsetWidth ? e.pageX - ele.offsetWidth : (e.pageX - 280);
             ele.style.left = newLeft + 'px';
 
-            let newTop = (window.innerHeight - e.pageY) < ele.offsetHeight ? e.pageY - ele.offsetHeight : (e.pageY - 280);
+            let newTop = (window.innerHeight - e.pageY) < ele.offsetHeight ? e.pageY - ele.offsetHeight : (e.pageY - 450);
             ele.style.top = newTop + 'px';
             document.getElementById('right-action-dropdown-'+row_index).classList.toggle("show");
         },
@@ -1395,5 +1387,8 @@ export default {
 
 .row-pagination {
     margin-top: 0px
+}
+.table th, .table td {
+    white-space: nowrap;
 }
 </style>

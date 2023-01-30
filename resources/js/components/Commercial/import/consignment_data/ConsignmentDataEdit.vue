@@ -157,17 +157,20 @@
                                     autocomplete="off" />
                                 <label for="res_no">Feeder voyage No.</label>
                             </div>
-                            <div class="form-group has-float-label">
-                                <input type="text" id="bank_guarantee_no" v-model="inputField.bank_guarantee_no"
-                                    class="form-control" autocomplete="off" placeholder="Enter Bank Guarantee No." />
-                                <label for="bank_guarantee_no">Bank Guarantee No</label>
+                            <div v-if="inputField.lc_status === 'Local'">
+                                <div class="form-group has-float-label">
+                                    <input type="text" id="bank_guarantee_no" v-model="inputField.bank_guarantee_no"
+                                        class="form-control" autocomplete="off"
+                                        placeholder="Enter Bank Guarantee No." />
+                                    <label for="bank_guarantee_no">Bank Guarantee No</label>
+                                </div>
+                                <div class="form-group has-float-label">
+                                    <input type="date" id="bank_guarantee_date" v-model="inputField.bank_guarantee_date"
+                                        class="form-control" autocomplete="off"
+                                        placeholder="Enter Bank Guarantee Date." />
+                                    <label for="bank_guarantee_date">Bank Guarantee Date</label>
+                                </div>
                             </div>
-                            <div class="form-group has-float-label">
-                                <input type="date" id="bank_guarantee_date" v-model="inputField.bank_guarantee_date"
-                                    class="form-control" autocomplete="off" placeholder="Enter Bank Guarantee Date." />
-                                <label for="bank_guarantee_date">Bank Guarantee Date</label>
-                            </div>
-
                             <a type="button" class="btn btn-sm btn-primary text-white col-12"
                                 @click="dialog = true">Container
                                 <i class="ace-icon fa fa-plus bigger-120"></i></a>

@@ -220,8 +220,7 @@
 
                                   </div>
                           </div>
-                          <br>
-                          <div class="row">
+                          {{-- <div class="row">
                             <div class="col-12">
                                <div id="table_foot"></div>
                             </div>
@@ -231,7 +230,33 @@
                                 <div id="order_list_des"></div>
                               </div>
                             </div>
-                          </div>
+                          </div> --}}
+                
+                          <div class="row">
+                            <div class="col-md-12 table-responsive"  style="margin-top: 20px;">
+                              <table  class="table  table-bordered" >
+                                <tfoot id="table_foot">
+
+                                </tfoot>
+                                
+                                
+                              </table>
+                            </div>
+                          </div>
+                          <div class="row">
+                            <div class="col-md-12 table-responsive"  >
+                              <table  class="table  table-bordered" >
+                               
+                                <thead id="table_head">
+
+                                </thead>
+
+                                <tbody id="order_list_des">
+                                </tbody>
+                                
+                              </table>
+                            </div>
+                          </div>
                           <br>
                           @php
                             $amendValue = array_values($amend->toArray());
@@ -836,17 +861,18 @@ function check_all() {
                       <th class="text-center" width="20%">Style No</th>\
                       <th class="text-center" width="10%">Destination</th>\
                       <th class="text-center" width="10%">FOB</th>\
-                      <th class="text-center" width="15%">RFID</th>\
+                      <th class="text-center" width="10%">RFID</th>\
                       <th class="text-center" width="10%">Fob with RFID</th>\
                       <th class="text-center" width="10%">Ex-Factory</th>\
-                      <th class="text-center" width="15%">Qty</th>\
-                      <th class="text-center" width="15%">Value</th>\
+                      <th class="text-center" width="10%">Qty</th>\
+                      <th class="text-center" width="10%">Value</th>\
                     <tr>';
 
-                table_foot='<th width="20%" class="text-right" colspan="7"><b>Total :</b></th>\
+                table_foot='<th width="20%" class="text-right" colspan="7"><b>Total QTY:</b></th>\
                             <th >\
                               <input type="text" name="total_amend_qty" readonly="readonly" id="total_qty" style="padding:0 !important; width: 100% !important;">\
                             </th>\
+                            <th width="20%" class="text-right" colspan="7"><b>Total Value:</b></th>\
                             <th width="20%">\
                               <input type="text" name="total_amend_value" readonly="readonly" id="total_value" style="padding:0 !important; width: 100% !important;">\
                             </th>';
@@ -856,18 +882,19 @@ function check_all() {
                 var common_additional_cost= 0;
 
                 table_head='<tr>\
-                      <th class="text-center" width="10%">Order Number</th>\
+                      <th class="text-center" width="20%">Order Number</th>\
                       <th class="text-center" width="20%">Style No</th>\
                       <th class="text-center" width="10%">FOB</th>\
                       <th class="text-center" width="10%">Ex-Factory</th>\
-                      <th class="text-center" width="10%">Qty</th>\
-                      <th class="text-center" width="10%">Value</th>\
+                      <th class="text-center" width="20%">Qty</th>\
+                      <th class="text-center" width="20%">Value</th>\
                     <tr>';
 
-                table_foot='<th width="20%" class="text-right" colspan="4"><b>Total :</b></th>\
+                table_foot='<th width="20%" class="text-right" colspan="4"><b>Total QTY:</b></th>\
                             <th >\
                               <input type="text" name="total_amend_qty" readonly="readonly" id="total_qty">\
                             </th>\
+                            <th width="20%" class="text-right" colspan="4"><b>Total Value:</b></th>\
                             <th width="20%">\
                               <input type="text" name="total_amend_value" readonly="readonly" id="total_value">\
                             </th>';

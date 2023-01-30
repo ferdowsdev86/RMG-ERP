@@ -3,6 +3,11 @@
 @push('css')
     <style type="text/css">
     </style>
+    <script type="text/javascript">
+        @if(request()->filled('clear') && request('clear') == 'search')
+        localStorage.setItem('consignment_search', '')
+        @endif
+    </script>
 @endpush
 @section('main-content')
     <div class="main-content">
@@ -27,7 +32,6 @@
         </div>
     </div><!--main-content-->
 @push('js')
-    <script type="text/javascript">
-    </script>
+
 @endpush
 @endsection

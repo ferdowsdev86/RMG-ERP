@@ -269,7 +269,7 @@ class FabricInspectionController extends Controller
             ->select('stl_no')
             ->where('stl_id',$request->stl_id)
             ->first();
-      
+
 
             $inspectionFabric = InspectionFabric::findOrFail($id);
             $inspectionFabric->stl_id = $request->stl_id;
@@ -280,7 +280,7 @@ class FabricInspectionController extends Controller
             $data['value'] = $inspectionFabric;
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
-           
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

@@ -258,7 +258,7 @@
                     </div>
                     <template>
                         <div class="row">
-                            <div class="col-sm-12 col-md-12">
+                            <div class="col-sm-12 col-md-12 table-responsive">
                                 <table class="table table-striped table-hover table-bordered">
                                     <thead>
                                     <tr>
@@ -300,7 +300,7 @@
                                             :key="column_index">
 
 
-                                            <center>
+                                            <center hidden="">
                                                 <div class="dropdown-menu dropdown-menu-right" :id="'right-action-dropdown-'+row_index" x-placement="bottom-start"
                                                      style="position: absolute; transform: translate3d(-24px, 25px, 0px); top: 0px; left: 0px; will-change: transform;">
 
@@ -1387,5 +1387,8 @@ export default {
 
 .row-pagination {
     margin-top: 0px
+}
+.table th, .table td {
+    white-space: nowrap;
 }
 </style>

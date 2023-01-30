@@ -6373,10 +6373,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
+/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
+module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
 
 /***/ }),
 
@@ -22129,8 +22129,8 @@ __webpack_require__.r(__webpack_exports__);
       },
       po_all_check: false,
       inputFieldExcel: {
-        excel_from_date: '',
-        excel_to_date: ''
+        excel_from_date: "",
+        excel_to_date: ""
       },
       viewField: {
         total_po: "",
@@ -22274,10 +22274,6 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    inputFieldExcel: {
-      excel_from_date: '',
-      excel_to_date: ''
-    },
     setExcelFromDate: function setExcelFromDate() {
       this.inputFieldExcel.excel_to_date = null;
       this.enableReport = false;
@@ -22400,7 +22396,6 @@ __webpack_require__.r(__webpack_exports__);
           }
         }).then(function (response) {
           if (response.data.type === "success") {
-            console.log(response.data.value);
             _this3.fields = {
               good_handover_date: new Date().toJSON().slice(0, 10).replace(/-/g, "-"),
               shipping_name: "",
@@ -22426,22 +22421,36 @@ __webpack_require__.r(__webpack_exports__);
       if (this.po_all_check) {
         this.select_po_data = [];
         Object.values(this.po_data).forEach(function (item) {
-          _this4.fields.booking_qty = parseInt(parseInt(_this4.fields.booking_qty) + parseInt(item.po_qty));
-          _this4.fields.total_po = parseInt(parseInt(_this4.fields.total_po) + parseInt(1));
           item.checked = "1";
           _this4.select_po_data.push(item);
         });
       } else {
         Object.values(this.po_data).forEach(function (item) {
-          _this4.fields.booking_qty = parseInt(parseInt(_this4.fields.booking_qty) - parseInt(item.po_qty));
-          _this4.fields.total_po = parseInt(parseInt(_this4.fields.total_po) - parseInt(1));
           item.checked = "0";
         });
         this.select_po_data = [];
       }
+      this.selectedPOSum();
+    },
+    selectedPo: function selectedPo() {
+      if (Object.values(this.po_data).length == Object.values(this.select_po_data).length) {
+        this.po_all_check = true;
+      } else {
+        this.po_all_check = false;
+      }
+      this.selectedPOSum();
+    },
+    selectedPOSum: function selectedPOSum() {
+      var _this5 = this;
+      this.fields.booking_qty = 0;
+      this.fields.total_po = 0;
+      Object.values(this.select_po_data).forEach(function (item) {
+        _this5.fields.booking_qty = parseInt(parseInt(_this5.fields.booking_qty) + parseInt(item.po_qty));
+        _this5.fields.total_po = parseInt(parseInt(_this5.fields.total_po) + parseInt(1));
+      });
     },
     save: function save() {
-      var _this5 = this;
+      var _this6 = this;
       if (!this.fields.good_handover_date) {
         $.notify("Good handover Date is required", "error");
       } else if (!this.fields.shipping_name) {
@@ -22464,7 +22473,7 @@ __webpack_require__.r(__webpack_exports__);
         formData.append("inputField", JSON.stringify(this.inputField));
         this.errors = {};
         axios.post("/commercial/export/vessel_booking", formData, config).then(function (response) {
-          console.log(_this5.filteredData);
+          console.log(_this6.filteredData);
           if (response.data.status === true) {
             window.location.reload();
           }
@@ -22472,25 +22481,15 @@ __webpack_require__.r(__webpack_exports__);
         });
       }
     },
-    selectedPo: function selectedPo(po_id, po, element) {
-      if (element.target.checked) {
-        this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) + parseInt(po.po_qty));
-        this.fields.total_po = parseInt(parseInt(this.fields.total_po) + parseInt(1));
-      } else {
-        this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) - parseInt(po.po_qty));
-        this.fields.total_po = parseInt(parseInt(this.fields.total_po) - parseInt(1));
-      }
-    },
     update: function update() {
-      var _this6 = this;
+      var _this7 = this;
       try {
         axios.patch("/commercial/export/po_wise_booking/" + this.fields.id, this.poDetails).then(function (response) {
-          var k = _this6.fields.index;
+          var k = _this7.fields.index;
           if (response.data.status === true) {
-            console.log(response.data.value);
-            _this6.filteredData[k].booking_no = response.data.value.booking_no;
-            _this6.filteredData[k].vessel_booking.good_handover_date = response.data.value.vessel_booking.good_handover_date;
-            _this6.dialogEdit = false;
+            _this7.filteredData[k].booking_no = response.data.value.booking_no;
+            _this7.filteredData[k].vessel_booking.good_handover_date = response.data.value.vessel_booking.good_handover_date;
+            _this7.dialogEdit = false;
           }
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
@@ -31279,16 +31278,16 @@ __webpack_require__.r(__webpack_exports__);
     },
     selectedPIItem: function selectedPIItem() {
       if (this.checkedItems.length == this.piData.length) {
-        document.getElementById('item-check-pi').checked = true;
+        this.pi_all_check = true;
       } else {
-        document.getElementById('item-check-pi').checked = false;
+        this.pi_all_check = false;
       }
     },
     selectedFocItem: function selectedFocItem() {
       if (this.checkedItems.length == this.foc_data.length) {
-        document.getElementById('item-check-foc').checked = true;
+        this.foc_all_check = true;
       } else {
-        document.getElementById('item-check-foc').checked = false;
+        this.foc_all_check = false;
       }
     }
   }
@@ -31575,7 +31574,6 @@ __webpack_require__.r(__webpack_exports__);
       this.consumption_total_pi = 0;
       this.pi_total = 0;
       this.pi_length = 0;
-      console.log(this.amendMentData.amendData);
       Object.values(this.amendMentData.amendData).forEach(function (val) {
         Object.values(val.details).forEach(function (item) {
           _this7.consumption_total_pi = parseFloat(parseFloat(_this7.consumption_total_pi) + parseFloat(item.consumption));
@@ -31667,16 +31665,16 @@ __webpack_require__.r(__webpack_exports__);
     },
     selectedPIItem: function selectedPIItem() {
       if (this.checkedItems.length == this.piData.length) {
-        document.getElementById("item-check-pi").checked = true;
+        this.pi_all_check = true;
       } else {
-        document.getElementById("item-check-pi").checked = false;
+        this.pi_all_check = false;
       }
     },
     selectedFocItem: function selectedFocItem() {
       if (this.checkedItems.length == this.foc_data.length) {
-        document.getElementById("item-check-foc").checked = true;
+        this.foc_all_check = true;
       } else {
-        document.getElementById("item-check-foc").checked = false;
+        this.foc_all_check = false;
       }
     }
   }
@@ -71627,6 +71625,12 @@ __webpack_require__.r(__webpack_exports__);
       Object.values(this.fabricInputs.rollDatalist).forEach(function (value) {
         value.declaration_weight = fab_weight;
       });
+      this.totalCalculation();
+    },
+    totalCalculation: function totalCalculation() {
+      Object.values(this.fabricInputs.rollDatalist).forEach(function (value) {
+        value.weight = value.physical_weight != 0 && value.physical_weight != null ? (parseFloat(value.physical_weight) - parseFloat(value.declaration_weight)).toFixed(2) : parseFloat(value.declaration_weight);
+      });
     },
     setToDate: function setToDate() {
       if (this.query.from_date === "") {
@@ -76044,7 +76048,8 @@ __webpack_require__.r(__webpack_exports__);
       package_qty: "",
       style_info: {
         fab_inspection_id: '',
-        stl_id: ''
+        stl_id: '',
+        po_id: ''
       },
       inv_no: "",
       headers: [{
@@ -76283,10 +76288,12 @@ __webpack_require__.r(__webpack_exports__);
       this.style_info = {
         fab_inspection_id: '',
         stl_id: '',
+        po_id: '',
         index: ''
       }, this.fields = item;
       this.style_info.fab_inspection_id = item.id;
       this.style_info.stl_id = item.stl_id;
+      this.style_info.po_id = item.po_id;
       this.style_info.index = key;
       $("#inspectionStyleDialog").modal('show');
     },
@@ -76364,6 +76371,7 @@ __webpack_require__.r(__webpack_exports__);
           if (response.data.status === true) {
             console.log(response.data.value);
             _this2.filteredData[k].stl_id = response.data.value.stl_id;
+            _this2.filteredData[k].po_id = response.data.value.po_id;
             _this2.filteredData[k].stl_no = response.data.value.stl_no;
             $("#inspectionStyleDialog").modal('hide');
           }
@@ -128753,10 +128761,7 @@ var render = function render() {
         checked: Array.isArray(_vm.select_po_data) ? _vm._i(_vm.select_po_data, po) > -1 : _vm.select_po_data
       },
       on: {
-        input: function input($event) {
-          return _vm.selectedPo(po.po_id, po, $event);
-        },
-        change: function change($event) {
+        change: [function ($event) {
           var $$a = _vm.select_po_data,
             $$el = $event.target,
             $$c = $$el.checked ? true : false;
@@ -128771,7 +128776,9 @@ var render = function render() {
           } else {
             _vm.select_po_data = $$c;
           }
-        }
+        }, function ($event) {
+          return _vm.selectedPo();
+        }]
       }
     })])]) : _vm._e();
   }), _vm._v(" "), _vm.po_data.length == 0 ? _c("tr", [_vm.inputField.buyer == 49 ? _c("td", {
@@ -260805,7 +260812,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v(_vm._s(_vm.fabricInputs.roll) + " Fabric Defect Instruction Point for Cutting")]), _vm._v(" "), _vm._m(3)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Fabric Defect Instruction Point for Cutting")]), _vm._v(" "), _vm._m(3)]), _vm._v(" "), _c("div", {
     staticClass: "modal-body",
     staticStyle: {
       "padding-top": "0"
@@ -260863,7 +260870,27 @@ var render = function render() {
     staticStyle: {
       width: "25%"
     }
-  }, [_vm._v(_vm._s(_vm.fabricInputs.inspection_date))])]), _vm._v(" "), _c("tr", [_vm._m(6), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fabricInputs.stl_no))]), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fabricInputs.sup_name))])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fabricInputs.clr_name))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fabricInputs.stl_description))])])])]), _vm._v(" "), _c("table", {
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fabricInputs.defect_instruction_point_date,
+      expression: "fabricInputs.defect_instruction_point_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date"
+    },
+    domProps: {
+      value: _vm.fabricInputs.defect_instruction_point_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fabricInputs, "defect_instruction_point_date", $event.target.value);
+      }
+    }
+  })])]), _vm._v(" "), _c("tr", [_vm._m(6), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fabricInputs.stl_no))]), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fabricInputs.sup_name))])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fabricInputs.clr_name))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fabricInputs.stl_description))])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless",
     staticStyle: {
       width: "100%"
@@ -261552,7 +261579,7 @@ var render = function render() {
     staticStyle: {
       width: "25%"
     }
-  }, [_vm._v(_vm._s(_vm.viewData.inspection_date))])]), _vm._v(" "), _c("tr", [_vm._m(17), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.stl_no))]), _vm._v(" "), _vm._m(18), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.sup_name))])]), _vm._v(" "), _c("tr", [_vm._m(19), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.clr_name))]), _vm._v(" "), _vm._m(20), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.stl_description))])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  }, [_vm._v(_vm._s(_vm.viewData.defect_instruction_point_date))])]), _vm._v(" "), _c("tr", [_vm._m(17), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.stl_no))]), _vm._v(" "), _vm._m(18), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.sup_name))])]), _vm._v(" "), _c("tr", [_vm._m(19), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.clr_name))]), _vm._v(" "), _vm._m(20), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.stl_description))])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless",
     staticStyle: {
       width: "100%"
@@ -262794,7 +262821,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-md-12"
   }, [_c("table", {
-    staticClass: "table table-borderless",
+    staticClass: "table table-bordered",
     staticStyle: {
       width: "100%"
     }
@@ -262814,12 +262841,60 @@ var render = function render() {
     staticStyle: {
       "font-size": "18px"
     }
-  }, [_vm._v(_vm._s(_vm.fabricInputs.hr_unit_name))]), _vm._v(" "), _c("h3", [_vm._v("Fabric Inspection Report ( Subsidiary )")])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  }, [_vm._v(_vm._s(_vm.fabricInputs.hr_unit_name))]), _vm._v(" "), _c("h3", [_vm._v("Fabric Inspection Report ( Subsidiary )")])])]), _vm._v(" "), _c("tr", [_vm._m(4), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "40%"
+    }
+  }, [_vm._v(_vm._s(_vm.fabricInputs.b_shortname))]), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "25%"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fabricInputs.inspection_report_date,
+      expression: "fabricInputs.inspection_report_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date"
+    },
+    domProps: {
+      value: _vm.fabricInputs.inspection_report_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fabricInputs, "inspection_report_date", $event.target.value);
+      }
+    }
+  })])]), _vm._v(" "), _c("tr", [_vm._m(6), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fabricInputs.stl_no))]), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fabricInputs.sup_name))])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fabricInputs.clr_name))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fabricInputs.prepared_by,
+      expression: "fabricInputs.prepared_by"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text"
+    },
+    domProps: {
+      value: _vm.fabricInputs.prepared_by
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fabricInputs, "prepared_by", $event.target.value);
+      }
+    }
+  })])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered",
     staticStyle: {
       width: "100%"
     }
-  }, [_c("tbody", [_vm._m(4), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("tbody", [_vm._m(10), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "text-center",
     attrs: {
       id: "tableTD"
@@ -263248,7 +263323,7 @@ var render = function render() {
       src: _vm.url + "/assets/images/icons/check.png",
       alt: "Checkmark"
     }
-  }) : _vm._e()])])])])])])])])]), _vm._v(" "), _c("div", {
+  }) : _vm._e()])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(12)])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -263364,7 +263439,7 @@ var render = function render() {
       "min-height": "60vh"
     }
   }, [_c("table", {
-    staticClass: "table table-borderless",
+    staticClass: "table table-bordered",
     staticStyle: {
       width: "100%"
     }
@@ -263384,12 +263459,20 @@ var render = function render() {
     staticStyle: {
       "font-size": "18px"
     }
-  }, [_vm._v(_vm._s(_vm.viewData.hr_unit_name))]), _vm._v(" "), _c("h3", [_vm._v("Fabric Inspection Report ( Subsidiary )")])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  }, [_vm._v(_vm._s(_vm.viewData.hr_unit_name))]), _vm._v(" "), _c("h3", [_vm._v("Fabric Inspection Report ( Subsidiary )")])])]), _vm._v(" "), _c("tr", [_vm._m(13), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "40%"
+    }
+  }, [_vm._v(_vm._s(_vm.viewData.b_shortname))]), _vm._v(" "), _vm._m(14), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "25%"
+    }
+  }, [_vm._v(_vm._s(_vm.viewData.inspection_report_date))])]), _vm._v(" "), _c("tr", [_vm._m(15), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.stl_no))]), _vm._v(" "), _vm._m(16), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.sup_name))])]), _vm._v(" "), _c("tr", [_vm._m(17), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.clr_name))]), _vm._v(" "), _vm._m(18), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.prepared_by))])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered",
     staticStyle: {
       width: "100%"
     }
-  }, [_c("tbody", [_vm._m(6), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("tbody", [_vm._m(19), _vm._v(" "), _vm._m(20), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "text-center",
     attrs: {
       id: "tableTD"
@@ -263641,7 +263724,7 @@ var render = function render() {
       src: _vm.url + "/assets/images/icons/check.png",
       alt: "Checkmark"
     }
-  }) : _vm._e()])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(8)])])])]), _vm._v(" "), _c("div", {
+  }) : _vm._e()])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(21), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(22)])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -263757,57 +263840,35 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("tr", [_c("th", {
-    staticClass: "sticky_head text-left bg-primary text-white font-weight-bold",
-    attrs: {
-      width: "20%",
-      rowspan: "2"
-    }
-  }, [_vm._v("Inspection Point")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
+  return _c("td", {
     staticStyle: {
-      padding: "3px 0 !important"
-    },
-    attrs: {
-      width: "20%",
-      rowspan: "2"
+      width: "10%"
     }
-  }, [_vm._v("Number of roll check")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
-    staticStyle: {
-      padding: "3px 0 !important"
-    },
-    attrs: {
-      width: "20%",
-      rowspan: "2"
-    }
-  }, [_vm._v("Number of defective rolls")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
-    staticStyle: {
-      padding: "3px 0 !important"
-    },
-    attrs: {
-      width: "20%",
-      rowspan: "2"
-    }
-  }, [_vm._v("Defect %")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
-    staticStyle: {
-      padding: "3px 0 !important"
-    },
-    attrs: {
-      width: "20%",
-      colspan: "2"
-    }
-  }, [_vm._v("Result")])]);
+  }, [_c("b", [_vm._v("Buyer")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("tr", [_c("th", {
-    staticClass: "text-center bg-primary text-white font-weight-bold"
-  }, [_vm._v("Pass")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary text-white font-weight-bold"
-  }, [_vm._v("Fail")])]);
+  return _c("td", {
+    staticStyle: {
+      width: "25%"
+    }
+  }, [_c("b", [_vm._v("Date")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Style No.")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Supplier")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Color")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Prepared By")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -263862,6 +263923,108 @@ var staticRenderFns = [function () {
   }, [_vm._v("Pass")]), _vm._v(" "), _c("th", {
     staticClass: "text-center bg-primary text-white font-weight-bold"
   }, [_vm._v("Fail")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("b", [_vm._v("Note:")]), _vm._v(" For the above inspections, more than 5% of defects will be considered failures.")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticStyle: {
+      width: "10%"
+    }
+  }, [_c("b", [_vm._v("Buyer")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticStyle: {
+      width: "25%"
+    }
+  }, [_c("b", [_vm._v("Date")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Style No.")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Supplier")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Color")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", [_c("b", [_vm._v("Prepared By")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("th", {
+    staticClass: "sticky_head text-left bg-primary text-white font-weight-bold",
+    attrs: {
+      width: "20%",
+      rowspan: "2"
+    }
+  }, [_vm._v("Inspection Point")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
+    staticStyle: {
+      padding: "3px 0 !important"
+    },
+    attrs: {
+      width: "20%",
+      rowspan: "2"
+    }
+  }, [_vm._v("Number of roll check")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
+    staticStyle: {
+      padding: "3px 0 !important"
+    },
+    attrs: {
+      width: "20%",
+      rowspan: "2"
+    }
+  }, [_vm._v("Number of defective rolls")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
+    staticStyle: {
+      padding: "3px 0 !important"
+    },
+    attrs: {
+      width: "20%",
+      rowspan: "2"
+    }
+  }, [_vm._v("Defect %")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
+    staticStyle: {
+      padding: "3px 0 !important"
+    },
+    attrs: {
+      width: "20%",
+      colspan: "2"
+    }
+  }, [_vm._v("Result")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("tr", [_c("th", {
+    staticClass: "text-center bg-primary text-white font-weight-bold"
+  }, [_vm._v("Pass")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary text-white font-weight-bold"
+  }, [_vm._v("Fail")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("b", [_vm._v("Note:")]), _vm._v(" For the above inspections, more than 5% of defects will be considered failures.")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -263890,7 +264053,7 @@ var staticRenderFns = [function () {
       "border-top": "1px solid #000",
       "font-weight": "bold"
     }
-  }, [_vm._v("Inspector")])])]), _vm._v(" "), _c("td", {
+  }, [_vm._v("Prepard By")])])]), _vm._v(" "), _c("td", {
     staticClass: "text-center",
     attrs: {
       width: "33%"
@@ -263910,7 +264073,7 @@ var staticRenderFns = [function () {
       "border-top": "1px solid #000",
       "font-weight": "bold"
     }
-  }, [_vm._v("Merchandiser")])])]), _vm._v(" "), _c("td", {
+  }, [_vm._v("Fabric Inspection Responsible")])])]), _vm._v(" "), _c("td", {
     staticClass: "text-center",
     attrs: {
       width: "33%"
@@ -263930,7 +264093,7 @@ var staticRenderFns = [function () {
       "border-top": "1px solid #000",
       "font-weight": "bold"
     }
-  }, [_vm._v("QC Manager")])])])])])]);
+  }, [_vm._v("Merchandiser")])])])])])]);
 }];
 render._withStripped = true;
 
@@ -264306,39 +264469,39 @@ var render = function render() {
     staticStyle: {
       "font-size": "18px"
     }
-  }, [_vm._v(_vm._s(_vm.fabricInputs.hr_unit_name))]), _vm._v(" "), _c("h3", [_vm._v("Fabric Weight Record")])])]), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", {
-    staticStyle: {
-      width: "40%"
-    }
-  }, [_vm._v(_vm._s(_vm.fabricInputs.b_shortname))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.fabricInputs.hr_unit_name))]), _vm._v(" "), _c("h3", [_vm._v("Fabric Weight Record")])])]), _vm._v(" "), _c("tr", [_vm._m(4), _vm._v(" "), _vm._m(5), _vm._v(" "), _vm._m(6), _vm._v(" "), _c("td", {
     staticStyle: {
       width: "25%"
     }
-  }), _vm._v(" "), _c("td", {
-    staticStyle: {
-      width: "25%"
-    }
-  })]), _vm._v(" "), _c("tr", [_vm._m(6), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fabricInputs.stl_no))]), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("td", [_c("input", {
+  }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.fabricInputs.fab_weight_record_date,
-      expression: "fabricInputs.fab_weight_record_date"
+      value: _vm.fabricInputs.weight_record_date,
+      expression: "fabricInputs.weight_record_date"
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "date"
     },
     domProps: {
-      value: _vm.fabricInputs.fab_weight_record_date
+      value: _vm.fabricInputs.weight_record_date
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
-        _vm.$set(_vm.fabricInputs, "fab_weight_record_date", $event.target.value);
+        _vm.$set(_vm.fabricInputs, "weight_record_date", $event.target.value);
       }
     }
-  })])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fabricInputs.clr_name))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_c("input", {
+  })])]), _vm._v(" "), _c("tr", [_vm._m(7), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "40%"
+    }
+  }, [_vm._v(_vm._s(_vm.fabricInputs.b_shortname))]), _vm._v(" "), _vm._m(8), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "25%"
+    }
+  }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
@@ -264358,6 +264521,26 @@ var render = function render() {
         _vm.$set(_vm.fabricInputs, "fab_weight", $event.target.value);
       }, _vm.declarationWeight]
     }
+  })])]), _vm._v(" "), _c("tr", [_vm._m(9), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fabricInputs.stl_no))]), _vm._v(" "), _vm._m(10), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fabricInputs.sup_name))])]), _vm._v(" "), _c("tr", [_vm._m(11), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fabricInputs.clr_name))]), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("td", [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fabricInputs.weight_record_prepared_by,
+      expression: "fabricInputs.weight_record_prepared_by"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text"
+    },
+    domProps: {
+      value: _vm.fabricInputs.weight_record_prepared_by
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fabricInputs, "weight_record_prepared_by", $event.target.value);
+      }
+    }
   })])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12 pt-0",
     staticStyle: {
@@ -264368,7 +264551,7 @@ var render = function render() {
     staticStyle: {
       width: "100%"
     }
-  }, [_c("tbody", [_vm._m(10), _vm._v(" "), _vm._l(_vm.fabricInputs.rollDatalist, function (rollData, i) {
+  }, [_c("tbody", [_vm._m(13), _vm._v(" "), _vm._l(_vm.fabricInputs.rollDatalist, function (rollData, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -264398,10 +264581,12 @@ var render = function render() {
         value: rollData.declaration_weight
       },
       on: {
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
           _vm.$set(rollData, "declaration_weight", $event.target.value);
-        }
+        }, function ($event) {
+          return _vm.totalCalculation();
+        }]
       }
     })]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -264420,10 +264605,12 @@ var render = function render() {
         value: rollData.physical_weight
       },
       on: {
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
           _vm.$set(rollData, "physical_weight", $event.target.value);
-        }
+        }, function ($event) {
+          return _vm.totalCalculation();
+        }]
       }
     })]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
@@ -264435,20 +264622,21 @@ var render = function render() {
       directives: [{
         name: "model",
         rawName: "v-model",
-        value: rollData.cal_weight,
-        expression: "rollData.cal_weight"
+        value: rollData.weight,
+        expression: "rollData.weight"
       }],
       staticClass: "form-control",
       attrs: {
-        type: "text"
+        type: "text",
+        readonly: ""
       },
       domProps: {
-        value: rollData.cal_weight
+        value: rollData.weight
       },
       on: {
         input: function input($event) {
           if ($event.target.composing) return;
-          _vm.$set(rollData, "cal_weight", $event.target.value);
+          _vm.$set(rollData, "weight", $event.target.value);
         }
       }
     })]), _vm._v(" "), _c("td", {
@@ -264459,20 +264647,20 @@ var render = function render() {
       directives: [{
         name: "model",
         rawName: "v-model",
-        value: rollData.fab_recode_remarks,
-        expression: "rollData.fab_recode_remarks"
+        value: rollData.weight_remarks,
+        expression: "rollData.weight_remarks"
       }],
       staticClass: "form-control",
       attrs: {
         type: "text"
       },
       domProps: {
-        value: rollData.fab_recode_remarks
+        value: rollData.weight_remarks
       },
       on: {
         input: function input($event) {
           if ($event.target.composing) return;
-          _vm.$set(rollData, "fab_recode_remarks", $event.target.value);
+          _vm.$set(rollData, "weight_remarks", $event.target.value);
         }
       }
     })])]);
@@ -264609,19 +264797,23 @@ var render = function render() {
     staticStyle: {
       "font-size": "18px"
     }
-  }, [_vm._v(_vm._s(_vm.viewData.hr_unit_name))]), _vm._v(" "), _c("h3", [_vm._v("Fabric Weight Record")])])]), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("tr", [_vm._m(12), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.viewData.hr_unit_name))]), _vm._v(" "), _c("h3", [_vm._v("Fabric Weight Record")])])]), _vm._v(" "), _c("tr", [_vm._m(14), _vm._v(" "), _c("td", {
     staticStyle: {
-      width: "40%"
+      width: "35%"
     }
-  }, [_vm._v(_vm._s(_vm.viewData.b_shortname))]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      width: "25%"
-    }
-  }), _vm._v(" "), _c("td", {
+  }), _vm._v(" "), _vm._m(15), _vm._v(" "), _c("td", {
     staticStyle: {
       width: "25%"
     }
-  })]), _vm._v(" "), _c("tr", [_vm._m(13), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.stl_no))]), _vm._v(" "), _vm._m(14), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.fab_weight_record_date))])]), _vm._v(" "), _c("tr", [_vm._m(15), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fabricInputs.clr_name))]), _vm._v(" "), _vm._m(16), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.declaration_weight))])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.viewData.weight_record_date))])]), _vm._v(" "), _c("tr", [_vm._m(16), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "35%"
+    }
+  }, [_vm._v(_vm._s(_vm.viewData.b_shortname))]), _vm._v(" "), _vm._m(17), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "25%"
+    }
+  }, [_vm._v(_vm._s(_vm.viewData.fab_weight))])]), _vm._v(" "), _c("tr", [_vm._m(18), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.stl_no))]), _vm._v(" "), _vm._m(19), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.sup_name))])]), _vm._v(" "), _c("tr", [_vm._m(20), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.clr_name))]), _vm._v(" "), _vm._m(21), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.weight_record_prepared_by))])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
     staticClass: "col-md-12 pt-0",
     staticStyle: {
       "min-height": "60vh"
@@ -264631,7 +264823,7 @@ var render = function render() {
     staticStyle: {
       width: "100%"
     }
-  }, [_c("tbody", [_vm._m(17), _vm._v(" "), _vm._l(_vm.viewData.rollDatalist, function (rollData, i) {
+  }, [_c("tbody", [_vm._m(22), _vm._v(" "), _vm._l(_vm.viewData.rollDatalist, function (rollData, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -264653,13 +264845,15 @@ var render = function render() {
         "align-content": "center !important"
       }
     }, [_vm._v(_vm._s(rollData.physical_weight))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
       staticStyle: {
-        padding: "3px 0 !important"
+        padding: "3px 0 !important",
+        "align-content": "center !important"
       }
-    }, [_vm._v(_vm._s(rollData.cal_weight))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(rollData.weight))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(rollData.fab_recode_remarks))])]);
-  })], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(18)])])])]), _vm._v(" "), _c("div", {
+    }, [_vm._v(_vm._s(rollData.weight_remarks))])]);
+  })], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(23), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(24)])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -264775,23 +264969,32 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("tr", [_c("td", {
+  return _c("td", {
     staticStyle: {
       width: "10%"
     }
-  }, [_c("b", [_vm._v("ORDER FILE NO ")])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v("ORDER FILE NO ")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
     staticStyle: {
       width: "40%"
     }
-  }), _vm._v(" "), _c("td", {
-    staticStyle: {
-      width: "25%"
-    }
-  }), _vm._v(" "), _c("td", {
-    staticStyle: {
-      width: "25%"
+  }, [_c("input", {
+    staticClass: "form-control",
+    attrs: {
+      type: "text"
     }
   })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticStyle: {
+      width: "25%"
+    }
+  }, [_c("b", [_vm._v("DATE")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -264803,11 +265006,19 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
+  return _c("td", {
+    staticStyle: {
+      width: "25%"
+    }
+  }, [_c("b", [_vm._v("FABRIC WEIGHT")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
   return _c("td", [_c("b", [_vm._v("STYLE/PO")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("td", [_c("b", [_vm._v("DATE")])]);
+  return _c("td", [_c("b", [_vm._v("FABRIC SUPPLIER")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -264815,7 +265026,7 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("td", [_c("b", [_vm._v("FABRIC WEIGHT")])]);
+  return _c("td", [_c("b", [_vm._v("PREPARED BY")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -264853,31 +265064,35 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("tr", [_c("td", {
+  return _c("td", {
     staticStyle: {
-      width: "10%"
+      width: "15%"
     }
-  }, [_c("b", [_vm._v("ORDER FILE NO ")])]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      width: "40%"
-    }
-  }), _vm._v(" "), _c("td", {
-    staticStyle: {
-      width: "25%"
-    }
-  }), _vm._v(" "), _c("td", {
-    staticStyle: {
-      width: "25%"
-    }
-  })]);
+  }, [_c("b", [_vm._v("ORDER FILE NO ")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("td", {
     staticStyle: {
-      width: "10%"
+      width: "25%"
+    }
+  }, [_c("b", [_vm._v("DATE")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticStyle: {
+      width: "15%"
     }
   }, [_c("b", [_vm._v("BUYER NAME")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticStyle: {
+      width: "25%"
+    }
+  }, [_c("b", [_vm._v("FABRIC WEIGHT")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -264885,7 +265100,7 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("td", [_c("b", [_vm._v("DATE")])]);
+  return _c("td", [_c("b", [_vm._v("FABRIC SUPPLIER")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -264893,17 +265108,17 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("td", [_c("b", [_vm._v("FABRIC WEIGHT")])]);
+  return _c("td", [_c("b", [_vm._v("PREPARED BY")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("tr", [_c("td", {
-    staticClass: "sticky_head text-left bg-primary text-white font-weight-bold",
+    staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
     attrs: {
       width: "16%"
     }
   }, [_vm._v("Roll No")]), _vm._v(" "), _c("td", {
-    staticClass: "sticky_head text-left bg-primary text-white font-weight-bold",
+    staticClass: "sticky_head text-center bg-primary text-white font-weight-bold",
     attrs: {
       width: "16%"
     }
@@ -264928,6 +265143,16 @@ var staticRenderFns = [function () {
       width: "16%"
     }
   }, [_vm._v("REMARKS")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-12"
+  }, [_vm._v("TOLERANCE:Acceptable +10% & -5%")]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, [_c("b", [_vm._v("FABRIC WEIGHT (Oz)=")]), _vm._v(" GSM/33.9057")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -264976,7 +265201,7 @@ var staticRenderFns = [function () {
       "border-top": "1px solid #000",
       "font-weight": "bold"
     }
-  }, [_vm._v("Merchandiser")])])]), _vm._v(" "), _c("td", {
+  }, [_vm._v("Fabric Inspection Responsible")])])]), _vm._v(" "), _c("td", {
     staticClass: "text-center",
     attrs: {
       width: "33%"
@@ -264996,7 +265221,7 @@ var staticRenderFns = [function () {
       "border-top": "1px solid #000",
       "font-weight": "bold"
     }
-  }, [_vm._v("Approved By")])])])])])]);
+  }, [_vm._v("Merchandiser")])])])])])]);
 }];
 render._withStripped = true;
 
@@ -273699,6 +273924,34 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-3"
   }, [_c("div", {
+    staticClass: "form-group has-float-label select-search-group",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: Object.values(_vm.attributes.color),
+      label: "clr_name",
+      reduce: function reduce(clr) {
+        return clr.clr_id;
+      },
+      placeholder: "After Color",
+      id: "after_color"
+    },
+    model: {
+      value: _vm.fields.after_clr_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "after_clr_id", $$v);
+      },
+      expression: "fields.after_clr_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "after_color"
+    }
+  }, [_vm._v("After Color")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-3"
+  }, [_c("div", {
     staticClass: "form-group has-float-label",
     staticStyle: {
       "margin-bottom": "0px"
@@ -273765,7 +274018,7 @@ var render = function render() {
       "for": "shade"
     }
   }, [_vm._v("Shade")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-6"
+    staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label",
     staticStyle: {
@@ -273888,7 +274141,7 @@ var render = function render() {
   }, [_c("b", [_vm._v("Supplier Roll:")]), _vm._v(" " + _vm._s(_vm.fields.sup_roll_no))])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-12"
+    staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label select-search-group"
   }, [_c("v-select", {
@@ -273911,7 +274164,31 @@ var render = function render() {
     attrs: {
       "for": "style"
     }
-  }, [_vm._v("Style")])], 1)])])]), _vm._v(" "), _c("hr", {}), _vm._v(" "), _c("div", {
+  }, [_vm._v("Style")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.po_list,
+      label: "po_no",
+      reduce: function reduce(po) {
+        return po.po_id;
+      },
+      placeholder: "Choose PO..."
+    },
+    model: {
+      value: _vm.style_info.po_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.style_info, "po_id", $$v);
+      },
+      expression: "style_info.po_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "po_no"
+    }
+  }, [_vm._v("PO No.")])], 1)])])]), _vm._v(" "), _c("hr", {}), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-6"
@@ -311437,7 +311714,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.consignment-delivery-date[data-v-2b535012] {\n    background-color: #ceebee;\n}\n.table-title[data-v-2b535012] {\n    background-color: #089bab;\n    color: #ffffff\n}\n.per_page[data-v-2b535012] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-2b535012] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-2b535012] {\n    position: absolute;\n    z-index: 2;\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-2b535012] {\n    position: relative;\n    z-index: 2;\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-2b535012] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-2b535012]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-2b535012] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-2b535012]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-2b535012]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-2b535012]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-2b535012] {\n    margin-top: 0px\n}\n.table th[data-v-2b535012], .table td[data-v-2b535012] {\n    white-space: nowrap;\n}\n", ""]);
+exports.push([module.i, "\n.consignment-delivery-date[data-v-2b535012] {\r\n    background-color: #ceebee;\n}\n.table-title[data-v-2b535012] {\r\n    background-color: #089bab;\r\n    color: #ffffff\n}\n.per_page[data-v-2b535012] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-2b535012] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-2b535012] {\r\n    position: absolute;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 2.375rem;\r\n    height: 2.375rem;\r\n    line-height: 2.2rem;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-2b535012] {\r\n    position: relative;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-2b535012] {\r\n    border-radius: 20px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-2b535012]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-2b535012] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-2b535012]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-2b535012]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-2b535012]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-2b535012] {\r\n    margin-top: 0px\n}\n.table th[data-v-2b535012], .table td[data-v-2b535012] {\r\n    white-space: nowrap;\n}\r\n", ""]);
 
 // exports
 
@@ -312140,7 +312417,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-50209348] {\n    min-width: 45px;\n}\n.sidepanel[data-v-50209348] {\n    width: auto;\n    position: absolute;\n    z-index: 1;\n    height: auto;\n    top: 0;\n    left: 0;\n    display: inline-block;\n}\n.form-control[data-v-50209348] {\n    height: 28px;\n}\n.custom-control[data-v-50209348] {\n    padding-top: 4px;\n}\n.report-top-section[data-v-50209348] {\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-50209348] {\n    z-index: 0;\n}\n.z-index-1[data-v-50209348] {\n    z-index: 1;\n}\n.z-index-2[data-v-50209348] {\n    z-index: 2;\n}\n.z-index-3[data-v-50209348] {\n    z-index: 3;\n}\n.column_section_content[data-v-50209348] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-50209348] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-50209348] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 10px;\n}\n.form-group.required label[data-v-50209348]::after {\n    content: \"*\";\n    color: red;\n}\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-50209348] {\r\n    min-width: 45px;\n}\n.sidepanel[data-v-50209348] {\r\n    width: auto;\r\n    position: absolute;\r\n    z-index: 1;\r\n    height: auto;\r\n    top: 0;\r\n    left: 0;\r\n    display: inline-block;\n}\n.form-control[data-v-50209348] {\r\n    height: 28px;\n}\n.custom-control[data-v-50209348] {\r\n    padding-top: 4px;\n}\n.report-top-section[data-v-50209348] {\r\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-50209348] {\r\n    z-index: 0;\n}\n.z-index-1[data-v-50209348] {\r\n    z-index: 1;\n}\n.z-index-2[data-v-50209348] {\r\n    z-index: 2;\n}\n.z-index-3[data-v-50209348] {\r\n    z-index: 3;\n}\n.column_section_content[data-v-50209348] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-50209348] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-50209348] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 10px;\n}\n.form-group.required label[data-v-50209348]::after {\r\n    content: \"*\";\r\n    color: red;\n}\r\n", ""]);
 
 // exports
 
@@ -312482,7 +312759,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.table-title[data-v-28379dc4] {\n    background-color: #089bab;\n    color: #ffffff\n}\n.per_page[data-v-28379dc4] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-28379dc4] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-28379dc4] {\n    position: absolute;\n    z-index: 2;\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-28379dc4] {\n    position: relative;\n    z-index: 2;\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-28379dc4] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-28379dc4]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-28379dc4] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-28379dc4]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-28379dc4]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-28379dc4]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-28379dc4]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-28379dc4]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-28379dc4] {\n    margin-top: 0px\n}\n.table-container[data-v-28379dc4] {\n    width: 100%;\n    height: 500px;\n    overflow: scroll;\n}\ntable th[data-v-28379dc4],\ntable td[data-v-28379dc4] {\n    white-space: nowrap;\n}\ntable tr th[data-v-28379dc4]:first-child{\n    position: sticky;\n    width: auto;\n    left: 0;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td[data-v-28379dc4]:first-child {\n    position: sticky;\n    width: auto;\n    left: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-28379dc4]:first-child {\n    z-index: 11;\n}\ntable tr th[data-v-28379dc4]:nth-child(2){\n    position: sticky;\n    width: auto;\n    left: 194px;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td[data-v-28379dc4]:nth-child(2) {\n    position: sticky;\n    width: auto;\n    left: 194px;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-28379dc4]:nth-child(2) {\n    z-index: 11;\n}\ntable tr th[data-v-28379dc4]:last-child{\n    position: sticky;\n    width: 100px;\n    right: 0;\n    z-index: 10;\n    background: #089bab;\n}\ntable td[data-v-28379dc4]:last-child {\n    position: sticky;\n    width: 100px;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-28379dc4]:last-child {\n    z-index: 11;\n}\ntable tr th[data-v-28379dc4] {\n    position: sticky;\n    top: 0;\n    z-index: 9;\n    background: #089bab;\n}\n\n", ""]);
+exports.push([module.i, "\n.table-title[data-v-28379dc4] {\r\n    background-color: #089bab;\r\n    color: #ffffff\n}\n.per_page[data-v-28379dc4] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-28379dc4] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-28379dc4] {\r\n    position: absolute;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 2.375rem;\r\n    height: 2.375rem;\r\n    line-height: 2.2rem;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-28379dc4] {\r\n    position: relative;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-28379dc4] {\r\n    border-radius: 20px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-28379dc4]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-28379dc4] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-28379dc4]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-28379dc4]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-28379dc4]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-28379dc4]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-28379dc4]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-28379dc4] {\r\n    margin-top: 0px\n}\n.table-container[data-v-28379dc4] {\r\n    width: 100%;\r\n    height: 500px;\r\n    overflow: scroll;\n}\ntable th[data-v-28379dc4],\r\ntable td[data-v-28379dc4] {\r\n    white-space: nowrap;\n}\ntable tr th[data-v-28379dc4]:first-child{\r\n    position: sticky;\r\n    width: auto;\r\n    left: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\ntable tr td[data-v-28379dc4]:first-child {\r\n    position: sticky;\r\n    width: auto;\r\n    left: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-28379dc4]:first-child {\r\n    z-index: 11;\n}\ntable tr th[data-v-28379dc4]:nth-child(2){\r\n    position: sticky;\r\n    width: auto;\r\n    left: 194px;\r\n    z-index: 10;\r\n    background: #089bab;\n}\ntable tr td[data-v-28379dc4]:nth-child(2) {\r\n    position: sticky;\r\n    width: auto;\r\n    left: 194px;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-28379dc4]:nth-child(2) {\r\n    z-index: 11;\n}\ntable tr th[data-v-28379dc4]:last-child{\r\n    position: sticky;\r\n    width: 100px;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\ntable td[data-v-28379dc4]:last-child {\r\n    position: sticky;\r\n    width: 100px;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-28379dc4]:last-child {\r\n    z-index: 11;\n}\ntable tr th[data-v-28379dc4] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 9;\r\n    background: #089bab;\n}\r\n\r\n", ""]);
 
 // exports
 
@@ -312501,7 +312778,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.dropdown-menu-right[data-v-71b2f6ca]{\n    position: fixed;\n    z-index: 999;\n    overflow: hidden;\n    background: #FFF;\n    border-radius: 4px;\n    box-shadow: 0 1px 4px 0 #eee;\n}\n", ""]);
+exports.push([module.i, "\n.dropdown-menu-right[data-v-71b2f6ca]{\r\n    position: fixed;\r\n    z-index: 999;\r\n    overflow: hidden;\r\n    background: #FFF;\r\n    border-radius: 4px;\r\n    box-shadow: 0 1px 4px 0 #eee;\n}\r\n", ""]);
 
 // exports
 
@@ -510266,8 +510543,8 @@ Vue.component("store-inventory-issue-view", __webpack_require__(/*! ../component
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

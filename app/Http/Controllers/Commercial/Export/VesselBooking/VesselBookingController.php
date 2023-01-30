@@ -329,11 +329,15 @@ class VesselBookingController extends Controller
        
 
         if ($type == "excel") {
-            $vesselBooking = VesselBookingDetails::when($fromDate && $toDate, function($q) use ($fromDate,$toDate){
-                $q->whereBetween('booking_date',[$fromDate,$toDate]);
+
+           $vesselBooking = VesselBookingDetails::when($fromDate && $toDate, function($q) use ($fromDate,$toDate){
+            $q->whereHas('vessel_booking',function ($q) use ($fromDate,$toDate){
+                $q->whereBetween('good_handover_date',[$fromDate,$toDate]);
+            });
             })
             ->orderBy('id', 'desc')
             ->get();
+
             $data['vesselBooking']  = collect($vesselBooking)->map(function ($item, $key) use ($unit,$getCountry,$buyer){ 
 
                 $unit = DB::table('mr_order_entry as oe')

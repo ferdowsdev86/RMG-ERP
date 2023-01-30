@@ -14,10 +14,18 @@
                                     <td>:&nbsp;{{fields.ud_date}}</td>
                                     <th>Remarks</th>
                                     <td>:&nbsp;{{fields.remarks}}</td>
+                                    <th>Contract No</th>
+                                    <td>:&nbsp;{{fields.contract_no}}</td>
                                 </tr>
                                 <tr>
                                     <!-- <th>Lc No</th>
                                     <td>:&nbsp;{{fields.lc_no}}</td> -->
+                                    <th>Contract Value</th>
+                                    <td>:&nbsp;{{fields.contract_value}}</td>
+                                    <th>Total PI QTY</th>
+                                    <td>:&nbsp;{{fields.pi_qty}}</td>
+                                    <th>Consumption Avg</th>
+                                    <td>:&nbsp;{{fields.consumption_avg}}</td>
                                     <th>Garment Qty</th>
                                     <td>:&nbsp;{{fields.garment_qty}}</td>
                                     <th>File No</th>
@@ -436,6 +444,10 @@
             this.fields.ud_id = this.data.ud.id;
             this.fields.ud_amend_id = this.data.last_amend_id;
             this.fields.lc = this.data.btb_master_id;
+            this.fields.contract_no  = this.data.ud.contract_no;
+            this.fields.contract_value = this.data.ud.contract_value;
+            this.fields.pi_qty = this.data.ud.pi_qty;
+            this.fields.consumption_avg = this.data.ud.consumption_avg;
             this.files = this.data.file_no;
             this.btbMaster = this.data.BTBMaster;
 

@@ -53,6 +53,7 @@ class UDController extends Controller
      */
     public function store(Request $request)
     {
+    
         $validator = Validator::make($request->all(), [
             'ud_no' => 'required',
             'ud_date' => 'required',
@@ -81,6 +82,10 @@ class UDController extends Controller
             $ud->ud_date = $request->ud_date;
             $ud->remarks = $request->remarks;
             $ud->cm_file_id = $request->file_no;
+            $ud->contract_no = $request->contract_no;
+            $ud->contract_value = $request->contract_value;
+            $ud->pi_qty = $request->pi_qty;
+            $ud->consumption_avg = $request->consumption_avg;
             $ud->ud_type = $type;
             $ud->garment_qty = $request->garment_qty ?? 0;
             $ud->created_by = auth()->user()->id;
@@ -912,6 +917,8 @@ class UDController extends Controller
 
             UdMaster::where('id', $request->fields['ud_id'])
                 ->update([
+                    'pi_qty' => $request->fields['pi_qty'],
+                    'consumption_avg' => $request->fields['consumption_avg'],
                     'garment_qty' => $total_garment_qty,
                     'updated_by' => auth()->user()->id
                 ]);
@@ -995,10 +1002,13 @@ class UDController extends Controller
                     'a.booking_consumption as consumption',
                     'i.order_qty',
                     'i.order_code',
+                    
 
                 )
                 ->where('a.import_foc_id', $foc_id)
                 ->get();
+
+
 
             $sales_contract = SalesContractAmend::whereIn('cm_sales_contract_id', $foc_child_info->pluck('sales_contract_id')->toArray())->orderBy('id', 'DESC')->get();
 

@@ -69,7 +69,7 @@
                                         ></i>
                                     </a>
                                     <a
-                                        :href="urldata+'&pdf=true'"
+                                        :href="urldata+'&print=true'"
                                         target="_blank"
                                         class="btn btn-sm btn-secondary hidden-print"
                                         data-toggle="tooltip"
@@ -82,6 +82,22 @@
                                     >
                                         <i
                                             class="fa fa-print"
+                                        ></i>
+                                    </a>
+                                    <a
+                                        :href="urldata+'&pdf=true'"
+                                        target="_blank"
+                                        class="btn btn-sm btn-primary hidden-print"
+                                        data-toggle="tooltip"
+                                        data-placement="top"
+                                        title=""
+                                        data-original-title="Excel Download"
+                                        style="
+                                                                font-size: 14px;
+                                                            "
+                                    >
+                                        <i
+                                            class="fa fa-file-pdf-o"
                                         ></i>
                                     </a>
                                 </div>

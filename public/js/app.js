@@ -166780,7 +166780,7 @@ var render = function render() {
       "font-size": "14px"
     },
     attrs: {
-      href: _vm.urldata + "&pdf=true",
+      href: _vm.urldata + "&print=true",
       target: "_blank",
       "data-toggle": "tooltip",
       "data-placement": "top",
@@ -166789,6 +166789,21 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-print"
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      href: _vm.urldata + "&pdf=true",
+      target: "_blank",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-pdf-o"
   })])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-6"
   }, [_c("h4", {
@@ -170316,7 +170331,7 @@ var render = function render() {
       "font-size": "14px"
     },
     attrs: {
-      href: _vm.urldata + "&pdf=true",
+      href: _vm.urldata + "&print=true",
       target: "_blank",
       "data-toggle": "tooltip",
       "data-placement": "top",
@@ -170325,6 +170340,21 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-print"
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      href: _vm.urldata + "&pdf=true",
+      target: "_blank",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-pdf-o"
   })])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-6"
   }, [_c("h4", {

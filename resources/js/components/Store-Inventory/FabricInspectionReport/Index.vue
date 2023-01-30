@@ -160,13 +160,32 @@
                                         <div class="container-fluid pt-3">
                                             <div class="row">
                                                 <div class="col-md-12">
-                                                    <table class="table table-borderless" style="width: 100%;">
+                                                    <table class="table table-bordered" style="width: 100%;">
                                                         <tbody>
                                                             <tr>
                                                                 <td style="height: 40px; verticle-align: top; border-top: 1px solid white; border-left: 1px solid white; border-right: 1px solid white; text-align: center;" colspan="4">
                                                                     <b style="font-size: 18px;">{{ fabricInputs.hr_unit_name }}</b>
                                                                     <h3>Fabric Inspection Report ( Subsidiary )</h3>
                                                                 </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td style="width: 10%;"><b>Buyer</b></td>
+                                                                <td style="width: 40%;">{{ fabricInputs.b_shortname }}</td>
+
+                                                                <td style="width: 25%;"><b>Date</b></td>
+                                                                <td style="width: 25%;"><input type="date" class="form-control" v-model="fabricInputs.inspection_report_date" /></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><b>Style No.</b></td>
+                                                                <td>{{ fabricInputs.stl_no }}</td>
+                                                                <td><b>Supplier</b></td>
+                                                                <td>{{ fabricInputs.sup_name }}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><b>Color</b></td>
+                                                                <td>{{ fabricInputs.clr_name }}</td>
+                                                                <td><b>Prepared By</b></td>
+                                                                <td><input type="text" class="form-control" v-model="fabricInputs.prepared_by" /></td>
                                                             </tr>
                                                         </tbody>
                                                     </table>
@@ -252,6 +271,12 @@
                                                             </tr>
                                                         </tbody>
                                                     </table>
+                                                    <br />
+                                                    <br />
+                                                    <br />
+                                                 <div class="row">
+                                                 <div class="col"><b>Note:</b> For the above inspections, more than 5% of defects will be considered failures.</div>
+                                                 </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -289,7 +314,7 @@
                                     <div class="row" id="printarea">
                                         <br />
                                         <div class="col-md-12 pt-0" style="min-height: 60vh;">
-                                            <table class="table table-borderless" style="width: 100%;">
+                                            <table class="table table-bordered" style="width: 100%;">
                                                 <tbody>
                                                     <tr>
                                                         <td style="height: 40px; verticle-align: top; border-top: 1px solid white; border-left: 1px solid white; border-right: 1px solid white; text-align: center;" colspan="4">
@@ -297,6 +322,25 @@
                                                             <h3>Fabric Inspection Report ( Subsidiary )</h3>
                                                         </td>
                                                     </tr>
+                                                    <tr>
+                                                                <td style="width: 10%;"><b>Buyer</b></td>
+                                                                <td style="width: 40%;">{{ viewData.b_shortname }}</td>
+
+                                                                <td style="width: 25%;"><b>Date</b></td>
+                                                                <td style="width: 25%;">{{ viewData.inspection_report_date }}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><b>Style No.</b></td>
+                                                                <td>{{ viewData.stl_no }}</td>
+                                                                <td><b>Supplier</b></td>
+                                                                <td>{{ viewData.sup_name }}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><b>Color</b></td>
+                                                                <td>{{ viewData.clr_name }}</td>
+                                                                <td><b>Prepared By</b></td>
+                                                                <td>{{ viewData.prepared_by }}</td>
+                                                            </tr>
                                                 </tbody>
                                             </table>
                                             <br />
@@ -381,6 +425,12 @@
                                                     </tr>
                                                 </tbody>
                                             </table>
+                                            <br />
+                                            <br />
+                                            <br />
+                                            <div class="row">
+                                                <div class="col"><b>Note:</b> For the above inspections, more than 5% of defects will be considered failures.</div>
+                                            </div>
 
                                             <br />
                                             <br />
@@ -394,19 +444,19 @@
                                                         <td width="33%" class="text-center">
                                                             <div style="width: 70%; text-align: center; margin: 0 auto;">
                                                                 <p style="margin: 0;"></p>
-                                                                <p style="border-top: 1px solid #000; font-weight: bold;">Inspector</p>
+                                                                <p style="border-top: 1px solid #000; font-weight: bold;">Prepard By</p>
+                                                            </div>
+                                                        </td>
+                                                        <td width="33%" class="text-center">
+                                                            <div style="width: 70%; text-align: center; margin: 0 auto;">
+                                                                <p style="margin: 0;"></p>
+                                                                <p style="border-top: 1px solid #000; font-weight: bold;">Fabric Inspection Responsible</p>
                                                             </div>
                                                         </td>
                                                         <td width="33%" class="text-center">
                                                             <div style="width: 70%; text-align: center; margin: 0 auto;">
                                                                 <p style="margin: 0;"></p>
                                                                 <p style="border-top: 1px solid #000; font-weight: bold;">Merchandiser</p>
-                                                            </div>
-                                                        </td>
-                                                        <td width="33%" class="text-center">
-                                                            <div style="width: 70%; text-align: center; margin: 0 auto;">
-                                                                <p style="margin: 0;"></p>
-                                                                <p style="border-top: 1px solid #000; font-weight: bold;">QC Manager</p>
                                                             </div>
                                                         </td>
                                                     </tr>

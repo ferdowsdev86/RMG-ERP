@@ -237,7 +237,7 @@ class ChalanController extends Controller
                 'created_by' => auth()->user()->id,
             ]);
             if ($import_master_id) {
-                if ($inputField->lc_status == "Local" && $inputField->item == "Fab") {
+                if ($inputField->lc_status == "Local" && $inputField->item == "Fab" && isset($inputField->btma_no)) {
                     $bill_of_entry = new BillOfEntry;
                     $bill_of_entry->import_master_id = $import_master_id;
                     $bill_of_entry->entry_no = $inputField->btma_no ??  null;
@@ -431,8 +431,18 @@ class ChalanController extends Controller
         $filter = $exportRequestInfo->filter;
 
         $data = DB::table('mbmcomm.import_master AS a')
-            ->select('a.*', 'b.lc_number', 'b.lc_status', 'c.cnt_name', 'd.port_name',
-                'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
+            ->select(
+                'a.*',
+                'b.lc_number',
+                'b.lc_status',
+                'c.cnt_name',
+                'd.port_name',
+                'e.shipping_mode_name',
+                'f.short_name AS shipping_company_name',
+                'cf.file_no',
+                'boe.control_bank_sub_date',
+                's.sup_name'
+            )
             ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
             ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
             ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
@@ -441,7 +451,7 @@ class ChalanController extends Controller
             ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
             ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
             ->leftjoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
-            ->when($filter->search, function ($q) use ($filter){
+            ->when($filter->search, function ($q) use ($filter) {
                 $q->where('b.lc_number', 'like', "%{$filter->search}%")
                     ->orWhere('b.lc_status', 'like', "%{$filter->search}%")
                     ->orWhere('c.cnt_name', 'like', "%{$filter->search}%")
@@ -460,58 +470,57 @@ class ChalanController extends Controller
                     ->orWhere('delivery', 'like', "%{$filter->search}%")
                     ->orWhere('s.sup_name', 'like', "%{$filter->search}%");
             })
-            ->when($filter->supplier, function ($q) use ($filter){
+            ->when($filter->supplier, function ($q) use ($filter) {
                 $q->where('mr_supplier_id', $filter->supplier);
             })
-            ->when($filter->file_no, function ($q) use ($filter){
+            ->when($filter->file_no, function ($q) use ($filter) {
                 $q->where('cf.file_no', $filter->file_no);
             })
-            ->when($filter->ilc_no, function ($q) use ($filter){
+            ->when($filter->ilc_no, function ($q) use ($filter) {
                 $q->where('b.lc_number', $filter->ilc_no);
             })
-            ->when($filter->type, function ($q) use ($filter){
+            ->when($filter->type, function ($q) use ($filter) {
                 $q->where('b.lc_status', $filter->type);
             })
-            ->when($filter->ship_mode, function ($q) use ($filter){
+            ->when($filter->ship_mode, function ($q) use ($filter) {
                 $q->where('ship_mode_id', $filter->ship_mode);
             })
-            ->when($filter->sg_invoice_no, function ($q) use ($filter){
+            ->when($filter->sg_invoice_no, function ($q) use ($filter) {
                 $q->where('imp_code', $filter->sg_invoice_no);
             })
-            ->when($filter->invoice_no, function ($q) use ($filter){
+            ->when($filter->invoice_no, function ($q) use ($filter) {
                 $q->where('inv_no', $filter->invoice_no);
             })
-            ->when($filter->bl_no, function ($q) use ($filter){
+            ->when($filter->bl_no, function ($q) use ($filter) {
                 $q->where('transp_doc_no1', $filter->bl_no);
             })
-            ->when($filter->house_bl, function ($q) use ($filter){
+            ->when($filter->house_bl, function ($q) use ($filter) {
                 $q->where('transp_doc_no2', $filter->house_bl);
             })
-            ->when($filter->bl_date, function ($q) use ($filter){
+            ->when($filter->bl_date, function ($q) use ($filter) {
                 $q->where('transp_doc_date', $filter->bl_date);
             })
-            ->when($filter->pkg, function ($q) use ($filter){
+            ->when($filter->pkg, function ($q) use ($filter) {
                 $q->where('package', $filter->pkg);
             })
-            ->when($filter->value, function ($q) use ($filter){
+            ->when($filter->value, function ($q) use ($filter) {
                 $q->where('pkg_value', $filter->value);
             })
-            ->when($filter->bill_of_entry_sub_date, function ($q) use ($filter){
+            ->when($filter->bill_of_entry_sub_date, function ($q) use ($filter) {
                 $q->where('boe.control_bank_sub_date', $filter->bill_of_entry_sub_date);
             })
-            ->when($filter->delivery_date, function ($q) use ($filter){
+            ->when($filter->delivery_date, function ($q) use ($filter) {
                 $q->where('delivery', $filter->delivery_date);
             })
-            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter) {
                 $q->orderBy($filter->orderBy, $filter->orderDir);
             })
-            ->when(!$filter->orderBy && !$filter->orderDir, function ($q) use ($filter){
+            ->when(!$filter->orderBy && !$filter->orderDir, function ($q) use ($filter) {
                 $q->orderByDesc('a.id');
             })
             ->get();
 
         return Excel::download(new ConsignmentListExport($data, $columns), 'Consignment-list.csv');
-
     }
 
     public function consignmentListExportExcel()
@@ -521,8 +530,18 @@ class ChalanController extends Controller
         $filter = $exportRequestInfo->filter;
 
         $data = DB::table('mbmcomm.import_master AS a')
-            ->select('a.*', 'b.lc_number', 'b.lc_status', 'c.cnt_name', 'd.port_name',
-                'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
+            ->select(
+                'a.*',
+                'b.lc_number',
+                'b.lc_status',
+                'c.cnt_name',
+                'd.port_name',
+                'e.shipping_mode_name',
+                'f.short_name AS shipping_company_name',
+                'cf.file_no',
+                'boe.control_bank_sub_date',
+                's.sup_name'
+            )
             ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
             ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
             ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
@@ -531,7 +550,7 @@ class ChalanController extends Controller
             ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
             ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
             ->leftjoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
-            ->when($filter->search, function ($q) use ($filter){
+            ->when($filter->search, function ($q) use ($filter) {
                 $q->where('b.lc_number', 'like', "%{$filter->search}%")
                     ->orWhere('b.lc_status', 'like', "%{$filter->search}%")
                     ->orWhere('c.cnt_name', 'like', "%{$filter->search}%")
@@ -550,58 +569,57 @@ class ChalanController extends Controller
                     ->orWhere('delivery', 'like', "%{$filter->search}%")
                     ->orWhere('s.sup_name', 'like', "%{$filter->search}%");
             })
-            ->when($filter->supplier, function ($q) use ($filter){
+            ->when($filter->supplier, function ($q) use ($filter) {
                 $q->where('mr_supplier_id', $filter->supplier);
             })
-            ->when($filter->file_no, function ($q) use ($filter){
+            ->when($filter->file_no, function ($q) use ($filter) {
                 $q->where('cf.file_no', $filter->file_no);
             })
-            ->when($filter->ilc_no, function ($q) use ($filter){
+            ->when($filter->ilc_no, function ($q) use ($filter) {
                 $q->where('b.lc_number', $filter->ilc_no);
             })
-            ->when($filter->type, function ($q) use ($filter){
+            ->when($filter->type, function ($q) use ($filter) {
                 $q->where('b.lc_status', $filter->type);
             })
-            ->when($filter->ship_mode, function ($q) use ($filter){
+            ->when($filter->ship_mode, function ($q) use ($filter) {
                 $q->where('ship_mode_id', $filter->ship_mode);
             })
-            ->when($filter->sg_invoice_no, function ($q) use ($filter){
+            ->when($filter->sg_invoice_no, function ($q) use ($filter) {
                 $q->where('imp_code', $filter->sg_invoice_no);
             })
-            ->when($filter->invoice_no, function ($q) use ($filter){
+            ->when($filter->invoice_no, function ($q) use ($filter) {
                 $q->where('inv_no', $filter->invoice_no);
             })
-            ->when($filter->bl_no, function ($q) use ($filter){
+            ->when($filter->bl_no, function ($q) use ($filter) {
                 $q->where('transp_doc_no1', $filter->bl_no);
             })
-            ->when($filter->house_bl, function ($q) use ($filter){
+            ->when($filter->house_bl, function ($q) use ($filter) {
                 $q->where('transp_doc_no2', $filter->house_bl);
             })
-            ->when($filter->bl_date, function ($q) use ($filter){
+            ->when($filter->bl_date, function ($q) use ($filter) {
                 $q->where('transp_doc_date', $filter->bl_date);
             })
-            ->when($filter->pkg, function ($q) use ($filter){
+            ->when($filter->pkg, function ($q) use ($filter) {
                 $q->where('package', $filter->pkg);
             })
-            ->when($filter->value, function ($q) use ($filter){
+            ->when($filter->value, function ($q) use ($filter) {
                 $q->where('pkg_value', $filter->value);
             })
-            ->when($filter->bill_of_entry_sub_date, function ($q) use ($filter){
+            ->when($filter->bill_of_entry_sub_date, function ($q) use ($filter) {
                 $q->where('boe.control_bank_sub_date', $filter->bill_of_entry_sub_date);
             })
-            ->when($filter->delivery_date, function ($q) use ($filter){
+            ->when($filter->delivery_date, function ($q) use ($filter) {
                 $q->where('delivery', $filter->delivery_date);
             })
-            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter) {
                 $q->orderBy($filter->orderBy, $filter->orderDir);
             })
-            ->when(!$filter->orderBy && !$filter->orderDir, function ($q) use ($filter){
+            ->when(!$filter->orderBy && !$filter->orderDir, function ($q) use ($filter) {
                 $q->orderByDesc('a.id');
             })
             ->get();
 
         return Excel::download(new ConsignmentListExport($data, $columns), 'Consignment-list.xlsx');
-
     }
 
     public function consignmentListExportPDF()
@@ -611,8 +629,18 @@ class ChalanController extends Controller
         $filter = $exportRequestInfo->filter;
 
         $data = DB::table('mbmcomm.import_master AS a')
-            ->select('a.*', 'b.lc_number', 'b.lc_status', 'c.cnt_name', 'd.port_name',
-                'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
+            ->select(
+                'a.*',
+                'b.lc_number',
+                'b.lc_status',
+                'c.cnt_name',
+                'd.port_name',
+                'e.shipping_mode_name',
+                'f.short_name AS shipping_company_name',
+                'cf.file_no',
+                'boe.control_bank_sub_date',
+                's.sup_name'
+            )
             ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
             ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
             ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
@@ -621,7 +649,7 @@ class ChalanController extends Controller
             ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
             ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
             ->leftjoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
-            ->when($filter->search, function ($q) use ($filter){
+            ->when($filter->search, function ($q) use ($filter) {
                 $q->where('b.lc_number', 'like', "%{$filter->search}%")
                     ->orWhere('b.lc_status', 'like', "%{$filter->search}%")
                     ->orWhere('c.cnt_name', 'like', "%{$filter->search}%")
@@ -640,52 +668,52 @@ class ChalanController extends Controller
                     ->orWhere('delivery', 'like', "%{$filter->search}%")
                     ->orWhere('s.sup_name', 'like', "%{$filter->search}%");
             })
-            ->when($filter->supplier, function ($q) use ($filter){
+            ->when($filter->supplier, function ($q) use ($filter) {
                 $q->where('mr_supplier_id', $filter->supplier);
             })
-            ->when($filter->file_no, function ($q) use ($filter){
+            ->when($filter->file_no, function ($q) use ($filter) {
                 $q->where('cf.file_no', $filter->file_no);
             })
-            ->when($filter->ilc_no, function ($q) use ($filter){
+            ->when($filter->ilc_no, function ($q) use ($filter) {
                 $q->where('b.lc_number', $filter->ilc_no);
             })
-            ->when($filter->type, function ($q) use ($filter){
+            ->when($filter->type, function ($q) use ($filter) {
                 $q->where('b.lc_status', $filter->type);
             })
-            ->when($filter->ship_mode, function ($q) use ($filter){
+            ->when($filter->ship_mode, function ($q) use ($filter) {
                 $q->where('ship_mode_id', $filter->ship_mode);
             })
-            ->when($filter->sg_invoice_no, function ($q) use ($filter){
+            ->when($filter->sg_invoice_no, function ($q) use ($filter) {
                 $q->where('imp_code', $filter->sg_invoice_no);
             })
-            ->when($filter->invoice_no, function ($q) use ($filter){
+            ->when($filter->invoice_no, function ($q) use ($filter) {
                 $q->where('inv_no', $filter->invoice_no);
             })
-            ->when($filter->bl_no, function ($q) use ($filter){
+            ->when($filter->bl_no, function ($q) use ($filter) {
                 $q->where('transp_doc_no1', $filter->bl_no);
             })
-            ->when($filter->house_bl, function ($q) use ($filter){
+            ->when($filter->house_bl, function ($q) use ($filter) {
                 $q->where('transp_doc_no2', $filter->house_bl);
             })
-            ->when($filter->bl_date, function ($q) use ($filter){
+            ->when($filter->bl_date, function ($q) use ($filter) {
                 $q->where('transp_doc_date', $filter->bl_date);
             })
-            ->when($filter->pkg, function ($q) use ($filter){
+            ->when($filter->pkg, function ($q) use ($filter) {
                 $q->where('package', $filter->pkg);
             })
-            ->when($filter->value, function ($q) use ($filter){
+            ->when($filter->value, function ($q) use ($filter) {
                 $q->where('pkg_value', $filter->value);
             })
-            ->when($filter->bill_of_entry_sub_date, function ($q) use ($filter){
+            ->when($filter->bill_of_entry_sub_date, function ($q) use ($filter) {
                 $q->where('boe.control_bank_sub_date', $filter->bill_of_entry_sub_date);
             })
-            ->when($filter->delivery_date, function ($q) use ($filter){
+            ->when($filter->delivery_date, function ($q) use ($filter) {
                 $q->where('delivery', $filter->delivery_date);
             })
-            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter) {
                 $q->orderBy($filter->orderBy, $filter->orderDir);
             })
-            ->when(!$filter->orderBy && !$filter->orderDir, function ($q) use ($filter){
+            ->when(!$filter->orderBy && !$filter->orderDir, function ($q) use ($filter) {
                 $q->orderByDesc('a.id');
             })
             ->get();
@@ -693,7 +721,6 @@ class ChalanController extends Controller
         $pdf = Pdf::loadView('commercial.import.local_chalan.consignment_list_pdf', compact('data', 'columns'))
             ->setPaper('a4', 'landscape');
         return $pdf->download('Consignment-list.pdf');
-
     }
 
     public function consignmentListExportPrint()
@@ -703,8 +730,18 @@ class ChalanController extends Controller
         $filter = $exportRequestInfo->filter;
 
         $data = DB::table('mbmcomm.import_master AS a')
-            ->select('a.*', 'b.lc_number', 'b.lc_status', 'c.cnt_name', 'd.port_name',
-                'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
+            ->select(
+                'a.*',
+                'b.lc_number',
+                'b.lc_status',
+                'c.cnt_name',
+                'd.port_name',
+                'e.shipping_mode_name',
+                'f.short_name AS shipping_company_name',
+                'cf.file_no',
+                'boe.control_bank_sub_date',
+                's.sup_name'
+            )
             ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
             ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
             ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
@@ -713,7 +750,7 @@ class ChalanController extends Controller
             ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
             ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
             ->leftjoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
-            ->when($filter->search, function ($q) use ($filter){
+            ->when($filter->search, function ($q) use ($filter) {
                 $q->where('b.lc_number', 'like', "%{$filter->search}%")
                     ->orWhere('b.lc_status', 'like', "%{$filter->search}%")
                     ->orWhere('c.cnt_name', 'like', "%{$filter->search}%")
@@ -732,52 +769,52 @@ class ChalanController extends Controller
                     ->orWhere('delivery', 'like', "%{$filter->search}%")
                     ->orWhere('s.sup_name', 'like', "%{$filter->search}%");
             })
-            ->when($filter->supplier, function ($q) use ($filter){
+            ->when($filter->supplier, function ($q) use ($filter) {
                 $q->where('mr_supplier_id', $filter->supplier);
             })
-            ->when($filter->file_no, function ($q) use ($filter){
+            ->when($filter->file_no, function ($q) use ($filter) {
                 $q->where('cf.file_no', $filter->file_no);
             })
-            ->when($filter->ilc_no, function ($q) use ($filter){
+            ->when($filter->ilc_no, function ($q) use ($filter) {
                 $q->where('b.lc_number', $filter->ilc_no);
             })
-            ->when($filter->type, function ($q) use ($filter){
+            ->when($filter->type, function ($q) use ($filter) {
                 $q->where('b.lc_status', $filter->type);
             })
-            ->when($filter->ship_mode, function ($q) use ($filter){
+            ->when($filter->ship_mode, function ($q) use ($filter) {
                 $q->where('ship_mode_id', $filter->ship_mode);
             })
-            ->when($filter->sg_invoice_no, function ($q) use ($filter){
+            ->when($filter->sg_invoice_no, function ($q) use ($filter) {
                 $q->where('imp_code', $filter->sg_invoice_no);
             })
-            ->when($filter->invoice_no, function ($q) use ($filter){
+            ->when($filter->invoice_no, function ($q) use ($filter) {
                 $q->where('inv_no', $filter->invoice_no);
             })
-            ->when($filter->bl_no, function ($q) use ($filter){
+            ->when($filter->bl_no, function ($q) use ($filter) {
                 $q->where('transp_doc_no1', $filter->bl_no);
             })
-            ->when($filter->house_bl, function ($q) use ($filter){
+            ->when($filter->house_bl, function ($q) use ($filter) {
                 $q->where('transp_doc_no2', $filter->house_bl);
             })
-            ->when($filter->bl_date, function ($q) use ($filter){
+            ->when($filter->bl_date, function ($q) use ($filter) {
                 $q->where('transp_doc_date', $filter->bl_date);
             })
-            ->when($filter->pkg, function ($q) use ($filter){
+            ->when($filter->pkg, function ($q) use ($filter) {
                 $q->where('package', $filter->pkg);
             })
-            ->when($filter->value, function ($q) use ($filter){
+            ->when($filter->value, function ($q) use ($filter) {
                 $q->where('pkg_value', $filter->value);
             })
-            ->when($filter->bill_of_entry_sub_date, function ($q) use ($filter){
+            ->when($filter->bill_of_entry_sub_date, function ($q) use ($filter) {
                 $q->where('boe.control_bank_sub_date', $filter->bill_of_entry_sub_date);
             })
-            ->when($filter->delivery_date, function ($q) use ($filter){
+            ->when($filter->delivery_date, function ($q) use ($filter) {
                 $q->where('delivery', $filter->delivery_date);
             })
-            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter) {
                 $q->orderBy($filter->orderBy, $filter->orderDir);
             })
-            ->when(!$filter->orderBy && !$filter->orderDir, function ($q) use ($filter){
+            ->when(!$filter->orderBy && !$filter->orderDir, function ($q) use ($filter) {
                 $q->orderByDesc('a.id');
             })
             ->get();
@@ -789,8 +826,18 @@ class ChalanController extends Controller
     public function listDataGet(Request $request)
     {
         $data = DB::table('mbmcomm.import_master AS a')
-            ->select('a.*', 'b.lc_number', 'b.lc_status', 'c.cnt_name', 'd.port_name',
-                'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
+            ->select(
+                'a.*',
+                'b.lc_number',
+                'b.lc_status',
+                'c.cnt_name',
+                'd.port_name',
+                'e.shipping_mode_name',
+                'f.short_name AS shipping_company_name',
+                'cf.file_no',
+                'boe.control_bank_sub_date',
+                's.sup_name'
+            )
             ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
             ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
             ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
@@ -799,49 +846,49 @@ class ChalanController extends Controller
             ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
             ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
             ->leftjoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
-            ->when($request->filled('supplier'), function ($q) use ($request){
+            ->when($request->filled('supplier'), function ($q) use ($request) {
                 $q->where('mr_supplier_id', $request->supplier);
             })
-            ->when($request->filled('file_no'), function ($q) use ($request){
+            ->when($request->filled('file_no'), function ($q) use ($request) {
                 $q->where('cf.file_no', $request->file_no);
             })
-            ->when($request->filled('ilc_no'), function ($q) use ($request){
+            ->when($request->filled('ilc_no'), function ($q) use ($request) {
                 $q->where('b.lc_number', $request->ilc_no);
             })
-            ->when($request->filled('type'), function ($q) use ($request){
+            ->when($request->filled('type'), function ($q) use ($request) {
                 $q->where('b.lc_status', $request->type);
             })
-            ->when($request->filled('ship_mode'), function ($q) use ($request){
+            ->when($request->filled('ship_mode'), function ($q) use ($request) {
                 $q->where('ship_mode_id', $request->ship_mode);
             })
-            ->when($request->filled('sg_invoice_no'), function ($q) use ($request){
+            ->when($request->filled('sg_invoice_no'), function ($q) use ($request) {
                 $q->where('imp_code', $request->sg_invoice_no);
             })
-            ->when($request->filled('invoice_no'), function ($q) use ($request){
+            ->when($request->filled('invoice_no'), function ($q) use ($request) {
                 $q->where('inv_no', $request->invoice_no);
             })
-            ->when($request->filled('bl_no'), function ($q) use ($request){
+            ->when($request->filled('bl_no'), function ($q) use ($request) {
                 $q->where('transp_doc_no1', $request->bl_no);
             })
-            ->when($request->filled('house_bl'), function ($q) use ($request){
+            ->when($request->filled('house_bl'), function ($q) use ($request) {
                 $q->where('transp_doc_no2', $request->house_bl);
             })
-            ->when($request->filled('bl_date'), function ($q) use ($request){
+            ->when($request->filled('bl_date'), function ($q) use ($request) {
                 $q->where('transp_doc_date', $request->bl_date);
             })
-            ->when($request->filled('pkg'), function ($q) use ($request){
+            ->when($request->filled('pkg'), function ($q) use ($request) {
                 $q->where('package', $request->pkg);
             })
-            ->when($request->filled('value'), function ($q) use ($request){
+            ->when($request->filled('value'), function ($q) use ($request) {
                 $q->where('pkg_value', $request->value);
             })
-            ->when($request->filled('bill_of_entry_sub_date'), function ($q) use ($request){
+            ->when($request->filled('bill_of_entry_sub_date'), function ($q) use ($request) {
                 $q->where('boe.control_bank_sub_date', $request->bill_of_entry_sub_date);
             })
-            ->when($request->filled('delivery_date'), function ($q) use ($request){
+            ->when($request->filled('delivery_date'), function ($q) use ($request) {
                 $q->where('delivery', $request->delivery_date);
             })
-            ->when($request->filled('search'), function ($q) use ($request){
+            ->when($request->filled('search'), function ($q) use ($request) {
                 $q->where('b.lc_number', 'like', "%{$request->search}%")
                     ->orWhere('b.lc_status', 'like', "%{$request->search}%")
                     ->orWhere('c.cnt_name', 'like', "%{$request->search}%")
@@ -860,18 +907,18 @@ class ChalanController extends Controller
                     ->orWhere('delivery', 'like', "%{$request->search}%")
                     ->orWhere('s.sup_name', 'like', "%{$request->search}%");
             })
-            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
                 $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
             })
-            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request){
+            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
                 $q->orderByDesc('a.id');
             });
 
-        if ($request->per_page == 'All' && $data->count() > 0){
+        if ($request->per_page == 'All' && $data->count() > 0) {
             $per_page = $data->count();
-        }else if ($request->per_page == 'All' && $data->count() == 0){
+        } else if ($request->per_page == 'All' && $data->count() == 0) {
             $per_page = 1;
-        }else{
+        } else {
             $per_page = $request->per_page;
         }
 
@@ -1186,7 +1233,7 @@ class ChalanController extends Controller
                 ->first();
 
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
-                ->select('btb.*', 'bc.marine_cover_no', 'bc.marine_cover_date', 'bc.amend_date','bc.last_ship_date', 'bc.mc_code', 's.sup_name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
+                ->select('btb.*', 'bc.marine_cover_no', 'bc.marine_cover_date', 'bc.amend_date', 'bc.last_ship_date', 'bc.mc_code', 's.sup_name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
                 ->join('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
                 ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
                 ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
@@ -1486,7 +1533,7 @@ class ChalanController extends Controller
                 'pi_type' => $inputField->pi_type ??  null,
             ]);
 
-            if ($inputField->lc_status == "Local" && $inputField->item == "Fab") {
+            if ($inputField->lc_status == "Local" && $inputField->item == "Fab" && isset($inputField->btma_no)) {
                 $bill_of_entry = BillOfEntry::updateOrCreate(
                     ['import_master_id' => $import_master_id],
                     [

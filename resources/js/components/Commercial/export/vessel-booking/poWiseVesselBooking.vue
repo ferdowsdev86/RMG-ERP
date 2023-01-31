@@ -23,8 +23,7 @@
 
                     <div class="col-md-6 text-right">
                         <a class="btn btn-primary btn-sm text-white" :href="url+'/commercial/export/vessel_booking'"><i class="fa fa-list"></i>Vessel Booking List</a>
-                    <button class="btn btn-primary btn-sm" @click="addVesselBooking"><i class="las la-plus-circle"></i> Add New</button>
-
+                        <button class="btn btn-primary btn-sm" @click="addVesselBooking"><i class="las la-plus-circle"></i> Add New</button>
                     </div>
                 </div>
                 <v-app>
@@ -349,17 +348,10 @@
                                                                                 <th scope="col" style="width: 5% !important; background-color: #e5faff;">
                                                                                     <input v-if="po_data.length != 0" type="checkbox" v-model="po_all_check" @change="checkAll()" :id="'checkAll'" />
                                                                                 </th>
-                                                                                
                                                                             </tr>
                                                                         </thead>
                                                                         <tbody>
-                                                                            <tr
-                                                                                v-if="po_data.length != 0"
-                                                                                v-for="(
-                                                                    po, index
-                                                                ) in filteredPoData"
-                                                                                :key="index"
-                                                                            >
+                                                                            <tr v-if="po_data.length != 0" v-for="( po, index ) in filteredPoData" :key="index">
                                                                                 <td>{{ po.stl_no}}</td>
                                                                                 <td>{{ po.order_code}}</td>
                                                                                 <td>{{ po.po_delivery_country !=null?data.getCountry[po.po_delivery_country]:'' }}</td>
@@ -369,9 +361,7 @@
                                                                                 <td>{{ po.po_no }}</td>
                                                                                 <td>{{ po.po_qty }}</td>
                                                                                 <td>
-                                                                                    <!-- <input
-                                                                                type="checkbox" @input="  selectedPo(po.po_id,po, $event)" name="po_checkbox[]" /> -->
-                                                                                    <input type="checkbox" v-model="select_po_data" @input="selectedPo(po.po_id,po, $event)" :id="'po-'+index" :value="po" />
+                                                                                    <input type="checkbox" v-model="select_po_data" :id="'po-'+index" :value="po" @change="selectedPo()" />
                                                                                 </td>
                                                                             </tr>
                                                                             <tr v-if="po_data.length == 0">
@@ -498,9 +488,9 @@
                 },
                 po_all_check: false,
 
-                inputFieldExcel:{
-                    excel_from_date:'',
-                    excel_to_date:'',
+                inputFieldExcel: {
+                    excel_from_date: "",
+                    excel_to_date: "",
                 },
 
                 viewField: {
@@ -666,10 +656,6 @@
             },
         },
         methods: {
-            inputFieldExcel:{
-                    excel_from_date:'',
-                    excel_to_date:'',
-                },
             setExcelFromDate() {
                 this.inputFieldExcel.excel_to_date = null;
                 this.enableReport = false;
@@ -684,11 +670,9 @@
                         $.notify("To date must be greater than or equal from date", "error");
                         self.enableReport = false;
                     } else {
-
                         var query = $.param(self.inputFieldExcel);
                         self.enableReport = true;
                         self.urldata = this.url + "/commercial/export/excel?" + query;
-                      
                     }
                 }
             },
@@ -804,7 +788,6 @@
                         })
                         .then((response) => {
                             if (response.data.type === "success") {
-                                console.log(response.data.value);
                                 this.fields = {
                                     good_handover_date: new Date().toJSON().slice(0, 10).replace(/-/g, "-"),
                                     shipping_name: "",
@@ -829,19 +812,32 @@
                 if (this.po_all_check) {
                     this.select_po_data = [];
                     Object.values(this.po_data).forEach((item) => {
-                        this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) + parseInt(item.po_qty));
-                        this.fields.total_po = parseInt(parseInt(this.fields.total_po) + parseInt(1));
                         item.checked = "1";
                         this.select_po_data.push(item);
                     });
                 } else {
                     Object.values(this.po_data).forEach((item) => {
-                        this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) - parseInt(item.po_qty));
-                        this.fields.total_po = parseInt(parseInt(this.fields.total_po) - parseInt(1));
                         item.checked = "0";
                     });
                     this.select_po_data = [];
                 }
+                this.selectedPOSum();
+            },
+            selectedPo() {
+                if (Object.values(this.po_data).length == Object.values(this.select_po_data).length) {
+                    this.po_all_check = true;
+                } else {
+                    this.po_all_check = false;
+                }
+                this.selectedPOSum();
+            },
+            selectedPOSum() {
+                this.fields.booking_qty = 0;
+                this.fields.total_po = 0;
+                Object.values(this.select_po_data).forEach((item) => {
+                    this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) + parseInt(item.po_qty));
+                    this.fields.total_po = parseInt(parseInt(this.fields.total_po) + parseInt(1));
+                });
             },
             save() {
                 if (!this.fields.good_handover_date) {
@@ -874,22 +870,11 @@
                     });
                 }
             },
-
-            selectedPo(po_id, po, element) {
-                if (element.target.checked) {
-                    this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) + parseInt(po.po_qty));
-                    this.fields.total_po = parseInt(parseInt(this.fields.total_po) + parseInt(1));
-                } else {
-                    this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) - parseInt(po.po_qty));
-                    this.fields.total_po = parseInt(parseInt(this.fields.total_po) - parseInt(1));
-                }
-            },
             update() {
                 try {
                     axios.patch("/commercial/export/po_wise_booking/" + this.fields.id, this.poDetails).then((response) => {
                         var k = this.fields.index;
                         if (response.data.status === true) {
-                            console.log(response.data.value);
                             this.filteredData[k].booking_no = response.data.value.booking_no;
                             this.filteredData[k].vessel_booking.good_handover_date = response.data.value.vessel_booking.good_handover_date;
                             this.dialogEdit = false;

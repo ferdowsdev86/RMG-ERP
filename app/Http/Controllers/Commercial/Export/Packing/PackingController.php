@@ -69,7 +69,6 @@ class PackingController extends Controller
                         continue;
                     }
                     $total_packing_qty += $size_info['packing_qty'];
-
                 }
 
                 $export_child_po_info = $export_master_info->where('mr_purchase_order_id', $key)->last() ?? null;
@@ -298,7 +297,6 @@ class PackingController extends Controller
                         continue;
                     }
                     $pr_po_packing_inserted_id[] = DB::table('mbm_production.pr_po_packing')->where('packing_no', $id)->where('po_id', $packing['po_id'])->where('mr_product_size_id', $packing['mr_product_size_id'])->first()->id ?? null;
-
                 }
             }
             $removed_ids = array_diff($previous_packing_info_ids, $pr_po_packing_inserted_id);
@@ -328,7 +326,6 @@ class PackingController extends Controller
                         continue;
                     }
                     $total_packing_qty += $packing['packing_qty'];
-
                 }
                 // dd($packing_info);
                 $export_child_po_info = $export_master_info->where('mr_purchase_order_id', $packing_info['po_id'])->last() ?? null;
@@ -450,7 +447,6 @@ class PackingController extends Controller
                             ]
                         );
                 }
-
             }
             foreach ($export_master_data as $key => $export_data) {
                 $total_export_qty = array_sum($export_data['total_export_qty']) ?? 0;
@@ -528,7 +524,6 @@ class PackingController extends Controller
                             'lock_status' => 0,
                         ]);
                 }
-
             }
 
             $pr_po_files = DB::table('mbm_production.pr_po_file')->where('packing_no', $id)->get();
@@ -550,7 +545,6 @@ class PackingController extends Controller
             $data['message'] = $e->getMessage();
             return $data;
         }
-
     }
     public function getPoData(Request $request)
     {
@@ -593,7 +587,9 @@ class PackingController extends Controller
             $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
             $getCountry = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
             collect($po)->map(function ($q, $k) use ($po_packing, $getColor, $getCountry) {
-                $q->total_packing_qty = $po_packing->where('po_id', $q->po_id)->first()->total_packing_qty ?? 0;
+                $q->pre_packing_qty = $po_packing->where('po_id', $q->po_id)->first()->total_packing_qty ?? 0;
+                // $q->total_packing_qty = $q->po_qty - $q->pre_packing_qty;
+                $q->total_packing_qty = 0;
                 $q->po_delivery_country_name = $getCountry[$q->po_delivery_country] ?? null;
                 $q->color = $getColor[$q->clr_id] ?? null;
                 return $q;
@@ -607,7 +603,8 @@ class PackingController extends Controller
             return $data;
         }
     }
-    function list() {
+    function list()
+    {
         $data['user'] = auth()->user();
         $data['user']->super_admin = $data['user']->hasRole('Super Admin');
         $data['value'] = DB::table('mbm_production.pr_po_packing')->groupBy('packing_no')->select([
@@ -641,7 +638,6 @@ class PackingController extends Controller
                         'packing_no' => $packing_no,
                         'path' => $dir,
                     ];
-
                 }
                 DB::table('mbm_production.pr_po_file')->insert($pr_po_file);
             }

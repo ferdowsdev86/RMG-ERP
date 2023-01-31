@@ -113,84 +113,85 @@
         <template>
             <div class="row">
                 <div class="col-sm-12 col-md-12">
-                    <table class="table table-striped table-hover table-bordered">
-                        <thead>
-                        <tr>
-                            <th class="text-center table-title"
-                                v-for="(column, index) in options.columns"
-                                v-if="column.isVisible"
-                                :key="index">
-                                {{ column.title }}
+                    <div class="table-container">
+                        <table class="table table-striped table-hover table-bordered">
+                            <thead>
+                            <tr>
+                                <th class="text-center table-title"
+                                    v-for="(column, index) in options.columns"
+                                    v-if="column.isVisible"
+                                    :key="index">
+                                    {{ column.title }}
 
-                                <template v-if="column.orderable">
+                                    <template v-if="column.orderable">
                                             <span class="pull-right cursor-pointer"
                                                   v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
                                                   @click.prevent="orderable(column)">
                                                 &#8595;
                                             </span>
-                                    <span class="pull-right cursor-pointer"
-                                          v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
-                                          @click.prevent="orderable(column)">
+                                        <span class="pull-right cursor-pointer"
+                                              v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                              @click.prevent="orderable(column)">
                                                 &#8593;
                                             </span>
-                                    <span class="pull-right cursor-pointer"
-                                          v-else
-                                          @click.prevent="orderable(column)">
+                                        <span class="pull-right cursor-pointer"
+                                              v-else
+                                              @click.prevent="orderable(column)">
                                                 &#8593;
                                                 &#8595;
                                             </span>
-                                </template>
-                            </th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <loader v-if="options.loader" :columns="options.columns"/>
-                        <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
-                            <td class="text-center"
-                                v-for="(column, column_index) in options.columns"
-                                v-if="column.isVisible"
-                                @click="hideContextMenu()"
-                                @contextmenu.prevent="showContextMenu($event)"
-                                :key="column_index">
-<!--                                <right-button-action
-                                    :value="row.actions"
-                                    :row_index="row_index"
-                                />-->
-                                <template v-if="column.type === 'sl'">
-                                    {{ (parseInt(row_index) + parseInt(1)) }}
-                                </template>
-                                <template v-else-if="column.type === 'text'">
-                                    {{ row[column.key] }}
-                                </template>
-                                <template v-else-if="column.type === 'link'">
-                                    <a :href="column.url">{{ row[column.key] }}</a>
-                                </template>
-                                <template v-else-if="column.type === 'object'">
-                                    {{ column.modifier(row[column.key], row) }}
-                                </template>
-                                <template v-else-if="column.type === 'component'">
-                                    <component
-                                        :is="column.componentName"
-                                        :value="row[column.key]"
-                                    />
-                                </template>
-                                <template v-else-if="column.type === 'action'">
-                                    <component
-                                        :is="column.componentName"
-                                        :item="row"
-                                        :value="row[column.key]"
+                                    </template>
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <loader v-if="options.loader" :columns="options.columns"/>
+                            <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
+                                <td class="text-center"
+                                    v-for="(column, column_index) in options.columns"
+                                    v-if="column.isVisible"
+                                    @contextmenu.prevent="openAction(row_index)"
+                                    @click="closeAction"
+                                    :key="column_index">
+                                    <right-button-action
+                                        :value="row.actions"
                                         :row_index="row_index"
                                     />
-                                </template>
-                                <template v-else-if="column.type === 'custom-html'">
+                                    <template v-if="column.type === 'sl'">
+                                        {{ (parseInt(row_index) + parseInt(1)) }}
+                                    </template>
+                                    <template v-else-if="column.type === 'text'">
+                                        {{ row[column.key] }}
+                                    </template>
+                                    <template v-else-if="column.type === 'link'">
+                                        <a :href="column.url">{{ row[column.key] }}</a>
+                                    </template>
+                                    <template v-else-if="column.type === 'object'">
+                                        {{ column.modifier(row[column.key], row) }}
+                                    </template>
+                                    <template v-else-if="column.type === 'component'">
+                                        <component
+                                            :is="column.componentName"
+                                            :value="row[column.key]"
+                                        />
+                                    </template>
+                                    <template v-else-if="column.type === 'action'">
+                                        <component
+                                            :is="column.componentName"
+                                            :item="row"
+                                            :value="row[column.key]"
+                                            :row_index="row_index"
+                                        />
+                                    </template>
+                                    <template v-else-if="column.type === 'custom-html'">
                                             <span :class="column.className"
                                                   v-html="column.modifier(row[column.key], row)"></span>
-                                </template>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-
+                                    </template>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
             <div class="row row-pagination" v-if="options.loader === false">
@@ -348,38 +349,6 @@ export default {
             // document.getElementsByClassName('dropdown-menu-right').classList.remove('show');
         },
 
-        showContextMenu (event){
-            let items = [
-                {
-                    icon: "arrow-up",
-                    text: 'Default',
-                    click: () => {
-                        alert('Option0!')
-                    }
-                },
-                {
-                    icon: 'arrow-right',
-                    text: 'With divider',
-                    divider: true,
-                    click: () => {
-                        alert('Option2!')
-                    }
-                },
-                {
-                    icon: 'arrow-down',
-                    text: 'Disabled',
-                    disabled: true,
-                    click: () => {
-                        alert('Option3!')
-                    }
-                },
-            ];
-            this.$refs.kiContext.show(event, items);
-        },
-        hideContextMenu (){
-            this.$refs.kiContext.hide();
-        }
-
     }
 }
 </script>
@@ -459,8 +428,80 @@ export default {
 
 .table-container {
     width: 100%;
-    height: 400px;
+    height: 500px;
     overflow: scroll;
+}
+
+table th,
+table td {
+    white-space: nowrap;
+}
+
+table tr th:first-child{
+    position: sticky;
+    width: auto;
+    left: 0;
+    z-index: 10;
+    background: #089bab;
+}
+table tr td:first-child {
+    position: sticky;
+    width: auto;
+    left: 0;
+    z-index: 10;
+    background: #fff;
+}
+
+table tr th:first-child {
+    z-index: 11;
+}
+
+table tr th:nth-child(2){
+    position: sticky;
+    width: auto;
+    left: 194px;
+    z-index: 10;
+    background: #089bab;
+}
+table tr td:nth-child(2) {
+    position: sticky;
+    width: auto;
+    left: 194px;
+    z-index: 10;
+    background: #fff;
+}
+
+table tr th:nth-child(2) {
+    z-index: 11;
+}
+
+
+
+table tr th:last-child{
+    position: sticky;
+    width: 100px;
+    right: 0;
+    z-index: 10;
+    background: #089bab;
+}
+
+table td:last-child {
+    position: sticky;
+    width: 100px;
+    right: 0;
+    z-index: 10;
+    background: #fff;
+}
+
+table tr th:last-child {
+    z-index: 11;
+}
+
+table tr th {
+    position: sticky;
+    top: 0;
+    z-index: 9;
+    background: #089bab;
 }
 
 </style>

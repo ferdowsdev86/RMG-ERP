@@ -36,7 +36,7 @@ $segment5 = request()->segment(5);
 				@endif
 				@if (auth()->user()->canany(['Consignment List']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'local_chalan' && $segment4 == 'list') active @endif">
-                    <a href="{{ url('commercial/import/local_chalan/list') }}"><i class="las la-folder-plus"></i>Consignment List</a>
+                    <a href="{{ url('commercial/import/local_chalan/list') }}?clear=search"><i class="las la-folder-plus"></i>Consignment List</a>
                 </li>
 				@endif
 				@if (auth()->user()->canany(['Foc List']))

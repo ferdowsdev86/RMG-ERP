@@ -925,7 +925,14 @@ export default {
                 });
             }
         },
-        copyExportOrder(order_item, index) {
+        copyExportOrder(orderItem, index) {
+            let order_item = JSON.parse(JSON.stringify(orderItem));;
+            order_item.shift_qty = null;
+            order_item.shift_uom_id = null;
+            order_item.carton_qty = null;
+            order_item.uom_id = null;
+            order_item.invoice = null;
+            order_item.remarks = null;
             this.inputField.order.splice(index + 1, 0, order_item);
             this.inputField.order = JSON.parse(JSON.stringify(this.inputField.order));
         }

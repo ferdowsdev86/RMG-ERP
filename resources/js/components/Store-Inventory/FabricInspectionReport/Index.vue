@@ -274,9 +274,9 @@
                                                     <br />
                                                     <br />
                                                     <br />
-                                                 <div class="row">
-                                                 <div class="col"><b>Note:</b> For the above inspections, more than 5% of defects will be considered failures.</div>
-                                                 </div>
+                                                    <div class="row">
+                                                        <div class="col"><b>Note:</b> For the above inspections, more than 5% of defects will be considered failures.</div>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -323,24 +323,24 @@
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                                <td style="width: 10%;"><b>Buyer</b></td>
-                                                                <td style="width: 40%;">{{ viewData.b_shortname }}</td>
+                                                        <td style="width: 10%;"><b>Buyer</b></td>
+                                                        <td style="width: 40%;">{{ viewData.b_shortname }}</td>
 
-                                                                <td style="width: 25%;"><b>Date</b></td>
-                                                                <td style="width: 25%;">{{ viewData.inspection_report_date }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td><b>Style No.</b></td>
-                                                                <td>{{ viewData.stl_no }}</td>
-                                                                <td><b>Supplier</b></td>
-                                                                <td>{{ viewData.sup_name }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td><b>Color</b></td>
-                                                                <td>{{ viewData.clr_name }}</td>
-                                                                <td><b>Prepared By</b></td>
-                                                                <td>{{ viewData.prepared_by }}</td>
-                                                            </tr>
+                                                        <td style="width: 25%;"><b>Date</b></td>
+                                                        <td style="width: 25%;">{{ viewData.inspection_report_date }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Style No.</b></td>
+                                                        <td>{{ viewData.stl_no }}</td>
+                                                        <td><b>Supplier</b></td>
+                                                        <td>{{ viewData.sup_name }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Color</b></td>
+                                                        <td>{{ viewData.clr_name }}</td>
+                                                        <td><b>Prepared By</b></td>
+                                                        <td>{{ viewData.prepared_by }}</td>
+                                                    </tr>
                                                 </tbody>
                                             </table>
                                             <br />
@@ -480,7 +480,7 @@
 <script>
     import Pagination from "../../Pagination.vue";
     export default {
-        name: "FabricDefectInstructionPoint",
+        name: "FabricInspectionReport",
         components: {
             Pagination,
         },
@@ -588,7 +588,7 @@
                 // console.log(base_url + "/assets/css/your.css");
                 var print = new SimplePrint({
                     styles: [
-                         //base_url + "/assets/css/bootstrap-5-2-0.css",
+                        //base_url + "/assets/css/bootstrap-5-2-0.css",
                         base_url + "/assets/css/print/store_inventory/fabric-inspection-report.css",
                     ],
                 });

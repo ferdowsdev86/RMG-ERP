@@ -408,7 +408,12 @@ class ImportDataUpdateController extends Controller
 
             $data['portList'] = Port::select('port_name', 'id')->get();
             $data['document_type'] = document_type();
-
+            $systemPiExist = DB::table('mbmcomm.import_child')->where('import_id', $id)->exists();
+            $manualPiExist = DB::table('mbmcomm.import_child_manual_pi')->where('import_id', $id)->exists();
+            $data['pi_exist'] = false;
+            if ($systemPiExist || $manualPiExist) {
+                $data['pi_exist'] = true;
+            }
             return view('commercial/import/import_data_update/consignment_on_port', compact('data'));
         } catch (\Exception $e) {
             $msg = $e->getMessage();

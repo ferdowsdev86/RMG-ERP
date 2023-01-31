@@ -164,7 +164,12 @@
                                                         <label for="import_master_id" >BL No.</label>
                                                     </div>
                                                 </div>
-                                                
+                                                <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                    <div class="form-group has-required has-float-label">
+                                                        <input type="text" class="form-control text-right" id="package_qty" v-model="fields.bl_date" readonly>
+                                                        <label for="import_master_id" >BL Date</label>
+                                                    </div>
+                                                </div>
                                                 <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                     <div class="form-group has-required has-float-label">
                                                         <input type="text" class="form-control text-right" id="package_qty" v-model="fields.package" readonly>
@@ -183,12 +188,7 @@
                                                         <label for="import_master_id" >B/E NO.</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
-                                                    <div class="form-group has-required has-float-label">
-                                                        <input type="text" class="form-control text-right" id="package_qty" v-model="fields.bl_date" readonly>
-                                                        <label for="import_master_id" >BL Date</label>
-                                                    </div>
-                                                </div>
+                                               
                                             </div>
                                         </div>
                                         <div class="col-md-12">

@@ -142832,6 +142832,37 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
+      value: _vm.fields.bl_date,
+      expression: "fields.bl_date"
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "text",
+      id: "package_qty",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.bl_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "bl_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "import_master_id"
+    }
+  }, [_vm._v("BL Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
       value: _vm.fields["package"],
       expression: "fields.package"
     }],
@@ -142916,38 +142947,7 @@ var render = function render() {
     attrs: {
       "for": "import_master_id"
     }
-  }, [_vm._v("B/E NO.")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.bl_date,
-      expression: "fields.bl_date"
-    }],
-    staticClass: "form-control text-right",
-    attrs: {
-      type: "text",
-      id: "package_qty",
-      readonly: ""
-    },
-    domProps: {
-      value: _vm.fields.bl_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.fields, "bl_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "import_master_id"
-    }
-  }, [_vm._v("BL Date")])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("B/E NO.")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("table", {
     staticClass: "table table-bordered table-sm",

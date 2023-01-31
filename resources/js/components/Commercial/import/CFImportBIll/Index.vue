@@ -443,7 +443,6 @@ export default {
         toggleCheckbox(type)
         {
             type.calculation = type.calculation === '1' ? '2' : '1';
-            console.log(type.calculation);
             this.calculateTotal();
         },
         onSearch(search, loading){
@@ -527,25 +526,21 @@ export default {
             Object.values(this.fields.category_groups).forEach((group,key) => {
                 Object.values(group).forEach((category) => {
                     Object.values(category.type_list).forEach((type) => {
-                        if(parseInt(type.calculation) === 1)
+                        if(parseFloat(type.amount) > 0)
                         {
                             if(key === 0)
                             {
-                                total_micellaneous_cost += type.amount ? parseFloat(type.amount) : 0;
+                                total_micellaneous_cost += parseFloat(type.amount);
                             }else{
-                                total_charge += type.amount ? parseFloat(type.amount) : 0;
+                                total_charge += parseFloat(type.amount);
                             }
-                            grand_total += type.amount ? parseFloat(type.amount) : 0;
-
-                        }else{
-                            if(key === 0)
+                            grand_total += parseFloat(type.amount);
+                            if(parseInt(type.calculation) === 2)
                             {
-                                total_micellaneous_cost -= type.amount ? parseFloat(type.amount) : 0;
-                            }else{
-                                total_charge -= type.amount ? parseFloat(type.amount) : 0;
+                                grand_total -= parseFloat(type.amount);
                             }
-                            grand_total -= type.amount ? parseFloat(type.amount) : 0;
                         }
+                        
                     });
                 });
             });
@@ -628,29 +623,22 @@ export default {
                                 Object.values(category.type_list).forEach((type) => {
                                     let bill_child = bill.childs[type.type_id];
                                     type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
-                                    
-                                    
                                     type.calculation = bill_child ? bill_child.calculation : type.calculation;
-                                    if(parseInt(type.calculation) === 1)
+                                    if(parseFloat(type.amount) > 0)
                                     {
                                         if(key === 0)
                                         {
-                                            total_micellaneous_cost += type.amount ? parseFloat(type.amount) : 0;
+                                            total_micellaneous_cost += parseFloat(type.amount);
                                         }else{
-                                            total_charge += type.amount ? parseFloat(type.amount) : 0;
+                                            total_charge += parseFloat(type.amount);
                                         }
-                                        grand_total += type.amount ? parseFloat(type.amount) : 0;
-
-                                    }else{
-                                        if(key === 0)
+                                        grand_total += parseFloat(type.amount);
+                                        if(parseInt(type.calculation) === 2)
                                         {
-                                            total_micellaneous_cost -= type.amount ? parseFloat(type.amount) : 0;
-                                        }else{
-                                            total_charge -= type.amount ? parseFloat(type.amount) : 0;
+                                            grand_total -= parseFloat(type.amount);
                                         }
-                                        grand_total -= type.amount ? parseFloat(type.amount) : 0;
                                     }
-                                    console.log(type.type_id+' = '+(bill_child ? bill_child.type_id : '')+' => '+type.amount);
+                                    
                                 });
                             });
                         });

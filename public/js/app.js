@@ -25827,7 +25827,6 @@ __webpack_require__.r(__webpack_exports__);
     },
     toggleCheckbox: function toggleCheckbox(type) {
       type.calculation = type.calculation === '1' ? '2' : '1';
-      console.log(type.calculation);
       this.calculateTotal();
     },
     onSearch: function onSearch(search, loading) {
@@ -25904,22 +25903,18 @@ __webpack_require__.r(__webpack_exports__);
       Object.values(this.fields.category_groups).forEach(function (group, key) {
         Object.values(group).forEach(function (category) {
           Object.values(category.type_list).forEach(function (type) {
-            if (parseInt(type.calculation) === 1) {
+            if (parseFloat(type.amount) > 0) {
               if (key === 0) {
-                total_micellaneous_cost += type.amount ? parseFloat(type.amount) : 0;
+                total_micellaneous_cost += parseFloat(type.amount);
               } else {
-                total_charge += type.amount ? parseFloat(type.amount) : 0;
+                total_charge += parseFloat(type.amount);
               }
 
-              grand_total += type.amount ? parseFloat(type.amount) : 0;
-            } else {
-              if (key === 0) {
-                total_micellaneous_cost -= type.amount ? parseFloat(type.amount) : 0;
-              } else {
-                total_charge -= type.amount ? parseFloat(type.amount) : 0;
-              }
+              grand_total += parseFloat(type.amount);
 
-              grand_total -= type.amount ? parseFloat(type.amount) : 0;
+              if (parseInt(type.calculation) === 2) {
+                grand_total -= parseFloat(type.amount);
+              }
             }
           });
         });
@@ -25995,25 +25990,19 @@ __webpack_require__.r(__webpack_exports__);
                 type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
                 type.calculation = bill_child ? bill_child.calculation : type.calculation;
 
-                if (parseInt(type.calculation) === 1) {
+                if (parseFloat(type.amount) > 0) {
                   if (key === 0) {
-                    total_micellaneous_cost += type.amount ? parseFloat(type.amount) : 0;
+                    total_micellaneous_cost += parseFloat(type.amount);
                   } else {
-                    total_charge += type.amount ? parseFloat(type.amount) : 0;
+                    total_charge += parseFloat(type.amount);
                   }
 
-                  grand_total += type.amount ? parseFloat(type.amount) : 0;
-                } else {
-                  if (key === 0) {
-                    total_micellaneous_cost -= type.amount ? parseFloat(type.amount) : 0;
-                  } else {
-                    total_charge -= type.amount ? parseFloat(type.amount) : 0;
-                  }
+                  grand_total += parseFloat(type.amount);
 
-                  grand_total -= type.amount ? parseFloat(type.amount) : 0;
+                  if (parseInt(type.calculation) === 2) {
+                    grand_total -= parseFloat(type.amount);
+                  }
                 }
-
-                console.log(type.type_id + ' = ' + (bill_child ? bill_child.type_id : '') + ' => ' + type.amount);
               });
             });
           });
@@ -26088,22 +26077,18 @@ __webpack_require__.r(__webpack_exports__);
             type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
             type.calculation = bill_child ? bill_child.calculation : type.calculation;
 
-            if (parseInt(type.calculation) === 1) {
+            if (parseFloat(type.amount) > 0) {
               if (key === 0) {
-                total_micellaneous_cost += type.amount ? parseFloat(type.amount) : 0;
+                total_micellaneous_cost += parseFloat(type.amount);
               } else {
-                total_charge += type.amount ? parseFloat(type.amount) : 0;
+                total_charge += parseFloat(type.amount);
               }
 
-              grand_total += type.amount ? parseFloat(type.amount) : 0;
-            } else {
-              if (key === 0) {
-                total_micellaneous_cost -= type.amount ? parseFloat(type.amount) : 0;
-              } else {
-                total_charge -= type.amount ? parseFloat(type.amount) : 0;
-              }
+              grand_total += parseFloat(type.amount);
 
-              grand_total -= type.amount ? parseFloat(type.amount) : 0;
+              if (parseInt(type.calculation) === 2) {
+                grand_total -= parseFloat(type.amount);
+              }
             }
           });
         });
@@ -143340,7 +143325,8 @@ var render = function render() {
     staticClass: "modal-body"
   }, [_c("div", {
     staticStyle: {
-      width: "100%"
+      width: "65%",
+      margin: "0 auto"
     },
     attrs: {
       id: "printArea"
@@ -143428,11 +143414,11 @@ var render = function render() {
           staticStyle: {
             "text-align": "right"
           }
-        }, [_vm._v("TK")]), _vm._v(" "), _c("td", {
+        }, [parseInt(type.calculation) === 2 ? _c("span", [_vm._v("(Exc.) ")]) : _vm._e(), _vm._v("TK")]), _vm._v(" "), _c("td", {
           staticStyle: {
             "text-align": "right"
           }
-        }, [parseInt(type.calculation) === 2 ? _c("span", [_vm._v("-")]) : _vm._e(), _vm._v(_vm._s(parseFloat(type.amount).toFixed(2)) + "\n                                              ")])]);
+        }, [_vm._v("\n                                                  " + _vm._s(parseFloat(type.amount).toFixed(2)) + "\n                                              ")])]);
       })];
     }), _vm._v(" "), _c("tr", {
       key: i

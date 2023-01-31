@@ -28962,17 +28962,50 @@ __webpack_require__.r(__webpack_exports__);
       axios.post("/commercial/import/foc/update", this.fields).then(function (res) {
         if (res.data.type == 'success') {
           var k = _this6.editIndex;
-          _this6.filteredData[k].invoice_no = res.data.value.invoice_no;
+          _this6.filteredData[k].id = res.data.value.id;
+          _this6.filteredData[k].file_id = res.data.value.file_id;
           _this6.filteredData[k].file_no = res.data.value.file_no;
-          _this6.filteredData[k].hr_unit_short_name = res.data.value.hr_unit_short_name;
-          _this6.filteredData[k].shipping_mode_name = res.data.value.shipping_mode_name;
-          _this6.filteredData[k].item_name = res.data.value.item_name;
+          _this6.filteredData[k].invoice_no = res.data.value.invoice_no;
+          _this6.filteredData[k].invoice_date = res.data.value.invoice_date;
+          _this6.filteredData[k].sales_contract_id = res.data.value.sales_contract_id;
+          _this6.filteredData[k].ship_mode_id = res.data.value.ship_mode_id;
+          _this6.filteredData[k].item_id = res.data.value.item_id;
+          _this6.filteredData[k].unit_id = res.data.value.unit_id;
+          _this6.filteredData[k].challan_no = res.data.value.challan_no;
           _this6.filteredData[k].bl_no = res.data.value.bl_no;
           _this6.filteredData[k].hbl_no = res.data.value.hbl_no;
           _this6.filteredData[k].bl_date = res.data.value.bl_date;
+          _this6.filteredData[k].supplier_sup_id = res.data.value.supplier_sup_id;
           _this6.filteredData[k].value = res.data.value.value;
-          _this6.filteredData[k].value = res.data.value.quantity;
+          _this6.filteredData[k].currency_id = res.data.value.currency_id;
+          _this6.filteredData[k].quantity = res.data.value.quantity;
+          _this6.filteredData[k].uom_id = res.data.value.uom_id;
+          _this6.filteredData[k].weight = res.data.value.weight;
           _this6.filteredData[k]["package"] = res.data.value["package"];
+          _this6.filteredData[k].doc_type = res.data.value.doc_type;
+          _this6.filteredData[k].doc_date = res.data.value.doc_date;
+          _this6.filteredData[k].doc_dispatch_date = res.data.value.doc_dispatch_date;
+          _this6.filteredData[k].berth_date = res.data.value.berth_date;
+          _this6.filteredData[k].noting_date = res.data.value.noting_date;
+          _this6.filteredData[k].examine_date = res.data.value.examine_date;
+          _this6.filteredData[k].assesment_date = res.data.value.assesment_date;
+          _this6.filteredData[k].delivery_date = res.data.value.delivery_date;
+          _this6.filteredData[k].fac_arrive_date = res.data.value.fac_arrive_date;
+          _this6.filteredData[k].cbm = res.data.value.cbm;
+          _this6.filteredData[k].shipment_date = res.data.value.shipment_date;
+          _this6.filteredData[k].feeder_vessel = res.data.value.feeder_vessel;
+          _this6.filteredData[k].mother_vessel = res.data.value.mother_vessel;
+          _this6.filteredData[k].loading_port = res.data.value.loading_port;
+          _this6.filteredData[k].shipped_by = res.data.value.shipped_by;
+          _this6.filteredData[k].doc_recv_date = res.data.value.doc_recv_date;
+          _this6.filteredData[k].outer_vsl = res.data.value.outer_vsl;
+          _this6.filteredData[k].priority = res.data.value.priority;
+          _this6.filteredData[k].bank_sub_date = res.data.value.bank_sub_date;
+          _this6.filteredData[k].eta_ctg = res.data.value.eta_ctg;
+          _this6.filteredData[k].orig_s_g = res.data.value.orig_s_g;
+          _this6.filteredData[k].sg_no = res.data.value.sg_no;
+          _this6.filteredData[k].sg_date = res.data.value.sg_date;
+          _this6.filteredData[k].vsl_berth = res.data.value.vsl_berth;
           _this6.focEntryModal = false;
           _this6.editIndex = "";
         } else {
@@ -149401,20 +149434,7 @@ var render = function render() {
     staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col"
-  }, [_c("br"), _vm._v(" "), _c("p", [_vm._v("REF#")]), _vm._v(" "), _c("p", [_vm._v(" বরাবর,")]), _vm._v(" "), _c("p", [_vm._v("ডেপুটি কমিশনার অব কাষ্টমস")]), _vm._v(" "), _c("p", [_vm._v("কাষ্টমস হাউজ,")]), _vm._v(" "), _c("p", [_vm._v("ঢাকা।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("h5", {
-    staticClass: "text-center"
-  }, [_vm._v(" প্রত্যয়ন পত্র")]), _vm._v(" "), _c("p", [_vm._v(" ১।এই মর্মে প্রত্যয়ন করা যাইতেছে যে, কাটিং এ্যাজ ইন্ডাস্ট্রিজ লিঃ, ১৬১২, দক্ষিন সালনা, ডাকঘর- সালনা বাজার, থানা- গাজীপুর সদর, গাজীপুর-১৭০২, বাংলাদেশ ভ্যাট নিবন্ধন নং ০০০৪৪৯৫৯৯-০১০৩ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।গত বছর (২০২১ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ১০,২১,৮৫০০.০০ মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ৮৪,১৪১,২৪৫.১৫ মাঃ ডলার।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v(" ২। উক্ত আমদানীকৃত ১০,২১,৮৫০০.০০ মিটার কাপড় ও অন্যান্য দ্রব্যাদি ব্যবহার করে ৩৯৫,২৪২.৭৮ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য ৩৩,৩৮৭,১৮১.০০ মাঃ ডলার ।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("৩। সরবরাহকারী প্রতিষ্ঠানঃ " + _vm._s(_vm.item.sup_name) + ", প্রতিষ্ঠান কর্তৃপক্ষ  ইনভয়েস নং " + _vm._s(_vm.item.invoice_no) + " তারিখ : " + _vm._s(_vm.item.invoice_date) + "  ইং, মাষ্টার এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.bl_no) + " এবং হাউজ এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.hbl_no) + " তারিখ " + _vm._s(_vm.item.bl_date) + " ইং,এর মাধ্যমে (আনু দ্রব্যাদি)এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য " + _vm._s(_vm.item.total_value) + " মার্কিন ডলার । যাহার Export Contract No. " + _vm._s(_vm.item.sc_no_date) + " ইং এবং ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা হয়নি বা হবেনা।উক্ত  আমদানীকৃত কাপড়/ আনু দ্রব্যাদির ওজন " + _vm._s(_vm.item.weight) + " কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি তার যোগফল গত বছরে রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৩৩.৩৩ শতাংশ বা তার কম।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("বানিজ্য মন্ত্রনালয়ের এস আর ও নং-২৬২ আইন/৯৯ তারিখঃ০১-০৯-১৯৯৯ মোতাবেগ এই প্রত্যয়ন পত্র ইস্যু করা হইল।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("ধন্যবাদান্তে,")])])]), _vm._v(" "), _c("div", {
-    staticClass: "content-footer-part"
-  }, [_c("div", {
-    staticClass: "row bb-2",
-    staticStyle: {
-      "font-style": "italic"
-    }
-  }, [_c("p", [_vm._v("\n                                                " + _vm._s(_vm.item.hr_unit_name) + "\n                                            ")])]), _vm._v(" "), _c("div", {
-    staticClass: "row footer-address-section"
-  }, [_c("div", {
-    staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                    Factory:" + _vm._s(_vm.item.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(0)])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("REF#")]), _vm._v(" "), _c("p", [_vm._v(" বরাবর,")]), _vm._v(" "), _c("p", [_vm._v("ডেপুটি কমিশনার অব কাষ্টমস")]), _vm._v(" "), _c("p", [_vm._v("কাষ্টমস হাউজ,")]), _vm._v(" "), _c("p", [_vm._v("ঢাকা।")]), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v(" ১। এই মর্মে প্রত্যয়ন করা যাইতেছে যে,\n                                                এমবিএম গার্মেন্টস লিমিটেড, এম-১৯ এবং\n                                                এম-১৪, সেকশন-১৪, মিরপুর, ঢাকা-১২০৬,বাংলাদেশ, ভ্যাট নিবন্ধন নং-\n                                                ০০০৪৫০২৯৫-০৪০১ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৮,৫৪৫,৫১০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ২৯,৮৯৬,১৭৬.০০ মাঃ ডলার।\n                                            ")]) : _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v(" ১। এই মর্মে প্রত্যয়ন করা যাইতেছে\n                                                যে,\n                                                কাটিং এ্যাজ ইন্ডাস্ট্রিজ লিঃ,\n                                                ১৬১২, দক্ষিন\n                                                সালনা, ডাকঘর- সালনা বাজার, থানা- গাজীপুর সদর, গাজীপুর-১৭০২, বাংলাদেশ\n                                                ভ্যাট নিবন্ধন নং ০০০৪৪৯৫৯৯-০১০৩ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী\n                                                শিল্প প্রতিষ্ঠান।গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট\n                                                ১,৯৪,২৪,৬২০.০০\n                                                মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য\n                                                ৭৩,৫৬৪,৬৬৬.০০ মাঃ\n                                                ডলার।")]) : _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("১। এবসোলিউট কোয়ালিটি ওয়্যার লিমিটেড,\n                                                টেক কাথোরা,ডাকঘর-সালনা বাজার, গাজীপুর সদর ,থানা-গাজীপুর-১৭০২\n                                                বাংলাদেশ। ভ্যাট নিবন্ধন নং ০০০৪৫০৭৩৫-০১০৩ শতভাগ রপ্তানীমূখী শিল্প\n                                                প্রতিষ্ঠান। গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৩,৪৮,৭২৩.৮০\n                                                মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য\n                                                ১২,৪৫,৫৫৪.৫৮ মাঃ ডলার, উক্ত আমদানীকৃত পন্যের মধ্যে ৩,৪৮,৭২৩.৮০ মিটার\n                                                কাপড় ও অন্যান্য দ্রব্য ব্যবহার করে ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে\n                                                রপ্তানী করেছে, যাহার রপ্তানী মূল্য ৩,৪২৭,৬২৭.০০ মাঃ ডলার।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত পন্যের মধ্যে ৮,৫৪৫,৫১০\n                                                মিটার কাপড় ও অন্যান্য\n                                                দ্রব্য ব্যবহার করে ৪৭২,১৯৭.৯০ ডজন পোষাক তৈরী করে রপ্তানী করেছে,\n                                                যাহার রপ্তানী মূল্য ৪৪,৮৫৪,২৩৭.০০ মাঃ ডলার। ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত ১,৯৪,২৪,৬২০.০০ মিটার\n                                                কাপড় ও অন্যান্য দ্রব্যাদি\n                                                ব্যবহার করে\n                                                ৯১১,৯৫৩.৩৫ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য\n                                                ৯১,৯৮৭,৫৪৩.০০ মাঃ ডলার ।")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত ৩,৪৮,৭২৩.৮০ মিটার কাপড়\n                                                ও অন্যান্য দ্রব্যাদি ব্যবহার করে\n                                                ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য\n                                                ৩,৪২৭,৬২৭.০০ মাঃ ডলার ।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("৩। সরবরাহকারী প্রতিষ্ঠানঃ " + _vm._s(_vm.item.sup_name) + ", প্রতিষ্ঠান কর্তৃপক্ষ\n                                                ইনভয়েস নং " + _vm._s(_vm.item.invoice_no) + " তারিখ : " + _vm._s(_vm.item.invoice_date) + " ইং,\n                                                মাষ্টার এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.bl_no) + " এবং হাউজ এয়ার ওয়ে বিল\n                                                নং-" + _vm._s(_vm.item.hbl_no) + " তারিখ " + _vm._s(_vm.item.bl_date) + " ইং,এর মাধ্যমে (আনু\n                                                দ্রব্যাদি)এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য\n                                                " + _vm._s(_vm.item.total_value) + " মার্কিন ডলার । যাহার Export Contract No.\n                                                " + _vm._s(_vm.item.sc_no_date) + " ইং এবং ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা\n                                                হয়নি বা হবেনা।উক্ত আমদানীকৃত কাপড়/ আনু দ্রব্যাদির ওজন\n                                                " + _vm._s(_vm.item.weight) + " কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি\n                                                তার যোগফল গত বছরে রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৩৩.৩৩ শতাংশ বা\n                                                তার কম।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("বানিজ্য মন্ত্রনালয়ের এস আর ও নং-২৬২ আইন/৯৯ তারিখঃ০১-০৯-১৯৯৯ মোতাবেগ\n                                                এই প্রত্যয়ন পত্র ইস্যু করা হইল।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("ধন্যবাদান্তে,")])])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -149447,9 +149467,13 @@ var render = function render() {
 var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("div", {
-    staticClass: "col"
-  }, [_c("p", [_vm._v("\n                                                    Corporate Office: Plot:\n                                                    # 1358, Road # 50\n                                                    (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur\n                                                    DOHS,Dhaka, PABX:\n                                                    +8809611 411 411\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])]);
+  return _c("h5", {
+    staticClass: "text-center"
+  }, [_c("b", {
+    staticStyle: {
+      "font-size": "20px"
+    }
+  }, [_vm._v("প্রত্যয়ন পত্র")])]);
 }];
 render._withStripped = true;
 
@@ -151037,8 +151061,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "text",
-      id: "invoice_no",
-      readonly: ""
+      id: "invoice_no"
     },
     domProps: {
       value: _vm.fields.invoice_no
@@ -151322,10 +151345,10 @@ var render = function render() {
     }
   }, [_vm._v("\n                                            Currency\n                                        ")]), _vm._v(" "), _vm.errors.currency_id ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.currency_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.currency_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _vm.fields.item_id == 1 || _vm.fields.item_id == 3 ? _c("div", {
     staticClass: "col-md-2 p-1"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -151351,12 +151374,12 @@ var render = function render() {
     attrs: {
       "for": "quantity"
     }
-  }, [_vm._v("Quantity")]), _vm._v(" "), _vm.errors.quantity ? _c("small", {
+  }, [_vm._v("Fab Quantity")]), _vm._v(" "), _vm.errors.quantity ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.quantity[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.quantity[0]))]) : _vm._e()])]) : _vm._e(), _vm._v(" "), _vm.fields.item_id == 1 || _vm.fields.item_id == 3 ? _c("div", {
     staticClass: "col-md-2 p-1"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
@@ -151379,9 +151402,9 @@ var render = function render() {
     attrs: {
       "for": "uom_id"
     }
-  }, [_vm._v("\n                                            UOM\n                                        ")]), _vm._v(" "), _vm.errors.uom_id ? _c("small", {
+  }, [_vm._v("\n                                            Fab UOM\n                                        ")]), _vm._v(" "), _vm.errors.uom_id ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.uom_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.uom_id[0]))]) : _vm._e()], 1)]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 p-1"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -151413,37 +151436,6 @@ var render = function render() {
   }, [_vm._v("Weight")]), _vm._v(" "), _vm.errors.weight ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.weight[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.cbm,
-      expression: "fields.cbm"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "cbm"
-    },
-    domProps: {
-      value: _vm.fields.cbm
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "cbm", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "cbm"
-    }
-  }, [_vm._v("CBM")]), _vm._v(" "), _vm.errors.cbm ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.cbm[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 p-1"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -151527,7 +151519,7 @@ var render = function render() {
     attrs: {
       "for": "doc_date"
     }
-  }, [_vm._v("Doc Date")]), _vm._v(" "), _vm.errors.doc_date ? _c("small", {
+  }, [_vm._v("Docoument Received Date")]), _vm._v(" "), _vm.errors.doc_date ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.doc_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 p-1"
@@ -151750,86 +151742,6 @@ var render = function render() {
     staticClass: "col-md-2 p-1"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.shipment_date,
-      expression: "fields.shipment_date"
-    }],
-    staticClass: "datepicker form-control",
-    attrs: {
-      type: "date",
-      id: "doc_date",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.fields.shipment_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "shipment_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "doc_date"
-    }
-  }, [_vm._v("Shipment Date")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.data.vesselList,
-      label: "vessel_name",
-      reduce: function reduce(vessel_name) {
-        return vessel_name.id;
-      },
-      placeholder: "Choose Feeder Vessel..."
-    },
-    model: {
-      value: _vm.fields.feeder_vessel,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "feeder_vessel", $$v);
-      },
-      expression: "fields.feeder_vessel"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "vessel_name"
-    }
-  }, [_vm._v(" Feeder Vessel ")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.data.vesselList,
-      label: "vessel_name",
-      reduce: function reduce(vessel_name) {
-        return vessel_name.id;
-      },
-      placeholder: "Choose Mother Vessel..."
-    },
-    model: {
-      value: _vm.fields.mother_vessel,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "mother_vessel", $$v);
-      },
-      expression: "fields.mother_vessel"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "vessel_name"
-    }
-  }, [_vm._v(" Mother Vessel ")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
@@ -151852,64 +151764,6 @@ var render = function render() {
       "for": "port_name"
     }
   }, [_vm._v("Port of Loading")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.shipped_by,
-      expression: "fields.shipped_by"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text"
-    },
-    domProps: {
-      value: _vm.fields.shipped_by
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "shipped_by", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "value"
-    }
-  }, [_vm._v("Goods Shipped By")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.doc_recv_date,
-      expression: "fields.doc_recv_date"
-    }],
-    staticClass: "datepicker form-control",
-    attrs: {
-      type: "date",
-      id: "doc_recv_date",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.fields.doc_recv_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "doc_recv_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "doc_recv_date"
-    }
-  }, [_vm._v("Docoument Received Date")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 p-1"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -151991,154 +151845,6 @@ var render = function render() {
       "for": "doc_date"
     }
   }, [_vm._v("Bank Sub. Date")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.eta_ctg,
-      expression: "fields.eta_ctg"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.fields.eta_ctg
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "eta_ctg", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "eta_ctg"
-    }
-  }, [_vm._v("ETA. Ctg")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: [{
-        label: "Original",
-        value: 1
-      }, {
-        label: "Shipping Guarantee",
-        value: 0
-      }],
-      label: "label",
-      reduce: function reduce(label) {
-        return label.value;
-      },
-      placeholder: "Choose Orig/Shipping Guarantee..."
-    },
-    model: {
-      value: _vm.fields.orig_s_g,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "orig_s_g", $$v);
-      },
-      expression: "fields.orig_s_g"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "orig_s_g"
-    }
-  }, [_vm._v("Orig/Shipping Guarantee")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.sg_no,
-      expression: "fields.sg_no"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.fields.sg_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "sg_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "s_g"
-    }
-  }, [_vm._v("Shipping Guarantee No")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.sg_date,
-      expression: "fields.sg_date"
-    }],
-    staticClass: "datepicker form-control",
-    attrs: {
-      type: "date",
-      id: "s_g_date",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.fields.sg_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "sg_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "s_g_date"
-    }
-  }, [_vm._v("Shipping Guarantee date")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.vsl_berth,
-      expression: "fields.vsl_berth"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.fields.vsl_berth
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "vsl_berth", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "value"
-    }
-  }, [_vm._v("Vessel Berth")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 p-1"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -311978,7 +311684,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-7cf992c6] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-7cf992c6] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-7cf992c6] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-7cf992c6] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-7cf992c6] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-7cf992c6] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-7cf992c6] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-7cf992c6] {\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit; /* [1] */\r\n    z-index: 1055; /* [2] */\n}\nspan[data-v-7cf992c6] {\r\n    font-size: 12px;\n}\ntable.subject td[data-v-7cf992c6]{padding: 0px !important;}\r\n", ""]);
+exports.push([module.i, "\n.bt-1[data-v-7cf992c6] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-7cf992c6] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-7cf992c6] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-7cf992c6] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-7cf992c6] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-7cf992c6] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-7cf992c6] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-7cf992c6] {\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit;\r\n    /* [1] */\r\n    z-index: 1055;\r\n    /* [2] */\n}\nspan[data-v-7cf992c6] {\r\n    font-size: 12px;\n}\ntable.subject td[data-v-7cf992c6] {\r\n    padding: 0px !important;\n}\r\n", ""]);
 
 // exports
 

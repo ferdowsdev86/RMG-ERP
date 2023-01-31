@@ -24948,7 +24948,6 @@ __webpack_require__.r(__webpack_exports__);
     },
     toggleCheckbox: function toggleCheckbox(type) {
       type.calculation = type.calculation === '1' ? '2' : '1';
-      console.log(type.calculation);
       this.calculateTotal();
     },
     onSearch: function onSearch(search, loading) {
@@ -25022,20 +25021,16 @@ __webpack_require__.r(__webpack_exports__);
       Object.values(this.fields.category_groups).forEach(function (group, key) {
         Object.values(group).forEach(function (category) {
           Object.values(category.type_list).forEach(function (type) {
-            if (parseInt(type.calculation) === 1) {
+            if (parseFloat(type.amount) > 0) {
               if (key === 0) {
-                total_micellaneous_cost += type.amount ? parseFloat(type.amount) : 0;
+                total_micellaneous_cost += parseFloat(type.amount);
               } else {
-                total_charge += type.amount ? parseFloat(type.amount) : 0;
+                total_charge += parseFloat(type.amount);
               }
-              grand_total += type.amount ? parseFloat(type.amount) : 0;
-            } else {
-              if (key === 0) {
-                total_micellaneous_cost -= type.amount ? parseFloat(type.amount) : 0;
-              } else {
-                total_charge -= type.amount ? parseFloat(type.amount) : 0;
+              grand_total += parseFloat(type.amount);
+              if (parseInt(type.calculation) === 2) {
+                grand_total -= parseFloat(type.amount);
               }
-              grand_total -= type.amount ? parseFloat(type.amount) : 0;
             }
           });
         });
@@ -25105,22 +25100,17 @@ __webpack_require__.r(__webpack_exports__);
                 var bill_child = bill.childs[type.type_id];
                 type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
                 type.calculation = bill_child ? bill_child.calculation : type.calculation;
-                if (parseInt(type.calculation) === 1) {
+                if (parseFloat(type.amount) > 0) {
                   if (key === 0) {
-                    total_micellaneous_cost += type.amount ? parseFloat(type.amount) : 0;
+                    total_micellaneous_cost += parseFloat(type.amount);
                   } else {
-                    total_charge += type.amount ? parseFloat(type.amount) : 0;
+                    total_charge += parseFloat(type.amount);
                   }
-                  grand_total += type.amount ? parseFloat(type.amount) : 0;
-                } else {
-                  if (key === 0) {
-                    total_micellaneous_cost -= type.amount ? parseFloat(type.amount) : 0;
-                  } else {
-                    total_charge -= type.amount ? parseFloat(type.amount) : 0;
+                  grand_total += parseFloat(type.amount);
+                  if (parseInt(type.calculation) === 2) {
+                    grand_total -= parseFloat(type.amount);
                   }
-                  grand_total -= type.amount ? parseFloat(type.amount) : 0;
                 }
-                console.log(type.type_id + ' = ' + (bill_child ? bill_child.type_id : '') + ' => ' + type.amount);
               });
             });
           });
@@ -25191,20 +25181,16 @@ __webpack_require__.r(__webpack_exports__);
             var bill_child = _this.item.childs[type.type_id];
             type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
             type.calculation = bill_child ? bill_child.calculation : type.calculation;
-            if (parseInt(type.calculation) === 1) {
+            if (parseFloat(type.amount) > 0) {
               if (key === 0) {
-                total_micellaneous_cost += type.amount ? parseFloat(type.amount) : 0;
+                total_micellaneous_cost += parseFloat(type.amount);
               } else {
-                total_charge += type.amount ? parseFloat(type.amount) : 0;
+                total_charge += parseFloat(type.amount);
               }
-              grand_total += type.amount ? parseFloat(type.amount) : 0;
-            } else {
-              if (key === 0) {
-                total_micellaneous_cost -= type.amount ? parseFloat(type.amount) : 0;
-              } else {
-                total_charge -= type.amount ? parseFloat(type.amount) : 0;
+              grand_total += parseFloat(type.amount);
+              if (parseInt(type.calculation) === 2) {
+                grand_total -= parseFloat(type.amount);
               }
-              grand_total -= type.amount ? parseFloat(type.amount) : 0;
             }
           });
         });
@@ -137936,6 +137922,36 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
+      value: _vm.fields.bl_date,
+      expression: "fields.bl_date"
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "text",
+      id: "package_qty",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.bl_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "bl_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "import_master_id"
+    }
+  }, [_vm._v("BL Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
       value: _vm.fields["package"],
       expression: "fields.package"
     }],
@@ -138017,37 +138033,7 @@ var render = function render() {
     attrs: {
       "for": "import_master_id"
     }
-  }, [_vm._v("B/E NO.")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.bl_date,
-      expression: "fields.bl_date"
-    }],
-    staticClass: "form-control text-right",
-    attrs: {
-      type: "text",
-      id: "package_qty",
-      readonly: ""
-    },
-    domProps: {
-      value: _vm.fields.bl_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "bl_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "import_master_id"
-    }
-  }, [_vm._v("BL Date")])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("B/E NO.")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("table", {
     staticClass: "table table-bordered table-sm",
@@ -138430,7 +138416,8 @@ var render = function render() {
     staticClass: "modal-body"
   }, [_c("div", {
     staticStyle: {
-      width: "100%"
+      width: "65%",
+      margin: "0 auto"
     },
     attrs: {
       id: "printArea"
@@ -138518,11 +138505,11 @@ var render = function render() {
           staticStyle: {
             "text-align": "right"
           }
-        }, [_vm._v("TK")]), _vm._v(" "), _c("td", {
+        }, [parseInt(type.calculation) === 2 ? _c("span", [_vm._v("(Exc.) ")]) : _vm._e(), _vm._v("TK")]), _vm._v(" "), _c("td", {
           staticStyle: {
             "text-align": "right"
           }
-        }, [parseInt(type.calculation) === 2 ? _c("span", [_vm._v("-")]) : _vm._e(), _vm._v(_vm._s(parseFloat(type.amount).toFixed(2)) + "\n                                              ")])]);
+        }, [_vm._v("\n                                                  " + _vm._s(parseFloat(type.amount).toFixed(2)) + "\n                                              ")])]);
       })];
     }), _vm._v(" "), _c("tr", {
       key: i

@@ -150,7 +150,7 @@ class ChalanController extends Controller
     {
         $inputField = json_decode($request->inputField, true);
         $validator = Validator::make($inputField, [
-            'transport_doc_no' => 'required|unique:mysql_commercial.mbmcomm.import_master,transp_doc_no1',
+            // 'transport_doc_no' => 'required|unique:mysql_commercial.mbmcomm.import_master,transp_doc_no1',
             'transport_doc_date' => 'required',
             'package' => 'required',
             'ilc_nbr' => 'required', //unique:mysql_commercial.mbmcomm.import_master,btb_master_id
@@ -1439,7 +1439,7 @@ class ChalanController extends Controller
     {
         $inputField = json_decode($request->inputField, true);
         $validator = Validator::make($inputField, [
-            'transport_doc_no' => 'required|unique:mysql_commercial.mbmcomm.import_master,transp_doc_no1,' . $inputField['import_master_id'] . ',id',
+            // 'transport_doc_no' => 'required|unique:mysql_commercial.mbmcomm.import_master,transp_doc_no1,' . $inputField['import_master_id'] . ',id',
             'transport_doc_date' => 'required',
             'package' => 'required',
             'ship_mode' => 'required',

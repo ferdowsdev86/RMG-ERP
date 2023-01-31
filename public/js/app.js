@@ -155691,7 +155691,8 @@ var render = function render() {
     },
     attrs: {
       type: "date",
-      autocomplete: "off"
+      autocomplete: "off",
+      readonly: !_vm.resultData.pi_exist
     },
     domProps: {
       value: _vm.inputField.delivery
@@ -155702,7 +155703,23 @@ var render = function render() {
         _vm.$set(_vm.inputField, "delivery", $event.target.value);
       }
     }
-  }), _vm._v(" "), _vm._m(0)])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _c("label", {
+    staticStyle: {
+      color: "black!important",
+      background: "white"
+    },
+    attrs: {
+      "for": "delivery",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: !_vm.resultData.pi_exist ? "Add at least one PI" : "set delivery date for available into store module gate in Section"
+    }
+  }, [_vm._v("Delivery\n                        "), _c("i", {
+    staticClass: "fa fa-question-circle-o",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col"
@@ -155724,27 +155741,7 @@ var render = function render() {
     staticClass: "fa fa-save"
   }), _vm._v(" Update\n                            ")])])])])])])]), _vm._v(" "), _c("v-app")], 1);
 };
-var staticRenderFns = [function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("label", {
-    staticStyle: {
-      color: "black!important",
-      background: "white"
-    },
-    attrs: {
-      "for": "delivery",
-      "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "set delivery date for available into store module gate in Section"
-    }
-  }, [_vm._v("Delivery\n                        "), _c("i", {
-    staticClass: "fa fa-question-circle-o",
-    attrs: {
-      "aria-hidden": "true"
-    }
-  })]);
-}];
+var staticRenderFns = [];
 render._withStripped = true;
 
 

@@ -559,7 +559,7 @@ class FabricInspectionController extends Controller
             $inspectionFabric->stl_id = $request->stl_id;
             $inspectionFabric->po_id = $request->po_id;
             $inspectionFabric->save();
-            $inspectionFabric->stl_no = $stl_no->stl_no;
+            $inspectionFabric->stl_no = optional($stl_no)->stl_no;
 
             $data['value'] = $inspectionFabric;
             $data['status'] = true;

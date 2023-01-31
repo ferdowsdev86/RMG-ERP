@@ -1,5 +1,5 @@
 <template>
-    <div class="row">
+    <div class="row" @click.prevent="closeAction">
         <div class="col-md-12">
             <div class="panel panel-info">
                 <div class="panel-body pb-0">
@@ -168,7 +168,7 @@
                         <div class="row">
                             <div class="col-sm-12 col-md-12">
                                 <div class="table-container">
-                                    <table class="table table-hover table-bordered" id="app-table">
+                                    <table class="table table-bordered" id="app-table">
                                         <thead>
                                         <tr>
                                             <th class="text-center table-title"
@@ -200,28 +200,13 @@
                                         </thead>
                                         <tbody>
                                         <loader v-if="options.loader" :columns="options.columns"/>
-<!--                                        @contextmenu.prevent="openAction(row_index)"-->
-<!--                                        @click="closeAction"-->
                                         <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
                                             <td class="text-center"
                                                 v-for="(column, column_index) in options.columns"
                                                 v-if="column.isVisible"
+                                                @contextmenu.prevent="openDropDown(row_index)"
+                                                @click.prevent="closeAction"
                                                 :key="column_index">
-                                                <center>
-                                                    <div class="d-none dropdown-menu-right"
-                                                         :id="'right-action-dropdown-'+row_index"
-                                                         x-placement="bottom-start">
-                                                        <a  data-toggle="tooltip" data-placement="top" title="" data-original-title="Fabric Inspection" @click="inspectionAction(row, options.responseData.indexOf(row))"
-                                                           class="dropdown-item btn btn-md iq-header popover-text">
-                                                            <i class="las la-clipboard-list icon-color-edit"></i> Fabric Inspection
-                                                        </a>
-                                                        <a  data-toggle="tooltip" data-placement="top" title="" data-original-title="Style Edit" @click="inspectionStyleAction(row, options.responseData.indexOf(row))"
-                                                           class="dropdown-item btn btn-md popover-text">
-                                                            <i class="fa fa-pencil-square-o icon-color-edit"></i> Style Edit
-                                                        </a>
-
-                                                    </div>
-                                                </center>
 
                                                 <template v-if="column.type === 'sl'">
                                                     {{ (parseInt(row_index) + parseInt(1)) }}
@@ -242,18 +227,15 @@
                                                     />
                                                 </template>
                                                 <template v-else-if="column.type === 'action'">
-                                                    <!--<component
-                                                        :is="column.componentName"
-                                                        :item="row"
-                                                        :value="row[column.key]"
-                                                        :row_index="row_index"
-                                                    />-->
-                                                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Fabric Inspection" @click="inspectionAction(row, options.responseData.indexOf(row))">
+                                                    <a data-toggle="tooltip" data-placement="top"
+                                                       title="" data-original-title="Fabric Inspection"
+                                                       :id="'fabric_inspection'+row.id"
+                                                       @click="inspectionAction(row, options.responseData.indexOf(row))">
                                                         <i class="las la-clipboard-list f-25" :class="row.shade && row.shrinkage_group ?'text-green':'text-yellow'"></i>
                                                     </a>
-<!--                                                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Style Edit" @click="inspectionStyleAction(row, options.responseData.indexOf(row))">
+                                                    <a style="display: none" data-toggle="tooltip" data-placement="top" title="" data-original-title="Style Edit" @click="inspectionStyleAction(row, options.responseData.indexOf(row))">
                                                         <i class="fa fa-pencil-square-o f-25" :class="row.shade && row.shrinkage_group ?'text-green':'text-yellow'"></i>
-                                                    </a>-->
+                                                    </a>
                                                 </template>
                                                 <template v-else-if="column.type === 'custom-html'">
                                             <span :class="column.className"
@@ -315,8 +297,26 @@
                         </div>
 
                     </template>
+<!--                    <div class="dropdown-menu" id="open-dropdown"-->
+<!--                         style="position:absolute; transform: translate3d(-24px, 25px, 0px); top: 0px; left: 0px; will-change: transform;" x-placement="bottom-start"></div>-->
 
-                    <div class="dropdown-menu" id="open-dropdown" style="position:absolute; transform: translate3d(-24px, 25px, 0px); top: 0px; left: 0px; will-change: transform;" x-placement="bottom-start"> llll</div>
+                    <template  v-for="(row, row_index) in options.responseData">
+                        <div class="dropdown-menu dropdown-menu-right" :id="'open-dropdown-'+row_index" style="position:absolute; transform: translate3d(-24px, 25px, 0px); top: 0px; left: 0px; will-change: transform;" x-placement="bottom-start">
+                            <a  data-toggle="tooltip" data-placement="top" title=""
+                                data-original-title="Fabric Inspection"
+                                id="fabric_inspection_button"
+                                @click="inspectionAction(row, options.responseData.indexOf(row))"
+                                class="dropdown-item btn btn-md iq-header popover-text">
+                                <i class="las la-clipboard-list icon-color-edit"></i> Fabric Inspection
+                            </a>
+                            <a  data-toggle="tooltip" data-placement="top" title="" data-original-title="Style Edit"
+                                :id="'style_edit_button'+row.id"
+                                @click="inspectionStyleAction(row, options.responseData.indexOf(row))"
+                                class="dropdown-item btn btn-md popover-text">
+                                <i class="fa fa-pencil-square-o icon-color-edit"></i> Style Edit
+                            </a>
+                        </div>
+                    </template>
 
                 </div>
             </div>
@@ -546,25 +546,6 @@
     </div>
 </template>
 <script>
-$(document).on('contextmenu', '#app-table tr', function (event) {
-    return false;
-});
-
-$(document).on('click', 'body', function (event) {
-    if(event.target.id !== 'open-dropdown'){
-        $("#open-dropdown").removeClass('show')
-    }
-});
-
-$(document).on('contextmenu', '#app-table tr', function (e) {
-
-    let htmldata = $(this).find('.dropdown-menu-right').html();
-    $("#open-dropdown").html(htmldata);
-    $("#open-dropdown").css({"left":e.pageX-40, 'top':e.pageY-300});
-    // $("#dialog-box").toggleClass('show');
-    $("#open-dropdown").toggleClass('show');
-    // return false;
-});
 export default {
         name: "Fabric-Inspection",
         data() {
@@ -790,6 +771,28 @@ export default {
                         e.stopPropagation();
                     }
                 );
+
+
+                $(document).on('contextmenu', '#app-table tr', function (event) {
+                    return false;
+                });
+
+                $(document).on('click', 'body', function (event) {
+                    if(event.target.id !== 'open-dropdown'){
+                        $("#open-dropdown").removeClass('show')
+                    }
+                });
+
+                $(document).on('contextmenu', '#app-table tr', function (e) {
+
+                    let htmldata = $(this).find('.dropdown-menu-right').html();
+                    $("#open-dropdown").html(htmldata);
+                    $("#open-dropdown").css({"left":e.pageX-40, 'top':e.pageY-300});
+                    // $("#dialog-box").toggleClass('show');
+                    $("#open-dropdown").toggleClass('show');
+                    // return false;
+                });
+
             })
             this.getListData()
         },
@@ -1018,12 +1021,11 @@ export default {
                 try {
                     axios.patch(this.url+"/store_inventory/inspection/fabric-inspection-style-update/" + this.style_info.fab_inspection_id, this.style_info).then((response) => {
 
-                        var k = this.style_info.index;
+                        let k = this.style_info.index;
                         if (response.data.status === true) {
-                            console.log(response.data.value);
-                            this.filteredData[k].stl_id = response.data.value.stl_id;
-                            this.filteredData[k].po_id = response.data.value.po_id;
-                            this.filteredData[k].stl_no  = response.data.value.stl_no ;
+                            this.options.responseData[k].stl_id = response.data.value.stl_id;
+                            this.options.responseData[k].po_id = response.data.value.po_id;
+                            this.options.responseData[k].stl_no  = response.data.value.stl_no ;
                             $("#inspectionStyleDialog").modal('hide');
                         }
                         $.notify(response.data.message, response.data.status === true ? "success" : "error");
@@ -1033,16 +1035,14 @@ export default {
                 }
             },
 
-            /*openAction(row_index) {
+            openDropDown(row_index){
                 this.closeAction()
-                let ele = document.getElementById('right-action-dropdown-' + row_index);
-                let e = event
-                let newLeft = (window.innerWidth - e.pageX) < ele.offsetWidth ? (e.pageX - 100) - ele.offsetWidth : (e.pageX - 100);
-                ele.style.left = newLeft + 'px';
+                this.$nextTick(function (){
+                    let e = event;
+                    $("#open-dropdown-"+row_index).css({"left":e.pageX-40, 'top':e.pageY-300});
+                })
 
-                let newTop = (window.innerHeight - (e.pageY - 300)) < ele.offsetHeight ? (e.pageY - 300) - ele.offsetHeight : (e.pageY - 300);
-                ele.style.top = newTop + 'px';
-                document.getElementById('right-action-dropdown-' + row_index).classList.toggle("show");
+                document.getElementById('open-dropdown-'+row_index).classList.toggle('show')
             },
             closeAction() {
                 let dropdownCollection = document.getElementsByClassName('dropdown-menu-right');
@@ -1051,7 +1051,7 @@ export default {
                     item.classList.remove('show')
                 }
                 // document.getElementsByClassName('dropdown-menu-right').classList.remove('show');
-            },*/
+            },
         },
     };
 </script>

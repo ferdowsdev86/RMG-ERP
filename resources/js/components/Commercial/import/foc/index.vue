@@ -27,7 +27,8 @@
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
                                         <template #item.item_name="{ item }">
-                                            {{ item.item_id == '1,2' ?
+                                            {{
+                                                item.item_id == '1,2' ?
                                                     data.items[3].item_name : data.items[item.item_id].item_name
                                             }}
                                         </template>
@@ -294,7 +295,8 @@
                                                 </template>
                                             </v-select>
                                             <label for="file_no">File No.</label>
-                                            <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0]
+                                            <small v-if="errors.file_id" class="text-danger">{{
+                                                errors.file_id[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -303,7 +305,8 @@
                                             <input type="text" v-model="fields.file_no" class="form-control"
                                                 id="file_no" readonly>
                                             <label for="file_no">File No.</label>
-                                            <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0]
+                                            <small v-if="errors.file_id" class="text-danger">{{
+                                                errors.file_id[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -319,16 +322,17 @@
                                                 Salse Contact
                                             </label>
                                             <small v-if="errors.sales_contract_id" class="text-danger">{{
-                                                    errors.sales_contract_id[0]
+                                                errors.sales_contract_id[0]
                                             }}</small>
                                         </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-required has-float-label">
                                             <input type="text" class="form-control" id="invoice_no"
-                                                v-model="fields.invoice_no" readonly>
+                                                v-model="fields.invoice_no">
                                             <label for="invoice_no">Invoice No.</label>
-                                            <small v-if="errors.invoice_no" class="text-danger">{{ errors.invoice_no[0]
+                                            <small v-if="errors.invoice_no" class="text-danger">{{
+                                                errors.invoice_no[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -338,7 +342,7 @@
                                                 v-model="fields.invoice_date">
                                             <label for="invoice_date">Invoice Date</label>
                                             <small v-if="errors.invoice_date" class="text-danger">{{
-                                                    errors.invoice_date[0]
+                                                errors.invoice_date[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -353,7 +357,7 @@
                                                 Shipping Mode
                                             </label>
                                             <small v-if="errors.ship_mode_id" class="text-danger">{{
-                                                    errors.ship_mode_id[0]
+                                                errors.ship_mode_id[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -379,7 +383,8 @@
                                             <label for="item_id">
                                                 Item
                                             </label>
-                                            <small v-if="errors.item_id" class="text-danger">{{ errors.item_id[0]
+                                            <small v-if="errors.item_id" class="text-danger">{{
+                                                errors.item_id[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -395,7 +400,8 @@
                                         <div class="form-group has-float-label">
                                             <input type="text" class="form-control" id="hbl_no" v-model="fields.hbl_no">
                                             <label for="hbl_no">H B/L No.</label>
-                                            <small v-if="errors.hbl_no" class="text-danger">{{ errors.hbl_no[0]
+                                            <small v-if="errors.hbl_no" class="text-danger">{{
+                                                errors.hbl_no[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -404,7 +410,8 @@
                                             <input type="date" class="form-control" id="bl_date"
                                                 v-model="fields.bl_date">
                                             <label for="bl_date">B/L Date</label>
-                                            <small v-if="errors.bl_date" class="text-danger">{{ errors.bl_date[0]
+                                            <small v-if="errors.bl_date" class="text-danger">{{
+                                                errors.bl_date[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -419,7 +426,7 @@
                                                 Supplier
                                             </label>
                                             <small v-if="errors.supplier_sup_id" class="text-danger">{{
-                                                    errors.supplier_sup_id[0]
+                                                errors.supplier_sup_id[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -441,29 +448,31 @@
                                                 Currency
                                             </label>
                                             <small v-if="errors.currency_id" class="text-danger">{{
-                                                    errors.currency_id[0]
+                                                errors.currency_id[0]
                                             }}</small>
                                         </div>
                                     </div>
-                                    <div class="col-md-2 p-1">
-                                        <div class="form-group has-required has-float-label">
+                                    <div class="col-md-2 p-1" v-if="fields.item_id == 1 || fields.item_id == 3">
+                                        <div class="form-group  has-float-label">
                                             <input type="text" class="form-control" id="quantity"
                                                 v-model="fields.quantity">
-                                            <label for="quantity">Quantity</label>
-                                            <small v-if="errors.quantity" class="text-danger">{{ errors.quantity[0]
+                                            <label for="quantity">Fab Quantity</label>
+                                            <small v-if="errors.quantity" class="text-danger">{{
+                                                errors.quantity[0]
                                             }}</small>
                                         </div>
                                     </div>
-                                    <div class="col-md-2 p-1">
-                                        <div class="form-group has-required has-float-label">
+                                    <div class="col-md-2 p-1" v-if="fields.item_id == 1 || fields.item_id == 3">
+                                        <div class="form-group  has-float-label">
                                             <v-select id="uom_id" class="select-data" v-model="fields.uom_id"
                                                 :options="uoms" label="uom_name" :reduce="(uom) => uom.id"
                                                 placeholder="Choose UOM ..."></v-select>
 
                                             <label for="uom_id">
-                                                UOM
+                                                Fab UOM
                                             </label>
-                                            <small v-if="errors.uom_id" class="text-danger">{{ errors.uom_id[0]
+                                            <small v-if="errors.uom_id" class="text-danger">{{
+                                                errors.uom_id[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -471,23 +480,25 @@
                                         <div class="form-group has-required has-float-label">
                                             <input type="text" class="form-control" id="weight" v-model="fields.weight">
                                             <label for="weight">Weight</label>
-                                            <small v-if="errors.weight" class="text-danger">{{ errors.weight[0]
+                                            <small v-if="errors.weight" class="text-danger">{{
+                                                errors.weight[0]
                                             }}</small>
                                         </div>
                                     </div>
-                                    <div class="col-md-2 p-1">
+                                    <!-- <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
                                             <input type="text" class="form-control" id="cbm" v-model="fields.cbm">
                                             <label for="cbm">CBM</label>
                                             <small v-if="errors.cbm" class="text-danger">{{ errors.cbm[0] }}</small>
                                         </div>
-                                    </div>
+                                    </div> -->
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-required has-float-label">
                                             <input type="text" class="form-control" id="package"
                                                 v-model="fields.package">
                                             <label for="package">Package</label>
-                                            <small v-if="errors.package" class="text-danger">{{ errors.package[0]
+                                            <small v-if="errors.package" class="text-danger">{{
+                                                errors.package[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -499,7 +510,8 @@
                                             <label for="uom_id">
                                                 Doc Type
                                             </label>
-                                            <small v-if="errors.doc_type" class="text-danger">{{ errors.doc_type[0]
+                                            <small v-if="errors.doc_type" class="text-danger">{{
+                                                errors.doc_type[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -507,8 +519,9 @@
                                         <div class="form-group has-float-label">
                                             <input type="date" class="form-control" id="doc_date"
                                                 v-model="fields.doc_date">
-                                            <label for="doc_date">Doc Date</label>
-                                            <small v-if="errors.doc_date" class="text-danger">{{ errors.doc_date[0]
+                                            <label for="doc_date">Docoument Received Date</label>
+                                            <small v-if="errors.doc_date" class="text-danger">{{
+                                                errors.doc_date[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -518,7 +531,7 @@
                                                 v-model="fields.doc_dispatch_date">
                                             <label for="doc_dispatch_date">Doc Dispatch Date</label>
                                             <small v-if="errors.doc_dispatch_date" class="text-danger">{{
-                                                    errors.doc_dispatch_date[0]
+                                                errors.doc_dispatch_date[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -527,7 +540,8 @@
                                             <input type="date" class="form-control" id="berth_date"
                                                 v-model="fields.berth_date">
                                             <label for="berth_date">Berth Date</label>
-                                            <small v-if="errors.berth_date" class="text-danger">{{ errors.berth_date[0]
+                                            <small v-if="errors.berth_date" class="text-danger">{{
+                                                errors.berth_date[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -537,7 +551,7 @@
                                                 v-model="fields.examine_date">
                                             <label for="examine_date">Examine Date</label>
                                             <small v-if="errors.examine_date" class="text-danger">{{
-                                                    errors.examine_date[0]
+                                                errors.examine_date[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -547,7 +561,7 @@
                                                 v-model="fields.delivery_date">
                                             <label for="delivery_date">Delivery Date</label>
                                             <small v-if="errors.delivery_date" class="text-danger">{{
-                                                    errors.delivery_date[0]
+                                                errors.delivery_date[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -557,7 +571,7 @@
                                                 v-model="fields.noting_date">
                                             <label for="noting_date">Noting Date</label>
                                             <small v-if="errors.noting_date" class="text-danger">{{
-                                                    errors.noting_date[0]
+                                                errors.noting_date[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -567,7 +581,7 @@
                                                 v-model="fields.assesment_date">
                                             <label for="assesment_date">Assesment Date</label>
                                             <small v-if="errors.assesment_date" class="text-danger">{{
-                                                    errors.assesment_date[0]
+                                                errors.assesment_date[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -577,18 +591,18 @@
                                                 v-model="fields.fac_arrive_date">
                                             <label for="fac_arrive_date">Arv. Date</label>
                                             <small v-if="errors.fac_arrive_date" class="text-danger">{{
-                                                    errors.fac_arrive_date[0]
+                                                errors.fac_arrive_date[0]
                                             }}</small>
                                         </div>
                                     </div>
-                                    <div class="col-md-2 p-1">
+                                    <!-- <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
                                             <input type="date" v-model="fields.shipment_date"
                                                 class="datepicker form-control" id="doc_date" autocomplete="off" />
                                             <label for="doc_date">Shipment Date</label>
                                         </div>
-                                    </div>
-                                    <div class="col-md-2 p-1">
+                                    </div> -->
+                                    <!-- <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
                                             <v-select class="select-data" v-model="fields.feeder_vessel"
                                                 :options="data.vesselList" label="vessel_name"
@@ -597,8 +611,8 @@
 
                                             <label for="vessel_name"> Feeder Vessel </label>
                                         </div>
-                                    </div>
-                                    <div class="col-md-2 p-1">
+                                    </div> -->
+                                    <!-- <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
                                             <v-select class="select-data" v-model="fields.mother_vessel"
                                                 :options="data.vesselList" label="vessel_name"
@@ -607,7 +621,7 @@
 
                                             <label for="vessel_name"> Mother Vessel </label>
                                         </div>
-                                    </div>
+                                    </div> -->
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
                                             <v-select class="select-data" v-model="fields.loading_port"
@@ -618,19 +632,19 @@
                                             <label for="port_name">Port of Loading</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-3 p-1">
+                                    <!-- <div class="col-md-3 p-1">
                                         <div class="form-group has-float-label">
                                             <input type="text" v-model="fields.shipped_by" class="form-control" />
                                             <label for="value">Goods Shipped By</label>
                                         </div>
-                                    </div>
-                                    <div class="col-md-3 p-1">
+                                    </div> -->
+                                    <!-- <div class="col-md-3 p-1">
                                         <div class="form-group has-float-label">
                                             <input type="date" v-model="fields.doc_recv_date"
                                                 class="datepicker form-control" id="doc_recv_date" autocomplete="off" />
                                             <label for="doc_recv_date">Docoument Received Date</label>
                                         </div>
-                                    </div>
+                                    </div> -->
 
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
@@ -655,15 +669,15 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-md-2 p-1">
+                                    <!-- <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
                                             <input type="date" v-model="fields.eta_ctg" class="form-control"
                                                 autocomplete="off" />
                                             <label for="eta_ctg">ETA. Ctg</label>
                                         </div>
-                                    </div>
+                                    </div> -->
 
-                                    <div class="col-md-3 p-1">
+                                    <!-- <div class="col-md-3 p-1">
                                         <div class="form-group has-float-label">
                                             <v-select class="select-data" v-model="fields.orig_s_g" :options="[
                                                 { label: 'Original', value: 1 },
@@ -673,31 +687,31 @@
 
                                             <label for="orig_s_g">Orig/Shipping Guarantee</label>
                                         </div>
-                                    </div>
+                                    </div> -->
 
-                                    <div class="col-md-2 p-1">
+                                    <!-- <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
                                             <input type="text" v-model="fields.sg_no" class="form-control"
                                                 autocomplete="off" />
                                             <label for="s_g">Shipping Guarantee No</label>
                                         </div>
-                                    </div>
+                                    </div> -->
 
-                                    <div class="col-md-3 p-1">
+                                    <!-- <div class="col-md-3 p-1">
                                         <div class="form-group has-float-label">
                                             <input type="date" v-model="fields.sg_date" class="datepicker form-control"
                                                 id="s_g_date" autocomplete="off" />
                                             <label for="s_g_date">Shipping Guarantee date</label>
                                         </div>
-                                    </div>
+                                    </div> -->
 
-                                    <div class="col-md-2 p-1">
+                                    <!-- <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
                                             <input type="date" v-model="fields.vsl_berth" class="form-control"
                                                 autocomplete="off" />
                                             <label for="value">Vessel Berth</label>
                                         </div>
-                                    </div>
+                                    </div> -->
 
                                     <!-- <div class="col-md-2">
                                         <div class="form-group has-float-label">
@@ -736,7 +750,8 @@
                                             <label for="unit_id">
                                                 Delivered To
                                             </label>
-                                            <small v-if="errors.unit_id" class="text-danger">{{ errors.unit_id[0]
+                                            <small v-if="errors.unit_id" class="text-danger">{{
+                                                errors.unit_id[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -745,7 +760,8 @@
                                             <input type="text" class="form-control" id="challan_no"
                                                 v-model="fields.challan_no">
                                             <label for="challan_no">Challan No.</label>
-                                            <small v-if="errors.challan_no" class="text-danger">{{ errors.challan_no[0]
+                                            <small v-if="errors.challan_no" class="text-danger">{{
+                                                errors.challan_no[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -1653,20 +1669,50 @@ export default {
                 .then((res) => {
                     if (res.data.type == 'success') {
                         var k = this.editIndex;
-
-
-                        this.filteredData[k].invoice_no = res.data.value.invoice_no;
+                        this.filteredData[k].id = res.data.value.id;
+                        this.filteredData[k].file_id = res.data.value.file_id;
                         this.filteredData[k].file_no = res.data.value.file_no;
-                        this.filteredData[k].hr_unit_short_name = res.data.value.hr_unit_short_name;
-                        this.filteredData[k].shipping_mode_name = res.data.value.shipping_mode_name;
-                        this.filteredData[k].item_name = res.data.value.item_name;
+                        this.filteredData[k].invoice_no = res.data.value.invoice_no;
+                        this.filteredData[k].invoice_date = res.data.value.invoice_date;
+                        this.filteredData[k].sales_contract_id = res.data.value.sales_contract_id;
+                        this.filteredData[k].ship_mode_id = res.data.value.ship_mode_id;
+                        this.filteredData[k].item_id = res.data.value.item_id;
+                        this.filteredData[k].unit_id = res.data.value.unit_id;
+                        this.filteredData[k].challan_no = res.data.value.challan_no;
                         this.filteredData[k].bl_no = res.data.value.bl_no;
                         this.filteredData[k].hbl_no = res.data.value.hbl_no;
                         this.filteredData[k].bl_date = res.data.value.bl_date;
+                        this.filteredData[k].supplier_sup_id = res.data.value.supplier_sup_id;
                         this.filteredData[k].value = res.data.value.value;
-                        this.filteredData[k].value = res.data.value.quantity;
+                        this.filteredData[k].currency_id = res.data.value.currency_id;
+                        this.filteredData[k].quantity = res.data.value.quantity;
+                        this.filteredData[k].uom_id = res.data.value.uom_id;
+                        this.filteredData[k].weight = res.data.value.weight;
                         this.filteredData[k].package = res.data.value.package;
-
+                        this.filteredData[k].doc_type = res.data.value.doc_type;
+                        this.filteredData[k].doc_date = res.data.value.doc_date;
+                        this.filteredData[k].doc_dispatch_date = res.data.value.doc_dispatch_date;
+                        this.filteredData[k].berth_date = res.data.value.berth_date;
+                        this.filteredData[k].noting_date = res.data.value.noting_date;
+                        this.filteredData[k].examine_date = res.data.value.examine_date;
+                        this.filteredData[k].assesment_date = res.data.value.assesment_date;
+                        this.filteredData[k].delivery_date = res.data.value.delivery_date;
+                        this.filteredData[k].fac_arrive_date = res.data.value.fac_arrive_date;
+                        this.filteredData[k].cbm = res.data.value.cbm;
+                        this.filteredData[k].shipment_date = res.data.value.shipment_date;
+                        this.filteredData[k].feeder_vessel = res.data.value.feeder_vessel;
+                        this.filteredData[k].mother_vessel = res.data.value.mother_vessel;
+                        this.filteredData[k].loading_port = res.data.value.loading_port;
+                        this.filteredData[k].shipped_by = res.data.value.shipped_by;
+                        this.filteredData[k].doc_recv_date = res.data.value.doc_recv_date;
+                        this.filteredData[k].outer_vsl = res.data.value.outer_vsl;
+                        this.filteredData[k].priority = res.data.value.priority;
+                        this.filteredData[k].bank_sub_date = res.data.value.bank_sub_date;
+                        this.filteredData[k].eta_ctg = res.data.value.eta_ctg;
+                        this.filteredData[k].orig_s_g = res.data.value.orig_s_g;
+                        this.filteredData[k].sg_no = res.data.value.sg_no;
+                        this.filteredData[k].sg_date = res.data.value.sg_date;
+                        this.filteredData[k].vsl_berth = res.data.value.vsl_berth;
 
                         this.focEntryModal = false;
                         this.editIndex = "";

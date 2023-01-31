@@ -77,7 +77,7 @@ class CFImportBillController extends Controller
             }
             if($bill_master)
             {
-                if(!empty($request->id))
+                if(empty($request->id))
                 {
                     DB::table('mbmcomm.import_master')->where('id',$request->import_master_id)->update(['cf_bill_status'=>'1']);
                 }

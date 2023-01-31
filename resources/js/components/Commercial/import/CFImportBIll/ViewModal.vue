@@ -50,7 +50,7 @@
 
                     </div>
                     <div class="modal-body">
-                        <div style="width:100%;"  id="printArea">
+                        <div style="width: 65%; margin: 0 auto;"  id="printArea">
                             <table class="table table-borderless c-table" width="100%">
                                 <tbody>
                                     <tr>
@@ -84,9 +84,9 @@
                                             </tr>
                                             <tr v-for="(type,k) in category.type_list" :key="i+'_'+j+'_'+k">
                                                 <td>{{ k+1 }}. {{ type.type_name }}</td>
-                                                <td  style="text-align:right;" >TK</td>
+                                                <td  style="text-align:right;" ><span v-if="parseInt(type.calculation) === 2">(Exc.) </span>TK</td>
                                                 <td  style="text-align:right;">
-                                                    <span v-if="parseInt(type.calculation) === 2">-</span>{{parseFloat(type.amount).toFixed(2)}}
+                                                    {{parseFloat(type.amount).toFixed(2)}}
                                                 </td>
                                             </tr>
                                         </template>
@@ -143,27 +143,20 @@ export default {
                     Object.values(category.type_list).forEach((type) => {
                         let bill_child = this.item.childs[type.type_id];
                         type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
-                        
-                        
                         type.calculation = bill_child ? bill_child.calculation : type.calculation;
-                        if(parseInt(type.calculation) === 1)
+                        if(parseFloat(type.amount) > 0)
                         {
                             if(key === 0)
                             {
-                                total_micellaneous_cost += type.amount ? parseFloat(type.amount) : 0;
+                                total_micellaneous_cost += parseFloat(type.amount);
                             }else{
-                                total_charge += type.amount ? parseFloat(type.amount) : 0;
+                                total_charge += parseFloat(type.amount);
                             }
-                            grand_total += type.amount ? parseFloat(type.amount) : 0;
-
-                        }else{
-                            if(key === 0)
+                            grand_total += parseFloat(type.amount);
+                            if(parseInt(type.calculation) === 2)
                             {
-                                total_micellaneous_cost -= type.amount ? parseFloat(type.amount) : 0;
-                            }else{
-                                total_charge -= type.amount ? parseFloat(type.amount) : 0;
+                                grand_total -= parseFloat(type.amount);
                             }
-                            grand_total -= type.amount ? parseFloat(type.amount) : 0;
                         }
                     });
                 });

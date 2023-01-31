@@ -113,10 +113,10 @@
                                         </div>
                                     </div>
                                     <div class="row" v-else>
-                                        
-                                       
+
+
                                         <div class="com-md-12">
-                                            <table class="table table-bordered" id="invoice_table">
+                                            <table class="table table-bordered table-sm" id="invoice_table">
                                                 <tbody>
                                                     <tr>
                                                         <td colspan="4" class="header px-0">
@@ -137,9 +137,28 @@
                                                                 </div>
                                                             </div>
                                                         </td>
-                                                        <td class="header px-0"></td>
+                                                        <td class="header px-0" colspan="2">
+                                                            <div class="col-md-12 px-1 pt-0 pb-3">
+                                                                <div class="form-group has-float-label">
+                                                                    <input type="text" id="bank_name" class="form-control" v-model="fields.bank_name" readonly />
+                                                                    <label for="bank_name">Bank</label>
+                                                                </div>
+                                                            </div>
+                                                        </td>
+
+                                                        <td class="header px-0" :colspan="modalType === 'Add' ? 8 : 7"></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="header px-0" colspan="4">
+                                                            <div class="col-md-12 px-1 pt-0 pb-3">
+                                                                <div class="form-group has-float-label">
+                                                                    <input type="text" id="file_no" class="form-control" v-model="fields.file_no" readonly />
+                                                                    <label for="file_no">File No.</label>
+                                                                </div>
+                                                            </div>
+                                                        </td>
                                                         <td class="header px-0">
-                                                             <div class="col-md-12 px-1 pt-0 pb-3">
+                                                            <div class="col-md-12 px-1 pt-0 pb-3">
                                                                 <div class="form-group has-float-label">
                                                                     <input type="text" id="fc_percentage" class="form-control text-right" @input="fcPercentage()" v-model="fields.fc_percentage" autocomplete="off" />
                                                                     <label for="fc_percentage">Fc (%)</label>
@@ -153,6 +172,15 @@
                                                                     <input type="text" id="cd_percentage" class="form-control text-right" @input="cdPercentage(fields)" v-model="fields.cd_percentage" autocomplete="off" />
                                                                     <label for="cd_percentage">Cd (%)</label>
                                                                     <small v-if="errors.cd_percentage" class="text-danger">{{ errors.cd_percentage[0] }}</small>
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                        <td class="header px-0">
+                                                            <div class="col-md-12 px-1 pt-0 pb-3">
+                                                                <div class="form-group has-float-label">
+                                                                    <input type="text" id="fcy_percentage" class="form-control text-right" @input="fcyPercentage(fields)" v-model="fields.fcy_percentage" autocomplete="off" />
+                                                                    <label for="fcy_percentage">FCY (%)</label>
+                                                                    <small v-if="errors.fcy_percentage" class="text-danger">{{ errors.fcy_percentage[0] }}</small>
                                                                 </div>
                                                             </div>
                                                         </td>
@@ -188,21 +216,22 @@
                                                         <td class="header px-0">
                                                             <div class="col-md-12 px-1 pt-0 pb-3">
                                                                 <div class="form-group has-required has-float-label">
-                                                                    <input type="date" id="date" class="form-control" v-model="fields.date" autocomplete="off" />
+                                                                    <input type="date" id="date" class="form-control" v-model="fields.date" @change="setRDT" autocomplete="off" />
                                                                     <label for="date">Date</label>
                                                                     <small v-if="errors.date" class="text-danger">{{ errors.date[0] }}</small>
                                                                 </div>
                                                             </div>
                                                         </td>
+                                                        <td class="text-center" v-if="modalType === 'Add'"></td>
                                                     </tr>
                                                     <tr class="bg-primary">
                                                         <td class="text-center"><b>SL.</b></td>
-                                                        <td class="text-center"><b>File No.</b></td>
                                                         <td class="text-center"><b>Invoice No.</b></td>
                                                         <td class="text-center"><b>Value</b></td>
                                                         <td class="text-center"><b>Rim Value</b></td>
                                                         <td class="text-center"><b>Fc Amount</b></td>
                                                         <td class="text-center"><b>Cd Amount</b></td>
+                                                        <td class="text-center"><b>FCY Amount</b></td>
                                                         <td class="text-center"><b>Tax At Source</b></td>
                                                         <td class="text-center"><b>Rmg Fund</b></td>
                                                         <td class="text-center"><b>Fcc Charge</b></td>
@@ -215,7 +244,6 @@
                                                     </tr>
                                                     <tr v-show="invoice_data.length" v-for="(invoice,i) in invoice_data" :key="i">
                                                         <td class="text-center">{{ i+1 }}</td>
-                                                        <td class="text-center">{{ invoice.file_no }}</td>
                                                         <td class="text-center">{{ invoice.invoice_no }}</td>
                                                         <td class="text-right">{{ invoice.invoice_value }}</td>
                                                         <td class="table-warning">
@@ -226,6 +254,9 @@
                                                         </td>
                                                         <td class="table-warning">
                                                             <input type="text" v-model="invoice.cd_amount" @input="calculateDadValue(invoice)" class="form-control text-right input_size bg-white" :id="`cd_amount_${i}`">
+                                                        </td>
+                                                        <td class="table-warning">
+                                                            <input type="text" v-model="invoice.fcy_amount" @input="calculateDadValue(invoice)" class="form-control text-right input_size bg-white" :id="`fcy_amount_${i}`">
                                                         </td>
                                                         <td class="table-warning">
                                                             <input type="text" v-model="invoice.tax_at_source" @input="calculateTotalValue()" class="form-control text-right input_size bg-white" :id="`tax_at_source_${i}`">
@@ -251,15 +282,16 @@
                                                         <td :colspan="modalType === 'Add' ? 14 : 13" class="text-center text-danger">No Data Available</td>
                                                     </tr>
 
-                                                    
+
                                                 </tbody>
                                                 <tfoot>
                                                     <tr class="bg-primary">
-                                                        <td colspan="3"><b>Total</b></td>
+                                                        <td colspan="2"><b>Total</b></td>
                                                         <td class="text-right"><b>{{ fields.total_invoice_value }}</b></td>
                                                         <td class="text-right"><b>{{ fields.total_rim_value }}</b></td>
                                                         <td class="text-right"><b>{{ fields.total_fc_amount }}</b></td>
                                                         <td class="text-right"><b>{{ fields.total_cd_amount }}</b></td>
+                                                        <td class="text-right"><b>{{ fields.total_fcy_amount }}</b></td>
                                                         <td class="text-right"><b>{{ fields.total_tax_at_source }}</b></td>
                                                         <td class="text-right"><b>{{ fields.total_rmg_fund }}</b></td>
                                                         <td class="text-right"><b>{{ fields.total_fcc_charge }}</b></td>
@@ -455,7 +487,7 @@ export default {
         },
         updateCheckAll(){
             if(this.invoice_list.length === this.fields.invoice_list.length){
-                
+
                 this.isCheckAll = true;
             }else{
                 this.isCheckAll = false;
@@ -498,9 +530,12 @@ export default {
                 .then((response) => {
                     if (response.data.status === 'success') {
                         let bill                      = response.data.bill;
+                        this.fields.bank_name         = bill.bank_name;
+                        this.fields.file_no           = bill.file_no;
                         this.fields.dollar_rate       = bill.dollar_rate;
                         this.fields.fc_percentage     = bill.fc_percentage;
                         this.fields.cd_percentage     = bill.cd_percentage;
+                        this.fields.fcy_percentage    = '';
                         this.fields.rmg_percentage    = bill.rmg_percentage;
                         this.fields.tax_rate          = bill.tax_rate;
                         this.fields.date              = bill.bl_date;
@@ -534,9 +569,12 @@ export default {
                 invoice_id:"",
                 invoice_type:"",
                 bill_no: "",
+                bank_name: "",
+                file_no: "",
                 dollar_rate: "",
                 fc_percentage: "",
                 cd_percentage: "",
+                fcy_percentage: "",
                 rmg_percentage: "",
                 tax_rate: "",
                 currency_id: "",
@@ -547,6 +585,7 @@ export default {
                 total_rim_value: 0,
                 total_fc_amount: 0,
                 total_cd_amount: 0,
+                total_fcy_amount: 0,
                 total_tax_at_source: 0,
                 total_rmg_fund: 0,
                 total_fcc_charge: 0,
@@ -563,39 +602,50 @@ export default {
         fcPercentage()
         {
             Object.values(this.fields.invoice_list).forEach((item) => {
-                item.fc_amount = parseFloat(item.invoice_value * (this.fields.fc_percentage/100)).toFixed(2);
-                item.dad_amount = ((item.rim_value ? parseFloat(item.rim_value) : 0) - ((item.fc_amount ? parseFloat(item.fc_amount) : 0) + (item.cd_amount ? parseFloat(item.cd_amount) : 0))).toFixed(2);
+                item.fc_amount = parseFloat(item.rim_value * (this.fields.fc_percentage/100)).toFixed(2);
+                item.dad_amount = ((item.rim_value ? parseFloat(item.rim_value) : 0) - ((item.fc_amount ? parseFloat(item.fc_amount) : 0) + (item.cd_amount ? parseFloat(item.cd_amount) : 0) + (item.fcy_amount ? parseFloat(item.fcy_amount) : 0))).toFixed(2);
             });
             this.calculateTotalValue();
         },
         cdPercentage()
         {
             Object.values(this.fields.invoice_list).forEach((item) => {
-                item.cd_amount = parseFloat(item.invoice_value * (this.fields.cd_percentage/100)).toFixed(2);
-                item.dad_amount = ((item.rim_value ? parseFloat(item.rim_value) : 0) - ((item.fc_amount ? parseFloat(item.fc_amount) : 0) + (item.cd_amount ? parseFloat(item.cd_amount) : 0))).toFixed(2);
+                item.cd_amount = parseFloat(item.rim_value * (this.fields.cd_percentage/100)).toFixed(2);
+                item.dad_amount = ((item.rim_value ? parseFloat(item.rim_value) : 0) - ((item.fc_amount ? parseFloat(item.fc_amount) : 0) + (item.cd_amount ? parseFloat(item.cd_amount) : 0) + (item.fcy_amount ? parseFloat(item.fcy_amount) : 0))).toFixed(2);
+            });
+            this.calculateTotalValue();
+        },
+        fcyPercentage()
+        {
+            Object.values(this.fields.invoice_list).forEach((item) => {
+                item.fcy_amount = parseFloat(item.rim_value * (this.fields.fcy_percentage/100)).toFixed(2);
+                item.dad_amount = ((item.rim_value ? parseFloat(item.rim_value) : 0) - ((item.fc_amount ? parseFloat(item.fc_amount) : 0) + (item.cd_amount ? parseFloat(item.cd_amount) : 0) + (item.fcy_amount ? parseFloat(item.fcy_amount) : 0))).toFixed(2);
             });
             this.calculateTotalValue();
         },
         taxRate()
         {
             Object.values(this.fields.invoice_list).forEach((item) => {
-                item.tax_at_source = parseFloat(item.invoice_value * (this.fields.tax_rate/100)).toFixed(2);
+                let tax = parseFloat(item.invoice_value * (this.fields.tax_rate/100)).toFixed(2);
+                item.tax_at_source = this.fields.dollar_rate ? parseFloat(tax * this.fields.dollar_rate).toFixed(2) : tax;
             });
             this.calculateTotalValue();
         },
         rmgPercentage()
         {
             Object.values(this.fields.invoice_list).forEach((item) => {
-                item.rmg_fund = parseFloat(item.invoice_value * (this.fields.rmg_percentage/100)).toFixed(2);
+                let rmg = parseFloat(item.invoice_value * (this.fields.rmg_percentage/100)).toFixed(2);
+                item.rmg_fund = this.fields.dollar_rate ? parseFloat(rmg * this.fields.dollar_rate).toFixed(2) : rmg;
             });
             this.calculateTotalValue();
         },
-
         dollarRate()
         {
             Object.values(this.fields.invoice_list).forEach((item) => {
                 item.rate = this.fields.dollar_rate;
             });
+            this.taxRate();
+            this.rmgPercentage();
         },
         calculateFccValue(invoice)
         {
@@ -604,7 +654,7 @@ export default {
         },
         calculateDadValue(invoice)
         {
-            invoice.dad_amount = ((invoice.rim_value ? parseFloat(invoice.rim_value) : 0) - ((invoice.fc_amount ? parseFloat(invoice.fc_amount) : 0) + (invoice.cd_amount ? parseFloat(invoice.cd_amount) : 0))).toFixed(2);
+            invoice.dad_amount = ((invoice.rim_value ? parseFloat(invoice.rim_value) : 0) - ((invoice.fc_amount ? parseFloat(invoice.fc_amount) : 0) + (invoice.cd_amount ? parseFloat(invoice.cd_amount) : 0) + (invoice.fcy_amount ? parseFloat(invoice.fcy_amount) : 0))).toFixed(2);
             this.calculateTotalValue();
         },
 
@@ -613,11 +663,12 @@ export default {
             let total_rim_value = 0;
             let total_fc_amount = 0;
             let total_cd_amount = 0;
+            let total_fcy_amount = 0;
             let total_tax_at_source = 0;
             let total_rmg_fund = 0;
             let total_fcc_charge = 0;
             let total_dad_amount = 0;
-        
+
             Object.values(this.fields.invoice_list).forEach((item) => {
                 if(item.checked === true)
                 {
@@ -625,6 +676,7 @@ export default {
                     total_rim_value += item.rim_value ? parseFloat(item.rim_value) : 0;
                     total_fc_amount += item.fc_amount ? parseFloat(item.fc_amount) : 0;
                     total_cd_amount += item.cd_amount ? parseFloat(item.cd_amount) : 0;
+                    total_fcy_amount += item.fcy_amount ? parseFloat(item.fcy_amount) : 0;
                     total_tax_at_source += item.tax_at_source ? parseFloat(item.tax_at_source) : 0;
                     total_rmg_fund += item.rmg_fund ? parseFloat(item.rmg_fund) : 0;
                     total_fcc_charge += item.fcc_charge ? parseFloat(item.fcc_charge) : 0;
@@ -635,10 +687,16 @@ export default {
             this.fields.total_rim_value = parseFloat(total_rim_value).toFixed(2);
             this.fields.total_fc_amount = parseFloat(total_fc_amount).toFixed(2);
             this.fields.total_cd_amount = parseFloat(total_cd_amount).toFixed(2);
+            this.fields.total_fcy_amount = parseFloat(total_fcy_amount).toFixed(2);
             this.fields.total_tax_at_source = parseFloat(total_tax_at_source).toFixed(2);
             this.fields.total_rmg_fund = parseFloat(total_rmg_fund).toFixed(2);
             this.fields.total_fcc_charge = parseFloat(total_fcc_charge).toFixed(2);
             this.fields.total_dad_amount = parseFloat(total_dad_amount).toFixed(2);
+        },
+        setRDT(){
+            Object.values(this.fields.invoice_list).forEach((item) => {
+                item.rdt = this.fields.date;
+            });
         },
         save() {
             if(!this.fields.bill_no)
@@ -660,14 +718,14 @@ export default {
                     if (res.data.type === 'success') {
                         this.filteredData.unshift(res.data.value);
                         this.dialog = false;
-                    } 
+                    }
                     $.notify(res.data.message,res.data.type);
                 })
                 .catch((err) => {
                     console.log(err);
                 });
             }
-            
+
         },
         editItem(item,index)
         {
@@ -684,9 +742,12 @@ export default {
                             this.fields = {
                                 id: bill.bank_advice_master_id,
                                 bill_no: bill.bill_no,
+                                bank_name: bill.bank_name,
+                                file_no: bill.file_no,
                                 dollar_rate: bill.dollar_rate,
                                 fc_percentage: bill.fc_percentage,
                                 cd_percentage: bill.cd_percentage,
+                                fcy_percentage: bill.fcy_percentage,
                                 rmg_percentage: bill.rmg_percentage,
                                 tax_rate: bill.tax_rate,
                                 planning_master_id: bill.planning_master_id,
@@ -695,12 +756,12 @@ export default {
                                 total_rim_value: bill.total_rim_value,
                                 total_fc_amount: bill.total_fc_amount,
                                 total_cd_amount: bill.total_cd_amount,
+                                total_fcy_amount: bill.total_fcy_amount,
                                 total_tax_at_source: bill.total_tax_at_source,
                                 total_rmg_fund: bill.total_rmg_fund,
                                 total_fcc_charge: bill.total_fcc_charge,
                                 total_dad_amount: bill.total_dad_amount,
                                 invoice_list: bill.invoice_list,
-
                             };
                             this.dialog = true;
                             this.modalType = "Edit";
@@ -736,14 +797,14 @@ export default {
                         this.filteredData[k].date = res.data.value.bill_date;
                         this.dialog = false;
                         this.editIndex = '';
-                    } 
+                    }
                     $.notify(res.data.message,res.data.type);
                 })
                 .catch((err) => {
                     console.log(err);
                 });
             }
-            
+
         },
         viewItem(item)
         {
@@ -988,6 +1049,10 @@ export default {
 }
 #invoice_table td b{
     font-size:10px;
+}
+#invoice_table th,
+#invoice_table th{
+    white-space: nowrap;
 }
 .input_size{
     font-size:10px;

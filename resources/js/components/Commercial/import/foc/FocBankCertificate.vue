@@ -1,98 +1,113 @@
 <template>
-    <div
-        id="right_modal_item"
-        role="dialog"
-        aria-labelledby="right_modal_item"
-        class="modal right fade show"
-        aria-modal="true"
-        style="display: block"
-    >
+    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
+        aria-modal="true" style="display: block">
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <a
-                        class="view prev_btn-job"
-                        @click="$emit('hideModal')"
-                        data-toggle="tooltip"
-                        data-dismiss="modal"
-                        data-placement="top"
-                        title=""
-                        data-original-title="FOC Certificate"
-                    >
+                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
+                        data-placement="top" title="" data-original-title="FOC Certificate">
                         <i class="las la-chevron-left"></i>
                     </a>
-                    <h5
-                        class="modal-title right-modal-title text-center capitalize"
-                        id="modal-title-right"
-                    ></h5>
-                    <button
-                        type="button"
-                        class="close"
-                        @click="$emit('hideModal')"
-                        data-dismiss="modal"
-                        aria-label="Close"
-                    >
+                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
+                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal"
+                        aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div
-                        class="modal-content-result content-result"
-                        id="body_result_section"
-                    >
+                    <div class="modal-content-result content-result" id="body_result_section">
                         <div class="panel">
                             <div class="panel-body">
                                 <div class="row" id="printAreaOdc">
-                                    <div  class="col">
+                                    <div class="col">
                                         <div class="row">
                                             <div class="col">
-                                                <div
-                                                    style="
+                                                <div style="
                                                         text-align: right !important;
-                                                    "
-                                                >
-                                                    <img
-                                                        class=""
-                                                        :src="image_src"
-                                                        alt="Image Not Found"
-                                                        style="max-height: 70px"
-                                                    />
+                                                    ">
+                                                    <img class="" :src="image_src" alt="Image Not Found"
+                                                        style="max-height: 70px" />
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="row fixed-a4-height">
                                             <div class="col">
-
+                                                <br />
+                                                <br />
                                                 <br />
                                                 <p>REF#</p>
                                                 <p> বরাবর,</p>
                                                 <p>ডেপুটি কমিশনার অব কাষ্টমস</p>
                                                 <p>কাষ্টমস হাউজ,</p>
                                                 <p>ঢাকা।</p>
-                                                <br />
-                                                <br />
 
+                                                <h5 class="text-center "><b style="font-size: 20px;">প্রত্যয়ন পত্র</b>
+                                                </h5>
 
-
-
-
-                                                <h5 class="text-center "> প্রত্যয়ন পত্র</h5>
-
-                                                  <p> ১।এই মর্মে প্রত্যয়ন করা যাইতেছে যে, কাটিং এ্যাজ ইন্ডাস্ট্রিজ লিঃ, ১৬১২, দক্ষিন সালনা, ডাকঘর- সালনা বাজার, থানা- গাজীপুর সদর, গাজীপুর-১৭০২, বাংলাদেশ ভ্যাট নিবন্ধন নং ০০০৪৪৯৫৯৯-০১০৩ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।গত বছর (২০২১ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ১০,২১,৮৫০০.০০ মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ৮৪,১৪১,২৪৫.১৫ মাঃ ডলার।</p>
-                                                 <br>
-                                                  <p> ২। উক্ত আমদানীকৃত ১০,২১,৮৫০০.০০ মিটার কাপড় ও অন্যান্য দ্রব্যাদি ব্যবহার করে ৩৯৫,২৪২.৭৮ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য ৩৩,৩৮৭,১৮১.০০ মাঃ ডলার ।</p>
+                                                <p v-if="item.hr_unit_id == 1"> ১। এই মর্মে প্রত্যয়ন করা যাইতেছে যে,
+                                                    এমবিএম গার্মেন্টস লিমিটেড, এম-১৯ এবং
+                                                    এম-১৪, সেকশন-১৪, মিরপুর, ঢাকা-১২০৬,বাংলাদেশ, ভ্যাট নিবন্ধন নং-
+                                                    ০০০৪৫০২৯৫-০৪০১ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।
+                                                    গত বছর (২০২২সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৮,৫৪৫,৫১০ মিটার কাপড় ও
+                                                    অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ২৯,৮৯৬,১৭৬.০০ মাঃ ডলার।
+                                                </p>
+                                                <p v-else-if="item.hr_unit_id == 2"> ১। এই মর্মে প্রত্যয়ন করা যাইতেছে
+                                                    যে,
+                                                    কাটিং এ্যাজ ইন্ডাস্ট্রিজ লিঃ,
+                                                    ১৬১২, দক্ষিন
+                                                    সালনা, ডাকঘর- সালনা বাজার, থানা- গাজীপুর সদর, গাজীপুর-১৭০২, বাংলাদেশ
+                                                    ভ্যাট নিবন্ধন নং ০০০৪৪৯৫৯৯-০১০৩ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী
+                                                    শিল্প প্রতিষ্ঠান।গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট
+                                                    ১,৯৪,২৪,৬২০.০০
+                                                    মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য
+                                                    ৭৩,৫৬৪,৬৬৬.০০ মাঃ
+                                                    ডলার।</p>
+                                                <p v-else-if="item.hr_unit_id == 3">১। এবসোলিউট কোয়ালিটি ওয়্যার লিমিটেড,
+                                                    টেক কাথোরা,ডাকঘর-সালনা বাজার, গাজীপুর সদর ,থানা-গাজীপুর-১৭০২
+                                                    বাংলাদেশ। ভ্যাট নিবন্ধন নং ০০০৪৫০৭৩৫-০১০৩ শতভাগ রপ্তানীমূখী শিল্প
+                                                    প্রতিষ্ঠান। গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৩,৪৮,৭২৩.৮০
+                                                    মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য
+                                                    ১২,৪৫,৫৫৪.৫৮ মাঃ ডলার, উক্ত আমদানীকৃত পন্যের মধ্যে ৩,৪৮,৭২৩.৮০ মিটার
+                                                    কাপড় ও অন্যান্য দ্রব্য ব্যবহার করে ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে
+                                                    রপ্তানী করেছে, যাহার রপ্তানী মূল্য ৩,৪২৭,৬২৭.০০ মাঃ ডলার।</p>
                                                 <br>
-                                                  <p>৩। সরবরাহকারী প্রতিষ্ঠানঃ {{item.sup_name}}, প্রতিষ্ঠান কর্তৃপক্ষ  ইনভয়েস নং {{item.invoice_no}} তারিখ : {{item.invoice_date}}  ইং, মাষ্টার এয়ার ওয়ে বিল নং-{{item.bl_no}} এবং হাউজ এয়ার ওয়ে বিল নং-{{item.hbl_no}} তারিখ {{item.bl_date}} ইং,এর মাধ্যমে (আনু দ্রব্যাদি)এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য {{item.total_value}} মার্কিন ডলার । যাহার Export Contract No. {{item.sc_no_date}} ইং এবং ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা হয়নি বা হবেনা।উক্ত  আমদানীকৃত কাপড়/ আনু দ্রব্যাদির ওজন {{item.weight}} কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি তার যোগফল গত বছরে রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৩৩.৩৩ শতাংশ বা তার কম।</p>
-                                                 <br>
-                                                  <p>বানিজ্য মন্ত্রনালয়ের এস আর ও নং-২৬২ আইন/৯৯ তারিখঃ০১-০৯-১৯৯৯ মোতাবেগ এই প্রত্যয়ন পত্র ইস্যু করা হইল।</p>
-                                                  <br>
-                                                 <p>ধন্যবাদান্তে,</p>
+                                                <p v-if="item.hr_unit_id == 1">২। উক্ত আমদানীকৃত পন্যের মধ্যে ৮,৫৪৫,৫১০
+                                                    মিটার কাপড় ও অন্যান্য
+                                                    দ্রব্য ব্যবহার করে ৪৭২,১৯৭.৯০ ডজন পোষাক তৈরী করে রপ্তানী করেছে,
+                                                    যাহার রপ্তানী মূল্য ৪৪,৮৫৪,২৩৭.০০ মাঃ ডলার। </p>
+                                                <p v-if="item.hr_unit_id == 2">২। উক্ত আমদানীকৃত ১,৯৪,২৪,৬২০.০০ মিটার
+                                                    কাপড় ও অন্যান্য দ্রব্যাদি
+                                                    ব্যবহার করে
+                                                    ৯১১,৯৫৩.৩৫ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য
+                                                    ৯১,৯৮৭,৫৪৩.০০ মাঃ ডলার ।</p>
+                                                <p v-if="item.hr_unit_id == 3">২। উক্ত আমদানীকৃত ৩,৪৮,৭২৩.৮০ মিটার কাপড়
+                                                    ও অন্যান্য দ্রব্যাদি ব্যবহার করে
+                                                    ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য
+                                                    ৩,৪২৭,৬২৭.০০ মাঃ ডলার ।</p>
+                                                <br>
+
+                                                <p>৩। সরবরাহকারী প্রতিষ্ঠানঃ {{ item.sup_name }}, প্রতিষ্ঠান কর্তৃপক্ষ
+                                                    ইনভয়েস নং {{ item.invoice_no }} তারিখ : {{ item.invoice_date }} ইং,
+                                                    মাষ্টার এয়ার ওয়ে বিল নং-{{ item.bl_no }} এবং হাউজ এয়ার ওয়ে বিল
+                                                    নং-{{ item.hbl_no }} তারিখ {{ item.bl_date }} ইং,এর মাধ্যমে (আনু
+                                                    দ্রব্যাদি)এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য
+                                                    {{ item.total_value }} মার্কিন ডলার । যাহার Export Contract No.
+                                                    {{ item.sc_no_date }} ইং এবং ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা
+                                                    হয়নি বা হবেনা।উক্ত আমদানীকৃত কাপড়/ আনু দ্রব্যাদির ওজন
+                                                    {{ item.weight }} কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি
+                                                    তার যোগফল গত বছরে রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৩৩.৩৩ শতাংশ বা
+                                                    তার কম।</p>
+                                                <br>
+                                                <p>বানিজ্য মন্ত্রনালয়ের এস আর ও নং-২৬২ আইন/৯৯ তারিখঃ০১-০৯-১৯৯৯ মোতাবেগ
+                                                    এই প্রত্যয়ন পত্র ইস্যু করা হইল।</p>
+                                                <br>
+                                                <p>ধন্যবাদান্তে,</p>
 
 
 
                                             </div>
                                         </div>
-                                        <div class="content-footer-part">
+                                        <!-- <div class="content-footer-part">
                                             <div
                                                 class="row bb-2"
                                                 style="font-style: italic"
@@ -135,7 +150,7 @@
                                                     </p>
                                                 </div>
                                             </div>
-                                        </div>
+                                        </div> -->
                                     </div>
 
                                 </div>
@@ -144,19 +159,10 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <a
-                        class="prev_btn btn btn-danger btn-sm"
-                        data-toggle="tooltip"
-                        data-dismiss="modal"
-                        @click="$emit('hideModal')"
-                        ><i class="las la-times"></i> Cancel
+                    <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"
+                        @click="$emit('hideModal')"><i class="las la-times"></i> Cancel
                     </a>
-                    <button
-                        type="button"
-                        class="btn btn-primary btn-sm"
-                        @click="printFunction()"
-                        tabindex="0"
-                    >
+                    <button type="button" class="btn btn-primary btn-sm" @click="printFunction()" tabindex="0">
                         <i class="fa fa-print"></i> Print
                     </button>
                 </div>
@@ -213,7 +219,7 @@ export default {
     width: 137px !important;
 }
 
-.fixed-a4-height table.table-bordered > tbody > tr > td {
+.fixed-a4-height table.table-bordered>tbody>tr>td {
     border: 1px solid #000;
 }
 
@@ -225,6 +231,7 @@ export default {
     border-bottom: 1px solid #000;
     font-size: 9pt !important;
 }
+
 .bb-2 p {
     margin-left: 10px !important;
     font-family: "Z003";
@@ -244,11 +251,17 @@ export default {
 .modal-footer {
     position: sticky;
     bottom: 0;
-    background-color: inherit; /* [1] */
-    z-index: 1055; /* [2] */
+    background-color: inherit;
+    /* [1] */
+    z-index: 1055;
+    /* [2] */
 }
+
 span {
     font-size: 12px;
 }
-table.subject td{padding: 0px !important;}
+
+table.subject td {
+    padding: 0px !important;
+}
 </style>

@@ -2691,9 +2691,9 @@ class ChalanController extends Controller
                 ->select('bc.*')
                 ->first();
 
-            $import_master->marine_cover_no = !$btb_child ? $btb_child->marine_cover_no : "";
-            $import_master->lca_no = !$btb_child ? $btb_child->lca_no : "";
-            $import_master->last_ship_date = !$btb_child ? date('d-M-y', strtotime($btb_child->last_ship_date)) : "";
+            $import_master->marine_cover_no = $btb_child ? $btb_child->marine_cover_no : "";
+            $import_master->lca_no = $btb_child ? $btb_child->lca_no : "";
+            $import_master->last_ship_date = $btb_child ? date('d-M-y', strtotime($btb_child->last_ship_date)) : "";
             $import_master->pkg_value = number_format($import_master->pkg_value, 2, '.', ',');
             if (!$import_child_pi->isEmpty()) {
                 $pi_details_id = collect($import_child_pi)->pluck('cm_pi_details_id')->unique()->all();

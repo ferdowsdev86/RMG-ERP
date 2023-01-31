@@ -75,13 +75,6 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
                     }
                 }
 
-                $event->sheet->setStyle()
-                ->setAlignment()
-                ->applyFromArray(array(
-                    // 'horizontal'    => \PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
-                    'vertical'      => \PHPExcel_Style_Alignment::VERTICAL_TOP,
-                    'wrap'      => TRUE
-                ));
 
 
             },

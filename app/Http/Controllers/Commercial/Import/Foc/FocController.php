@@ -582,6 +582,8 @@ class FocController extends Controller
                 'fc.weight',
                 DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),
                 'fc.value',
+                'fc.item_id',
+                'h.hr_unit_id',
                 'h.hr_unit_name',
                 'h.hr_unit_logo',
                 'h.hr_unit_address',
@@ -613,6 +615,9 @@ class FocController extends Controller
         $import_foc->sc_no_date_value = count($sc_no_date_value) > 0 ? (count($sc_no_date_value) > 2 ? rtrim(implode(', ', $sc_no_date_value), ', ') : rtrim(implode(' & ', $sc_no_date_value), ' & ')) : "";
         $import_foc->code = $import_foc->file_no . '/' . date('Y');
         $import_foc->total_value = number_format(array_sum($total_value), 2, '.', ',');
+        $import_foc->fabric_item = in_array("1", explode(",", $import_foc->item_id));
+        // dd($import_foc->item_id=="1,2");
+        // $import_foc->fab_and_acc_item = 
 
 
 

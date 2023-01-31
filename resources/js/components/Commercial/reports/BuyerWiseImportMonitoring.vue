@@ -87,7 +87,7 @@
                                     <a
                                         :href="urldata+'&pdf=true'"
                                         target="_blank"
-                                        class="btn btn-sm btn-primary hidden-print"
+                                        class="btn btn-sm btn-danger hidden-print"
                                         data-toggle="tooltip"
                                         data-placement="top"
                                         title=""

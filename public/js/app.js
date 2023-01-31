@@ -141189,7 +141189,8 @@ var render = function render() {
       reduce: function reduce(label) {
         return label.value;
       },
-      placeholder: "Choose PI Type..."
+      placeholder: "Choose PI Type...",
+      disabled: _vm.resultData.import_master.delivery != null
     },
     on: {
       input: _vm.onInputPiTypeChange
@@ -141208,7 +141209,8 @@ var render = function render() {
   }, [_vm._v("PI Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm.inputField.pi_type == 0 ? _c("div", [_c("a", {
     staticClass: "btn btn-sm btn-outline-success",
     attrs: {
-      type: "button"
+      type: "button",
+      disabled: _vm.resultData.import_master.delivery != null
     },
     on: {
       click: _vm.addPiInfo
@@ -141231,6 +141233,9 @@ var render = function render() {
       key: index
     }, [_c("td", [_c("button", {
       staticClass: "btn btn-xs btn-outline-danger",
+      attrs: {
+        disabled: _vm.resultData.import_master.delivery != null
+      },
       on: {
         click: function click($event) {
           return _vm.removePiRow(index);
@@ -141276,6 +141281,9 @@ var render = function render() {
     }
   }, [_c("button", {
     staticClass: "btn btn-xs btn-outline-success",
+    attrs: {
+      disabled: _vm.resultData.import_master.delivery != null
+    },
     on: {
       click: _vm.addManualPiRow
     }
@@ -141319,6 +141327,9 @@ var render = function render() {
       key: index
     }, [_c("td", [_c("button", {
       staticClass: "btn btn-xs btn-outline-danger",
+      attrs: {
+        disabled: _vm.resultData.import_master.delivery != null
+      },
       on: {
         click: function click($event) {
           return _vm.removeManualPiRow(index);
@@ -141339,7 +141350,8 @@ var render = function render() {
           return pi.id;
         },
         placeholder: "PI...",
-        autocomplete: "off"
+        autocomplete: "off",
+        disabled: _vm.resultData.import_master.delivery != null
       },
       model: {
         value: manual_pi_data.pi_id,
@@ -141361,7 +141373,8 @@ var render = function render() {
           return item.id;
         },
         placeholder: "item...",
-        autocomplete: "off"
+        autocomplete: "off",
+        disabled: _vm.resultData.import_master.delivery != null
       },
       model: {
         value: manual_pi_data.item_id,
@@ -141383,7 +141396,8 @@ var render = function render() {
           return color.clr_id;
         },
         placeholder: "color...",
-        autocomplete: "off"
+        autocomplete: "off",
+        disabled: _vm.resultData.import_master.delivery != null
       },
       model: {
         value: manual_pi_data.clr_id,
@@ -141406,7 +141420,8 @@ var render = function render() {
       },
       attrs: {
         type: "number",
-        autocomplete: "off"
+        autocomplete: "off",
+        disabled: _vm.resultData.import_master.delivery != null
       },
       domProps: {
         value: manual_pi_data.imp_qty
@@ -141426,7 +141441,8 @@ var render = function render() {
           return measurement_short_name.id;
         },
         placeholder: "UOM",
-        autocomplete: "off"
+        autocomplete: "off",
+        disabled: _vm.resultData.import_master.delivery != null
       },
       model: {
         value: manual_pi_data.imp_uom,
@@ -141449,7 +141465,8 @@ var render = function render() {
       },
       attrs: {
         type: "number",
-        autocomplete: "off"
+        autocomplete: "off",
+        disabled: _vm.resultData.import_master.delivery != null
       },
       domProps: {
         value: manual_pi_data.imp_value
@@ -141891,7 +141908,8 @@ var render = function render() {
     }],
     attrs: {
       type: "checkbox",
-      id: "check"
+      id: "check",
+      disabled: _vm.resultData.import_master.delivery != null
     },
     domProps: {
       value: false,
@@ -142015,7 +142033,8 @@ var render = function render() {
       }],
       attrs: {
         type: "checkbox",
-        id: "check"
+        id: "check",
+        disabled: _vm.resultData.import_master.delivery != null
       },
       domProps: {
         value: false,
@@ -142056,7 +142075,8 @@ var render = function render() {
       attrs: {
         type: "number",
         autocomplete: "off",
-        readonly: pi_info_data.check ? false : true
+        readonly: pi_info_data.check ? false : true,
+        disabled: _vm.resultData.import_master.delivery != null
       },
       domProps: {
         value: pi_info_data.imp_value
@@ -142084,7 +142104,8 @@ var render = function render() {
       attrs: {
         type: "number",
         autocomplete: "off",
-        readonly: pi_info_data.check ? false : true
+        readonly: pi_info_data.check ? false : true,
+        disabled: _vm.resultData.import_master.delivery != null
       },
       domProps: {
         value: pi_info_data.qty

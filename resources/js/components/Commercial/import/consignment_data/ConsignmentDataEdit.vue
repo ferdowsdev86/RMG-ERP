@@ -466,7 +466,8 @@
                             <div class="form-group has-float-label">
                                 <v-select @input="onInputPiTypeChange" class="select-data" v-model="inputField.pi_type"
                                     :options="[{ label: 'System PI', value: 0 }, { label: 'Manual PI', value: 1 }]"
-                                    label="label" :reduce="(label) => label.value" placeholder="Choose PI Type...">
+                                    label="label" :reduce="(label) => label.value" placeholder="Choose PI Type..."
+                                    :disabled='resultData.import_master.delivery != null'>
                                 </v-select>
 
                                 <label for="pi_type">PI Type</label>
@@ -475,7 +476,8 @@
                     </div>
                     <hr />
                     <div v-if="inputField.pi_type == 0">
-                        <a type="button" class="btn btn-sm btn-outline-success" @click="addPiInfo">
+                        <a type="button" class="btn btn-sm btn-outline-success"
+                            :disabled='resultData.import_master.delivery != null' @click="addPiInfo">
                             <i class="ace-icon fa fa-plus bigger-120"></i> Add New
                             PI
                         </a>
@@ -496,7 +498,9 @@
                                 <tbody>
                                     <tr v-for="(pi_data, index) in inputField.pi" :key="index">
                                         <td>
-                                            <button class="btn btn-xs btn-outline-danger" @click="removePiRow(index)">
+                                            <button class="btn btn-xs btn-outline-danger"
+                                                :disabled='resultData.import_master.delivery != null'
+                                                @click="removePiRow(index)">
                                                 <i class="ace-icon fa fa-trash">
                                                 </i>
                                             </button>
@@ -549,7 +553,8 @@
                                 <thead>
                                     <tr>
                                         <th scope="col" style="width: 50px">
-                                            <button class="btn btn-xs btn-outline-success" @click="addManualPiRow">
+                                            <button class="btn btn-xs btn-outline-success" @click="addManualPiRow"
+                                                :disabled='resultData.import_master.delivery != null'>
                                                 <i class="ace-icon fa fa-plus"></i>
                                             </button>
                                         </th>
@@ -566,7 +571,8 @@
                                     <tr v-for="(manual_pi_data, index) in inputField.manual_pi" :key="index">
                                         <td>
                                             <button class="btn btn-xs btn-outline-danger"
-                                                @click="removeManualPiRow(index)">
+                                                @click="removeManualPiRow(index)"
+                                                :disabled='resultData.import_master.delivery != null'>
                                                 <i class="ace-icon fa fa-trash">
                                                 </i>
                                             </button>
@@ -575,39 +581,45 @@
                                             <v-select class="select-data " v-model="manual_pi_data.pi_id"
                                                 :options="manual_pi" label="pi_no" :reduce="(pi) => pi.id"
                                                 placeholder="PI..." autocomplete="off"
-                                                style="width: 100px;text-align: center;">
+                                                style="width: 100px;text-align: center;"
+                                                :disabled='resultData.import_master.delivery != null'>
                                             </v-select>
                                         </td>
                                         <td>
                                             <v-select class="select-data " v-model="manual_pi_data.item_id"
                                                 :options="item_list" label="item_name" :reduce="(item) => item.id"
                                                 placeholder="item..." autocomplete="off"
-                                                style="width: 100px;text-align: center;">
+                                                style="width: 100px;text-align: center;"
+                                                :disabled='resultData.import_master.delivery != null'>
                                             </v-select>
                                         </td>
                                         <td>
                                             <v-select class="select-data " v-model="manual_pi_data.clr_id"
                                                 :options="color_list" label="clr_name" :reduce="(color) => color.clr_id"
                                                 placeholder="color..." autocomplete="off"
-                                                style="width: 100px;text-align: center;">
+                                                style="width: 100px;text-align: center;"
+                                                :disabled='resultData.import_master.delivery != null'>
                                             </v-select>
                                         </td>
                                         <td>
                                             <input type="number" v-model="manual_pi_data.imp_qty"
                                                 class="p-0 form-control" style="width: 50px;    text-align: center;"
-                                                autocomplete="off" />
+                                                autocomplete="off"
+                                                :disabled='resultData.import_master.delivery != null' />
                                         </td>
                                         <td>
                                             <v-select class="select-data " v-model="manual_pi_data.imp_uom"
                                                 :options="resultData.uomList" label="measurement_short_name"
                                                 :reduce="(measurement_short_name) => measurement_short_name.id"
-                                                placeholder="UOM" autocomplete="off">
+                                                placeholder="UOM" autocomplete="off"
+                                                :disabled='resultData.import_master.delivery != null'>
                                             </v-select>
                                         </td>
                                         <td>
                                             <input type="number" v-model="manual_pi_data.imp_value"
                                                 class="p-0 form-control" style="width: 50px;    text-align: center;"
-                                                autocomplete="off" />
+                                                autocomplete="off"
+                                                :disabled='resultData.import_master.delivery != null' />
                                         </td>
 
                                     </tr>
@@ -803,7 +815,8 @@
                                             <tr class="sticky-top" style="background: aliceblue;">
                                                 <th scope="col">
                                                     <input type="checkbox" id="check" v-model="check_all_pi"
-                                                        :value="false" @change="check_all_pi_data(pi_information)" />
+                                                        :value="false" @change="check_all_pi_data(pi_information)"
+                                                        :disabled='resultData.import_master.delivery != null' />
                                                 </th>
                                                 <th scope="col">Item</th>
                                                 <th scope="col">Color</th>
@@ -841,7 +854,8 @@
                                             <tr v-for="(pi_info_data, index) in pi_information" :key="index">
                                                 <td>
                                                     <input type="checkbox" id="check" v-model="pi_info_data.check"
-                                                        :value="false" @change="calculatePiInfo(pi_information)" />
+                                                        :value="false" @change="calculatePiInfo(pi_information)"
+                                                        :disabled='resultData.import_master.delivery != null' />
                                                 </td>
                                                 <td>
                                                     {{ pi_info_data.item_name }}
@@ -895,7 +909,8 @@
                                                     <input type="number" @input="calculateTotalImpValue(pi_information)"
                                                         v-model="pi_info_data.imp_value" class="p-0 form-control"
                                                         style="width: 60px;    text-align: center;" autocomplete="off"
-                                                        :readonly="pi_info_data.check ? false : true" />
+                                                        :readonly="pi_info_data.check ? false : true"
+                                                        :disabled='resultData.import_master.delivery != null' />
                                                 </td>
                                                 <td>
                                                     {{
@@ -911,7 +926,8 @@
                                                     <input type="number" @input="calculatePiInfo(pi_information)"
                                                         v-model="pi_info_data.qty" class="p-0 form-control"
                                                         style="width: 60px;    text-align: center;" autocomplete="off"
-                                                        :readonly="pi_info_data.check ? false : true" />
+                                                        :readonly="pi_info_data.check ? false : true"
+                                                        :disabled='resultData.import_master.delivery != null' />
                                                 </td>
                                                 <!-- <td>
                                                     <v-select class="select-data " v-model="pi_info_data.imp_uom"

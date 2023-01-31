@@ -423,7 +423,7 @@ class ExportEntryController extends Controller
                 $po->order_id = $p->order_id;
                 $po->order_no = $p->order_code;
                 $po->item = $po_details ? $po_details->item : '';
-                $po->garment_description = $po_details ? $po_details->gender . ' ' . $po_details->garment_description : '';
+                $po->garment_description = $po_details ? $po_details->garment_description : '';
                 $po->fabric_description = $po_details ? $po_details->fabric_description : '';
                 $po->isd = '';
                 $po->cbm = $export_po_details ? $export_po_details->cbm : ($p ? $p->cbm : '');
@@ -683,7 +683,7 @@ class ExportEntryController extends Controller
     public function show(int $id)
     {
         $export = ExportMaster::export_info($id);
-
+        $export->shipping_mode_name = str_replace(['/Ship','Land/'],['',''],$export->shipping_mode_name);
         if(empty($export->address))
         {
             $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id',$export->mr_buyer_b_id)->orderBy('id','asc')->first();
@@ -1470,7 +1470,7 @@ class ExportEntryController extends Controller
                         $po->order_id = $p->order_id;
                         $po->order_no = $p->order_code;
                         $po->item = $po_details ? $po_details->item : '';
-                        $po->garment_description = $po_details ? $po_details->gender . ' ' . $po_details->garment_description : '';
+                        $po->garment_description = $po_details ? $po_details->garment_description : '';
                         $po->fabric_description = $po_details ? $po_details->fabric_description : '';
                         $po->isd = '';
                         $po->cbm = $export_po_details ? $export_po_details->cbm : ($p ? $p->cbm : '');
@@ -1637,7 +1637,7 @@ class ExportEntryController extends Controller
                     $po->order_id = $p->order_id;
                     $po->order_no = $p->order_code;
                     $po->item = $po_details ? $po_details->item : '';
-                    $po->garment_description = $po_details ? $po_details->gender . ' ' . $po_details->garment_description : '';
+                    $po->garment_description = $po_details ? $po_details->garment_description : '';
                     $po->fabric_description = $po_details ? $po_details->fabric_description : '';
                     $po->isd = '';
                     $po->cbm = $export_po_details ? $export_po_details->cbm : ($p ? $p->cbm : '');

@@ -19,7 +19,7 @@
                         title=""
                         data-original-title="Back to BTB List"
                     >
-                        <i class="las la-chevron-right"></i>
+                        <i class="las la-chevron-left"></i>
                     </a>
                     <h5
                         class="modal-title right-modal-title text-center capitalize"
@@ -46,17 +46,17 @@
                                     <div class="col">
                                         <div class="row">
                                             <div class="col py-0">
-                                                <div>
+                                                <div style="text-align:right;">
                                                     <img
                                                         class=""
                                                         :src="image_src"
                                                         alt="Image Not Found"
-                                                        style="max-height: 70px"
+                                                        style="max-height: 100px;margin-right: 20px;"
                                                     />
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="row fixed-a4-height my-1">
+                                        <div class="row fixed-a4-height">
                                             <div class="col py-0">
                                                 <p class="mb-0">
                                                     {{
@@ -77,7 +77,7 @@
                                                 </p>
                                                 <br />
                                                 <p class="mb-0">The Manager,</p>
-                                                <p style="font-weight: bold">
+                                                <p style="font-weight: bold;text-transform: uppercase;">
                                                     {{ item.bank.bank_name }}
                                                 </p>
                                                 <p>
@@ -95,10 +95,9 @@
                                                             .attn_name
                                                     }}
                                                 </p>
-                                                <br />
                                                 <p
                                                     style="
-                                                        font-weight: 600 !important;
+                                                        font-weight: 600 !important;margin: 5px 0;
                                                     "
                                                 >
                                                     Subject: Settlement of
@@ -171,7 +170,7 @@
                                                                 .currency_symbol
                                                         }}
                                                     </span>
-                                                   
+
                                                     {{ dad_amount }} in our
                                                     MARGIN account against the
                                                     subject export L/C.
@@ -181,58 +180,45 @@
                                                     We request you to settle as
                                                     follows:
                                                 </p>
-                                                <p>
-                                                    1. Credit
-                                                    {{
-                                                        item.master_data
-                                                            .fc_percantage
-                                                    }}% to our ERQ account.
+                                                <p v-if="item.master_data.additional_terms">
+                                                    1. Credit {{item.master_data.fc_percantage}}% to our ERQ account.
                                                     <br />
-                                                    2. Transfer
-                                                    {{
-                                                        item.master_data
-                                                            .cd_percantage
-                                                    }}% to our Current account.
+                                                    2. Transfer {{ item.master_data.cd_percantage }}% to our Current account.
                                                     <br />
-                                                    3. Retain the balance amount
-                                                    in our MARGIN account.
+                                                    3. <b>{{ item.master_data.additional_terms }}</b>
                                                     <br />
-                                                    4. Transfer
-                                                    {{
-                                                        item.master_data
-                                                            .tax_at_source
-                                                    }}% to our Tax At Source
-                                                    account from our current
-                                                    account. <br />
-                                                    5. Transfer
-                                                    {{
-                                                        item.master_data
-                                                            .rmg_fund
-                                                    }}% to Central fund account
-                                                    (RMG Sector) from our
-                                                    current account.
+                                                    4. Retain the balance amount in our MARGIN account.
+                                                    <br />
+                                                    5. Transfer {{ item.master_data.tax_at_source }}% to our Tax At Source account from our current account.
+                                                    <br />
+                                                    6. Transfer {{ item.master_data.rmg_fund }}% to Central fund account (RMG Sector) from our current account.
+                                                </p>
+                                                <p v-else>
+                                                    1. Credit {{item.master_data.fc_percantage}}% to our ERQ account.
+                                                    <br />
+                                                    2. Transfer {{ item.master_data.cd_percantage }}% to our Current account.
+                                                    <br />
+                                                    3. Retain the balance amount in our MARGIN account.
+                                                    <br />
+                                                    4. Transfer {{ item.master_data.tax_at_source }}% to our Tax At Source account from our current account.
+                                                    <br />
+                                                    5. Transfer {{ item.master_data.rmg_fund }}% to Central fund account (RMG Sector) from our current account.
                                                 </p>
 
                                                 <br />
                                                 <p>Thanking you,</p>
                                                 <p>Yours truly,</p>
-                                                <p>
+                                                <p style="margin-bottom:70px;">
                                                     For
                                                     {{ item.unit.hr_unit_name }}
                                                 </p>
-                                                <img
-                                                    class=""
-                                                    :src="signature"
-                                                    alt="Image Not Found"
-                                                    style="max-height: 70px"
-                                                />
 
                                                 <p class="bt-1">
                                                     (Authorized Signature)
                                                 </p>
                                                 <p>
                                                     Printed By:
-                                                    <span class="bb-1">
+                                                    <span>
                                                         {{
                                                             item.user.name
                                                         }}</span
@@ -250,7 +236,7 @@
                                                         item.master_data
                                                             .currency_symbol
                                                     }} -->
-                                                    {{
+                                                     {{
                                                         item.master_data.amount
                                                     }}
                                                 </p>
@@ -446,8 +432,7 @@
                                                                         style="
                                                                             font-size: 11px;
                                                                         "
-                                                                    ></th>
-
+                                                                    >Total</th>
                                                                     <th
                                                                         style="
                                                                             font-size: 11px;

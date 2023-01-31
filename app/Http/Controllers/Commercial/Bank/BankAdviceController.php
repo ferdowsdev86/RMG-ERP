@@ -13,6 +13,7 @@ class BankAdviceController extends Controller
 {
     public function index()
     {
+
         $data['current_date'] = date('Y-m-d');
         $data['bank_advice'] = DB::table('mbmcomm.cm_bank_advice_master as bam')
         ->leftJoin('mbmcomm.cm_export_payment_planning_master as pm','bam.payment_planning_master_id','=','pm.id')
@@ -38,12 +39,12 @@ class BankAdviceController extends Controller
         try {
             $bank_advice_master = CmBankAdviceMaster::create(
                 collect($request->all())->except([
-                    'invoice_list','planning_master_id','currency_id','date','dollar_rate','bill_no','id'
+                    'invoice_list','planning_master_id','currency_id','date','dollar_rate','bill_no','id','file_no','bank_name'
                 ])->merge([
                     'tracking_code' => date('ymdi').rand(111,999),
                     'payment_planning_master_id' => $request->planning_master_id,
                     'bank_bill_no' => $request->bill_no,
-                    'rate' => $request->dollar_rate, 
+                    'rate' => $request->dollar_rate,
                     'bill_date' => $request->date,
                     'created_by' => auth()->user()->id,
                 ])->all()
@@ -51,74 +52,86 @@ class BankAdviceController extends Controller
             $dad_data = [];
             if($bank_advice_master)
             {
-                foreach ($request->invoice_list as $key => $value) {
-                    if($value['checked'] == true)
+                foreach (collect($request->invoice_list)->where('checked',true) as $key => $value) {
+                    $advice_child = CmBankAdviceChild::create([
+                        'cm_bank_advice_master_id' => $bank_advice_master->id,
+                        'payment_planning_child_id' =>$value['planning_child_id'],
+                        'file_id' => $value['file_id'],
+                        'bank_id' => $value['bank_id'],
+                        'export_master_id' => $value['invoice_id'],
+                        'invoice_value' => $value['invoice_value'],
+                        'rim_value' => $value['rim_value'],
+                        'fc_amount'=> $value['fc_amount'],
+                        'cd_amount'=> $value['cd_amount'],
+                        'fcy_amount'=> $value['fcy_amount'],
+                        'tax_at_source'=> $value['tax_at_source'],
+                        'rmg_fund'=> $value['rmg_fund'],
+                        'fcc_charge'=> $value['fcc_charge'],
+                        'dad_amount'=> $value['dad_amount'],
+                        'rate'=> $value['rate'],
+                        'rdt'=> $value['rdt'],
+                        'created_by' => auth()->user()->id,
+                    ]);
+                    if($advice_child)
                     {
-                        $advice_child = CmBankAdviceChild::create([
-                            'cm_bank_advice_master_id' => $bank_advice_master->id,
-                            'payment_planning_child_id' =>$value['planning_child_id'],
-                            'file_id' => $value['file_id'],
-                            'bank_id' => $value['bank_id'],
-                            'export_master_id' => $value['invoice_id'],
-                            'invoice_value' => $value['invoice_value'],
-                            'rim_value' => $value['rim_value'],
-                            'fc_amount'=> $value['fc_amount'],
-                            'cd_amount'=> $value['cd_amount'],
-                            'tax_at_source'=> $value['tax_at_source'],
-                            'rmg_fund'=> $value['rmg_fund'],
-                            'fcc_charge'=> $value['fcc_charge'],
-                            'dad_amount'=> $value['dad_amount'],
-                            'rate'=> $value['rate'],
-                            'rdt'=> $value['rdt'],
-                            'created_by' => auth()->user()->id,
-                        ]);
-                        if($advice_child)
+                        if($value['rim_value'] > 0)
                         {
-                            if($value['rim_value'] > 0)
-                            {
-                                $dad_data[] = [
-                                    'file_id' => $value['file_id'],
-                                    'bank_id' => $value['bank_id'],
-                                    'invoice_id' => $value['invoice_id'],
-                                    'invoice_type' => $value['invoice_type'],
-                                    'particular' => $value['file_no']." RIM-".$request->bill_no." INV# ".$value['invoice_no'],
-                                    'transaction_date' => $value['rdt'],
-                                    'amount' => $value['rim_value'],
-                                    'created_by' => auth()->user()->id,
-                                    'created_at' => date('Y-m-d H:i:s')
-                                ];
-                            }
-                            if($value['fc_amount'] > 0)
-                            {
-                                $dad_data[] = [
-                                    'file_id' => $value['file_id'],
-                                    'bank_id' => $value['bank_id'],
-                                    'invoice_id' => $value['invoice_id'],
-                                    'invoice_type' => $value['invoice_type'],
-                                    'particular' => $value['file_no']." FC-".$request->bill_no." (".$request->fc_percentage." %) INV# ".$value['invoice_no'],
-                                    'transaction_date' => $value['rdt'],
-                                    'amount' => -$value['fc_amount'],
-                                    'created_by' => auth()->user()->id,
-                                    'created_at' => date('Y-m-d H:i:s')
-                                ];
-                            }
-                            if($value['cd_amount'] > 0)
-                            {
-                                $dad_data[] = [
-                                    'file_id' => $value['file_id'],
-                                    'bank_id' => $value['bank_id'],
-                                    'invoice_id' => $value['invoice_id'],
-                                    'invoice_type' => $value['invoice_type'],
-                                    'particular' => $value['file_no']." CD-".$request->bill_no." (".$request->cd_percentage." %) INV# ".$value['invoice_no'],
-                                    'transaction_date' => $value['rdt'],
-                                    'amount' => -$value['cd_amount'],
-                                    'created_by' => auth()->user()->id,
-                                    'created_at' => date('Y-m-d H:i:s')
-                                ];
-                            }
+                            $dad_data[] = [
+                                'file_id' => $value['file_id'],
+                                'bank_id' => $value['bank_id'],
+                                'invoice_id' => $value['invoice_id'],
+                                'invoice_type' => $value['invoice_type'],
+                                'particular' => $value['file_no']." RIM-".$request->bill_no." INV# ".$value['invoice_no'],
+                                'transaction_date' => $value['rdt'],
+                                'amount' => $value['rim_value'],
+                                'created_by' => auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s')
+                            ];
+                        }
+                        if($value['fc_amount'] > 0)
+                        {
+                            $dad_data[] = [
+                                'file_id' => $value['file_id'],
+                                'bank_id' => $value['bank_id'],
+                                'invoice_id' => $value['invoice_id'],
+                                'invoice_type' => $value['invoice_type'],
+                                'particular' => $value['file_no']." FC-".$request->bill_no." (".$request->fc_percentage." %) INV# ".$value['invoice_no'],
+                                'transaction_date' => $value['rdt'],
+                                'amount' => -$value['fc_amount'],
+                                'created_by' => auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s')
+                            ];
+                        }
+                        if($value['cd_amount'] > 0)
+                        {
+                            $dad_data[] = [
+                                'file_id' => $value['file_id'],
+                                'bank_id' => $value['bank_id'],
+                                'invoice_id' => $value['invoice_id'],
+                                'invoice_type' => $value['invoice_type'],
+                                'particular' => $value['file_no']." CD-".$request->bill_no." (".$request->cd_percentage." %) INV# ".$value['invoice_no'],
+                                'transaction_date' => $value['rdt'],
+                                'amount' => -$value['cd_amount'],
+                                'created_by' => auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s')
+                            ];
+                        }
+                        if($value['fcy_amount'] > 0)
+                        {
+                            $dad_data[] = [
+                                'file_id' => $value['file_id'],
+                                'bank_id' => $value['bank_id'],
+                                'invoice_id' => $value['invoice_id'],
+                                'invoice_type' => $value['invoice_type'],
+                                'particular' => $value['file_no']." FCY-".$request->bill_no." (".$request->fcy_percentage." %) INV# ".$value['invoice_no'],
+                                'transaction_date' => $value['rdt'],
+                                'amount' => -$value['fcy_amount'],
+                                'created_by' => auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s')
+                            ];
+                        }
 
-                            DB::table('mbmcomm.cm_export_payment_planning_child')->where('id',$value['planning_child_id'])->update(['dad_status'=>1]);
-                        }   
+                        DB::table('mbmcomm.cm_export_payment_planning_child')->where('id',$value['planning_child_id'])->update(['dad_status'=>1]);
                     }
                 }
                 if(count($dad_data) > 0)
@@ -137,7 +150,7 @@ class BankAdviceController extends Controller
             }else{
                 $data['message'] = "Failed To Save Data";
             }
-            
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -151,7 +164,7 @@ class BankAdviceController extends Controller
         $data['type'] = 'error';
         try {
             $bank_advice_master = CmBankAdviceMaster::findOrFail($id);
-            $bank_advice_child = CmBankAdviceChild::with('export_master','cm_file')->where('cm_bank_advice_master_id',$id)->get();
+            $bank_advice_child = CmBankAdviceChild::with('export_master','cm_file','bank')->where('cm_bank_advice_master_id',$id)->get();
             if($bank_advice_master && !$bank_advice_child->isEmpty())
             {
                 $bill = (object)[];
@@ -159,6 +172,7 @@ class BankAdviceController extends Controller
                 $bill->bill_no              = $bank_advice_master->bank_bill_no;
                 $bill->fc_percentage        = $bank_advice_master->fc_percentage;
                 $bill->cd_percentage        = $bank_advice_master->cd_percentage;
+                $bill->fcy_percentage        = $bank_advice_master->fcy_percentage;
                 $bill->tax_rate             = $bank_advice_master->tax_rate;
                 $bill->rmg_percentage       = $bank_advice_master->rmg_percentage;
                 $bill->bl_date              = $bank_advice_master->bill_date;
@@ -168,6 +182,7 @@ class BankAdviceController extends Controller
                 $bill->total_rim_value      = $bank_advice_master->total_rim_value;
                 $bill->total_fc_amount      = $bank_advice_master->total_fc_amount;
                 $bill->total_cd_amount      = $bank_advice_master->total_cd_amount;
+                $bill->total_fcy_amount     = $bank_advice_master->total_fcy_amount;
                 $bill->total_tax_at_source  = $bank_advice_master->total_tax_at_source;
                 $bill->total_rmg_fund       = $bank_advice_master->total_rmg_fund;
                 $bill->total_fcc_charge     = $bank_advice_master->total_fcc_charge;
@@ -181,11 +196,13 @@ class BankAdviceController extends Controller
                     $invoice->file_id = $i->file_id;
                     $invoice->file_no = $i->cm_file->file_no;
                     $invoice->bank_id = $i->bank_id;
+                    $invoice->bank_name = $i->bank->bank_name;
                     $invoice->invoice_no = $i->export_master->invoice_no;
                     $invoice->invoice_value = number_format($i->invoice_value,2,'.','');
                     $invoice->rim_value = $i->rim_value;
                     $invoice->fc_amount = number_format($i->fc_amount,2,'.','');
                     $invoice->cd_amount = number_format($i->cd_amount,2,'.','');
+                    $invoice->fcy_amount = number_format($i->fcy_amount,2,'.','');
                     $invoice->tax_at_source = number_format($i->tax_at_source,2,'.','');
                     $invoice->rmg_fund = number_format($i->rmg_fund,2,'.','');
                     $invoice->fcc_charge = number_format($i->fcc_charge,2,'.','');
@@ -195,13 +212,15 @@ class BankAdviceController extends Controller
                     $invoice->checked = true;
                     return $invoice;
                 })->values();
+                $bill->bank_name = collect($bill->invoice_list)->first()->bank_name;
+                $bill->file_no = collect($bill->invoice_list)->first()->file_no;
                 $data['bill'] = $bill;
                 $data['type'] = 'success';
             }
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
-        
+
         return response()->json($data);
     }
 
@@ -212,11 +231,12 @@ class BankAdviceController extends Controller
         DB::beginTransaction();
         try {
             $bank_advice_master = CmBankAdviceMaster::findOrFail($id);
-            
+
             $bank_advice_master->update([
                 "rate" => $request->dollar_rate,
                 "fc_percentage" => $request->fc_percentage,
                 "cd_percentage" => $request->cd_percentage,
+                "fcy_percentage" => $request->fcy_percentage,
                 "rmg_percentage" => $request->rmg_percentage,
                 "tax_rate" => $request->tax_rate,
                 "bill_date" => $request->date,
@@ -224,6 +244,7 @@ class BankAdviceController extends Controller
                 "total_rim_value" => $request->total_rim_value,
                 "total_fc_amount" => $request->total_fc_amount,
                 "total_cd_amount" => $request->total_cd_amount,
+                "total_fcy_amount" => $request->total_fcy_amount,
                 "total_tax_at_source" => $request->total_tax_at_source,
                 "total_rmg_fund" => $request->total_rmg_fund,
                 "total_fcc_charge" => $request->total_fcc_charge,
@@ -239,6 +260,7 @@ class BankAdviceController extends Controller
                         'rim_value' => $value['rim_value'],
                         'fc_amount'=> $value['fc_amount'],
                         'cd_amount'=> $value['cd_amount'],
+                        'fcy_amount'=> $value['fcy_amount'],
                         'tax_at_source'=> $value['tax_at_source'],
                         'rmg_fund'=> $value['rmg_fund'],
                         'fcc_charge'=> $value['fcc_charge'],
@@ -349,7 +371,40 @@ class BankAdviceController extends Controller
                                 ]);
                             }
                         }
-                        
+                        //FCY
+                        $dad_fcy_data = CmDad::where(['file_id'=>$value['file_id'],'bank_id'=>$value['bank_id'],'invoice_id' => $value['invoice_id'],
+                        'invoice_type' => $value['invoice_type']])->where('particular','LIKE',"FCY-%")->first();
+                        if($dad_fcy_data)
+                        {
+                            if($value['fcy_amount'] > 0)
+                            {
+                                $dad_fcy_data->update([
+                                    'particular' => $value['file_no']." FCY-".$request->bill_no." (".$request->fcy_percentage." %) INV# ".$value['invoice_no'],
+                                    'transaction_date' => $value['rdt'],
+                                    'amount' => -$value['fcy_amount'],
+                                    'updated_by' => auth()->user()->id,
+                                    'updated_at' => date('Y-m-d H:i:s')
+                                ]);
+                            }else{
+                                $dad_fcy_data->delete();
+                            }
+                        }else{
+                            if($value['fcy_amount'] > 0)
+                            {
+                                CmDad::create([
+                                    'file_id' => $value['file_id'],
+                                    'bank_id' => $value['bank_id'],
+                                    'invoice_id' => $value['invoice_id'],
+                                    'invoice_type' => $value['invoice_type'],
+                                    'particular' => $value['file_no']." FCY-".$request->bill_no." (".$request->fcy_percentage." %) INV# ".$value['invoice_no'],
+                                    'transaction_date' => $value['rdt'],
+                                    'amount' => -$value['fcy_amount'],
+                                    'created_by' => auth()->user()->id,
+                                    'created_at' => date('Y-m-d H:i:s')
+                                ]);
+                            }
+                        }
+
                     }
                 }
                 $data['value'] = $bank_advice_master;
@@ -358,7 +413,7 @@ class BankAdviceController extends Controller
             }else{
                 $data['message'] = "Failed To Update Data";
             }
-            
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -380,6 +435,7 @@ class BankAdviceController extends Controller
                 $bill->bill_no              = $bank_advice_master->bank_bill_no;
                 $bill->fc_percentage        = $bank_advice_master->fc_percentage;
                 $bill->cd_percentage        = $bank_advice_master->cd_percentage;
+                $bill->fcy_percentage        = $bank_advice_master->fcy_percentage;
                 $bill->tax_rate             = $bank_advice_master->tax_rate;
                 $bill->rmg_percentage       = $bank_advice_master->rmg_percentage;
                 $bill->bl_date              = $bank_advice_master->bill_date;
@@ -389,6 +445,7 @@ class BankAdviceController extends Controller
                 $bill->total_rim_value      = $bank_advice_master->total_rim_value;
                 $bill->total_fc_amount      = $bank_advice_master->total_fc_amount;
                 $bill->total_cd_amount      = $bank_advice_master->total_cd_amount;
+                $bill->total_fcy_amount      = $bank_advice_master->total_fcy_amount;
                 $bill->total_tax_at_source  = $bank_advice_master->total_tax_at_source;
                 $bill->total_rmg_fund       = $bank_advice_master->total_rmg_fund;
                 $bill->total_fcc_charge     = $bank_advice_master->total_fcc_charge;
@@ -408,6 +465,7 @@ class BankAdviceController extends Controller
                     $invoice->rim_value = $i->rim_value;
                     $invoice->fc_amount = number_format($i->fc_amount,2,'.','');
                     $invoice->cd_amount = number_format($i->cd_amount,2,'.','');
+                    $invoice->fcy_amount = number_format($i->fcy_amount,2,'.','');
                     $invoice->tax_at_source = number_format($i->tax_at_source,2,'.','');
                     $invoice->rmg_fund = number_format($i->rmg_fund,2,'.','');
                     $invoice->fcc_charge = number_format($i->fcc_charge,2,'.','');
@@ -417,13 +475,15 @@ class BankAdviceController extends Controller
                     $invoice->checked = true;
                     return $invoice;
                 })->values();
+                $bill->file_no = collect($bill->invoice_list)->first()->file_no;
+                $bill->bank_name = collect($bill->invoice_list)->first()->bank;
                 $data['bill'] = $bill;
                 $data['type'] = 'success';
             }
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
-        
+
         return response()->json($data);
     }
 
@@ -445,23 +505,25 @@ class BankAdviceController extends Controller
         ->leftjoin('mbmcomm.cm_export_payment_planning_master as pm','pc.cm_export_payment_planning_master_id','=','pm.id')
         ->leftjoin('mbmcomm.export_master as em','pc.export_master_id','=','em.id')
         ->leftJoin('cm_file as f','pm.file_id','=','f.id')
-        ->select('pc.id','pc.export_master_id as invoice_id','f.file_no','em.invoice_no','em.total_invoice_value', 'pm.fc_percantage',
-         'pm.cd_percantage', 'pm.tax_at_source', 'pm.rmg_fund','em.bank_sub_date','pc.created_at','pm.currency_id','pm.bank_id','pm.id as planning_master_id','pm.file_id')
+        ->leftJoin('bank as b','pm.bank_id','=','b.id')
+        ->select('pc.id','pc.export_master_id as invoice_id','f.file_no','em.invoice_no','em.total_invoice_value','pc.realize_amount','pc.fcc_amount', 'pm.fc_percantage',
+         'pm.cd_percantage', 'pm.tax_at_source', 'pm.rmg_fund','em.bank_sub_date','pc.created_at','pm.currency_id','pm.bank_id','pm.id as planning_master_id','pm.file_id','b.bank_name')
         ->where([['em.bank_bill_no',$bl_no],['pc.dad_status',2]])
         ->orderBy('em.bank_sub_date','asc')
         ->get();
         $data = [];
         if(!$invoices->isEmpty())
         {
-
             $bill = (object)[];
             $bill->fc_percentage = collect($invoices)->first()->fc_percantage;
             $bill->cd_percentage = collect($invoices)->first()->cd_percantage;
             $bill->tax_rate = collect($invoices)->first()->tax_at_source;
             $bill->rmg_percentage      = collect($invoices)->first()->rmg_fund;
-            $bill->bl_date       = collect($invoices)->first()->bank_sub_date;
+            $bill->bl_date       = date('Y-m-d');
             $bill->currency_id       = collect($invoices)->first()->currency_id;
             $bill->planning_master_id       = collect($invoices)->first()->planning_master_id;
+            $bill->file_no       = collect($invoices)->first()->file_no;
+            $bill->bank_name       = collect($invoices)->first()->bank_name;
             $bill->dollar_rate       = '';
             $bill->invoice_list  = collect($invoices)->map(function($i) use ($bill){
                 $invoice = (object)[];
@@ -471,17 +533,19 @@ class BankAdviceController extends Controller
                 $invoice->file_id = $i->file_id;
                 $invoice->file_no = $i->file_no;
                 $invoice->bank_id = $i->bank_id;
+                $invoice->bank_name = $i->bank_name;
                 $invoice->invoice_no = $i->invoice_no;
                 $invoice->invoice_value = number_format($i->total_invoice_value,2,'.','');
-                $invoice->rim_value = $invoice->invoice_value;
-                $invoice->fc_amount = number_format($invoice->invoice_value * ($bill->fc_percentage/100),2,'.','');
-                $invoice->cd_amount = number_format($invoice->invoice_value * ($bill->cd_percentage/100),2,'.','');
+                $invoice->rim_value = $i->realize_amount ? number_format($i->realize_amount,2,'.','') : $invoice->invoice_value;
+                $invoice->fc_amount = number_format($invoice->rim_value * ($bill->fc_percentage/100),2,'.','');
+                $invoice->cd_amount = number_format($invoice->rim_value * ($bill->cd_percentage/100),2,'.','');
+                $invoice->fcy_amount = 0;
                 $invoice->tax_at_source = number_format($invoice->invoice_value * ($bill->tax_rate/100),2,'.','');
                 $invoice->rmg_fund = number_format($invoice->invoice_value * ($bill->rmg_percentage/100),2,'.','');
-                $invoice->fcc_charge = 0;
-                $invoice->dad_amount = $invoice->rim_value - ( $invoice->fc_amount +  $invoice->cd_amount);
+                $invoice->fcc_charge =  $i->fcc_amount ? number_format($i->fcc_amount,2,'.','') : 0;
+                $invoice->dad_amount = number_format(($invoice->rim_value - ( $invoice->fc_amount +  $invoice->cd_amount + $invoice->fcy_amount)),2,'.','');
                 $invoice->rate = '';
-                $invoice->rdt = $bill->bl_date;
+                $invoice->rdt = date('Y-m-d');
                 $invoice->checked = false;
                 return $invoice;
             })->values();

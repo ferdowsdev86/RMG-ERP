@@ -3348,7 +3348,7 @@ class ReportBuilderController extends Controller
         }else{
             $data['date'] = '';
         }
-        $data['run_time'] = date('l, F d-Y at h:i A');
+        $data['run_time'] = date('l, F d-Y').' at '.date('h:i A');
         return $data;
     }
 

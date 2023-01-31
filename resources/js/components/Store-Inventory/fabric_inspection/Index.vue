@@ -113,7 +113,6 @@
                                 </div>
                             </div>
 
-
                             <template v-for="(export_info, export_index) in Object.keys(options.exports)">
                                 <a href="javascript:void(0)"
                                    v-if="export_info === 'csv'"
@@ -209,18 +208,18 @@
                                                 v-if="column.isVisible"
                                                 :key="column_index">
                                                 <center>
-                                                    <div class="dropdown-menu dropdown-menu-right"
+                                                    <div class="d-none dropdown-menu-right"
                                                          :id="'right-action-dropdown-'+row_index"
                                                          x-placement="bottom-start">
-                                                        <a :href="'#'"
+                                                        <a  data-toggle="tooltip" data-placement="top" title="" data-original-title="Fabric Inspection" @click="inspectionAction(row, options.responseData.indexOf(row))"
                                                            class="dropdown-item btn btn-md iq-header popover-text">
-                                                            <i class="las la-pencil-alt icon-color-edit"></i> Edit
+                                                            <i class="las la-clipboard-list icon-color-edit"></i> Fabric Inspection
+                                                        </a>
+                                                        <a  data-toggle="tooltip" data-placement="top" title="" data-original-title="Style Edit" @click="inspectionStyleAction(row, options.responseData.indexOf(row))"
+                                                           class="dropdown-item btn btn-md popover-text">
+                                                            <i class="fa fa-pencil-square-o icon-color-edit"></i> Style Edit
                                                         </a>
 
-                                                        <a :href="'#'"
-                                                           class="dropdown-item btn btn-md popover-text style-order">
-                                                            <i class="la la-trash icon-color-edit"></i> Delete
-                                                        </a>
                                                     </div>
                                                 </center>
 
@@ -252,9 +251,9 @@
                                                     <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Fabric Inspection" @click="inspectionAction(row, options.responseData.indexOf(row))">
                                                         <i class="las la-clipboard-list f-25" :class="row.shade && row.shrinkage_group ?'text-green':'text-yellow'"></i>
                                                     </a>
-                                                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Style Edit" @click="inspectionStyleAction(row, options.responseData.indexOf(row))">
+<!--                                                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Style Edit" @click="inspectionStyleAction(row, options.responseData.indexOf(row))">
                                                         <i class="fa fa-pencil-square-o f-25" :class="row.shade && row.shrinkage_group ?'text-green':'text-yellow'"></i>
-                                                    </a>
+                                                    </a>-->
                                                 </template>
                                                 <template v-else-if="column.type === 'custom-html'">
                                             <span :class="column.className"
@@ -316,6 +315,8 @@
                         </div>
 
                     </template>
+
+                    <div class="dropdown-menu" id="open-dropdown" style="position:absolute; transform: translate3d(-24px, 25px, 0px); top: 0px; left: 0px; will-change: transform;" x-placement="bottom-start"> llll</div>
 
                 </div>
             </div>
@@ -545,7 +546,25 @@
     </div>
 </template>
 <script>
+$(document).on('contextmenu', '#app-table tr', function (event) {
+    return false;
+});
 
+$(document).on('click', 'body', function (event) {
+    if(event.target.id !== 'open-dropdown'){
+        $("#open-dropdown").removeClass('show')
+    }
+});
+
+$(document).on('contextmenu', '#app-table tr', function (e) {
+
+    let htmldata = $(this).find('.dropdown-menu-right').html();
+    $("#open-dropdown").html(htmldata);
+    $("#open-dropdown").css({"left":e.pageX-40, 'top':e.pageY-300});
+    // $("#dialog-box").toggleClass('show');
+    $("#open-dropdown").toggleClass('show');
+    // return false;
+});
 export default {
         name: "Fabric-Inspection",
         data() {
@@ -1113,7 +1132,6 @@ export default {
 
 
 /*Scrollable and fixed column table*/
-
 .table-container {
     width: 100%;
     height: 500px;

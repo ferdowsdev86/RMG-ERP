@@ -126,6 +126,7 @@ class FabricInspectionController extends Controller
                         ->orWhere('g.mr_supplier_id', 'LIKE', "%{$request->search}%")
                         ->orWhere('st.stl_no', 'LIKE', "%{$request->search}%")
                         ->orWhere('b.b_name', 'LIKE', "%{$request->search}%")
+                        ->orWhere('s.sup_name', 'LIKE', "%{$request->search}%")
                         ->orWhere('g.package', 'LIKE', "%{$request->search}%");
                 });
             })
@@ -194,6 +195,7 @@ class FabricInspectionController extends Controller
                         ->orWhere('g.mr_supplier_id', 'LIKE', "%{$filter->search}%")
                         ->orWhere('st.stl_no', 'LIKE', "%{$filter->search}%")
                         ->orWhere('b.b_name', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('s.sup_name', 'LIKE', "%{$filter->search}%")
                         ->orWhere('g.package', 'LIKE', "%{$filter->search}%");
                 });
             })
@@ -256,6 +258,7 @@ class FabricInspectionController extends Controller
                         ->orWhere('g.mr_buyer_b_id', 'LIKE', "%{$filter->search}%")
                         ->orWhere('g.mr_supplier_id', 'LIKE', "%{$filter->search}%")
                         ->orWhere('st.stl_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('s.sup_name', 'LIKE', "%{$filter->search}%")
                         ->orWhere('b.b_name', 'LIKE', "%{$filter->search}%")
                         ->orWhere('g.package', 'LIKE', "%{$filter->search}%");
                 });
@@ -318,6 +321,7 @@ class FabricInspectionController extends Controller
                         ->orWhere('g.mr_buyer_b_id', 'LIKE', "%{$filter->search}%")
                         ->orWhere('g.mr_supplier_id', 'LIKE', "%{$filter->search}%")
                         ->orWhere('st.stl_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('s.sup_name', 'LIKE', "%{$filter->search}%")
                         ->orWhere('b.b_name', 'LIKE', "%{$filter->search}%")
                         ->orWhere('g.package', 'LIKE', "%{$filter->search}%");
                 });
@@ -383,6 +387,7 @@ class FabricInspectionController extends Controller
                         ->orWhere('g.mr_buyer_b_id', 'LIKE', "%{$filter->search}%")
                         ->orWhere('g.mr_supplier_id', 'LIKE', "%{$filter->search}%")
                         ->orWhere('st.stl_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('s.sup_name', 'LIKE', "%{$filter->search}%")
                         ->orWhere('b.b_name', 'LIKE', "%{$filter->search}%")
                         ->orWhere('g.package', 'LIKE', "%{$filter->search}%");
                 });

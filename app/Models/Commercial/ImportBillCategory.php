@@ -17,6 +17,6 @@ class ImportBillCategory extends Model
 
     public function types()
     {
-        return $this->hasMany(ImportBillCategoryType::class,'imp_bill_cat_id','id');
+        return $this->hasMany(ImportBillCategoryType::class,'imp_bill_cat_id','id')->where('status','1')->orderBy('id','asc');
     }
 }

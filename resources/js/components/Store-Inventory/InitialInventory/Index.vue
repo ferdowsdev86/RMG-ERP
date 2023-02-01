@@ -239,7 +239,7 @@
                                                                 <tr v-for="(item, j) in fields.pi_data" :key="j">
                                                                     <td>{{ item.item_name }}</td>
                                                                     <td class="text-center"> {{ item.clr_name }}</td>
-                                                                    <td class="text-center"> {{ item.pi_qty }}</td>
+                                                                    <td class="text-center"> {{ item.qty }}</td>
                                                                     <td :class="item.act_qty ? 'table-warning' : 'table-danger'"  v-if="parseInt(fields.mr_cat_id) === 1">
                                                                         <input type="text" v-model="item.act_qty"
                                                                             class="form-control text-center bg-white"

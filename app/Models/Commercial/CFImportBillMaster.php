@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Models\Commercial;
+
+use App\Models\Commercial\Bank\CmFile;
+use Illuminate\Database\Eloquent\Model;
+use App\Models\Commercial\CFImportBillChild;
+
+class CFImportBillMaster extends Model
+{
+	protected $table = 'mbmcomm.cf_import_bill_master';
+	protected $primaryKey = 'id';
+    protected $guarded = [];
+
+    protected $dates = [
+        'created_at', 'updated_at'
+    ];
+
+    public function import_master()
+    {
+        return $this->belongsTo(ImportMaster::class,'import_master_id','id');
+    }
+    public function cm_file()
+    {
+        return $this->belongsTo(CmFile::class,'file_id','id');
+    }
+
+    public function bill_child()
+    {
+        return $this->belongsToMany(ImportBillCategoryType::class,'mbmcomm.cf_import_bill_child','bill_master_id','imp_bill_type_id','id','id')
+        ->withPivot('id', 'imp_bill_cat_id','bill_master_id','imp_bill_type_id', 'calculation', 'amount', 'created_by', 'updated_by')
+        ->withTimestamps();
+    }
+
+    public function has_bill_child()
+    {
+        return $this->hasMany(CFImportBillChild::class,'bill_master_id','id')->orderBy('imp_bill_type_id','asc');
+    }
+}

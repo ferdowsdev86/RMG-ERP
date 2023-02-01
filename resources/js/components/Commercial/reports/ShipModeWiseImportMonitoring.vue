@@ -74,7 +74,7 @@
                                         ></i>
                                     </a>
                                     <a
-                                        :href="urldata+'&pdf=true'"
+                                        :href="urldata+'&print=true'"
                                         target="_blank"
                                         class="btn btn-sm btn-secondary hidden-print"
                                         data-toggle="tooltip"
@@ -89,11 +89,38 @@
                                             class="fa fa-print"
                                         ></i>
                                     </a>
+                                    <a
+                                        :href="urldata+'&pdf=true'"
+                                        target="_blank"
+                                        class="btn btn-sm btn-danger hidden-print"
+                                        data-toggle="tooltip"
+                                        data-placement="top"
+                                        title=""
+                                        data-original-title="Excel Download"
+                                        style="
+                                                                font-size: 14px;
+                                                            "
+                                    >
+                                        <i
+                                            class="fa fa-file-pdf-o"
+                                        ></i>
+                                    </a>
                                 </div>
                                 <div class="col-sm-6">
                                     <h4 style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;">
                                         Consignment Monitoring Report <small>({{ monitoring_type === 'depz_wise_report' ? 'EPZ Wise Report' : tileMake(monitoring_type) }})</small>
                                     </h4>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="d-flex justify-content-center">
+                                        <div>If Vessel Berth and Document Dispatch exist </div> <div style="width: 20px;height: 20px;background-color:#a5cace;"></div>
+                                    </div>
+                                    <div class="d-flex justify-content-center">
+                                        <div class="mr-2">If Document Dispatch exist </div> <div style="width: 20px;height: 20px;background-color:#a9a4e3;"></div>
+                                    </div>
+                                    <div class="d-flex justify-content-center">
+                                        <div class="mr-2">If Vessel Berth exist </div> <div style="width: 20px;height: 20px;background-color:#8dc289;"></div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -138,8 +165,8 @@
                                                     <template v-for="(report_info, index) in ship_mode_data">
                                                         <template v-if="report_info.container.length > 0">
                                                             <template v-for="(container, container_index) in report_info.container">
-                                                                <template v-if="report_info.vsl_berth">
-                                                                    <tr class="td_color">
+                                                                <template v-if="report_info.vsl_berth || report_info.document_dispatch">
+                                                                    <tr :class="report_info.vsl_berth && report_info.document_dispatch ? 'td_color' : (report_info.vsl_berth ? 'vsl_berth_color' : 'doc_disp_color')">
                                                                         <template v-for="(col, key2) in columnSequence">
                                                                         <template v-if="col.name === 'ship_mode'">
                                                                             <td
@@ -204,8 +231,8 @@
                                                             </template>
                                                         </template>
                                                         <template v-else>
-                                                            <template v-if="report_info.vsl_berth">
-                                                                <tr class="td_color">
+                                                            <template v-if="report_info.vsl_berth || report_info.document_dispatch">
+                                                                <tr :class="report_info.vsl_berth && report_info.document_dispatch ? 'td_color' : (report_info.vsl_berth ? 'vsl_berth_color' : 'doc_disp_color')">
                                                                 <template v-for="(col, key2) in columnSequence">
                                                                     <template v-if="col.name === 'ship_mode'">
                                                                         <td
@@ -269,8 +296,8 @@
                                                         <template v-for="(report_info, index) in ship_mode_data">
                                                             <template v-if="report_info.container.length > 0">
                                                                 <template v-for="(container, container_index) in report_info.container">
-                                                                    <template v-if="report_info.vsl_berth">
-                                                                        <tr class="td_color">
+                                                                    <template v-if="report_info.vsl_berth || report_info.document_dispatch">
+                                                                        <tr :class="report_info.vsl_berth && report_info.document_dispatch ? 'td_color' : (report_info.vsl_berth ? 'vsl_berth_color' : 'doc_disp_color')">
                                                                         <template v-for="(col, key2) in columnSequence">
                                                                             <template
                                                                                 class="text-center"
@@ -334,8 +361,8 @@
                                                                 </template>
                                                             </template>
                                                             <template v-else>
-                                                                <template v-if="report_info.vsl_berth">
-                                                                    <tr class="td_color">
+                                                                <template v-if="report_info.vsl_berth || report_info.document_dispatch">
+                                                                    <tr :class="report_info.vsl_berth && report_info.document_dispatch ? 'td_color' : (report_info.vsl_berth ? 'vsl_berth_color' : 'doc_disp_color')">
                                                                         <template v-for="(col, key2) in columnSequence">
                                                                             <template v-if="col.name === 'epz'">
                                                                                 <td class="text-center"
@@ -499,7 +526,20 @@ export default {
     .td_color{
         background-color: #a5cace;
     }
+    .doc_disp_color{
+        background-color: #a9a4e3;
+    }
+
+    .vsl_berth_color{
+        background-color: #8dc289;
+    }
     .td_color td p{
+        font-size: 18px;
+    }
+    .doc_disp_color td p{
+        font-size: 18px;
+    }
+    .vsl_berth_color td p{
         font-size: 18px;
     }
 </style>

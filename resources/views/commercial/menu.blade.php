@@ -20,7 +20,7 @@ $segment5 = request()->segment(5);
             <a href="{{ url('commercial/reports/builder') }}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
         </li>
         @endif
-        @if (auth()->user()->canany(['Commercial Import', 'PI Forwarding List', 'BTB Entry List', 'Consignment List', 'Foc List', 'High Seas Port List', 'Bill Of Entry', 'Bill Of Entry Submission', 'Bank Acceptance Bill Payment', 'Passbook and Volume', 'UD List', 'Doc Receive From Bank']))
+        @if (auth()->user()->canany(['Commercial Import', 'PI Forwarding List', 'BTB Entry List', 'Consignment List', 'Foc List', 'High Seas Port List', 'Bill Of Entry', 'Bill Of Entry Submission', 'Bank Acceptance Bill Payment', 'Passbook and Volume', 'UD List', 'Doc Receive From Bank','C&F Import Bill']))
         <li class="menu-level @if ($segment2 == 'import') active @endif">
             <a href="#import" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-plane-arrival"></i><span>Import</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="import" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -36,7 +36,7 @@ $segment5 = request()->segment(5);
 				@endif
 				@if (auth()->user()->canany(['Consignment List']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'local_chalan' && $segment4 == 'list') active @endif">
-                    <a href="{{ url('commercial/import/local_chalan/list') }}"><i class="las la-folder-plus"></i>Consignment List</a>
+                    <a href="{{ url('commercial/import/local_chalan/list') }}?clear=search"><i class="las la-folder-plus"></i>Consignment List</a>
                 </li>
 				@endif
 				@if (auth()->user()->canany(['Foc List']))
@@ -77,6 +77,11 @@ $segment5 = request()->segment(5);
                @if (auth()->user()->canany(['Doc Receive From Bank']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'doc_receive_from_bank') active @endif">
                     <a href="{{ url('commercial/import/doc_receive_from_bank') }}"><i class="las la-industry"></i>Doc Receive From Bank</a>
+                </li>
+                @endif
+               @if (auth()->user()->canany(['C&F Import Bill']))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'cf_import_bill') active @endif">
+                    <a href="{{ url('commercial/import/cf_import_bill') }}"><i class="las la-industry"></i>C&F Import Bill List</a>
                 </li>
                 @endif
             </ul>
@@ -139,13 +144,18 @@ $segment5 = request()->segment(5);
         </li>
         @endif
 
-         @if (auth()->user()->canany(['Commercial Bank']))
+         @if (auth()->user()->canany(['RTGS','Payment Planning','Bank Advice']))
         <li class="menu-level @if ($segment2 == 'bank') active @endif">
             <a href="#bank" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-university"></i><span>Bank</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="bank" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if (auth()->user()->canany(['RTGS']))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'bank' && $segment3 == 'rtgs') active @endif">
+                    <a href="{{ url('commercial/bank/rtgs') }}"> <i class="las la-folder-plus"></i>RTGS List </a>
+                </li>
+                @endif
                 @if (auth()->user()->canany(['Payment Planning']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'bank' && $segment3 == 'payment_planning') active @endif">
-                    <a href="{{ url('commercial/bank/payment_planning') }}"> <i class="las la-money-bill"></i>Payment Planning List </a>
+                    <a href="{{ url('commercial/bank/payment_planning') }}"> <i class="las la-folder-plus"></i>Payment Planning List </a>
                 </li>
                 @endif
 				@if (auth()->user()->canany(['Bank Advice']))

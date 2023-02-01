@@ -127,6 +127,12 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
         Route::get('get_import_data/{unit_id}/{bank_id}', 'BillOfEntrySubmissionController@get_import_data');
         Route::post('file_upload_data', 'BillOfEntrySubmissionController@file_upload_data');
     });
+    Route::group(['prefix' => 'cf_import_bill', 'namespace' => 'CFImportBill'], function () {
+        Route::resource('/', 'CFImportBillController');
+        Route::get('/list', 'CFImportBillController@list');
+        Route::get('file_list/{search_text}', 'CFImportBillController@file_list');
+    });
+    Route::get('cf_import_bill_show/{id}', 'CFImportBill\CFImportBillController@show');
 });
 
 Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], function () {

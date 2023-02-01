@@ -19,7 +19,7 @@
                         title=""
                         data-original-title="Payment Planning"
                     >
-                        <i class="las la-chevron-right"></i>
+                        <i class="las la-chevron-left"></i>
                     </a>
                     <h5
                         class="modal-title right-modal-title text-center capitalize"
@@ -155,7 +155,7 @@
                                     id="filter_text"
                                     class="form-control mb-1"
                                     autocomplete="off"
-                                    placeholder="Filter L/C or Inv or Bill"
+                                    placeholder="Filter Data"
                                     style="width: auto !important"
                                 />
                             </div>
@@ -191,15 +191,14 @@
                             style="max-height: 380px; z-index: 0"
                         >
                             <table
-                                class="table table-sm table-bordered table-hover table-striped"
+                                class="table table-sm table-bordered table-hover table-striped custom-table"
                                 style="display: table"
                             >
                                 <thead>
                                     <tr
                                         class="sticky-top"
-                                        style="background: aliceblue"
                                     >
-                                        <th style="text-align: center">
+                                        <th style="text-align: center" class="bg-primary">
                                             <input
                                                 v-if="
                                                     inputField.export_bills
@@ -215,19 +214,22 @@
                                                 style="vertical-align: middle"
                                             />
                                         </th>
-                                        <th scope="col">L/C No</th>
-                                        <th scope="col">Invoice No</th>
-                                        <th scope="col">Invoice Date</th>
-                                        <th scope="col">Bank Bill No</th>
-                                        <th scope="col">Bill Date</th>
-                                        <th scope="col" style="width: 102px">
+                                        <th scope="col" class="text-center bg-primary">Bank</th>
+                                        <th scope="col" class="text-center bg-primary">File No.</th>
+                                        <th scope="col" class="text-center bg-primary">L/C No</th>
+                                        <th scope="col" class="text-center bg-primary">Invoice No</th>
+                                        <th scope="col" class="text-center bg-primary">Invoice Date</th>
+                                        <th scope="col" class="text-center bg-primary">Bank Bill No</th>
+                                        <th scope="col" class="text-center bg-primary">Bill Date</th>
+                                        <th scope="col" class="text-center bg-primary">Statement Date</th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 102px">
                                             Value
                                         </th>
-                                        <th scope="col">Currency</th>
-                                        <th scope="col" style="width: 102px">
+                                        <th scope="col" class="text-center bg-primary">Currency</th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 102px">
                                             Realize Amount
                                         </th>
-                                        <th scope="col">FCC</th>
+                                        <th scope="col" class="text-center bg-primary">FCC</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -237,7 +239,7 @@
                                         "
                                         style="text-align: center"
                                     >
-                                        <td colspan="10">No data Found!</td>
+                                        <td colspan="13">No data Found!</td>
                                     </tr>
                                     <tr
                                         v-for="(
@@ -255,23 +257,26 @@
                                                 style="vertical-align: middle"
                                             />
                                         </td>
+                                        <td>{{ exp_bill.bank_name }}</td>
+                                        <td>{{ exp_bill.file_no }}</td>
                                         <td>{{ exp_bill.lc_contract_no }}</td>
                                         <td>{{ exp_bill.invoice_no }}</td>
 
-                                        <td>{{ exp_bill.invoice_date }}</td>
+                                        <td class="text-center">{{ exp_bill.invoice_date }}</td>
                                         <td>{{ exp_bill.bill_no }}</td>
-                                        <td>{{ exp_bill.bill_date }}</td>
+                                        <td class="text-center">{{ exp_bill.bill_date }}</td>
+                                        <td class="text-center">{{ exp_bill.statement_date }}</td>
                                         <td>
                                             <input
                                                 type="number"
                                                 v-model="exp_bill.value"
                                                 class="form-control"
                                                 autocomplete="off"
-                                                style="text-align: center"
+                                                style="text-align: right"
                                                 readonly
                                             />
                                         </td>
-                                        <td>{{ exp_bill.currency }}</td>
+                                        <td class="text-center">{{ exp_bill.currency }}</td>
                                         <td class="p-1">
                                             <input
                                                 type="number"
@@ -280,7 +285,7 @@
                                                 "
                                                 class="form-control"
                                                 autocomplete="off"
-                                                style="text-align: center"
+                                                style="text-align: right"
                                                 :readonly="
                                                     exp_bill.check
                                                         ? false
@@ -288,7 +293,7 @@
                                                 "
                                             />
                                         </td>
-                                        <td>
+                                        <td class="text-right">
                                             <span
                                                 v-if="
                                                     exp_bill.realize_amount !=
@@ -313,16 +318,16 @@
                                         style="font-weight: bold !important"
                                     >
                                         <td
-                                            colspan="5"
-                                            class="sticky-footer"
+                                            colspan="8"
+                                            class="sticky-footer bg-primary"
                                         ></td>
-                                        <td class="sticky-footer">Total</td>
-                                        <td class="sticky-footer">
+                                        <td class="sticky-footer bg-primary text-white text-center">Total</td>
+                                        <td class="sticky-footer bg-primary text-right text-white">
                                             {{ inputField.total_export_value }}
                                         </td>
                                         <td
                                             colspan="4"
-                                            class="sticky-footer"
+                                            class="sticky-footer bg-primary"
                                         ></td>
                                     </tr>
                                 </tbody>
@@ -330,9 +335,9 @@
                         </div>
 
                         <div class="row">
-                            <div class="col-3">
+                            <div class="col-3 pb-0">
                                 <div
-                                    class="form-group has-required has-float-label"
+                                    class="form-group has-required has-float-label mb-0"
                                 >
                                     <input
                                         type="number"
@@ -344,7 +349,57 @@
                                     />
                                     <label for="fc_percantage">FC %</label>
                                 </div>
-                                <div class="form-group has-float-label mb-1">
+                            </div>
+                            <div class="col-3 pb-0">
+                                <div
+                                    class="form-group has-required has-float-label mb-0"
+                                >
+                                    <input
+                                        type="number"
+                                        id="cd_percantage"
+                                        v-model="inputField.cd_percantage"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        placeholder="Enter CD %"
+                                    />
+                                    <label for="cd_percantage">CD %</label>
+                                </div>
+                            </div>
+                            <div class="col-3 pb-0">
+                                <div
+                                    class="form-group has-required has-float-label mb-0"
+                                >
+                                    <input
+                                        type="number"
+                                        id="tax_at_source"
+                                        v-model="inputField.tax_at_source"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        placeholder="Enter Tax At Source %"
+                                    />
+                                    <label for="tax_at_source"
+                                        >Tax At Source %</label
+                                    >
+                                </div>
+                            </div>
+
+                            <div class="col-3 pb-0">
+                                <div
+                                    class="form-group has-required has-float-label mb-0"
+                                >
+                                    <input
+                                        type="number"
+                                        id="rmg_fund"
+                                        v-model="inputField.rmg_fund"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        placeholder="Enter RMG Fund %"
+                                    />
+                                    <label for="rmg_fund">RMG Fund %</label>
+                                </div>
+                            </div>
+                            <div class="col-3 pb-0">
+                                <div class="form-group has-float-label mb-0">
                                     <textarea
                                         id="short_note"
                                         v-model="inputField.short_note"
@@ -363,21 +418,9 @@
                                     <label for="short_note">Short Note</label>
                                 </div>
                             </div>
-                            <div class="col-3">
-                                <div
-                                    class="form-group has-required has-float-label"
-                                >
-                                    <input
-                                        type="number"
-                                        id="cd_percantage"
-                                        v-model="inputField.cd_percantage"
-                                        class="form-control"
-                                        autocomplete="off"
-                                        placeholder="Enter CD %"
-                                    />
-                                    <label for="cd_percantage">CD %</label>
-                                </div>
-                                <div class="form-group has-float-label mb-1">
+                            <div class="col-3 pb-0">
+
+                                <div class="form-group has-float-label mb-0">
                                     <textarea
                                         id="attn_name"
                                         v-model="inputField.attn_name"
@@ -396,23 +439,9 @@
                                     <label for="attn_name">Attn Name</label>
                                 </div>
                             </div>
-                            <div class="col-3">
-                                <div
-                                    class="form-group has-required has-float-label"
-                                >
-                                    <input
-                                        type="number"
-                                        id="tax_at_source"
-                                        v-model="inputField.tax_at_source"
-                                        class="form-control"
-                                        autocomplete="off"
-                                        placeholder="Enter Tax At Source %"
-                                    />
-                                    <label for="tax_at_source"
-                                        >Tax At Source %</label
-                                    >
-                                </div>
-                                <div class="form-group has-float-label">
+                            <div class="col-3 pb-0">
+
+                                <div class="form-group has-float-label mb-0">
                                     <textarea
                                         id="amount"
                                         v-model="inputField.amount"
@@ -431,21 +460,9 @@
                                     <label for="amount">Amount</label>
                                 </div>
                             </div>
-                            <div class="col-3">
-                                <div
-                                    class="form-group has-required has-float-label"
-                                >
-                                    <input
-                                        type="number"
-                                        id="rmg_fund"
-                                        v-model="inputField.rmg_fund"
-                                        class="form-control"
-                                        autocomplete="off"
-                                        placeholder="Enter RMG Fund %"
-                                    />
-                                    <label for="rmg_fund">RMG Fund %</label>
-                                </div>
-                                <div class="form-group has-float-label mb-1">
+                            <div class="col-3 pb-0">
+
+                                <div class="form-group has-float-label mb-0">
                                     <textarea
                                         id="description"
                                         v-model="inputField.description"
@@ -463,20 +480,27 @@
                                     ></textarea>
                                     <label for="description">Description</label>
                                 </div>
-                                <!-- <div class="form-group has-float-label">
-                                    <v-select
-                                        class="select-data"
-                                        v-model="inputField.currency_id"
-                                        :options="resultData.currencyList"
-                                        label="currency_name"
-                                        :reduce="
-                                            (currency_name) => currency_name.id
-                                        "
-                                        placeholder="Currency"
-                                    ></v-select>
+                            </div>
+                            <div class="col-6 pb-0">
 
-                                    <label for="currency_id">Currency</label>
-                                </div> -->
+                                <div class="form-group has-float-label mb-0">
+                                    <textarea
+                                        id="terms"
+                                        v-model="inputField.additional_terms"
+                                        placeholder="Enter Addiotional Terms"
+                                        style="
+                                            border-radius: 6px;
+                                            border: 1px solid #d7dbda;
+                                            height: 35px;
+                                            border-color: #d7dbda;
+                                            width: 100%;
+                                            padding: 5px 12px;
+                                        "
+                                        autocomplete="off"
+                                        rows="1"
+                                    ></textarea>
+                                    <label for="terms">Addiotional Terms</label>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -528,6 +552,7 @@ export default {
                 lc_bank_branch_id: null,
                 export_bills: [],
                 total_export_value: null,
+                additional_terms:""
             },
         };
     },
@@ -545,11 +570,30 @@ export default {
                     value.check = false;
                     this.export_select_all = false;
                     return (
-                        value.lc_contract_no.search(this.filter_text.trim()) !=
-                            -1 ||
-                        value.invoice_no.search(this.filter_text.trim()) !=
-                            -1 ||
-                        value.bill_no.search(this.filter_text.trim()) != -1
+                        value.lc_contract_no?.toLowerCase().includes(this.filter_text.toLowerCase().trim()) ||
+                        value.invoice_no?.toLowerCase().includes(this.filter_text.toLowerCase().trim()) ||
+                        value.bill_no?.toLowerCase().includes(this.filter_text.toLowerCase().trim()) ||
+                        value.bank_name?.toLowerCase().includes(this.filter_text.toLowerCase().trim()) ||
+                        value.file_no?.toLowerCase().includes(this.filter_text.toLowerCase().trim()) ||
+                        JSON.stringify(value.value)
+                                    ?.toLowerCase()
+                                    .includes(
+                                        this.filter_text.toLowerCase().trim()
+                                    )
+
+                        // value.lc_contract_no.search(this.filter_text.trim()) !=
+                        //     -1 ||
+                        // value.invoice_no.search(this.filter_text.trim()) !=
+                        //     -1 ||
+                        // value.bill_no.search(this.filter_text.trim()) != -1 ||
+
+                        // // value.file_no.search(this.filter_text.trim()) != -1 ||
+                        // JSON.stringify(value.file_no)?.toLowerCase().includes(
+                        //                 this.filter_text.toLowerCase().trim()
+                        //             ) ||
+                        // value.statement_date.search(this.filter_text.trim()) != -1 ||
+
+                        // JSON.stringify(value.value.search(this.filter_text.trim()) != -1)
                     );
                 });
             }
@@ -756,5 +800,8 @@ input[type="number"] {
     box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);
     color: #000;
     z-index: 99;
+}
+.custom-table th,.custom-table td{
+    white-space: nowrap;
 }
 </style>

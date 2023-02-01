@@ -133,11 +133,12 @@
                         <input type="date" v-model="inputField.examine" class="form-control" autocomplete="off" />
                         <label for="examine">Examine</label>
                     </div>
+                    <!-- {{ resultData.pi_exist }} -->
                     <div class="form-group has-float-label">
                         <input type="date" v-model="inputField.delivery" class="form-control" autocomplete="off"
-                            style="background: darkorange; border-color: navy;" />
+                            style="background: darkorange; border-color: navy;" :readonly="!resultData.pi_exist"/>
                         <label for="delivery" data-toggle="tooltip" data-placement="top"
-                            title="set delivery date for available into store module gate in Section"
+                            :title="!resultData.pi_exist?'Add at least one PI':'set delivery date for available into store module gate in Section'"
                             style="color: black!important; background: white;">Delivery
                             <i class="fa fa-question-circle-o" aria-hidden="true"></i></label>
                     </div>

@@ -73,9 +73,10 @@
                         </td>
                         <td>
                             @if(auth()->user()->canany(['Manage Po']))
-                                @if($po->sent_commercial != 1 && $po->lock_status != 1)
-                                
+                                @if($po->sent_commercial != 1)
                                     <a href="{{url('merch/po/').'/'.$po->id.'/edit'}}" class="btn btn-sm btn-success text-white" data-toggle="tooltip" data-placement="top" title="Edit PO"><i class="fa fa-pencil"></i></a>
+                                @endif
+                                @if($po->sent_commercial != 1 && $po->lock_status != 1)
                                     @if(auth()->user()->canany(['PO Delete']))
                                     <a class="btn btn-sm btn-danger" data-toggle="tooltip" data-placement="top" title="Delete PO"onclick="event.preventDefault();
                                        if(confirm('Are you really want to delete?')){

@@ -147131,25 +147131,15 @@ var render = function render() {
           return _vm.goEdit(row);
         }
       }
-    }, _vm._l(_vm.options.columns, function (column, column_index) {
-      return column.isVisible ? _c("td", {
+    }, [_vm._l(_vm.options.columns, function (column, column_index) {
+      return [column.type === "action" ? [column.isVisible ? _c("td", {
         key: column_index,
-        staticClass: "text-center",
-        on: {
-          contextmenu: function contextmenu($event) {
-            $event.preventDefault();
-            return _vm.openDropDown(row_index);
-          },
-          click: function click($event) {
-            $event.preventDefault();
-            return _vm.closeAction.apply(null, arguments);
-          }
-        }
-      }, [column.type === "sl" ? [_vm._v("\n                                                        " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                    ")] : column.type === "text" ? [_vm._v("\n                                                        " + _vm._s(row[column.key]) + "\n                                                    ")] : column.type === "link" ? [_c("a", {
+        staticClass: "text-center"
+      }, [column.type === "sl" ? [_vm._v("\n                                                                " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                            ")] : column.type === "text" ? [_vm._v("\n                                                                " + _vm._s(row[column.key]) + "\n                                                            ")] : column.type === "link" ? [_c("a", {
         attrs: {
           href: column.url
         }
-      }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "object" ? [_vm._v("\n                                                        " + _vm._s(column.modifier(row[column.key], row)) + "\n                                                    ")] : column.type === "component" ? [_c(column.componentName, {
+      }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "object" ? [_vm._v("\n                                                                " + _vm._s(column.modifier(row[column.key], row)) + "\n                                                            ")] : column.type === "component" ? [_c(column.componentName, {
         tag: "component",
         attrs: {
           value: row[column.key]
@@ -147434,8 +147424,310 @@ var render = function render() {
         domProps: {
           innerHTML: _vm._s(column.modifier(row[column.key], row))
         }
-      })] : _vm._e()], 2) : _vm._e();
-    }), 0);
+      })] : _vm._e()], 2) : _vm._e()] : [column.isVisible ? _c("td", {
+        key: column_index,
+        staticClass: "text-center",
+        on: {
+          contextmenu: function contextmenu($event) {
+            $event.preventDefault();
+            return _vm.openDropDown(row_index);
+          },
+          click: function click($event) {
+            $event.preventDefault();
+            return _vm.closeAction.apply(null, arguments);
+          }
+        }
+      }, [column.type === "sl" ? [_vm._v("\n                                                                " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                            ")] : column.type === "text" ? [_vm._v("\n                                                                " + _vm._s(row[column.key]) + "\n                                                            ")] : column.type === "link" ? [_c("a", {
+        attrs: {
+          href: column.url
+        }
+      }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "object" ? [_vm._v("\n                                                                " + _vm._s(column.modifier(row[column.key], row)) + "\n                                                            ")] : column.type === "component" ? [_c(column.componentName, {
+        tag: "component",
+        attrs: {
+          value: row[column.key]
+        }
+      })] : column.type === "action" ? [_c("center", [_c("div", {
+        staticClass: "btn-group"
+      }, [_c("a", {
+        attrs: {
+          type: "button",
+          "data-toggle": "dropdown",
+          "aria-haspopup": "true",
+          "aria-expanded": "true",
+          title: "Action"
+        },
+        on: {
+          click: function click($event) {
+            $event.preventDefault();
+            return _vm.closeAction.apply(null, arguments);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "las la-cog icon-action action-icon-group"
+      })]), _vm._v(" "), _c("div", {
+        staticClass: "dropdown-menu dropdown-button-menu"
+      }, [_c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button",
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "Consignment View",
+          href: row[column.key].view.url
+        }
+      }, [_c("i", {
+        staticClass: "ace-icon fa fa-eye bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v(_vm._s(row[column.key].view.name))])]), _vm._v(" "), _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button",
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "Consignment Edit",
+          href: row[column.key].edit.url
+        }
+      }, [_c("i", {
+        staticClass: "ace-icon fa fa-pencil bigger-12"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v(_vm._s(row[column.key].edit.name))])]), _vm._v(" "), _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button",
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "Consignment on High Seas",
+          href: row[column.key].consignment_on_high_seas.url
+        }
+      }, [_c("i", {
+        staticClass: "btn btn-xs btn-success text-white ace-icon fa fa-pencil bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v(_vm._s(row[column.key].consignment_on_high_seas.name))])]), _vm._v(" "), _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button",
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: row.vsl_berth ? "Consignment on Port" : "Insert vsl berth first",
+          href: row.vsl_berth ? row[column.key].consignment_on_port.url : "#"
+        }
+      }, [_c("i", {
+        staticClass: "btn btn-xs text-white ace-icon fa fa-pencil bigger-120",
+        "class": row.vsl_berth ? "btn-primary" : "btn-secondary"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v(_vm._s(row[column.key].consignment_on_port.name))])]), _vm._v(" "), _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button",
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "High Seas/Port View",
+          href: row[column.key].high_seas_port_view.url
+        }
+      }, [_c("i", {
+        staticClass: "btn btn-xs btn-warning text-white ace-icon fa fa-eye bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v(_vm._s(row[column.key].high_seas_port_view.name))])]), _vm._v(" "), _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button",
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "Original Document Latter"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.viewOriginalDocument(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "text-warning fa fa-file bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v(_vm._s(row[column.key].original_document.name))])]), _vm._v(" "), _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button",
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "LTR"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.viewLtrDocument(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "text-warning fa fa-file bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v(_vm._s(row[column.key].ltr.name))])]), _vm._v(" "), _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button",
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: row.cnf_agent_child_id && row.document_dsp ? "C&F Forwarding Latter" : "Insert C&F agent and dispatch DT first"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.viewCFForwardingDocument(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "fa fa-file bigger-120",
+        "class": row.cnf_agent_child_id && row.document_dsp ? "text-warning" : "text-muted"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v(_vm._s(row[column.key].c_and_f_forwarding_document.name))])]), _vm._v(" "), _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button",
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "Original Document Latter"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.viewFreightCertificateDocument(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "text-warning fa fa-file bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v(_vm._s(row[column.key].freight_certificate.name))])]), _vm._v(" "), _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button",
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "Shipping Guarantee Latter"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.viewShippingGuarantee(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "text-warning fa fa-file bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v(_vm._s(row[column.key].shipping_grantee.name))])]), _vm._v(" "), _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button",
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "Indemnity Bonds Latter"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.viewIndemnityBonds(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "text-warning fa fa-file bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v(_vm._s(row[column.key].indemnity_bonds.name))])]), _vm._v(" "), _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button",
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "Submission of Bank Guarantee"
+        },
+        on: {
+          click: function click($event) {
+            _vm.dialog = true;
+            _vm.selectedItemForSubmission = row;
+          }
+        }
+      }, [_c("i", {
+        staticClass: "text-warning fa fa-file bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v(_vm._s(row[column.key].submission_of_bank_guarantee.name))])]), _vm._v(" "), _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button",
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "Indemnity for Shipping Guarantee"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.viewIndemnityForShippingGuarantee(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "text-warning fa fa-file bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v(_vm._s(row[column.key].indemnity_for_shipping_guarantee.name))])]), _vm._v(" "), _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button",
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "Inspection Certificate"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.viewInspectionCertificate(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "text-warning fa fa-file bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v(_vm._s(row[column.key].inspection_certificate.name))])]), _vm._v(" "), _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button",
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "Freight Charges Certificate"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.viewFreightchargesCertificate(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "text-warning fa fa-file bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v(_vm._s(row[column.key].freight_charges_certificate.name))])]), _vm._v(" "), _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        attrs: {
+          type: "button",
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "Assessment\n                                                            Purpose Latter"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.viewAssessmentPurpose(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "text-warning fa fa-file bigger-120"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v(_vm._s(row[column.key].assesment_purpose.name))])])])])])] : column.type === "custom-html" ? [_c("span", {
+        "class": column.className,
+        domProps: {
+          innerHTML: _vm._s(column.modifier(row[column.key], row))
+        }
+      })] : _vm._e()], 2) : _vm._e()]];
+    })], 2);
   })], 2)])])])]), _vm._v(" "), _vm.options.loader === false ? _c("div", {
     staticClass: "row row-pagination"
   }, [_c("div", {

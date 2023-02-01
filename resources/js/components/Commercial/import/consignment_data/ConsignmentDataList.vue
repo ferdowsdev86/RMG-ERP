@@ -291,7 +291,6 @@
                                         </tr>
                                         </thead>
                                         <tbody>
-<!--                                        <template v-for="(go, goning) in 50">-->
                                         <loader v-if="options.loader" :columns="options.columns"/>
                                             <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :class="row.delivery ? 'consignment-delivery-date' : ''" @dblclick="goEdit(row)">
                                             <td class="text-center"
@@ -300,148 +299,6 @@
                                                 @contextmenu.prevent="openDropDown(row_index)"
                                                 @click.prevent="closeAction"
                                                 :key="column_index">
-
-
-<!--                                                                                            <center hidden="">
-                                                                                                <div class="dropdown-menu dropdown-menu-right" :id="'right-action-dropdown-'+row_index" x-placement="bottom-start"
-                                                                                                     style="position: absolute; transform: translate3d(-24px, 25px, 0px); top: 0px; left: 0px; will-change: transform;">
-
-                                                                                                    <a type="button"
-                                                                                                       class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                                                       data-toggle="tooltip" data-placement="top" title="Consignment View"
-                                                                                                       :href="row.actions.view.url" ><i
-                                                                                                        class="ace-icon fa fa-eye bigger-120"></i>
-                                                                                                        <span class="text-black">{{ row.actions.view.name }}</span>
-                                                                                                    </a>
-
-                                                                                                    <a type="button"
-                                                                                                       class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                                                       data-toggle="tooltip" data-placement="top" title="Consignment Edit"
-                                                                                                       :href="row.actions.edit.url" ><i
-                                                                                                        class="ace-icon fa fa-pencil bigger-12"></i>
-                                                                                                        <span class="text-black">{{ row.actions.edit.name }}</span>
-                                                                                                    </a>
-
-                                                                                                    <a type="button"
-                                                                                                       class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                                                       data-toggle="tooltip" data-placement="top"
-                                                                                                       title="Consignment on High Seas"
-                                                                                                       :href="row.actions.consignment_on_high_seas.url"
-                                                                                                    >
-                                                                                                        <i
-                                                                                                            class="btn btn-xs btn-success text-white ace-icon fa fa-pencil bigger-120"></i>
-                                                                                                        <span class="text-black">{{ row.actions.consignment_on_high_seas.name }}</span>
-                                                                                                    </a>
-                                                                                                    <a type="button"
-                                                                                                       class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                                                       data-toggle="tooltip" data-placement="top"
-                                                                                                       :title="row.vsl_berth ? 'Consignment on Port' : 'Insert vsl berth first'"
-                                                                                                       :href="row.vsl_berth ? row.actions.consignment_on_port.url: '#'"
-                                                                                                    >
-                                                                                                        <i class="btn btn-xs  text-white ace-icon fa fa-pencil bigger-120"
-                                                                                                           :class="row.vsl_berth ? 'btn-primary' : 'btn-secondary'"></i>
-                                                                                                        <span class="text-black">{{ row.actions.consignment_on_port.name }}</span>
-                                                                                                    </a>
-                                                                                                    <a type="button"
-                                                                                                       class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                                                       data-toggle="tooltip" data-placement="top"
-                                                                                                       title="High Seas/Port View"
-                                                                                                       :href="row.actions.high_seas_port_view.url"
-                                                                                                    >
-                                                                                                        <i
-                                                                                                            class="btn btn-xs btn-warning text-white ace-icon fa fa-eye bigger-120"></i>
-                                                                                                        <span class="text-black">{{ row.actions.high_seas_port_view.name }}</span>
-                                                                                                    </a>
-                                                                                                    <a type="button"
-                                                                                                       class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                                                       data-toggle="tooltip" data-placement="top"
-                                                                                                       title="Original Document Latter"
-                                                                                                       @click="viewOriginalDocument(row)"><i
-                                                                                                        class="text-warning fa fa-file bigger-120"></i>
-                                                                                                        <span class="text-black">{{ row.actions.original_document.name }}</span>
-                                                                                                    </a>
-                                                                                                    <a type="button"
-                                                                                                       class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                                                       data-toggle="tooltip" data-placement="top" title="LTR"
-                                                                                                       @click="viewLtrDocument(row)"><i
-                                                                                                        class="text-warning fa fa-file bigger-120"></i>
-                                                                                                        <span class="text-black">{{ row.actions.ltr.name }}</span>
-                                                                                                    </a>
-                                                                                                    <a type="button"
-                                                                                                       class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                                                       data-toggle="tooltip" data-placement="top"
-                                                                                                       :title="row.cnf_agent_child_id && row.document_dsp ? 'C&F Forwarding Latter' : 'Insert C&F agent and dispatch DT first'"
-                                                                                                       @click="viewCFForwardingDocument(row)"><i
-                                                                                                        class="fa fa-file bigger-120"
-                                                                                                        :class="row.cnf_agent_child_id && row.document_dsp ? 'text-warning' : 'text-muted'"></i>
-                                                                                                        <span class="text-black">{{ row.actions.c_and_f_forwarding_document.name }}</span>
-                                                                                                    </a>
-                                                                                                    <a type="button"
-                                                                                                       class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                                                       data-toggle="tooltip" data-placement="top"
-                                                                                                       title="Original Document Latter"
-                                                                                                       @click="viewFreightCertificateDocument(row)"><i
-                                                                                                        class="text-warning fa fa-file bigger-120"></i>
-                                                                                                        <span class="text-black">{{ row.actions.freight_certificate.name }}</span>
-                                                                                                    </a>
-
-                                                                                                    <a type="button"
-                                                                                                       class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                                                       data-toggle="tooltip" data-placement="top"
-                                                                                                       title="Shipping Guarantee Latter"
-                                                                                                       @click="viewShippingGuarantee(row)">
-                                                                                                        <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                                        <span class="text-black">{{ row.actions.shipping_grantee.name }}</span>
-                                                                                                    </a>
-                                                                                                    <a type="button"
-                                                                                                       class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                                                       data-toggle="tooltip" data-placement="top"
-                                                                                                       title="Indemnity Bonds Latter" @click="viewIndemnityBonds(row)">
-                                                                                                        <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                                        <span class="text-black">{{ row.actions.indemnity_bonds.name }}</span>
-                                                                                                    </a>
-                                                                                                    <a type="button"
-                                                                                                       class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                                                       data-toggle="tooltip" data-placement="top"
-                                                                                                       title="Submission of Bank Guarantee"
-                                                                                                       @click="dialog = true; selectedItemForSubmission = row">
-                                                                                                        <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                                        <span class="text-black">{{ row.actions.submission_of_bank_guarantee.name }}</span>
-                                                                                                    </a>
-                                                                                                    <a type="button"
-                                                                                                       class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                                                       data-toggle="tooltip" data-placement="top"
-                                                                                                       title="Indemnity for Shipping Guarantee"
-                                                                                                       @click="viewIndemnityForShippingGuarantee(row)">
-                                                                                                        <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                                        <span class="text-black">{{ row.actions.indemnity_for_shipping_guarantee.name }}</span>
-                                                                                                    </a>
-                                                                                                    <a type="button"
-                                                                                                       class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                                                       data-toggle="tooltip" data-placement="top"
-                                                                                                       title="Inspection Certificate"
-                                                                                                       @click="viewInspectionCertificate(row)">
-                                                                                                        <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                                        <span class="text-black">{{ row.actions.inspection_certificate.name }}</span>
-                                                                                                    </a>
-                                                                                                    <a type="button"
-                                                                                                       class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                                                       data-toggle="tooltip" data-placement="top"
-                                                                                                       title="Freight Charges Certificate"
-                                                                                                       @click="viewFreightchargesCertificate(row)">
-                                                                                                        <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                                        <span class="text-black">{{ row.actions.freight_charges_certificate.name }}</span>
-                                                                                                    </a>
-                                                                                                    <a type="button"
-                                                                                                       class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                                                       data-toggle="tooltip" data-placement="top" title="Assessment
-                                                                                                            Purpose Latter" @click="viewAssessmentPurpose(row)">
-                                                                                                        <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                                        <span class="text-black">{{ row.actions.assesment_purpose.name }}</span>
-                                                                                                    </a>
-                                                                                                </div>
-                                                                                            </center>-->
-
 
                                                 <template v-if="column.type === 'sl'">
                                                     {{ (parseInt(row_index) + parseInt(1)) }}
@@ -465,11 +322,10 @@
 
                                                     <center>
                                                         <div class="btn-group">
-                                                            <a :id="`btn-${row_index}`" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
+                                                            <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
                                                                 <i class="las la-cog icon-action action-icon-group"></i>
                                                             </a>
-                                                            <div class="dropdown-menu" x-placement="bottom-start"
-                                                                 style=" position: absolute;  will-change: transform; top: -15px; left: 0px; transform: translate3d( -150px, -52px, 0px  ); ">
+                                                            <div class="dropdown-menu dropdown-button-menu">
                                                                 <a type="button"
                                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                    data-toggle="tooltip" data-placement="top" title="Consignment View"
@@ -615,7 +471,6 @@
                                                 </template>
                                             </td>
                                         </tr>
-<!--                                        </template>-->
                                         </tbody>
                                     </table>
                                 </div>
@@ -1530,7 +1385,9 @@ export default {
     margin-top: 0px
 }
 
-
+.dropdown-button-menu{
+    left: -60px !important;
+}
 
 
 /*Scrollable and fixed column table*/

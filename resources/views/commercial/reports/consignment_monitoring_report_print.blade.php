@@ -88,6 +88,9 @@
         }
         @media print
         {
+            #customers{
+                font-size: 8px;
+            }
             .print, .close-button
             {
                 display: none !important;
@@ -100,6 +103,9 @@
                 background-color: rgb(203, 217, 218);
                 color: black;
             }
+            #customers table th {
+                white-space: nowrap;
+            }
         }
     </style>
 </head>
@@ -109,7 +115,7 @@
 <h3 style="text-transform: capitalize;text-align: center;font-family: 'Arial Black'"> {{ ucwords(str_replace('_',' ',$input['monitoring_type'])) }} </h3>
 @if($input['monitoring_type'] == 'buyer_wise_report')
     @foreach($data as $buyer => $reportData)
-    <table id="customers" class="table table-bordered" style="margin-bottom: 30px">
+    <table id="customers" class="table table-bordered" style="margin-bottom: 30px;font-size: 8px;">
         <thead>
         <tr>
             <td colspan="17" style="text-align: left">
@@ -197,7 +203,7 @@
     </table>
     @endforeach
 @else
-    <table id="customers" class="table table-bordered">
+    <table id="customers" class="table table-bordered" style="font-size: 8px">
     <thead>
     <tr>
         @foreach($input['columns'] as $column)

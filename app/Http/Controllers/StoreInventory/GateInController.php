@@ -65,6 +65,7 @@ class GateInController extends Controller
             return $q;
 
         });
+//        dd(collect($data)->paginate(10));
         return view('store_inventory/gate_in', compact('data'));
     }
 

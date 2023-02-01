@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\StoreInventory;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\StoreInventory\GateInDataTableCollection;
 use App\Models\StoreInventory\GateIn;
 use App\Services\Common\CommonService;
 use DB;
@@ -65,8 +66,52 @@ class GateInController extends Controller
             return $q;
 
         });
-//        dd(collect($data)->paginate(10));
+//        return new GateInDataTableCollection(collect($data)->paginate(10), []);
         return view('store_inventory/gate_in', compact('data'));
+    }
+
+    public function listData(Request $request)
+    {
+        $data = DB::table('mbmcomm.import_master AS a')
+            ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+            ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
+            ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
+            ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
+            ->join('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+            ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+            ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
+            ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', 's.sup_id')
+            ->where('a.delivery', '<>', null)
+            ->where('a.store_receive_status', '<>', 1)
+            // ->orderBy('gi.id', 'DESC')
+            ->select('a.*', 'b.lc_number','b.lc_status', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name',
+                'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
+            ->orderByDesc('a.id')
+            ->get();
+        $gate_in_data = DB::table('mbm_store_inventory.gate_in')
+            ->whereIn('import_master_id', $data->pluck('id'))
+            ->orderByDesc('id')
+            ->get();
+
+        $uom = uom_by_id();
+        collect($data)->map(function ($q) use ($gate_in_data, $uom) {
+            $q->pkg_uom = $uom[$q->pkg_uom_id]->measurement_short_name??null;
+            if ($q->lc_status == 'Local') {
+                $q->package = $q->fab_qty . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . $q->acc_qty;
+                $q->pkg_uom = ($uom[$q->fab_uom_id]->measurement_short_name ?? null) . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . ($uom[$q->acc_uom_id]->measurement_short_name ?? null);
+            }
+            $q->challan_no = null;
+            $q->gate_in_code = null;
+            $q->gate_in_id = null;
+            if ($q->store_receive_status == '3') {
+                $gi = $gate_in_data->where('import_master_id', $q->id)->last();
+                $q->challan_no = $gi->challan_no ?? null;
+                $q->gate_in_code = $gi->gate_in_code ?? null;
+                $q->gate_in_id = $gi->id ?? null;
+            }
+            return $q;
+
+        });
     }
 
     // function list(Request $request) {

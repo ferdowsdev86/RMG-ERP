@@ -19,18 +19,7 @@ class GateInDataTableCollection extends QueryBuilderBaseDataTableCollection
     public function dataWithProperties()
     {
         return collect(collect($this->resource)['data'])->map(function ($item) {
-            $link_data['actions'] = [
-                'view' => [
-                    'name' => 'Fabric Inspection',
-                    'type' => 'modal',
-                    'url' => ''
-                ],
-                'edit' => [
-                    'name' => 'Style Edit',
-                    'type' => 'modal',
-                    'url' => ''
-                ],
-            ];
+            $link_data['actions'] = [];
             return array_merge((array)$item, $link_data);
         });
     }

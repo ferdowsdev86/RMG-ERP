@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div class="panel panel-info" @click.prevent="closeAction">
+        <div class="panel panel-info">
             <div class="panel-body">
 <!--                <app-datatable :options="options" :dialog="dialog" :selectedItemForSubmission="selectedItemForSubmission"/>-->
 

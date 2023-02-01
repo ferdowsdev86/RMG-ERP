@@ -76634,12 +76634,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           isVisible: true,
           orderable: false
         }, {
-          title: 'Buyer',
-          type: 'text',
-          key: 'b_name',
-          isVisible: true,
-          orderable: true
-        }, {
           title: 'Style No.',
           type: 'text',
           key: 'stl_no',
@@ -76658,6 +76652,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           isVisible: true,
           orderable: true
         }, {
+          title: 'Factory Roll',
+          type: 'text',
+          key: 'roll_no',
+          isVisible: true,
+          orderable: true
+        }, {
           title: 'Supplier',
           type: 'text',
           key: 'sup_name',
@@ -76670,9 +76670,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           isVisible: true,
           orderable: true
         }, {
-          title: 'Factory Roll',
+          title: 'Buyer',
           type: 'text',
-          key: 'roll_no',
+          key: 'b_name',
           isVisible: true,
           orderable: true
         }, {
@@ -146449,13 +146449,7 @@ var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", [_c("div", {
-    staticClass: "panel panel-info",
-    on: {
-      click: function click($event) {
-        $event.preventDefault();
-        return _vm.closeAction.apply(null, arguments);
-      }
-    }
+    staticClass: "panel panel-info"
   }, [_c("div", {
     staticClass: "panel-body"
   }, [_c("div", [_c("div", {
@@ -317222,7 +317216,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.table-title[data-v-bab4a152] {\n    background-color: #089bab;\n    color: #ffffff\n}\n.per_page[data-v-bab4a152] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-bab4a152] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-bab4a152] {\n    position: absolute;\n    z-index: 2;\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-bab4a152] {\n    position: relative;\n    z-index: 2;\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-bab4a152] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-bab4a152]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-bab4a152] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-bab4a152]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-bab4a152]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-bab4a152]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-bab4a152]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-bab4a152]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-bab4a152] {\n    margin-top: 0px\n}\n\n\n\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-bab4a152] {\n    width: 100%;\n    height: 500px;\n    overflow: scroll;\n}\ntable th[data-v-bab4a152],\ntable td[data-v-bab4a152] {\n    white-space: nowrap;\n}\ntable tr th[data-v-bab4a152]:first-child{\n    position: sticky;\n    width: auto;\n    left: 0;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:first-child {\n    position: sticky;\n    width: auto;\n    left: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:first-child {\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(2){\n    position: sticky;\n    min-width: 170px;\n    left: 39px;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(2) {\n    position: sticky;\n    min-width: 170px;\n    left: 39px;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(2) {\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(3){\n    position: sticky;\n    min-width: 200px;\n    left: 170px;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(3) {\n    position: sticky;\n    min-width: 200px;\n    left: 170px;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(3) {\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(4){\n    position: sticky;\n    width: auto;\n    left: 372px;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(4) {\n    position: sticky;\n    width: auto;\n    left: 372px;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(4) {\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(5){\n    position: sticky;\n    width: auto;\n    left: 465px;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(5) {\n    position: sticky;\n    width: auto;\n    left: 465px;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(5) {\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(6){\n    position: sticky;\n    min-width: 120px;\n    left: 562px;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(6) {\n    position: sticky;\n    width: auto;\n    left: 562px;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(6) {\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(7){\n    position: sticky;\n    width: auto;\n    left: 707px;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(7) {\n    position: sticky;\n    width: auto;\n    left: 707px;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(7) {\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(8){\n    position: sticky;\n    width: auto;\n    left: 809px;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(8) {\n    position: sticky;\n    width: auto;\n    left: 809px;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(8) {\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:last-child{\n    position: sticky;\n    width: 150px;\n    right: 0;\n    z-index: 10;\n    background: #089bab;\n}\ntable td[data-v-bab4a152]:last-child {\n    position: sticky;\n    width: 150px;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:last-child {\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152] {\n    position: sticky;\n    top: 0;\n    z-index: 9;\n    background: #089bab;\n}\n", ""]);
+exports.push([module.i, "\n.table-title[data-v-bab4a152] {\n    background-color: #089bab;\n    color: #ffffff\n}\n.per_page[data-v-bab4a152] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-bab4a152] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-bab4a152] {\n    position: absolute;\n    z-index: 2;\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-bab4a152] {\n    position: relative;\n    z-index: 2;\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-bab4a152] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-bab4a152]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-bab4a152] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-bab4a152]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-bab4a152]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-bab4a152]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-bab4a152]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-bab4a152]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-bab4a152] {\n    margin-top: 0px\n}\n\n\n\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-bab4a152] {\n    width: 100%;\n    height: 500px;\n    overflow: scroll;\n}\ntable th[data-v-bab4a152],\ntable td[data-v-bab4a152] {\n    white-space: nowrap;\n}\ntable tr th[data-v-bab4a152]:first-child{\n    position: sticky;\n    width: auto;\n    left: 0;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:first-child {\n    position: sticky;\n    width: auto;\n    left: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:first-child {\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(2){\n    position: sticky;\n    min-width: 170px;\n    left: 39px;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(2) {\n    position: sticky;\n    min-width: 170px;\n    left: 39px;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(2) {\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(3){\n    position: sticky;\n    min-width: 200px;\n    left: 170px;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(3) {\n    position: sticky;\n    min-width: 200px;\n    left: 170px;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(3) {\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(4){\n    position: sticky;\n    width: auto;\n    left: 372px;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(4) {\n    position: sticky;\n    width: auto;\n    left: 372px;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(4) {\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(5){\n    position: sticky;\n    width: auto;\n    left: 465px;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(5) {\n    position: sticky;\n    width: auto;\n    left: 465px;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(5) {\n    z-index: 11;\n}\n\n/*\n\ntable tr th:nth-child(6){\n    position: sticky;\n    min-width: 120px;\n    left: 562px;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td:nth-child(6) {\n    position: sticky;\n    width: auto;\n    left: 562px;\n    z-index: 10;\n    background: #fff;\n}\n\ntable tr th:nth-child(6) {\n    z-index: 11;\n}\n\ntable tr th:nth-child(7){\n    position: sticky;\n    width: auto;\n    left: 707px;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td:nth-child(7) {\n    position: sticky;\n    width: auto;\n    left: 707px;\n    z-index: 10;\n    background: #fff;\n}\n\ntable tr th:nth-child(7) {\n    z-index: 11;\n}\n\ntable tr th:nth-child(8){\n    position: sticky;\n    width: auto;\n    left: 809px;\n    z-index: 10;\n    background: #089bab;\n}\ntable tr td:nth-child(8) {\n    position: sticky;\n    width: auto;\n    left: 809px;\n    z-index: 10;\n    background: #fff;\n}\n\ntable tr th:nth-child(8) {\n    z-index: 11;\n}*/\ntable tr th[data-v-bab4a152]:last-child{\n    position: sticky;\n    width: 150px;\n    right: 0;\n    z-index: 10;\n    background: #089bab;\n}\ntable td[data-v-bab4a152]:last-child {\n    position: sticky;\n    width: 150px;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:last-child {\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152] {\n    position: sticky;\n    top: 0;\n    z-index: 9;\n    background: #089bab;\n}\n", ""]);
 
 // exports
 

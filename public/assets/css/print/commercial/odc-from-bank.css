@@ -10,7 +10,7 @@
 
 @media print {
 
-    
+
 
     p{
         padding-left:2px !important;
@@ -55,9 +55,9 @@
       }
 
     .fixed-a4-height{
-      height:885px !important;
-      max-height:885px !important;
-      min-height:885px !important;
+      height:850px !important;
+      max-height:850px !important;
+      min-height:850px !important;
       margin:5mm 18mm 0mm 18mm !important;
     }
 

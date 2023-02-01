@@ -25,7 +25,7 @@ class OperationListController extends Controller
     {
         //
         $data['operationList'] = [];
-        return view('machine_inventory.Operation_library',compact('data'));
+        return view('machine_inventory.operation_library',compact('data'));
     }
 
     public function list(Request $request)

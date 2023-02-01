@@ -291,7 +291,6 @@
                                         </tr>
                                         </thead>
                                         <tbody>
-                                        <template v-for="(go, going) in 50">
                                             <loader v-if="options.loader" :columns="options.columns"/>
                                             <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :class="row.delivery ? 'consignment-delivery-date' : ''" @dblclick="goEdit(row)">
                                                 <td class="text-center"
@@ -472,7 +471,6 @@
                                                     </template>
                                                 </td>
                                             </tr>
-                                        </template>
                                         </tbody>
                                     </table>
                                 </div>

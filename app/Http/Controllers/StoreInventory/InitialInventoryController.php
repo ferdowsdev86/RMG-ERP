@@ -88,7 +88,7 @@ class InitialInventoryController extends Controller
                     'qty' => $total_receive_qty,
                     'uom' => $request->pkg_uom_id,
                     'package_qty' => $total_roll_qty,
-                    'width' => $request->width,
+                    /*'width' => $request->width,*/
                 ]);
             $insId = $inspection->id;
             foreach ($request->pi_data as $details) {
@@ -108,6 +108,7 @@ class InitialInventoryController extends Controller
                         'mr_cat_item_id' => $details['mr_cat_item_id'],
                         'order_id' => $details['order_id'],
                         'act_qty' => $details['act_qty'],
+                        'cutable_witdh' => $details['cutable_witdh'], //new added by pranto
                     ]);
 
                 if ($request->mr_cat_id != 1) {
@@ -172,6 +173,7 @@ class InitialInventoryController extends Controller
                 if ($q->mr_cat_item_mcat_id == 1) {
                     $q->act_qty = count($receive_data) > 0 ? $receive_data->first()->act_qty : '';
                     $q->receive_qty = count($receive_data) > 0 ? $receive_data->first()->roll_qty : '';
+                    $q->cutable_witdh = count($receive_data) > 0 ? $receive_data->first()->cutable_witdh : '';
                 } else {
                     $q->receive_qty = count($receive_data) > 0 ? $receive_data->first()->receive_qty : '';
                     $q->act_qty = '';
@@ -302,7 +304,7 @@ class InitialInventoryController extends Controller
             $inspection_roll = DB::table('mbm_store_inventory.st_inspection_fabric')
                 ->where('inspection_id', $inspection_master->id)
                 ->select('id', 'inspection_id', 'sup_roll_no', 'roll_no', 'inv_width', 'act_width', 'lot_no',
-                    'inv_yds', 'act_yds', 'clr_id', 'inv_point', 'inv_weight', 'inv_net_weight')
+                    'inv_yds', 'act_yds', 'clr_id', 'inv_point', 'inv_weight', 'inv_net_weight', 'cutable_witdh')
                 ->get();
             if (!$inspection_roll->isEmpty()) {
                 $inspection_roll = collect($inspection_roll)->groupBy('clr_id')->all();
@@ -311,6 +313,11 @@ class InitialInventoryController extends Controller
                     $color->color = clone $q[0];
                     $color->inspection_master = $inspection_master;
                     $color->rolls = isset($inspection_roll[$q[0]->clr_id]) ? collect($inspection_roll[$q[0]->clr_id])->all() : [];
+                    $color->rolls = collect($color->rolls)->map(function ($item) use ($q){
+                       $item->cutable_witdh = $q[0]->cutable_witdh;
+                       return $item;
+                    });
+
                     if (count($color->rolls) != (int) $q[0]->roll_qty) {
                         $remaining_roll = (int) $q[0]->roll_qty - count($color->rolls);
                         $rolls = [];
@@ -330,6 +337,7 @@ class InitialInventoryController extends Controller
                                 'inv_point' => '',
                                 'inv_weight' => '',
                                 'inv_net_weight' => '',
+                                'cutable_witdh' => $q[0]->cutable_witdh
                             ];
                         }
                     }
@@ -345,20 +353,21 @@ class InitialInventoryController extends Controller
                     $color->rolls = [];
                     for ($i = 0; $i < (int) $q[0]->roll_qty; $i++) {
                         $color->rolls[$i] = (object) [
-                            'id' => '',
-                            'inspection_id' => $inspection_master->id,
-                            'sup_roll_no' => '',
-                            'roll_no' => date('dis') . substr(number_format(time() * rand(), 0, '', ''), 0, 7),
-                            'inv_width' => $inspection_master->width,
-                            'act_width' => $inspection_master->width,
-                            'lot_no' => '',
-                            'inv_yds' => '',
-                            'act_yds' => '',
-                            'clr_id' => $q[0]->clr_id,
-                            'clr_name' => $q[0]->clr_name,
-                            'inv_point' => '',
-                            'inv_weight' => '',
-                            'inv_net_weight' => '',
+                                'id' => '',
+                                'inspection_id' => $inspection_master->id,
+                                'sup_roll_no' => '',
+                                'roll_no' => date('dis') . substr(number_format(time() * rand(), 0, '', ''), 0, 7),
+                                'inv_width' => $inspection_master->width,
+                                'act_width' => $inspection_master->width,
+                                'lot_no' => '',
+                                'inv_yds' => '',
+                                'act_yds' => '',
+                                'clr_id' => $q[0]->clr_id,
+                                'clr_name' => $q[0]->clr_name,
+                                'inv_point' => '',
+                                'inv_weight' => '',
+                                'inv_net_weight' => '',
+                                'cutable_witdh' => $q[0]->cutable_witdh
                         ];
                     }
                     $color->active = false;
@@ -646,6 +655,7 @@ class InitialInventoryController extends Controller
                             'stl_id' => $stlId,
                             'order_id' => $ordId,
                             'po_id' => $poId,
+                            'cutable_witdh' => $roll['cutable_witdh']
                         ]);
                     } else {
                         $insertData[] = [
@@ -661,6 +671,7 @@ class InitialInventoryController extends Controller
                             'stl_id' => $stlId,
                             'order_id' => $ordId,
                             'po_id' => $poId,
+                            'cutable_witdh' => $roll['cutable_witdh']
                         ];
                     }
 

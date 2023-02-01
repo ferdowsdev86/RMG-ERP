@@ -185,12 +185,12 @@
                                                 </tbody>
                                             </table>
                                         </div>
-                                        <div class="col-12" style="padding-bottom: 0px !important;">
+<!--                                        <div class="col-12" style="padding-bottom: 0px !important;">
                                             <div v-if="parseInt(fields.mr_cat_id) === 1" class="form-group has-float-label has-required">
                                                 <input type="number" v-model="fields.width" class="form-control" id="width" placeholder="Please Enter Width" style="width: 225px;" />
                                                 <label for="width">Width :</label>
                                             </div>
-                                        </div>
+                                        </div>-->
                                         <div class="col-12">
                                             <div class="w-100 table-responsive" style="max-height: 385px;">
                                                 <table class="table table-sm table-bordered table-hover" style="display: table; margin-bottom: 0rem;">
@@ -207,6 +207,9 @@
                                                             </th>
                                                             <th scope="col" class="text-center" style="width:120px;"  v-if="parseInt(fields.mr_cat_id) === 1">
                                                                 Receive Qty
+                                                            </th>
+                                                            <th scope="col" class="text-center" style="width: 105px;" v-if="parseInt(fields.mr_cat_id) === 1">
+                                                                Width
                                                             </th>
                                                             <th scope="col" class="text-center">
                                                                 UOM
@@ -243,6 +246,11 @@
                                                                             autocomplete="off"
                                                                             style="text-align: center;width:120px;"
                                                                         />
+                                                                    </td>
+                                                                    <td :class="item.cutable_witdh ? 'table-warning' : 'table-danger'" v-if="parseInt(fields.mr_cat_id) === 1">
+                                                                            <input type="number" v-model="item.cutable_witdh"
+                                                                                   class="form-control text-center bg-white" id="width"
+                                                                                   style="text-align: center;" />
                                                                     </td>
                                                                     <td class="text-center">{{ item.pi_uom }}</td>
                                                                     <td :class="item.receive_qty ? 'table-warning' : 'table-danger'">

@@ -28932,15 +28932,17 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         this.setOrderable(column.key, this.defaultOrder);
       }
     },
-    openAction: function openAction(row_index) {
+    openDropDown: function openDropDown(row_index) {
       this.closeAction();
-      var ele = document.getElementById('right-action-dropdown-' + row_index);
-      var e = event;
-      var newLeft = window.innerWidth - (e.pageX - 280) < ele.offsetWidth ? e.pageX - ele.offsetWidth : e.pageX - 280;
-      ele.style.left = newLeft + 'px';
-      var newTop = window.innerHeight - e.pageY < ele.offsetHeight ? e.pageY - ele.offsetHeight : e.pageY - 450;
-      ele.style.top = newTop + 'px';
-      document.getElementById('right-action-dropdown-' + row_index).classList.toggle("show");
+      this.$nextTick(function () {
+        var e = event;
+        $("#open-dropdown-" + row_index).css({
+          "left": e.pageX - 220,
+          'top': e.pageY - 100,
+          'overflow': e.scroll
+        });
+      });
+      document.getElementById('open-dropdown-' + row_index).classList.toggle('show');
     },
     closeAction: function closeAction() {
       var dropdownCollection = document.getElementsByClassName('dropdown-menu-right');
@@ -80126,12 +80128,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           isVisible: true,
           orderable: false
         }, {
-          title: 'Buyer',
-          type: 'text',
-          key: 'b_name',
-          isVisible: true,
-          orderable: true
-        }, {
           title: 'Style No.',
           type: 'text',
           key: 'stl_no',
@@ -80150,6 +80146,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           isVisible: true,
           orderable: true
         }, {
+          title: 'Factory Roll',
+          type: 'text',
+          key: 'roll_no',
+          isVisible: true,
+          orderable: true
+        }, {
           title: 'Supplier',
           type: 'text',
           key: 'sup_name',
@@ -80162,9 +80164,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           isVisible: true,
           orderable: true
         }, {
-          title: 'Factory Roll',
+          title: 'Buyer',
           type: 'text',
-          key: 'roll_no',
+          key: 'b_name',
           isVisible: true,
           orderable: true
         }, {
@@ -152339,14 +152341,16 @@ var render = function render() {
   })])])]), _vm._v(" "), [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-sm-12 col-md-12 table-responsive"
+    staticClass: "col-sm-12 col-md-12"
+  }, [_c("div", {
+    staticClass: "table-container"
   }, [_c("table", {
     staticClass: "table table-striped table-hover table-bordered"
   }, [_c("thead", [_c("tr", _vm._l(_vm.options.columns, function (column, index) {
     return column.isVisible ? _c("th", {
       key: index,
       staticClass: "text-center table-title"
-    }, [_vm._v("\n                                            " + _vm._s(column.title) + "\n\n                                            "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
+    }, [_vm._v("\n                                                " + _vm._s(column.title) + "\n\n                                                "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
       staticClass: "pull-right cursor-pointer",
       on: {
         click: function click($event) {
@@ -152391,287 +152395,18 @@ var render = function render() {
         on: {
           contextmenu: function contextmenu($event) {
             $event.preventDefault();
-            return _vm.openAction(row_index);
+            return _vm.openDropDown(row_index);
           },
-          click: _vm.closeAction
-        }
-      }, [_c("center", {
-        attrs: {
-          hidden: ""
-        }
-      }, [_c("div", {
-        staticClass: "dropdown-menu dropdown-menu-right",
-        staticStyle: {
-          position: "absolute",
-          transform: "translate3d(-24px, 25px, 0px)",
-          top: "0px",
-          left: "0px",
-          "will-change": "transform"
-        },
-        attrs: {
-          id: "right-action-dropdown-" + row_index,
-          "x-placement": "bottom-start"
-        }
-      }, [_c("a", {
-        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-        attrs: {
-          type: "button",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "Consignment View",
-          href: row.actions.view.url
-        }
-      }, [_c("i", {
-        staticClass: "ace-icon fa fa-eye bigger-120"
-      }), _vm._v(" "), _c("span", {
-        staticClass: "text-black"
-      }, [_vm._v(_vm._s(row.actions.view.name))])]), _vm._v(" "), _c("a", {
-        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-        attrs: {
-          type: "button",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "Consignment Edit",
-          href: row.actions.edit.url
-        }
-      }, [_c("i", {
-        staticClass: "ace-icon fa fa-pencil bigger-12"
-      }), _vm._v(" "), _c("span", {
-        staticClass: "text-black"
-      }, [_vm._v(_vm._s(row.actions.edit.name))])]), _vm._v(" "), _c("a", {
-        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-        attrs: {
-          type: "button",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "Consignment on High Seas",
-          href: row.actions.consignment_on_high_seas.url
-        }
-      }, [_c("i", {
-        staticClass: "btn btn-xs btn-success text-white ace-icon fa fa-pencil bigger-120"
-      }), _vm._v(" "), _c("span", {
-        staticClass: "text-black"
-      }, [_vm._v(_vm._s(row.actions.consignment_on_high_seas.name))])]), _vm._v(" "), _c("a", {
-        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-        attrs: {
-          type: "button",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: row.vsl_berth ? "Consignment on Port" : "Insert vsl berth first",
-          href: row.vsl_berth ? row.actions.consignment_on_port.url : "#"
-        }
-      }, [_c("i", {
-        staticClass: "btn btn-xs text-white ace-icon fa fa-pencil bigger-120",
-        "class": row.vsl_berth ? "btn-primary" : "btn-secondary"
-      }), _vm._v(" "), _c("span", {
-        staticClass: "text-black"
-      }, [_vm._v(_vm._s(row.actions.consignment_on_port.name))])]), _vm._v(" "), _c("a", {
-        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-        attrs: {
-          type: "button",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "High Seas/Port View",
-          href: row.actions.high_seas_port_view.url
-        }
-      }, [_c("i", {
-        staticClass: "btn btn-xs btn-warning text-white ace-icon fa fa-eye bigger-120"
-      }), _vm._v(" "), _c("span", {
-        staticClass: "text-black"
-      }, [_vm._v(_vm._s(row.actions.high_seas_port_view.name))])]), _vm._v(" "), _c("a", {
-        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-        attrs: {
-          type: "button",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "Original Document Latter"
-        },
-        on: {
           click: function click($event) {
-            return _vm.viewOriginalDocument(row);
+            $event.preventDefault();
+            return _vm.closeAction.apply(null, arguments);
           }
         }
-      }, [_c("i", {
-        staticClass: "text-warning fa fa-file bigger-120"
-      }), _vm._v(" "), _c("span", {
-        staticClass: "text-black"
-      }, [_vm._v(_vm._s(row.actions.original_document.name))])]), _vm._v(" "), _c("a", {
-        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-        attrs: {
-          type: "button",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "LTR"
-        },
-        on: {
-          click: function click($event) {
-            return _vm.viewLtrDocument(row);
-          }
-        }
-      }, [_c("i", {
-        staticClass: "text-warning fa fa-file bigger-120"
-      }), _vm._v(" "), _c("span", {
-        staticClass: "text-black"
-      }, [_vm._v(_vm._s(row.actions.ltr.name))])]), _vm._v(" "), _c("a", {
-        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-        attrs: {
-          type: "button",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: row.cnf_agent_child_id && row.document_dsp ? "C&F Forwarding Latter" : "Insert C&F agent and dispatch DT first"
-        },
-        on: {
-          click: function click($event) {
-            return _vm.viewCFForwardingDocument(row);
-          }
-        }
-      }, [_c("i", {
-        staticClass: "fa fa-file bigger-120",
-        "class": row.cnf_agent_child_id && row.document_dsp ? "text-warning" : "text-muted"
-      }), _vm._v(" "), _c("span", {
-        staticClass: "text-black"
-      }, [_vm._v(_vm._s(row.actions.c_and_f_forwarding_document.name))])]), _vm._v(" "), _c("a", {
-        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-        attrs: {
-          type: "button",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "Original Document Latter"
-        },
-        on: {
-          click: function click($event) {
-            return _vm.viewFreightCertificateDocument(row);
-          }
-        }
-      }, [_c("i", {
-        staticClass: "text-warning fa fa-file bigger-120"
-      }), _vm._v(" "), _c("span", {
-        staticClass: "text-black"
-      }, [_vm._v(_vm._s(row.actions.freight_certificate.name))])]), _vm._v(" "), _c("a", {
-        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-        attrs: {
-          type: "button",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "Shipping Guarantee Latter"
-        },
-        on: {
-          click: function click($event) {
-            return _vm.viewShippingGuarantee(row);
-          }
-        }
-      }, [_c("i", {
-        staticClass: "text-warning fa fa-file bigger-120"
-      }), _vm._v(" "), _c("span", {
-        staticClass: "text-black"
-      }, [_vm._v(_vm._s(row.actions.shipping_grantee.name))])]), _vm._v(" "), _c("a", {
-        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-        attrs: {
-          type: "button",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "Indemnity Bonds Latter"
-        },
-        on: {
-          click: function click($event) {
-            return _vm.viewIndemnityBonds(row);
-          }
-        }
-      }, [_c("i", {
-        staticClass: "text-warning fa fa-file bigger-120"
-      }), _vm._v(" "), _c("span", {
-        staticClass: "text-black"
-      }, [_vm._v(_vm._s(row.actions.indemnity_bonds.name))])]), _vm._v(" "), _c("a", {
-        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-        attrs: {
-          type: "button",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "Submission of Bank Guarantee"
-        },
-        on: {
-          click: function click($event) {
-            _vm.dialog = true;
-            _vm.selectedItemForSubmission = row;
-          }
-        }
-      }, [_c("i", {
-        staticClass: "text-warning fa fa-file bigger-120"
-      }), _vm._v(" "), _c("span", {
-        staticClass: "text-black"
-      }, [_vm._v(_vm._s(row.actions.submission_of_bank_guarantee.name))])]), _vm._v(" "), _c("a", {
-        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-        attrs: {
-          type: "button",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "Indemnity for Shipping Guarantee"
-        },
-        on: {
-          click: function click($event) {
-            return _vm.viewIndemnityForShippingGuarantee(row);
-          }
-        }
-      }, [_c("i", {
-        staticClass: "text-warning fa fa-file bigger-120"
-      }), _vm._v(" "), _c("span", {
-        staticClass: "text-black"
-      }, [_vm._v(_vm._s(row.actions.indemnity_for_shipping_guarantee.name))])]), _vm._v(" "), _c("a", {
-        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-        attrs: {
-          type: "button",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "Inspection Certificate"
-        },
-        on: {
-          click: function click($event) {
-            return _vm.viewInspectionCertificate(row);
-          }
-        }
-      }, [_c("i", {
-        staticClass: "text-warning fa fa-file bigger-120"
-      }), _vm._v(" "), _c("span", {
-        staticClass: "text-black"
-      }, [_vm._v(_vm._s(row.actions.inspection_certificate.name))])]), _vm._v(" "), _c("a", {
-        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-        attrs: {
-          type: "button",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "Freight Charges Certificate"
-        },
-        on: {
-          click: function click($event) {
-            return _vm.viewFreightchargesCertificate(row);
-          }
-        }
-      }, [_c("i", {
-        staticClass: "text-warning fa fa-file bigger-120"
-      }), _vm._v(" "), _c("span", {
-        staticClass: "text-black"
-      }, [_vm._v(_vm._s(row.actions.freight_charges_certificate.name))])]), _vm._v(" "), _c("a", {
-        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-        attrs: {
-          type: "button",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "Assessment\n                                                            Purpose Latter"
-        },
-        on: {
-          click: function click($event) {
-            return _vm.viewAssessmentPurpose(row);
-          }
-        }
-      }, [_c("i", {
-        staticClass: "text-warning fa fa-file bigger-120"
-      }), _vm._v(" "), _c("span", {
-        staticClass: "text-black"
-      }, [_vm._v(_vm._s(row.actions.assesment_purpose.name))])])])]), _vm._v(" "), column.type === "sl" ? [_vm._v("\n                                                " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                            ")] : column.type === "text" ? [_vm._v("\n                                                " + _vm._s(row[column.key]) + "\n                                            ")] : column.type === "link" ? [_c("a", {
+      }, [column.type === "sl" ? [_vm._v("\n                                                        " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                    ")] : column.type === "text" ? [_vm._v("\n                                                        " + _vm._s(row[column.key]) + "\n                                                    ")] : column.type === "link" ? [_c("a", {
         attrs: {
           href: column.url
         }
-      }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "object" ? [_vm._v("\n                                                " + _vm._s(column.modifier(row[column.key], row)) + "\n                                            ")] : column.type === "component" ? [_c(column.componentName, {
+      }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "object" ? [_vm._v("\n                                                        " + _vm._s(column.modifier(row[column.key], row)) + "\n                                                    ")] : column.type === "component" ? [_c(column.componentName, {
         tag: "component",
         attrs: {
           value: row[column.key]
@@ -152685,21 +152420,17 @@ var render = function render() {
           "aria-haspopup": "true",
           "aria-expanded": "true",
           title: "Action"
+        },
+        on: {
+          click: function click($event) {
+            $event.preventDefault();
+            return _vm.closeAction.apply(null, arguments);
+          }
         }
       }, [_c("i", {
         staticClass: "las la-cog icon-action action-icon-group"
       })]), _vm._v(" "), _c("div", {
-        staticClass: "dropdown-menu dropdown-menu-right",
-        staticStyle: {
-          position: "absolute",
-          "will-change": "transform",
-          top: "-15px",
-          left: "0px",
-          transform: "translate3d( -150px, -52px, 0px  )"
-        },
-        attrs: {
-          "x-placement": "bottom-start"
-        }
+        staticClass: "dropdown-menu dropdown-button-menu"
       }, [_c("a", {
         staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
         attrs: {
@@ -152962,7 +152693,7 @@ var render = function render() {
         }
       })] : _vm._e()], 2) : _vm._e();
     }), 0);
-  })], 2)])])]), _vm._v(" "), _vm.options.loader === false ? _c("div", {
+  })], 2)])])])]), _vm._v(" "), _vm.options.loader === false ? _c("div", {
     staticClass: "row row-pagination"
   }, [_c("div", {
     staticClass: "col-sm-12 col-md-12"
@@ -153043,7 +152774,277 @@ var render = function render() {
     }
   }, [_vm._v("\n                                                Last "), _c("i", {
     staticClass: "las la-angle-double-right"
-  })])])], 2)])])]) : _vm._e()]], 2), _vm._v(" "), _c("v-app", [_c("v-dialog", {
+  })])])], 2)])])]) : _vm._e()], _vm._v(" "), _vm._l(_vm.options.responseData, function (row, row_index) {
+    return [_c("div", {
+      staticClass: "dropdown-menu dropdown-menu-right",
+      staticStyle: {
+        position: "absolute",
+        transform: "translate3d(-24px, 25px, 0px)",
+        top: "0px",
+        left: "0px",
+        "will-change": "transform"
+      },
+      attrs: {
+        id: "open-dropdown-" + row_index,
+        "x-placement": "bottom-start"
+      }
+    }, [_c("a", {
+      staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "Consignment View",
+        href: row.actions.view.url
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-eye bigger-120"
+    }), _vm._v(" "), _c("span", {
+      staticClass: "text-black"
+    }, [_vm._v(_vm._s(row.actions.view.name))])]), _vm._v(" "), _c("a", {
+      staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "Consignment Edit",
+        href: row.actions.edit.url
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-pencil bigger-12"
+    }), _vm._v(" "), _c("span", {
+      staticClass: "text-black"
+    }, [_vm._v(_vm._s(row.actions.edit.name))])]), _vm._v(" "), _c("a", {
+      staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "Consignment on High Seas",
+        href: row.actions.consignment_on_high_seas.url
+      }
+    }, [_c("i", {
+      staticClass: "btn btn-xs btn-success text-white ace-icon fa fa-pencil bigger-120"
+    }), _vm._v(" "), _c("span", {
+      staticClass: "text-black"
+    }, [_vm._v(_vm._s(row.actions.consignment_on_high_seas.name))])]), _vm._v(" "), _c("a", {
+      staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: row.vsl_berth ? "Consignment on Port" : "Insert vsl berth first",
+        href: row.vsl_berth ? row.actions.consignment_on_port.url : "#"
+      }
+    }, [_c("i", {
+      staticClass: "btn btn-xs text-white ace-icon fa fa-pencil bigger-120",
+      "class": row.vsl_berth ? "btn-primary" : "btn-secondary"
+    }), _vm._v(" "), _c("span", {
+      staticClass: "text-black"
+    }, [_vm._v(_vm._s(row.actions.consignment_on_port.name))])]), _vm._v(" "), _c("a", {
+      staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "High Seas/Port View",
+        href: row.actions.high_seas_port_view.url
+      }
+    }, [_c("i", {
+      staticClass: "btn btn-xs btn-warning text-white ace-icon fa fa-eye bigger-120"
+    }), _vm._v(" "), _c("span", {
+      staticClass: "text-black"
+    }, [_vm._v(_vm._s(row.actions.high_seas_port_view.name))])]), _vm._v(" "), _c("a", {
+      staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "Original Document Latter"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.viewOriginalDocument(row);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "text-warning fa fa-file bigger-120"
+    }), _vm._v(" "), _c("span", {
+      staticClass: "text-black"
+    }, [_vm._v(_vm._s(row.actions.original_document.name))])]), _vm._v(" "), _c("a", {
+      staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "LTR"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.viewLtrDocument(row);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "text-warning fa fa-file bigger-120"
+    }), _vm._v(" "), _c("span", {
+      staticClass: "text-black"
+    }, [_vm._v(_vm._s(row.actions.ltr.name))])]), _vm._v(" "), _c("a", {
+      staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: row.cnf_agent_child_id && row.document_dsp ? "C&F Forwarding Latter" : "Insert C&F agent and dispatch DT first"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.viewCFForwardingDocument(row);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "fa fa-file bigger-120",
+      "class": row.cnf_agent_child_id && row.document_dsp ? "text-warning" : "text-muted"
+    }), _vm._v(" "), _c("span", {
+      staticClass: "text-black"
+    }, [_vm._v(_vm._s(row.actions.c_and_f_forwarding_document.name))])]), _vm._v(" "), _c("a", {
+      staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "Original Document Latter"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.viewFreightCertificateDocument(row);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "text-warning fa fa-file bigger-120"
+    }), _vm._v(" "), _c("span", {
+      staticClass: "text-black"
+    }, [_vm._v(_vm._s(row.actions.freight_certificate.name))])]), _vm._v(" "), _c("a", {
+      staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "Shipping Guarantee Latter"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.viewShippingGuarantee(row);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "text-warning fa fa-file bigger-120"
+    }), _vm._v(" "), _c("span", {
+      staticClass: "text-black"
+    }, [_vm._v(_vm._s(row.actions.shipping_grantee.name))])]), _vm._v(" "), _c("a", {
+      staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "Indemnity Bonds Latter"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.viewIndemnityBonds(row);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "text-warning fa fa-file bigger-120"
+    }), _vm._v(" "), _c("span", {
+      staticClass: "text-black"
+    }, [_vm._v(_vm._s(row.actions.indemnity_bonds.name))])]), _vm._v(" "), _c("a", {
+      staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "Submission of Bank Guarantee"
+      },
+      on: {
+        click: function click($event) {
+          _vm.dialog = true;
+          _vm.selectedItemForSubmission = row;
+        }
+      }
+    }, [_c("i", {
+      staticClass: "text-warning fa fa-file bigger-120"
+    }), _vm._v(" "), _c("span", {
+      staticClass: "text-black"
+    }, [_vm._v(_vm._s(row.actions.submission_of_bank_guarantee.name))])]), _vm._v(" "), _c("a", {
+      staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "Indemnity for Shipping Guarantee"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.viewIndemnityForShippingGuarantee(row);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "text-warning fa fa-file bigger-120"
+    }), _vm._v(" "), _c("span", {
+      staticClass: "text-black"
+    }, [_vm._v(_vm._s(row.actions.indemnity_for_shipping_guarantee.name))])]), _vm._v(" "), _c("a", {
+      staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "Inspection Certificate"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.viewInspectionCertificate(row);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "text-warning fa fa-file bigger-120"
+    }), _vm._v(" "), _c("span", {
+      staticClass: "text-black"
+    }, [_vm._v(_vm._s(row.actions.inspection_certificate.name))])]), _vm._v(" "), _c("a", {
+      staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "Freight Charges Certificate"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.viewFreightchargesCertificate(row);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "text-warning fa fa-file bigger-120"
+    }), _vm._v(" "), _c("span", {
+      staticClass: "text-black"
+    }, [_vm._v(_vm._s(row.actions.freight_charges_certificate.name))])]), _vm._v(" "), _c("a", {
+      staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "Assessment\n                                                            Purpose Latter"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.viewAssessmentPurpose(row);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "text-warning fa fa-file bigger-120"
+    }), _vm._v(" "), _c("span", {
+      staticClass: "text-black"
+    }, [_vm._v(_vm._s(row.actions.assesment_purpose.name))])])])];
+  })], 2), _vm._v(" "), _c("v-app", [_c("v-dialog", {
     attrs: {
       persistent: "",
       "max-width": "500px"
@@ -174163,7 +174164,7 @@ var render = function render() {
   }, [_c("i", {
     staticClass: "fa fa-print"
   })]), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticClass: "btn btn-sm btn-danger hidden-print",
     staticStyle: {
       "font-size": "14px"
     },
@@ -177780,7 +177781,7 @@ var render = function render() {
   }, [_c("i", {
     staticClass: "fa fa-print"
   })]), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticClass: "btn btn-sm btn-danger hidden-print",
     staticStyle: {
       "font-size": "14px"
     },
@@ -177803,7 +177804,7 @@ var render = function render() {
       "text-align": "center",
       "text-transform": "capitalize"
     }
-  }, [_vm._v("\n                                    Consignment Monitoring Report "), _c("small", [_vm._v("(" + _vm._s(_vm.monitoring_type === "depz_wise_report" ? "EPZ Wise Report" : _vm.tileMake(_vm.monitoring_type)) + ")")])])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                    Consignment Monitoring Report "), _c("small", [_vm._v("(" + _vm._s(_vm.monitoring_type === "depz_wise_report" ? "EPZ Wise Report" : _vm.tileMake(_vm.monitoring_type)) + ")")])])]), _vm._v(" "), _vm._m(1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     attrs: {
       id: "printArea"
     }
@@ -177979,6 +177980,41 @@ var staticRenderFns = [function () {
       "for": ""
     }
   }, [_c("h5", [_vm._v("Available Column")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "col-sm-3"
+  }, [_c("div", {
+    staticClass: "d-flex justify-content-center"
+  }, [_c("div", [_vm._v("If Vessel Berth and Document Dispatch exist ")]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      width: "20px",
+      height: "20px",
+      "background-color": "#a5cace"
+    }
+  })]), _vm._v(" "), _c("div", {
+    staticClass: "d-flex justify-content-center"
+  }, [_c("div", {
+    staticClass: "mr-2"
+  }, [_vm._v("If Document Dispatch exist ")]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      width: "20px",
+      height: "20px",
+      "background-color": "#a9a4e3"
+    }
+  })]), _vm._v(" "), _c("div", {
+    staticClass: "d-flex justify-content-center"
+  }, [_c("div", {
+    staticClass: "mr-2"
+  }, [_vm._v("If Vessel Berth exist ")]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      width: "20px",
+      height: "20px",
+      "background-color": "#8dc289"
+    }
+  })])]);
 }];
 render._withStripped = true;
 
@@ -321916,7 +321952,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.consignment-delivery-date[data-v-2b535012] {\r\n    background-color: #ceebee;\n}\n.table-title[data-v-2b535012] {\r\n    background-color: #089bab;\r\n    color: #ffffff\n}\n.per_page[data-v-2b535012] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-2b535012] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-2b535012] {\r\n    position: absolute;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 2.375rem;\r\n    height: 2.375rem;\r\n    line-height: 2.2rem;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-2b535012] {\r\n    position: relative;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-2b535012] {\r\n    border-radius: 20px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-2b535012]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-2b535012] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-2b535012]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-2b535012]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-2b535012]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-2b535012] {\r\n    margin-top: 0px\n}\n.table th[data-v-2b535012], .table td[data-v-2b535012] {\r\n    white-space: nowrap;\n}\r\n", ""]);
+exports.push([module.i, "\n.consignment-delivery-date[data-v-2b535012] {\r\n    background-color: #ceebee;\n}\n.table-title[data-v-2b535012] {\r\n    background-color: #089bab;\r\n    color: #ffffff\n}\n.per_page[data-v-2b535012] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-2b535012] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-2b535012] {\r\n    position: absolute;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 2.375rem;\r\n    height: 2.375rem;\r\n    line-height: 2.2rem;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-2b535012] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-2b535012] {\r\n    border-radius: 20px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-2b535012]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-2b535012] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-2b535012]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-2b535012]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-2b535012]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-2b535012] {\r\n    margin-top: 0px\n}\n.dropdown-button-menu[data-v-2b535012]{\r\n    left: -60px !important;\n}\r\n\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-2b535012] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable th[data-v-2b535012],\r\ntable td[data-v-2b535012] {\r\n    white-space: nowrap;\n}\ntable tr th[data-v-2b535012]:last-child{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    background: #089bab;\n}\ntable td[data-v-2b535012]:last-child {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-2b535012] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\r\n", ""]);
 
 // exports
 
@@ -322752,7 +322788,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.td_color[data-v-3e7821ac]{\n    background-color: #a5cace;\n}\n.doc_disp_color[data-v-3e7821ac]{\n    background-color: #a9a4e3;\n}\n.vsl_berth_color[data-v-3e7821ac]{\n    background-color: #8dc289;\n}\n.td_color td p[data-v-3e7821ac]{\n    font-size: 18px;\n}\n.doc_disp_color td p[data-v-3e7821ac]{\n    font-size: 18px;\n}\n", ""]);
+exports.push([module.i, "\n.td_color[data-v-3e7821ac]{\n    background-color: #a5cace;\n}\n.doc_disp_color[data-v-3e7821ac]{\n    background-color: #a9a4e3;\n}\n.vsl_berth_color[data-v-3e7821ac]{\n    background-color: #8dc289;\n}\n.td_color td p[data-v-3e7821ac]{\n    font-size: 18px;\n}\n.doc_disp_color td p[data-v-3e7821ac]{\n    font-size: 18px;\n}\n.vsl_berth_color td p[data-v-3e7821ac]{\n    font-size: 18px;\n}\n", ""]);
 
 // exports
 
@@ -325412,7 +325448,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.table-title[data-v-bab4a152] {\r\n    background-color: #089bab;\r\n    color: #ffffff\n}\n.per_page[data-v-bab4a152] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-bab4a152] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-bab4a152] {\r\n    position: absolute;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 2.375rem;\r\n    height: 2.375rem;\r\n    line-height: 2.2rem;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-bab4a152] {\r\n    position: relative;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-bab4a152] {\r\n    border-radius: 20px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-bab4a152]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-bab4a152] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-bab4a152]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-bab4a152]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-bab4a152]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-bab4a152]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-bab4a152]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-bab4a152] {\r\n    margin-top: 0px\n}\r\n\r\n\r\n\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-bab4a152] {\r\n    width: 100%;\r\n    height: 500px;\r\n    overflow: scroll;\n}\ntable th[data-v-bab4a152],\r\ntable td[data-v-bab4a152] {\r\n    white-space: nowrap;\n}\ntable tr th[data-v-bab4a152]:first-child{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: auto;\r\n    left: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:first-child {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: auto;\r\n    left: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:first-child {\r\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(2){\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    min-width: 170px;\r\n    left: 39px;\r\n    z-index: 10;\r\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(2) {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    min-width: 170px;\r\n    left: 39px;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(2) {\r\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(3){\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    min-width: 200px;\r\n    left: 170px;\r\n    z-index: 10;\r\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(3) {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    min-width: 200px;\r\n    left: 170px;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(3) {\r\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(4){\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: auto;\r\n    left: 372px;\r\n    z-index: 10;\r\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(4) {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: auto;\r\n    left: 372px;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(4) {\r\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(5){\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: auto;\r\n    left: 465px;\r\n    z-index: 10;\r\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(5) {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: auto;\r\n    left: 465px;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(5) {\r\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(6){\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    min-width: 120px;\r\n    left: 562px;\r\n    z-index: 10;\r\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(6) {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: auto;\r\n    left: 562px;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(6) {\r\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(7){\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: auto;\r\n    left: 707px;\r\n    z-index: 10;\r\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(7) {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: auto;\r\n    left: 707px;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(7) {\r\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(8){\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: auto;\r\n    left: 809px;\r\n    z-index: 10;\r\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(8) {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: auto;\r\n    left: 809px;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(8) {\r\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:last-child{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: 150px;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\ntable td[data-v-bab4a152]:last-child {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: 150px;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:last-child {\r\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 9;\r\n    background: #089bab;\n}\r\n", ""]);
+exports.push([module.i, "\n.table-title[data-v-bab4a152] {\r\n    background-color: #089bab;\r\n    color: #ffffff\n}\n.per_page[data-v-bab4a152] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-bab4a152] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-bab4a152] {\r\n    position: absolute;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 2.375rem;\r\n    height: 2.375rem;\r\n    line-height: 2.2rem;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-bab4a152] {\r\n    position: relative;\r\n    z-index: 2;\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-bab4a152] {\r\n    border-radius: 20px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-bab4a152]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-bab4a152] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-bab4a152]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-bab4a152]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-bab4a152]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-bab4a152]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-bab4a152]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-bab4a152] {\r\n    margin-top: 0px\n}\r\n\r\n\r\n\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-bab4a152] {\r\n    width: 100%;\r\n    height: 500px;\r\n    overflow: scroll;\n}\ntable th[data-v-bab4a152],\r\ntable td[data-v-bab4a152] {\r\n    white-space: nowrap;\n}\ntable tr th[data-v-bab4a152]:first-child{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: auto;\r\n    left: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:first-child {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: auto;\r\n    left: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:first-child {\r\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(2){\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    min-width: 170px;\r\n    left: 39px;\r\n    z-index: 10;\r\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(2) {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    min-width: 170px;\r\n    left: 39px;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(2) {\r\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(3){\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    min-width: 200px;\r\n    left: 170px;\r\n    z-index: 10;\r\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(3) {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    min-width: 200px;\r\n    left: 170px;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(3) {\r\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(4){\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: auto;\r\n    left: 372px;\r\n    z-index: 10;\r\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(4) {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: auto;\r\n    left: 372px;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(4) {\r\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152]:nth-child(5){\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: auto;\r\n    left: 465px;\r\n    z-index: 10;\r\n    background: #089bab;\n}\ntable tr td[data-v-bab4a152]:nth-child(5) {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: auto;\r\n    left: 465px;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:nth-child(5) {\r\n    z-index: 11;\n}\r\n\r\n/*\r\n\r\ntable tr th:nth-child(6){\r\n    position: sticky;\r\n    min-width: 120px;\r\n    left: 562px;\r\n    z-index: 10;\r\n    background: #089bab;\r\n}\r\ntable tr td:nth-child(6) {\r\n    position: sticky;\r\n    width: auto;\r\n    left: 562px;\r\n    z-index: 10;\r\n    background: #fff;\r\n}\r\n\r\ntable tr th:nth-child(6) {\r\n    z-index: 11;\r\n}\r\n\r\ntable tr th:nth-child(7){\r\n    position: sticky;\r\n    width: auto;\r\n    left: 707px;\r\n    z-index: 10;\r\n    background: #089bab;\r\n}\r\ntable tr td:nth-child(7) {\r\n    position: sticky;\r\n    width: auto;\r\n    left: 707px;\r\n    z-index: 10;\r\n    background: #fff;\r\n}\r\n\r\ntable tr th:nth-child(7) {\r\n    z-index: 11;\r\n}\r\n\r\ntable tr th:nth-child(8){\r\n    position: sticky;\r\n    width: auto;\r\n    left: 809px;\r\n    z-index: 10;\r\n    background: #089bab;\r\n}\r\ntable tr td:nth-child(8) {\r\n    position: sticky;\r\n    width: auto;\r\n    left: 809px;\r\n    z-index: 10;\r\n    background: #fff;\r\n}\r\n\r\ntable tr th:nth-child(8) {\r\n    z-index: 11;\r\n}*/\ntable tr th[data-v-bab4a152]:last-child{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: 150px;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\ntable td[data-v-bab4a152]:last-child {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: 150px;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-bab4a152]:last-child {\r\n    z-index: 11;\n}\ntable tr th[data-v-bab4a152] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 9;\r\n    background: #089bab;\n}\r\n", ""]);
 
 // exports
 

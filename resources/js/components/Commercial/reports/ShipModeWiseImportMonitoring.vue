@@ -92,7 +92,7 @@
                                     <a
                                         :href="urldata+'&pdf=true'"
                                         target="_blank"
-                                        class="btn btn-sm btn-primary hidden-print"
+                                        class="btn btn-sm btn-danger hidden-print"
                                         data-toggle="tooltip"
                                         data-placement="top"
                                         title=""
@@ -110,6 +110,17 @@
                                     <h4 style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;">
                                         Consignment Monitoring Report <small>({{ monitoring_type === 'depz_wise_report' ? 'EPZ Wise Report' : tileMake(monitoring_type) }})</small>
                                     </h4>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="d-flex justify-content-center">
+                                        <div>If Vessel Berth and Document Dispatch exist </div> <div style="width: 20px;height: 20px;background-color:#a5cace;"></div>
+                                    </div>
+                                    <div class="d-flex justify-content-center">
+                                        <div class="mr-2">If Document Dispatch exist </div> <div style="width: 20px;height: 20px;background-color:#a9a4e3;"></div>
+                                    </div>
+                                    <div class="d-flex justify-content-center">
+                                        <div class="mr-2">If Vessel Berth exist </div> <div style="width: 20px;height: 20px;background-color:#8dc289;"></div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -526,6 +537,9 @@ export default {
         font-size: 18px;
     }
     .doc_disp_color td p{
+        font-size: 18px;
+    }
+    .vsl_berth_color td p{
         font-size: 18px;
     }
 </style>

@@ -589,13 +589,6 @@ export default {
                             orderable:false
                         },
                         {
-                            title: 'Buyer',
-                            type: 'text',
-                            key: 'b_name',
-                            isVisible: true,
-                            orderable:true
-                        },
-                        {
                             title: 'Style No.',
                             type: 'text',
                             key: 'stl_no',
@@ -617,6 +610,13 @@ export default {
                             orderable:true,
                         },
                         {
+                            title: 'Factory Roll',
+                            type: 'text',
+                            key: 'roll_no',
+                            isVisible: true,
+                            orderable:true,
+                        },
+                        {
                             title: 'Supplier',
                             type: 'text',
                             key: 'sup_name',
@@ -631,11 +631,11 @@ export default {
                             orderable:true,
                         },
                         {
-                            title: 'Factory Roll',
+                            title: 'Buyer',
                             type: 'text',
-                            key: 'roll_no',
+                            key: 'b_name',
                             isVisible: true,
-                            orderable:true,
+                            orderable:true
                         },
                         {
                             title: 'Color',
@@ -1239,7 +1239,7 @@ table tr th:nth-child(5) {
     z-index: 11;
 }
 
-
+/*
 
 table tr th:nth-child(6){
     position: sticky;
@@ -1296,7 +1296,7 @@ table tr td:nth-child(8) {
 
 table tr th:nth-child(8) {
     z-index: 11;
-}
+}*/
 
 
 table tr th:last-child{

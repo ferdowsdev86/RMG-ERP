@@ -25937,13 +25937,13 @@ __webpack_require__.r(__webpack_exports__);
       } else {
         axios.post("/commercial/import/cf_import_bill", this.fields).then(function (res) {
           if (res.data.type === 'success') {
-            if (_this5.fields.id) {
+            if (_this5.modalType === 'Add') {
+              location.reload();
+            } else {
               var bill = res.data.value;
               _this5.filteredData[_this5.index].id = bill.id;
               _this5.filteredData[_this5.index].bill_no = bill.bill_no;
               _this5.filteredData[_this5.index].grand_total = bill.grand_total;
-            } else {
-              _this5.filteredData.unshift(res.data.value);
             }
 
             _this5.dialog = false;

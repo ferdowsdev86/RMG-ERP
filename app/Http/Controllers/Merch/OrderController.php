@@ -2084,16 +2084,44 @@ class OrderController extends Controller
                     ->table('mbm_order')
                     ->whereNotNull('erp_id')
                     // ->whereNotIn('erp_id',collect($getOrder)->pluck('stl_id')->all())
+                    ->whereNull('fno')
                     ->get()
                     ->keyBy('erp_id');
+            
             // dd(collect($getOrcOrder)->pluck('erp_id')->all());
             $d = [];
 
+            /*$sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+                ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+                ->orderBy('a.amend_no', 'desc')
+                ->get();
+            $sales_contact_amend = collect($sales_contact_amend)
+                ->groupBy('cm_sales_contract_id', true)
+                ->map(function($q){
+                    return $q->pluck('id')->first();
+                });
+
+            $file_info = DB::table('cm_file')->get()->pluck('file_no','id');
+
+            $sales_contact_info = DB::table('cm_sales_contract_order as a')
+                ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
+                ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
+                ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+                ->get();
+            $sales_contact_info = collect($sales_contact_info)
+                ->groupBy('mr_order_entry_order_id', true)
+                ->map(function($q) use($file_info){
+                    $p = $q->first();
+                    $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
+                    return $p;
+                });*/
+
+            // dd($getOrder[0], $sales_contact_info);
             $ins = 0;
             $up = 0;
             foreach ($getOrder as $key => $order) {
                 if (!isset($getOrcOrder[$order->ERP_ID])) {
-                    $stlId = $order->stl_id;
+                    /*$stlId = $order->stl_id;
                     // $d[] = $order->ERP_ID;
                     $getOrcSty = DB::connection('oracle')
                         ->table('style_information')
@@ -2129,13 +2157,22 @@ class OrderController extends Controller
 
                     }else{
                         // $d[] = $order->ERP_ID;
-                    }
+                    }*/
+                }elseif(isset($getOrcOrder[$order->ERP_ID])){
+                    $orderId = $order->ERP_ID;
+                    /*if(isset($sales_contact_info[$orderId]) && $sales_contact_info[$orderId]->file_no != ''){
+                        $d[] = $order->ERP_ID.'-'.$sales_contact_info[$orderId]->file_no;
+                        // $d[] = DB::connection('oracle')
+                        //     ->table('mbm_order')
+                        //     ->where('ERP_ID',$order->ERP_ID)->update(['fno'=>$sales_contact_info[$orderId]->file_no]);
+                    }*/
+
                 }
             }
-            dd($up, $ins);
+            dd($d);
             return "success";
         } catch (\Exception $e) {
-            // dd($e->getMessage());
+            dd($e->getMessage());
             DB::table('error')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
             return 'error';
         }

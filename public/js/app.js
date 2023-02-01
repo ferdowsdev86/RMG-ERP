@@ -25827,7 +25827,6 @@ __webpack_require__.r(__webpack_exports__);
     },
     toggleCheckbox: function toggleCheckbox(type) {
       type.calculation = type.calculation === '1' ? '2' : '1';
-      console.log(type.calculation);
       this.calculateTotal();
     },
     onSearch: function onSearch(search, loading) {
@@ -25904,22 +25903,18 @@ __webpack_require__.r(__webpack_exports__);
       Object.values(this.fields.category_groups).forEach(function (group, key) {
         Object.values(group).forEach(function (category) {
           Object.values(category.type_list).forEach(function (type) {
-            if (parseInt(type.calculation) === 1) {
+            if (parseFloat(type.amount) > 0) {
               if (key === 0) {
-                total_micellaneous_cost += type.amount ? parseFloat(type.amount) : 0;
+                total_micellaneous_cost += parseFloat(type.amount);
               } else {
-                total_charge += type.amount ? parseFloat(type.amount) : 0;
+                total_charge += parseFloat(type.amount);
               }
 
-              grand_total += type.amount ? parseFloat(type.amount) : 0;
-            } else {
-              if (key === 0) {
-                total_micellaneous_cost -= type.amount ? parseFloat(type.amount) : 0;
-              } else {
-                total_charge -= type.amount ? parseFloat(type.amount) : 0;
-              }
+              grand_total += parseFloat(type.amount);
 
-              grand_total -= type.amount ? parseFloat(type.amount) : 0;
+              if (parseInt(type.calculation) === 2) {
+                grand_total -= parseFloat(type.amount);
+              }
             }
           });
         });
@@ -25995,25 +25990,19 @@ __webpack_require__.r(__webpack_exports__);
                 type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
                 type.calculation = bill_child ? bill_child.calculation : type.calculation;
 
-                if (parseInt(type.calculation) === 1) {
+                if (parseFloat(type.amount) > 0) {
                   if (key === 0) {
-                    total_micellaneous_cost += type.amount ? parseFloat(type.amount) : 0;
+                    total_micellaneous_cost += parseFloat(type.amount);
                   } else {
-                    total_charge += type.amount ? parseFloat(type.amount) : 0;
+                    total_charge += parseFloat(type.amount);
                   }
 
-                  grand_total += type.amount ? parseFloat(type.amount) : 0;
-                } else {
-                  if (key === 0) {
-                    total_micellaneous_cost -= type.amount ? parseFloat(type.amount) : 0;
-                  } else {
-                    total_charge -= type.amount ? parseFloat(type.amount) : 0;
-                  }
+                  grand_total += parseFloat(type.amount);
 
-                  grand_total -= type.amount ? parseFloat(type.amount) : 0;
+                  if (parseInt(type.calculation) === 2) {
+                    grand_total -= parseFloat(type.amount);
+                  }
                 }
-
-                console.log(type.type_id + ' = ' + (bill_child ? bill_child.type_id : '') + ' => ' + type.amount);
               });
             });
           });
@@ -26088,22 +26077,18 @@ __webpack_require__.r(__webpack_exports__);
             type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
             type.calculation = bill_child ? bill_child.calculation : type.calculation;
 
-            if (parseInt(type.calculation) === 1) {
+            if (parseFloat(type.amount) > 0) {
               if (key === 0) {
-                total_micellaneous_cost += type.amount ? parseFloat(type.amount) : 0;
+                total_micellaneous_cost += parseFloat(type.amount);
               } else {
-                total_charge += type.amount ? parseFloat(type.amount) : 0;
+                total_charge += parseFloat(type.amount);
               }
 
-              grand_total += type.amount ? parseFloat(type.amount) : 0;
-            } else {
-              if (key === 0) {
-                total_micellaneous_cost -= type.amount ? parseFloat(type.amount) : 0;
-              } else {
-                total_charge -= type.amount ? parseFloat(type.amount) : 0;
-              }
+              grand_total += parseFloat(type.amount);
 
-              grand_total -= type.amount ? parseFloat(type.amount) : 0;
+              if (parseInt(type.calculation) === 2) {
+                grand_total -= parseFloat(type.amount);
+              }
             }
           });
         });
@@ -142832,6 +142817,37 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
+      value: _vm.fields.bl_date,
+      expression: "fields.bl_date"
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "text",
+      id: "package_qty",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.bl_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "bl_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "import_master_id"
+    }
+  }, [_vm._v("BL Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
       value: _vm.fields["package"],
       expression: "fields.package"
     }],
@@ -142916,38 +142932,7 @@ var render = function render() {
     attrs: {
       "for": "import_master_id"
     }
-  }, [_vm._v("B/E NO.")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.bl_date,
-      expression: "fields.bl_date"
-    }],
-    staticClass: "form-control text-right",
-    attrs: {
-      type: "text",
-      id: "package_qty",
-      readonly: ""
-    },
-    domProps: {
-      value: _vm.fields.bl_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.fields, "bl_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "import_master_id"
-    }
-  }, [_vm._v("BL Date")])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("B/E NO.")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("table", {
     staticClass: "table table-bordered table-sm",
@@ -143340,7 +143325,8 @@ var render = function render() {
     staticClass: "modal-body"
   }, [_c("div", {
     staticStyle: {
-      width: "100%"
+      width: "65%",
+      margin: "0 auto"
     },
     attrs: {
       id: "printArea"
@@ -143428,11 +143414,11 @@ var render = function render() {
           staticStyle: {
             "text-align": "right"
           }
-        }, [_vm._v("TK")]), _vm._v(" "), _c("td", {
+        }, [parseInt(type.calculation) === 2 ? _c("span", [_vm._v("(Exc.) ")]) : _vm._e(), _vm._v("TK")]), _vm._v(" "), _c("td", {
           staticStyle: {
             "text-align": "right"
           }
-        }, [parseInt(type.calculation) === 2 ? _c("span", [_vm._v("-")]) : _vm._e(), _vm._v(_vm._s(parseFloat(type.amount).toFixed(2)) + "\n                                              ")])]);
+        }, [_vm._v("\n                                                  " + _vm._s(parseFloat(type.amount).toFixed(2)) + "\n                                              ")])]);
       })];
     }), _vm._v(" "), _c("tr", {
       key: i
@@ -156373,7 +156359,13 @@ var render = function render() {
     staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col"
-  }, [_c("p", [_vm._v(" " + _vm._s(_vm.item.code) + " ইং")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("তাং " + _vm._s(_vm.item.current_date) + " ইং")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("বরাবর")]), _vm._v(" "), _c("p", [_vm._v("সেক্রেটারী (বিজিএমইএ)")]), _vm._v(" "), _c("p", [_vm._v("বিজিএমইএ কমপে¬ক্স,")]), _vm._v(" "), _c("p", [_vm._v("৭/৭এ, সেক্টর-১৭, ব্লক-এইচ১,")]), _vm._v(" "), _c("p", [_vm._v("উত্তরা , ঢাকা-১২৩০।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(0), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("কাটিং এ্যাজ ইন্ডাস্ট্রিজ লিঃ, ১৬১২, দক্ষিন সালনা, ডাকঘর- সালনা বাজার, থানা- গাজীপুর সদর, গাজীপুর-১৭০২, বাংলাদেশ।ভ্যাট নিবন্ধন নং ০০০৪৪৯৫৯৯-০১০৩ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান। গত বছর(২০২১ সালে)  উক্ত প্রতিষ্ঠান সর্বমোট ১০,২১,৮৫০০.০০ মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ৮৪,১৪১,২৪৫.১৫ মাঃ ডলার, উক্ত আমদানীকৃত পন্যের মধ্যে ১০,২১,৮৫০০.০০ মিটার কাপড় ও অন্যান্য দ্রব্য ব্যবহার করে ৩৯৫,২৪২.৭৮ ডজন  পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য ৩৩,৩৮৭,১৮১.০০ মাঃ ডলার।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("সম্প্রতি আমরা আনু দ্রব্যাদি আমদানি করি, যাহার সরবরাহকারী প্রতিষ্ঠানের নামঃ " + _vm._s(_vm.item.sup_name) + ", ইনভয়েস নং " + _vm._s(_vm.item.invoice_no) + " তারিখ : " + _vm._s(_vm.item.invoice_date) + " ইং,  মাষ্টার এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.bl_no) + " এবং  হাউজ এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.hbl_no) + " তারিখ " + _vm._s(_vm.item.bl_date) + " ইং,  Export  Contract  No. " + _vm._s(_vm.item.sc_no_date) + "  এর মাধ্যমে (আনু দ্রব্যাদি) এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য " + _vm._s(_vm.item.total_value) + " মার্কিন ডলার । ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা হয়নি বা হবেনা।উক্ত আমদানীকৃত কাপড়/আনু দ্রব্যাদির ওজন " + _vm._s(_vm.item.weight) + " কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি তার যোগফল গত বছরে রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৩৩.৩৩ শতাংশ বা তার কম  ।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("বাণিজ্য মন্ত্রনালয় এসআরও নং ২৬২-আইন/৯৯, তারিখ ০১-০৯-১৯৯৯ মোতাবেক এই প্রত্যয়ন পত্র ইস্যু করার জন্য অনুরোধ করা হইল ।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("এতদসূত্রে উক্ত আমদানিকৃত আনু দ্রব্যাদি ছাড়দানের জন্য বিজিএমই এর সুপারিশ পত্র প্রদানের জন্য বিশেষভাবে অনুরোধ করা হইতেছে।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("ধন্যবাদান্তে,")])])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_vm._v(" " + _vm._s(_vm.item.code) + " ইং")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("তাং " + _vm._s(_vm.item.current_date) + " ইং")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("বরাবর")]), _vm._v(" "), _c("p", [_vm._v("সেক্রেটারী (বিজিএমইএ)")]), _vm._v(" "), _c("p", [_vm._v("বিজিএমইএ কমপে¬ক্স,")]), _vm._v(" "), _c("p", [_vm._v("৭/৭এ, সেক্টর-১৭, ব্লক-এইচ১,")]), _vm._v(" "), _c("p", [_vm._v("উত্তরা , ঢাকা-১২৩০।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless subject"
+  }, [_c("tbody", [_c("tr", [_vm._m(0), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "top"
+    }
+  }, [_c("b", [_vm._v("বিনামূল্যে\n                                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                                    কাপড়\n                                                                ")]) : _c("span", [_vm._v("\n                                                                    আনু দ্রব্যাদি\n                                                                ")]), _vm._v("\n                                                                আমদানি করার অনুমতি প্রসঙ্গে।")])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v(" এমবিএম গার্মেন্টস লিমিটেড, এম-১৯ এবং\n                                                এম-১৪, সেকশন-১৪, মিরপুর, ঢাকা-১২০৬,বাংলাদেশ।ভ্যাট নিবন্ধন নং\n                                                ০০০৪৫০২৯৫-০৪০১ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৮,৫৪৫,৫১০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ২৯,৮৯৬,১৭৬.০০ মাঃ ডলার,\n                                                উক্ত আমদানীকৃত পন্যের মধ্যে ৮,৫৪৫,৫১০ মিটার কাপড় ও অন্যান্য দ্রব্য\n                                                ব্যবহার করে ৪৭২,১৯৭.৯০ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার\n                                                রপ্তানী মূল্য ৪৪,৮৫৪,২৩৭.০০ মাঃ ডলার।\n                                            ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v(" কাটিং এ্যাজ ইন্ডাস্ট্রিজ লিঃ, ১৬১২,\n                                                দক্ষিন সালনা, ডাকঘর- সালনা বাজার, থানা- গাজীপুর সদর, গাজীপুর-১৭০২,\n                                                বাংলাদেশ।ভ্যাট নিবন্ধন নং ০০০৪৪৯৫৯৯-০১০৩ তাং-০১-০৭-২০১৯ ইং শতভাগ\n                                                রপ্তানীমূখী শিল্প প্রতিষ্ঠান। গত বছর(২০২২ সালে) উক্ত প্রতিষ্ঠান\n                                                সর্বমোট ১,৯৪,২৪,৬২০.০০ মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে\n                                                যাহার মূল্য ৭৩,৫৬৪,৬৬৬.০০ মাঃ ডলার, উক্ত আমদানীকৃত পন্যের মধ্যে\n                                                ১,৯৪,২৪,৬২০.০০ মিটার কাপড় ও অন্যান্য দ্রব্য ব্যবহার করে ৯১১,৯৫৩.৩৫\n                                                ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য ৯১,৯৮৭,৫৪৩.০০\n                                                মাঃ ডলার। ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("এবসোলিউট কোয়ালিটি ওয়্যার লিমিটেড, টেক\n                                                কাথোরা,ডাকঘর-সালনা বাজার, গাজীপুর সদর ,থানা-গাজীপুর-১৭০২ বাংলাদেশ।\n                                                ভ্যাট নিবন্ধন নং ০০০৪৫০৭৩৫-০১০৩ শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৩,৪৮,৭২৩.৮০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ১২,৪৫,৫৫৪.৫৮ মাঃ ডলার,\n                                                উক্ত আমদানীকৃত পন্যের মধ্যে ৩,৪৮,৭২৩.৮০ মিটার কাপড় ও অন্যান্য দ্রব্য\n                                                ব্যবহার করে ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার\n                                                রপ্তানী মূল্য ৩,৪২৭,৬২৭.০০ মাঃ ডলার।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("সম্প্রতি আমরা\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                আমদানি করি, যাহার সরবরাহকারী প্রতিষ্ঠানের\n                                                নামঃ " + _vm._s(_vm.item.sup_name) + ", ইনভয়েস নং " + _vm._s(_vm.item.invoice_no) + " তারিখ :\n                                                " + _vm._s(_vm.item.invoice_date) + " ইং, মাষ্টার এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.bl_no) + "\n                                                এবং\n                                                হাউজ এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.hbl_no) + " তারিখ " + _vm._s(_vm.item.bl_date) + " ইং,\n                                                Export Contract No. " + _vm._s(_vm.item.sc_no_date) + " এর মাধ্যমে (\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                )\n                                                এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য " + _vm._s(_vm.item.total_value) + "\n                                                মার্কিন ডলার । ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা হয়নি বা\n                                                হবেনা।উক্ত আমদানীকৃত কাপড়/আনু দ্রব্যাদির ওজন " + _vm._s(_vm.item.weight) + "\n                                                কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি তার যোগফল গত বছরে\n                                                রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৩৩.৩৩ শতাংশ বা তার কম ।\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("বাণিজ্য মন্ত্রনালয় এসআরও নং ২৬২-আইন/৯৯, তারিখ ০১-০৯-১৯৯৯ মোতাবেক এই\n                                                প্রত্যয়ন পত্র ইস্যু করার জন্য অনুরোধ করা হইল ।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("এতদসূত্রে উক্ত আমদানিকৃত\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                ছাড়দানের জন্য বিজিএমই এর\n                                                সুপারিশ পত্র প্রদানের জন্য বিশেষভাবে অনুরোধ করা হইতেছে।\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("ধন্যবাদান্তে,")])])]), _vm._v(" "), _c("div", {
     staticClass: "content-footer-part"
   }, [_c("div", {
     staticClass: "row bb-2",
@@ -156419,17 +156411,11 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("table", {
-    staticClass: "table table-borderless subject"
-  }, [_c("tbody", [_c("tr", [_c("td", {
+  return _c("td", {
     attrs: {
       width: "40px;padding:0;vertical-align: top;"
     }
-  }, [_c("b", [_vm._v("বিষয়:")])]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "vertical-align": "top"
-    }
-  }, [_c("b", [_vm._v("বিনামূল্যে আনু দ্রব্যাদি আমদানি করার অনুমতি প্রসঙ্গে।")])])])])]);
+  }, [_c("b", [_vm._v("বিষয়:")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -156534,26 +156520,10 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col"
   }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col"
-  }, [_c("div", {
-    staticStyle: {
-      "text-align": "right !important"
-    }
-  }, [_c("img", {
-    staticStyle: {
-      "max-height": "70px"
-    },
-    attrs: {
-      src: _vm.image_src,
-      alt: "Image Not Found"
-    }
-  })])])]), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col"
-  }, [_c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("REF#")]), _vm._v(" "), _c("p", [_vm._v(" বরাবর,")]), _vm._v(" "), _c("p", [_vm._v("ডেপুটি কমিশনার অব কাষ্টমস")]), _vm._v(" "), _c("p", [_vm._v("কাষ্টমস হাউজ,")]), _vm._v(" "), _c("p", [_vm._v("ঢাকা।")]), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v(" ১। এই মর্মে প্রত্যয়ন করা যাইতেছে যে,\n                                                এমবিএম গার্মেন্টস লিমিটেড, এম-১৯ এবং\n                                                এম-১৪, সেকশন-১৪, মিরপুর, ঢাকা-১২০৬,বাংলাদেশ, ভ্যাট নিবন্ধন নং-\n                                                ০০০৪৫০২৯৫-০৪০১ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৮,৫৪৫,৫১০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ২৯,৮৯৬,১৭৬.০০ মাঃ ডলার।\n                                            ")]) : _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v(" ১। এই মর্মে প্রত্যয়ন করা যাইতেছে\n                                                যে,\n                                                কাটিং এ্যাজ ইন্ডাস্ট্রিজ লিঃ,\n                                                ১৬১২, দক্ষিন\n                                                সালনা, ডাকঘর- সালনা বাজার, থানা- গাজীপুর সদর, গাজীপুর-১৭০২, বাংলাদেশ\n                                                ভ্যাট নিবন্ধন নং ০০০৪৪৯৫৯৯-০১০৩ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী\n                                                শিল্প প্রতিষ্ঠান।গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট\n                                                ১,৯৪,২৪,৬২০.০০\n                                                মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য\n                                                ৭৩,৫৬৪,৬৬৬.০০ মাঃ\n                                                ডলার।")]) : _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("১। এবসোলিউট কোয়ালিটি ওয়্যার লিমিটেড,\n                                                টেক কাথোরা,ডাকঘর-সালনা বাজার, গাজীপুর সদর ,থানা-গাজীপুর-১৭০২\n                                                বাংলাদেশ। ভ্যাট নিবন্ধন নং ০০০৪৫০৭৩৫-০১০৩ শতভাগ রপ্তানীমূখী শিল্প\n                                                প্রতিষ্ঠান। গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৩,৪৮,৭২৩.৮০\n                                                মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য\n                                                ১২,৪৫,৫৫৪.৫৮ মাঃ ডলার, উক্ত আমদানীকৃত পন্যের মধ্যে ৩,৪৮,৭২৩.৮০ মিটার\n                                                কাপড় ও অন্যান্য দ্রব্য ব্যবহার করে ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে\n                                                রপ্তানী করেছে, যাহার রপ্তানী মূল্য ৩,৪২৭,৬২৭.০০ মাঃ ডলার।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত পন্যের মধ্যে ৮,৫৪৫,৫১০\n                                                মিটার কাপড় ও অন্যান্য\n                                                দ্রব্য ব্যবহার করে ৪৭২,১৯৭.৯০ ডজন পোষাক তৈরী করে রপ্তানী করেছে,\n                                                যাহার রপ্তানী মূল্য ৪৪,৮৫৪,২৩৭.০০ মাঃ ডলার। ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত ১,৯৪,২৪,৬২০.০০ মিটার\n                                                কাপড় ও অন্যান্য দ্রব্যাদি\n                                                ব্যবহার করে\n                                                ৯১১,৯৫৩.৩৫ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য\n                                                ৯১,৯৮৭,৫৪৩.০০ মাঃ ডলার ।")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত ৩,৪৮,৭২৩.৮০ মিটার কাপড়\n                                                ও অন্যান্য দ্রব্যাদি ব্যবহার করে\n                                                ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য\n                                                ৩,৪২৭,৬২৭.০০ মাঃ ডলার ।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("৩। সরবরাহকারী প্রতিষ্ঠানঃ " + _vm._s(_vm.item.sup_name) + ", প্রতিষ্ঠান কর্তৃপক্ষ\n                                                ইনভয়েস নং " + _vm._s(_vm.item.invoice_no) + " তারিখ : " + _vm._s(_vm.item.invoice_date) + " ইং,\n                                                মাষ্টার এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.bl_no) + " এবং হাউজ এয়ার ওয়ে বিল\n                                                নং-" + _vm._s(_vm.item.hbl_no) + " তারিখ " + _vm._s(_vm.item.bl_date) + " ইং,এর মাধ্যমে (আনু\n                                                দ্রব্যাদি)এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য\n                                                " + _vm._s(_vm.item.total_value) + " মার্কিন ডলার । যাহার Export Contract No.\n                                                " + _vm._s(_vm.item.sc_no_date) + " ইং এবং ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা\n                                                হয়নি বা হবেনা।উক্ত আমদানীকৃত কাপড়/ আনু দ্রব্যাদির ওজন\n                                                " + _vm._s(_vm.item.weight) + " কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি\n                                                তার যোগফল গত বছরে রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৩৩.৩৩ শতাংশ বা\n                                                তার কম।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("বানিজ্য মন্ত্রনালয়ের এস আর ও নং-২৬২ আইন/৯৯ তারিখঃ০১-০৯-১৯৯৯ মোতাবেগ\n                                                এই প্রত্যয়ন পত্র ইস্যু করা হইল।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("ধন্যবাদান্তে,")])])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("REF#")]), _vm._v(" "), _c("p", [_vm._v(" বরাবর,")]), _vm._v(" "), _c("p", [_vm._v("ডেপুটি কমিশনার অব কাষ্টমস")]), _vm._v(" "), _c("p", [_vm._v("কাষ্টমস হাউজ,")]), _vm._v(" "), _vm.item.shipping_mode_name == "Air" ? _c("p", [_vm._v("ঢাকা।")]) : _vm._e(), _vm._v(" "), _vm.item.shipping_mode_name == "Sea/Ship" ? _c("p", [_vm._v("চট্রগ্রাম।")]) : _vm._e(), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v(" ১। এই মর্মে প্রত্যয়ন করা যাইতেছে যে,\n                                                এমবিএম গার্মেন্টস লিমিটেড, এম-১৯ এবং\n                                                এম-১৪, সেকশন-১৪, মিরপুর, ঢাকা-১২০৬,বাংলাদেশ, ভ্যাট নিবন্ধন নং-\n                                                ০০০৪৫০২৯৫-০৪০১ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৮,৫৪৫,৫১০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ২৯,৮৯৬,১৭৬.০০ মাঃ ডলার।\n                                            ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v(" ১। এই মর্মে প্রত্যয়ন করা যাইতেছে\n                                                যে,\n                                                কাটিং এ্যাজ ইন্ডাস্ট্রিজ লিঃ,\n                                                ১৬১২, দক্ষিন\n                                                সালনা, ডাকঘর- সালনা বাজার, থানা- গাজীপুর সদর, গাজীপুর-১৭০২, বাংলাদেশ\n                                                ভ্যাট নিবন্ধন নং ০০০৪৪৯৫৯৯-০১০৩ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী\n                                                শিল্প প্রতিষ্ঠান।গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট\n                                                ১,৯৪,২৪,৬২০.০০\n                                                মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য\n                                                ৭৩,৫৬৪,৬৬৬.০০ মাঃ\n                                                ডলার।")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("১। এবসোলিউট কোয়ালিটি ওয়্যার লিমিটেড,\n                                                টেক কাথোরা,ডাকঘর-সালনা বাজার, গাজীপুর সদর ,থানা-গাজীপুর-১৭০২\n                                                বাংলাদেশ। ভ্যাট নিবন্ধন নং ০০০৪৫০৭৩৫-০১০৩ শতভাগ রপ্তানীমূখী শিল্প\n                                                প্রতিষ্ঠান। গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৩,৪৮,৭২৩.৮০\n                                                মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য\n                                                ১২,৪৫,৫৫৪.৫৮ মাঃ ডলার, উক্ত আমদানীকৃত পন্যের মধ্যে ৩,৪৮,৭২৩.৮০ মিটার\n                                                কাপড় ও অন্যান্য দ্রব্য ব্যবহার করে ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে\n                                                রপ্তানী করেছে, যাহার রপ্তানী মূল্য ৩,৪২৭,৬২৭.০০ মাঃ ডলার।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত পন্যের মধ্যে ৮,৫৪৫,৫১০\n                                                মিটার কাপড় ও অন্যান্য\n                                                দ্রব্য ব্যবহার করে ৪৭২,১৯৭.৯০ ডজন পোষাক তৈরী করে রপ্তানী করেছে,\n                                                যাহার রপ্তানী মূল্য ৪৪,৮৫৪,২৩৭.০০ মাঃ ডলার। ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত ১,৯৪,২৪,৬২০.০০ মিটার\n                                                কাপড় ও অন্যান্য দ্রব্যাদি\n                                                ব্যবহার করে\n                                                ৯১১,৯৫৩.৩৫ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য\n                                                ৯১,৯৮৭,৫৪৩.০০ মাঃ ডলার ।")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত ৩,৪৮,৭২৩.৮০ মিটার কাপড়\n                                                ও অন্যান্য দ্রব্যাদি ব্যবহার করে\n                                                ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য\n                                                ৩,৪২৭,৬২৭.০০ মাঃ ডলার ।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("৩। সরবরাহকারী প্রতিষ্ঠানঃ " + _vm._s(_vm.item.sup_name) + ", প্রতিষ্ঠান কর্তৃপক্ষ\n                                                ইনভয়েস নং " + _vm._s(_vm.item.invoice_no) + " তারিখ : " + _vm._s(_vm.item.invoice_date) + " ইং,\n                                                মাষ্টার এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.bl_no) + " এবং হাউজ এয়ার ওয়ে বিল\n                                                নং-" + _vm._s(_vm.item.hbl_no) + " তারিখ " + _vm._s(_vm.item.bl_date) + " ইং,এর মাধ্যমে (\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                )এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য\n                                                " + _vm._s(_vm.item.total_value) + " মার্কিন ডলার । যাহার Export Contract No.\n                                                " + _vm._s(_vm.item.sc_no_date) + " ইং এবং ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা\n                                                হয়নি বা হবেনা।উক্ত আমদানীকৃত কাপড়/ আনু দ্রব্যাদির ওজন\n                                                " + _vm._s(_vm.item.weight) + " কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি\n                                                তার যোগফল গত বছরে রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৩৩.৩৩ শতাংশ বা\n                                                তার কম।\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("বানিজ্য মন্ত্রনালয়ের এস আর ও নং-২৬২ আইন/৯৯ তারিখঃ০১-০৯-১৯৯৯ মোতাবেগ\n                                                এই প্রত্যয়ন পত্র ইস্যু করা হইল।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("ধন্যবাদান্তে,")])])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -321998,7 +321968,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.p[data-v-d2e3d9d0]{\n   text-align: justify !important;\n}\n.bt-1[data-v-d2e3d9d0] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-d2e3d9d0] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-d2e3d9d0] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-d2e3d9d0] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-d2e3d9d0] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-d2e3d9d0] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-d2e3d9d0] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-d2e3d9d0] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-d2e3d9d0] {\n    font-size: 12px;\n}\ntable.subject td[data-v-d2e3d9d0]{padding: 0px !important;}\n", ""]);
+exports.push([module.i, "\n.p[data-v-d2e3d9d0] {\r\n    text-align: justify !important;\n}\n.bt-1[data-v-d2e3d9d0] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-d2e3d9d0] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-d2e3d9d0] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-d2e3d9d0] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-d2e3d9d0] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-d2e3d9d0] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-d2e3d9d0] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-d2e3d9d0] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit;\r\n    /* [1] */\r\n    z-index: 1055;\r\n    /* [2] */\n}\nspan[data-v-d2e3d9d0] {\r\n    font-size: 12px;\n}\ntable.subject td[data-v-d2e3d9d0] {\r\n    padding: 0px !important;\n}\r\n", ""]);
 
 // exports
 

@@ -61,53 +61,62 @@
                                     </tr>
                                 </tbody>
                             </table>
-                             <table class="table table-borderless c-table" id="invoice_table" width="100%">
+                             <table class="table table-bordered c-table" id="invoice_table" width="100%">
                                 <tbody>
                                     <tr>
-                                        <td><b style="font-size: 13px;">B/E No. : {{ item.bill_no }}</b></td>
-                                        <td style="text-align:center;"><b style="font-size: 13px;">File No. : {{ item.file_no }}</b></td>
-                                        <td style="text-align:center;"><b style="font-size: 13px;">{{ item.package }} Ctns</b></td>
-                                        <td style="text-align:right;"><b style="font-size: 13px;">INV Value US $: </b>{{ item.pkg_value }}</td>
+                                        <td width="9%" style="border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">File No.</b></td>
+                                        <td width="42%" style="border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">: {{ item.file_no }}</b></td>
+                                        <td width="30%" style="text-align:right;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">BL No.:</b></td>
+                                        <td width="20%" style="text-align:right;border-bottom: 1px solid white;border-left: 1px solid white;"><b style="font-size: 13px;">{{ item.bl_no }}</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-top: 1px solid white;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">B/E No.</b></td>
+                                        <td style="border-top: 1px solid white;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">: {{ item.bill_no }}</b></td>
+                                        <td style="text-align:right;border-top: 1px solid white;border-bottom: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">Cartons:</b></td>
+                                        <td style="text-align:right;border-top: 1px solid white;border-bottom: 1px solid white;border-left: 1px solid white;"><b style="font-size: 13px;">{{ item.package }}</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">Date</b></td>
+                                        <td style="border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">: {{ item.bill_date }}</b></td>
+                                        <td style="text-align:right;border-top: 1px solid white;border-right: 1px solid white;"><b style="font-size: 13px;">INV Value:</b></td>
+                                        <td style="text-align:right;border-top: 1px solid white;border-left: 1px solid white;"><b style="font-size: 13px;">$ {{ item.pkg_value }}</b></td>
                                     </tr>
                                 </tbody>
                             </table>
                             </br>
-                             <table class="table table-borderless c-table" id="invoice_table" width="100%">
+                             <table class="table table-bordered c-table" id="invoice_table" width="100%">
                                 <tbody>
                                     <tr>
-                                        <td colspan="3"><b style="font-size: 16px;">Micellaneous</b></td>
+                                        <td colspan="3" style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;"><b style="font-size: 16px;">Micellaneous</b></td>
                                     </tr>
                                     <template v-for="(group,i) in groups">
                                         <template v-for="(category,j) in group">
                                             <tr :key="i+'_'+j">
-                                                <td style="font-weight:bold;" colspan="3"><span v-if="i === 0">{{ alphabets[j] }}) </span>{{ category.cat_name }}</td>
+                                                <td style="font-weight:bold;border-bottom:1px solid white;" colspan="3"><span v-if="i === 0">{{ alphabets[j] }}) </span>{{ category.cat_name }}</td>
                                             </tr>
                                             <tr v-for="(type,k) in category.type_list" :key="i+'_'+j+'_'+k">
-                                                <td>{{ k+1 }}. {{ type.type_name }}</td>
-                                                <td  style="text-align:right;" ><span v-if="parseInt(type.calculation) === 2">(Exc.) </span>TK</td>
-                                                <td  style="text-align:right;">
+                                                <td style="border-bottom:1px solid white;border-right:1px solid white;">{{ k+1 }}. {{ type.type_name }} </td>
+                                                <td style="text-align:right;border-bottom:1px solid white;border-left:1px solid white;border-right:1px solid white;" ><span v-if="parseInt(type.calculation) === 2">(Exc.) </span>TK</td>
+                                                <td style="text-align:right;border-bottom:1px solid white;border-left:1px solid white;">
                                                     {{parseFloat(type.amount).toFixed(2)}}
                                                 </td>
                                             </tr>
                                         </template>
                                         <tr :key="i">
-                                            <td  style="text-align:right;" ><b style="font-size: 14px;">SUB TOTAL</b></td>
-                                            <td  style="text-align:right;" ><b style="font-size: 14px;">TK</b></td>
-                                            <td  style="text-align:right;" v-if="i === 0" ><b style="font-size: 14px;">{{ total_micellaneous_cost }}</b></td>
-                                            <td  style="text-align:right;" v-if="i === 1" ><b style="font-size: 14px;">{{ total_charge }}</b></td>
+                                            <td  style="text-align:right;border-right:1px solid white;" ><b style="font-size: 14px;">SUB TOTAL</b></td>
+                                            <td  style="text-align:right;border-left:1px solid white;border-right:1px solid white;" ><b style="font-size: 14px;">TK</b></td>
+                                            <td  style="text-align:right;border-left:1px solid white;" v-if="i === 0" ><b style="font-size: 14px;">{{ total_micellaneous_cost }}</b></td>
+                                            <td  style="text-align:right;border-left:1px solid white;" v-if="i === 1" ><b style="font-size: 14px;">{{ total_charge }}</b></td>
                                         </tr>
                                     </template>
 
-
+                                    <tr>
+                                        <td  style="text-align:right;border-right:1px solid white;"><b style="font-size: 14px;">GRAND TOTAL</b></td>
+                                        <td  style="text-align:right;border-left:1px solid white;border-right:1px solid white;"><b style="font-size: 14px;">TK</b></td>
+                                        <td  style="text-align:right;border-left:1px solid white;"><b style="font-size: 14px;">{{ grand_total }}</b></td>
+                                    </tr>
 
                                 </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <td  style="text-align:right;"><b style="font-size: 14px;">GRAND TOTAL</b></td>
-                                        <td  style="text-align:right;"><b style="font-size: 14px;">TK</b></td>
-                                        <td  style="text-align:right;"><b style="font-size: 14px;">{{ grand_total }}</b></td>
-                                    </tr>
-                                </tfoot>
                             </table>
                         </div>
 

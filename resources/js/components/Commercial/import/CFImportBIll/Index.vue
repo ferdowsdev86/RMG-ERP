@@ -188,7 +188,7 @@
                                                         <label for="import_master_id" >B/E NO.</label>
                                                     </div>
                                                 </div>
-                                               
+
                                             </div>
                                         </div>
                                         <div class="col-md-12">
@@ -540,7 +540,7 @@ export default {
                                 grand_total -= parseFloat(type.amount);
                             }
                         }
-                        
+
                     });
                 });
             });
@@ -567,15 +567,14 @@ export default {
                 .post("/commercial/import/cf_import_bill", this.fields)
                 .then((res) => {
                     if (res.data.type === 'success') {
-                        if(this.fields.id)
+                        if(this.modalType === 'Add')
                         {
+                            location.reload();
+                        }else{
                             let bill = res.data.value;
                             this.filteredData[this.index].id = bill.id;
                             this.filteredData[this.index].bill_no = bill.bill_no;
                             this.filteredData[this.index].grand_total = bill.grand_total;
-                            
-                        }else{
-                            this.filteredData.unshift(res.data.value);
                         }
                         this.dialog = false;
                     }
@@ -638,7 +637,7 @@ export default {
                                             grand_total -= parseFloat(type.amount);
                                         }
                                     }
-                                    
+
                                 });
                             });
                         });

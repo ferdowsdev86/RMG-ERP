@@ -271,4 +271,10 @@ class TestController extends Controller
         }
         dd($d);
     }
+
+    public function sellingFObUpdate()
+    {
+        $order = DB::table('mr_order_entry as o')
+            ->select('o.order_id', 'o.mr_buyer_b_id', 'c.agent_fob');
+    }
 }

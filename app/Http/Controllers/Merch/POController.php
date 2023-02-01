@@ -362,6 +362,8 @@ class POController extends Controller
                 );
             }
 
+            $orderOtherCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting($input["order_id"]);
+
             $polist = PurchaseOrder::getPOListOrderIdWise(
                 $input["order_id"],
                 [
@@ -413,7 +415,8 @@ class POController extends Controller
                     "getColor",
                     "getCountry",
                     "getBuyer",
-                    "getPort"
+                    "getPort",
+                    "orderOtherCosting"
                 )
             );
         } catch (\Exception $e) {
@@ -448,9 +451,10 @@ class POController extends Controller
             $orderOtherCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting(
                 $input["order_id"]
             );
+            // dd($request->all());
             // PO create
             $input["country_fob"] = $orderOtherCosting->agent_fob;
-            $input["selling_fob"] = $orderOtherCosting->agent_fob;
+            $input["selling_fob"] = $input["selling_fob"];
             $input["mr_order_entry_order_id"] = $input["order_id"];
             $input['entry_status'] = 0;
             $input["created_by"] = auth()->user()->id;

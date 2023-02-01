@@ -579,8 +579,7 @@ export default {
                         this.dialog = false;
                     }
                     $.notify(res.data.message,res.data.type);
-                })
-                .catch((err) => {
+                }).catch((err) => {
                     console.log(err);
                 });
             }

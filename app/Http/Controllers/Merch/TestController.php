@@ -12,7 +12,7 @@ class TestController extends Controller
 {
     public function check()
     {
-        return $this->check_res_id_and_update();
+        return $this->sellingFObUpdate();
         // return $this->orderPoQtyCheck();
         // $this->update_bom_id_booking();
         // $data = $this->garment_qty_update();

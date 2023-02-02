@@ -71,6 +71,7 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 	Route::get('season', 'StyleController@seasonList');
 	Route::get('wash', 'StyleController@washList');
 	Route::get('fetchsizegroup/{buyerid}/{p_type}', 'StyleController@fetchSizeGroup');
+	Route::get('fetchStyleSizeData/{style_id}', 'StyleController@fetchStyleSizeData');
 	Route::post('fetchwashgroup', 'StyleController@fetchWashGroup');
 	Route::get('sizegroup', 'StyleController@sizegroupList');
 	Route::get('buyerlist', 'StyleController@buyerList');

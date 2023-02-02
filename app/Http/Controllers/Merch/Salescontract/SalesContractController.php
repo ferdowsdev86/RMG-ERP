@@ -2902,7 +2902,7 @@ class SalesContractController extends Controller
             
             $colorList = material_color_by_id();
             $po_list = array_column($sales_order_info->toArray(), "po_info");
-            $po_list = array_filter($po_list, fn ($value) => $value !== "[]");
+           
             $po_info = [];
             $pData = [];
 
@@ -2923,7 +2923,7 @@ class SalesContractController extends Controller
                 }
              }
 
-            $sales_order_info = collect($sales_order_info)->where('po_info','!=' ,'[]')->all();
+          
             $sales_order_info = collect($sales_order_info)->map(function ($q) 
             {
                 $item_description_info = DB::table("mr_order_bom_costing_booking")

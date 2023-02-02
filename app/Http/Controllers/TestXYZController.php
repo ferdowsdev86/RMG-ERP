@@ -5046,7 +5046,7 @@ class TestXYZController extends Controller
             ->select('b.as_id', 'b.associate_id', 'b.as_name', 'b.as_designation_id', 'b.as_unit_id', 'b.as_department_id', 'ben.ben_id', 'ben.ben_current_salary as gross', 'ben.ben_basic', 'ben.ben_cash_amount as cash', 'ben.ben_bank_amount as bank', 'ben.ben_tds_amount as before_tds', 'ben.bank_no', 'ben.bank_name')
             ->leftJoin('hr_benefits as ben', 'b.associate_id', 'ben.ben_as_id')
             ->where('b.as_ot', 0)
-            // ->where('b.as_name', 'like', '%arman%')
+            // ->where('b.associate_id', 'like', '%92A010001B%')
             ->where('ben.ben_bank_amount', '>', 0)
             ->where('b.as_status', 1)
             ->get();
@@ -5055,7 +5055,7 @@ class TestXYZController extends Controller
             $emp->designation = $designation[$emp->as_designation_id]['hr_designation_name']??'';
             $emp->department = $department[$emp->as_department_id]['hr_department_name']??'';
             $emp->unit = $unit[$emp->as_unit_id]['hr_unit_short_name']??'';
-            if(!in_array($emp->designation, ['DEPUTY MANAGING DIRECTOR', 'CHIEF EXECUTIVE OFFICER', 'VICE PRESIDENT'])){
+            if(!in_array($emp->designation, ['DEPUTY MANAGING DIRECTOR', 'CHIEF EXECUTIVE OFFICER', 'VICE PRESIDENT', 'CHIEF OPERATING OFFICER'])){
                 $data[] = employee_benefit_calculate($emp);
             }
         }
@@ -5077,6 +5077,7 @@ class TestXYZController extends Controller
                 'after_bank' => $emp->ben_bank_amount,
                 'after_cash' => $emp->ben_cash_amount,
                 'after_tds' => $emp->tds,
+                'totalTaxBeforeInvs' => $emp->totalTaxBeforeInvs??0,
                 'after_percent' => $emp->after_percent,
                 'yearly_basic' => $emp->yearly_basic,
                 'yearly_bonus' => $emp->yearly_bonus,

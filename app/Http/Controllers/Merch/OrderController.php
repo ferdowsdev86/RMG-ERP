@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Cache;
 use Response;
 use Yajra\DataTables\DataTables;
 use PDF;
+use App\Models\Merch\MrOrderSizeQty;
 
 class OrderController extends Controller
 {
@@ -109,7 +110,14 @@ class OrderController extends Controller
             //       $reservation->balance = $reservation->res_quantity - $orderQty;
             //       // dd($reservation);
             //   }
-
+            $styleSizeGroup = DB::table('mr_stl_size_group as a')->leftJoin('mr_product_size as b',
+                'a.mr_product_size_group_id',
+                'b.mr_product_size_group_id'
+            )->where('a.mr_style_stl_id', $request->stl_id)->select('b.*')->get();
+            $styleSizeGroupFound = 'found';
+            if($styleSizeGroup->count()==0){
+                $styleSizeGroupFound = 'not_found';
+            }
             return view(
                 "merch.order.create",
                 compact(
@@ -118,7 +126,9 @@ class OrderController extends Controller
                     "productType",
                     "brand",
                     "unitList",
-                    "buyerList"
+                    "buyerList",
+                    "styleSizeGroup",
+                    "styleSizeGroupFound"
                 )
             );
         }
@@ -135,10 +145,8 @@ class OrderController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
-        //    dd($input);
         $data["type"] = "error";
         $data["stl_size_group"] = "";
-
         $input["created_by"] = auth()->user()->id;
         if (!isset($input["hr_unit_id"])) {
             $input["hr_unit_id"] = $input["unit_id"];
@@ -290,6 +298,22 @@ class OrderController extends Controller
             if(config('app.env') != 'local'){
                 $this->orderOrcStore($request->mr_style_stl_id, $orderId);
             }
+            if (isset($input['order_type']) && $input['order_type'] == '2') {
+                $mr_order_size_qty =[];
+                foreach ($input['size_qty'] as $sKey => $sValue) {
+                    if (!isset($sValue) || $sValue == '0') {
+                        continue;
+                    }
+                    $mr_order_size_qty[]=[
+                        'order_id' => $orderId,
+                        'mr_product_size_id' => $sKey,
+                        'quantity' => $sValue,
+                    ];
+                }
+                if(!empty($mr_order_size_qty)){
+                    DB::table('mr_order_size_qty')->insert($mr_order_size_qty);
+                }
+            }
             $data['message'] = "Order Entry Successfully.";
             $data['type'] = 'success';
             $data['url'] = url("/merch/orders?view=$orderId");
@@ -338,10 +362,10 @@ class OrderController extends Controller
                     $q = collect($item)->toArray();
                     $q["mcat_id"] =
                         $materialCategory[$q["mr_material_category_mcat_id"]]
-                            ->mcat_id ?? "0";
+                        ->mcat_id ?? "0";
                     $q["mcat_name"] =
                         $materialCategory[$q["mr_material_category_mcat_id"]]
-                            ->mcat_name ?? "";
+                        ->mcat_name ?? "";
 
                     $q["item_name"] =
                         $catItem[$q["mr_cat_item_id"]]->item_name ?? "";
@@ -351,7 +375,7 @@ class OrderController extends Controller
                         $catItem[$q["mr_cat_item_id"]]->dependent_on ?? "";
                     $q["mr_material_sub_cat_id"] =
                         $catItem[$q["mr_cat_item_id"]]
-                            ->mr_material_sub_cat_id ?? "";
+                        ->mr_material_sub_cat_id ?? "";
                     $q["description"] =
                         $catItem[$q["mr_cat_item_id"]]->description ?? "";
                     $q["tab_index"] =
@@ -480,6 +504,19 @@ class OrderController extends Controller
                 ($getRes->res_quantity ?? 0) - $getOrd->sum + $order->order_qty;
             $poQty = PurchaseOrder::getPoOrderSumQtyOrderIdWise($id);
             $poQty = $poQty ?? 0;
+            $styleSizeGroup = DB::table('mr_stl_size_group as a')
+            ->leftJoin(
+                'mr_product_size as b',
+                'a.mr_product_size_group_id',
+                'b.mr_product_size_group_id'
+            )->where('a.mr_style_stl_id', $order->mr_style_stl_id)
+            ->select('b.*')->get();
+            $mr_order_size_qty = DB::table('mr_order_size_qty')->where('order_id', $id)->get()->keyBy('mr_product_size_id')->toArray();
+            collect($styleSizeGroup)->map(function ($q) use ($mr_order_size_qty) {
+                $q->quantity = $mr_order_size_qty[$q->id]->quantity ?? null;
+                $q->mr_order_size_qty_id = $mr_order_size_qty[$q->id]->id ?? null;
+                return $q;
+            });
 
             return view(
                 "merch.order.edit",
@@ -490,7 +527,8 @@ class OrderController extends Controller
                     "poQty",
                     "resQty",
                     "seasonList",
-                    "unitList"
+                    "unitList",
+                    "styleSizeGroup"
                 )
             );
         } catch (\Exception $e) {
@@ -536,7 +574,7 @@ class OrderController extends Controller
                 'res_year' => $input['order_year'],
                 // 'prd_type_id' => $ordId->style->prd_type_id,
             ])->first();
-                // dd($reservation);
+            // dd($reservation);
             $ordId->update([
                 "order_month" => $input["order_month"],
                 "res_id" => $reservation->id,
@@ -556,12 +594,10 @@ class OrderController extends Controller
             $this->logFileWrite("Order Data Updated", $ordId->order_id);
 
 
-            if($order_qty_changed = true)
-            {
+            if ($order_qty_changed = true) {
 
-                $order_bom_costings = DB::table('mr_order_bom_costing_booking')->where(['order_id'=>$request->order_id])->get();
-                if(!$order_bom_costings->isEmpty())
-                {
+                $order_bom_costings = DB::table('mr_order_bom_costing_booking')->where(['order_id' => $request->order_id])->get();
+                if (!$order_bom_costings->isEmpty()) {
                     foreach ($order_bom_costings as $key => $costing) {
                         DB::table("mr_order_bom_costing_booking")
                             ->where("id", $costing->id)
@@ -585,25 +621,20 @@ class OrderController extends Controller
                             ]);
                     }
 
-                    if($request->order_qty > $old_qty)
-                    {
+                    if ($request->order_qty > $old_qty) {
                         $mr_bookings = DB::table('mr_booking as mb')
-                        ->leftJoin('mr_booking_masters as mbm','mb.mr_booking_id','mbm.mr_booking_id')
-                        ->select('mb.id','mb.mr_booking_id')
-                        ->where([['mb.order_id',$ordId->order_id],['mb.booking_type','order_costing'],['mbm.category','Assort']])
-                        ->whereIn('mb.mr_order_bom_costing_booking_id',collect($order_bom_costings)->pluck('id')->all())
-                        ->get();
+                            ->leftJoin('mr_booking_masters as mbm', 'mb.mr_booking_id', 'mbm.mr_booking_id')
+                            ->select('mb.id', 'mb.mr_booking_id')
+                            ->where([['mb.order_id', $ordId->order_id], ['mb.booking_type', 'order_costing'], ['mbm.category', 'Assort']])
+                            ->whereIn('mb.mr_order_bom_costing_booking_id', collect($order_bom_costings)->pluck('id')->all())
+                            ->get();
 
-                        if(!$mr_bookings->isEmpty())
-                        {
+                        if (!$mr_bookings->isEmpty()) {
                             $mr_booking_ids = collect($mr_bookings)->pluck('mr_booking_id')->unique()->all();
-                            DB::table('mr_booking')->whereIn('mr_booking_id',$mr_booking_ids)->update(['booking_status'=>3]);
-                            DB::table('mr_booking_masters')->whereIn('mr_booking_id',$mr_booking_ids)->update(['booking_status'=>3]);
+                            DB::table('mr_booking')->whereIn('mr_booking_id', $mr_booking_ids)->update(['booking_status' => 3]);
+                            DB::table('mr_booking_masters')->whereIn('mr_booking_id', $mr_booking_ids)->update(['booking_status' => 3]);
                         }
-
                     }
-
-
                 }
             }
 
@@ -677,12 +708,12 @@ class OrderController extends Controller
 
                     $planner_mail_data = [
                         "mail_subject" =>
-                            "Buyer " .
+                        "Buyer " .
                             $mail_notification_data["buyer"] .
                             " Order Unit Change Approval Notification - " .
                             $mail_notification_data["order_code"],
                         "mail_body" =>
-                            'This is to inform you that Order No. <b>"' .
+                        'This is to inform you that Order No. <b>"' .
                             $mail_notification_data["order_code"] .
                             '"</b> of the buyer
                     <b>' .
@@ -733,12 +764,31 @@ class OrderController extends Controller
             // $data['message'] = "Order Updated Successfully!";
 
             $data["url"] = url()->previous();
-            
+
             if(config('app.env') != 'local'){
                 $this->orderOrcStore($ordId->mr_style_stl_id, $ordId->order_id);
             }
-           
-
+            if (isset($input['order_type']) && $input['order_type'] == '2') {
+                $mr_order_size_qty_ids = DB::table('mr_order_size_qty')->where('order_id', $ordId->order_id)->pluck('id');
+                $new_mr_order_size_qty_ids = [];
+                foreach ($input['size_qty'] as $sKey => $sValue) {
+                    if (!isset($sValue) || $sValue == '0') {
+                        continue;
+                    }
+                    $MrOrderSizeQty = MrOrderSizeQty::updateOrCreate(
+                            ['mr_product_size_id' => $sKey, 'order_id' => $ordId->order_id],
+                            [
+                                'mr_product_size_id' => $sKey,
+                                'quantity' => $sValue,
+                            ]
+                        );
+                    $new_mr_order_size_qty_ids[] = $MrOrderSizeQty->id;
+                }
+                $removed_mr_order_size_qty_ids = array_diff($mr_order_size_qty_ids->toArray(), $new_mr_order_size_qty_ids);
+                DB::table('mr_order_size_qty')->whereIn('id', $removed_mr_order_size_qty_ids)->delete();
+            }else{
+                DB::table('mr_order_size_qty')->where('order_id', $ordId->order_id)->delete();
+            }
             DB::commit();
             $data["type"] = "success";
             return response()->json($data);
@@ -779,10 +829,10 @@ class OrderController extends Controller
         $order_quick_view = auth()->user()->can("Order Quick View");
         $order_costing = auth()->user()->can("Order Costing");
         $place_to_po = auth()->user()->can("Place To PO");
-        $order_bom_view = auth()->user()->can("Order BOM View");        
+        $order_bom_view = auth()->user()->can("Order BOM View");
         $po_list = auth()->user()->can("PO List");
         $booking_report = auth()->user()->can("Booking Report");
-        
+
 
         $data = OrderEntry::getOrderListDelieryWithStyleResIdWise();
 
@@ -908,28 +958,28 @@ class OrderController extends Controller
             })
 
             ->addColumn("action", function ($data) use (
-            $orderPoQty,
-            $edit_order,
-            $order_to_po,
-            $bom_generate,
-            $order_view,
-            $costing_view,
-            $order_copy,
-            $unlock_order,
-            $order_quick_view,
-            $order_costing,
-            $place_to_po,
-            $order_bom_view,
-            $po_list,
-            $booking_report) {
+                $orderPoQty,
+                $edit_order,
+                $order_to_po,
+                $bom_generate,
+                $order_view,
+                $costing_view,
+                $order_copy,
+                $unlock_order,
+                $order_quick_view,
+                $order_costing,
+                $place_to_po,
+                $order_bom_view,
+                $po_list,
+                $booking_report
+            ) {
                 $totalPoQty = $orderPoQty[$data->order_id] ?? 0;
                 $return = "<center>
                              <div class=\"btn-group\">
                             <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\">
                             <i class=\"las la-cog icon-action action-icon-group\"></i>
                             </a><div class=\"dropdown-menu text-center\">";
-                if (($data->unit_change_status != 1) && $edit_order)
-                 {
+                if (($data->unit_change_status != 1) && $edit_order) {
 
                     $return .= "<a href='#' class=\"dropdown-item btn-dropdown-icon btn btn-sm btn-secondary add-new\"
                         data-type=\"Order Edit\"
@@ -946,11 +996,10 @@ class OrderController extends Controller
                     $data->bom_status == 1 ? "btn-primary" : "btn-warning";
                 $costingStyle =
                     $data->costing_status == 1
-                        ? "color: #0ed3fe;"
-                        : "color: #fda363;";
+                    ? "color: #0ed3fe;"
+                    : "color: #fda363;";
 
-                if ($order_costing) 
-                {
+                if ($order_costing) {
                     $return .=
                         '<a href="' .
                         url("merch/order-costing/" . $data->order_id) .
@@ -964,8 +1013,7 @@ class OrderController extends Controller
                 </a>';
                 }
 
-                if (($data->bom_status == 1) && ($data->costing_status == 1) && $order_to_po)
-                 {
+                if (($data->bom_status == 1) && ($data->costing_status == 1) && $order_to_po) {
                     $return .=
                         "<a href='" .
                         url("merch/po-order?order_id=$data->order_id") .
@@ -979,8 +1027,7 @@ class OrderController extends Controller
                               </a>";
                 }
 
-                if ($bom_generate)
-                 {
+                if ($bom_generate) {
                     $return .=
                         '<a href="' .
                         url("merch/order/orderSingleview/" . $data->order_id) .
@@ -1003,8 +1050,7 @@ class OrderController extends Controller
                     title="View Order">
                     <i class="las la-eye icon-action"></i></a>';
                 }
-                if ($costing_view)
-                 {
+                if ($costing_view) {
                     $return .=
                         '<a href="' .
                         url(
@@ -1016,16 +1062,14 @@ class OrderController extends Controller
                     title="Costing View">
                     <i class="las la-eye icon-action"></i></a>';
                 }
-                if ( (auth()->user()->hasRole("Super Admin")) && ($order_copy))
-                 {
+                if ((auth()->user()->hasRole("Super Admin")) && ($order_copy)) {
                     $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Order Copy\" href='order_copy_search?order_no=$data->order_id'>
                     <center>
                     <i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i>
                     </center>
                       </a>";
                 }
-                if (($totalPoQty == 0) && ($data->costing_status == 1) && ($unlock_order))
-                 {
+                if (($totalPoQty == 0) && ($data->costing_status == 1) && ($unlock_order)) {
                     $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Unlock Order\" onClick='showUnlockOrderModal($data->order_id)'>
                     <center>
                     <i class=\"ace-icon fa fa-unlock bigger-120 icon-color-edit\"></i>
@@ -1036,23 +1080,25 @@ class OrderController extends Controller
                 $return .= "</div> </center>";
                 return $return;
             })
-            ->addColumn("hidden_action", function ($data) use ($orderPoQty,    $edit_order,
-            $order_to_po,
-            $bom_generate,
-            $order_view,
-            $costing_view,
-            $order_copy,
-            $unlock_order,
-            $order_quick_view,
-            $order_costing,
-            $place_to_po,
-            $order_bom_view,
-            $po_list,
-            $booking_report) {
-                $return ='';
+            ->addColumn("hidden_action", function ($data) use (
+                $orderPoQty,
+                $edit_order,
+                $order_to_po,
+                $bom_generate,
+                $order_view,
+                $costing_view,
+                $order_copy,
+                $unlock_order,
+                $order_quick_view,
+                $order_costing,
+                $place_to_po,
+                $order_bom_view,
+                $po_list,
+                $booking_report
+            ) {
+                $return = '';
                 $totalPoQty = $orderPoQty[$data->order_id] ?? 0;
-                if ($order_quick_view)
-                {
+                if ($order_quick_view) {
                     $return .=
                         '<a class="add-new dropdown-item btn btn-md iq-header popover-text" data-type="Order View" id="order-view-' .
                         $data->order_id .
@@ -1066,8 +1112,7 @@ class OrderController extends Controller
                     $editClass = "";
                     $editDisble = "";
                 }
-                if ($edit_order)
-                 {
+                if ($edit_order) {
                     $return .=
                         '<a href="#" data-type="Order Edit" data-orderid="' .
                         $data->order_id .
@@ -1112,8 +1157,7 @@ class OrderController extends Controller
                         url("merch/orders/$data->order_id?view_type=view") .
                         '" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-eye icon-action"></i> Order View</a>';
                 }
-                if ($costing_view) 
-                {
+                if ($costing_view) {
                     $return .=
                         '<a href="' .
                         url("merch/orders/costingView/$data->order_id/view") .
@@ -1125,8 +1169,7 @@ class OrderController extends Controller
                     $poliClass = "disabled-color";
                     $poliDisble = "disabled";
                 }
-                if ($po_list)
-                 {
+                if ($po_list) {
                     $return .=
                         '<a href="#" data-type="PO List" data-orderid="' .
                         $data->order_id .
@@ -1148,8 +1191,7 @@ class OrderController extends Controller
                     $unlClass = "";
                     $unlDisble = "";
                 }
-                if ($unlock_order) 
-                {
+                if ($unlock_order) {
                     $return .=
                         '<a class="dropdown-item btn btn-md popover-text ' .
                         $unlClass .
@@ -1464,7 +1506,7 @@ class OrderController extends Controller
                 ["mr_style_stl_id" => $request->mr_style_stl_id],
                 [
                     "mr_product_size_group_id" =>
-                        $request->mr_product_size_group_id,
+                    $request->mr_product_size_group_id,
                 ]
             );
 
@@ -1520,13 +1562,13 @@ class OrderController extends Controller
             $order = OrderEntry::orderInfoWithStyle($id);
             $order->style->prd_type_name =
                 product_type_by_id()[(int) $order->style->prd_type_id]
-                    ->prd_type_name ?? null;
+                ->prd_type_name ?? null;
             $order->wash_name =
                 DB::table("mr_stl_wash_type as a")
-                    ->leftjoin("mr_wash_type as b", "a.mr_wash_type_id", "b.id")
-                    ->where("a.mr_style_stl_id", $order->style->stl_id)
-                    ->select("b.wash_name")
-                    ->get() ?? null;
+                ->leftjoin("mr_wash_type as b", "a.mr_wash_type_id", "b.id")
+                ->where("a.mr_style_stl_id", $order->style->stl_id)
+                ->select("b.wash_name")
+                ->get() ?? null;
             $user_information = DB::table("users")
                 ->leftJoin(
                     "hr_as_basic_info",
@@ -1613,10 +1655,10 @@ class OrderController extends Controller
                     $q = collect($item)->toArray();
                     $q["mcat_id"] =
                         $materialCategory[$q["mr_material_category_mcat_id"]]
-                            ->mcat_id ?? "0";
+                        ->mcat_id ?? "0";
                     $q["mcat_name"] =
                         $materialCategory[$q["mr_material_category_mcat_id"]]
-                            ->mcat_name ?? "";
+                        ->mcat_name ?? "";
 
                     $q["item_name"] =
                         $catItem[$q["mr_cat_item_id"]]->item_name ?? "";
@@ -1626,7 +1668,7 @@ class OrderController extends Controller
                         $catItem[$q["mr_cat_item_id"]]->dependent_on ?? "";
                     $q["mr_material_sub_cat_id"] =
                         $catItem[$q["mr_cat_item_id"]]
-                            ->mr_material_sub_cat_id ?? "";
+                        ->mr_material_sub_cat_id ?? "";
                     $q["description"] =
                         $catItem[$q["mr_cat_item_id"]]->description ?? "";
                     $q["tab_index"] =
@@ -1969,7 +2011,7 @@ class OrderController extends Controller
             $q->article = $article;
             $q->color = $color;
             $q->unit_of_measurement = $unitOfMeasuremant;
-            $extraQty = ($q->consumption * $q->extra_percent)/100;
+            $extraQty = ($q->consumption * $q->extra_percent) / 100;
             $q->extra_qty = number_format((float)$extraQty, 4, '.', '');
             $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 4, '.', '');
             $q->required_qty = number_format((float)$q->unit_consumption * ($q->garments_qty ? $q->garments_qty : 0), 4, '.', '');
@@ -2012,7 +2054,7 @@ class OrderController extends Controller
                 ->table("style_information")
                 ->where("ERP_ID", $stlId)
                 ->first();
-            if($getOrcSty != null){
+            if ($getOrcSty != null) {
 
                 $order = DB::table('mr_order_entry')
                     ->select('order_id as ERP_ID', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'pcd as PCD', 'res_id as RES_ID')
@@ -2033,32 +2075,31 @@ class OrderController extends Controller
                     $order->AUTO_CODE = $getOrcSty->auto_code;
                     $order = (array)$order;
 
-                    if(DB::connection('oracle')
-                    ->table('mbm_order')
-                    ->where('ERP_ID',$order['ERP_ID'])->exists())
-                    {
-                        $erp_data = DB::connection('oracle')
+                    if (DB::connection('oracle')
                         ->table('mbm_order')
-                        ->where('ERP_ID',$order['ERP_ID'])->update($order);
+                        ->where('ERP_ID', $order['ERP_ID'])->exists()
+                    ) {
+                        $erp_data = DB::connection('oracle')
+                            ->table('mbm_order')
+                            ->where('ERP_ID', $order['ERP_ID'])->update($order);
                         // dd('ok',DB::connection('oracle')
                         // ->table('mbm_order')
                         // ->where('ERP_ID',$order['ERP_ID'])->first());
-                    }else{
+                    } else {
                         $erp_data = DB::connection('oracle')
-                        ->table('mbm_order')->insert($order);
+                            ->table('mbm_order')->insert($order);
                     }
-                }else{
-                    DB::table('error')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
+                } else {
+                    DB::table('error')->insert(['msg' => 'Oracle order Create/Update issue ' . $orderId . ' ' . $e->getMessage()]);
                 }
-            }else{
-
+            } else {
             }
 
             return "success";
         } catch (\Exception $e) {
             DB::table("error")->insert([
                 "msg" =>
-                    "Oracle order Create/Update issue " .
+                "Oracle order Create/Update issue " .
                     $orderId .
                     " " .
                     $e->getMessage(),
@@ -2128,11 +2169,11 @@ class OrderController extends Controller
                         ->where('ERP_ID', $stlId)
                         ->first();
 
-                    if($getOrcSty != null){
+                    if ($getOrcSty != null) {
                         // $d[] = $order->ERP_ID;
                         // $d[] = $order;
-                        $order->MON = date('M', strtotime('2022-'.$order->MON.'-01'));
-                        $order->YR = date('y', strtotime($order->YR.'-01-01'));
+                        $order->MON = date('M', strtotime('2022-' . $order->MON . '-01'));
+                        $order->YR = date('y', strtotime($order->YR . '-01-01'));
                         $order->COMPANY = $unit[$order->COMPANY]['hr_unit_short_name'];
                         $order->BYR = $getOrcSty->byr;
                         $order->BR1 = $getOrcSty->byr_style;
@@ -2141,21 +2182,20 @@ class OrderController extends Controller
                         $order->AUTO_CODE = $getOrcSty->auto_code;
                         unset($order->stl_id);
                         $order = (array)$order;
-                        if(DB::connection('oracle')
-                        ->table('mbm_order')
-                        ->where('ERP_ID',$order['ERP_ID'])->exists())
-                        {
+                        if (DB::connection('oracle')
+                            ->table('mbm_order')
+                            ->where('ERP_ID', $order['ERP_ID'])->exists()
+                        ) {
                             $up++;
                             $erp_data = DB::connection('oracle')
-                            ->table('mbm_order')
-                            ->where('ERP_ID',$order['ERP_ID'])->update($order);
-                        }else{
+                                ->table('mbm_order')
+                                ->where('ERP_ID', $order['ERP_ID'])->update($order);
+                        } else {
                             $ins++;
                             $erp_data = DB::connection('oracle')
-                            ->table('mbm_order')->insert($order);
+                                ->table('mbm_order')->insert($order);
                         }
-
-                    }else{
+                    } else {
                         // $d[] = $order->ERP_ID;
                     }*/
                 }elseif(isset($getOrcOrder[$order->ERP_ID])){

@@ -41,9 +41,9 @@ class SkillMatrixController extends Controller
             $name = $request->has('name') && !empty($request->name) ? $request->name : '';
             $contact_no = $request->has('contact_no') && !empty($request->contact_no) ? $request->contact_no : '';
             $unit_id = $request->has('unit_id') && !empty($request->unit_id) ? $request->unit_id : '';
-       
             $designation_id = $request->has('designation_id') && !empty($request->designation_id) ? $request->designation_id : '';
             $department_id = $request->has('department_id') && !empty($request->department_id) ? $request->department_id : '';
+
             if($request->has('from_date') && $request->has('to_date'))
             {
                 if(!empty($request->from_date) && !empty($request->to_date))
@@ -76,8 +76,9 @@ class SkillMatrixController extends Controller
             $query = $query->paginate($limit);
 
             $data = tap($query, function ($q) use ($name,$contact_no,$unit_id,$designation_id,$from_date,$to_date){
-                
-                $q->getCollection()->transform(function ($value,$key) use ($name,$contact_no,$unit_id,$designation_id,$from_date,$to_date){
+
+                $q->getCollection()->transform(function ($value) use ($name,$contact_no,$unit_id,$designation_id,$from_date,$to_date){
+
                     if($value->employee_id)
                     {
                         $data = DB::table('hr_as_basic_info as h')
@@ -105,7 +106,7 @@ class SkillMatrixController extends Controller
                             $q->whereBetween('h.as_doj',[$from_date,$to_date]);
                         })
                         ->first();
-
+                        // dd($value,$data);
                     }else{
                         $data = DB::table('hr_worker_recruitment as h')
                         ->leftJoin('hr_section as s','h.worker_section_id','s.hr_section_id')
@@ -133,7 +134,6 @@ class SkillMatrixController extends Controller
                         })
                         ->first();
                     }
-          
                     if($data)
                     {
                         $value->name = $data->name ?? '';
@@ -150,6 +150,7 @@ class SkillMatrixController extends Controller
                 })->filter()->values();
                 return $q;
             })->filter()->values();
+
             return SkillMatrixResource::collection($query);
         }catch (\Throwable $th) {
             $data['message'] = $th->getMessage();

@@ -81,7 +81,7 @@
                                                 <div class="form-group">
                                                     <label class="col-sm-3 control-label" for="unit"> Unit <span class="text-red" style="vertical-align: top;">&#42;</span> : </label>
                                                     <div class="col-sm-9">
-                                                        {{ Form::select('unit', ['1' => 'MBM GARMENTS LTD.', '2' => 'CUTTING EDGE INDUSTRIES LTD.', '8' => 'CUTTING EDGE INDUSTRIES LTD. (WASHING PLANT)', '3' => 'ABSOLUTE QUALITYWEAR LTD.'], null, ['placeholder'=>'Select Unit', 'id'=>'unit', 'style'=>'width:100%;', 'data-validation'=>'required', 'data-validation-error-msg'=>'The Unit field is required', 'required']) }}
+                                                        {{ Form::select('unit', ['1' => 'MBM GARMENTS LTD.', '2' => 'CUTTING EDGE INDUSTRIES LTD.', '8' => 'CUTTING EDGE INDUSTRIES LTD. (WASHING PLANT)', '3' => 'ABSOLUTE QUALITYWEAR LTD.', '9' => 'FASHION CHEMICALS LIMITED'], null, ['placeholder'=>'Select Unit', 'id'=>'unit', 'style'=>'width:100%;', 'data-validation'=>'required', 'data-validation-error-msg'=>'The Unit field is required', 'required']) }}
                                                         <span class="text-red" id="error_unit_s"></span>
                                                     </div>
                                                 </div>

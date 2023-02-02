@@ -4,7 +4,8 @@
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
                     <button class="btn btn-primary btn-sm" @click="create"><i class="las la-plus-circle"></i> Add
-                        New</button>
+                        New
+                    </button>
                 </div>
                 <v-app>
                     <v-main>
@@ -17,25 +18,25 @@
                                         Thread Tex Consumption List
                                         <v-spacer></v-spacer>
                                         <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify"
-                                            label="Search" single-line hide-details></v-text-field>
+                                                      label="Search" single-line hide-details></v-text-field>
                                     </v-card-title>
                                 </div>
                                 <div class="panel-body">
                                     <v-data-table :headers="headers" :items="filteredData" :items-per-page="15"
-                                        :search="search" class="elevation-2">
+                                                  :search="search" class="elevation-2">
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
                                         <template v-slot:item.actions="{ item }">
                                             <a class="btn btn-xs btn-warning text-white"
-                                                @click="copy(item, tableData.indexOf(item))">
+                                               @click="copy(item, tableData.indexOf(item))">
                                                 <i class="ace-icon fa fa-files-o bigger-120"></i></a>
                                             <a class="btn btn-xs btn-info text-white"
-                                                @click="edit(item, tableData.indexOf(item))"><i
-                                                    class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                               @click="edit(item, tableData.indexOf(item))"><i
+                                                class="ace-icon fa fa-pencil bigger-120"></i></a>
                                             <a class="btn btn-xs btn-danger text-white"
-                                                @click="destroy(item, tableData.indexOf(item))"><i
-                                                    class="fa fa-trash"></i></a>
+                                               @click="destroy(item, tableData.indexOf(item))"><i
+                                                class="fa fa-trash"></i></a>
                                         </template>
                                     </v-data-table>
                                 </div>
@@ -53,17 +54,19 @@
 
 
         <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item"
-            class="modal right fade show" aria-modal="true" style="display: block">
+             class="modal right fade show" aria-modal="true" style="display: block">
             <div class="modal-dialog modal-lg right-modal-width" role="document">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal"
-                            data-placement="top" title="" data-original-title="Freight Certificate">
+                        <a class="view prev_btn-job" @click="dialog = false ;duplicateThread = {}" data-toggle="tooltip"
+                           data-dismiss="modal"
+                           data-placement="top" title="" data-original-title="Freight Certificate">
                             <i class="las la-chevron-left"></i>
                         </a>
                         <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
-                        <button type="button" class="close" @click="dialog = false" data-dismiss="modal"
-                            aria-label="Close">
+                        <button type="button" class="close" @click="dialog = false;duplicateThread = {}"
+                                data-dismiss="modal"
+                                aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
@@ -74,48 +77,63 @@
                                     <div class="row">
                                         <div class="col-3">
                                             <div class="form-group has-float-label has-required"
-                                                style="margin-bottom: 0px;">
-                                                <v-select @input="checkColorExistence" v-model="fields.clr_id"
-                                                    :options="colors" placeholder="Choose Color..." label="clr_name"
-                                                    :reduce="color => color.clr_id" id="color">
+                                                 style="margin-bottom: 0px;">
+                                                <v-select @input="checkColorAndSupplierExistence"
+                                                          v-model="fields.clr_id"
+                                                          :options="colors" placeholder="Choose Color..."
+                                                          label="clr_name"
+                                                          :reduce="color => color.clr_id" id="color">
                                                 </v-select>
                                                 <label for="color">Color</label>
                                             </div>
                                         </div>
                                         <div class="col-3">
                                             <div class="form-group has-float-label has-required"
-                                                style="margin-bottom: 0px;">
+                                                 style="margin-bottom: 0px;">
                                                 <v-select v-model="all_brand" :options="thread_brands"
-                                                    @input="select_all_brand" placeholder="Brand..." label="name"
-                                                    :reduce="brand => brand.id">
+                                                          @input="select_all_brand" placeholder="Brand..." label="name"
+                                                          :reduce="brand => brand.id">
                                                 </v-select>
                                                 <label for="all_brand">Brand</label>
                                             </div>
                                         </div>
-                                        <div class="col-6 text-right">
-                                            <button class="btn btn-xs btn-outline-success" @click="createSupplierShade">
+                                        <div class="col-3">
+                                            <div class="form-group has-float-label has-required"
+                                                 style="margin-bottom: 0">
+                                                <v-select v-model="supplier_shade_fields.supplier_id"
+                                                          @input="filterShadesHandler"
+                                                          :options="supplierList" label="sup_name"
+                                                          placeholder="Choose Supplier..."
+                                                          :reduce="supplier => supplier.sup_id" id="supplier">
+                                                </v-select>
+                                                <label for="supplier">Supplier</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-3 text-right">
+                                            <button class="btn btn-xs btn-outline-success"
+                                                    @click="supplier_shade_dialog = true">
                                                 <i class="las la-plus-circle"></i>
                                                 Add Supplier Shade
                                             </button>
                                         </div>
                                     </div>
-                                    <div class="d-flex justify-content-between">
-                                        <div><b> Common:</b> </div>
-                                        <div>
-                                            <a class="btn btn-xs btn-outline-success" @click="addCommonShade(1)">
-                                                <i class="ace-icon fa fa-plus"></i>Add
-                                            </a>
-                                        </div>
+                                    <div class="d-flex justify-content-between pt-3">
+                                        <div><b> Common:</b></div>
+                                        <button class="btn btn-xs btn-outline-success"
+                                                @click="addCommonShade(1)">
+                                            <i class="ace-icon fa fa-plus"></i>Add
+                                        </button>
                                     </div>
-                                    <hr class="mt-0" />
+                                    <hr class="mt-0"/>
                                     <div>
                                         <div v-for="(c_item, c_index) in fields.commons" :key="c_index">
                                             <div class="row mt-1">
                                                 <div class="col-3">
                                                     <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                                        <v-select v-model="c_item.shade_id" :options="shades"
-                                                            placeholder="Choose Shade..." label="shade_name"
-                                                            :reduce="shade => shade.id" id="shade">
+                                                        <v-select :disabled="!supplier_shade_fields.supplier_id"
+                                                                  v-model="c_item.shade_id" :options="filterShades"
+                                                                  placeholder="Choose Shade..." label="shade_name"
+                                                                  :reduce="shade => shade.id" id="shade">
                                                         </v-select>
                                                         <label for="shade">Shade</label>
                                                     </div>
@@ -123,8 +141,8 @@
                                                 <div class="col-3">
                                                     <div class="form-group has-float-label">
                                                         <v-select v-model="c_item.remarks"
-                                                            :options="['BODY THD', 'BUTTON THD', 'POCKETING THD', 'PATCH THD', 'CONTRAST THD', 'L-TAB THD', 'BUTTON HOLE THD']"
-                                                            placeholder="Choose remarks..." id="remarks">
+                                                                  :options="['BODY THD', 'BUTTON THD', 'POCKETING THD', 'PATCH THD', 'CONTRAST THD', 'L-TAB THD', 'BUTTON HOLE THD']"
+                                                                  placeholder="Choose remarks..." id="remarks">
                                                         </v-select>
                                                         <!-- <textarea id="remarks" v-model="c_item.remarks"
                                                             placeholder="Enter Remarks..."
@@ -136,7 +154,7 @@
                                                 <div class="col-6">
                                                     <div class="form-group text-center pull-right">
                                                         <button type="button" class="btn btn-xs btn-danger text-white"
-                                                            @click="removeCommonShade(c_index, 1)">
+                                                                @click="removeCommonShade(c_index, 1)">
                                                             <i class="ace-icon fa fa-trash"> </i> Remove
                                                         </button>
                                                     </div>
@@ -145,60 +163,60 @@
                                             </div>
                                             <div class="  ">
                                                 <table class="table table-hover table-sm table-bordered"
-                                                    style="text-align: center">
+                                                       style="text-align: center">
                                                     <thead>
-                                                        <tr>
-                                                            <th scope="col">SL.</th>
+                                                    <tr>
+                                                        <th scope="col">SL.</th>
 
-                                                            <th scope="col" style="width: 30%">Tex</th>
-                                                            <th scope="col" style="width: 30%">Brand</th>
-                                                            <th scope="col">Consumption</th>
-                                                            <th scope="col" style="width: 50px">
-                                                                <a class="btn btn-xs btn-outline-success"
-                                                                    @click="addCommonRow(c_index, 1)">
-                                                                    <i class="ace-icon fa fa-plus"></i>
-                                                                </a>
-                                                            </th>
-                                                        </tr>
+                                                        <th scope="col" style="width: 30%">Tex</th>
+                                                        <th scope="col" style="width: 30%">Brand</th>
+                                                        <th scope="col">Consumption</th>
+                                                        <th scope="col" style="width: 50px">
+                                                            <a class="btn btn-xs btn-outline-success"
+                                                               @click="addCommonRow(c_index, 1)">
+                                                                <i class="ace-icon fa fa-plus"></i>
+                                                            </a>
+                                                        </th>
+                                                    </tr>
                                                     </thead>
 
                                                     <tbody>
-                                                        <tr v-for="( value, index ) in c_item.tex_and_consumptions"
-                                                            :key="index">
-                                                            <td>
-                                                                {{ index + 1 }}
-                                                            </td>
-                                                            <td>
-                                                                <v-select v-model="value.tex_id" :options="tex_list"
-                                                                    placeholder="Tex..." label="tex_name"
-                                                                    :reduce="tex => tex.id">
-                                                                </v-select>
-                                                            </td>
-                                                            <td>
-                                                                <v-select v-model="value.thread_brand_id"
-                                                                    :options="thread_brands" placeholder="Brand..."
-                                                                    label="name" :reduce="brand => brand.id">
-                                                                </v-select>
-                                                            </td>
-                                                            <td>
-                                                                <input type="number" v-model="value.consumption"
-                                                                    class="form-control" autocomplete="off" />
-                                                            </td>
-                                                            <td>
-                                                                <a class="btn btn-xs btn-outline-danger" @click="
+                                                    <tr v-for="( value, index ) in c_item.tex_and_consumptions"
+                                                        :key="index">
+                                                        <td>
+                                                            {{ index + 1 }}
+                                                        </td>
+                                                        <td>
+                                                            <v-select v-model="value.tex_id" :options="tex_list"
+                                                                      placeholder="Tex..." label="tex_name"
+                                                                      :reduce="tex => tex.id">
+                                                            </v-select>
+                                                        </td>
+                                                        <td>
+                                                            <v-select v-model="value.thread_brand_id"
+                                                                      :options="thread_brands" placeholder="Brand..."
+                                                                      label="name" :reduce="brand => brand.id">
+                                                            </v-select>
+                                                        </td>
+                                                        <td>
+                                                            <input type="number" v-model="value.consumption"
+                                                                   class="form-control" autocomplete="off"/>
+                                                        </td>
+                                                        <td>
+                                                            <a class="btn btn-xs btn-outline-danger" @click="
                                                                     removeCommonRow(c_index, index, 1)
                                                                 ">
-                                                                    <i class="ace-icon fa fa-trash">
-                                                                    </i>
-                                                                </a>
-                                                            </td>
-                                                        </tr>
+                                                                <i class="ace-icon fa fa-trash">
+                                                                </i>
+                                                            </a>
+                                                        </td>
+                                                    </tr>
                                                     </tbody>
                                                 </table>
                                             </div>
                                         </div>
                                     </div>
-                                    <br />
+                                    <br/>
                                     <div class="d-flex justify-content-between">
                                         <div><b> Additional:</b></div>
                                         <div>
@@ -207,16 +225,17 @@
                                             </a>
                                         </div>
                                     </div>
-                                    <hr class="mt-0" />
+                                    <hr class="mt-0"/>
                                     <div>
                                         <div v-for="(a_item, a_index) in fields.additional" :key="a_index">
                                             <div class="row mt-1">
                                                 <div class="col-3">
                                                     <div class="form-group has-float-label "
-                                                        style="margin-bottom: 0px;">
-                                                        <v-select v-model="a_item.shade_id" :options="shades"
-                                                            placeholder="Choose Shade..." label="shade_name"
-                                                            :reduce="shade => shade.id" id="shade">
+                                                         style="margin-bottom: 0px;">
+                                                        <v-select :disabled="!supplier_shade_fields.supplier_id"
+                                                                  v-model="a_item.shade_id" :options="filterShades"
+                                                                  placeholder="Choose Shade..." label="shade_name"
+                                                                  :reduce="shade => shade.id" id="shade">
                                                         </v-select>
                                                         <label for="shade">Shade</label>
                                                     </div>
@@ -224,8 +243,8 @@
                                                 <div class="col-3">
                                                     <div class="form-group has-float-label">
                                                         <v-select v-model="a_item.remarks"
-                                                            :options="['BODY THD', 'BUTTON THD', 'POCKETING THD', 'PATCH THD', 'CONTRAST THD', 'L-TAB THD', 'BUTTON HOLE THD']"
-                                                            placeholder="Choose remarks..." id="remarks">
+                                                                  :options="['BODY THD', 'BUTTON THD', 'POCKETING THD', 'PATCH THD', 'CONTRAST THD', 'L-TAB THD', 'BUTTON HOLE THD']"
+                                                                  placeholder="Choose remarks..." id="remarks">
                                                         </v-select>
                                                         <!-- <textarea id="remarks" v-model="a_item.remarks"
                                                             placeholder="Enter Remarks..."
@@ -237,7 +256,7 @@
                                                 <div class="col-6">
                                                     <div class="form-group text-center pull-right">
                                                         <button type="button" class="btn btn-xs btn-danger text-white"
-                                                            @click="removeCommonShade(a_index, 2)">
+                                                                @click="removeCommonShade(a_index, 2)">
                                                             <i class="ace-icon fa fa-trash"> </i> Remove
                                                         </button>
                                                     </div>
@@ -246,54 +265,54 @@
                                             </div>
                                             <div class="  ">
                                                 <table class="table table-hover table-sm table-bordered"
-                                                    style="text-align: center">
+                                                       style="text-align: center">
                                                     <thead>
-                                                        <tr>
-                                                            <th scope="col">SL.</th>
+                                                    <tr>
+                                                        <th scope="col">SL.</th>
 
-                                                            <th scope="col" style="width: 30%">Tex</th>
-                                                            <th scope="col" style="width: 30%">Brand</th>
-                                                            <th scope="col">Consumption</th>
-                                                            <th scope="col" style="width: 50px">
-                                                                <a class="btn btn-xs btn-outline-success"
-                                                                    @click="addCommonRow(a_index, 2)">
-                                                                    <i class="ace-icon fa fa-plus"></i>
-                                                                </a>
-                                                            </th>
-                                                        </tr>
+                                                        <th scope="col" style="width: 30%">Tex</th>
+                                                        <th scope="col" style="width: 30%">Brand</th>
+                                                        <th scope="col">Consumption</th>
+                                                        <th scope="col" style="width: 50px">
+                                                            <a class="btn btn-xs btn-outline-success"
+                                                               @click="addCommonRow(a_index, 2)">
+                                                                <i class="ace-icon fa fa-plus"></i>
+                                                            </a>
+                                                        </th>
+                                                    </tr>
                                                     </thead>
 
                                                     <tbody>
-                                                        <tr v-for="( value, index ) in a_item.tex_and_consumptions"
-                                                            :key="index">
-                                                            <td>
-                                                                {{ index + 1 }}
-                                                            </td>
-                                                            <td>
-                                                                <v-select v-model="value.tex_id" :options="tex_list"
-                                                                    placeholder="Tex..." label="tex_name"
-                                                                    :reduce="tex => tex.id">
-                                                                </v-select>
-                                                            </td>
-                                                            <td>
-                                                                <v-select v-model="value.thread_brand_id"
-                                                                    :options="thread_brands" placeholder="Brand..."
-                                                                    label="name" :reduce="brand => brand.id">
-                                                                </v-select>
-                                                            </td>
-                                                            <td>
-                                                                <input type="number" v-model="value.consumption"
-                                                                    class="form-control" autocomplete="off" />
-                                                            </td>
-                                                            <td>
-                                                                <a class="btn btn-xs btn-outline-danger" @click="
+                                                    <tr v-for="( value, index ) in a_item.tex_and_consumptions"
+                                                        :key="index">
+                                                        <td>
+                                                            {{ index + 1 }}
+                                                        </td>
+                                                        <td>
+                                                            <v-select v-model="value.tex_id" :options="tex_list"
+                                                                      placeholder="Tex..." label="tex_name"
+                                                                      :reduce="tex => tex.id">
+                                                            </v-select>
+                                                        </td>
+                                                        <td>
+                                                            <v-select v-model="value.thread_brand_id"
+                                                                      :options="thread_brands" placeholder="Brand..."
+                                                                      label="name" :reduce="brand => brand.id">
+                                                            </v-select>
+                                                        </td>
+                                                        <td>
+                                                            <input type="number" v-model="value.consumption"
+                                                                   class="form-control" autocomplete="off"/>
+                                                        </td>
+                                                        <td>
+                                                            <a class="btn btn-xs btn-outline-danger" @click="
                                                                     removeCommonRow(a_index, index, 2)
                                                                 ">
-                                                                    <i class="ace-icon fa fa-trash">
-                                                                    </i>
-                                                                </a>
-                                                            </td>
-                                                        </tr>
+                                                                <i class="ace-icon fa fa-trash">
+                                                                </i>
+                                                            </a>
+                                                        </td>
+                                                    </tr>
                                                     </tbody>
                                                 </table>
                                             </div>
@@ -305,10 +324,13 @@
                     </div>
                     <div class="modal-footer">
                         <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"
-                            @click="dialog = false"><i class="las la-times"></i> Cancel
+                           @click="dialog = false"><i class="las la-times"></i> Cancel
                         </a>
                         <button type="button" class="btn btn-primary btn-sm" style="color: white;"
-                            :disabled="button_status" @click="modalType === 'Add' ? store() : update()" tabindex="0">
+                                @click="modalType === 'Add' ? store() : update()"
+                                tabindex="0"
+                                title="If the button is disabled. Please change the Color & Supplier."
+                        >
                             <i class="fa fa-print"></i>
                             {{ modalType === 'Add' ? 'Save' : 'Update' }}
                         </button>
@@ -319,15 +341,15 @@
         <!-- End :: Add Edit Modal -->
         <!-- Start :: Add Edit Modal -->
         <div id="splTrack-modal" v-if="supplier_shade_dialog" role="dialog" aria-labelledby="sizeLabel"
-            class="modal fade show"
-            style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+             class="modal fade show"
+             style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
             <div role="document" class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h4 class="modal-title text-primary">Supplier Shade</h4>
                         <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
-                            data-original-title="Back" class="btn btn-danger btn-sm"
-                            @click="supplier_shade_dialog = false"><i class="fa fa-window-close text-white"></i></a>
+                           data-original-title="Back" class="btn btn-danger btn-sm"
+                           @click="supplier_shade_dialog = false"><i class="fa fa-window-close text-white"></i></a>
                     </div>
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">
@@ -337,11 +359,11 @@
                                         <div class="row">
                                             <div class="col-12 ">
                                                 <div class="form-group has-float-label has-required"
-                                                    style="margin-bottom: 0px">
+                                                     style="margin-bottom: 0px">
                                                     <v-select v-model="supplier_shade_fields.supplier_id"
-                                                        :options="supplierList" label="sup_name"
-                                                        placeholder="Choose Supplier..."
-                                                        :reduce="supplier => supplier.sup_id" id="supplier">
+                                                              :options="supplierList" label="sup_name"
+                                                              placeholder="Choose Supplier..."
+                                                              :reduce="supplier => supplier.sup_id" id="supplier">
                                                     </v-select>
                                                     <label for="supplier">Supplier</label>
                                                 </div>
@@ -349,27 +371,28 @@
 
                                             <div class="col-12">
                                                 <div class="row" v-for="(shade, index) in supplier_shade_fields.shade"
-                                                    :key="index">
+                                                     :key="index">
 
                                                     <div class="col-11">
                                                         <div class="form-group has-float-label has-required"
-                                                            style="margin-bottom: 0px">
+                                                             style="margin-bottom: 0px">
                                                             <input type="text" class="form-control"
-                                                                :id="'shade_name-' + index" v-model="shade.shade_name"
-                                                                placeholder="Shade Name" autocomplete="off" />
+                                                                   :id="'shade_name-' + index"
+                                                                   v-model="shade.shade_name"
+                                                                   placeholder="Shade Name" autocomplete="off"/>
                                                             <label :for="'shade_name-' + index">Shade Name</label>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-1" v-if="index == 0">
                                                         <button type="button"
-                                                            class="btn btn-xs btn-success text-white mt-2"
-                                                            @click="addSupplierShadeRow">
+                                                                class="btn btn-xs btn-success text-white mt-2"
+                                                                @click="addSupplierShadeRow">
                                                             <i class="ace-icon fa fa-plus"></i>
                                                         </button>
                                                     </div>
                                                     <div class="col-md-1 " v-if="index !== 0">
                                                         <button class="btn btn-xs btn-danger text-white mt-2"
-                                                            @click.prevent="removeSupplierShadeRow(index)">
+                                                                @click.prevent="removeSupplierShadeRow(index)">
                                                             <i class="ace-icon fa fa-trash"></i>
                                                         </button>
                                                     </div>
@@ -383,7 +406,8 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2"
-                                @click="storeSupplierShade()"> Add</button>
+                                    @click="storeSupplierShade()"> Add
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -401,7 +425,6 @@ export default {
             supplier_shade_dialog: false,
             modalType: null,
             modalTitle: null,
-            button_status: true,
             all_brand: null,
             fields: {},
             supplierList: [],
@@ -417,6 +440,15 @@ export default {
                     divider: true,
                     class: "custom-header",
                 },
+                {
+                    text: "Supplier Name",
+                    value: "mr_supplier_name",
+                    align: "center",
+                    //   width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+
                 {
                     text: "Color",
                     value: "clr_name",
@@ -447,9 +479,11 @@ export default {
             tableData: [],
             colors: [],
             shades: [],
+            filterShades: [],
             tex_list: [],
             thread_brands: [],
             errors: {},
+            duplicateThread: {},
         };
     },
     props: ["attributes"],
@@ -457,8 +491,10 @@ export default {
         this.tableData = this.attributes.items;
         this.colors = Object.values(this.attributes.colors);
         this.shades = Object.values(this.attributes.shades);
+        this.filterShades = Object.values(this.attributes.shades);
         this.tex_list = Object.values(this.attributes.tex_list);
         this.thread_brands = Object.values(this.attributes.thread_brands);
+        this.getAllSupplier()
     },
     computed: {
         filteredData() {
@@ -475,10 +511,29 @@ export default {
         },
     },
     methods: {
-        createSupplierShade() {
+        // createSupplierShade() {
+        //     this.supplier_shade_fields = {
+        //         supplier_id: null,
+        //         shade: [{ shade_name: '' }]
+        //     };
+        //     axios
+        //         .get(
+        //             "/merch/setup/get_supplier_by_id/"
+        //         )
+        //         .then((response) => {
+        //             if (response.data.status === true) {
+        //                 this.supplierList = Object.values(response.data.value);
+        //                 this.supplier_shade_dialog = true;
+        //
+        //             } else {
+        //                 this.supplierList = [];
+        //             }
+        //         });
+        // },
+        getAllSupplier() {
             this.supplier_shade_fields = {
                 supplier_id: null,
-                shade: [{ shade_name: '' }]
+                shade: [{shade_name: ''}]
             };
             axios
                 .get(
@@ -487,15 +542,17 @@ export default {
                 .then((response) => {
                     if (response.data.status === true) {
                         this.supplierList = Object.values(response.data.value);
-                        this.supplier_shade_dialog = true;
-
                     } else {
                         this.supplierList = [];
                     }
                 });
         },
+        filterShadesHandler() {
+            this.checkColorAndSupplierExistence();
+            this.filterShades = this.shades.filter(shade => shade.supplier_id == this.supplier_shade_fields.supplier_id)
+        },
         addSupplierShadeRow() {
-            this.supplier_shade_fields.shade.push({ shade_name: '' });
+            this.supplier_shade_fields.shade.push({shade_name: ''});
         },
         removeSupplierShadeRow(index) {
             if (this.supplier_shade_fields.shade.length !== 1) {
@@ -507,11 +564,9 @@ export default {
                 .then((response) => {
                     if (response.data.status === true) {
                         this.supplier_shade_dialog = false;
-                        this.supplier_shade_fields = {
-                            supplier_id: null,
-                            shade: [{ shade_name: '' }]
-                        };
                         this.shades = Object.values(response.data.shades);
+                        this.supplier_shade_fields.shade = [{shade_name: ''}]
+                        this.filterShadesHandler();
                     }
 
                     $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
@@ -532,18 +587,18 @@ export default {
                 });
             }
         },
-        checkColorExistence() {
+        checkColorAndSupplierExistence() {
             if (this.modalType == "Add") {
-                this.button_status = true;
-                if (this.fields.clr_id) {
-                    axios.get("/merch/setup/thread_tex_consumption_color_existence_check/" + this.fields.clr_id).then((response) => {
+                if (this.fields.clr_id && this.supplier_shade_fields.supplier_id) {
+                    const payload = {
+                        'clr_id': this.fields.clr_id,
+                        'mr_supplier_id': this.supplier_shade_fields.supplier_id
+                    }
+                    return axios.post("/merch/setup/thread_tex_consumption_color_existence_check", payload).then((response) => {
                         if (response.data.status === true) {
                             $.notify(response.data.message, "error");
-                        } else {
-                            this.button_status = false;
-
-                        }
-
+                            return true;
+                        } else return false;
                     });
                 }
             }
@@ -555,6 +610,12 @@ export default {
                 additional: [],
 
             };
+            this.supplier_shade_fields = {
+                supplier_id: null,
+                shade: [{shade_name: ''}]
+            };
+            this.all_brand = null
+            this.duplicateThread = {};
             this.modalTitle = 'Create an item';
             this.modalType = "Add";
             this.dialog = true;
@@ -605,17 +666,25 @@ export default {
                 this.fields.additional[a_or_c_index].tex_and_consumptions.splice(index, 1);
             }
         },
-        store() {
+        async store() {
+            if ((this.duplicateThread.supplier_id == this.supplier_shade_fields.supplier_id) && (this.duplicateThread.clr_id == this.fields.clr_id)) {
+                $.notify(`Same Color & Supplier can not be duplicate.`, "error");
+            } else {
+                if (!await this.checkColorAndSupplierExistence()) await this.storeThreadTex()
+            }
+        },
+
+        storeThreadTex() {
+            this.fields.mr_supplier_id = this.supplier_shade_fields.supplier_id;
             axios.post("/merch/setup/thread_tex_consumption", this.fields).then((response) => {
                 if (response.data.status === true) {
                     this.tableData.unshift(response.data.value);
                     this.dialog = false;
+                    this.duplicateThread = {};
                 }
-
                 $.notify(response.data.message, response.data.status === true ? "success" : "error");
-            });
+            }).catch((e) => $.notify(e.data.message ?? 'error', "error"));
         },
-
         copy(data, k) {
             this.fields = {
                 clr_id: data.clr_id.toString(),
@@ -629,11 +698,14 @@ export default {
                 if (response.data.status === true) {
                     this.fields.commons = Object.values(response.data.commons);
                     this.fields.additional = Object.values(response.data.additional);
+                    this.all_brand = response.data.brand_id ? parseInt(response.data.brand_id) : null
+                    this.supplier_shade_fields.supplier_id = response.data.mr_supplier_id
+                    this.duplicateThread.clr_id = data.clr_id;
+                    this.duplicateThread.supplier_id = response.data.mr_supplier_id
                 }
 
             });
             $.notify("Select a unique color", "error");
-            this.button_status = true;
             this.modalTitle = 'Copy an item';
             this.modalType = "Add";
             this.dialog = true;
@@ -653,16 +725,18 @@ export default {
                 if (response.data.status === true) {
                     this.fields.commons = Object.values(response.data.commons);
                     this.fields.additional = Object.values(response.data.additional);
+                    this.all_brand = response.data.brand_id ? parseInt(response.data.brand_id) : null
+                    this.supplier_shade_fields.supplier_id = response.data.mr_supplier_id
                 }
 
             });
-            this.button_status = false;
             this.modalTitle = 'Edit Item';
             this.modalType = "Update";
             this.dialog = true;
         },
 
         update() {
+            this.fields.mr_supplier_id = this.supplier_shade_fields.supplier_id;
             try {
                 axios.patch("/merch/setup/thread_tex_consumption/" + this.fields.id, this.fields).then((response) => {
                     var k = this.fields.index;
@@ -671,6 +745,8 @@ export default {
                         this.tableData[k].clr_name = response.data.value.clr_name;
                         this.tableData[k].shade_name = response.data.value.shade_name;
                         this.tableData[k].clr_id = response.data.value.clr_id;
+                        this.tableData[k].mr_supplier_id = response.data.value.mr_supplier_id;
+                        this.tableData[k].mr_supplier_name = response.data.value.mr_supplier_name;
                         this.dialog = false;
                     }
                     $.notify(response.data.message, response.data.status === true ? "success" : "error");

@@ -1196,7 +1196,6 @@ class PoService
     {
         $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
         $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
-
         $multiPo = [];
         $summeryValue = [];
         $totalPoQty = 0;
@@ -1241,6 +1240,8 @@ class PoService
                     $waistKey = array_search('Waist', $sheetHead);
                     $lenghtKey = array_search('Lenght', $sheetHead) ?? '';
                     $sizeKey = array_search('Size', $sheetHead);
+                    $incoKey = array_search('Inco', $sheetHead);
+                    $rfidKey = array_search('Ean Code', $sheetHead);
 
                     if ($plantKey == false) {
                         $msg = 'Plant';
@@ -1347,7 +1348,8 @@ class PoService
                                 }
                                 $remarks = $mkey . ' (' . $value[$colorTexKey] . ')';
                                 $others = $value[$plantKey];
-
+                                $rfid = $value[$rfidKey]??'';
+                                $inco_term = $value[$incoKey]??'';
                                 if (count($sizeQty) > 0) {
                                     $summeryValue[] = [
                                         'po_no' => $value[$poKey],
@@ -1360,6 +1362,10 @@ class PoService
                                         'others' => $others,
                                         'remarks' => $remarks,
                                         'size_qty' => $sizeQty,
+                                        'vendor_code' => 1017864,
+                                        'rfid_requirement' => $rfid,
+                                        'inco_term' => $inco_term,
+                                        'season_code' => $request->season_code??''
                                     ];
                                 }
 

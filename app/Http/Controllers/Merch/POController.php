@@ -402,7 +402,7 @@ class POController extends Controller
             $getCountry = collect(country_by_id())->pluck("cnt_name", "cnt_id");
             $getBuyer = buyer_by_id();
             $getPort = port_by_id();
-
+            $getSeason = season_by_id();
             return view(
                 "merch.po.create",
                 compact(
@@ -416,6 +416,7 @@ class POController extends Controller
                     "getCountry",
                     "getBuyer",
                     "getPort",
+                    "getSeason",
                     "orderOtherCosting"
                 )
             );

@@ -70,6 +70,9 @@ class PoRepository implements PoInterface
             $params['summery']['country_fob'] = $orderOtherCosting->agent_fob;
             if((int)$buyerId == 68){
                 $params['summery']['selling_fob'] = $params['summery']['selling_fob']??$orderOtherCosting->agent_fob;
+            }elseif((int)$buyerId == 44){
+                $selling_fob = ($orderOtherCosting->agent_fob)-((6/100)*($orderOtherCosting->agent_fob));
+                $params['summery']['selling_fob'] = number_format((float)$selling_fob, 2, '.', '');
             }else{
                 $params['summery']['selling_fob'] = $orderOtherCosting->agent_fob;
             }

@@ -65,8 +65,8 @@ class CFImportBillController extends Controller
             }
 
             $collection = collect($request->all())->only(['bill_no', 'file_id', 'import_master_id', 'total_micellaneous_cost', 'total_charge', 'grand_total']);
-            $collection = $request->id ? $collection->merge(['created_by' => auth()->user()->id]) : $collection->merge(['updated_by' => auth()->user()->id]);
-            if($request->id)
+            $collection = empty($request->id) ? $collection->merge(['created_by' => auth()->user()->id]) : $collection->merge(['updated_by' => auth()->user()->id]);
+            if(!empty($request->id))
             {
                 $bill_master = CFImportBillMaster::with('bill_child')->findOrFail($request->id);
                 $bill_master->update($collection->all());

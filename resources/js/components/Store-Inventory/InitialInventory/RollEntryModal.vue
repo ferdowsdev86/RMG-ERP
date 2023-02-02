@@ -37,6 +37,10 @@
                                                             </th>
 
                                                             <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                                                Cutable Witdh
+                                                            </th>
+
+                                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                                                 Supplier Width
                                                             </th>
                                                             <th scope="col" class="text-center bg-primary" style="width: 110px;">
@@ -67,9 +71,14 @@
                                                                 {{ roll.roll_no }}
                                                             </td>
 
+                                                            <td class="text-center">
+                                                                {{ roll.cutable_witdh }}
+                                                            </td>
+
                                                             <td :class="roll.inv_width ? 'table-warning' : 'table-danger'">
                                                                 <input type="text" :id="`inv_width_${i}`" class="form-control text-center bg-white" v-model="roll.inv_width" @keydown.enter="focusNext($event,roll,'1')">
                                                             </td>
+
                                                             <td :class="roll.act_width ? 'table-warning' : 'table-danger'">
                                                                 <input type="text" :id="`act_width_${i}`" class="form-control text-center bg-white" v-model="roll.act_width" @keydown.enter="focusNext($event,roll,'2')">
                                                             </td>

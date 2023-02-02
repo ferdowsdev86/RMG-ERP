@@ -13,6 +13,12 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::group(['prefix' => 'gate_in'], function () {
         Route::resource('/', GateInController::class);
+        Route::get('/list-data', 'GateInController@listData');
+        Route::get('/gate-in-export-csv', 'GateInController@exportCsv');
+        Route::get('/gate-in-export-excel', 'GateInController@exportExcel');
+        Route::get('/gate-in-export-pdf', 'GateInController@exportPdf');
+        Route::get('/gate-in-export-print', 'GateInController@exportPrint');
+
         Route::get('/slip_data/{master_id}', 'GateInController@slip_data');
         Route::put('/{id}', 'GateInController@update');
         Route::get('/list', 'GateInController@list');

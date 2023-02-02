@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateCmCashIncentiveChildTable extends Migration
+class CreateRtgsChildRefInvoiceTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,13 +13,14 @@ class CreateCmCashIncentiveChildTable extends Migration
      */
     public function up()
     {
-        if(!Schema::hasTable('mbmcomm.cm_cash_incentive_child'))
+        if(!Schema::hasTable('mbmcomm.rtgs_child_ref_invoice'))
         {
-            Schema::create('mbmcomm.cm_cash_incentive_child', function (Blueprint $table) {
+            Schema::create('mbmcomm.rtgs_child_ref_invoice', function (Blueprint $table) {
                 $table->id();
-                $table->unsignedBigInteger('cash_incentive_master_id');
+                $table->unsignedBigInteger('rtgs_master_id');
+                $table->unsignedBigInteger('rtgs_child_ref_id');
                 $table->unsignedBigInteger('export_master_id');
-                $table->double('rim_value');
+                $table->unsignedBigInteger('amount');
                 $table->timestamps();
             });
         }
@@ -32,6 +33,6 @@ class CreateCmCashIncentiveChildTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('cash_incentive_child');
+        Schema::dropIfExists('rtgs_child_ref_invoice');
     }
 }

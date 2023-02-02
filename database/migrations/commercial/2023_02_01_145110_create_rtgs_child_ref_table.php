@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateCmEpzTable extends Migration
+class CreateRtgsChildRefTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,14 +13,13 @@ class CreateCmEpzTable extends Migration
      */
     public function up()
     {
-        if(!Schema::hasTable('mbmcomm.cm_epz'))
+        if(!Schema::hasTable('mbmcomm.rtgs_child_ref'))
         {
-            Schema::create('mbmcomm.cm_epz', function (Blueprint $table) {
+            Schema::create('mbmcomm.rtgs_child_ref', function (Blueprint $table) {
                 $table->id();
-                $table->string('name');
-                $table->string('address');
-                $table->unsignedBigInteger('created_by');
-                $table->unsignedBigInteger('updated_by')->nullable();
+                $table->unsignedBigInteger('rtgs_master_id');
+                $table->string('swift_ref',50);
+                $table->double('total_amount',8,2)->default(0);
                 $table->timestamps();
             });
         }
@@ -33,6 +32,6 @@ class CreateCmEpzTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('cm_epz');
+        Schema::dropIfExists('rtgs_child_ref');
     }
 }

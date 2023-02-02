@@ -68617,6 +68617,9 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         'key': 5,
         'value': 'D8 with pack and hold'
+      }, {
+        'key': 6,
+        'value': 'Carton Info Not OK'
       }],
       tableData: [],
       showAttributes: {
@@ -68650,6 +68653,7 @@ __webpack_require__.r(__webpack_exports__);
       searchPO: "",
       searchSalesContract: "",
       errors: {},
+      total_qty: 0,
       getType: [{
         key: "Not Sent To Commercial",
         value: 2
@@ -68680,11 +68684,13 @@ __webpack_require__.r(__webpack_exports__);
       var _this2 = this;
       this.isCheckAll = !this.isCheckAll;
       this.po_id = [];
+      this.total_qty = 0;
       if (this.isCheckAll && this.tableDataList.length > 0) {
         // Check all
         Object.values(this.tableDataList).forEach(function (item) {
           if (item.request_status === '0' || item.sent_commercial === '2') {
             _this2.po_id.push(item.po_id);
+            _this2.total_qty += parseInt(item.po_qty);
             item.checked = "1";
           }
         });
@@ -68692,10 +68698,12 @@ __webpack_require__.r(__webpack_exports__);
         Object.values(this.tableDataList).forEach(function (item) {
           item.checked = "0";
         });
+        this.total_qty = 0;
       }
     },
     updateCheckall: function updateCheckall() {
       var _this3 = this;
+      this.total_qty = 0;
       if (this.po_id.length === this.tableDataList.length) {
         this.isCheckAll = true;
       } else {
@@ -68705,6 +68713,7 @@ __webpack_require__.r(__webpack_exports__);
         Object.values(this.tableDataList).forEach(function (item) {
           if (_this3.po_id.includes(item.po_id)) {
             item.checked = "1";
+            _this3.total_qty += parseInt(item.po_qty);
           } else {
             item.checked = "0";
           }
@@ -249778,7 +249787,15 @@ var render = function render() {
     }, [_vm._v(_vm._s(item.ex_fty_date))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.created_by))])]);
-  }) : _vm._e()], 2)])])])])])])]), _vm._v(" "), _vm.dialogConfirm ? _c("div", {
+  }) : _vm._e()], 2), _vm._v(" "), _vm.tableData.length ? _c("tfoot", [_c("tr", {
+    staticClass: "tsticky-bottom"
+  }, [_vm._m(4), _vm._v(" "), _c("td", [_c("h5", {
+    staticClass: "text-right"
+  }, [_vm._v(_vm._s(_vm.total_qty))])]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "26"
+    }
+  })])]) : _vm._e()])])])])])])]), _vm._v(" "), _vm.dialogConfirm ? _c("div", {
     staticClass: "modal fade show",
     staticStyle: {
       display: "block",
@@ -249807,7 +249824,7 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "container text-center py-5"
-  }, [_vm._m(4), _vm._v(" "), _c("div", {
+  }, [_vm._m(5), _vm._v(" "), _c("div", {
     staticClass: "col-md-12 pt-3"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-5",
@@ -249861,7 +249878,7 @@ var render = function render() {
       "min-height": "100px",
       "margin-bottom": "50px"
     }
-  }, [_vm._m(5), _vm._v(" "), _c("div", {
+  }, [_vm._m(6), _vm._v(" "), _c("div", {
     staticClass: "content-area p-4"
   }, [_c("h4", {
     staticClass: "font-weight-bold text-center"
@@ -249974,9 +249991,19 @@ var staticRenderFns = [function () {
   return _c("tr", [_c("td", {
     staticClass: "text-center",
     attrs: {
-      colspan: "34"
+      colspan: "35"
     }
   }, [_vm._v("No Records")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    attrs: {
+      colspan: "8"
+    }
+  }, [_c("h5", {
+    staticClass: "text-right"
+  }, [_vm._v("Total PO Qty")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

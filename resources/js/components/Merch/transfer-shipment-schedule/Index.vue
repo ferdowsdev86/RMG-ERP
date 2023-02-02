@@ -398,7 +398,7 @@
                                 </thead>
                                 <tbody>
                                     <template v-if="!tableData.length">
-                                        <tr><td colspan="34" class="text-center">No Records</td></tr>
+                                        <tr><td colspan="35" class="text-center">No Records</td></tr>
                                     </template>
                                     <template v-if="tableData.length">
                                         <tr v-for="(item,i) in tableDataList" :key="i" :class="item.request_status === '1'?'table-warning':''">
@@ -449,6 +449,13 @@
                                         </tr>
                                     </template>
                                 </tbody>
+                                <tfoot v-if="tableData.length">
+                                    <tr class="tsticky-bottom">
+                                        <td colspan="8"><h5 class="text-right">Total PO Qty</h5></td>
+                                        <td><h5 class="text-right">{{ total_qty }}</h5></td>
+                                        <td colspan="26"></td>
+                                    </tr>
+                                </tfoot>
                             </table>
                         </div>
                         </div>
@@ -518,6 +525,7 @@ export default {
                 {'key':3,'value':'PO Split'},
                 {'key':4,'value':'PO Actual Shipment'},
                 {'key':5,'value':'D8 with pack and hold'},
+                {'key':6,'value':'Carton Info Not OK'},
             ],
             tableData:[],
             showAttributes: {
@@ -548,6 +556,7 @@ export default {
             searchPO:"",
             searchSalesContract:"",
             errors:{},
+            total_qty: 0,
             getType: [
                 { key: "Not Sent To Commercial", value: 2 },
                 { key: "Already Sent To Commercial", value: 1 },
@@ -605,10 +614,12 @@ export default {
         checkAll(){
             this.isCheckAll = !this.isCheckAll;
             this.po_id = [];
+            this.total_qty = 0;
             if(this.isCheckAll && this.tableDataList.length > 0){ // Check all
                 Object.values(this.tableDataList).forEach((item) => {
                     if(item.request_status === '0' || item.sent_commercial === '2'){
                         this.po_id.push(item.po_id);
+                        this.total_qty += parseInt(item.po_qty);
                         item.checked = "1";
                     }
                 });
@@ -616,9 +627,11 @@ export default {
                 Object.values(this.tableDataList).forEach((item) => {
                     item.checked = "0";
                 });
+                this.total_qty = 0;
             }
         },
         updateCheckall(){
+            this.total_qty = 0;
             if(this.po_id.length === this.tableDataList.length){
                 this.isCheckAll = true;
             }else{
@@ -630,6 +643,7 @@ export default {
                     if(this.po_id.includes(item.po_id))
                     {
                         item.checked = "1";
+                        this.total_qty += parseInt(item.po_qty);
                     }
                     else{
                         item.checked = "0";

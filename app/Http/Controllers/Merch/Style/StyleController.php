@@ -652,7 +652,7 @@ class StyleController extends Controller
         return Response::json($data);
     }
 
-    // ajax get size group
+    // ajax get size group data
     public function fetchStyleSizeData($style_id)
     {
         $styleSizeGroup = DB::table('mr_stl_size_group as a')->leftJoin('mr_product_size as b',

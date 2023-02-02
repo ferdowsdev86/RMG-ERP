@@ -37,7 +37,7 @@ class TransferShipmentScheduleController extends Controller
                                     ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
                                     ->select('order_id','order_code')
                                     ->get();
-        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->whereNotNull('po_no')->whereNotNull('po_qty')->where('sent_commercial',2)->get();
+        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->whereNotNull('po_no')->whereNotNull('po_qty')->get();
         return view('merch.transfer-shipment-schedule.index', compact('data'));
     }
 

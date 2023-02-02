@@ -190,7 +190,7 @@
                                 <input type="hidden" id="total-order-qty" value="{{ $order->order_qty }}">
                                 {{ csrf_field() }}
                                 <div class="panel-body">
-                                    <div class="row mb-3">
+                                    <div class="row">
                                         <div class="col pr-0">
                                             <div class="form-group has-float-label has-required mb-0">
                                                 <input type="text" name="po_no" id="po_no" class="form-control " autocomplete="off" onClick="this.select()" value="" placeholder="Enter PO Number" autofocus required>
@@ -253,9 +253,47 @@
                                             </div>
                                         </div>
                                     </div>
-
+                                    <div class="row mb-3">
+                                        <div class="col pr-0">
+                                            <div class="form-group has-float-label has-required mb-0">
+                                                <input type="text" name="season_code" id="season_code" class="form-control " autocomplete="off" onClick="this.select()" value="" placeholder="Enter Season Code" required>
+                                                <label for="season_code"> Season Code </label>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col pr-0">
+                                            <div class="form-group has-float-label has-required mb-0">
+                                                <input type="text" name="ship_mode" id="ship_mode" class="form-control " autocomplete="off" onClick="this.select()" value="" placeholder="Enter Ship Mode" required>
+                                                <label for="ship_mode"> Ship Mode </label>
+                                            </div>
+                                        </div>
+                                        <div class="col pr-0">
+                                            <div class="form-group has-float-label has-required mb-0">
+                                                <input type="text" name="inco_term" id="inco_term" class="form-control " autocomplete="off" onClick="this.select()" value="" placeholder="Enter Inco Term" required>
+                                                <label for="inco_term"> Inco Term </label>
+                                            </div>
+                                        </div>
+                                        <div class="col pr-0">
+                                            <div class="form-group has-float-label has-required mb-0">
+                                                <input type="text" name="vendor_code" id="vendor_code" class="form-control " autocomplete="off" onClick="this.select()" value="" placeholder="Enter Vendor Code" required>
+                                                <label for="vendor_code"> Vendor Code </label>
+                                            </div>
+                                        </div>
+                                        <div class="col pr-0">
+                                            <div class="form-group has-float-label has-required mb-0">
+                                                <input type="text" name="selling_fob" id="selling_fob" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $orderOtherCosting->agent_fob??0}}" placeholder="Enter Vendor Code" required>
+                                                <label for="selling_fob"> Selling FOB </label>
+                                            </div>
+                                        </div>
+                                        <div class="col pr-0">
+                                            <div class="form-group has-float-label mb-0">
+                                                <input type="text" name="rfid_requirement" id="rfid_requirement" class="form-control " autocomplete="off" onClick="this.select()" value="" placeholder="Enter RFID Requirement">
+                                                <label for="rfid_requirement"> RFID Requirement </label>
+                                            </div>
+                                        </div>
+                                    </div>
                                     <!-- Modal -->
-                                    <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                    <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
                                         <div class="modal-dialog" role="document">
                                             <div class="modal-content">
                                                 <div class="modal-header">

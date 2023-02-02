@@ -146,17 +146,12 @@
                             </thead>
                             <tbody>
                             <loader v-if="options.loader" :columns="options.columns"/>
-<!--                            @contextmenu.prevent="openAction(row_index)"-->
-<!--                            @click="closeAction"-->
                             <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
                                 <td class="text-center"
                                     v-for="(column, column_index) in options.columns"
                                     v-if="column.isVisible"
                                     :key="column_index">
-                                    <right-button-action
-                                        :value="row.actions"
-                                        :row_index="row_index"
-                                    />
+
                                     <template v-if="column.type === 'sl'">
                                         {{ (parseInt(row_index) + parseInt(1)) }}
                                     </template>
@@ -170,10 +165,19 @@
                                         {{ column.modifier(row[column.key], row) }}
                                     </template>
                                     <template v-else-if="column.type === 'component'">
-                                        <component
-                                            :is="column.componentName"
-                                            :value="row[column.key]"
-                                        />
+                                        <template v-if="column.rowValues">
+                                            <component
+                                                :is="column.componentName"
+                                                :item="row"
+                                                :value="row[column.key]"
+                                            />
+                                        </template>
+                                        <template v-else>
+                                            <component
+                                                :is="column.componentName"
+                                                :value="row[column.key]"
+                                            />
+                                        </template>
                                     </template>
                                     <template v-else-if="column.type === 'action'">
                                         <component
@@ -244,8 +248,8 @@
 
         </template>
 
-        <div class="dropdown-menu text-left" id="dialog-box" style="position: absolute; transform: translate3d(-24px, 25px, 0px); top: 0px; left: 0px; will-change: transform;" x-placement="bottom-start">
-        </div>
+<!--        <div class="dropdown-menu text-left" id="dialog-box" style="position: absolute; transform: translate3d(-24px, 25px, 0px); top: 0px; left: 0px; will-change: transform;" x-placement="bottom-start">
+        </div>-->
 
     </div>
 </template>
@@ -466,65 +470,6 @@ table td {
     white-space: nowrap;
 }
 
-table tr th:first-child{
-    position: sticky;
-    width: auto;
-    left: 0;
-    z-index: 10;
-    background: #089bab;
-}
-table tr td:first-child {
-    position: sticky;
-    width: auto;
-    left: 0;
-    z-index: 10;
-    background: #fff;
-}
-
-table tr th:first-child {
-    z-index: 11;
-}
-
-table tr th:nth-child(2){
-    position: sticky;
-    width: auto;
-    left: 194px;
-    z-index: 10;
-    background: #089bab;
-}
-table tr td:nth-child(2) {
-    position: sticky;
-    width: auto;
-    left: 194px;
-    z-index: 10;
-    background: #fff;
-}
-
-table tr th:nth-child(2) {
-    z-index: 11;
-}
-
-
-
-table tr th:last-child{
-    position: sticky;
-    width: 100px;
-    right: 0;
-    z-index: 10;
-    background: #089bab;
-}
-
-table td:last-child {
-    position: sticky;
-    width: 100px;
-    right: 0;
-    z-index: 10;
-    background: #fff;
-}
-
-table tr th:last-child {
-    z-index: 11;
-}
 
 table tr th {
     position: sticky;

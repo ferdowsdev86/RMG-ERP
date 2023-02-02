@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\StoreInventory;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use Illuminate\Http\Request;
 use App\Services\Common\CommonService;
 use DB;
@@ -42,8 +43,10 @@ class ChallanReceivedController extends Controller
             ->where('gi.status','>', 0)
             ->orderBy('gi.id', 'DESC')
             ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name',
-             'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.id as challan_id','gi.challan_no', 'gi.gate_in_code','im.inspection_result');
-        return $this->commService->sortPaginate($query, $request);
+             'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.id as challan_id','gi.challan_no', 'gi.gate_in_code','im.inspection_result')
+            ->paginate($request->per_page);
+//        return $this->commService->sortPaginate($query, $request);
+        return new QueryBuilderBaseDataTableCollection($query, []);
     }
     /**
      * Show the form for creating a new resource.

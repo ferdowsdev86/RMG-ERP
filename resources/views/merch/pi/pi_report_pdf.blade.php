@@ -70,6 +70,9 @@
             margin-bottom:1%;
         }
 
+
+
+
   </style>
 <body>
 
@@ -104,12 +107,6 @@
       <div class="row">
         <div class="col-12">{!! $supplierTerms !!}</div>
     </div>
-
-
-      
-
-      
-
   </div>
 
 </body>

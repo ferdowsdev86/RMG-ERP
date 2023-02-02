@@ -17,6 +17,7 @@ class MrBooking extends Model
         'created_at', 'updated_at'
     ];
 
+
     public function booking_master()
     {
         return $this->belongsTo(MrBookingMaster::class,'mr_booking_id','mr_booking_id');
@@ -35,5 +36,10 @@ class MrBooking extends Model
     public function booking_details()
     {
         return $this->hasMany(MrBookingDetail::class,'booking_id','id');
+    }
+
+    public function booking_size_details()
+    {
+        return $this->hasMany(MrBookingSizeDetail::class,'booking_id','id');
     }
 }

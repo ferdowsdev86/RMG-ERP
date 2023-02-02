@@ -194,6 +194,13 @@ $(document).on('click', '.add-new', function() {
             }else{
               $('#right_modal_item #content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
             }
+            if(type === 'Order Edit'){
+              if($('#ord-type').val()=='2'){
+                $("#size_section").show();
+              }else{
+                $("#size_section").hide();
+              }
+            }
           },
           error: function (reject) {
             console.log(reject);
@@ -548,7 +555,15 @@ function unlockOrder()
     });
   }
 }
-
+function checkOrderType(){
+  if($('#ord-type').val()=='2'){
+    $("#size_section").show();
+    $('#size_qty_modal_item').modal('show');
+  }else{
+    $("#size_section").hide();
+  }
+  
+}
 @if(!empty(Request::get('view')))
 var orderId = "{{ Request::get('view') }}";
 setTimeout(function(){

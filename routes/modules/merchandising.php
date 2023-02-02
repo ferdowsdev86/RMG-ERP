@@ -529,11 +529,11 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::resource('zipper_standard_size','ZipperStandardSizeController');
 	// thread_tex_consumption
 	Route::resource('thread_tex_consumption','ThreadTexConsumptionController');
-	Route::get('thread_tex_consumption_color_existence_check/{clr_id}','ThreadTexConsumptionController@checkColorExistence');
+	Route::post('thread_tex_consumption_color_existence_check','ThreadTexConsumptionController@checkColorExistence');
 	Route::get('get_supplier_by_id','ThreadTexConsumptionController@get_supplier_by_id');
     //Country
     Route::resource('country','CountryController');
-     
+
     //Brand
     Route::delete('brand_delete/{id}','BuyerController@brand_delete');
     Route::post('brand_save', 'BuyerController@brand_save');

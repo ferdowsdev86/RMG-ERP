@@ -38,18 +38,19 @@
                     <label for="uom">Unit Price</label>
                 </div>
             </div>
-            <div class="col-sm-2" style="z-index: 999999999;">
-                <div class="form-group has-float-label select-search-group">
-                    <v-select @input="get_size_from_sample(singleBom, fields.buyer_id, fields.booking_supplier_id)"
+            <!-- <div class="col-sm-2" style="z-index: 999999999;"> -->
+                <!-- <div class="form-group has-float-label select-search-group"> -->
+                    <!-- <div v-html="get_size_from_sample(singleBom, fields.buyer_id, fields.booking_supplier_id)"></div> -->
+                    <!-- <v-select @input="get_size_from_sample(singleBom, fields.buyer_id, fields.booking_supplier_id)"
                         v-model="singleBom.sample_id" :options="samples" label="code" id="sample"
                         :reduce="(sample) => sample.id" placeholder="Type To Search Sample ...">
                         <template slot="no-options">Type To Search Sample
                             ...</template>
                     </v-select>
 
-                    <label for="sample">Sample</label>
-                </div>
-            </div>
+                    <label for="sample">Sample</label> -->
+                <!-- </div> -->
+            <!-- </div> -->
             <div class='col-sm-2'>
                 <div class="form-group has-float-label">
                     <input type="text" class="form-control text-right" id="standard_size" autocomplete="off"
@@ -134,19 +135,19 @@
                         <td class="text-center sticky-heading">
                             <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Total Unit Consumption"> {{ (parseFloat(singleBom.consumption) +
-                                        parseFloat(singleBom.extra_qty)).toFixed(4)
+    parseFloat(singleBom.extra_qty)).toFixed(4)
                                 }}</a>
                         </td>
                         <td class="text-center sticky-heading">
                             <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Total Unit Price"> {{
-                                        parseFloat(orderDeta.orderBom.precost_unit_price).toFixed(2)
+                                    parseFloat(orderDeta.orderBom.precost_unit_price).toFixed(2)
                                 }}</a>
                         </td>
                         <td class="text-center sticky-heading">
                             <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Total Order Price"> {{
-                                        parseFloat(orderDeta.orderBom.total_price).toFixed(2)
+                                    parseFloat(orderDeta.orderBom.total_price).toFixed(2)
                                 }}</a>
                         </td>
                         <td class="sticky-heading"></td>
@@ -154,14 +155,14 @@
                         <td class="sticky-heading text-center">
                             <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Total Costing Require Quantity"> {{
-                                        parseInt(Math.round(singleBom.precost_req_qty))
+                                    parseInt(Math.round(singleBom.precost_req_qty))
                                 }}</a>
                         </td>
 
                         <td class="text-center sticky-heading">
                             <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Total Value"> {{
-                                        parseFloat(orderDeta.orderBom.total_booking_req_value).toFixed(2)
+                                    parseFloat(orderDeta.orderBom.total_booking_req_value).toFixed(2)
                                 }}</a>
                         </td>
                     </tr>
@@ -170,7 +171,7 @@
                         <tr :key="ck" class="sticky-heading-2">
                             <td :colspan="fields.buyer_id === '49' ? 15 : 13" style="vertical-align: top !important;">
                                 <span v-if="fields.buyer_id === '68'">{{ d.color_name }} | {{ d.remarks }} | {{
-                                        d.additional_color
+                                    d.additional_color
                                 }}</span> <span v-else>{{ d.color_name }}</span>
                             </td>
                         </tr>
@@ -230,7 +231,7 @@
                                 <td style="padding-top: 15px;"> {{ parseFloat(data.price_variation).toFixed(2) }} </td>
                                 <!-- <td class="text-center" style="padding-top: 15px;"> {{ parseInt(Math.round(data.req_qty)) }} </td> -->
                                 <td class="text-center" style="padding-top: 15px;"> {{
-                                        parseInt(Math.round(data.booking_max_qty))
+                                    parseInt(Math.round(data.booking_max_qty))
                                 }} </td>
                                 <td :class="data.booking_qty_status === true ? 'table-danger' : 'table-warning'"
                                     style="padding-top: 15px;">
@@ -242,7 +243,7 @@
 
                                 <!-- <td class="text-right"  style="padding-top: 15px;">{{ parseFloat(data.total_require_value).toFixed(4) }}</td> -->
                                 <td class="text-right" style="padding-top: 15px;">{{
-                                        parseFloat(data.booking_value).toFixed(2)
+                                    parseFloat(data.booking_value).toFixed(2)
                                 }}</td>
                             </tr>
                         </template>
@@ -269,13 +270,13 @@
                                 :class="(parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty)) < parseFloat(orderDeta.orderBom.total_booking_consumption) ? 'text-danger' : 'text-dark'"
                                 data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Total Booking Consumption"> {{
-                                        parseFloat(orderDeta.orderBom.total_booking_consumption).toFixed(4)
+                                    parseFloat(orderDeta.orderBom.total_booking_consumption).toFixed(4)
                                 }}</a>
                         </td>
                         <td class="text-center tsticky-bottom">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Total Booking Unit Price"> {{
-                                        parseFloat(orderDeta.orderBom.booking_unit_price).toFixed(2)
+                                    parseFloat(orderDeta.orderBom.booking_unit_price).toFixed(2)
                                 }}</a>
                         </td>
                         <td class="text-center tsticky-bottom">
@@ -283,25 +284,25 @@
                                 :class="parseFloat(orderDeta.orderBom.total_price) < parseFloat(orderDeta.orderBom.total_booking_price) ? 'text-danger' : 'text-dark'"
                                 data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Total Booking Price"> {{
-                                        parseFloat(orderDeta.orderBom.total_booking_price).toFixed(2)
+                                    parseFloat(orderDeta.orderBom.total_booking_price).toFixed(2)
                                 }}</a>
                         </td>
                         <td class="text-center tsticky-bottom">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Total Price Variation"> {{
-                                        parseFloat(orderDeta.orderBom.total_price_variation).toFixed(2)
+                                    parseFloat(orderDeta.orderBom.total_price_variation).toFixed(2)
                                 }}</a>
                         </td>
                         <td class="text-center tsticky-bottom">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Total Booking Require Qty"> {{
-                                        parseInt(Math.round(orderDeta.orderBom.total_booking_require_qty))
+                                    parseInt(Math.round(orderDeta.orderBom.total_booking_require_qty))
                                 }}</a>
                         </td>
                         <td class="text-center tsticky-bottom">
                             <a class="font-weight-bold" data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Total Booking Qty"> {{
-                                        parseInt(Math.round(orderDeta.orderBom.total_booking_qty))
+                                    parseInt(Math.round(orderDeta.orderBom.total_booking_qty))
                                 }}</a>
                         </td>
                         <!-- <td class="text-center tsticky-bottom">
@@ -312,7 +313,7 @@
                                 :class="parseFloat(orderDeta.orderBom.total_booking_req_value) < parseFloat(orderDeta.orderBom.total_booking_value) ? 'text-danger' : ''"
                                 data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Total Booking Value"> {{
-                                        parseFloat(orderDeta.orderBom.total_booking_value).toFixed(2)
+                                    parseFloat(orderDeta.orderBom.total_booking_value).toFixed(2)
                                 }}</a>
                         </td>
                     </tr>

@@ -64952,6 +64952,11 @@ __webpack_require__.r(__webpack_exports__);
       return _this.summaryChangeData();
     }, 500);
     this.onSearchSample('');
+    Object.values(this.getdata).forEach(function (details) {
+      if (details.depends_on === '2' || details.depends_on === '3') {
+        _this.get_size_from_sample(details);
+      }
+    });
   },
   methods: {
     summaryChangeData: function summaryChangeData() {
@@ -65340,29 +65345,29 @@ __webpack_require__.r(__webpack_exports__);
     },
     get_size_from_sample: function get_size_from_sample(details) {
       var self = this;
-      if (details.sample_id) {
-        axios.get("/merch/getSampleWiseSizeData", {
-          params: {
-            dtls: details
+      // if (details.sample_id) {
+      axios.get("/merch/getSampleWiseSizeData", {
+        params: {
+          dtls: details
+        }
+      }).then(function (response) {
+        Object.values(details.orderDetails).forEach(function callback(val, index) {
+          if (val.orderBom.depends_on == '3') {
+            Object.values(val.orderPo).forEach(function (oval) {
+              oval.po_id = JSON.parse(JSON.stringify(response.data.sample_id));
+              oval.poSize = JSON.parse(JSON.stringify(response.data.poSize));
+            });
+            self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
+            self.changeMultiConsumption(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.unit_consumption, val);
+            self.changeMultiPrice(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_price, val);
+            self.changeMultiQty(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_booking_price, val);
+          } else {
+            val.poSize = JSON.parse(JSON.stringify(response.data.poSize));
+            self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
           }
-        }).then(function (response) {
-          Object.values(details.orderDetails).forEach(function callback(val, index) {
-            if (val.orderBom.depends_on == '3') {
-              Object.values(val.orderPo).forEach(function (oval) {
-                oval.po_id = JSON.parse(JSON.stringify(response.data.sample_id));
-                oval.poSize = JSON.parse(JSON.stringify(response.data.poSize));
-              });
-              self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
-              self.changeMultiConsumption(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.unit_consumption, val);
-              self.changeMultiPrice(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_price, val);
-              self.changeMultiQty(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_booking_price, val);
-            } else {
-              val.poSize = JSON.parse(JSON.stringify(response.data.poSize));
-              self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
-            }
-          });
         });
-      }
+      });
+      // }
     }
   },
   mounted: function mounted() {
@@ -65412,6 +65417,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
     this.fields.shipment_date = this.booking_master.delivery_date;
     this.onSearchSample('');
+    // Object.values(this.getdata).forEach(details => {
+    //     if (details.depends_on === '2' || details.depends_on === '3') {
+    //         this.get_size_from_sample(details);
+    //     }
+    // });
   },
   mounted: function mounted() {},
   methods: {
@@ -65802,29 +65812,29 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     get_size_from_sample: function get_size_from_sample(details) {
       var self = this;
-      if (details.sample_id) {
-        axios.get("/merch/getSampleWiseSizeData", {
-          params: {
-            dtls: details
+      // if (details.sample_id) {
+      axios.get("/merch/getSampleWiseSizeData", {
+        params: {
+          dtls: details
+        }
+      }).then(function (response) {
+        Object.values(details.orderDetails).forEach(function callback(val, index) {
+          if (val.orderBom.depends_on == '3') {
+            Object.values(val.orderPo).forEach(function (oval) {
+              oval.po_id = JSON.parse(JSON.stringify(response.data.sample_id));
+              oval.poSize = JSON.parse(JSON.stringify(response.data.poSize));
+            });
+            self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
+            self.changeMultiConsumption(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.unit_consumption, val);
+            self.changeMultiPrice(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_price, val);
+            self.changeMultiQty(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_booking_price, val);
+          } else {
+            val.poSize = JSON.parse(JSON.stringify(response.data.poSize));
+            self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
           }
-        }).then(function (response) {
-          Object.values(details.orderDetails).forEach(function callback(val, index) {
-            if (val.orderBom.depends_on == '3') {
-              Object.values(val.orderPo).forEach(function (oval) {
-                oval.po_id = JSON.parse(JSON.stringify(response.data.sample_id));
-                oval.poSize = JSON.parse(JSON.stringify(response.data.poSize));
-              });
-              self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
-              self.changeMultiConsumption(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.unit_consumption, val);
-              self.changeMultiPrice(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_price, val);
-              self.changeMultiQty(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_booking_price, val);
-            } else {
-              val.poSize = JSON.parse(JSON.stringify(response.data.poSize));
-              self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
-            }
-          });
         });
-      }
+      });
+      // }
     }
   }
 }, "mounted", function mounted() {
@@ -68002,7 +68012,7 @@ __webpack_require__.r(__webpack_exports__);
     // this.singleBom.zipper_uom = this.fields.zipper_uom;
     // this.calculateAllData();
     this.onSearchSample('');
-
+    this.get_size_from_sample(this.singleBom, this.fields.buyer_id, this.fields.booking_supplier_id);
     // this.autoStandardSizeIncrement();
   },
 
@@ -68262,38 +68272,38 @@ __webpack_require__.r(__webpack_exports__);
     get_size_from_sample: function get_size_from_sample(details, buyer_id, booking_supplier_id) {
       var _this8 = this;
       var self = this;
-      if (details.sample_id) {
-        axios.get("/merch/getSampleWiseSizeDataForZipper", {
-          params: {
-            dtls: details,
-            buyer_id: buyer_id,
-            booking_supplier_id: booking_supplier_id
-          }
-        }).then(function (response) {
-          _this8.singleBom = JSON.parse(JSON.stringify(response.data));
-          _this8.calculateAllData();
-          _this8.autoStandardSizeIncrement();
+      // if (details.sample_id) {
+      axios.get("/merch/getSampleWiseSizeDataForZipper", {
+        params: {
+          dtls: details,
+          buyer_id: buyer_id,
+          booking_supplier_id: booking_supplier_id
+        }
+      }).then(function (response) {
+        _this8.singleBom = JSON.parse(JSON.stringify(response.data));
+        _this8.calculateAllData();
+        _this8.autoStandardSizeIncrement();
 
-          // details = JSON.parse(JSON.stringify(response.data));
-          // console.log(details, response.data);
-          // Object.values(details.orderDetails).forEach(function callback(val, index) {
+        // details = JSON.parse(JSON.stringify(response.data));
+        // console.log(details, response.data);
+        // Object.values(details.orderDetails).forEach(function callback(val, index) {
 
-          //     if (val.orderBom.depends_on == '3') {
-          //         Object.values(val.orderPo).forEach((oval) => {
-          //             oval.po_id = JSON.parse(JSON.stringify(response.data.sample_id));
-          //             oval.poSize = JSON.parse(JSON.stringify(response.data.poSize));
-          //         });
-          //         self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
-          //         self.changeMultiConsumption(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.unit_consumption, val);
-          //         self.changeMultiPrice(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_price, val);
-          //         self.changeMultiQty(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_booking_price, val);
-          //     } else {
-          //         val.poSize = JSON.parse(JSON.stringify(response.data.poSize));
-          //         self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
-          //     }
-          // });
-        });
-      }
+        //     if (val.orderBom.depends_on == '3') {
+        //         Object.values(val.orderPo).forEach((oval) => {
+        //             oval.po_id = JSON.parse(JSON.stringify(response.data.sample_id));
+        //             oval.poSize = JSON.parse(JSON.stringify(response.data.poSize));
+        //         });
+        //         self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
+        //         self.changeMultiConsumption(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.unit_consumption, val);
+        //         self.changeMultiPrice(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_price, val);
+        //         self.changeMultiQty(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_booking_price, val);
+        //     } else {
+        //         val.poSize = JSON.parse(JSON.stringify(response.data.poSize));
+        //         self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
+        //     }
+        // });
+      });
+      // }
     }
   }
 });
@@ -240980,37 +240990,7 @@ var render = function render() {
         attrs: {
           "for": "order-no"
         }
-      }, [_vm._v("Order No")])]), _vm._v(" "), details.depends_on === "2" || details.depends_on === "3" ? _c("div", {
-        staticClass: "form-group has-float-label select-search-group"
-      }, [_c("v-select", {
-        attrs: {
-          options: _vm.samples,
-          label: "code",
-          id: "sample",
-          reduce: function reduce(sample) {
-            return sample.id;
-          },
-          placeholder: "Type To Search Sample ..."
-        },
-        on: {
-          input: function input($event) {
-            return _vm.get_size_from_sample(details);
-          }
-        },
-        model: {
-          value: details.sample_id,
-          callback: function callback($$v) {
-            _vm.$set(details, "sample_id", $$v);
-          },
-          expression: "details.sample_id"
-        }
-      }, [_c("template", {
-        slot: "no-options"
-      }, [_vm._v("Type To Search Sample\n                                                            ...")])], 2), _vm._v(" "), _c("label", {
-        attrs: {
-          "for": "sample"
-        }
-      }, [_vm._v("Sample")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
+      }, [_vm._v("Order No")])])]), _vm._v(" "), _c("div", {
         staticClass: "col-xs-12 col-sm-2 pr-0"
       }, [_c("div", {
         staticClass: "form-group has-float-label"
@@ -241910,37 +241890,7 @@ var render = function render() {
         attrs: {
           "for": "order-no"
         }
-      }, [_vm._v("Order No")])]), _vm._v(" "), details.depends_on === "2" || details.depends_on === "3" ? _c("div", {
-        staticClass: "form-group has-float-label select-search-group"
-      }, [_c("v-select", {
-        attrs: {
-          options: _vm.samples,
-          label: "code",
-          id: "sample",
-          reduce: function reduce(sample) {
-            return sample.id;
-          },
-          placeholder: "Type To Search Sample ..."
-        },
-        on: {
-          input: function input($event) {
-            return _vm.get_size_from_sample(details);
-          }
-        },
-        model: {
-          value: details.sample_id,
-          callback: function callback($$v) {
-            _vm.$set(details, "sample_id", $$v);
-          },
-          expression: "details.sample_id"
-        }
-      }, [_c("template", {
-        slot: "no-options"
-      }, [_vm._v("Type To Search Sample\n                                                            ...")])], 2), _vm._v(" "), _c("label", {
-        attrs: {
-          "for": "sample"
-        }
-      }, [_vm._v("Sample")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
+      }, [_vm._v("Order No")])])]), _vm._v(" "), _c("div", {
         staticClass: "col-xs-12 col-sm-2 pr-0"
       }, [_c("div", {
         staticClass: "form-group has-float-label"
@@ -243934,7 +243884,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_vm._v("Order Tracking For")]), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
-  }, [_vm._v("hghghhghhghhgh\n                            "), _c("ZipperComponent", {
+  }, [_c("ZipperComponent", {
     attrs: {
       singleBom: _vm.singleBom,
       tapes: _vm.tapes,
@@ -246465,41 +246415,6 @@ var render = function render() {
       "for": "uom"
     }
   }, [_vm._v("Unit Price")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-2",
-    staticStyle: {
-      "z-index": "999999999"
-    }
-  }, [_c("div", {
-    staticClass: "form-group has-float-label select-search-group"
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.samples,
-      label: "code",
-      id: "sample",
-      reduce: function reduce(sample) {
-        return sample.id;
-      },
-      placeholder: "Type To Search Sample ..."
-    },
-    on: {
-      input: function input($event) {
-        return _vm.get_size_from_sample(_vm.singleBom, _vm.fields.buyer_id, _vm.fields.booking_supplier_id);
-      }
-    },
-    model: {
-      value: _vm.singleBom.sample_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.singleBom, "sample_id", $$v);
-      },
-      expression: "singleBom.sample_id"
-    }
-  }, [_c("template", {
-    slot: "no-options"
-  }, [_vm._v("Type To Search Sample\n                        ...")])], 2), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "sample"
-    }
-  }, [_vm._v("Sample")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -247466,41 +247381,6 @@ var render = function render() {
       "for": "uom"
     }
   }, [_vm._v("Unit Price")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-2",
-    staticStyle: {
-      "z-index": "999999999"
-    }
-  }, [_c("div", {
-    staticClass: "form-group has-float-label select-search-group"
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.samples,
-      label: "code",
-      id: "sample",
-      reduce: function reduce(sample) {
-        return sample.id;
-      },
-      placeholder: "Type To Search Sample ..."
-    },
-    on: {
-      input: function input($event) {
-        return _vm.get_size_from_sample(_vm.singleBom, _vm.fields.buyer_id, _vm.fields.booking_supplier_id);
-      }
-    },
-    model: {
-      value: _vm.singleBom.sample_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.singleBom, "sample_id", $$v);
-      },
-      expression: "singleBom.sample_id"
-    }
-  }, [_c("template", {
-    slot: "no-options"
-  }, [_vm._v("Type To Search Sample\n                        ...")])], 2), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "sample"
-    }
-  }, [_vm._v("Sample")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"

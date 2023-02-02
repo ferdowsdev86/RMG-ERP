@@ -62978,6 +62978,10 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var method = delegate.iterator[context.method]; if (undefined === method) { if (context.delegate = null, "throw" === context.method) { if (delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method)) return ContinueSentinel; context.method = "throw", context.arg = new TypeError("The iterator does not provide a 'throw' method"); } return ContinueSentinel; } var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) { if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; } return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) { keys.push(key); } return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) { "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); } }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
+function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
+function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ThreadTexConsumption",
   data: function data() {
@@ -62986,7 +62990,6 @@ __webpack_require__.r(__webpack_exports__);
       supplier_shade_dialog: false,
       modalType: null,
       modalTitle: null,
-      button_status: true,
       all_brand: null,
       fields: {},
       supplierList: [],
@@ -63000,6 +63003,13 @@ __webpack_require__.r(__webpack_exports__);
         //   width: "7%",
         divider: true,
         "class": "custom-header"
+      }, {
+        text: "Supplier Name",
+        value: "mr_supplier_name",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
       }, {
         text: "Color",
         value: "clr_name",
@@ -63025,9 +63035,11 @@ __webpack_require__.r(__webpack_exports__);
       tableData: [],
       colors: [],
       shades: [],
+      filterShades: [],
       tex_list: [],
       thread_brands: [],
-      errors: {}
+      errors: {},
+      duplicateThread: {}
     };
   },
   props: ["attributes"],
@@ -63035,8 +63047,10 @@ __webpack_require__.r(__webpack_exports__);
     this.tableData = this.attributes.items;
     this.colors = Object.values(this.attributes.colors);
     this.shades = Object.values(this.attributes.shades);
+    this.filterShades = Object.values(this.attributes.shades);
     this.tex_list = Object.values(this.attributes.tex_list);
     this.thread_brands = Object.values(this.attributes.thread_brands);
+    this.getAllSupplier();
   },
   computed: {
     filteredData: function filteredData() {
@@ -63052,7 +63066,26 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    createSupplierShade: function createSupplierShade() {
+    // createSupplierShade() {
+    //     this.supplier_shade_fields = {
+    //         supplier_id: null,
+    //         shade: [{ shade_name: '' }]
+    //     };
+    //     axios
+    //         .get(
+    //             "/merch/setup/get_supplier_by_id/"
+    //         )
+    //         .then((response) => {
+    //             if (response.data.status === true) {
+    //                 this.supplierList = Object.values(response.data.value);
+    //                 this.supplier_shade_dialog = true;
+    //
+    //             } else {
+    //                 this.supplierList = [];
+    //             }
+    //         });
+    // },
+    getAllSupplier: function getAllSupplier() {
       var _this = this;
       this.supplier_shade_fields = {
         supplier_id: null,
@@ -63063,10 +63096,16 @@ __webpack_require__.r(__webpack_exports__);
       axios.get("/merch/setup/get_supplier_by_id/").then(function (response) {
         if (response.data.status === true) {
           _this.supplierList = Object.values(response.data.value);
-          _this.supplier_shade_dialog = true;
         } else {
           _this.supplierList = [];
         }
+      });
+    },
+    filterShadesHandler: function filterShadesHandler() {
+      var _this2 = this;
+      this.checkColorAndSupplierExistence();
+      this.filterShades = this.shades.filter(function (shade) {
+        return shade.supplier_id == _this2.supplier_shade_fields.supplier_id;
       });
     },
     addSupplierShadeRow: function addSupplierShadeRow() {
@@ -63080,47 +63119,46 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     storeSupplierShade: function storeSupplierShade() {
-      var _this2 = this;
+      var _this3 = this;
       axios.post("/merch/setup/supplier_shade", this.supplier_shade_fields).then(function (response) {
         if (response.data.status === true) {
-          _this2.supplier_shade_dialog = false;
-          _this2.supplier_shade_fields = {
-            supplier_id: null,
-            shade: [{
-              shade_name: ''
-            }]
-          };
-          _this2.shades = Object.values(response.data.shades);
+          _this3.supplier_shade_dialog = false;
+          _this3.shades = Object.values(response.data.shades);
+          _this3.supplier_shade_fields.shade = [{
+            shade_name: ''
+          }];
+          _this3.filterShadesHandler();
         }
         $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
       });
     },
     select_all_brand: function select_all_brand() {
-      var _this3 = this;
+      var _this4 = this;
       if (this.all_brand) {
         Object.values(this.fields.additional).forEach(function (additional) {
           Object.values(additional.tex_and_consumptions).forEach(function (t_a_c) {
-            t_a_c.thread_brand_id = _this3.all_brand;
+            t_a_c.thread_brand_id = _this4.all_brand;
           });
         });
         Object.values(this.fields.commons).forEach(function (common) {
           Object.values(common.tex_and_consumptions).forEach(function (t_a_c) {
-            t_a_c.thread_brand_id = _this3.all_brand;
+            t_a_c.thread_brand_id = _this4.all_brand;
           });
         });
       }
     },
-    checkColorExistence: function checkColorExistence() {
-      var _this4 = this;
+    checkColorAndSupplierExistence: function checkColorAndSupplierExistence() {
       if (this.modalType == "Add") {
-        this.button_status = true;
-        if (this.fields.clr_id) {
-          axios.get("/merch/setup/thread_tex_consumption_color_existence_check/" + this.fields.clr_id).then(function (response) {
+        if (this.fields.clr_id && this.supplier_shade_fields.supplier_id) {
+          var payload = {
+            'clr_id': this.fields.clr_id,
+            'mr_supplier_id': this.supplier_shade_fields.supplier_id
+          };
+          return axios.post("/merch/setup/thread_tex_consumption_color_existence_check", payload).then(function (response) {
             if (response.data.status === true) {
               $.notify(response.data.message, "error");
-            } else {
-              _this4.button_status = false;
-            }
+              return true;
+            } else return false;
           });
         }
       }
@@ -63131,6 +63169,14 @@ __webpack_require__.r(__webpack_exports__);
         commons: [],
         additional: []
       };
+      this.supplier_shade_fields = {
+        supplier_id: null,
+        shade: [{
+          shade_name: ''
+        }]
+      };
+      this.all_brand = null;
+      this.duplicateThread = {};
       this.modalTitle = 'Create an item';
       this.modalType = "Add";
       this.dialog = true;
@@ -63181,36 +63227,52 @@ __webpack_require__.r(__webpack_exports__);
     },
     store: function store() {
       var _this5 = this;
+      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
+        return _regeneratorRuntime().wrap(function _callee$(_context) {
+          while (1) {
+            switch (_context.prev = _context.next) {
+              case 0:
+                if (!(_this5.duplicateThread.supplier_id == _this5.supplier_shade_fields.supplier_id && _this5.duplicateThread.clr_id == _this5.fields.clr_id)) {
+                  _context.next = 4;
+                  break;
+                }
+                $.notify("Same Color & Supplier can not be duplicate.", "error");
+                _context.next = 9;
+                break;
+              case 4:
+                _context.next = 6;
+                return _this5.checkColorAndSupplierExistence();
+              case 6:
+                if (_context.sent) {
+                  _context.next = 9;
+                  break;
+                }
+                _context.next = 9;
+                return _this5.storeThreadTex();
+              case 9:
+              case "end":
+                return _context.stop();
+            }
+          }
+        }, _callee);
+      }))();
+    },
+    storeThreadTex: function storeThreadTex() {
+      var _this6 = this;
+      this.fields.mr_supplier_id = this.supplier_shade_fields.supplier_id;
       axios.post("/merch/setup/thread_tex_consumption", this.fields).then(function (response) {
         if (response.data.status === true) {
-          _this5.tableData.unshift(response.data.value);
-          _this5.dialog = false;
+          _this6.tableData.unshift(response.data.value);
+          _this6.dialog = false;
+          _this6.duplicateThread = {};
         }
         $.notify(response.data.message, response.data.status === true ? "success" : "error");
+      })["catch"](function (e) {
+        var _e$data$message;
+        return $.notify((_e$data$message = e.data.message) !== null && _e$data$message !== void 0 ? _e$data$message : 'error', "error");
       });
     },
     copy: function copy(data, k) {
-      var _this6 = this;
-      this.fields = {
-        clr_id: data.clr_id.toString(),
-        commons: [],
-        additional: [],
-        prev_clr_id: data.clr_id,
-        index: k
-      };
-      axios.get("/merch/setup/thread_tex_consumption/" + data.clr_id + "/edit").then(function (response) {
-        if (response.data.status === true) {
-          _this6.fields.commons = Object.values(response.data.commons);
-          _this6.fields.additional = Object.values(response.data.additional);
-        }
-      });
-      $.notify("Select a unique color", "error");
-      this.button_status = true;
-      this.modalTitle = 'Copy an item';
-      this.modalType = "Add";
-      this.dialog = true;
-    },
-    edit: function edit(data, k) {
       var _this7 = this;
       this.fields = {
         clr_id: data.clr_id.toString(),
@@ -63223,23 +63285,51 @@ __webpack_require__.r(__webpack_exports__);
         if (response.data.status === true) {
           _this7.fields.commons = Object.values(response.data.commons);
           _this7.fields.additional = Object.values(response.data.additional);
+          _this7.all_brand = response.data.brand_id ? parseInt(response.data.brand_id) : null;
+          _this7.supplier_shade_fields.supplier_id = response.data.mr_supplier_id;
+          _this7.duplicateThread.clr_id = data.clr_id;
+          _this7.duplicateThread.supplier_id = response.data.mr_supplier_id;
         }
       });
-      this.button_status = false;
+      $.notify("Select a unique color", "error");
+      this.modalTitle = 'Copy an item';
+      this.modalType = "Add";
+      this.dialog = true;
+    },
+    edit: function edit(data, k) {
+      var _this8 = this;
+      this.fields = {
+        clr_id: data.clr_id.toString(),
+        commons: [],
+        additional: [],
+        prev_clr_id: data.clr_id,
+        index: k
+      };
+      axios.get("/merch/setup/thread_tex_consumption/" + data.clr_id + "/edit").then(function (response) {
+        if (response.data.status === true) {
+          _this8.fields.commons = Object.values(response.data.commons);
+          _this8.fields.additional = Object.values(response.data.additional);
+          _this8.all_brand = response.data.brand_id ? parseInt(response.data.brand_id) : null;
+          _this8.supplier_shade_fields.supplier_id = response.data.mr_supplier_id;
+        }
+      });
       this.modalTitle = 'Edit Item';
       this.modalType = "Update";
       this.dialog = true;
     },
     update: function update() {
-      var _this8 = this;
+      var _this9 = this;
+      this.fields.mr_supplier_id = this.supplier_shade_fields.supplier_id;
       try {
         axios.patch("/merch/setup/thread_tex_consumption/" + this.fields.id, this.fields).then(function (response) {
-          var k = _this8.fields.index;
+          var k = _this9.fields.index;
           if (response.data.status === true) {
-            _this8.tableData[k].clr_name = response.data.value.clr_name;
-            _this8.tableData[k].shade_name = response.data.value.shade_name;
-            _this8.tableData[k].clr_id = response.data.value.clr_id;
-            _this8.dialog = false;
+            _this9.tableData[k].clr_name = response.data.value.clr_name;
+            _this9.tableData[k].shade_name = response.data.value.shade_name;
+            _this9.tableData[k].clr_id = response.data.value.clr_id;
+            _this9.tableData[k].mr_supplier_id = response.data.value.mr_supplier_id;
+            _this9.tableData[k].mr_supplier_name = response.data.value.mr_supplier_name;
+            _this9.dialog = false;
           }
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
@@ -63248,13 +63338,13 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     destroy: function destroy(data, k) {
-      var _this9 = this;
+      var _this10 = this;
       if (confirm("Want to delete?")) {
         try {
           axios["delete"]("/merch/setup/thread_tex_consumption/" + data.clr_id).then(function (response) {
             if (response.data.type === "success") {
-              _this9.tableData.splice(k, 1);
-              _this9.dialogDelete = false;
+              _this10.tableData.splice(k, 1);
+              _this10.dialogDelete = false;
             }
             $.notify(response.data.message, response.data.type);
           });
@@ -235716,7 +235806,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-plus-circle"
-  }), _vm._v(" Add\n                    New")])]), _vm._v(" "), _c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
+  }), _vm._v(" Add\n                    New\n                ")])]), _vm._v(" "), _c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
@@ -235817,6 +235907,7 @@ var render = function render() {
     on: {
       click: function click($event) {
         _vm.dialog = false;
+        _vm.duplicateThread = {};
       }
     }
   }, [_c("i", {
@@ -235836,6 +235927,7 @@ var render = function render() {
     on: {
       click: function click($event) {
         _vm.dialog = false;
+        _vm.duplicateThread = {};
       }
     }
   }, [_c("span", {
@@ -235873,7 +235965,7 @@ var render = function render() {
       id: "color"
     },
     on: {
-      input: _vm.checkColorExistence
+      input: _vm.checkColorAndSupplierExistence
     },
     model: {
       value: _vm.fields.clr_id,
@@ -235917,17 +236009,50 @@ var render = function render() {
       "for": "all_brand"
     }
   }, [_vm._v("Brand")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-6 text-right"
+    staticClass: "col-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.supplierList,
+      label: "sup_name",
+      placeholder: "Choose Supplier...",
+      reduce: function reduce(supplier) {
+        return supplier.sup_id;
+      },
+      id: "supplier"
+    },
+    on: {
+      input: _vm.filterShadesHandler
+    },
+    model: {
+      value: _vm.supplier_shade_fields.supplier_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.supplier_shade_fields, "supplier_id", $$v);
+      },
+      expression: "supplier_shade_fields.supplier_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "supplier"
+    }
+  }, [_vm._v("Supplier")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-3 text-right"
   }, [_c("button", {
     staticClass: "btn btn-xs btn-outline-success",
     on: {
-      click: _vm.createSupplierShade
+      click: function click($event) {
+        _vm.supplier_shade_dialog = true;
+      }
     }
   }, [_c("i", {
     staticClass: "las la-plus-circle"
   }), _vm._v("\n                                            Add Supplier Shade\n                                        ")])])]), _vm._v(" "), _c("div", {
-    staticClass: "d-flex justify-content-between"
-  }, [_vm._m(0), _vm._v(" "), _c("div", [_c("a", {
+    staticClass: "d-flex justify-content-between pt-3"
+  }, [_vm._m(0), _vm._v(" "), _c("button", {
     staticClass: "btn btn-xs btn-outline-success",
     on: {
       click: function click($event) {
@@ -235936,7 +236061,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "ace-icon fa fa-plus"
-  }), _vm._v("Add\n                                        ")])])]), _vm._v(" "), _c("hr", {
+  }), _vm._v("Add\n                                    ")])]), _vm._v(" "), _c("hr", {
     staticClass: "mt-0"
   }), _vm._v(" "), _c("div", _vm._l(_vm.fields.commons, function (c_item, c_index) {
     return _c("div", {
@@ -235952,7 +236077,8 @@ var render = function render() {
       }
     }, [_c("v-select", {
       attrs: {
-        options: _vm.shades,
+        disabled: !_vm.supplier_shade_fields.supplier_id,
+        options: _vm.filterShades,
         placeholder: "Choose Shade...",
         label: "shade_name",
         reduce: function reduce(shade) {
@@ -236056,7 +236182,7 @@ var render = function render() {
     })])])])]), _vm._v(" "), _c("tbody", _vm._l(c_item.tex_and_consumptions, function (value, index) {
       return _c("tr", {
         key: index
-      }, [_c("td", [_vm._v("\n                                                            " + _vm._s(index + 1) + "\n                                                        ")]), _vm._v(" "), _c("td", [_c("v-select", {
+      }, [_c("td", [_vm._v("\n                                                        " + _vm._s(index + 1) + "\n                                                    ")]), _vm._v(" "), _c("td", [_c("v-select", {
         attrs: {
           options: _vm.tex_list,
           placeholder: "Tex...",
@@ -236147,7 +236273,8 @@ var render = function render() {
       }
     }, [_c("v-select", {
       attrs: {
-        options: _vm.shades,
+        disabled: !_vm.supplier_shade_fields.supplier_id,
+        options: _vm.filterShades,
         placeholder: "Choose Shade...",
         label: "shade_name",
         reduce: function reduce(shade) {
@@ -236251,7 +236378,7 @@ var render = function render() {
     })])])])]), _vm._v(" "), _c("tbody", _vm._l(a_item.tex_and_consumptions, function (value, index) {
       return _c("tr", {
         key: index
-      }, [_c("td", [_vm._v("\n                                                            " + _vm._s(index + 1) + "\n                                                        ")]), _vm._v(" "), _c("td", [_c("v-select", {
+      }, [_c("td", [_vm._v("\n                                                        " + _vm._s(index + 1) + "\n                                                    ")]), _vm._v(" "), _c("td", [_c("v-select", {
         attrs: {
           options: _vm.tex_list,
           placeholder: "Tex...",
@@ -236337,8 +236464,8 @@ var render = function render() {
     },
     attrs: {
       type: "button",
-      disabled: _vm.button_status,
-      tabindex: "0"
+      tabindex: "0",
+      title: "If the button is disabled. Please change the Color & Supplier."
     },
     on: {
       click: function click($event) {
@@ -236511,7 +236638,7 @@ var render = function render() {
         return _vm.storeSupplierShade();
       }
     }
-  }, [_vm._v(" Add")])])])])])]) : _vm._e()]);
+  }, [_vm._v(" Add\n                        ")])])])])])]) : _vm._e()]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -316773,7 +316900,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.vs__search[data-v-ba59326a],\r\n.vs__search[data-v-ba59326a]:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.vs__search[data-v-ba59326a],\n.vs__search[data-v-ba59326a]:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 

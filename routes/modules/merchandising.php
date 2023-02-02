@@ -71,6 +71,7 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 	Route::get('season', 'StyleController@seasonList');
 	Route::get('wash', 'StyleController@washList');
 	Route::get('fetchsizegroup/{buyerid}/{p_type}', 'StyleController@fetchSizeGroup');
+	Route::get('fetchStyleSizeData/{style_id}', 'StyleController@fetchStyleSizeData');
 	Route::post('fetchwashgroup', 'StyleController@fetchWashGroup');
 	Route::get('sizegroup', 'StyleController@sizegroupList');
 	Route::get('buyerlist', 'StyleController@buyerList');
@@ -528,11 +529,11 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::resource('zipper_standard_size','ZipperStandardSizeController');
 	// thread_tex_consumption
 	Route::resource('thread_tex_consumption','ThreadTexConsumptionController');
-	Route::get('thread_tex_consumption_color_existence_check/{clr_id}','ThreadTexConsumptionController@checkColorExistence');
+	Route::post('thread_tex_consumption_color_existence_check','ThreadTexConsumptionController@checkColorExistence');
 	Route::get('get_supplier_by_id','ThreadTexConsumptionController@get_supplier_by_id');
     //Country
     Route::resource('country','CountryController');
-     
+
     //Brand
     Route::delete('brand_delete/{id}','BuyerController@brand_delete');
     Route::post('brand_save', 'BuyerController@brand_save');

@@ -274,7 +274,7 @@
                     <div v-else-if="singleBom.item_name === 'Zipper' || singleBom.item_name === 'Hidden Zipper'">
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Order Tracking For</div>
-                            <div class="panel-body">hghghhghhghhgh
+                            <div class="panel-body">
                                 <ZipperComponent :singleBom="singleBom" :tapes="tapes" :fields="fields"
                                     :uom="attributes.uom" :article_measurements="article_measurements"
                                     @submitForm="submitFormData" />

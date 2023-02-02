@@ -6373,10 +6373,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
+/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
+module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
 
 /***/ }),
 
@@ -65575,6 +65575,11 @@ __webpack_require__.r(__webpack_exports__);
       return _this.summaryChangeData();
     }, 500);
     this.onSearchSample('');
+    Object.values(this.getdata).forEach(function (details) {
+      if (details.depends_on === '2' || details.depends_on === '3') {
+        _this.get_size_from_sample(details);
+      }
+    });
   },
   methods: {
     summaryChangeData: function summaryChangeData() {
@@ -65963,29 +65968,29 @@ __webpack_require__.r(__webpack_exports__);
     },
     get_size_from_sample: function get_size_from_sample(details) {
       var self = this;
-      if (details.sample_id) {
-        axios.get("/merch/getSampleWiseSizeData", {
-          params: {
-            dtls: details
+      // if (details.sample_id) {
+      axios.get("/merch/getSampleWiseSizeData", {
+        params: {
+          dtls: details
+        }
+      }).then(function (response) {
+        Object.values(details.orderDetails).forEach(function callback(val, index) {
+          if (val.orderBom.depends_on == '3') {
+            Object.values(val.orderPo).forEach(function (oval) {
+              oval.po_id = JSON.parse(JSON.stringify(response.data.sample_id));
+              oval.poSize = JSON.parse(JSON.stringify(response.data.poSize));
+            });
+            self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
+            self.changeMultiConsumption(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.unit_consumption, val);
+            self.changeMultiPrice(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_price, val);
+            self.changeMultiQty(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_booking_price, val);
+          } else {
+            val.poSize = JSON.parse(JSON.stringify(response.data.poSize));
+            self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
           }
-        }).then(function (response) {
-          Object.values(details.orderDetails).forEach(function callback(val, index) {
-            if (val.orderBom.depends_on == '3') {
-              Object.values(val.orderPo).forEach(function (oval) {
-                oval.po_id = JSON.parse(JSON.stringify(response.data.sample_id));
-                oval.poSize = JSON.parse(JSON.stringify(response.data.poSize));
-              });
-              self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
-              self.changeMultiConsumption(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.unit_consumption, val);
-              self.changeMultiPrice(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_price, val);
-              self.changeMultiQty(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_booking_price, val);
-            } else {
-              val.poSize = JSON.parse(JSON.stringify(response.data.poSize));
-              self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
-            }
-          });
         });
-      }
+      });
+      // }
     }
   },
   mounted: function mounted() {
@@ -66035,6 +66040,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
     this.fields.shipment_date = this.booking_master.delivery_date;
     this.onSearchSample('');
+    // Object.values(this.getdata).forEach(details => {
+    //     if (details.depends_on === '2' || details.depends_on === '3') {
+    //         this.get_size_from_sample(details);
+    //     }
+    // });
   },
   mounted: function mounted() {},
   methods: {
@@ -66425,29 +66435,29 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     get_size_from_sample: function get_size_from_sample(details) {
       var self = this;
-      if (details.sample_id) {
-        axios.get("/merch/getSampleWiseSizeData", {
-          params: {
-            dtls: details
+      // if (details.sample_id) {
+      axios.get("/merch/getSampleWiseSizeData", {
+        params: {
+          dtls: details
+        }
+      }).then(function (response) {
+        Object.values(details.orderDetails).forEach(function callback(val, index) {
+          if (val.orderBom.depends_on == '3') {
+            Object.values(val.orderPo).forEach(function (oval) {
+              oval.po_id = JSON.parse(JSON.stringify(response.data.sample_id));
+              oval.poSize = JSON.parse(JSON.stringify(response.data.poSize));
+            });
+            self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
+            self.changeMultiConsumption(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.unit_consumption, val);
+            self.changeMultiPrice(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_price, val);
+            self.changeMultiQty(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_booking_price, val);
+          } else {
+            val.poSize = JSON.parse(JSON.stringify(response.data.poSize));
+            self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
           }
-        }).then(function (response) {
-          Object.values(details.orderDetails).forEach(function callback(val, index) {
-            if (val.orderBom.depends_on == '3') {
-              Object.values(val.orderPo).forEach(function (oval) {
-                oval.po_id = JSON.parse(JSON.stringify(response.data.sample_id));
-                oval.poSize = JSON.parse(JSON.stringify(response.data.poSize));
-              });
-              self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
-              self.changeMultiConsumption(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.unit_consumption, val);
-              self.changeMultiPrice(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_price, val);
-              self.changeMultiQty(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_booking_price, val);
-            } else {
-              val.poSize = JSON.parse(JSON.stringify(response.data.poSize));
-              self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
-            }
-          });
         });
-      }
+      });
+      // }
     }
   }
 }, "mounted", function mounted() {
@@ -68625,7 +68635,7 @@ __webpack_require__.r(__webpack_exports__);
     // this.singleBom.zipper_uom = this.fields.zipper_uom;
     // this.calculateAllData();
     this.onSearchSample('');
-
+    this.get_size_from_sample(this.singleBom, this.fields.buyer_id, this.fields.booking_supplier_id);
     // this.autoStandardSizeIncrement();
   },
 
@@ -68885,38 +68895,38 @@ __webpack_require__.r(__webpack_exports__);
     get_size_from_sample: function get_size_from_sample(details, buyer_id, booking_supplier_id) {
       var _this8 = this;
       var self = this;
-      if (details.sample_id) {
-        axios.get("/merch/getSampleWiseSizeDataForZipper", {
-          params: {
-            dtls: details,
-            buyer_id: buyer_id,
-            booking_supplier_id: booking_supplier_id
-          }
-        }).then(function (response) {
-          _this8.singleBom = JSON.parse(JSON.stringify(response.data));
-          _this8.calculateAllData();
-          _this8.autoStandardSizeIncrement();
+      // if (details.sample_id) {
+      axios.get("/merch/getSampleWiseSizeDataForZipper", {
+        params: {
+          dtls: details,
+          buyer_id: buyer_id,
+          booking_supplier_id: booking_supplier_id
+        }
+      }).then(function (response) {
+        _this8.singleBom = JSON.parse(JSON.stringify(response.data));
+        _this8.calculateAllData();
+        _this8.autoStandardSizeIncrement();
 
-          // details = JSON.parse(JSON.stringify(response.data));
-          // console.log(details, response.data);
-          // Object.values(details.orderDetails).forEach(function callback(val, index) {
+        // details = JSON.parse(JSON.stringify(response.data));
+        // console.log(details, response.data);
+        // Object.values(details.orderDetails).forEach(function callback(val, index) {
 
-          //     if (val.orderBom.depends_on == '3') {
-          //         Object.values(val.orderPo).forEach((oval) => {
-          //             oval.po_id = JSON.parse(JSON.stringify(response.data.sample_id));
-          //             oval.poSize = JSON.parse(JSON.stringify(response.data.poSize));
-          //         });
-          //         self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
-          //         self.changeMultiConsumption(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.unit_consumption, val);
-          //         self.changeMultiPrice(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_price, val);
-          //         self.changeMultiQty(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_booking_price, val);
-          //     } else {
-          //         val.poSize = JSON.parse(JSON.stringify(response.data.poSize));
-          //         self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
-          //     }
-          // });
-        });
-      }
+        //     if (val.orderBom.depends_on == '3') {
+        //         Object.values(val.orderPo).forEach((oval) => {
+        //             oval.po_id = JSON.parse(JSON.stringify(response.data.sample_id));
+        //             oval.poSize = JSON.parse(JSON.stringify(response.data.poSize));
+        //         });
+        //         self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
+        //         self.changeMultiConsumption(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.unit_consumption, val);
+        //         self.changeMultiPrice(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_price, val);
+        //         self.changeMultiQty(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_booking_price, val);
+        //     } else {
+        //         val.poSize = JSON.parse(JSON.stringify(response.data.poSize));
+        //         self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
+        //     }
+        // });
+      });
+      // }
     }
   }
 });
@@ -77278,7 +77288,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }, {
           title: 'Challan No.',
           type: 'text',
-          key: 'inv_no',
+          key: 'challan_no',
           isVisible: true,
           orderable: true
         }, {
@@ -77613,7 +77623,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       item['avg_' + type] = avg;
       var shrinkage = parseFloat(avg) - parseFloat(actWidth);
       var shrinkageGroup = 0;
-      if (shrinkage !== 0 && beforeType !== 0) {
+      if (parseFloat(avg) !== 0) {
         shrinkageGroup = (parseFloat(avg) - parseFloat(beforeType)) / parseFloat(beforeType) * 100;
       }
       item['shrinkage_' + type] = parseFloat(shrinkageGroup).toFixed(2) + ' %';
@@ -77632,8 +77642,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       item['avg_' + type] = avg;
       var shrinkage = parseFloat(avg) - parseFloat(actWidth);
       var shrinkageGroup = 0;
-      if (shrinkage !== 0 && beforeType !== 0) {
-        //shrinkageGroup = (parseFloat(avg) - parseFloat(actWidth))/parseFloat(beforeType);
+      if (parseFloat(avg) !== 0) {
         shrinkageGroup = (parseFloat(avg) - parseFloat(beforeType)) / parseFloat(beforeType) * 100;
       }
       item['shrinkage_' + type] = parseFloat(shrinkageGroup).toFixed(2) + ' %';
@@ -153741,7 +153750,7 @@ var render = function render() {
     staticStyle: {
       "vertical-align": "top"
     }
-  }, [_c("b", [_vm._v("বিনামূল্যে\n                                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                                    কাপড়\n                                                                ")]) : _c("span", [_vm._v("\n                                                                    আনু দ্রব্যাদি\n                                                                ")]), _vm._v("\n                                                                আমদানি করার অনুমতি প্রসঙ্গে।")])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v(" এমবিএম গার্মেন্টস লিমিটেড, এম-১৯ এবং\n                                                এম-১৪, সেকশন-১৪, মিরপুর, ঢাকা-১২০৬,বাংলাদেশ।ভ্যাট নিবন্ধন নং\n                                                ০০০৪৫০২৯৫-০৪০১ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৮,৫৪৫,৫১০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ২৯,৮৯৬,১৭৬.০০ মাঃ ডলার,\n                                                উক্ত আমদানীকৃত পন্যের মধ্যে ৮,৫৪৫,৫১০ মিটার কাপড় ও অন্যান্য দ্রব্য\n                                                ব্যবহার করে ৪৭২,১৯৭.৯০ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার\n                                                রপ্তানী মূল্য ৪৪,৮৫৪,২৩৭.০০ মাঃ ডলার।\n                                            ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v(" কাটিং এ্যাজ ইন্ডাস্ট্রিজ লিঃ, ১৬১২,\n                                                দক্ষিন সালনা, ডাকঘর- সালনা বাজার, থানা- গাজীপুর সদর, গাজীপুর-১৭০২,\n                                                বাংলাদেশ।ভ্যাট নিবন্ধন নং ০০০৪৪৯৫৯৯-০১০৩ তাং-০১-০৭-২০১৯ ইং শতভাগ\n                                                রপ্তানীমূখী শিল্প প্রতিষ্ঠান। গত বছর(২০২২ সালে) উক্ত প্রতিষ্ঠান\n                                                সর্বমোট ১,৯৪,২৪,৬২০.০০ মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে\n                                                যাহার মূল্য ৭৩,৫৬৪,৬৬৬.০০ মাঃ ডলার, উক্ত আমদানীকৃত পন্যের মধ্যে\n                                                ১,৯৪,২৪,৬২০.০০ মিটার কাপড় ও অন্যান্য দ্রব্য ব্যবহার করে ৯১১,৯৫৩.৩৫\n                                                ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য ৯১,৯৮৭,৫৪৩.০০\n                                                মাঃ ডলার। ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("এবসোলিউট কোয়ালিটি ওয়্যার লিমিটেড, টেক\n                                                কাথোরা,ডাকঘর-সালনা বাজার, গাজীপুর সদর ,থানা-গাজীপুর-১৭০২ বাংলাদেশ।\n                                                ভ্যাট নিবন্ধন নং ০০০৪৫০৭৩৫-০১০৩ শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৩,৪৮,৭২৩.৮০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ১২,৪৫,৫৫৪.৫৮ মাঃ ডলার,\n                                                উক্ত আমদানীকৃত পন্যের মধ্যে ৩,৪৮,৭২৩.৮০ মিটার কাপড় ও অন্যান্য দ্রব্য\n                                                ব্যবহার করে ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার\n                                                রপ্তানী মূল্য ৩,৪২৭,৬২৭.০০ মাঃ ডলার।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("সম্প্রতি আমরা\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                আমদানি করি, যাহার সরবরাহকারী প্রতিষ্ঠানের\n                                                নামঃ " + _vm._s(_vm.item.sup_name) + ", ইনভয়েস নং " + _vm._s(_vm.item.invoice_no) + " তারিখ :\n                                                " + _vm._s(_vm.item.invoice_date) + " ইং, মাষ্টার এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.bl_no) + "\n                                                এবং\n                                                হাউজ এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.hbl_no) + " তারিখ " + _vm._s(_vm.item.bl_date) + " ইং,\n                                                Export Contract No. " + _vm._s(_vm.item.sc_no_date) + " এর মাধ্যমে (\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                )\n                                                এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য " + _vm._s(_vm.item.total_value) + "\n                                                মার্কিন ডলার । ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা হয়নি বা\n                                                হবেনা।উক্ত আমদানীকৃত কাপড়/আনু দ্রব্যাদির ওজন " + _vm._s(_vm.item.weight) + "\n                                                কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি তার যোগফল গত বছরে\n                                                রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৩৩.৩৩ শতাংশ বা তার কম ।\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("বাণিজ্য মন্ত্রনালয় এসআরও নং ২৬২-আইন/৯৯, তারিখ ০১-০৯-১৯৯৯ মোতাবেক এই\n                                                প্রত্যয়ন পত্র ইস্যু করার জন্য অনুরোধ করা হইল ।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("এতদসূত্রে উক্ত আমদানিকৃত\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                ছাড়দানের জন্য বিজিএমই এর\n                                                সুপারিশ পত্র প্রদানের জন্য বিশেষভাবে অনুরোধ করা হইতেছে।\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("ধন্যবাদান্তে,")])])]), _vm._v(" "), _c("div", {
+  }, [_c("b", [_vm._v("বিনামূল্যে\n                                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                                    কাপড়\n                                                                ")]) : _c("span", [_vm._v("\n                                                                    আনু দ্রব্যাদি\n                                                                ")]), _vm._v("\n                                                                আমদানি করার অনুমতি প্রসঙ্গে।")])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v(" এমবিএম গার্মেন্টস লিমিটেড, এম-১৯ এবং\n                                                এম-১৪, সেকশন-১৪, মিরপুর, ঢাকা-১২০৬,বাংলাদেশ।ভ্যাট নিবন্ধন নং\n                                                ০০০৪৫০২৯৫-০৪০১ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৮,৫৪৫,৫১০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ২৯,৮৯৬,১৭৬.০০ মাঃ ডলার,\n                                                উক্ত আমদানীকৃত পন্যের মধ্যে ৮,৫৪৫,৫১০ মিটার কাপড় ও অন্যান্য দ্রব্য\n                                                ব্যবহার করে ৪৭২,১৯৭.৯০ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার\n                                                রপ্তানী মূল্য ৪৪,৮৫৪,২৩৭.০০ মাঃ ডলার।\n                                            ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v(" কাটিং এ্যাজ ইন্ডাস্ট্রিজ লিঃ, ১৬১২,\n                                                দক্ষিন সালনা, ডাকঘর- সালনা বাজার, থানা- গাজীপুর সদর, গাজীপুর-১৭০২,\n                                                বাংলাদেশ।ভ্যাট নিবন্ধন নং ০০০৪৪৯৫৯৯-০১০৩ তাং-০১-০৭-২০১৯ ইং শতভাগ\n                                                রপ্তানীমূখী শিল্প প্রতিষ্ঠান। গত বছর(২০২২ সালে) উক্ত প্রতিষ্ঠান\n                                                সর্বমোট ১,৯৪,২৪,৬২০.০০ মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে\n                                                যাহার মূল্য ৭৩,৫৬৪,৬৬৬.০০ মাঃ ডলার, উক্ত আমদানীকৃত পন্যের মধ্যে\n                                                ১,৯৪,২৪,৬২০.০০ মিটার কাপড় ও অন্যান্য দ্রব্য ব্যবহার করে ৯১১,৯৫৩.৩৫\n                                                ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য ৯১,৯৮৭,৫৪৩.০০\n                                                মাঃ ডলার। ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("এবসোলিউট কোয়ালিটি ওয়্যার লিমিটেড, টেক\n                                                কাথোরা,ডাকঘর-সালনা বাজার, গাজীপুর সদর ,থানা-গাজীপুর-১৭০২ বাংলাদেশ।\n                                                ভ্যাট নিবন্ধন নং ০০০৪৫০৭৩৫-০১০৩ শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৩,৪৮,৭২৩.৮০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ১২,৪৫,৫৫৪.৫৮ মাঃ ডলার,\n                                                উক্ত আমদানীকৃত পন্যের মধ্যে ৩,৪৮,৭২৩.৮০ মিটার কাপড় ও অন্যান্য দ্রব্য\n                                                ব্যবহার করে ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার\n                                                রপ্তানী মূল্য ৩,৪২৭,৬২৭.০০ মাঃ ডলার।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("সম্প্রতি আমরা\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                আমদানি করি, যাহার সরবরাহকারী প্রতিষ্ঠানের\n                                                নামঃ " + _vm._s(_vm.item.sup_name) + ", ইনভয়েস নং " + _vm._s(_vm.item.invoice_no) + " তারিখ :\n                                                " + _vm._s(_vm.item.invoice_date) + " ইং, মাষ্টার এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.bl_no) + "\n                                                এবং\n                                                হাউজ এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.hbl_no) + " তারিখ " + _vm._s(_vm.item.bl_date) + " ইং,\n                                                Export Contract No. " + _vm._s(_vm.item.sc_no_date) + " এর মাধ্যমে (\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                )\n                                                এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য " + _vm._s(_vm.item.value) + "\n                                                মার্কিন ডলার । ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা হয়নি বা\n                                                হবেনা।উক্ত আমদানীকৃত কাপড়/আনু দ্রব্যাদির ওজন " + _vm._s(_vm.item.weight) + "\n                                                কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি তার যোগফল গত বছরে\n                                                রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৫০.০০ শতাংশ বা তার কম ।\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("বানিজ্য মন্ত্রনালয়ের এস আর ও নং-৯২-আইন/২০২২, , IMPORT AND EXPORTS\n                                                (Control) ACT,1950(ACT NO.XXXIX OF 1950) এর SECTION 3/1 তারিখ\n                                                ২৪-০৪-২০২২ ইং\n                                                মোতাবেগ এই প্রত্যয়ন পত্র ইস্যু করা হইল।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("ধন্যবাদান্তে,")])])]), _vm._v(" "), _c("div", {
     staticClass: "content-footer-part"
   }, [_c("div", {
     staticClass: "row bb-2",
@@ -243605,37 +243614,7 @@ var render = function render() {
         attrs: {
           "for": "order-no"
         }
-      }, [_vm._v("Order No")])]), _vm._v(" "), details.depends_on === "2" || details.depends_on === "3" ? _c("div", {
-        staticClass: "form-group has-float-label select-search-group"
-      }, [_c("v-select", {
-        attrs: {
-          options: _vm.samples,
-          label: "code",
-          id: "sample",
-          reduce: function reduce(sample) {
-            return sample.id;
-          },
-          placeholder: "Type To Search Sample ..."
-        },
-        on: {
-          input: function input($event) {
-            return _vm.get_size_from_sample(details);
-          }
-        },
-        model: {
-          value: details.sample_id,
-          callback: function callback($$v) {
-            _vm.$set(details, "sample_id", $$v);
-          },
-          expression: "details.sample_id"
-        }
-      }, [_c("template", {
-        slot: "no-options"
-      }, [_vm._v("Type To Search Sample\n                                                            ...")])], 2), _vm._v(" "), _c("label", {
-        attrs: {
-          "for": "sample"
-        }
-      }, [_vm._v("Sample")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
+      }, [_vm._v("Order No")])])]), _vm._v(" "), _c("div", {
         staticClass: "col-xs-12 col-sm-2 pr-0"
       }, [_c("div", {
         staticClass: "form-group has-float-label"
@@ -244535,37 +244514,7 @@ var render = function render() {
         attrs: {
           "for": "order-no"
         }
-      }, [_vm._v("Order No")])]), _vm._v(" "), details.depends_on === "2" || details.depends_on === "3" ? _c("div", {
-        staticClass: "form-group has-float-label select-search-group"
-      }, [_c("v-select", {
-        attrs: {
-          options: _vm.samples,
-          label: "code",
-          id: "sample",
-          reduce: function reduce(sample) {
-            return sample.id;
-          },
-          placeholder: "Type To Search Sample ..."
-        },
-        on: {
-          input: function input($event) {
-            return _vm.get_size_from_sample(details);
-          }
-        },
-        model: {
-          value: details.sample_id,
-          callback: function callback($$v) {
-            _vm.$set(details, "sample_id", $$v);
-          },
-          expression: "details.sample_id"
-        }
-      }, [_c("template", {
-        slot: "no-options"
-      }, [_vm._v("Type To Search Sample\n                                                            ...")])], 2), _vm._v(" "), _c("label", {
-        attrs: {
-          "for": "sample"
-        }
-      }, [_vm._v("Sample")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
+      }, [_vm._v("Order No")])])]), _vm._v(" "), _c("div", {
         staticClass: "col-xs-12 col-sm-2 pr-0"
       }, [_c("div", {
         staticClass: "form-group has-float-label"
@@ -246559,7 +246508,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_vm._v("Order Tracking For")]), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
-  }, [_vm._v("hghghhghhghhgh\n                            "), _c("ZipperComponent", {
+  }, [_c("ZipperComponent", {
     attrs: {
       singleBom: _vm.singleBom,
       tapes: _vm.tapes,
@@ -249090,41 +249039,6 @@ var render = function render() {
       "for": "uom"
     }
   }, [_vm._v("Unit Price")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-2",
-    staticStyle: {
-      "z-index": "999999999"
-    }
-  }, [_c("div", {
-    staticClass: "form-group has-float-label select-search-group"
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.samples,
-      label: "code",
-      id: "sample",
-      reduce: function reduce(sample) {
-        return sample.id;
-      },
-      placeholder: "Type To Search Sample ..."
-    },
-    on: {
-      input: function input($event) {
-        return _vm.get_size_from_sample(_vm.singleBom, _vm.fields.buyer_id, _vm.fields.booking_supplier_id);
-      }
-    },
-    model: {
-      value: _vm.singleBom.sample_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.singleBom, "sample_id", $$v);
-      },
-      expression: "singleBom.sample_id"
-    }
-  }, [_c("template", {
-    slot: "no-options"
-  }, [_vm._v("Type To Search Sample\n                        ...")])], 2), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "sample"
-    }
-  }, [_vm._v("Sample")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -250091,41 +250005,6 @@ var render = function render() {
       "for": "uom"
     }
   }, [_vm._v("Unit Price")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-2",
-    staticStyle: {
-      "z-index": "999999999"
-    }
-  }, [_c("div", {
-    staticClass: "form-group has-float-label select-search-group"
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.samples,
-      label: "code",
-      id: "sample",
-      reduce: function reduce(sample) {
-        return sample.id;
-      },
-      placeholder: "Type To Search Sample ..."
-    },
-    on: {
-      input: function input($event) {
-        return _vm.get_size_from_sample(_vm.singleBom, _vm.fields.buyer_id, _vm.fields.booking_supplier_id);
-      }
-    },
-    model: {
-      value: _vm.singleBom.sample_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.singleBom, "sample_id", $$v);
-      },
-      expression: "singleBom.sample_id"
-    }
-  }, [_c("template", {
-    slot: "no-options"
-  }, [_vm._v("Type To Search Sample\n                        ...")])], 2), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "sample"
-    }
-  }, [_vm._v("Sample")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -318069,7 +317948,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky-heading[data-v-7df4a200] {\n    position: sticky;\n    top: 62px;\n    z-index: 1000;\n    background: #fff;\n}\n.sticky-heading-2[data-v-7df4a200] {\n    position: sticky;\n    top: 104px;\n    z-index: 999;\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-7df4a200] {\n    background: white;\n    position: sticky;\n    bottom: 0;\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\n    color: #000;\n    z-index: 1000;\n}\n", ""]);
+exports.push([module.i, "\n.sticky-heading[data-v-7df4a200] {\r\n    position: sticky;\r\n    top: 62px;\r\n    z-index: 1000;\r\n    background: #fff;\n}\n.sticky-heading-2[data-v-7df4a200] {\r\n    position: sticky;\r\n    top: 104px;\r\n    z-index: 999;\r\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-7df4a200] {\r\n    background: white;\r\n    position: sticky;\r\n    bottom: 0;\r\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    z-index: 1000;\n}\r\n", ""]);
 
 // exports
 
@@ -318601,7 +318480,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-3c4701c4] {\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n.icon-input[data-v-3c4701c4] {\n  margin-bottom: 10px;\n  position: relative;\n  top: 0px;\n  /* left: 574px; */\n}\n.icon-input i[data-v-3c4701c4] {\n  position: absolute;\n  top: 0;\n  right: 0px;\n  width: 30px;\n  height: 35px;\n  background: #0796a5;\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  border-radius: 0 6px 6px 0;\n  color: white;\n}\n.available-column[data-v-3c4701c4]{\n    position: absolute;\n  left: 0px;\n  top: 69px;\n  z-index: 999;\n  border: 1px solid #dee2e6;\n  background: white;\n  height: 100%;\n}\n.sticky-heading[data-v-3c4701c4]{\n    position: sticky;\n    top:0;\n    z-index: 999;\n}\n.keeptogether[data-v-3c4701c4] {\n    page-break-inside:avoid;\n    -moz-column-break-inside: avoid;\n         break-inside: avoid;\n    overflow-wrap: break-word;\n    word-wrap: break-word;\n    -ms-word-break: keep-all;\n    word-break: keep-all;\n    -webkit-hyphens: auto;\n    hyphens: auto;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-3c4701c4] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.icon-input[data-v-3c4701c4] {\r\n  margin-bottom: 10px;\r\n  position: relative;\r\n  top: 0px;\r\n  /* left: 574px; */\n}\n.icon-input i[data-v-3c4701c4] {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0px;\r\n  width: 30px;\r\n  height: 35px;\r\n  background: #0796a5;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  border-radius: 0 6px 6px 0;\r\n  color: white;\n}\n.available-column[data-v-3c4701c4]{\r\n    position: absolute;\r\n  left: 0px;\r\n  top: 69px;\r\n  z-index: 999;\r\n  border: 1px solid #dee2e6;\r\n  background: white;\r\n  height: 100%;\n}\n.sticky-heading[data-v-3c4701c4]{\r\n    position: sticky;\r\n    top:0;\r\n    z-index: 999;\n}\n.keeptogether[data-v-3c4701c4] {\r\n    page-break-inside:avoid;\r\n    -moz-column-break-inside: avoid;\r\n         break-inside: avoid;\r\n    overflow-wrap: break-word;\r\n    word-wrap: break-word;\r\n    -ms-word-break: keep-all;\r\n    word-break: keep-all;\r\n    -webkit-hyphens: auto;\r\n    hyphens: auto;\n}\r\n", ""]);
 
 // exports
 
@@ -318962,7 +318841,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.vs__search[data-v-ba59326a],\n.vs__search[data-v-ba59326a]:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
+exports.push([module.i, "\n.vs__search[data-v-ba59326a],\r\n.vs__search[data-v-ba59326a]:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\r\n", ""]);
 
 // exports
 
@@ -515676,8 +515555,8 @@ Vue.component("store-inventory-issue-view", __webpack_require__(/*! ../component
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

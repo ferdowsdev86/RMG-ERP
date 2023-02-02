@@ -652,6 +652,21 @@ class StyleController extends Controller
         return Response::json($data);
     }
 
+    // ajax get size group data
+    public function fetchStyleSizeData($style_id)
+    {
+        $styleSizeGroup = DB::table('mr_stl_size_group as a')->leftJoin('mr_product_size as b',
+                'a.mr_product_size_group_id',
+                'b.mr_product_size_group_id'
+            )->where('a.mr_style_stl_id', $style_id)->select('b.*')->get();
+
+        $data = view(
+            "merch.common.get_style_size_group_data",
+            compact("styleSizeGroup")
+        )->render();
+        return Response::json($data);
+    }
+
     //Size group Modal Data
     public function getSzGrpModalData(Request $request)
     {

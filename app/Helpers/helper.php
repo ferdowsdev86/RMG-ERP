@@ -1734,13 +1734,13 @@ function oracle_db(){
 function employee_benefit_calculate($benefit)
 {
     $benefit->bank_percent = 100 - number_format((float)($benefit->gross-$benefit->bank)/$benefit->gross*100, 2, ".", ",");
-    if(in_array($benefit->designation, ['DEPUTY MANAGING DIRECTOR', 'CHIEF EXECUTIVE OFFICER', 'VICE PRESIDENT'])){
+    if(in_array($benefit->designation, ['DEPUTY MANAGING DIRECTOR', 'CHIEF EXECUTIVE OFFICER', 'VICE PRESIDENT', 'CHIEF OPERATING OFFICER'])){
         return $benefit;
     }elseif(in_array($benefit->designation, ['SENIOR GENERAL MANAGER', 'GENERAL MANAGER'])){
         $bank_percent = 65; // 65%
     }elseif(in_array($benefit->designation, ['DEPUTY GENERAL MANAGER', 'ASSISTANT GENERAL MANAGER', 'SENIOR MANAGER'])){
         $bank_percent = 60; // 60%
-    }elseif(in_array($benefit->designation, ['MANAGER', 'DEPUTY MANAGER'])){
+    }elseif(in_array($benefit->designation, ['MANAGER', 'DEPUTY MANAGER', 'FACTORY MANAGER'])){
         $bank_percent = 58; // 58%
     }elseif(in_array($benefit->designation, ['ASSISTANT MANAGER'])){
         $bank_percent = 55; // 55%
@@ -1750,10 +1750,12 @@ function employee_benefit_calculate($benefit)
     // return $benefit;
     if($benefit->bank_percent < $bank_percent){
         $benefit->ben_bank_amount =  ceil($benefit->gross * ($bank_percent/100));
+        $benefit->after_percent = $bank_percent;
     }else{
+        $benefit->after_percent = $benefit->bank_percent;
         $benefit->ben_bank_amount =  $benefit->bank;
     }
-    $benefit->after_percent = $bank_percent;
+    
     $benefit->ben_cash_amount =  $benefit->gross - $benefit->ben_bank_amount;
     // TDS calculate
     $convenience = 2500;
@@ -1763,18 +1765,19 @@ function employee_benefit_calculate($benefit)
     $medical = $basic*.1; // 10% as per law
     $remainHouse = 0;
     $remainMedical = 0;
+    // dd($basic);
     if($house > 25000){
-        $house = 25000; // maximum policy break
         $remainHouse = $house - 25000;
+        $house = 25000; // maximum policy break
     }
     if($medical > 10000){
-        $medical = 10000; // maximum policy break
         $remainMedical = $medical - 10000;
+        $medical = 10000; // maximum policy break
     }
     $basic = $basic + $remainHouse + $remainMedical;
     // calculate 2 bonus per year
     // $getBonusCal = $benefit->ben_basic;
-    $bonus = $benefit->ben_basic * ($benefit->bank_percent/100);
+    $bonus = $benefit->ben_basic * ($benefit->after_percent/100);
     $getBonusCal = $bonus * 2;
     
     $yearlyIncome = ($basic * 12 + $getBonusCal); // 12 month or 1 year income
@@ -1816,6 +1819,7 @@ function employee_benefit_calculate($benefit)
     $getCalculate = taxCalculate($totalIncome, $secStep, $percent, $totalValAmount, $rebate, $benefit);
     if($getCalculate['flag'] == 0){
         $benefit->tds = $getCalculate['tds'];
+        $benefit->totalTaxBeforeInvs = $getCalculate['totalTaxBeforeInvs']??0;
         return $benefit;
     }
 
@@ -1827,6 +1831,7 @@ function employee_benefit_calculate($benefit)
     // dd($totalIncome, $thirdStep, $percent, $totalValAmount, $rebate, $getCalculate);
     if($getCalculate['flag'] == 0){
         $benefit->tds = $getCalculate['tds'];
+        $benefit->totalTaxBeforeInvs = $getCalculate['totalTaxBeforeInvs']??0;
         return $benefit;
     }
 
@@ -1838,6 +1843,7 @@ function employee_benefit_calculate($benefit)
 
     if($getCalculate['flag'] == 0){
         $benefit->tds = $getCalculate['tds'];
+        $benefit->totalTaxBeforeInvs = $getCalculate['totalTaxBeforeInvs']??0;
         return $benefit;
     }
 
@@ -1849,6 +1855,7 @@ function employee_benefit_calculate($benefit)
 
     if($getCalculate['flag'] == 0){
         $benefit->tds = $getCalculate['tds'];
+        $benefit->totalTaxBeforeInvs = $getCalculate['totalTaxBeforeInvs']??0;
         return $benefit;
     }
 
@@ -1861,6 +1868,7 @@ function employee_benefit_calculate($benefit)
     $totalValAmount += $setpVal;
     $tds = ($totalValAmount-$rebate)/12;
     $benefit->tds = $tds>0?$tds:0;
+    $benefit->totalTaxBeforeInvs = $totalValAmount;
     return $benefit;
 }
 
@@ -1877,9 +1885,18 @@ function taxCalculate($totalIncome, $step, $percent, $totalValAmount, $rebate, $
     $totalValAmount += $setpVal;
     if($totalIncome == 0){
         $totalTex = ($totalValAmount-$rebate);
-        $tds = $totalTex > 0?($totalTex/12):0;
+        if($totalTex > 0){
+            $tds = ($totalTex/12);
+        }elseif($totalValAmount > 1000){
+            $tds = 417;
+            $totalValAmount = 5000;
+        }else{
+            $tds = 0;
+        }
+        // $tds = $totalTex > 0?($totalTex/12):0;
         $data['flag'] = 0;
         $data['tds'] = $tds;
+        $data['totalTaxBeforeInvs'] = $totalValAmount;
         return $data;
     }
     $data['flag'] = 1;

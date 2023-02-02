@@ -65,14 +65,14 @@ class CFImportBillController extends Controller
             }
 
             $collection = collect($request->all())->only(['bill_no', 'file_id', 'import_master_id', 'total_micellaneous_cost', 'total_charge', 'grand_total']);
-            $collection = $request->id ? $collection->merge(['created_by' => auth()->user()->id]) : $collection->merge(['updated_by' => auth()->user()->id]);
-            if($request->id)
+            $collection = empty($request->id) ? $collection->merge(['created_by' => auth()->user()->id]) : $collection->merge(['updated_by' => auth()->user()->id]);
+            if(!empty($request->id))
             {
                 $bill_master = CFImportBillMaster::with('bill_child')->findOrFail($request->id);
                 $bill_master->update($collection->all());
             }else{
                 $bill_master = CFImportBillMaster::create($collection->all());
-                
+
                 $bill_master = CFImportBillMaster::with('bill_child')->find($bill_master->id);
             }
             if($bill_master)
@@ -81,7 +81,7 @@ class CFImportBillController extends Controller
                 {
                     DB::table('mbmcomm.import_master')->where('id',$request->import_master_id)->update(['cf_bill_status'=>'1']);
                 }
-                
+
                 $types = [];
                 foreach ($request->category_groups as $group) {
                     foreach ($group as $category) {
@@ -90,15 +90,15 @@ class CFImportBillController extends Controller
                             if(!empty($type['amount']) && ($type['amount'] > 0))
                             {
                                 $types[] = [
-                                    'bill_master_id' => $bill_master->id, 
-                                    'imp_bill_cat_id' => $category['imp_bill_cat_id'], 
-                                    'imp_bill_type_id' => $type['type_id'], 
-                                    'calculation' => $type['calculation'], 
-                                    'amount' => $type['amount'], 
+                                    'bill_master_id' => $bill_master->id,
+                                    'imp_bill_cat_id' => $category['imp_bill_cat_id'],
+                                    'imp_bill_type_id' => $type['type_id'],
+                                    'calculation' => $type['calculation'],
+                                    'amount' => $type['amount'],
                                     'created_by' => auth()->user()->id
                                 ];
                             }
-                            
+
                         }
                     }
                 }
@@ -112,7 +112,7 @@ class CFImportBillController extends Controller
                 }
                 $data['type'] = 'success';
                 $data['message'] = 'Data saved successfully';
-          
+
                 $data['value'] =  DB::table('mbmcomm.cf_import_bill_master AS a')
                 ->join('mbmcomm.import_master as im','a.import_master_id','=','im.id')
                 ->join('cm_file as f','a.file_id','=','f.id')
@@ -123,7 +123,7 @@ class CFImportBillController extends Controller
             }else{
                 $data['message'] = 'Failed to save data';
             }
-           
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -153,20 +153,20 @@ class CFImportBillController extends Controller
                 $bill->package = $bill_master->import_master->package;
                 $bill->pkg_value = $bill_master->import_master->pkg_value;
                 $bill->childs = collect($bill_master->has_bill_child)->groupBy('imp_bill_type_id')->map(function($q){
-             
+
                     return (object)[
                         'type_id' => $q->first()->imp_bill_type_id,
                         'calculation' => $q->first()->calculation,
                         'amount' => $q->first()->amount,
                     ];
                 })->all();
-        
+
                 $data['bill'] = $bill;
                 $data['type'] = 'success';
             }else{
                 $data['message'] = 'No Data Found';
             }
-            
+
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
@@ -181,6 +181,7 @@ class CFImportBillController extends Controller
         ->where('f.file_no',"LIKE","%{$search_text}%")
         ->where('im.cf_bill_status','0')
         ->whereNotNull('im.transp_doc_no1')
+        ->orderBy('f.file_no','asc')
         ->orderBy('im.id')
         ->get();
 

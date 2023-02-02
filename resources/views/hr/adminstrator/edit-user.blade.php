@@ -106,11 +106,12 @@
 								Please select a role!
 							</div>
 						</div>
+						@if(isset($user->employee->reporting_to))
 						<div class="form-group has-float-label select-search-group has-required">
 							{{ Form::select('reporting_to', [$user->employee->reporting_to=>$user->employee->reporting_to], $user->employee->reporting_to, ['placeholder'=>'Select Associate\'s ID', 'id'=>'reporting', 'class'=> 'associates form-control', 'required'=>'required']) }}
 							<label  for="reporting"> Reporting Supervisor </label>
 						</div>
-
+						@endif
 						<div class="form-group text-center">
 							<button class="btn btn btn-special btn-100" type="submit">Update</button>
 						</div>

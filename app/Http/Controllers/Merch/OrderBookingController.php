@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Merch;
 
+use App\Models\Merch\MrBookingSizeDetail;
 use DB;
 use Illuminate\Http\Request;
 use App\Models\Merch\MrBooking;
@@ -137,6 +138,10 @@ class OrderBookingController extends Controller
                             $booking_unit_price = $bookingdetail['precost_unit_price'];
                         }
 
+                        $mr_booking = MrBooking::where(['order_id' => $bookingdetail['order_id'], 'booking_status' => 3]);
+                        $amendment = $mr_booking->count();
+                        $mr_booking->update(['booking_status' => 1]);
+
                         $id = DB::table('mr_booking')
                             ->insertGetId([
                                 'mr_booking_id' => $bookingID,
@@ -161,7 +166,7 @@ class OrderBookingController extends Controller
                                 'depends_on' => $bookingdetail['depends_on'] ?? 0,
                                 'description' => $item_description,
                                 'created_at' => date('Y-m-d H:i:s'),
-                                'booking_status' => $bookingdetail['total_booking_require_qty'] <= $order_booking_qty ? 1 : 2,
+                                'booking_status' => $amendment > 0 ? 4 : ($bookingdetail['total_booking_require_qty'] <= $order_booking_qty ? 1 : 2),
                                 'zipper_std_data' => json_encode($zipper_std_data)
                             ]);
 
@@ -407,6 +412,8 @@ class OrderBookingController extends Controller
                     $b->total_value = number_format((float)$s->sum('precost_value'), 4, '.', '');
 
                     $b->precost_req_qty = round($s->sum('precost_req_qty'));
+
+
                     $b->garments_qty = $s->sum('garments_qty');
                     // $b->booking_unit_price = $s->booking_unit_price;
                     // $b->booking_consumption = $s->booking_consumption;
@@ -478,7 +485,16 @@ class OrderBookingController extends Controller
                     } else if ($b->uom == 'Yard' && $booking_buyer_id == '68') {
                         $b->precost_req_qty = floor($b->precost_req_qty);
                     }
-                    $b->garments_qty = $s->sum('garments_qty');
+
+                    $mr_costing_booking = MrBooking::where(['mr_order_bom_costing_booking_id' => $s->first()->id, 'booking_status' => 4]);
+
+                    if ($mr_costing_booking->count() > 0) {
+                        $old_qty = (int)$mr_costing_booking->sum('qty') - (int)$s->sum('booking_gatments_qty');
+                        $b->garments_qty = (int)$mr_costing_booking->sum('qty') - $old_qty;
+                    } else {
+                        $b->garments_qty = $s->sum('garments_qty');
+                    }
+
                     $b->booking_qty = $b->precost_req_qty;
                     $b->total_booking_value = 0;//Arman
                     $b->total_booking_qty = 0;//Arman
@@ -513,6 +529,13 @@ class OrderBookingController extends Controller
                         $bd->total_price_variation = number_format((float)($bd->total_price - $bd->total_booking_price), 4, '.', '');
                         $bd->total_booking_require_qty = $bd->booking_quantity;//Arman
                         $bd->total_booking_qty = $bd->booking_quantity;//Arman
+
+
+                        $mr_costing_booking = MrBooking::where(['mr_order_bom_costing_booking_id' => $bd->id, 'booking_status' => 4]);
+                        if ($mr_costing_booking->count()) {
+                            $bd->garments_qty = $mr_costing_booking->sum('qty');
+                        }
+
                         if ($bd->item_name == 'Thread' || $bd->item_name == 'D-core') {
                             $bd->total_req_value = number_format((float)$bd->garments_qty * $bd->total_booking_price, 4, '.', '');
                         } else {
@@ -1279,7 +1302,7 @@ class OrderBookingController extends Controller
                 'item' => collect($bookItems)->values()->all(),
                 // 'item' => collect($bookItems)->first(),
                 // 'item_key'=> array_key_first(collect($bookItems)->all()),
-                'item_description' => collect($bookItems)->first()->item_description
+//                'item_description' => collect($bookItems)->first()->item_description
             ];
             $data['article_measurements'] = DB::table('mr_zipper_article_size')->get()->keyBy('mr_article_id');
 
@@ -1536,6 +1559,8 @@ class OrderBookingController extends Controller
             $poSizes = DB::table('mr_po_size_qty')
                 ->select('id', 'po_id', 'mr_product_size_id', 'qty')
                 ->get();
+
+
             // ->groupBy('po_id', true);
 
             $getTexCount = DB::table('mr_tex_count')
@@ -1631,18 +1656,22 @@ class OrderBookingController extends Controller
                     } else if ($b->uom == 'Yard' && $booking_buyer_id == '68') {
                         $b->precost_req_qty = floor($b->precost_req_qty);
                     }
+                    if (in_array($b->item_name, ['Thread', 'D-core'])) {
+                        $mr_costing_booking = MrBooking::where(['mr_order_bom_costing_booking_id' => $s->first()->id, 'booking_status' => 3]);
+                        if ($mr_costing_booking->count()) {
+                            $qty = $mr_costing_booking->first()->qty;
+                            if ((int)$s->first()->garments_qty < (int)$qty) {
+                                throw new \Exception("Booking quantity is grater than Garment quantity. Please contact with IT Team.");
+                            }
+                            $b->garments_qty = (int)$s->first()->garments_qty - (int)$qty;
 
-                    $mr_costing_booking = MrBooking::where(['mr_order_bom_costing_booking_id' => $s->first()->id, 'booking_status' => 3]);
-                    if ($mr_costing_booking->count()) {
-                        $qty = $mr_costing_booking->sum('qty');
-                        if ((int)$s->first()->garments_qty < (int)$qty) {
-                            return ['type' => 'error', 'message' => 'Please contact with IT Team.'];
+                        } else {
+                            $b->garments_qty = $s->sum('garments_qty');
                         }
-                        $b->garments_qty = (int)$s->first()->garments_qty - (int)$qty;
-
                     } else {
                         $b->garments_qty = $s->sum('garments_qty');
                     }
+
 
 //                $s->garments_qty = $b->garments_qty;
                     $b->booking_qty = $b->precost_req_qty;
@@ -1658,13 +1687,14 @@ class OrderBookingController extends Controller
                     ) {
                         // <*****************  Shuvo ************************>
                         $mr_costing_booking = MrBooking::where(['mr_order_bom_costing_booking_id' => $bd->id, 'booking_status' => 3]);
-
-                        if ($mr_costing_booking->count()) {
-                            $qty = $mr_costing_booking->sum('qty');
-                            if ((int)$bd->garments_qty < (int)$qty) {
-                                return ['type' => 'error', 'message' => 'Please contact with IT Team.'];
+                        if (in_array($bd->item_name, ['Thread', 'D-core'])) {
+                            if ($mr_costing_booking->count()) {
+                                $qty = $mr_costing_booking->first()->qty;
+                                if ((int)$bd->garments_qty < (int)$qty) {
+                                    throw new \Exception("Booking quantity is grater than Garment quantity. Please contact with IT Team.");
+                                }
+                                $bd->garments_qty = (int)$bd->garments_qty - (int)$qty;
                             }
-                            $bd->garments_qty = (int)$bd->garments_qty - (int)$qty;
                         }
 
 
@@ -1775,7 +1805,6 @@ class OrderBookingController extends Controller
                             } else {
                                 $orderPo = collect($orderPo)->groupBy('color_name', true);
                             }
-
                             $bd_data->orderPo = collect($orderPo)->map(function ($cn, $ck) use (
                                 $bd, $getTexCount, $booking_supplier_id, $bd_data, $poSizeData, $size_measurements, $b,
                                 $byrItems, $getColor, $booking_buyer_id, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades
@@ -1794,7 +1823,7 @@ class OrderBookingController extends Controller
                                 $cs->thread_brand = '';
                                 $cs->po_id = $cns[0]->po_id;
 
-                                $cs->qty = $mr_costing_booking->count() ? 0 : collect($cn)->sum('po_qty');
+                                $cs->qty = $mr_costing_booking->count() > 0 ? 0 : collect($cn)->sum('po_qty');
                                 if ($bd->uom == 'Gross') {
                                     $cs->req_qty = number_format((float)($cs->qty * $bd->unit_consumption) / 144, 2, '.', '');
                                 } else if ($bd->uom == 'Yard' && $booking_buyer_id == '68') {
@@ -2120,7 +2149,7 @@ class OrderBookingController extends Controller
                                 $poSizeGroup = [];
                                 if ($bd->depends_on == 3 || $bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper' || $bd->item_name == 'Drawcord') {
                                     $getPoSized = $poSizeData->whereIn('po_id', $colorPo);
-                                    $poSizeGroup = $this->poSizeGroupWise($getPoSized, $bd, $size_measurements, $b, $booking_supplier_id, $byrItems);
+                                    $poSizeGroup = $this->poSizeGroupWise($getPoSized, $bd, $size_measurements, $b, $booking_supplier_id, $byrItems, $cs);
 
                                 } elseif ($bd->depends_on == 5) {
                                     $getPoSized = $poSizeData->whereIn('po_id', $colorPo);
@@ -2188,8 +2217,9 @@ class OrderBookingController extends Controller
         }
     }
 
-    public function poSizeGroupWise($poSizeData, $bd, $size_measurements, $b, $booking_supplier_id, $byrItems)
+    public function poSizeGroupWise($poSizeData, $bd, $size_measurements, $b, $booking_supplier_id, $byrItems, $cs = null)
     {
+
 
         if ($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper' || $bd->item_name == 'Drawcord') {
             $size_list = collect($poSizeData)->groupBy('size_name', true)->map(function ($q, $k) use ($bd, $size_measurements, $b, $booking_supplier_id, $byrItems) {
@@ -2247,7 +2277,6 @@ class OrderBookingController extends Controller
                 } else {
                     $ps->size_length = '';
                 }
-
                 $ps->po_id = $pzs[0]->po_id;
                 $ps->mr_product_size_id = $pzs[0]->mr_product_size_id;
                 $ps->qty = collect($q)->sum('qty');
@@ -2258,8 +2287,8 @@ class OrderBookingController extends Controller
                 $ps->variation_unit_price = $b->precost_unit_price - $ps->booking_unit_price;
                 return $ps;
             })->sortBy('size_name');
-            $size_group = collect($size_list)->groupBy('size_length')->map(function ($s) {
 
+            $size_group = collect($size_list)->groupBy('size_length')->map(function ($s) use ($cs, $bd) {
                 $sg = (object)[];
                 $size_name = preg_split("/(\/| \?|=|X|x|-)/", $s[0]->size_name)[0];
                 $check_size = preg_split("/(\/| \?|=|X|x|-)/", $s[0]->size_name);
@@ -2279,12 +2308,27 @@ class OrderBookingController extends Controller
                 $sg->booking_price = $s[0]->booking_price;
                 $sg->booking_unit_price = $s[0]->booking_unit_price;
                 $sg->variation_unit_price = $sg->booking_price - $sg->booking_unit_price;
+                $sg->booked_qty = 0;
                 if ($sg->qty > 100) {
                     $sg->req_qty = (int)ceil($sg->qty * $sg->unit_consumption);
                 } elseif ($sg->qty >= 1 && $sg->qty <= 30) {
                     $sg->req_qty = (int)ceil($sg->qty + 3);
                 } elseif ($sg->qty > 30 && $sg->qty <= 100) {
                     $sg->req_qty = (int)ceil($sg->qty + 5);
+                }
+                $mr_costing_booking = MrBooking::where(['order_id' => $bd->order_id])->where('booking_status', 3);
+                if ($mr_costing_booking->count() && $cs) {
+                    $mr_costing_booking = $mr_costing_booking->whereHas('booking_size_details', function ($bsd) use ($cs, $size_name) {
+                        return $bsd->where(['clr_id' => $cs->clr_id, 'size_name' => $size_name]);
+                    })->with('booking_size_details')->get();
+                    if ($mr_costing_booking) {
+                        $totalBooking = $mr_costing_booking->map(function ($q) use ($cs, $size_name) {
+                            return collect($q->booking_size_details)->where('clr_id', $cs->clr_id)->where('size_name', $size_name)->sum('booking_qty');
+                        })->first();
+
+                        $sg->booked_qty = ((int)$totalBooking ?? 0);
+                        $sg->req_qty = $sg->req_qty - ((int)$totalBooking ?? 0);
+                    }
                 }
 
                 $sg->booking_qty = $sg->req_qty;
@@ -2421,7 +2465,6 @@ class OrderBookingController extends Controller
                     return $ps;
                 })->sortBy('size_name')->values();
         }
-
     }
 
     public function poSizeIndviWise($poSizeData, $bd, $size_measurements, $b, $booking_supplier_id, $byrItems)
@@ -3108,11 +3151,10 @@ class OrderBookingController extends Controller
                         $booking_unit_price = $bookingdetail['precost_unit_price'];
                     }
                     $mr_booking = MrBooking::findOrFail($bookingdetail['booking_id']);
-
                     if ($mr_booking) {
                         $mr_booking->update([
                             'size' => $bookingdetail['size'],
-                            'qty' => $bookingdetail['garments_qty'],
+                            'qty' => $mr_booking->booking_status == 4 ? $mr_booking->qty : $bookingdetail['garments_qty'],
                             'req_qty' => $bookingdetail['total_booking_require_qty'],
                             'booking_qty' => $order_booking_qty,
                             'booking_value' => $bookingdetail['total_booking_value'],
@@ -3123,7 +3165,7 @@ class OrderBookingController extends Controller
                             'delivery_date' => $request->shipment_date,
                             'updated_by' => auth()->id(),
                             'description' => $item_description,
-                            'booking_status' => $bookingdetail['total_booking_require_qty'] <= $order_booking_qty ? 1 : 2,
+                            'booking_status' => $mr_booking->booking_status == 4 ? 4 : ($bookingdetail['total_booking_require_qty'] <= $order_booking_qty ? 1 : 2),
                             'zipper_std_data' => json_encode($zipper_std_data)
                         ]);
                         $id = $mr_booking->id;
@@ -3141,6 +3183,7 @@ class OrderBookingController extends Controller
                         if ($bookingdetail['total_booking_require_qty'] == $order_booking_qty) {
                             $booking_status = 1;
                         }
+                        $booking_status = $mr_booking->booking_status == 4 ? 4 : $booking_status;
                         if ($bookingdetail['booking_type'] == 'po_costing') {
                             DB::table('mr_po_bom_costing_booking')->where('id', $bookingdetail['id'])->update(['booking_status' => $booking_status]);
                         } else {
@@ -4481,8 +4524,9 @@ class OrderBookingController extends Controller
         $booking_master = DB::table('mr_booking_masters as bm')
             ->select('bm.*', 's.sup_name')
             ->leftJoin('mr_supplier as s', 'bm.booking_supplier_id', '=', 's.sup_id')
-            ->where([['bm.mr_booking_id', $id], ['booking_status', 3]])
+            ->where([['bm.mr_booking_id', $id], ['bm.status', 2]])
             ->first();
+
         if (!$booking_master) {
             return redirect('merch/order_po_booking');
         }
@@ -4504,7 +4548,7 @@ class OrderBookingController extends Controller
             ->leftJoin('mr_order_bom_costing_booking AS c', 'b.mr_order_bom_costing_booking_id', '=', 'c.id')
             ->leftJoin('mr_order_entry as o', 'c.order_id', 'o.order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-            ->where([['b.mr_booking_id', $id], ['b.booking_type', 'order_costing'], ['booking_status', 3]])
+            ->where([['b.mr_booking_id', $id], ['b.booking_type', 'order_costing'], ['booking_status', 2]])
             ->orderBy('b.mr_cat_item_mcat_id', 'asc')
             ->get();
 
@@ -4517,7 +4561,7 @@ class OrderBookingController extends Controller
             ->leftJoin('mr_po_bom_costing_booking AS c', 'b.mr_order_bom_costing_booking_id', '=', 'c.id')
             ->leftJoin('mr_order_entry as o', 'c.order_id', 'o.order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-            ->where([['b.mr_booking_id', $id], ['b.booking_type', 'po_costing'], ['booking_status', 3]])
+            ->where([['b.mr_booking_id', $id], ['b.booking_type', 'po_costing'], ['booking_status', 2]])
             ->orderBy('b.mr_cat_item_mcat_id', 'asc')
             ->get();
 

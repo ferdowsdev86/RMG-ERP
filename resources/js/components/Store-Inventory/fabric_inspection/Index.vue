@@ -5,60 +5,65 @@
                 <div class="panel-body pb-0">
                     <div class="row">
 
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label select-search-group">
-                                <v-select
-                                    v-model="options.filter.buyer_id"
-                                    id="buyer_id"
-                                    :options="attributes.buyers"
-                                    label="b_name"
-                                    :reduce="(buyer) => buyer.b_id"
-                                    placeholder="Choose Buyer ..."
-                                ></v-select>
-                                <label for="buyer_id">Buyer</label>
+                        <div class="col-sm-12 col-md-10">
+                            <div class="row">
+                                <div class="col-sm-4 col-md-2 px-1">
+                                    <div class="form-group m-0 has-float-label select-search-group">
+                                        <v-select
+                                            v-model="options.filter.buyer_id"
+                                            id="buyer_id"
+                                            :options="attributes.buyers"
+                                            label="b_name"
+                                            :reduce="(buyer) => buyer.b_id"
+                                            placeholder="Choose Buyer ..."
+                                        ></v-select>
+                                        <label for="buyer_id">Buyer</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4 col-md-2 px-1">
+                                    <div class="form-group m-0 has-float-label select-search-group">
+                                        <v-select
+                                            v-model="options.filter.supplier_id"
+                                            id="supplier_id"
+                                            :options="attributes.suppliers"
+                                            label="sup_name"
+                                            :reduce="(supplier) => supplier.sup_id"
+                                            placeholder="Choose Supplier ..."
+                                        ></v-select>
+                                        <label for="supplier_id">Supplier</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4 col-md-2 px-1">
+                                    <div class="form-group m-0 has-float-label select-search-group">
+                                        <input class="form-control float-right" type="text"
+                                               v-model.lazy="options.filter.package_qty" />
+                                        <label for="buyer">Package Qty</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4 col-md-2 px-1">
+                                    <div class="form-group m-0 has-float-label select-search-group">
+                                        <input class="form-control float-right" type="text"
+                                               v-model.lazy="options.filter.supplier_roll_no" />
+                                        <label for="buyer">Supplier Roll No.</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4 col-md-2 px-1">
+                                    <div class="form-group m-0 has-float-label select-search-group">
+                                        <input class="form-control float-right" type="text"
+                                               v-model.lazy="options.filter.factory_roll_no" />
+                                        <label for="buyer">Factory Roll No.</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4 col-md-2 px-1">
+                                    <div class="form-group m-0 has-float-label select-search-group">
+                                        <input class="form-control float-right" type="text"
+                                               v-model.lazy="options.filter.challan_no" />
+                                        <label for="buyer">Challan No.</label>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label select-search-group">
-                                <v-select
-                                    v-model="options.filter.supplier_id"
-                                    id="supplier_id"
-                                    :options="attributes.suppliers"
-                                    label="sup_name"
-                                    :reduce="(supplier) => supplier.sup_id"
-                                    placeholder="Choose Supplier ..."
-                                ></v-select>
-                                <label for="supplier_id">Supplier</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label select-search-group">
-                                 <input class="form-control float-right" type="text"
-                                v-model.lazy="options.filter.package_qty" />
-                                <label for="buyer">Package Qty</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label select-search-group">
-                                 <input class="form-control float-right" type="text"
-                                v-model.lazy="options.filter.supplier_roll_no" />
-                                <label for="buyer">Supplier Roll No.</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label select-search-group">
-                                 <input class="form-control float-right" type="text"
-                                v-model.lazy="options.filter.factory_roll_no" />
-                                <label for="buyer">Factory Roll No.</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label select-search-group">
-                                 <input class="form-control float-right" type="text"
-                                v-model.lazy="options.filter.challan_no" />
-                                <label for="buyer">Challan No.</label>
-                            </div>
-                        </div>
+
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                  <input class="form-control float-right" type="text"
@@ -66,25 +71,6 @@
                                 <label for="buyer">Invoice No.</label>
                             </div>
                         </div>
-
-<!--                        <div class="col-sm-4 col-md-10">-->
-<!--                            <div class="form-group m-0 text-center pull-right">-->
-<!--                                <button-->
-<!--                                    type="button"-->
-<!--                                    class="btn btn-success btn-sm mr-3" title="Search"-->
-<!--                                    @click="getDataLoad()"-->
-<!--                                >-->
-<!--                                    <i class="fa fa-search"></i>-->
-<!--                                </button>-->
-<!--                                <button-->
-<!--                                    type="button"-->
-<!--                                    class="btn btn-danger btn-sm" title="Reset"-->
-<!--                                    @click="reload()"-->
-<!--                                >-->
-<!--                                    <i class="fa fa-refresh"></i>-->
-<!--                                </button>-->
-<!--                            </div>-->
-<!--                        </div>-->
 
                     </div>
                 </div>
@@ -589,13 +575,6 @@ export default {
                             orderable:false
                         },
                         {
-                            title: 'Buyer',
-                            type: 'text',
-                            key: 'b_name',
-                            isVisible: true,
-                            orderable:true
-                        },
-                        {
                             title: 'Style No.',
                             type: 'text',
                             key: 'stl_no',
@@ -617,6 +596,20 @@ export default {
                             orderable:true,
                         },
                         {
+                            title: 'Factory Roll',
+                            type: 'text',
+                            key: 'roll_no',
+                            isVisible: true,
+                            orderable:true,
+                        },
+                        {
+                            title: 'Buyer',
+                            type: 'text',
+                            key: 'b_name',
+                            isVisible: true,
+                            orderable:true
+                        },
+                        {
                             title: 'Supplier',
                             type: 'text',
                             key: 'sup_name',
@@ -627,13 +620,6 @@ export default {
                             title: 'Supplier Roll',
                             type: 'text',
                             key: 'sup_roll_no',
-                            isVisible: true,
-                            orderable:true,
-                        },
-                        {
-                            title: 'Factory Roll',
-                            type: 'text',
-                            key: 'roll_no',
                             isVisible: true,
                             orderable:true,
                         },
@@ -1165,15 +1151,15 @@ table tr th:first-child {
 
 table tr th:nth-child(2){
     position: sticky;
-    min-width: 170px;
-    left: 39px;
+    min-width: 200px;
+    left: 38px;
     z-index: 10;
     background: #089bab;
 }
 table tr td:nth-child(2) {
     position: sticky;
     min-width: 170px;
-    left: 39px;
+    left: 38px;
     z-index: 10;
     background: #fff;
 }
@@ -1185,14 +1171,14 @@ table tr th:nth-child(2) {
 table tr th:nth-child(3){
     position: sticky;
     min-width: 200px;
-    left: 170px;
+    left: 239px;
     z-index: 10;
     background: #089bab;
 }
 table tr td:nth-child(3) {
     position: sticky;
     min-width: 200px;
-    left: 170px;
+    left: 239px;
     z-index: 10;
     background: #fff;
 }
@@ -1204,14 +1190,14 @@ table tr th:nth-child(3) {
 table tr th:nth-child(4){
     position: sticky;
     width: auto;
-    left: 372px;
+    left: 438px;
     z-index: 10;
     background: #089bab;
 }
 table tr td:nth-child(4) {
     position: sticky;
     width: auto;
-    left: 372px;
+    left: 438px;
     z-index: 10;
     background: #fff;
 }
@@ -1223,14 +1209,14 @@ table tr th:nth-child(4) {
 table tr th:nth-child(5){
     position: sticky;
     width: auto;
-    left: 465px;
+    left: 534px;
     z-index: 10;
     background: #089bab;
 }
 table tr td:nth-child(5) {
     position: sticky;
     width: auto;
-    left: 465px;
+    left: 534px;
     z-index: 10;
     background: #fff;
 }
@@ -1239,7 +1225,7 @@ table tr th:nth-child(5) {
     z-index: 11;
 }
 
-
+/*
 
 table tr th:nth-child(6){
     position: sticky;
@@ -1296,7 +1282,7 @@ table tr td:nth-child(8) {
 
 table tr th:nth-child(8) {
     z-index: 11;
-}
+}*/
 
 
 table tr th:last-child{

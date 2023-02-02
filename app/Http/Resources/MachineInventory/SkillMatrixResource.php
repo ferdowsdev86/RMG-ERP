@@ -14,7 +14,6 @@ class SkillMatrixResource extends JsonResource
      */
     public function toArray($request)
     {
-        $data = $this->coll
         return [
             'id' => $this->id ?? null,
             'unit' => $this->unit ?? null,

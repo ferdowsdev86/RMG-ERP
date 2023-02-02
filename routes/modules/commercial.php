@@ -147,9 +147,14 @@ Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], 
         Route::get('letter/{payment_master_id}', 'PaymentPlanningController@letter');
 
     });
+
     Route::resource('bank-advice', 'BankAdviceController');
     Route::get('search-bank-advice-no/{search_text}', 'BankAdviceController@search_bank_advice_no');
     Route::get('bank-advice-invoice-list/{bl_no}', 'BankAdviceController@bank_advice_invoice_list');
+
+    Route::resource('rtgs', 'RTGSController');
+    Route::get('rtgs-list', 'RTGSController@list');
+    Route::get('rtgs-bank-invoice-list/{bank_id}', 'RTGSController@bank_invoice_list');
 });
 
 Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercial\CashIncentive'], function () {

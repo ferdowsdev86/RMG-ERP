@@ -591,7 +591,7 @@ export default {
                         {
                             title: 'Challan No.',
                             type: 'text',
-                            key: 'inv_no',
+                            key: 'challan_no',
                             isVisible: true,
                             orderable:true,
                         },
@@ -939,11 +939,10 @@ export default {
 
                 let shrinkageGroup = 0;
 
-                if(shrinkage !== 0 && beforeType !== 0)
+                if(parseFloat(avg) !== 0)
                 {
-                    shrinkageGroup = ((parseFloat(avg) - parseFloat(beforeType))/parseFloat(beforeType))*100;
+                    shrinkageGroup = (((parseFloat(avg) - parseFloat(beforeType))/parseFloat(beforeType))*100);
                 }
-
                 item['shrinkage_'+type] = parseFloat(shrinkageGroup).toFixed(2) + ' %';
 
             },
@@ -967,12 +966,10 @@ export default {
 
                 let shrinkageGroup = 0;
 
-                if(shrinkage !== 0 && beforeType !== 0)
+                if(parseFloat(avg) !== 0)
                 {
-                    //shrinkageGroup = (parseFloat(avg) - parseFloat(actWidth))/parseFloat(beforeType);
                     shrinkageGroup = ((parseFloat(avg) - parseFloat(beforeType))/parseFloat(beforeType))*100;
                 }
-
                 item['shrinkage_'+type] = parseFloat(shrinkageGroup).toFixed(2) + ' %';
 
             },

@@ -227,10 +227,47 @@
                                 </div>
 		                	</div>
 		            	</div>
+		            	<div class="row mb-3">
+                            <div class="col pr-0">
+                                <div class="form-group has-float-label has-required mb-0">
+                                    <input type="text" name="season_code" id="season_code" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->season_code }}" placeholder="Enter Season Code" required>
+                                    <label for="season_code"> Season Code </label>
+                                </div>
+                            </div>
+                            
+                            <div class="col pr-0">
+                                <div class="form-group has-float-label has-required mb-0">
+                                    <input type="text" name="ship_mode" id="ship_mode" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->ship_mode }}" placeholder="Enter Ship Mode" required>
+                                    <label for="ship_mode"> Ship Mode </label>
+                                </div>
+                            </div>
+                            <div class="col pr-0">
+                                <div class="form-group has-float-label has-required mb-0">
+                                    <input type="text" name="inco_term" id="inco_term" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->inco_term }}" placeholder="Enter Inco Term" required>
+                                    <label for="inco_term"> Inco Term </label>
+                                </div>
+                            </div>
+                            <div class="col pr-0">
+                                <div class="form-group has-float-label has-required mb-0">
+                                    <input type="text" name="vendor_code" id="vendor_code" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->vendor_code }}" placeholder="Enter Vendor Code" required>
+                                    <label for="vendor_code"> Vendor Code </label>
+                                </div>
+                            </div>
+                            <div class="col pr-0">
+                                <div class="form-group has-float-label has-required mb-0">
+                                    <input type="text" name="selling_fob" id="selling_fob" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->selling_fob }}" placeholder="Enter Vendor Code" required>
+                                    <label for="selling_fob"> Selling FOB </label>
+                                </div>
+                            </div>
+                            <div class="col pr-0">
+                                <div class="form-group has-float-label mb-0">
+                                    <input type="text" name="rfid_requirement" id="rfid_requirement" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->rfid_requirement }}" placeholder="Enter RFID Requirement">
+                                    <label for="rfid_requirement"> RFID Requirement </label>
+                                </div>
+                            </div>
+                        </div>
 
-
-
-                        <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                        <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
                             <div class="modal-dialog" role="document">
                                 <div class="modal-content">
                                     <div class="modal-header">
@@ -280,14 +317,18 @@
                         <div class="row">
                         	<div class="col-sm-12">
                         		<div class="row">
-                        			<div class="col-sm-6"> <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
-										Click To Show Respective Size
-									</button></div>
+                        			<div class="col-sm-6"> 
+                        				@if($po->sent_commercial != 1)
+                        				<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
+											Click To Show Respective Size
+										</button>
+										@endif
+									</div>
                         			<div class="col-sm-2">
-                        				<div class="form-group has-float-label has-required mb-0">
+                        				<!-- <div class="form-group has-float-label has-required mb-0">
 		                                	<input type="text" step="any" min="0" name="selling_fob" id="selling_price" class="form-control action-input" autocomplete="off" value="{{ $po->selling_fob }}" required>
 		                                    <label  for="selling_price">Selling Price </label>
-		                                </div>
+		                                </div> -->
                         			</div>
                         			<div class="col-sm-4">
                         				

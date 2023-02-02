@@ -571,6 +571,7 @@ class FocController extends Controller
             ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
             ->leftJoin('mr_supplier AS s', 'fc.supplier_sup_id', 's.sup_id')
             ->leftJoin('currencies AS c', 'fc.currency_id', 'c.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'fc.ship_mode_id', '=', 'ssm.id')
             ->select(
                 'fc.file_id',
                 'f.file_no',
@@ -582,6 +583,8 @@ class FocController extends Controller
                 'fc.weight',
                 DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),
                 'fc.value',
+                'fc.item_id',
+                'h.hr_unit_id',
                 'h.hr_unit_name',
                 'h.hr_unit_logo',
                 'h.hr_unit_address',
@@ -589,7 +592,8 @@ class FocController extends Controller
                 's.sup_name',
                 'c.currency_name',
                 'c.currency_symbol',
-                'b.bank_name'
+                'b.bank_name',
+                'ssm.shipping_mode_name'
             )
             ->where('fc.id', $id)
             ->first();
@@ -613,6 +617,13 @@ class FocController extends Controller
         $import_foc->sc_no_date_value = count($sc_no_date_value) > 0 ? (count($sc_no_date_value) > 2 ? rtrim(implode(', ', $sc_no_date_value), ', ') : rtrim(implode(' & ', $sc_no_date_value), ' & ')) : "";
         $import_foc->code = $import_foc->file_no . '/' . date('Y');
         $import_foc->total_value = number_format(array_sum($total_value), 2, '.', ',');
+        
+        $import_foc->item_type = 'acc';
+        if ($import_foc->item_id == "1,2" || $import_foc->item_id == "2,1") {
+            $import_foc->item_type = 'fab_and_acc';
+        } else if ($import_foc->item_id == "1") {
+            $import_foc->item_type = 'fab';
+        }
 
 
 

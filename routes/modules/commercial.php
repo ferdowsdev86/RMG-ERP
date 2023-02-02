@@ -127,6 +127,12 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
         Route::get('get_import_data/{unit_id}/{bank_id}', 'BillOfEntrySubmissionController@get_import_data');
         Route::post('file_upload_data', 'BillOfEntrySubmissionController@file_upload_data');
     });
+    Route::group(['prefix' => 'cf_import_bill', 'namespace' => 'CFImportBill'], function () {
+        Route::resource('/', 'CFImportBillController');
+        Route::get('/list', 'CFImportBillController@list');
+        Route::get('file_list/{search_text}', 'CFImportBillController@file_list');
+    });
+    Route::get('cf_import_bill_show/{id}', 'CFImportBill\CFImportBillController@show');
 });
 
 Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], function () {
@@ -141,9 +147,14 @@ Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], 
         Route::get('letter/{payment_master_id}', 'PaymentPlanningController@letter');
 
     });
+
     Route::resource('bank-advice', 'BankAdviceController');
     Route::get('search-bank-advice-no/{search_text}', 'BankAdviceController@search_bank_advice_no');
     Route::get('bank-advice-invoice-list/{bl_no}', 'BankAdviceController@bank_advice_invoice_list');
+
+    Route::resource('rtgs', 'RTGSController');
+    Route::get('rtgs-list', 'RTGSController@list');
+    Route::get('rtgs-bank-invoice-list/{bank_id}', 'RTGSController@bank_invoice_list');
 });
 
 Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercial\CashIncentive'], function () {

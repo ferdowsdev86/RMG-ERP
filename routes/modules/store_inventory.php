@@ -5,7 +5,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::group(['prefix' => 'reports', 'namespace' => 'Reports'], function () {
         Route::get('builder', 'ReportBuilderController@index');
         Route::get('builder/data', 'ReportBuilderController@report_data');
-        
+
     });
 
     // search
@@ -42,6 +42,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/fabric-inspection-create/{id}', 'FabricInspectionController@insCreate');
         Route::get('/fabric-inspection-list', 'FabricInspectionController@list');
         Route::get('/fabric-inspection-roll', 'FabricInspectionController@rollList');
+        Route::get('/export-csv-fabric-inspection-roll', 'FabricInspectionController@exportCsvrollList');
+        Route::get('/export-excel-fabric-inspection-roll', 'FabricInspectionController@exportExcelrollList');
+        Route::get('/export-pdf-fabric-inspection-roll', 'FabricInspectionController@exportPDFrollList');
+        Route::get('/export-print-fabric-inspection-roll', 'FabricInspectionController@exportPrintrollList');
 
         /* Start :: Four Point Inspection */
         Route::get('four-point-inspection', 'FourPointInspectionController@index');
@@ -70,7 +74,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('fabric-defect-instruction-point/{barcode}', 'FabricDefectInstructionPointController@inspection_data');
         Route::post('fabric-defect-instruction-point/store', 'FabricDefectInstructionPointController@store');
         /* End :: Fabric Defect Instruction Point */
-       
+
          /* Start :: Fabric Inspection Subsidiary */
          Route::get('fabric-inspection-subsidiary', 'FarbricInspectionSubsidiaryController@index');
          Route::get('fabric-inspection-subsidiary-table-data', 'FarbricInspectionSubsidiaryController@list');
@@ -106,7 +110,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/stock-item-list', 'RequisitionController@orderStockItemList');
         Route::get('requisition-list', 'RequisitionController@list');
     });
-    
+
     Route::get('requisition-approval-list', 'RequisitionController@approvalList');
     Route::get('requisition-approval/{id}', 'RequisitionController@approval');
     Route::get('requisition-approved-list', 'RequisitionController@approvedList');
@@ -121,7 +125,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
       // Stock
       Route::get('stock', 'StockController@index');
       Route::get('stock_qty_list', 'StockController@stockQty');
-   
+
     //setup
     Route::group(['prefix' => 'setup'], function () {
         Route::resource('/defect_point', 'Setup\DefectPointController');
@@ -158,7 +162,7 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
     Route::get('store-issue-get-roll', 'StoreIssueController@getRoll');
     Route::get('store-issue-pending-list', 'StoreIssueController@issuePendingList');
     Route::resource('store-issue', 'StoreIssueController');
-    
+
     Route::get('store-issue', 'StoreIssueController@issue');
     Route::get('store-issue-list', 'StoreIssueController@issueList');
 });

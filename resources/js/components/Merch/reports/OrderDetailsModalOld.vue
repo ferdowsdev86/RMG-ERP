@@ -44,7 +44,7 @@
             </div>
           </div>
 
-          
+
 
         </div>
         <div class="modal-body">
@@ -147,7 +147,7 @@
                         data-placement="top"
                         title=""
                         data-original-title="Excel Download"
-                        
+
                         ><i class="fa fa-file-excel-o"></i
                       ></a>
                       </div>
@@ -231,7 +231,7 @@
                                                 <p v-else>
                                                     {{ d[col.name] }}
                                                 </p>
-                                              
+
                                           </td>
                                       </tr>
                                       <tr v-if="resultData.length === 0">
@@ -250,7 +250,7 @@
                       </div>
                     </div>
                   </div>
-                 
+
                 </div>
               </div>
             </div>
@@ -291,7 +291,7 @@
             </div>
     </div>
 
-    
+
 
     <OrderPODetailsModal v-if="orderPoListModal"
             :order_data="order_data"
@@ -454,7 +454,7 @@ export default {
               } else {
                   this.sort.format = "text";
               }
-            
+
             if (field == this.sort.field) {
                 this.sort.desc = !this.sort.desc;
             } else {

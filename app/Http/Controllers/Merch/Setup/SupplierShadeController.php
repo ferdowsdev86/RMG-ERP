@@ -40,9 +40,6 @@ class SupplierShadeController extends Controller
      */
     public function store(Request $request)
     {
-        //
-
-        $input = $request->all();
         $data['status'] = false;
 
         $validator = Validator::make($request->all(), [
@@ -66,7 +63,7 @@ class SupplierShadeController extends Controller
                 return $data;
             }
 
-            foreach($request->shade as $x => $val) 
+            foreach($request->shade as $x => $val)
             {
                 if(DB::table('mr_supplier_shades')->where([['supplier_id',$request->supplier_id],['shade_name',$val['shade_name']]])->exists())
                 {
@@ -76,7 +73,7 @@ class SupplierShadeController extends Controller
                     $validator = Validator::make($val,[
                         "shade_name" => 'required'
                     ]);
-            
+
                     if ($validator->fails()) {
                         foreach ($validator->errors()->all() as $message) {
                             $data["message"][] = $message;
@@ -100,7 +97,7 @@ class SupplierShadeController extends Controller
             ->get();
             $data['shades'] = DB::table('mr_supplier_shades as a')
                 ->leftJoin('mr_supplier as b', 'a.supplier_id', 'b.sup_id')
-                ->select('a.id', DB::raw("CONCAT(a.shade_name,'-',b.sup_name) AS shade_name"))
+                ->select('a.id','a.supplier_id', 'b.sup_name', DB::raw("CONCAT(a.shade_name,'-',b.sup_name) AS shade_name"))
                 ->get();
 
             if (Cache::has('thread_shade_by_id')){
@@ -152,7 +149,7 @@ class SupplierShadeController extends Controller
 
       $validator = Validator::make($request->all(), [
         "supplier_id" => 'required'
-         
+
       ]);
 
       if ($validator->fails()) {

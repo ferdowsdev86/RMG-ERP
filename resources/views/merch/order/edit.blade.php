@@ -93,7 +93,7 @@
 		    <div class="row">
                 	<div class="col-sm-4">
 		    		<div class="form-group has-float-label has-required select-search-group">
-    					<select name="order_type" id="ord-type" class="form-control" required>
+    					<select name="order_type" id="ord-type" class="form-control" required onchange="checkOrderType()">
     						<option value="1" @if($order->order_type == 1) selected @endif>Bulk</option>
     						<option value="2" @if($order->order_type == 2) selected @endif>Sample</option>
     					</select>
@@ -106,7 +106,15 @@
 						<label for="product-no" > Product No </label>
 					</div>
 				</div>
-		    	<div class="col-sm-4">
+				<div class="col-sm-4" id="size_section">
+					<div class="form-group">
+						<button class="btn btn-outline-primary pull-right" type="button" id="size_qty"
+							onclick="$('#size_qty_modal_item').modal('show')">
+							Size & Qty
+						</button>
+					</div>
+				</div>
+		    	<div class="col">
 		    		@if($order->unit_change_status != 1)
 				    <div class="form-group">
 				        <button class="btn btn-outline-success pull-right" type="button" id="itemBtn">
@@ -117,7 +125,47 @@
 		    	</div>
 		    	
 		    </div>
-		    	
+		    {{-- Start Size group add modal --}}
+			<div class="modal right fade" id="size_qty_modal_item" tabindex="-1" role="dialog"
+				aria-labelledby="size_qty_modal_item">
+				<div class="modal-dialog modal-lg right-modal-width" role="document">
+					<div class="modal-content">
+						<div class="modal-header">
+							<a class="view prev_btn" data-toggle="tooltip" onclick="$('#size_qty_modal_item').modal('hide')" data-placement="top" title=""
+								data-original-title="Back to Order">
+								<i class="las la-chevron-left"></i>
+							</a>
+							<h5 class="modal-title right-modal-title text-center" id="modal-title-right"> &nbsp; </h5>
+							<button type="button" class="close" onclick="$('#size_qty_modal_item').modal('hide')" aria-label="Close">
+								<span aria-hidden="true">&times;</span>
+							</button>
+						</div>
+						<div class="modal-body">
+							<div class="row">
+								@foreach ( $styleSizeGroup as $size)
+								<div class="col-4 border">
+									<div class="d-flex flex-row">
+										<div class="w-50">{{ $size->mr_product_pallete_name??null }}</div>
+										<div class="w-50">
+											<input class="w-100 rounded text-center" type="number" name="size_qty[{{ $size->id }}]" value="{{ $size->quantity }}">
+										</div>
+									</div>
+								</div>
+								@endforeach
+							</div>
+						</div>
+						<div class="modal-footer">
+							<a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" onclick="$('#size_qty_modal_item').modal('hide')"><i
+									class="las la-times"></i> Cancel
+							</a>
+							<button type="button" class="btn btn-primary btn-sm" tabindex="0" onclick="$('#size_qty_modal_item').modal('hide')">
+								<i class="fa fa-check" aria-hidden="true"></i> Done
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+			{{-- End Size group add modal --}}	
 		</form>
 	</div>
 </div>

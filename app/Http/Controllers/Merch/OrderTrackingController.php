@@ -336,6 +336,7 @@ class OrderTrackingController extends Controller
         $article = article_by_id();
         $season = season_by_id();
         $getSize = size_by_id();
+        $countries = country_by_id();
 
         if ($booking_master->category == 'Greige') {
             $items = DB::table('mr_booking as b')
@@ -469,7 +470,6 @@ class OrderTrackingController extends Controller
             return $q;
         })->filter();
 
-
         $itemDetails = collect($getItems)->sortBy('category_name');
 
         if ($booking_master->category == 'Greige') {
@@ -502,18 +502,35 @@ class OrderTrackingController extends Controller
                     return $b;
                 });
         } else {
-            $purchaseOrder_size = DB::table('mr_sample_requisition as a')
-                ->join('mr_booking as b', 'a.req_id', 'b.sample_id')
+
+
+            // $purchaseOrder_size = DB::table('mr_sample_requisition as a')
+            //     ->join('mr_booking as b', 'a.req_id', 'b.sample_id')
+            //     ->where('b.mr_booking_id', $id)
+            //     ->select('b.order_id as mr_order_entry_order_id', 'a.req_id as po_id', 'a.quantity as po_qty', 'b.mr_material_color_id as clr_id', 'a.description as remarks')
+            //     // ->groupBy('b.order_id')
+            //     ->get();
+
+            $purchaseOrder_size = DB::table('mr_order_size_qty as a')
+                ->join('mr_booking as b', 'a.order_id', 'b.order_id')
                 ->where('b.mr_booking_id', $id)
-                ->select('b.order_id as mr_order_entry_order_id', 'a.req_id as po_id', 'a.quantity as po_qty', 'b.mr_material_color_id as clr_id', 'a.description as remarks')
+                ->select('b.order_id as mr_order_entry_order_id', DB::raw('CONCAT(a.order_id, "-", a.id) as po_id'), 'a.quantity as po_qty', 'b.mr_material_color_id as clr_id', DB::raw('null AS remarks'))
                 // ->groupBy('b.order_id')
                 ->get();
-            $purchaseOrder_color_size = DB::table('mr_sample_requisition as a')
-                ->join('mr_booking as b', 'a.req_id', 'b.sample_id')
+            // $purchaseOrder_color_size = DB::table('mr_sample_requisition as a')
+            //     ->join('mr_booking as b', 'a.req_id', 'b.sample_id')
+            //     ->join('mr_booking_details as c', 'b.id', 'c.booking_id')
+            //     ->where('b.mr_booking_id', $id)
+            //     ->where('c.crl_id', '<>', null)
+            //     ->select('b.order_id as mr_order_entry_order_id', 'a.req_id as po_id', 'a.quantity as po_qty', 'c.crl_id as clr_id', 'a.description as remarks')
+            //     // ->groupBy('b.order_id')
+            //     ->get();
+            $purchaseOrder_color_size = DB::table('mr_order_size_qty as a')
+                ->join('mr_booking as b', 'a.order_id', 'b.order_id')
                 ->join('mr_booking_details as c', 'b.id', 'c.booking_id')
                 ->where('b.mr_booking_id', $id)
                 ->where('c.crl_id', '<>', null)
-                ->select('b.order_id as mr_order_entry_order_id', 'a.req_id as po_id', 'a.quantity as po_qty', 'c.crl_id as clr_id', 'a.description as remarks')
+                ->select('b.order_id as mr_order_entry_order_id', DB::raw('CONCAT(a.order_id, "-", a.id) as po_id'), 'a.quantity as po_qty', 'c.crl_id as clr_id', DB::raw('null AS remarks'))
                 // ->groupBy('b.order_id')
                 ->get();
             $purchaseOrder_size = $purchaseOrder_size->groupBy('mr_order_entry_order_id');
@@ -524,9 +541,25 @@ class OrderTrackingController extends Controller
             //     ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'remarks')
             //     ->get()
             //     ->groupBy('mr_order_entry_order_id', true);
-            $poSizes = DB::table('sample_req_size')
-                ->select('id', 'sql_req_id as po_id', 'size_id as mr_product_size_id', 'size_qty as qty')
-                ->get();
+            // $poSizes = DB::table('sample_req_size')
+            //     ->select('id', 'sql_req_id as po_id', 'size_id as mr_product_size_id', 'size_qty as qty')
+            //     ->get();
+            $Purchase_Order = DB::table('mr_purchase_order')
+                ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'po_delivery_country', 'remarks')
+                ->get()
+                ->groupBy('mr_order_entry_order_id', true);
+            collect($Purchase_Order)->map(function ($q) use ($countries) {
+                collect($q)->map(function ($r) use ($countries) {
+                    $r->po_delivery_country_name = $countries[$r->po_delivery_country]->cnt_name ?? null;
+                    return $r;
+                });
+                return $q;
+            });
+            $poSizes = DB::table('mr_order_size_qty as a')->leftJoin('mr_product_size as b', 'a.mr_product_size_id', 'b.id')->whereIn('a.order_id', $orders->pluck('order_id'))->select('a.id', 'a.order_id as oid', 'a.mr_product_size_id', DB::raw('null AS po_id'), 'a.quantity as qty', 'b.mr_product_pallete_name')->get();
+            collect($poSizes)->map(function ($q) {
+                $q->po_id = $q->oid . '-' . $q->id;
+                return $q;
+            });
             // ->groupBy('po_id', true);
 
             // $poSizes = DB::table('mr_po_size_qty')
@@ -570,9 +603,11 @@ class OrderTrackingController extends Controller
             $getColor = $color;
             $byrItems = DB::table('mr_buyer_items')->select('item_id', 'qty_seg')->whereNotNull('qty_seg')->where('buyer_id', $booking_master->mr_buyer_b_id)->get()->keyBy('item_id');
             $bookItems = collect($itemDetails)->groupBy('item_group', true)
-                ->map(function ($s) use ($booking_details, $zipper_details, $purchaseOrder_size, $purchaseOrder_color_size, $poSizes, $getSize, $getColor, $getTexCount, $size_measurements, $booking_supplier_id, $booking_master, $styleColor, $byrItems) {
+                ->map(function ($s) use ($booking_details, $zipper_details, $purchaseOrder_size, $purchaseOrder_color_size, $poSizes, $getSize, $getColor, $getTexCount, $size_measurements, $booking_supplier_id, $booking_master, $styleColor, $byrItems, $Purchase_Order) {
                     if ($s->contains('depends_on', 3)) {
                         $purchaseOrder = $purchaseOrder_color_size;
+                    } else if ($s->contains('depends_on', 1)) {
+                        $purchaseOrder = $Purchase_Order;
                     } else {
                         $purchaseOrder = $purchaseOrder_size;
                     }
@@ -593,7 +628,6 @@ class OrderTrackingController extends Controller
                     unset($b->item_group);
                     // $b->details = $s;
                     $b->orderDetails = collect($s)->map(function ($bd) use ($booking_details, $zipper_details, $poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount, $size_measurements, $b, $booking_supplier_id, $booking_master, $styleColor, $byrItems) {
-
                         $bd_data = (object)[];
                         $rowspan = 1;
                         if ($bd->uom == 'Gross') {
@@ -633,7 +667,10 @@ class OrderTrackingController extends Controller
                         $bd->total_booking_consumption = number_format((float)$bd->booking_consumption, 4, '.', '');
 
                         $bd_data->orderBom = $bd;
-                        if ($booking_master->category == 'Assort' && $bd->depends_on != '0' && $bd->depends_on != '') {
+                        if (
+                            $booking_master->category == 'Assort' &&
+                            $bd->depends_on != '0' && $bd->depends_on != ''
+                        ) {
                             // dd($purchaseOrder, $bd->order_id,$purchaseOrder[$bd->order_id]);
                             $getPo = $purchaseOrder[$bd->order_id] ?? [];
                             $bd_data->po_status = 'yes';
@@ -711,16 +748,18 @@ class OrderTrackingController extends Controller
                                     $cs->thread_brand = '';
                                     $cs->po_id =  $cns[0]->po_id;
                                     $cs->qty = $bdetails ? $bdetails->garment_qty : collect($cn)->sum('po_qty');
+
                                     if ($bd->uom == 'Gross') {
                                         $cs->req_qty = number_format((float)($cs->qty * $bd->unit_consumption) / 144, 2, '.', '');
+                                    } else if ($bd->depends_on == 2) {
+                                        $cs->req_qty = collect($bd_data->poSize)->sum('req_qty');
                                     } else {
                                         $cs->req_qty = round($cs->qty * $bd->unit_consumption);
                                     }
-                                    if ($bd->depends_on == 2) {
-                                        $cs->req_qty = collect($bd_data->poSize)->sum('req_qty');
-                                    }
-
                                     $cs->booking_qty = $cs->req_qty;
+                                    if ($bd->depends_on == 1) {
+                                        $cs->booking_qty = $bdetails->qty;
+                                    }
                                     $cs->booking_max_qty = $cs->req_qty;
 
                                     $cs->booking_consumption = $bdetails ? number_format($bdetails->unit_consumption, 4, '.', '') : 0;
@@ -1046,7 +1085,6 @@ class OrderTrackingController extends Controller
         $data['uom'] = DB::table('uom')->select('id', 'measurement_short_name')->get();
         $data['value'] = $bookItems;
         $data['summary'] = $summary;
-        // dd($data);
         // $data['value']->pluck('sample_id')
         // $data['sample'] = DB::table('mr_sample_requisition')
         //     ->select('req_id as id', DB::raw('CONCAT("SMP-", req_id) as code'))->get();
@@ -2575,6 +2613,7 @@ class OrderTrackingController extends Controller
                         if ($bookingdetail['depends_on'] == '1') {
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
                                 if ($po['qty'] > 0 && $po['booking_qty'] > 0) {
+                                    // dd($id,$po['clr_id'],$po['booking_qty']);
                                     MrBookingDetail::updateOrCreate([
                                         'booking_id' => $id,
                                         'crl_id' => $po['clr_id'],
@@ -3050,21 +3089,28 @@ class OrderTrackingController extends Controller
     public function get_sample_list(Request $request)
     {
         // $search = preg_replace('[\D]', '', $request->search_text);
-        $sample = DB::table('mr_sample_requisition')
-            ->select('mr_sample_requisition.*', 'req_id as id', DB::raw('CONCAT("SMP-", req_id) as code'))->get();
-        return $sample;
+        // $sample = DB::table('mr_sample_requisition')
+        //     ->select('mr_sample_requisition.*', 'req_id as id', DB::raw('CONCAT("SMP-", req_id) as code'))->get();
+        // return $sample;
+        return [];
     }
     public function getSampleWiseSizeData(Request $request)
     {
         $details = json_decode($request->dtls);
-        $sample = DB::table('mr_sample_requisition')
-            ->where('req_id', $details->sample_id)->first();
+        $sample_size_qty = DB::table('mr_order_size_qty as a')->leftJoin('mr_product_size as b', 'a.mr_product_size_id', 'b.id')->where('a.order_id', $details->order_id)->select('a.id', 'a.mr_product_size_id as size_id', DB::raw('null AS sql_req_id'), 'a.quantity as size_qty', 'b.mr_product_pallete_name')->get();
+        collect($sample_size_qty)->map(function ($q) use ($details) {
+            $q->sql_req_id = $details->order_id . '-' . $q->id;
+            return $q;
+        });
+        // $sample = DB::table('mr_sample_requisition')
+        //     ->where('req_id', $details->sample_id)->first();
 
-        $sample_size_qty = DB::table('sample_req_size as a')
-            ->leftJoin('mr_product_size as b', 'a.size_id', 'b.id')
-            ->where('a.sql_req_id', $details->sample_id)
-            ->select('a.*', 'b.mr_product_pallete_name')
-            ->get();
+        // $sample_size_qty1 = DB::table('sample_req_size as a')
+        //     ->leftJoin('mr_product_size as b', 'a.size_id', 'b.id')
+        //     ->where('a.sql_req_id', $details->sample_id)
+        //     ->select('a.*', 'b.mr_product_pallete_name')
+        //     ->get();
+        // dd($sample_size_qty1, $sample_size_qty);
         $data = [];
         $poSize = [];
         foreach ($details->orderDetails as $ordDetails) {
@@ -3303,7 +3349,7 @@ class OrderTrackingController extends Controller
 
         // dd($details->orderDetails, $sample, $sample_size_qty);
         $data['poSize'] = $poSize;
-        $data['sample_id'] = $details->sample_id;
+        $data['sample_id'] = $details->sample_id ?? null;
         return response()->json($data);
     }
 
@@ -3317,13 +3363,19 @@ class OrderTrackingController extends Controller
         $booking_supplier_id = json_decode($request->booking_supplier_id);
 
         $sample = DB::table('mr_sample_requisition')
-            ->where('req_id', $details->sample_id)->first();
+            ->where('req_id', $details->sample_id ?? null)->first();
 
-        $sample_size_qty = DB::table('sample_req_size as a')
-            ->leftJoin('mr_product_size as b', 'a.size_id', 'b.id')
-            ->where('a.sql_req_id', $details->sample_id)
-            ->select('a.*', 'b.mr_product_pallete_name')
-            ->get();
+        // $sample_size_qty1 = DB::table('sample_req_size as a')
+        //     ->leftJoin('mr_product_size as b', 'a.size_id', 'b.id')
+        //     ->where('a.sql_req_id', 92)
+        //     ->select('a.*', 'b.mr_product_pallete_name')
+        //     ->get();
+        $sample_size_qty = DB::table('mr_order_size_qty as a')->leftJoin('mr_product_size as b', 'a.mr_product_size_id', 'b.id')->where('a.order_id', $details->order_id)->select('a.id', 'a.mr_product_size_id as size_id', DB::raw('null AS sql_req_id'), 'a.quantity as size_qty', 'b.mr_product_pallete_name')->get();
+        collect($sample_size_qty)->map(function ($q) use ($details) {
+            $q->sql_req_id = $details->order_id . '-' . $q->id;
+            return $q;
+        });
+
         collect($details->orderDetails)->map(function ($q) use ($sample, $sample_size_qty, $buyer_id, $booking_supplier_id, $getColor, $size_measurements) {
             collect($q->orderPo)->map(function ($r) use ($sample, $sample_size_qty, $buyer_id, $booking_supplier_id, $getColor, $q, $size_measurements) {
                 $r->tape_id = $buyer_id == 68 ? $getColor[$r->clr_id]->tape_clr_id : "";
@@ -3376,7 +3428,7 @@ class OrderTrackingController extends Controller
                     } else {
                         $ps->size_length = '';
                     }
-                    $ps->po_id = $sample->req_id;
+                    $ps->po_id = $sample->req_id ?? null;
                     $ps->mr_product_size_id = $s->size_id;
                     $ps->qty = $s->size_qty;
                     $ps->unit_consumption =  number_format((float)$q->orderBom->consumption, 4, '.', '');

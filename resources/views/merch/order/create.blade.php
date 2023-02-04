@@ -118,7 +118,7 @@
 						    <input type="hidden" id="res_id" name="res_id" >
 						    <input type="hidden" name="mr_brand_br_id" value="{{ $style->mr_brand_br_id??0}}">
 						    <input type="hidden" name="stl_order_type" value="B">
-
+							<input type="hidden" value="{{ $styleSizeGroupFound }}" id="styleSizeGroupFound">							
 						    <div class="row">
 						    	<div class="col-sm-4">
 						    		<div class="form-group has-required has-float-label select-search-group">
@@ -226,12 +226,12 @@
 						    			</div>
 						    			<div class="col">
 						    				<div class="form-group has-float-label has-required select-search-group">
-						    					<select name="order_type" id="ord-type" class="form-control" required>
-						    						<option value="1" selected>Bulk</option>
-						    						<option value="2">Sample</option>
-						    					</select>
-						    					<label for="ord-type" > Order Type </label>
-						    				</div>
+												<select name="order_type" id="ord-type" class="form-control" required onchange="checkOrderType()">
+													<option value="1" selected>Bulk</option>
+													<option value="2">Sample</option>
+												</select>
+												<label for="ord-type"> Order Type </label>
+											</div>
 						    			</div>
 
 						    		</div>
@@ -257,7 +257,15 @@
 								        <label for="delivery-date" > Delivery Date </label>
 								    </div>
 						    	</div>
-						    	<div class="col-sm-2">
+								<div class="col-sm-2" id="size_section">
+									<div class="form-group">
+										<button class="btn btn-outline-primary pull-right" type="button" id="size_qty"
+											onclick="$('#size_qty_modal_item').modal('show')">
+											Size & Qty
+										</button>
+									</div>
+								</div>
+						    	<div class="col">
 						    		<div class="form-group">
 								        <button class="btn btn-outline-success pull-right" type="button" id="saveBtn">
 								            <i class="fa fa-save"></i> Save
@@ -265,7 +273,47 @@
 								    </div>
 						    	</div>
 					    	</div>
-
+							{{-- Start Size group add modal --}}
+							<div class="modal right fade" id="size_qty_modal_item" tabindex="-1" role="dialog"
+								aria-labelledby="size_qty_modal_item">
+								<div class="modal-dialog modal-lg right-modal-width" role="document">
+									<div class="modal-content">
+										<div class="modal-header">
+											<a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
+												data-original-title="Back to Order">
+												<i class="las la-chevron-left"></i>
+											</a>
+											<h5 class="modal-title right-modal-title text-center" id="modal-title-right"> &nbsp; </h5>
+											<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+												<span aria-hidden="true">&times;</span>
+											</button>
+										</div>
+										<div class="modal-body">
+											<div class="row" id="size-group-content-result">
+												@foreach ( $styleSizeGroup as $size)
+												<div class="col-4 border">
+													<div class="d-flex flex-row">
+														<div class="w-50">{{ $size->mr_product_pallete_name??null }}</div>
+														<div class="w-50">
+															<input class="w-100 rounded text-center" type="number" name="size_qty[{{ $size->id }}]">
+														</div>
+													</div>
+												</div>
+												@endforeach
+											</div>
+										</div>
+										<div class="modal-footer">
+											<a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i
+													class="las la-times"></i> Cancel
+											</a>
+											<button type="button" class="btn btn-primary btn-sm" tabindex="0" data-dismiss="modal">
+												<i class="fa fa-check" aria-hidden="true"></i> Done
+											</button>
+										</div>
+									</div>
+								</div>
+							</div>
+							{{-- End Size group add modal --}}
 						</form>
 					</div>
 		      	</div>
@@ -305,12 +353,14 @@
         </div>
     </div>
     {{-- End Size group add modal --}}
-
-
   </div>
 </div>
 @push('js')
 <script type="text/javascript">
+	$( document ).ready(function() {
+		$("#size_section").hide();
+	});
+
 	$(document).on('click', '#saveBtn', function(event) {
 		if(Date.parse($('#delivery-date').val()) < Date.parse($('#pcd-date').val()))
 		{
@@ -384,7 +434,6 @@
 								});
 							}
 						}
-
 					}
 					},
 					error: function (reject) {
@@ -523,6 +572,22 @@
                     $.notify(response.message, response.type);
                     if(response.type === 'success'){
                         sgmodal.modal('hide');
+						$('#styleSizeGroupFound').val("found");
+						if($('#ord-type').val()=='2'){
+							$.ajax({
+								url: "{{ url('merch/style/fetchStyleSizeData') }}" + "/" + mr_style_stl_id ,
+								type: 'get',
+								dataType: 'json',
+								success: function(data) {
+									$('#size-group-content-result').html(data);
+									$("#size_section").show();
+									$('#size_qty_modal_item').modal('show');
+								},
+								error: function() {
+									console.log('failed...');
+								}
+							});							
+						}
                     }
 
                 },
@@ -535,6 +600,43 @@
         }
     });
 
+	function checkOrderType(){
+		if($('#ord-type').val()=='2'){
+			if($('#styleSizeGroupFound').val()=='not_found'){
+				var buyer = $("#buyer_id").val();
+				if (buyer == "") {
+					$(this).notify("Buyer Not found!", 'error');
+				} else {
+					var prd_type_id = $("#product-type-id").val();
+					if (prd_type_id == "") {
+						$(this).notify("Please select Product Type first!", 'error');
+					} else {
+						$(".preview-small").addClass('right-modal-width');
+						$('#right_modal_item').modal('show');
+						$('#modal-title-right').html('Size Group');
+						$("#content-result").html(loaderContent);
+						$.ajax({
+							url: "{{ url('merch/style/fetchsizegroup') }}" + "/" + buyer + "/" +
+								prd_type_id,
+							type: 'get',
+							dataType: 'json',
+							success: function(data) {
+								$('#content-result').html(data);
+							},
+							error: function() {
+								console.log('failed...');
+							}
+						});
+					}
+				}
+			}else{
+				$("#size_section").show();
+				$('#size_qty_modal_item').modal('show');
+			}
+		}else{
+			$("#size_section").hide();
+		}
+	}
 
 
 </script>

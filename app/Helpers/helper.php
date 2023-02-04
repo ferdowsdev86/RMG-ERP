@@ -1730,3 +1730,177 @@ function oracle_db(){
         dd($msg);
     }
 }
+
+function employee_benefit_calculate($benefit)
+{
+    $benefit->bank_percent = 100 - number_format((float)($benefit->gross-$benefit->bank)/$benefit->gross*100, 2, ".", ",");
+    if(in_array($benefit->designation, ['DEPUTY MANAGING DIRECTOR', 'CHIEF EXECUTIVE OFFICER', 'VICE PRESIDENT', 'CHIEF OPERATING OFFICER'])){
+        return $benefit;
+    }elseif(in_array($benefit->designation, ['SENIOR GENERAL MANAGER', 'GENERAL MANAGER'])){
+        $bank_percent = 65; // 65%
+    }elseif(in_array($benefit->designation, ['DEPUTY GENERAL MANAGER', 'ASSISTANT GENERAL MANAGER', 'SENIOR MANAGER'])){
+        $bank_percent = 60; // 60%
+    }elseif(in_array($benefit->designation, ['MANAGER', 'DEPUTY MANAGER', 'FACTORY MANAGER'])){
+        $bank_percent = 58; // 58%
+    }elseif(in_array($benefit->designation, ['ASSISTANT MANAGER'])){
+        $bank_percent = 55; // 55%
+    }else{
+        $bank_percent = 80; // 80%
+    }
+    // return $benefit;
+    if($benefit->bank_percent < $bank_percent){
+        $benefit->ben_bank_amount =  ceil($benefit->gross * ($bank_percent/100));
+        $benefit->after_percent = $bank_percent;
+    }else{
+        $benefit->after_percent = $benefit->bank_percent;
+        $benefit->ben_bank_amount =  $benefit->bank;
+    }
+    
+    $benefit->ben_cash_amount =  $benefit->gross - $benefit->ben_bank_amount;
+    // TDS calculate
+    $convenience = 2500;
+    $gross = $benefit->ben_bank_amount - $convenience; // remove convenience
+    $basic = ($gross/1.6); // 1.6 as per law
+    $house = $basic*.5; // 50% as per law
+    $medical = $basic*.1; // 10% as per law
+    $remainHouse = 0;
+    $remainMedical = 0;
+    // dd($basic);
+    if($house > 25000){
+        $remainHouse = $house - 25000;
+        $house = 25000; // maximum policy break
+    }
+    if($medical > 10000){
+        $remainMedical = $medical - 10000;
+        $medical = 10000; // maximum policy break
+    }
+    $basic = $basic + $remainHouse + $remainMedical;
+    // calculate 2 bonus per year
+    // $getBonusCal = $benefit->ben_basic;
+    $bonus = $benefit->ben_basic * ($benefit->after_percent/100);
+    $getBonusCal = $bonus * 2;
+    
+    $yearlyIncome = ($basic * 12 + $getBonusCal); // 12 month or 1 year income
+    $benefit->yearly_bonus = $getBonusCal;
+    $benefit->yearly_basic = $basic * 12;
+    $benefit->yearly_income = $yearlyIncome;
+
+    $investment = $yearlyIncome * .20; // 20% as per policy
+    $rebate = $investment * .15; // 15% as per policy
+    $benefit->investment = $investment;
+    $benefit->rebate = $rebate;
+    $totalIncome = $yearlyIncome;
+    // 7 step process
+    $firstStep = 300000;
+    $totalValAmount = 0;
+    if($totalIncome > $firstStep){
+        $totalIncome = $totalIncome - $firstStep;
+        $totalValAmount = $firstStep * .0; // 0%
+    }else{
+        $benefit->tds = 0;
+        return $benefit;
+    }
+     
+    $secStep = 100000;
+    /*if($totalIncome > $secStep){
+        $totalIncome = $totalIncome - $secStep;
+    }else{
+        $secStep = $totalIncome;
+        $totalIncome = 0;
+    }
+    $setpVal = $secStep * .05; // 5%
+    $totalValAmount += $setpVal;
+    if($totalIncome == 0){
+        $tds = ($totalValAmount-$rebate)/12;
+        $benefit->tds = $tds>0?$tds:0;
+        return $benefit;
+    }*/
+    $percent = .05;
+    $getCalculate = taxCalculate($totalIncome, $secStep, $percent, $totalValAmount, $rebate, $benefit);
+    if($getCalculate['flag'] == 0){
+        $benefit->tds = $getCalculate['tds'];
+        $benefit->totalTaxBeforeInvs = $getCalculate['totalTaxBeforeInvs']??0;
+        return $benefit;
+    }
+
+    $thirdStep = 300000;
+    $percent = .1;
+    $totalIncome = $getCalculate['totalIncome'];
+    $totalValAmount = $getCalculate['totalValAmount'];
+    $getCalculate = taxCalculate($totalIncome, $thirdStep, $percent, $totalValAmount, $rebate, $benefit);
+    // dd($totalIncome, $thirdStep, $percent, $totalValAmount, $rebate, $getCalculate);
+    if($getCalculate['flag'] == 0){
+        $benefit->tds = $getCalculate['tds'];
+        $benefit->totalTaxBeforeInvs = $getCalculate['totalTaxBeforeInvs']??0;
+        return $benefit;
+    }
+
+    $fourStep = 400000;
+    $percent = .15;
+    $totalIncome = $getCalculate['totalIncome'];
+    $totalValAmount = $getCalculate['totalValAmount'];
+    $getCalculate = taxCalculate($totalIncome, $fourStep, $percent, $totalValAmount, $rebate, $benefit);
+
+    if($getCalculate['flag'] == 0){
+        $benefit->tds = $getCalculate['tds'];
+        $benefit->totalTaxBeforeInvs = $getCalculate['totalTaxBeforeInvs']??0;
+        return $benefit;
+    }
+
+    $fiveStep = 500000;
+    $percent = .20;
+    $totalIncome = $getCalculate['totalIncome'];
+    $totalValAmount = $getCalculate['totalValAmount'];
+    $getCalculate = taxCalculate($totalIncome, $fiveStep, $percent, $totalValAmount, $rebate, $benefit);
+
+    if($getCalculate['flag'] == 0){
+        $benefit->tds = $getCalculate['tds'];
+        $benefit->totalTaxBeforeInvs = $getCalculate['totalTaxBeforeInvs']??0;
+        return $benefit;
+    }
+
+    $sixStep = 500000;
+    $percent = .25;
+    $totalIncome = $getCalculate['totalIncome'];
+    $totalValAmount = $getCalculate['totalValAmount'];
+    
+    $setpVal = $totalIncome * $percent; // 5%
+    $totalValAmount += $setpVal;
+    $tds = ($totalValAmount-$rebate)/12;
+    $benefit->tds = $tds>0?$tds:0;
+    $benefit->totalTaxBeforeInvs = $totalValAmount;
+    return $benefit;
+}
+
+function taxCalculate($totalIncome, $step, $percent, $totalValAmount, $rebate, $emp)
+{
+    $data = [];
+    if($totalIncome > $step){
+        $totalIncome = $totalIncome - $step;
+    }else{
+        $step = $totalIncome;
+        $totalIncome = 0;
+    }
+    $setpVal = $step * $percent;
+    $totalValAmount += $setpVal;
+    if($totalIncome == 0){
+        $totalTex = ($totalValAmount-$rebate);
+        if($totalTex > 0){
+            $tds = ($totalTex/12);
+        }elseif($totalValAmount > 1000){
+            $tds = 417;
+            $totalValAmount = 5000;
+        }else{
+            $tds = 0;
+        }
+        // $tds = $totalTex > 0?($totalTex/12):0;
+        $data['flag'] = 0;
+        $data['tds'] = $tds;
+        $data['totalTaxBeforeInvs'] = $totalValAmount;
+        return $data;
+    }
+    $data['flag'] = 1;
+    $data['totalIncome'] = $totalIncome;
+    $data['totalValAmount'] = $totalValAmount;
+    return $data;
+}

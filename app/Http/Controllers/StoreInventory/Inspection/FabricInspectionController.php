@@ -30,14 +30,13 @@ class FabricInspectionController extends Controller
      */
     public function index()
     {
-        $data['styles']  = DB::table('mr_style')->select([
-            "stl_id",
-            "stl_no"
-        ])
+        $data['styles']  = DB::table('mr_style')->select(["stl_id","stl_no"])
         ->orderBy('stl_id', 'desc')
         ->get();
 
-        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->get();
+        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')
+        ->whereNotNull('po_no')
+        ->get();
         $data['color'] = material_color_by_id();
         $data['buyers'] = DB::table('mr_buyer')->select('b_name','b_id')->get();
         $data['suppliers'] = DB::table('mr_supplier')->select('sup_name','sup_id')->get();
@@ -88,7 +87,7 @@ class FabricInspectionController extends Controller
         $package_qty = $request->has('package_qty') && !empty($request->package_qty) ? $request->package_qty : '';
 
         $query = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
-            ->select('f.*', 'im.imp_code', 'im.inv_no', 's.sup_name', 'b.b_name', 'g.package', 'st.stl_no')
+            ->select('f.*', 'im.imp_code', 'im.inv_no', 's.sup_name', 'b.b_name', 'g.package', 'st.stl_no','g.challan_no')
             ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
             ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
             ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
@@ -99,7 +98,8 @@ class FabricInspectionController extends Controller
                 $q->where('im.imp_code', 'LIKE', "%{$inv_no}%");
             })
             ->when($challan_no, function ($q) use ($challan_no) {
-                $q->where('im.inv_no', 'LIKE', "%{$challan_no}%");
+                // $q->where('im.inv_no', 'LIKE', "%{$challan_no}%");
+                $q->where('g.challan_no', 'LIKE', "%{$challan_no}%");
             })
             ->when($roll_no, function ($q) use ($roll_no) {
                 $q->where('f.roll_no', 'LIKE', "%{$roll_no}%");
@@ -119,7 +119,7 @@ class FabricInspectionController extends Controller
             ->when($request->filled('search'), function ($q) use ($request){
                 $q->where(function ($q) use ($request){
                     $q->where('im.imp_code', 'LIKE', "%{$request->search}%")
-                        ->orWhere('im.inv_no', 'LIKE', "%{$request->search}%")
+                        ->orWhere('g.challan_no', 'LIKE', "%{$request->search}%")
                         ->orWhere('f.roll_no', 'LIKE', "%{$request->search}%")
                         ->orWhere('f.sup_roll_no', 'LIKE', "%{$request->search}%")
                         ->orWhere('g.mr_buyer_b_id', 'LIKE', "%{$request->search}%")

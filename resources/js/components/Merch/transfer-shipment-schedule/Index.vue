@@ -375,8 +375,8 @@
                                         <th class="capitalize cursor-pointer text-center">cm</th>
                                         <th class="capitalize cursor-pointer text-center">Unit Price</th>
                                         <th class="capitalize cursor-pointer text-center">Remarks</th>
-                                        <th class="capitalize cursor-pointer text-center">Per Carton Qty</th>
                                         <th class="capitalize cursor-pointer text-center">Carton Size</th>
+                                        <th class="capitalize cursor-pointer text-center">Per Carton Qty</th>
                                         <th class="capitalize cursor-pointer text-center">Month</th>
                                         <th class="capitalize cursor-pointer text-center">Year</th>
                                         <th class="capitalize cursor-pointer text-center">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
@@ -398,12 +398,12 @@
                                 </thead>
                                 <tbody>
                                     <template v-if="!tableData.length">
-                                        <tr><td colspan="34" class="text-center">No Records</td></tr>
+                                        <tr><td colspan="35" class="text-center">No Records</td></tr>
                                     </template>
                                     <template v-if="tableData.length">
                                         <tr v-for="(item,i) in tableDataList" :key="i" :class="item.request_status === '1'?'table-warning':''">
                                             <td class="text-center">
-                                                <input type="checkbox" v-model="po_id" :id="'checkbox_'+i" :value="item.po_id" @change='updateCheckall()' v-if="item.request_status === '0'">
+                                                <input type="checkbox" v-model="po_id" :id="'checkbox_'+i" :value="item.po_id" @change='updateCheckall()' v-if="item.request_status === '0' || item.sent_commercial === '2'">
                                             </td>
                                             <td class="text-center">{{ item.unit }}</td>
                                             <td class="text-center">{{ item.order_no }}</td>
@@ -423,11 +423,12 @@
                                             <td class="text-center">
                                                 <v-select v-model="item.comments" :options="comments" :class="errors[`po_data.${i}.comments`] ? 'is-invalid' : ''"  label="value" :reduce="comment=>comment.value"    :id="'comment_'+i" style="width:200px;" :disabled="item.checked === '1' ? false : true"> </v-select>
                                             </td>
+                                            <td class="text-center"><input type="text" :class="errors[`po_data.${i}.carton_size`] ? 'is-invalid' : ''" v-model="item.carton_size"  :disabled="item.checked === '1' ? false : true" class="form-control text-right"   :id="'carton_size_'+i" style="width:80px;" /></td>
                                             <td class="text-center">
                                                 <input type="text" :class="errors[`po_data.${i}.carton_qty`] ? 'is-invalid' : ''" v-model="item.carton_qty" :disabled="item.checked === '1' ? false : true" class="form-control text-right"  :id="'carton_qty_'+i" style="width:80px;" />
 
                                             </td>
-                                            <td class="text-center"><input type="text" :class="errors[`po_data.${i}.carton_size`] ? 'is-invalid' : ''" v-model="item.carton_size"  :disabled="item.checked === '1' ? false : true" class="form-control text-right"   :id="'carton_size_'+i" style="width:80px;" /></td>
+                                            
                                             <td class="text-center">{{ item.order_month }}</td>
                                             <td class="text-center">{{ item.order_year }}</td>
                                             <td class="text-center">{{item.dc_code_plant }}</td>
@@ -448,6 +449,13 @@
                                         </tr>
                                     </template>
                                 </tbody>
+                                <tfoot v-if="tableData.length">
+                                    <tr class="tsticky-bottom">
+                                        <td colspan="8"><h5 class="text-right">Total PO Qty</h5></td>
+                                        <td><h5 class="text-right">{{ total_qty }}</h5></td>
+                                        <td colspan="26"></td>
+                                    </tr>
+                                </tfoot>
                             </table>
                         </div>
                         </div>
@@ -517,6 +525,7 @@ export default {
                 {'key':3,'value':'PO Split'},
                 {'key':4,'value':'PO Actual Shipment'},
                 {'key':5,'value':'D8 with pack and hold'},
+                {'key':6,'value':'Carton Info Not OK'},
             ],
             tableData:[],
             showAttributes: {
@@ -547,6 +556,7 @@ export default {
             searchPO:"",
             searchSalesContract:"",
             errors:{},
+            total_qty: 0,
             getType: [
                 { key: "Not Sent To Commercial", value: 2 },
                 { key: "Already Sent To Commercial", value: 1 },
@@ -604,10 +614,12 @@ export default {
         checkAll(){
             this.isCheckAll = !this.isCheckAll;
             this.po_id = [];
+            this.total_qty = 0;
             if(this.isCheckAll && this.tableDataList.length > 0){ // Check all
                 Object.values(this.tableDataList).forEach((item) => {
-                    if(item.request_status === '0'){
+                    if(item.request_status === '0' || item.sent_commercial === '2'){
                         this.po_id.push(item.po_id);
+                        this.total_qty += parseInt(item.po_qty);
                         item.checked = "1";
                     }
                 });
@@ -615,9 +627,11 @@ export default {
                 Object.values(this.tableDataList).forEach((item) => {
                     item.checked = "0";
                 });
+                this.total_qty = 0;
             }
         },
         updateCheckall(){
+            this.total_qty = 0;
             if(this.po_id.length === this.tableDataList.length){
                 this.isCheckAll = true;
             }else{
@@ -629,6 +643,7 @@ export default {
                     if(this.po_id.includes(item.po_id))
                     {
                         item.checked = "1";
+                        this.total_qty += parseInt(item.po_qty);
                     }
                     else{
                         item.checked = "0";
@@ -813,5 +828,18 @@ export default {
     left: 0;
     top: 10px;
     border-radius: 15px;
+}
+tr>th:first-child,
+tr>td:first-child {
+    position: sticky !important;
+    left: 0;
+}
+
+tr>td:first-child {
+    background: white;
+}
+
+tr>th:first-child {
+    background: #089eaf;
 }
 </style>

@@ -606,7 +606,7 @@ export default {
             video: {
               exact: 'environment'
             },
-            
+
           });
 
 

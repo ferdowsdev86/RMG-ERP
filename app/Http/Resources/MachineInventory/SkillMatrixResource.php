@@ -14,22 +14,21 @@ class SkillMatrixResource extends JsonResource
      */
     public function toArray($request)
     {
-
         return [
-            'id' => $this->id,
-            'unit' => $this->unit,
-            'employee_id' => $this->employee_id,
-            'name' => $this->name,
-            'designation' => $this->designation,
-            'contact' => $this->contact,
-            'section' => $this->section,
-            'sub_section' => $this->sub_section,
-            'doj' => $this->doj,
-            'avg_efficiency' => $this->average_efficiency,
-            'noom' => $this->noom,
-            'noop' => $this->noop,
-            'line_no' => $this->line_no,
-            'last_update' => $this->last_update_date,
+            'id' => $this->id ?? null,
+            'unit' => $this->unit ?? null,
+            'employee_id' => $this->employee_id ?? null,
+            'name' => $this->name ?? null,
+            'designation' => $this->designation ?? null,
+            'contact' => $this->contact ?? null,
+            'section' => $this->section ?? null,
+            'sub_section' => $this->sub_section ?? null,
+            'doj' => $this->doj ?? null,
+            'avg_efficiency' => $this->average_efficiency ?? null,
+            'noom' => $this->noom ?? null,
+            'noop' => $this->noop ?? null,
+            'line_no' => $this->line_no ?? null,
+            'last_update' => $this->last_update_date ?? null,
         ];
     }
 }

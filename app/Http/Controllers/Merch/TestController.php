@@ -12,7 +12,8 @@ class TestController extends Controller
 {
     public function check()
     {
-        return $this->orderPoQtyCheck();
+        // return $this->sellingFObUpdate();
+        // return $this->orderPoQtyCheck();
         // $this->update_bom_id_booking();
         // $data = $this->garment_qty_update();
         //  $this->garment_qty_update();
@@ -62,11 +63,15 @@ class TestController extends Controller
         // return $order_qty->order_qty;
     }
 
-    public function check_activity(){
+    public function check_res_id_and_update(){
 
         $miss_match_order_id = DB::table('mr_order_entry')
-        ->where('mr_buyer_b_id',123)
+        ->where('mr_buyer_b_id',68)
+        ->where('order_month',1)
+        ->where('order_year',2023)
         ->pluck('order_id');
+
+        
         $orders = DB::table('mr_order_entry as a')
         ->leftJoin('mr_style as s','a.mr_style_stl_id','s.stl_id')
         ->leftJoin('mr_capacity_reservation as r','a.res_id','r.id')
@@ -75,6 +80,7 @@ class TestController extends Controller
         'a.order_year', 'r.res_month', 'r.res_year','a.mr_buyer_b_id','s.prd_type_id',
         DB::raw("CONCAT_WS('-', res_year, res_month) AS resMonthYear"))
         ->get();
+        
         $d = [];
         foreach($orders as $o){
             if(strlen($o->order_month) == 1){
@@ -85,23 +91,23 @@ class TestController extends Controller
                 $d[] = $o;
             }
         }
-
+        // dd($d);
         for($i = 0;$i<sizeof($d);$i++){
-            // $reservation = Reservation::where([
-            //     'hr_unit_id' => $d[$i]->unit_id,
-            //     'b_id' => $d[$i]->mr_buyer_b_id,
-            //     'res_month' => $d[$i]->order_month,
+            $reservation = Reservation::where([
+                'hr_unit_id' => $d[$i]->unit_id,
+                'b_id' => $d[$i]->mr_buyer_b_id,
+                'res_month' => $d[$i]->order_month,
                
-            //     'res_year' => $d[$i]->order_year,
-            //     'prd_type_id' => $d[$i]->prd_type_id,
-            // ])->first();
+                'res_year' => $d[$i]->order_year,
+                'prd_type_id' => $d[$i]->prd_type_id,
+            ])->first();
             
-            // if($reservation != null){
+            if($reservation != null){
                 
-            //     DB::table('mr_order_entry')
-            //   ->where('order_id', $d[$i]->order_id)
-            //   ->update(['res_id' => $reservation->id]);
-            // }
+                DB::table('mr_order_entry')
+              ->where('order_id', $d[$i]->order_id)
+              ->update(['res_id' => $reservation->id]);
+            }
             
             
         }
@@ -264,5 +270,49 @@ class TestController extends Controller
             }
         }
         dd($d);
+    }
+
+    public function sellingFObUpdate()
+    {
+        $bId = 44;
+        // $orders = DB::table('mr_order_entry as o')
+        //     ->select('o.order_id', 'o.mr_buyer_b_id', 'c.agent_fob')
+        //     ->where('o.mr_buyer_b_id', $bId)
+        //     ->leftJoin('mr_order_bom_other_costing as c', 'c.mr_order_entry_order_id', 'o.order_id')
+        //     ->get()
+        //     ->keyBy('order_id');
+        // dd($orders);
+
+        $purchaseOrder = DB::table('mr_purchase_order as p')
+            ->select('p.po_id', 'p.po_no', 'p.selling_fob', 'c.agent_fob')
+            ->leftJoin('mr_order_bom_other_costing as c', 'c.mr_order_entry_order_id', 'p.mr_order_entry_order_id')
+            ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+            ->where('o.mr_buyer_b_id', $bId)
+            // ->where('p.selling_fob', 'c.agent_fob')
+            ->get();
+        // dd($purchaseOrder);
+        foreach ($purchaseOrder as $key => $po) {
+            /*if($bId == 44){
+                if((float)$po->agent_fob == (float)$po->selling_fob){
+                    $po->agent_fob = ($po->agent_fob)-((6/100)*($po->agent_fob));
+                    DB::table('mr_purchase_order')
+                        ->where('po_id', $po->po_id)
+                        ->update(['selling_fob' => $po->agent_fob]);
+                }else{
+                    continue;
+                }
+            }*/
+            
+            if($bId == 44){
+                $po->agent_fob = ($po->agent_fob)-((6/100)*($po->agent_fob));
+            }
+            DB::table('mr_purchase_order')
+                ->where('po_id', $po->po_id)
+                ->update(['selling_fob' => $po->agent_fob]);
+            // dd($po);
+            
+        }
+        return 'success';
+            
     }
 }

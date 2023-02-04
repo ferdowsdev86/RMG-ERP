@@ -145,7 +145,8 @@
     $(document).ready(function() {
         var searchable = [1,2,3,4];
         var selectable = [];
-
+        var exportCol = [0,1,2,3,4,5,6,7,8,9];
+        var exportColName = ['Sl','PI No','Booking No','Sales Contract No', 'Supplier', 'PI Qty','PI Value','Category', 'Ship Mode', 'PI Date'];
         dt = $('#example').DataTable({
             order: [], //reset auto order
             lengthMenu: [[15, 25, 50, 100, -1], [15, 25, 50, 100, "All"]],
@@ -157,60 +158,85 @@
             // dom: "<'row'<'col-sm-2'l><'col-sm-4'i><'col-sm-3 text-center'B><'col-sm-3'f>>tp",
             dom: 'lBfrtip',
             buttons: [
-                {
-                    extend: 'copy',
-                    className: 'btn-sm btn-info',
-                    title: 'Reservation List',
-                    exportOptions: {
-                        // columns: ':visible'
-                        columns: [0,1,2,3,4,5,6,7,8,9,10]
-                    },
-                    footer:true,
-                    header:false
-                },
+                // {
+                //     extend: 'copy',
+                //     className: 'btn-sm btn-info',
+                //     title: 'PI List',
+                //     exportOptions: {
+                //         // columns: ':visible'
+                //         columns: [0,1,2,3,4,5,6,7,8,9,10]
+                //     },
+                //     footer:true,
+                //     header:false
+                // },
                 {
                     extend: 'csv',
                     className: 'btn-sm btn-success',
-                    title: 'Reservation List',
+                    title: 'PI List',
                     exportOptions: {
-                        // columns: ':visible'
-                        columns: [0,1,2,3,4,5,6,7,8,9,10]
+                        columns: exportCol,
+                        format: {
+                            header: function ( data, columnIdx ) {
+                                return exportColName[columnIdx];
+                            }
+                        }
                     },
-                    footer: true,
-                    header:false
+                    header: true,
+                    footer: false,
+                    "action": allExport,
+                    messageTop: ''
                 },
                 {
                     extend: 'excel',
                     className: 'btn-sm btn-warning',
-                    title: 'Reservation List',
+                    title: 'PI List',
                     exportOptions: {
-                        // columns: ':visible'
-                        columns: [0,1,2,3,4,5,6,7,8,9,10]
+                        columns: exportCol,
+                        format: {
+                            header: function ( data, columnIdx ) {
+                                return exportColName[columnIdx];
+                            }
+                        }
                     },
-                    footer: true,
-                    header:false
+                    header: true,
+                    footer: false,
+                    "action": allExport,
+                    messageTop: ''
                 },
                 {
                     extend: 'pdf',
                     className: 'btn-sm btn-primary',
-                    title: 'Reservation List',
+                    title: 'PI List',
                     exportOptions: {
-                        // columns: ':visible'
-                        columns: [0,1,2,3,4,5,6,7,8,9,10]
+                        columns: exportCol,
+                        format: {
+                            header: function ( data, columnIdx ) {
+                                return exportColName[columnIdx];
+                            }
+                        }
                     },
-                    footer: true,
-                    header:false
+                    header: true,
+                    footer: false,
+                    "action": allExport,
+                    messageTop: ''
                 },
                 {
                     extend: 'print',
                     className: 'btn-sm btn-default',
-                    title: 'Reservation List',
+                    title: 'PI List',
                     exportOptions: {
-                        // columns: ':visible'
-                        columns: [0,1,2,3,4,5,6,7,8,9,10],
+                        columns: exportCol,
+                        format: {
+                            header: function ( data, columnIdx ) {
+                                return exportColName[columnIdx];
+                            }
+                        },
                         stripHtml: false
                     },
-                    footer: false
+                    header: true,
+                    footer: false,
+                    "action": allExport,
+                    messageTop: ''
                 }
             ],
             columns: [
@@ -229,27 +255,46 @@
                 { data: 'status', name: 'status' ,orderable: false, searchable: false},
                 { data: 'action', name: 'action', orderable: false, searchable: false }
             ],
-            initComplete: function () {
-                var api = this.api();
+            initComplete: function () {   
+                var api =  this.api();
 
-                // Apply the search
+                // Apply the search 
                 api.columns(searchable).every(function () {
-                    var column = this;
-                    var input = document.createElement("input");
-                    input.setAttribute("placeholder", $(column.header()).text());
-                    input.setAttribute("style", "width: 110px; height:40px; border:1px solid whitesmoke;");
+                    var column = this; 
+                    var input = document.createElement("input"); 
+                    input.setAttribute('placeholder', $(column.header()).text());
+                    input.setAttribute('style', 'width: 120px; height:25px; border:1px solid whitesmoke;');
 
-                    $(input)
-                        .appendTo($(column.header()).empty())
-                        .on("keyup", function () {
-                            column.search($(this).val(), false, false, true).draw();
-                        });
+                    $(input).appendTo($(column.header()).empty())
+                    .on('keyup', function () {
+                        column.search($(this).val(), false, false, true).draw();
+                    });
 
-                    $("input", this.column(column).header()).on("click", function (e) {
+                    $('input', this.column(column).header()).on('click', function(e) {
                         e.stopPropagation();
                     });
                 });
-            },
+                api.columns(selectable).every( function (i, x) {
+                    var column = this;
+
+                    var select = $('<select style="width: 140px; height:25px; border:1px solid whitesmoke; font-size: 12px; font-weight:bold;"><option value="">'+$(column.header()).text()+'</option></select>')
+                        .appendTo($(column.header()).empty())
+                        .on('change', function(e){
+                            var val = $.fn.dataTable.util.escapeRegex(
+                                $(this).val()
+                            );
+                            
+                            column.search(val ? '^'+val+'$' : '', true, false ).draw();
+                            column.search(val ? val.toUpperCase().replace("'S","").replace( /&/g, '&amp;' ): '', true, false ).draw();
+                            e.stopPropagation();
+                        });
+
+                    $.each(dropdownList[i], function(j, v) {
+                        select.append('<option value="'+v+'">'+v+'</option>')
+                    });
+                // }, 1000);
+                });
+            }
         });
     });
 

@@ -116,6 +116,7 @@
                         <th class="vertical-align">Unit Price</th>
                         <th class="vertical-align">Total Price</th>
                         <th class="vertical-align">Price Variation</th>
+                        <th class="vertical-align">Booked Qty</th>
                         <th class="vertical-align">Require Qty</th>
                         <th class="vertical-align">Booking Qty</th>
                         <!-- <th class="vertical-align">Require Value</th> -->
@@ -160,6 +161,7 @@
                                 {{ parseFloat(orderDeta.orderBom.total_price).toFixed(2) }}</a>
                         </td>
                         <td class="sticky-heading"></td>
+                        <td class="sticky-heading text-center"></td>
                         <td class="sticky-heading text-center"></td>
                         <td class="sticky-heading text-center">
                             <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
@@ -237,8 +239,7 @@
                                         :readonly="data.size_length && (parseInt(data.qty) >= 100) ? false : true"
                                         class="form-control cursor-pointer text-right bg-white"
                                         v-model="data.unit_consumption"
-                                        @input="
-                                            zipperBookingConsumption(
+                                        @input="zipperBookingConsumption(
                                                 data,
                                                 data.qty,
                                                 orderDeta,
@@ -273,6 +274,10 @@
                                     {{ parseFloat(data.price_variation).toFixed(2) }}
                                 </td>
                                 <!-- <td class="text-center" style="padding-top: 15px;"> {{ parseInt(Math.round(data.req_qty)) }} </td> -->
+                                <td class="text-center" style="padding-top: 15px;">
+                                    {{ parseInt(Math.round(data.booked_qty)) }}
+                                </td>
+
                                 <td class="text-center" style="padding-top: 15px;">
                                     {{ parseInt(Math.round(data.booking_max_qty)) }}
                                 </td>
@@ -362,6 +367,12 @@
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
                                data-original-title="Total Price Variation">
                                 {{ parseFloat(orderDeta.orderBom.total_price_variation).toFixed(2) }}</a>
+                        </td>
+                        <td class="text-center tsticky-bottom">
+                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
+                               data-original-title="Total Booked Qty">
+                                {{ totalBookedQtyCalculation(orderDeta.orderPo) }}
+                            </a>
                         </td>
                         <td class="text-center tsticky-bottom">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
@@ -516,6 +527,9 @@ export default {
                 this.bookingInfo.zipper_uom = this.fields.zipper_uom
                 this.$emit("submitForm", this.bookingInfo);
             }
+        },
+        totalBookedQtyCalculation(orderPo) {
+             return parseInt(Math.round(orderPo.reduce((total, po) => total + po.poSize.reduce((subTotal, poSize) => subTotal + poSize.booked_qty, 0), 0)));
         },
         zipperBookingConsumption(data, gQty, orderDeta, singleBom, d) {
             if (!data.size_length) {

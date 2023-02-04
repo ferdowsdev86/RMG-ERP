@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\StoreInventory\Inspection;
 
+use App\Exports\StoreInventory\FebricInspectionExport;
+use App\Http\Resources\StoreInventory\FabricInspectionRollDataTableCollection;
+use Barryvdh\DomPDF\Facade\Pdf;
 use DB, DataTables;
 use Illuminate\Http\Request;
 use App\Helpers\PaginationHelper;
@@ -9,6 +12,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Common\CommonService;
 use App\Http\Resources\StoreInventory\FabricInspectionResource;
 use App\Models\StoreInventory\InspectionFabric;
+use Maatwebsite\Excel\Facades\Excel;
 
 class FabricInspectionController extends Controller
 {
@@ -33,6 +37,7 @@ class FabricInspectionController extends Controller
         ->orderBy('stl_id', 'desc')
         ->get();
 
+        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->get();
         $data['color'] = material_color_by_id();
         $data['buyers'] = DB::table('mr_buyer')->select('b_name','b_id')->get();
         $data['suppliers'] = DB::table('mr_supplier')->select('sup_name','sup_id')->get();
@@ -83,36 +88,317 @@ class FabricInspectionController extends Controller
         $package_qty = $request->has('package_qty') && !empty($request->package_qty) ? $request->package_qty : '';
 
         $query = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
-        ->select('f.*','im.imp_code','im.inv_no','s.sup_name','b.b_name','g.package', 'st.stl_no')
-        ->leftJoin('mbm_store_inventory.gate_in_details AS gid','f.gi_child_id','gid.id')
-        ->leftJoin('mbm_store_inventory.gate_in AS g','gid.gate_in_id','g.id')
-        ->leftJoin('mbmcomm.import_master AS im','gid.import_master_id','im.id')
-        ->leftJoin('mr_supplier AS s','g.mr_supplier_id','s.sup_id')
-        ->leftJoin('mr_buyer AS b','g.mr_buyer_b_id','b.b_id')
-        ->leftJoin('mr_style AS st','f.stl_id','st.stl_id')
-        ->when($inv_no,function($q) use ($inv_no){
-            $q->where('im.imp_code','LIKE',"%{$inv_no}%");
-        })
-        ->when($challan_no,function($q) use ($challan_no){
-            $q->where('im.inv_no','LIKE',"%{$challan_no}%");
-        })
-        ->when($roll_no,function($q) use ($roll_no){
-            $q->where('f.roll_no','LIKE',"%{$roll_no}%");
-        })
-        ->when($sup_roll_no,function($q) use ($sup_roll_no){
-            $q->where('f.sup_roll_no','LIKE',"%{$sup_roll_no}%");
-        })
-        ->when($buyer_id,function($q) use ($buyer_id){
-            $q->where('g.mr_buyer_b_id',$buyer_id);
-        })
-        ->when($supplier_id,function($q) use ($supplier_id){
-            $q->where('g.mr_supplier_id',$supplier_id);
-        })
-        ->when($package_qty,function($q) use ($package_qty){
-            $q->where('g.package',$package_qty);
-        });
-        return $this->commService->sortPaginate($query, $request);
+            ->select('f.*', 'im.imp_code', 'im.inv_no', 's.sup_name', 'b.b_name', 'g.package', 'st.stl_no','g.challan_no')
+            ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
+            ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
+            ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
+            ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
+            ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+            ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
+            ->when($inv_no, function ($q) use ($inv_no) {
+                $q->where('im.imp_code', 'LIKE', "%{$inv_no}%");
+            })
+            ->when($challan_no, function ($q) use ($challan_no) {
+                // $q->where('im.inv_no', 'LIKE', "%{$challan_no}%");
+                $q->where('g.challan_no', 'LIKE', "%{$challan_no}%");
+            })
+            ->when($roll_no, function ($q) use ($roll_no) {
+                $q->where('f.roll_no', 'LIKE', "%{$roll_no}%");
+            })
+            ->when($sup_roll_no, function ($q) use ($sup_roll_no) {
+                $q->where('f.sup_roll_no', 'LIKE', "%{$sup_roll_no}%");
+            })
+            ->when($buyer_id, function ($q) use ($buyer_id) {
+                $q->where('g.mr_buyer_b_id', $buyer_id);
+            })
+            ->when($supplier_id, function ($q) use ($supplier_id) {
+                $q->where('g.mr_supplier_id', $supplier_id);
+            })
+            ->when($package_qty, function ($q) use ($package_qty) {
+                $q->where('g.package', $package_qty);
+            })
+            ->when($request->filled('search'), function ($q) use ($request){
+                $q->where(function ($q) use ($request){
+                    $q->where('im.imp_code', 'LIKE', "%{$request->search}%")
+                        ->orWhere('g.challan_no', 'LIKE', "%{$request->search}%")
+                        ->orWhere('f.roll_no', 'LIKE', "%{$request->search}%")
+                        ->orWhere('f.sup_roll_no', 'LIKE', "%{$request->search}%")
+                        ->orWhere('g.mr_buyer_b_id', 'LIKE', "%{$request->search}%")
+                        ->orWhere('g.mr_supplier_id', 'LIKE', "%{$request->search}%")
+                        ->orWhere('st.stl_no', 'LIKE', "%{$request->search}%")
+                        ->orWhere('b.b_name', 'LIKE', "%{$request->search}%")
+                        ->orWhere('s.sup_name', 'LIKE', "%{$request->search}%")
+                        ->orWhere('g.package', 'LIKE', "%{$request->search}%");
+                });
+            })
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
+                $q->orderBy($request->orderBy, $request->orderDir);
+            });
+            /*->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request){
+                $q->orderBy('id', 'desc');
+            });*/
 
+        $queryData = $query->paginate($request->get('per_page'));//$this->commService->sortPaginate($query, $request);
+
+        return new FabricInspectionRollDataTableCollection($queryData, []);
+    }
+
+    public function exportCsvrollList()
+    {
+        $exportRequestInfo = json_decode(request()->get('q'));
+        $columns = $exportRequestInfo->columns;
+        $filter = $exportRequestInfo->filter;
+
+        $buyer_id = $filter->buyer_id && !empty($filter->buyer_id) ? $filter->buyer_id : '';
+        $supplier_id = $filter->supplier_id && !empty($filter->supplier_id) ? $filter->supplier_id : '';
+        $roll_no = $filter->factory_roll_no && !empty($filter->factory_roll_no) ? $filter->factory_roll_no : '';
+        $sup_roll_no = $filter->supplier_roll_no && !empty($filter->supplier_roll_no) ? $filter->supplier_roll_no : '';
+        $inv_no = $filter->inv_no && !empty($filter->inv_no) ? $filter->inv_no : '';
+        $challan_no = $filter->challan_no && !empty($filter->challan_no) ? $filter->challan_no : '';
+        $package_qty = $filter->package_qty && !empty($filter->package_qty) ? $filter->package_qty : '';
+
+        $query = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
+            ->select('f.*', 'im.imp_code', 'im.inv_no', 's.sup_name', 'b.b_name', 'g.package', 'st.stl_no')
+            ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
+            ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
+            ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
+            ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
+            ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+            ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
+            ->when($inv_no, function ($q) use ($inv_no) {
+                $q->where('im.imp_code', 'LIKE', "%{$inv_no}%");
+            })
+            ->when($challan_no, function ($q) use ($challan_no) {
+                $q->where('im.inv_no', 'LIKE', "%{$challan_no}%");
+            })
+            ->when($roll_no, function ($q) use ($roll_no) {
+                $q->where('f.roll_no', 'LIKE', "%{$roll_no}%");
+            })
+            ->when($sup_roll_no, function ($q) use ($sup_roll_no) {
+                $q->where('f.sup_roll_no', 'LIKE', "%{$sup_roll_no}%");
+            })
+            ->when($buyer_id, function ($q) use ($buyer_id) {
+                $q->where('g.mr_buyer_b_id', $buyer_id);
+            })
+            ->when($supplier_id, function ($q) use ($supplier_id) {
+                $q->where('g.mr_supplier_id', $supplier_id);
+            })
+            ->when($package_qty, function ($q) use ($package_qty) {
+                $q->where('g.package', $package_qty);
+            })
+            ->when($filter->search, function ($q) use ($filter){
+                $q->where(function ($q) use ($filter){
+                    $q->where('im.imp_code', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('im.inv_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('f.roll_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('f.sup_roll_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('g.mr_buyer_b_id', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('g.mr_supplier_id', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('st.stl_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('b.b_name', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('s.sup_name', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('g.package', 'LIKE', "%{$filter->search}%");
+                });
+            })
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+                $q->orderBy($filter->orderBy, $filter->orderDir);
+            })->get();
+
+        return Excel::download(new FebricInspectionExport($query, $columns), 'Febric_inspaction.csv');
+    }
+
+    public function exportExcelrollList()
+    {
+        $exportRequestInfo = json_decode(request()->get('q'));
+        $columns = $exportRequestInfo->columns;
+        $filter = $exportRequestInfo->filter;
+
+        $buyer_id = $filter->buyer_id && !empty($filter->buyer_id) ? $filter->buyer_id : '';
+        $supplier_id = $filter->supplier_id && !empty($filter->supplier_id) ? $filter->supplier_id : '';
+        $roll_no = $filter->factory_roll_no && !empty($filter->factory_roll_no) ? $filter->factory_roll_no : '';
+        $sup_roll_no = $filter->supplier_roll_no && !empty($filter->supplier_roll_no) ? $filter->supplier_roll_no : '';
+        $inv_no = $filter->inv_no && !empty($filter->inv_no) ? $filter->inv_no : '';
+        $challan_no = $filter->challan_no && !empty($filter->challan_no) ? $filter->challan_no : '';
+        $package_qty = $filter->package_qty && !empty($filter->package_qty) ? $filter->package_qty : '';
+
+        $query = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
+            ->select('f.*', 'im.imp_code', 'im.inv_no', 's.sup_name', 'b.b_name', 'g.package', 'st.stl_no')
+            ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
+            ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
+            ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
+            ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
+            ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+            ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
+            ->when($inv_no, function ($q) use ($inv_no) {
+                $q->where('im.imp_code', 'LIKE', "%{$inv_no}%");
+            })
+            ->when($challan_no, function ($q) use ($challan_no) {
+                $q->where('im.inv_no', 'LIKE', "%{$challan_no}%");
+            })
+            ->when($roll_no, function ($q) use ($roll_no) {
+                $q->where('f.roll_no', 'LIKE', "%{$roll_no}%");
+            })
+            ->when($sup_roll_no, function ($q) use ($sup_roll_no) {
+                $q->where('f.sup_roll_no', 'LIKE', "%{$sup_roll_no}%");
+            })
+            ->when($buyer_id, function ($q) use ($buyer_id) {
+                $q->where('g.mr_buyer_b_id', $buyer_id);
+            })
+            ->when($supplier_id, function ($q) use ($supplier_id) {
+                $q->where('g.mr_supplier_id', $supplier_id);
+            })
+            ->when($package_qty, function ($q) use ($package_qty) {
+                $q->where('g.package', $package_qty);
+            })
+            ->when($filter->search, function ($q) use ($filter){
+                $q->where(function ($q) use ($filter){
+                    $q->where('im.imp_code', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('im.inv_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('f.roll_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('f.sup_roll_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('g.mr_buyer_b_id', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('g.mr_supplier_id', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('st.stl_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('s.sup_name', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('b.b_name', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('g.package', 'LIKE', "%{$filter->search}%");
+                });
+            })
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+                $q->orderBy($filter->orderBy, $filter->orderDir);
+            })->get();
+
+        return Excel::download(new FebricInspectionExport($query, $columns), 'Febric_inspaction.xlsx');
+    }
+    public function exportPDFrollList()
+    {
+        $exportRequestInfo = json_decode(request()->get('q'));
+        $columns = $exportRequestInfo->columns;
+        $filter = $exportRequestInfo->filter;
+
+        $buyer_id = $filter->buyer_id && !empty($filter->buyer_id) ? $filter->buyer_id : '';
+        $supplier_id = $filter->supplier_id && !empty($filter->supplier_id) ? $filter->supplier_id : '';
+        $roll_no = $filter->factory_roll_no && !empty($filter->factory_roll_no) ? $filter->factory_roll_no : '';
+        $sup_roll_no = $filter->supplier_roll_no && !empty($filter->supplier_roll_no) ? $filter->supplier_roll_no : '';
+        $inv_no = $filter->inv_no && !empty($filter->inv_no) ? $filter->inv_no : '';
+        $challan_no = $filter->challan_no && !empty($filter->challan_no) ? $filter->challan_no : '';
+        $package_qty = $filter->package_qty && !empty($filter->package_qty) ? $filter->package_qty : '';
+
+        $query = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
+            ->select('f.*', 'im.imp_code', 'im.inv_no', 's.sup_name', 'b.b_name', 'g.package', 'st.stl_no')
+            ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
+            ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
+            ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
+            ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
+            ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+            ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
+            ->when($inv_no, function ($q) use ($inv_no) {
+                $q->where('im.imp_code', 'LIKE', "%{$inv_no}%");
+            })
+            ->when($challan_no, function ($q) use ($challan_no) {
+                $q->where('im.inv_no', 'LIKE', "%{$challan_no}%");
+            })
+            ->when($roll_no, function ($q) use ($roll_no) {
+                $q->where('f.roll_no', 'LIKE', "%{$roll_no}%");
+            })
+            ->when($sup_roll_no, function ($q) use ($sup_roll_no) {
+                $q->where('f.sup_roll_no', 'LIKE', "%{$sup_roll_no}%");
+            })
+            ->when($buyer_id, function ($q) use ($buyer_id) {
+                $q->where('g.mr_buyer_b_id', $buyer_id);
+            })
+            ->when($supplier_id, function ($q) use ($supplier_id) {
+                $q->where('g.mr_supplier_id', $supplier_id);
+            })
+            ->when($package_qty, function ($q) use ($package_qty) {
+                $q->where('g.package', $package_qty);
+            })
+            ->when($filter->search, function ($q) use ($filter){
+                $q->where(function ($q) use ($filter){
+                    $q->where('im.imp_code', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('im.inv_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('f.roll_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('f.sup_roll_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('g.mr_buyer_b_id', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('g.mr_supplier_id', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('st.stl_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('s.sup_name', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('b.b_name', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('g.package', 'LIKE', "%{$filter->search}%");
+                });
+            })
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+                $q->orderBy($filter->orderBy, $filter->orderDir);
+            })->get();
+
+        $pdf = Pdf::loadView('store_inventory.inspection.fabric.pdf', compact('query', 'columns'))
+            ->setPaper('a4', 'landscape');
+
+        return $pdf->download('Febric-inspection.pdf');
+    }
+    public function exportPrintrollList()
+    {
+        $exportRequestInfo = json_decode(request()->get('q'));
+        $columns = $exportRequestInfo->columns;
+        $filter = $exportRequestInfo->filter;
+
+        $buyer_id = $filter->buyer_id && !empty($filter->buyer_id) ? $filter->buyer_id : '';
+        $supplier_id = $filter->supplier_id && !empty($filter->supplier_id) ? $filter->supplier_id : '';
+        $roll_no = $filter->factory_roll_no && !empty($filter->factory_roll_no) ? $filter->factory_roll_no : '';
+        $sup_roll_no = $filter->supplier_roll_no && !empty($filter->supplier_roll_no) ? $filter->supplier_roll_no : '';
+        $inv_no = $filter->inv_no && !empty($filter->inv_no) ? $filter->inv_no : '';
+        $challan_no = $filter->challan_no && !empty($filter->challan_no) ? $filter->challan_no : '';
+        $package_qty = $filter->package_qty && !empty($filter->package_qty) ? $filter->package_qty : '';
+
+        $query = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
+            ->select('f.*', 'im.imp_code', 'im.inv_no', 's.sup_name', 'b.b_name', 'g.package', 'st.stl_no')
+            ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
+            ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
+            ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
+            ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
+            ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+            ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
+            ->when($inv_no, function ($q) use ($inv_no) {
+                $q->where('im.imp_code', 'LIKE', "%{$inv_no}%");
+            })
+            ->when($challan_no, function ($q) use ($challan_no) {
+                $q->where('im.inv_no', 'LIKE', "%{$challan_no}%");
+            })
+            ->when($roll_no, function ($q) use ($roll_no) {
+                $q->where('f.roll_no', 'LIKE', "%{$roll_no}%");
+            })
+            ->when($sup_roll_no, function ($q) use ($sup_roll_no) {
+                $q->where('f.sup_roll_no', 'LIKE', "%{$sup_roll_no}%");
+            })
+            ->when($buyer_id, function ($q) use ($buyer_id) {
+                $q->where('g.mr_buyer_b_id', $buyer_id);
+            })
+            ->when($supplier_id, function ($q) use ($supplier_id) {
+                $q->where('g.mr_supplier_id', $supplier_id);
+            })
+            ->when($package_qty, function ($q) use ($package_qty) {
+                $q->where('g.package', $package_qty);
+            })
+            ->when($filter->search, function ($q) use ($filter){
+                $q->where(function ($q) use ($filter){
+                    $q->where('im.imp_code', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('im.inv_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('f.roll_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('f.sup_roll_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('g.mr_buyer_b_id', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('g.mr_supplier_id', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('st.stl_no', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('s.sup_name', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('b.b_name', 'LIKE', "%{$filter->search}%")
+                        ->orWhere('g.package', 'LIKE', "%{$filter->search}%");
+                });
+            })
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+                $q->orderBy($filter->orderBy, $filter->orderDir);
+            })->get();
+
+
+        return view('store_inventory.inspection.fabric.print', compact('query', 'columns'));
     }
 
     /**
@@ -185,7 +471,8 @@ class FabricInspectionController extends Controller
                 "shrinkage_width" => $request->shrinkage_width,
                 "shrinkage_group" => $request->shrinkage_group,
                 "shade" => $request->shade,
-                "remarks" => $request->remarks
+                "remarks" => $request->remarks,
+                "after_clr_id" => $request->after_clr_id
             ]);
             $data['type'] = 'success';
             $data['message'] = 'Successfully Updated inspection';
@@ -267,19 +554,18 @@ class FabricInspectionController extends Controller
             ->select('stl_no')
             ->where('stl_id',$request->stl_id)
             ->first();
-      
+
 
             $inspectionFabric = InspectionFabric::findOrFail($id);
             $inspectionFabric->stl_id = $request->stl_id;
+            $inspectionFabric->po_id = $request->po_id;
             $inspectionFabric->save();
+            $inspectionFabric->stl_no = optional($stl_no)->stl_no;
 
-            $inspectionFabricReturnData =InspectionFabric::findOrFail($id);
-            $inspectionFabricReturnData->stl_no = $stl_no->stl_no;
-
-            $data['value'] = $inspectionFabricReturnData;
+            $data['value'] = $inspectionFabric;
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
-           
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

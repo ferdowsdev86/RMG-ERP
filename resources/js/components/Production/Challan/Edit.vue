@@ -192,6 +192,7 @@
                                                     </th>
                                                     <th scope="col">Color</th>
                                                     <th scope="col">Po Qty</th>
+                                                    <th scope="col">Country</th>
                                                     <th scope="col" style="width: 82px">
                                                         Shift Qty
                                                     </th>
@@ -206,13 +207,16 @@
                                                     <th scope="col" style="width: 110px">
                                                         Remarks
                                                     </th>
+                                                    <th scope="col">
+                                                        Action
+                                                    </th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <tr>
-                                                    <td colspan="12" style=" text-align: center; " v-if="inputField.order
-                                                    .length == 0">
-                                                        No Po Found
+                                                    <td colspan="14" style="text-align: center;"
+                                                        v-if="inputField.order.length == 0">
+                                                        No PO Found
                                                     </td>
                                                 </tr>
                                                 <tr v-for="(
@@ -223,7 +227,7 @@
                                                     </td>
                                                     <td>
                                                         {{
-                                                                order_item.order_code
+                                                            order_item.order_code
                                                         }}
                                                     </td>
                                                     <td>
@@ -231,17 +235,20 @@
                                                     </td>
                                                     <td>
                                                         {{
-                                                                order_item.stl_description
+                                                            order_item.stl_description
                                                         }}
                                                     </td>
                                                     <td>
                                                         {{
-                                                                order_item.clr_name
+                                                            order_item.clr_name
                                                         }}
                                                     </td>
 
                                                     <td>
                                                         {{ order_item.po_qty }}
+                                                    </td>
+                                                    <td>
+                                                        {{ order_item.cnt_name }}
                                                     </td>
                                                     <td class="p-1">
                                                         <input type="number" v-model="order_item.shift_qty"
@@ -277,15 +284,35 @@
                                                             " autocomplete="off" />
                                                     </td>
                                                     <td class="p-1">
-                                                        <textarea class="p-0" v-model="
-                                                            order_item.remarks
-                                                        " style="
-                                                                border-radius: 6px;
-                                                                border: 1px
-                                                                    solid;
-                                                                height: 35px;
-                                                                border-color: #d7dbda;
-                                                            " autocomplete="off" rows="1"></textarea>
+                                                        <textarea class="p-0" v-model="order_item.remarks"
+                                                            style="border-radius: 6px; border: 1px solid #d7dbda; height: 35px; border-color: #d7dbda; width: 100%; padding: 5px 12px!important;"
+                                                            autocomplete="off" rows="1"></textarea>
+                                                    </td>
+                                                    <td class="p-1" style="
+                                                            text-align: center;
+                                                        ">
+                                                        <div class="d-flex flex-row">
+                                                            <div class="pr-1">
+                                                                <a type="button"
+                                                                    class="btn btn-xs btn-primary btn-outline-primary"
+                                                                    @click="
+                                                                        copyExportOrder(order_item, index)
+                                                                    ">
+                                                                    <i class="ace-icon fa fa-files-o"></i>
+                                                                </a>
+                                                            </div>
+                                                            <div>
+                                                                <a type="button"
+                                                                    class="btn btn-xs btn-danger btn-outline-danger"
+                                                                    @click="
+                                                                        removeExportOrder(order_item.po_id, index)
+                                                                    ">
+
+                                                                    <i class="ace-icon fa fa-trash"></i>
+                                                                </a>
+                                                            </div>
+                                                        </div>
+
                                                     </td>
                                                 </tr>
                                             </tbody>
@@ -454,11 +481,12 @@
                                                     <td class="p-1" style="
                                                             text-align: center;
                                                         ">
-                                                        <a type="button" class="btn btn-xs btn-outline-danger" @click="
-                                                            removeGeneralOrder(
-                                                                index
-                                                            )
-                                                        ">
+                                                        <a type="button"
+                                                            class="btn btn-xs btn-danger btn-outline-danger" @click="
+                                                                removeGeneralOrder(
+                                                                    index
+                                                                )
+                                                            ">
                                                             <i class="ace-icon fa fa-trash">
                                                             </i>
                                                         </a>
@@ -704,7 +732,7 @@ export default {
                 Object.entries(this.inputField.order).forEach(
                     ([ikey, ivalue]) => {
                         if (po_id.includes(ivalue.po_id) == false) {
-                            this.inputField.order.splice(ikey, 1);
+                            this.inputField.order.splice(this.inputField.order.indexOf(ivalue), 1);
                         }
                     }
                 );
@@ -747,6 +775,34 @@ export default {
         removeGeneralOrder(index) {
             this.inputField.order.splice(index, 1);
         },
+        removeExportOrder(po_id, index) {
+            let exist = false;
+            this.inputField.order.splice(index, 1);
+            this.inputField.order.forEach(val => {
+                if (po_id == val.po_id) {
+                    exist = true;
+                }
+            });
+            if (!exist) {
+                this.order.forEach(orderVal => {
+                    if (orderVal.po_id == po_id) {
+                        orderVal.check = false;
+                    }
+                });
+            }
+        },
+        copyExportOrder(orderItem, index) {
+            let order_item = JSON.parse(JSON.stringify(orderItem));;
+            order_item.id = null;
+            order_item.shift_qty = null;
+            order_item.shift_uom_id = null;
+            order_item.carton_qty = null;
+            order_item.uom_id = null;
+            order_item.invoice = null;
+            order_item.remarks = null;
+            this.inputField.order.splice(index + 1, 0, order_item);
+            this.inputField.order = JSON.parse(JSON.stringify(this.inputField.order));
+        }
     },
 };
 </script>

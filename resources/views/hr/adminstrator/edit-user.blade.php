@@ -24,7 +24,7 @@
 			 <a href="/"><i class="ace-icon fa fa-home home-icon"></i>Human Resource</a> 
 		  </li>
 		  <li>
-			  <a href="#">Adminstrator</a>
+			  <a href="#">Administrator</a>
 		  </li>
 		  <li>
 			  <a href="#">{{$user->name}}</a>
@@ -76,7 +76,7 @@
 							<div class="panel-body"> 
 							<div class="form-group has-float-label select-search-group">
 								@if($user->associate_id)
-								<input type="text" class="form-control"  value="{{ $user->associate_id }}" disabled>
+								<input name="associate_id" type="text" class="form-control"  value="{{ $user->associate_id }}" readonly>
 								@else
 								{{ Form::select('associate_id', [], null, ['placeholder'=>'Select Associate ID', 'id'=>'associate_id', 'class'=> 'associates form-control']) }}
 								@endif
@@ -85,27 +85,33 @@
 								Please select associate id!
 								</div>
 							</div>
-						<div class="form-group has-float-label">
-							<label  for="name"> Name<span class="text-danger">*</span> </label>
+						<div class="form-group has-float-label has-required">
+							<label  for="name"> Name</label>
 							<input type="text" id="name" name="name" placeholder="Enter name" class="form-control"  value="{{ $user->name }}" required>
 							<div class="invalid-feedback">
 								Please enter name!
 							</div>
 						</div>
-						<div class="form-group has-float-label">
-							<label  for="associate_id"> Email<span class="text-danger">*</span></label>
+						<div class="form-group has-float-label has-required">
+							<label  for="associate_id"> Email</label>
 							<input type="text" id="email" name="email" placeholder="Email Address"  value="{{ $user->email }}" class="form-control" required  />
 							<div class="invalid-feedback">
 								Please enter email address!
 							</div>
 						</div>
-						<div class="form-group has-float-label select-search-group">
+						<div class="form-group has-float-label select-search-group has-required">
 							{!! Form::select('role', $roles, $role, ['class' => 'form-control', 'required' => 'required','placeholder' => 'Select a role']) !!}
-							<label  for="role"> Role<span class="text-danger">*</span> </label>
+							<label  for="role"> Role </label>
 							<div class="invalid-feedback pt-40">
 								Please select a role!
 							</div>
 						</div>
+						@if(isset($user->employee->reporting_to))
+						<div class="form-group has-float-label select-search-group has-required">
+							{{ Form::select('reporting_to', [$user->employee->reporting_to=>$user->employee->reporting_to], $user->employee->reporting_to, ['placeholder'=>'Select Associate\'s ID', 'id'=>'reporting', 'class'=> 'associates form-control', 'required'=>'required']) }}
+							<label  for="reporting"> Reporting Supervisor </label>
+						</div>
+						@endif
 						<div class="form-group text-center">
 							<button class="btn btn btn-special btn-100" type="submit">Update</button>
 						</div>

@@ -7,104 +7,33 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <style>
         body{
-            font-family: Poppins, sans-serif;
-            font-weight: 500;
+            font-family: "Roboto", sans-serif;
             margin: 0;
             padding:0;
         }
-        .empty-cell {
-            border: 1px solid white !important;
-            background: white;
-            padding: 5px;
-        }
-        .text-center{text-align: center;}
-        .text-left{text-align: left;}
-        .text-right{text-align: right;}
-        .text-justify{text-align: justify;}
-        .table-bordered {
-            border: 1px solid #dee2e6;
-        }
-        table {
-            border-collapse: collapse;
-        }
-        .table-bordered thead th, .table-bordered thead td {
-            border-bottom-width: 2px;
-
-        }
-        .table-bordered thead th {
-            border-bottom: 2px solid #dee2e6;
-        }
-        .table-bordered th, .table-bordered td {
-            border: 1px solid #dee2e6;
-        }
-        .table-bordered td {
-            padding: 3px 10px;
-        }
-
-        #customers {
-            font-family: Arial, Helvetica, sans-serif;
+        table{
+            /*border-collapse: collapse;*/
             border-collapse: collapse;
             width: 100%;
-            font-size: 12px;
         }
-
-        #customers td, #customers th {
-            border: 1px solid #ddd;
-            padding: 8px;
+        table th {
+            white-space: nowrap;
         }
-
-        /*#customers tr:nth-child(even){background-color: #f2f2f2;}*/
-
-        /*#customers tr:hover {background-color: #ddd;}*/
-
-        #customers th {
-            padding-top: 12px;
-            padding-bottom: 12px;
-            text-align: left;
-            background-color: rgb(203, 217, 218);
-            color: black;
-        }
-        .close-button{
-            float: right;
-            margin-right: 40px;
-            background-color: #ea5885;
-            height: 30px;
-            width: 70px;
-            color: white;
-            border-radius: 12px;
-            border-color: #ea5885;
-            cursor: pointer;
-        }
-        .print{
-            float: right;
-            margin-right: 10px;
-            background-color: #125a80;
-            height: 30px;
-            width: 70px;
-            color: white;
-            border-radius: 12px;
-            border-color: #125a80;
-            cursor: pointer;
-        }
-        @media print
-        {
-            .print, .close-button
-            {
-                display: none !important;
-            }
+        table th, table td{
+            border: 0.5px solid #b7b6b6;
+            padding: 2px;
+            text-align: center;
         }
     </style>
 </head>
 <body>
-<button class="close-button" type="button" onclick="window.close()">Close</button>
-<button class="print" type="button" onclick="window.print()">Print</button>
-<h3 style="text-transform: capitalize;text-align: center;font-family: 'Arial Black'"> {{ ucwords(str_replace('_',' ',$input['monitoring_type'])) }} </h3>
+<h3 style="text-align: center"> {{ ucwords(str_replace('_',' ',$input['monitoring_type'] == 'depz_wise_report' ? 'epz_wise_report' : $input['monitoring_type'])) }} </h3>
 @if($input['monitoring_type'] == 'buyer_wise_report')
     @foreach($data as $buyer => $reportData)
-    <table id="customers" class="table table-bordered">
+    <table id="customers" class="table table-bordered" style="margin-bottom: 30px;font-size: 8px;">
         <thead>
         <tr>
-            <td colspan="17" style="text-align: left">
+            <td colspan="18" style="text-align: left">
                 <b>Buyer: {{ $buyer }}</b>
             </td>
         </tr>
@@ -189,7 +118,7 @@
     </table>
     @endforeach
 @else
-    <table id="customers" class="table table-bordered">
+    <table id="customers" class="table table-bordered" style="font-size: 7px;">
     <thead>
     <tr>
         @foreach($input['columns'] as $column)
@@ -244,9 +173,6 @@
     </tbody>
 </table>
 @endif
-<script>
-    window.print()
-</script>
 </body>
 </html>
 

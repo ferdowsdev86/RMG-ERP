@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Excel Report</title>
+
+<body>
+<table class="table table-bordered" style="width:100%;">
+    <tbody>
+    <tr>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3"><b>To:</b></td>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;"
+            colspan="3">{{ $bookingMaster[0]->sup_name??'' }}</td>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>Booking Date:</b></td>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4">{{ date('d-M-y') }}</td>
+    </tr>
+    <tr>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3"><b>Attn:</b></td>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;"
+            colspan="3">{{ $bookingMaster[0]->scp_details??'' }}</td>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>Ex-Mil Date:</b></td>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;"
+            colspan="4">{{ date('d-M-y',strtotime($bookingMaster[0]->delivery_date??'')) }}</td>
+
+
+    </tr>
+    <tr>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3"><b>From:</b></td>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3">{{ ucfirst($userName) }}</td>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>Ref No:</b></td>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;"
+            colspan="4">{{ $bookingMaster[0]->mr_booking_id ?? '' }}</td>
+
+    </tr>
+    <tr>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3"><b>Subject:</b></td>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;"
+            colspan="3">{{ $item_name.' booking information'}}</td>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>Buyer:</b></td>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;"
+            colspan="4">{{ $bookingMaster[0]->b_name??'' }}</td>
+
+    </tr>
+    @if ($buyer_id == 47)
+        <tr>
+            <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3"><b>Product No:</b></td>
+            <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3">{{ $product_no }}</td>
+            <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>Wash:</b></td>
+            <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4">{{ $styleWash }}</td>
+        </tr>
+    @else
+        <tr>
+            <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="5"><b>Wash:</b></td>
+            <td colspan="9" style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $styleWash }}</td>
+        </tr>
+    @endif
+    </tbody>
+
+</table>
+<table class="table table-bordered" style="width: 100%;">
+    <tbody>
+    @foreach ($bookingDetails as $key => $booking )
+        @if($key == 0)
+            <tr class="text-left">
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="2"><b>Order Ref No:</b>
+                </td>
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;"
+                    colspan="2">{{ $booking->order_code??'' }}</td>
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="2"><b>Style:</b></td>
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;"
+                    colspan="2">{{ $booking->stl_no??'' }}</td>
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="2"><b>Season:</b></td>
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;"
+                    colspan="2">{{ isset($booking->mr_season_se_id) ? $getSeason[$booking->mr_season_se_id]->se_name : '' }}{{ '-'.$booking->stl_year??''}}</td>
+                @if ($buyer_id == 68)
+                    <td style="font-weight: bold; font-size:11px;border:1px solid black;"><b>Total Garment Qty:</b></td>
+                    <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{  $bookingDetails->sum('greige_order_qty') ?? $bookingDetails }}</td>
+                @endif
+
+            </tr>
+
+        @endif
+    @endforeach
+    </tbody>
+</table>
+<table class="table table-bordered" style="width: 100% !important;">
+    <tr class="text-center">
+        <th style="font-weight: bold; font-size:11px;border:1px solid black; height:50px !important;" width="5">SL</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Item</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Article</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Description</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Color</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Tape Color</th>
+        @if ($buyer_id == 49)
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Teeth Color</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Puller Color</th>
+        @endif
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Size</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Measurement <br>
+            (in {{$zipper_uom}})
+        </th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Booking qty<br> (in Piece)</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Construction</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">UOM</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Consumption</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Garment qty</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Trade Term</th>
+    </tr>
+    @php
+        $i =1;
+        $totalBooking = 0;
+
+    @endphp
+
+    @foreach($getDetails as $gkey =>$getDetail)
+        @php $booking = $bookingDetails->where('id',$gkey)->first(); @endphp
+        @foreach ($getDetail['items']  as $key => $clr)
+            @foreach ($clr->tape as $tkey => $tape)
+                @foreach ($tape->sizes as $index => $details)
+                    {{-- @foreach ($masterDetails as $details) --}}
+
+                    <tr class="text-center">
+                        <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $i++ }}</td>
+                        <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $booking->item_name??''}}</td>
+                        <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $article[$booking->art_id]->art_name??''}}</td>
+                        <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->description??'' }}</td>
+                        <td style="font-weight: bold; font-size:11px;border:1px solid black;">
+                            @if ($buyer_id == 68)
+                                {{$details->pc_nine}} <br>
+                            @endif
+                            @if (isset($clr->clr_id))
+                                @if ($color[$clr->clr_id]->clr_addt_name != '')
+                                    {{$color[$clr->clr_id]->clr_addt_name??''}} <br>
+                                    {{$clr->teeth_color??''}} <br>
+                                    {{$clr->puller_color??''}}
+                                @else
+                                    {{ $color[$clr->clr_id]->clr_name??'' }}<br>
+                                    {{$clr->teeth_color??''}} <br>
+                                    {{$clr->puller_color??''}}
+                                @endif
+                            @endif
+                        </td>
+                        <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ isset($tape->tape_id) ? $tape_color[$tape->tape_id]->tape_color : '' }}</td>
+                        @if ($buyer_id == 49)
+                            <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{$clr->teeth_color??''}}
+                                <br>{{$clr->teeth_color_reference??''}}</td>
+                            <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{$clr->puller_color??''}}
+                                <br> {{$clr->puller_color_reference??''}}</td>
+                        @endif
+                        <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->size_name }}</td>
+                        <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->size_length??'' }}</td>
+                        <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->booking_qty??0 }}</td>
+                        <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $booking->construction??'' }}</td>
+                        <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $booking->uom??'' }}</td>
+                        <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->unit_consumption??0 }}</td>
+                        <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->qty??0 }}</td>
+                        <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $booking->bom_term??'' }}</td>
+                    </tr>
+                    @php
+                        $totalBooking += $details->booking_qty;
+                    @endphp
+                    {{-- @endforeach --}}
+                @endforeach
+            @endforeach
+        @endforeach
+    @endforeach
+
+    <tr class="font-bold text-center">
+        <td colspan="8" class="text-right" style="font-weight: bold; font-size:11px;border:1px solid black;">Total</td>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $totalBooking }}</td>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
+        <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
+
+    </tr>
+
+</table>
+
+</body>
+</html>
+

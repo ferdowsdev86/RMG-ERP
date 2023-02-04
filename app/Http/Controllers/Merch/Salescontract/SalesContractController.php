@@ -77,7 +77,8 @@ class SalesContractController extends Controller
                 "ms.se_name",
                 "st.stl_year",
                 "mb.br_name",
-                "b.agent_fob"
+                "b.agent_fob",
+                "m.created_by"
             )
             ->leftJoin(
                 "mr_order_bom_other_costing AS b",
@@ -121,8 +122,10 @@ class SalesContractController extends Controller
             )
             ->get()
             ->keyBy("order_id");
+        $users = DB::table("users")->pluck('name','id');
+        
 
-        $orderList = collect($orderList)->map(function ($q) use ($fabric_info) {
+        $orderList = collect($orderList)->map(function ($q) use ($fabric_info,$users) {
             $q->fabric_sup_id = isset(
                 $fabric_info[$q->order_id]->mr_supplier_sup_id
             )
@@ -137,6 +140,9 @@ class SalesContractController extends Controller
             $q->fabric_art_name = isset($fabric_info[$q->order_id]->art_name)
                 ? $fabric_info[$q->order_id]->art_name
                 : "";
+            $q->creator_name = isset($users[$q->created_by])
+            ? $users[$q->created_by]
+            : "";
 
             return $q;
         });
@@ -185,6 +191,8 @@ class SalesContractController extends Controller
             ->pluck("mr_order_entry_order_id")
             ->toArray();
 
+        $users = DB::table("users")->pluck('name','id');
+
         if ($request->is_amend != 1) {
             $query = DB::table("mr_order_entry AS m")
                 ->select(
@@ -198,7 +206,8 @@ class SalesContractController extends Controller
                     "ms.se_name",
                     "st.stl_year",
                     "mb.br_name",
-                    "b.agent_fob"
+                    "b.agent_fob",
+                    "m.created_by"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -248,7 +257,8 @@ class SalesContractController extends Controller
                     "ms.se_name",
                     "st.stl_year",
                     "mb.br_name",
-                    "b.agent_fob"
+                    "b.agent_fob",
+                    "m.created_by"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -312,9 +322,10 @@ class SalesContractController extends Controller
                 ->get()
                 ->keyBy("order_id");
 
+            
             $orderList = collect($orderInfo)->map(function ($q) use (
                 $amendOderInfo,
-                $fabric_info
+                $fabric_info,$users
             ) {
                 $q->destination =
                     $amendOderInfo[$q->order_id]->destination ?? "";
@@ -344,9 +355,11 @@ class SalesContractController extends Controller
                 )
                     ? $fabric_info[$q->order_id]->art_name
                     : "";
+                $q->creator_name = isset($users[$q->created_by])
+                ? $users[$q->created_by]
+                : "";
                 return $q;
             });
-
             $list = view(
                 "merch.salescontract.order_list_amend",
                 compact("orderList", "amendOderList", "common_destination")
@@ -364,7 +377,8 @@ class SalesContractController extends Controller
                     "ms.se_name",
                     "st.stl_year",
                     "mb.br_name",
-                    "b.agent_fob"
+                    "b.agent_fob",
+                    "m.created_by"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -415,7 +429,8 @@ class SalesContractController extends Controller
                     "ms.se_name",
                     "st.stl_year",
                     "mb.br_name",
-                    "b.agent_fob"
+                    "b.agent_fob",
+                    "m.created_by"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -481,7 +496,7 @@ class SalesContractController extends Controller
                 ->keyBy("order_id");
 
             $orderList = collect($orderInfo)->map(function ($q) use (
-                $fabric_info
+                $fabric_info,$users
             ) {
                 $q->fabric_sup_id = isset(
                     $fabric_info[$q->order_id]->mr_supplier_sup_id
@@ -503,6 +518,9 @@ class SalesContractController extends Controller
                 )
                     ? $fabric_info[$q->order_id]->art_name
                     : "";
+                $q->creator_name = isset($users[$q->created_by])
+                ? $users[$q->created_by]
+                : "";
 
                 return $q;
             });
@@ -535,7 +553,8 @@ class SalesContractController extends Controller
                 "ms.se_name",
                 "st.stl_year",
                 "mb.br_name",
-                "b.agent_fob"
+                "b.agent_fob",
+                "m.created_by"
             )
             ->leftJoin(
                 "mr_order_bom_other_costing AS b",
@@ -587,8 +606,8 @@ class SalesContractController extends Controller
             )
             ->get()
             ->keyBy("order_id");
-
-        $orderList = collect($orderList)->map(function ($q) use ($fabric_info) {
+        $users = DB::table("users")->pluck('name','id');
+        $orderList = collect($orderList)->map(function ($q) use ($fabric_info,$users) {
             $q->fabric_sup_id = isset(
                 $fabric_info[$q->order_id]->mr_supplier_sup_id
             )
@@ -603,6 +622,9 @@ class SalesContractController extends Controller
             $q->fabric_art_name = isset($fabric_info[$q->order_id]->art_name)
                 ? $fabric_info[$q->order_id]->art_name
                 : "";
+            $q->creator_name = isset($users[$q->created_by])
+            ? $users[$q->created_by]
+            : "";
 
             return $q;
         });
@@ -648,6 +670,7 @@ class SalesContractController extends Controller
             ->pluck("mr_order_entry_order_id")
             ->toArray();
 
+        $users = DB::table("users")->pluck('name','id');
         if ($request->is_amend != 1) {
             $query = DB::table("mr_order_entry AS m")
                 ->select(
@@ -661,7 +684,8 @@ class SalesContractController extends Controller
                     "ms.se_name",
                     "st.stl_year",
                     "mb.br_name",
-                    "b.agent_fob"
+                    "b.agent_fob",
+                    "m.created_by"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -719,7 +743,8 @@ class SalesContractController extends Controller
                     "ms.se_name",
                     "st.stl_year",
                     "mb.br_name",
-                    "b.agent_fob"
+                    "b.agent_fob",
+                    "m.created_by"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -785,7 +810,8 @@ class SalesContractController extends Controller
 
             $orderList = collect($orderInfo)->map(function ($q) use (
                 $amendOderInfo,
-                $fabric_info
+                $fabric_info,
+                $users
             ) {
                 $q->destination =
                     $amendOderInfo[$q->order_id]->destination ?? "";
@@ -815,6 +841,9 @@ class SalesContractController extends Controller
                 )
                     ? $fabric_info[$q->order_id]->art_name
                     : "";
+                $q->creator_name = isset($users[$q->created_by])
+                ? $users[$q->created_by]
+                : "";
                 return $q;
             });
 
@@ -835,7 +864,8 @@ class SalesContractController extends Controller
                     "ms.se_name",
                     "st.stl_year",
                     "mb.br_name",
-                    "b.agent_fob"
+                    "b.agent_fob",
+                    "m.created_by"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -888,7 +918,8 @@ class SalesContractController extends Controller
                     "ms.se_name",
                     "st.stl_year",
                     "mb.br_name",
-                    "b.agent_fob"
+                    "b.agent_fob",
+                    "m.created_by"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -954,7 +985,7 @@ class SalesContractController extends Controller
                 ->keyBy("order_id");
 
             $orderList = collect($orderInfo)->map(function ($q) use (
-                $fabric_info
+                $fabric_info,$users
             ) {
                 $q->fabric_sup_id = isset(
                     $fabric_info[$q->order_id]->mr_supplier_sup_id
@@ -976,6 +1007,9 @@ class SalesContractController extends Controller
                 )
                     ? $fabric_info[$q->order_id]->art_name
                     : "";
+                $q->creator_name = isset($users[$q->created_by])
+                ? $users[$q->created_by]
+                : "";
 
                 return $q;
             });
@@ -1389,14 +1423,32 @@ class SalesContractController extends Controller
         }
 
         // dd($data);
+        $getSales = SalesContractAmend::orderBy('id', 'desc')->get()->groupBy('cm_sales_contract_id', true);
 
         return DataTables::of($data)
 
-            ->addColumn('contract_qty', function ($data) {
+            ->addColumn('contract_qty', function ($data)use($getSales) {
 
-                return SalesContractAmend::where('cm_sales_contract_id', $data->id)
-                    ->orderBy('id', 'desc')
-                    ->pluck('contract_qty')->first()??0;
+                // return SalesContractAmend::where('cm_sales_contract_id', $data->id)
+                //     ->orderBy('id', 'desc')
+                //     ->pluck('contract_qty')->first()??0;
+                $salesCont = $getSales[$data->id]??'';
+                if($salesCont != ''){
+                    return collect($getSales[$data->id])
+                        ->sortByDesc('id')
+                        ->pluck('contract_qty')->first()??0;
+                }
+                return 0;
+
+            })
+            ->addColumn('contract_value', function ($data)use($getSales) {
+                $salesCont = $getSales[$data->id]??'';
+                if($salesCont != ''){
+                    return collect($getSales[$data->id])
+                        ->sortByDesc('id')
+                        ->pluck('contract_value')->first()??0;
+                }
+                return 0;
 
             })
             ->addColumn("buyer_status", function ($data) {
@@ -1528,6 +1580,7 @@ class SalesContractController extends Controller
                 "serial_no",
                 "action",
                 "contract_qty",
+                "contract_value",
                 "elc_date",
                 "buyer_status",
                 "hidden_action",

@@ -116,6 +116,8 @@ class FarbricInspectionSubsidiaryController extends Controller
             'fsub.selvedge_wavy_defective_roll',
             'fsub.selvedge_wavy_roll_check',
             'fsub.id as fsub_id',
+            'fsub.inspection_report_date as inspection_report_date',
+            'fsub.prepared_by as prepared_by'
            )
             ->where('g.challan_no',$challanNo)
             ->first();
@@ -124,8 +126,6 @@ class FarbricInspectionSubsidiaryController extends Controller
 
             if($inspection_fabrics)
             {
-
-
                 $data['inspection_fabrics'] = $inspection_fabrics;
                 $data['type'] = 'success';
             }else{
@@ -176,6 +176,8 @@ class FarbricInspectionSubsidiaryController extends Controller
     'print_check_bowing_defective_roll' => $request->print_check_bowing_defective_roll,
     'selvedge_wavy_defective_roll' => $request->selvedge_wavy_defective_roll,
     'selvedge_wavy_roll_check' => $request->selvedge_wavy_roll_check,
+    'inspection_report_date' => $request->inspection_report_date,
+    'prepared_by' => $request->prepared_by,
    ]);
     
   

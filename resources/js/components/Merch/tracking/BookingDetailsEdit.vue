@@ -19,17 +19,18 @@
                                                             placeholder="Order No" autocomplete="off" readonly>
                                                         <label for="order-no">Order No</label>
                                                     </div>
-                                                    <div class="form-group has-float-label select-search-group"
-                                                        v-if="details.depends_on === '2' || details.depends_on === '3'">
-                                                        <v-select @input="get_size_from_sample(details)"
+                                                    <!-- <div class="form-group has-float-label select-search-group" -->
+                                                    <!-- v-if="details.depends_on === '2' || details.depends_on === '3'"> -->
+                                                    <!-- <div v-html="get_size_from_sample(details)"></div> -->
+                                                    <!-- <v-select @input="get_size_from_sample(details)"
                                                             v-model="details.sample_id" :options="samples" label="code"
                                                             id="sample" :reduce="(sample) => sample.id"
                                                             placeholder="Type To Search Sample ...">
                                                             <template slot="no-options">Type To Search Sample
                                                                 ...</template>
                                                         </v-select>
-                                                        <label for="sample">Sample</label>
-                                                    </div>
+                                                        <label for="sample">Sample</label> -->
+                                                    <!-- </div> -->
                                                 </div>
                                                 <div class='col-xs-12 col-sm-2 pr-0'>
                                                     <div class="form-group has-float-label">
@@ -103,14 +104,18 @@
                                                     </template>
                                                     <th class="vertical-align" width="120">Garments Qty</th>
                                                     <th class="vertical-align" width="120">Unit Consumption</th>
-                                                    <th class="vertical-align" width="120">Unit Price ({{ details.uom
+                                                    <th class="vertical-align" width="120">Unit Price ({{
+                                                        details.uom
                                                     }})</th>
-                                                    <th class="vertical-align" width="120">Total Price ({{ details.uom
+                                                    <th class="vertical-align" width="120">Total Price ({{
+                                                        details.uom
                                                     }})</th>
                                                     <th class="vertical-align" width="80">Price Variation</th>
-                                                    <th class="vertical-align" width="100">Required Qty ({{ details.uom
+                                                    <th class="vertical-align" width="100">Required Qty ({{
+                                                        details.uom
                                                     }})</th>
-                                                    <th class="vertical-align" width="140">Booking Qty ({{ details.uom
+                                                    <th class="vertical-align" width="140">Booking Qty ({{
+                                                        details.uom
                                                     }})</th>
                                                     <th class="vertical-align" width="120">Required Value</th>
                                                 </tr>
@@ -188,7 +193,7 @@
                                                         <td>{{ orderDeta.orderBom.total_price_variation }}</td>
 
                                                         <td class="text-right"> {{
-                                                                orderDeta.orderBom.total_booking_require_qty
+                                                            orderDeta.orderBom.total_booking_require_qty
                                                         }}</td>
                                                         <td class="table-warning"
                                                             :class="orderDeta.orderBom.qty_status">
@@ -199,7 +204,7 @@
                                                         </td>
 
                                                         <td class="text-right"> {{
-                                                                orderDeta.orderBom.total_booking_value
+                                                            orderDeta.orderBom.total_booking_value
                                                         }}</td>
                                                     </tr>
                                                 </template>
@@ -227,7 +232,7 @@
                                                             </p>
                                                         </td>
                                                         <td class="text-right" v-if="orderDeta.po_status === 'yes'"> {{
-                                                                item.qty
+                                                            item.qty
                                                         }}</td>
                                                         <td v-else class="table-warning"
                                                             :class="item.garment_qty_status">
@@ -279,7 +284,8 @@
                                                                 <a v-if="po.additional_color !== null && fields.buyer_id === '68'"
                                                                     data-toggle="tooltip" data-placement="top" title=""
                                                                     data-original-title="Color Name" class="number fwb">
-                                                                    &nbsp; &nbsp; | &nbsp; &nbsp; {{ po.additional_color
+                                                                    &nbsp; &nbsp; | &nbsp; &nbsp; {{
+                                                                        po.additional_color
                                                                     }}
                                                                 </a>
                                                             </h4>
@@ -493,6 +499,11 @@ export default {
         this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
         this.fields.shipment_date = this.booking_master.delivery_date;
         this.onSearchSample('');
+        // Object.values(this.getdata).forEach(details => {
+        //     if (details.depends_on === '2' || details.depends_on === '3') {
+        //         this.get_size_from_sample(details);
+        //     }
+        // });
     },
     mounted() {
 
@@ -909,32 +920,32 @@ export default {
         },
         get_size_from_sample(details) {
             let self = this;
-            if (details.sample_id) {
-                axios
-                    .get(
-                        "/merch/getSampleWiseSizeData",
-                        {
-                            params: { dtls: details },
+            // if (details.sample_id) {
+            axios
+                .get(
+                    "/merch/getSampleWiseSizeData",
+                    {
+                        params: { dtls: details },
+                    }
+                )
+                .then((response) => {
+                    Object.values(details.orderDetails).forEach(function callback(val, index) {
+                        if (val.orderBom.depends_on == '3') {
+                            Object.values(val.orderPo).forEach((oval) => {
+                                oval.po_id = JSON.parse(JSON.stringify(response.data.sample_id));
+                                oval.poSize = JSON.parse(JSON.stringify(response.data.poSize));
+                            });
+                            self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
+                            self.changeMultiConsumption(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.unit_consumption, val);
+                            self.changeMultiPrice(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_price, val);
+                            self.changeMultiQty(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_booking_price, val);
+                        } else {
+                            val.poSize = JSON.parse(JSON.stringify(response.data.poSize));
+                            self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
                         }
-                    )
-                    .then((response) => {
-                        Object.values(details.orderDetails).forEach(function callback(val, index) {
-                            if (val.orderBom.depends_on == '3') {
-                                Object.values(val.orderPo).forEach((oval) => {
-                                    oval.po_id = JSON.parse(JSON.stringify(response.data.sample_id));
-                                    oval.poSize = JSON.parse(JSON.stringify(response.data.poSize));
-                                });
-                                self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
-                                self.changeMultiConsumption(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.unit_consumption, val);
-                                self.changeMultiPrice(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_price, val);
-                                self.changeMultiQty(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_booking_price, val);
-                            } else {
-                                val.poSize = JSON.parse(JSON.stringify(response.data.poSize));
-                                self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
-                            }
-                        });
                     });
-            }
+                });
+            // }
         }
     },
     mounted() {

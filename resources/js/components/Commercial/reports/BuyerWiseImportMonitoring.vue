@@ -69,7 +69,7 @@
                                         ></i>
                                     </a>
                                     <a
-                                        :href="urldata+'&pdf=true'"
+                                        :href="urldata+'&print=true'"
                                         target="_blank"
                                         class="btn btn-sm btn-secondary hidden-print"
                                         data-toggle="tooltip"
@@ -82,6 +82,22 @@
                                     >
                                         <i
                                             class="fa fa-print"
+                                        ></i>
+                                    </a>
+                                    <a
+                                        :href="urldata+'&pdf=true'"
+                                        target="_blank"
+                                        class="btn btn-sm btn-danger hidden-print"
+                                        data-toggle="tooltip"
+                                        data-placement="top"
+                                        title=""
+                                        data-original-title="Excel Download"
+                                        style="
+                                                                font-size: 14px;
+                                                            "
+                                    >
+                                        <i
+                                            class="fa fa-file-pdf-o"
                                         ></i>
                                     </a>
                                 </div>
@@ -159,13 +175,20 @@
                                             </tbody>
                                             <tfoot>
                                                 <tr>
-                                                    <td><b>Total: {{ report_data.length }}</b></td>
-                                                    <td colspan="3"></td>
-                                                    <td class="text-center"><b>$ {{ calculateTotalValue(report_data).total_consignment_value }}</b></td>
-                                                    <td colspan="9"></td>
-                                                    <td class="text-center"><b> {{ calculateTotalValue(report_data).total_cmb }} M3</b></td>
-                                                    <td class="text-center"><b> {{ calculateTotalValue(report_data).total_weight }} kg</b></td>
-                                                    <td colspan="2"></td>
+                                                    <td v-for="(col, colIndex) in columnSequence" style="text-align: center">
+                                                        <template v-if="col.name === 'file_no'">
+                                                            <b>Total: {{ report_data.length }}</b>
+                                                        </template>
+                                                        <template v-else-if="col.name === 'consignment_value'">
+                                                            <b>$ {{ calculateTotalValue(report_data).total_consignment_value }}</b>
+                                                        </template>
+                                                        <template v-else-if="col.name === 'cbm'">
+                                                            <b> {{ calculateTotalValue(report_data).total_cmb }} M3</b>
+                                                        </template>
+                                                        <template v-else-if="col.name === 'weight'">
+                                                            <b> {{ calculateTotalValue(report_data).total_weight }} kg</b>
+                                                        </template>
+                                                    </td>
                                                 </tr>
                                             </tfoot>
                                         </table>

@@ -130,7 +130,7 @@
                                                         >Edit</span
                                                     >
                                                 </a>
-                                                <a
+                                                <!-- <a
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="
                                                         deletePlanning(
@@ -146,7 +146,7 @@
                                                     <span class="text-black"
                                                         >Delete</span
                                                     >
-                                                </a>
+                                                </a> -->
                                                 <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -230,6 +230,14 @@ export default {
                 },
 
                 {
+                    text: "Bank",
+                    value: "bank_name",
+                    align: "left",
+                    // width: "60px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "File No",
                     value: "file_no",
                     align: "center",
@@ -264,6 +272,14 @@ export default {
                 {
                     text: "Total Value",
                     value: "total_value",
+                    align: "center",
+                    // width: "60px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Created At",
+                    value: "create_date",
                     align: "center",
                     // width: "60px",
                     filterable: true,

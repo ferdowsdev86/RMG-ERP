@@ -147,7 +147,7 @@
                         <a class="view prev_btn-job" @click="fabricEditModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
                             <i class="las la-chevron-left"></i>
                         </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ fabricInputs.roll }} Fabric Defect Instruction Point for Cutting</h5>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Fabric Defect Instruction Point for Cutting</h5>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
@@ -173,7 +173,7 @@
                                                                 <td style="width: 40%;">{{ fabricInputs.b_shortname }}</td>
 
                                                                 <td style="width: 25%;"><b>Date</b></td>
-                                                                <td style="width: 25%;">{{ fabricInputs.inspection_date }}</td>
+                                                                <td style="width: 25%;"><input type="date" class="form-control" v-model="fabricInputs.defect_instruction_point_date" /></td>
                                                             </tr>
                                                             <tr>
                                                                 <td><b>Style No.</b></td>
@@ -396,7 +396,7 @@
                                                         <td style="width: 40%;">{{ viewData.b_shortname }}</td>
 
                                                         <td style="width: 25%;"><b>Date</b></td>
-                                                        <td style="width: 25%;">{{ viewData.inspection_date }}</td>
+                                                        <td style="width: 25%;">{{ viewData.defect_instruction_point_date }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td><b>Style No.</b></td>
@@ -498,12 +498,12 @@
                                                         <td class="text-center" id="tableTD">1</td>
                                                         <td class="text-center" id="tableTD">Selvedge to selvedge & Center Shading</td>
                                                         <td class="text-center" id="tableTD">
-                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;">
+                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;" id="checkStyle">
                                                                 <img v-if="viewData.selvedge_center_shading == 1" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width: 20px;" />
                                                             </div>
                                                         </td>
                                                         <td class="text-center">
-                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;">
+                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;" id="checkStyle">
                                                                 <img v-if="viewData.selvedge_center_shading  == 2" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width: 20px;" />
                                                             </div>
                                                         </td>
@@ -513,12 +513,12 @@
                                                         <td class="text-center" id="tableTD">2</td>
                                                         <td class="text-center" id="tableTD">Running Shading</td>
                                                         <td class="text-center" id="tableTD">
-                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;">
+                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;" id="checkStyle">
                                                                 <img v-if="viewData.running_shading  == 1" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width: 20px;" />
                                                             </div>
                                                         </td>
                                                         <td>
-                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;">
+                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;" id="checkStyle">
                                                                 <img v-if="viewData.running_shading  == 2" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width: 20px;" />
                                                             </div>
                                                         </td>
@@ -528,12 +528,12 @@
                                                         <td class="text-center" id="tableTD">3</td>
                                                         <td class="text-center" id="tableTD">Print/Check Bowing</td>
                                                         <td class="text-center">
-                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;">
+                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;" id="checkStyle">
                                                                 <img v-if="viewData.print_check_bowing == 1" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width: 20px;" />
                                                             </div>
                                                         </td>
                                                         <td class="text-center">
-                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;">
+                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;" id="checkStyle">
                                                                 <img v-if="viewData.print_check_bowing  == 2" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width: 20px;" />
                                                             </div>
                                                         </td>
@@ -543,12 +543,12 @@
                                                         <td class="text-center" id="tableTD">4</td>
                                                         <td class="text-center" id="tableTD">Shade/Color</td>
                                                         <td class="text-center" id="tableTD">
-                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;">
+                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;" id="checkStyle">
                                                                 <img v-if="viewData.shade_color  == 1" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width: 20px;" />
                                                             </div>
                                                         </td>
                                                         <td class="text-center">
-                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;">
+                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;" id="checkStyle">
                                                                 <img v-if="viewData.shade_color  == 2" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width: 20px;" />
                                                             </div>
                                                         </td>
@@ -558,12 +558,12 @@
                                                         <td class="text-center" id="tableTD">5</td>
                                                         <td class="text-center" id="tableTD">Selvedge Wavy</td>
                                                         <td class="text-center">
-                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;">
+                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;" id="checkStyle">
                                                                 <img v-if="viewData.selvedge_wavy  == 1" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width: 20px;" />
                                                             </div>
                                                         </td>
                                                         <td class="text-center">
-                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;">
+                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 50px;" id="checkStyle">
                                                                 <img v-if="viewData.selvedge_wavy  == 2" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width: 20px;" />
                                                             </div>
                                                         </td>

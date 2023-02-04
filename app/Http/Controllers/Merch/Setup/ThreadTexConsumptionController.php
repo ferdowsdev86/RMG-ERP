@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Merch\Setup;
 
 use App\Http\Controllers\Controller;
+use App\Models\Inventory\MrSupplier;
 use Illuminate\Http\Request;
 use App\Models\Merch\ThreadTexConsumptionMaster;
 use App\Models\Merch\ThreadTexConsumptionChild;
@@ -24,7 +25,7 @@ class ThreadTexConsumptionController extends Controller
 
         $data['shades'] = DB::table('mr_supplier_shades as a')
             ->leftJoin('mr_supplier as b', 'a.supplier_id', 'b.sup_id')
-            ->select('a.id', DB::raw("CONCAT(a.shade_name,'-',b.sup_name) AS shade_name"))
+            ->select('a.id', 'a.supplier_id', 'b.sup_name', DB::raw("CONCAT(a.shade_name,'-',b.sup_name) AS shade_name"))
             ->get();
         $data['tex_list'] = DB::table('mr_tex_count as a')
             ->leftJoin('mr_supplier as b', 'a.supplier_id', 'b.sup_id')
@@ -32,6 +33,7 @@ class ThreadTexConsumptionController extends Controller
             ->get();
         $data['thread_brands'] = MrThreadBrand::get();
         $data['items'] = ThreadTexConsumptionMaster::orderBy('id', 'desc')->get();
+//        $data['items'] = $data['items']->groupBy('mr_supplier_id');
         $data['items'] = $data['items']->groupBy('clr_id');
 
         $items = [];
@@ -47,13 +49,17 @@ class ThreadTexConsumptionController extends Controller
                     $shade_name .= ',';
                 }
             }
+
+            $supplier = collect($data['shades'])->where('supplier_id', $value->first()->mr_supplier_id)->first();
             $items[] = [
                 'clr_id' => $key ?? null,
                 'clr_name' => $data['colors'][$key]->clr_name ?? null,
-                'shade_name' => $shade_name
+                'shade_name' => $shade_name,
+                'mr_supplier_id' => $supplier->id ?? '',
+                'mr_supplier_name' => $supplier->sup_name ?? '',
             ];
         }
-        $data['items'] =  $items;
+        $data['items'] = $items;
 
         return view("merch.setup.thread_tex_consumption", compact("data"));
     }
@@ -71,7 +77,7 @@ class ThreadTexConsumptionController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
@@ -85,9 +91,9 @@ class ThreadTexConsumptionController extends Controller
                 // "shade_id" => "required|unique:thread_tex_consumption_master,shade_id," . null . ",id,clr_id," . $request->clr_id,
 
             ]
-            // , [
-            //     'shade_id.unique' => 'Color & Shade must be Unique',
-            // ]
+        // , [
+        //     'shade_id.unique' => 'Color & Shade must be Unique',
+        // ]
         );
 
         if ($validator->fails()) {
@@ -104,10 +110,11 @@ class ThreadTexConsumptionController extends Controller
 
                 $thread_tex_consumption_master = new ThreadTexConsumptionMaster();
                 $thread_tex_consumption_master->clr_id = $request->clr_id;
+                $thread_tex_consumption_master->mr_supplier_id = $request->mr_supplier_id;
                 $thread_tex_consumption_master->shade_id = $common['shade_id'] ?? null;
                 $thread_tex_consumption_master->remarks = $common['remarks'] ?? null;
                 $thread_tex_consumption_master->type = 1;
-                $thread_tex_consumption_master->created_by = auth()->user()->id;
+                $thread_tex_consumption_master->created_by = auth()->id();
                 $thread_tex_consumption_master->save();
 
                 foreach ($common['tex_and_consumptions'] as $t_a_c) {
@@ -126,10 +133,11 @@ class ThreadTexConsumptionController extends Controller
 
                 $thread_tex_consumption_master = new ThreadTexConsumptionMaster();
                 $thread_tex_consumption_master->clr_id = $request->clr_id;
+                $thread_tex_consumption_master->mr_supplier_id = $request->mr_supplier_id;
                 $thread_tex_consumption_master->shade_id = $additional['shade_id'] ?? null;
                 $thread_tex_consumption_master->remarks = $additional['remarks'] ?? null;
                 $thread_tex_consumption_master->type = 2;
-                $thread_tex_consumption_master->created_by = auth()->user()->id;
+                $thread_tex_consumption_master->created_by = auth()->id();
                 $thread_tex_consumption_master->save();
 
                 foreach ($additional['tex_and_consumptions'] as $t_a_c) {
@@ -153,13 +161,15 @@ class ThreadTexConsumptionController extends Controller
             $shades = thread_shade_by_id();
 
             foreach ($shade_ids as $shade) {
-                $shade_name .= $shades[$shade]->shade_name  ?? '---';
+                $shade_name .= $shades[$shade]->shade_name ?? '---';
                 if (++$i != $numItems) {
                     $shade_name .= ',';
                 }
             }
-            $return_data->shade_name = $shade_name  ?? null;
-
+            $supplier = MrSupplier::where('sup_id', $request->mr_supplier_id)->first();
+            $return_data->mr_supplier_id = $supplier->sup_id ?? null;
+            $return_data->mr_supplier_name = $supplier->sup_name ?? null;
+            $return_data->shade_name = $shade_name ?? null;
 
             $data["status"] = true;
             $data["message"] = "Data Saved Successfully";
@@ -175,7 +185,7 @@ class ThreadTexConsumptionController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  int  $id
+     * @param int $id
      * @return \Illuminate\Http\Response
      */
     public function show($id)
@@ -186,7 +196,7 @@ class ThreadTexConsumptionController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  int  $id
+     * @param int $id
      * @return \Illuminate\Http\Response
      */
     public function edit($id)
@@ -195,13 +205,8 @@ class ThreadTexConsumptionController extends Controller
         $data["status"] = false;
         try {
             $thread_tex_consumption_master = ThreadTexConsumptionMaster::with('tex_and_consumptions')->where('clr_id', $id)->get();
-            collect($thread_tex_consumption_master)->map(function ($q) {
-                collect($q->tex_and_consumptions)->map(function ($r) {
-                    $r->thread_brand_id =  (int)$r->brand_id;
-                    return $r;
-                });
-                return $q;
-            });
+            $data['brand_id'] = $thread_tex_consumption_master->first()->tex_and_consumptions->first()->brand_id ?? '';
+            $data['mr_supplier_id'] = $thread_tex_consumption_master->first()->mr_supplier_id ?? '';
             $data['commons'] = $thread_tex_consumption_master->where('type', 1);
             $data['additional'] = $thread_tex_consumption_master->where('type', 2);
 
@@ -215,8 +220,8 @@ class ThreadTexConsumptionController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
+     * @param \Illuminate\Http\Request $request
+     * @param int $id
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
@@ -252,9 +257,10 @@ class ThreadTexConsumptionController extends Controller
                     [
                         'clr_id' => $request->clr_id,
                         'shade_id' => $common['shade_id'] ?? null,
+                        'mr_supplier_id' => $request->mr_supplier_id ?? null,
                         'remarks' => $common['remarks'] ?? null,
                         'type' => 1,
-                        'updated_by' => auth()->user()->id,
+                        'updated_by' => auth()->id(),
                     ]
                 );
 
@@ -262,7 +268,7 @@ class ThreadTexConsumptionController extends Controller
                 foreach ($common['tex_and_consumptions'] as $t_a_c) {
                     $new_thread_tex_consumption_child_ids[] = $t_a_c['id'] ?? null;
 
-                    $thread_tex_consumption_child =  ThreadTexConsumptionChild::updateOrCreate(
+                    $thread_tex_consumption_child = ThreadTexConsumptionChild::updateOrCreate(
                         ['id' => $t_a_c['id'] ?? null],
                         [
                             't_t_c_master_id' => $thread_tex_consumption_master->id,
@@ -291,11 +297,10 @@ class ThreadTexConsumptionController extends Controller
                 );
 
 
-
                 foreach ($additional['tex_and_consumptions'] as $t_a_c) {
                     $new_thread_tex_consumption_child_ids[] = $t_a_c['id'] ?? null;
 
-                    $thread_tex_consumption_child =  ThreadTexConsumptionChild::updateOrCreate(
+                    $thread_tex_consumption_child = ThreadTexConsumptionChild::updateOrCreate(
                         ['id' => $t_a_c['id'] ?? null],
                         [
                             't_t_c_master_id' => $thread_tex_consumption_master->id,
@@ -323,13 +328,17 @@ class ThreadTexConsumptionController extends Controller
             $shade_name = '';
             $shades = thread_shade_by_id();
 
+
             foreach ($shade_ids as $shade) {
-                $shade_name .= $shades[$shade]->shade_name  ?? '---';
+                $shade_name .= $shades[$shade]->shade_name ?? '---';
                 if (++$i != $numItems) {
                     $shade_name .= ',';
                 }
             }
-            $return_data->shade_name = $shade_name  ?? null;
+            $supplier = MrSupplier::where('sup_id', $request->mr_supplier_id)->first();
+            $return_data->mr_supplier_id = $supplier->sup_id ?? null;
+            $return_data->mr_supplier_name = $supplier->sup_name ?? null;
+            $return_data->shade_name = $shade_name ?? null;
 
             $data["status"] = true;
             $data["message"] = "Data Update Successfully";
@@ -345,7 +354,7 @@ class ThreadTexConsumptionController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  int  $id
+     * @param int $id
      * @return \Illuminate\Http\Response
      */
     public function destroy($id)
@@ -366,27 +375,29 @@ class ThreadTexConsumptionController extends Controller
         }
         return response()->json($data);
     }
-    public function checkColorExistence($clr_id)
+
+    public function checkColorExistence(Request $request)
     {
         $data["status"] = false;
         try {
-            $thread_tex_consumption_master =  ThreadTexConsumptionMaster::where('clr_id', $clr_id)->exists();
+            $thread_tex_consumption_master = ThreadTexConsumptionMaster::where(['clr_id' => $request->clr_id, 'mr_supplier_id' => $request->mr_supplier_id])->exists();
 
             $data["status"] = $thread_tex_consumption_master;
             if ($thread_tex_consumption_master) {
-                $data["message"] = 'Color already exist. please edit';
+                $data["message"] = 'Same Color & Supplier already exist. please edit';
             }
         } catch (\Throwable $th) {
             $data["message"] = $th->getMessage();
         }
         return response()->json($data);
     }
+
     public function get_supplier_by_id()
     {
         $data["status"] = false;
         try {
             $data["status"] = true;
-            $data['value'] =  supplier_by_id();
+            $data['value'] = supplier_by_id();
         } catch (\Throwable $th) {
             $data["message"] = $th->getMessage();
         }

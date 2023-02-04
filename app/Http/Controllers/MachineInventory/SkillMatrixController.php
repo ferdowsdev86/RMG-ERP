@@ -43,6 +43,7 @@ class SkillMatrixController extends Controller
             $unit_id = $request->has('unit_id') && !empty($request->unit_id) ? $request->unit_id : '';
             $designation_id = $request->has('designation_id') && !empty($request->designation_id) ? $request->designation_id : '';
             $department_id = $request->has('department_id') && !empty($request->department_id) ? $request->department_id : '';
+
             if($request->has('from_date') && $request->has('to_date'))
             {
                 if(!empty($request->from_date) && !empty($request->to_date))
@@ -77,6 +78,7 @@ class SkillMatrixController extends Controller
             $data = tap($query, function ($q) use ($name,$contact_no,$unit_id,$designation_id,$from_date,$to_date){
 
                 $q->getCollection()->transform(function ($value) use ($name,$contact_no,$unit_id,$designation_id,$from_date,$to_date){
+
                     if($value->employee_id)
                     {
                         $data = DB::table('hr_as_basic_info as h')
@@ -104,7 +106,7 @@ class SkillMatrixController extends Controller
                             $q->whereBetween('h.as_doj',[$from_date,$to_date]);
                         })
                         ->first();
-
+                        // dd($value,$data);
                     }else{
                         $data = DB::table('hr_worker_recruitment as h')
                         ->leftJoin('hr_section as s','h.worker_section_id','s.hr_section_id')
@@ -148,7 +150,7 @@ class SkillMatrixController extends Controller
                 })->filter()->values();
                 return $q;
             })->filter()->values();
-            // dd($query);
+
             return SkillMatrixResource::collection($query);
         }catch (\Throwable $th) {
             $data['message'] = $th->getMessage();

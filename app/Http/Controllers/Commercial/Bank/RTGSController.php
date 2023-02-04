@@ -212,7 +212,7 @@ class RTGSController extends Controller
                     $tt_amount .= '$ '.$value.' + ';
                 }
                 $rtgs_master->total_amount = number_format($rtgs_master->total_amount,2,'.',',');
-                $rtgs_master->tt_amount = collect($rtgs_master->rtgs_ref)->pluck('total_amount')->count() > 1 ? 'US $ '.$rtgs_master->total_amount.' (TT AMOUNT '.rtrim($tt_amount,' + ').')' : 'US $ '.$rtgs_master->total_amount;
+                $rtgs_master->tt_amount = collect($rtgs_master->rtgs_ref)->pluck('total_amount')->count() > 1 ? ' US $ '.$rtgs_master->total_amount.' (TT AMOUNT '.rtrim($tt_amount,' + ').')' : 'TT US $ '.$rtgs_master->total_amount;
                 $rtgs_master->total_child = collect($rtgs_ref_child)->count();
                 $rtgs_master->unit = unit_by_id()[collect($rtgs_ref_child)->first()->hr_unit_id] ?? null;
                 $data['master_data'] = $rtgs_master;

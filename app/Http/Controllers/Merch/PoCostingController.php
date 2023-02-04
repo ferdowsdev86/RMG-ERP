@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Merch;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\MrPoBomOtherCosting;
 use App\Models\Merch\MrPoOperationNCost;
+use App\Models\Merch\MrThreadBrand;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderEntry;
@@ -69,7 +70,7 @@ class PoCostingController extends Controller
                 ->whereIn('sup_id', $trimsSupplier)
                 ->where('status', 1)
                 ->get();
-            
+            $data['getThreadBrand'] = MrThreadBrand::orderBy('id', 'desc')->pluck('name')->toArray();
             return view('merch.po_costing.create', compact('data'));
         } catch (\Exception $e) {
             $bug = $e->getMessage();

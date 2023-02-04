@@ -650,7 +650,11 @@ export default {
         calculateFccValue(invoice)
         {
             invoice.fcc_charge = ((invoice.invoice_value ? parseFloat(invoice.invoice_value) : 0) - (invoice.rim_value ? parseFloat(invoice.rim_value) : 0)).toFixed(2);
-            this.calculateDadValue(invoice)
+            invoice.fc_amount = parseFloat(invoice.rim_value * (this.fields.fc_percentage/100)).toFixed(2);
+            invoice.cd_amount = parseFloat(invoice.rim_value * (this.fields.cd_percentage/100)).toFixed(2);
+            invoice.fcy_amount = parseFloat(invoice.rim_value * (this.fields.fcy_percentage/100)).toFixed(2);
+            
+            this.calculateDadValue(invoice);
         },
         calculateDadValue(invoice)
         {

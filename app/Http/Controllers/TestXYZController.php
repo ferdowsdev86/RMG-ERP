@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->employeeSalaryBankTds();
+        // return $this->ceilBill();
         return "";
     }
 
@@ -964,13 +964,13 @@ class TestXYZController extends Controller
         
     }
     public function ceilBill(){
-        $date = '2022-12-';
+        $date = '2023-01-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2022-12-01', '2022-12-31'])
-            ->where('bill_type', 1)
+            ->whereBetween('bill_date', ['2023-01-01', '2023-01-31'])
+            ->where('bill_type', 2)
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -986,17 +986,17 @@ class TestXYZController extends Controller
                 $q->on('s.hr_shift_code', 'm.hr_shift_code');
             })
             ->where('m.in_date', $day)
-            // ->where('m.out_time', '>', $addEndDate.' 04:44:59')
-            ->where('m.out_time', '<=', $addEndDate.' 00:59:59')
-            ->where('m.out_time', '>', $day.' 21:59:59')
+            ->where('m.out_time', '>', $addEndDate.' 04:44:59')
+            // ->where('m.out_time', '<=', $addEndDate.' 00:59:59')
+            // ->where('m.out_time', '>', $day.' 21:59:59')
             //->where('m.out_time', '<=', $day.' 21:59:59')
             //->where('in_time', '>', $day.' 12:00:00')
-            ->where('s.hr_shift_night_flag', 0)
+            ->where('s.hr_shift_night_flag', 1)
             ->where('b.as_location', 7)
             ->where('m.remarks', '!=', 'DSI')
             ->where('b.as_subsection_id', '!=', 108)
             ->whereNotIn('b.as_department_id', [53,64])
-            ->whereIn('m.hr_shift_code', ['TWODE'])  // TWODETWODE - 7.30 C1 TWODE - 7.00
+            //->whereIn('m.hr_shift_code', ['TWODE'])  // TWODETWODE - 7.30 C1 TWODE - 7.00
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -1008,8 +1008,8 @@ class TestXYZController extends Controller
                     $insert[] = [
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
-                        'bill_type' => 1,
-                        'amount' => 30,
+                        'bill_type' => 2,
+                        'amount' => 50,
                         'pay_status' => 0
                     ];
                 
@@ -1420,6 +1420,197 @@ class TestXYZController extends Controller
             }
         }
         return ($exist);
+    }
+
+    public function benefitTdsUpdate()
+    {
+        $data = array(
+            0 => array('associate' => '96A100002N', 'after_bank' => '40000', 'after_cash' => '20000', 'tds' => '417'),
+            1 => array('associate' => '15K700053P', 'after_bank' => '117000', 'after_cash' => '78000', 'tds' => '5771'),
+            2 => array('associate' => '18L000003A', 'after_bank' => '46400', 'after_cash' => '33600', 'tds' => '417'),
+            3 => array('associate' => '99F000005A', 'after_bank' => '57000', 'after_cash' => '38000', 'tds' => '603'),
+            4 => array('associate' => '00B065011K', 'after_bank' => '39900', 'after_cash' => '0', 'tds' => '0'),
+            5 => array('associate' => '17G500156O', 'after_bank' => '46000', 'after_cash' => '0', 'tds' => '417'),
+            6 => array('associate' => '90L500160O', 'after_bank' => '70200', 'after_cash' => '46800', 'tds' => '1059'),
+            7 => array('associate' => '07B500169O', 'after_bank' => '45000', 'after_cash' => '0', 'tds' => '417'),
+            8 => array('associate' => '09B500172O', 'after_bank' => '56840', 'after_cash' => '41160', 'tds' => '591'),
+            9 => array('associate' => '89E100353N', 'after_bank' => '63000', 'after_cash' => '42000', 'tds' => '794'),
+            10 => array('associate' => '90L100356N', 'after_bank' => '46980', 'after_cash' => '34020', 'tds' => '417'),
+            11 => array('associate' => '92D100357N', 'after_bank' => '56840', 'after_cash' => '41160', 'tds' => '591'),
+            12 => array('associate' => '97G020005C', 'after_bank' => '46400', 'after_cash' => '11600', 'tds' => '417'),
+            13 => array('associate' => '92D100361N', 'after_bank' => '39325', 'after_cash' => '32175', 'tds' => '417'),
+            14 => array('associate' => '13F035005F', 'after_bank' => '84000', 'after_cash' => '56000', 'tds' => '1441'),
+            15 => array('associate' => '88F100364N', 'after_bank' => '52200', 'after_cash' => '37800', 'tds' => '436'),
+            16 => array('associate' => '98C100372N', 'after_bank' => '38889', 'after_cash' => '28161', 'tds' => '417'),
+            17 => array('associate' => '92A010001B', 'after_bank' => '165750', 'after_cash' => '89250', 'tds' => '15154'),
+            18 => array('associate' => '13C010002B', 'after_bank' => '54400', 'after_cash' => '13600', 'tds' => '473'),
+            19 => array('associate' => '18C010003B', 'after_bank' => '70000', 'after_cash' => '0', 'tds' => '647'),
+            20 => array('associate' => '19G010005B', 'after_bank' => '77000', 'after_cash' => '0', 'tds' => '927'),
+            21 => array('associate' => '11B010006B', 'after_bank' => '43200', 'after_cash' => '10800', 'tds' => '417'),
+            22 => array('associate' => '12G010012B', 'after_bank' => '76200', 'after_cash' => '50800', 'tds' => '892'),
+            23 => array('associate' => '17M010013B', 'after_bank' => '79200', 'after_cash' => '52800', 'tds' => '1677'),
+            24 => array('associate' => '18B010015B', 'after_bank' => '40000', 'after_cash' => '0', 'tds' => '417'),
+            25 => array('associate' => '18D010018B', 'after_bank' => '90000', 'after_cash' => '0', 'tds' => '1083'),
+            26 => array('associate' => '18D010019B', 'after_bank' => '55680', 'after_cash' => '40320', 'tds' => '417'),
+            27 => array('associate' => '18G075002L', 'after_bank' => '45000', 'after_cash' => '0', 'tds' => '417'),
+            28 => array('associate' => '18J090005M', 'after_bank' => '39500', 'after_cash' => '3000', 'tds' => '0'),
+            29 => array('associate' => '04G090006M', 'after_bank' => '40900', 'after_cash' => '2500', 'tds' => '418'),
+            30 => array('associate' => '97K090007M', 'after_bank' => '49800', 'after_cash' => '2500', 'tds' => '572'),
+            31 => array('associate' => '07K090008M', 'after_bank' => '41000', 'after_cash' => '2000', 'tds' => '417'),
+            32 => array('associate' => '11D025001D', 'after_bank' => '40800', 'after_cash' => '10200', 'tds' => '417'),
+            33 => array('associate' => '11J000086A', 'after_bank' => '50000', 'after_cash' => '35000', 'tds' => '587'),
+            34 => array('associate' => '16D101399N', 'after_bank' => '40000', 'after_cash' => '12000', 'tds' => '417'),
+            35 => array('associate' => '16D101407N', 'after_bank' => '45000', 'after_cash' => '5000', 'tds' => '417'),
+            36 => array('associate' => '18J101424N', 'after_bank' => '185000', 'after_cash' => '0', 'tds' => '19795'),
+            37 => array('associate' => '16M101437N', 'after_bank' => '32451', 'after_cash' => '26549', 'tds' => '0'),
+            38 => array('associate' => '16C101443N', 'after_bank' => '43200', 'after_cash' => '28800', 'tds' => '417'),
+            39 => array('associate' => '16C101447N', 'after_bank' => '50000', 'after_cash' => '32500', 'tds' => '590'),
+            40 => array('associate' => '16C101455N', 'after_bank' => '85500', 'after_cash' => '8000', 'tds' => '2750'),
+            41 => array('associate' => '17A101456N', 'after_bank' => '50000', 'after_cash' => '5000', 'tds' => '590'),
+            42 => array('associate' => '16A101464N', 'after_bank' => '40000', 'after_cash' => '10000', 'tds' => '417'),
+            43 => array('associate' => '16H101466N', 'after_bank' => '40600', 'after_cash' => '29400', 'tds' => '417'),
+            44 => array('associate' => '15L999900Q', 'after_bank' => '178750', 'after_cash' => '96250', 'tds' => '12260'),
+            45 => array('associate' => '15K999902Q', 'after_bank' => '70200', 'after_cash' => '46800', 'tds' => '582'),
+            46 => array('associate' => '16E999903Q', 'after_bank' => '81200', 'after_cash' => '58800', 'tds' => '1144'),
+            47 => array('associate' => '19E000134A', 'after_bank' => '117000', 'after_cash' => '78000', 'tds' => '5757'),
+            48 => array('associate' => '99L027005E', 'after_bank' => '54000', 'after_cash' => '0', 'tds' => '587'),
+            49 => array('associate' => '09C027010E', 'after_bank' => '68400', 'after_cash' => '45600', 'tds' => '1191'),
+            50 => array('associate' => '18H027011E', 'after_bank' => '49300', 'after_cash' => '35700', 'tds' => '536'),
+            51 => array('associate' => '10E027012E', 'after_bank' => '47500', 'after_cash' => '9000', 'tds' => '417'),
+            52 => array('associate' => '06D027013E', 'after_bank' => '80000', 'after_cash' => '18000', 'tds' => '1084'),
+            53 => array('associate' => '97K027020E', 'after_bank' => '44660', 'after_cash' => '32340', 'tds' => '417'),
+            54 => array('associate' => '97K027024E', 'after_bank' => '42500', 'after_cash' => '0', 'tds' => '417'),
+            55 => array('associate' => '97M027028E', 'after_bank' => '45600', 'after_cash' => '0', 'tds' => '417'),
+            56 => array('associate' => '98A027034E', 'after_bank' => '75000', 'after_cash' => '0', 'tds' => '1677'),
+            57 => array('associate' => '19B027035E', 'after_bank' => '45000', 'after_cash' => '19500', 'tds' => '417'),
+            58 => array('associate' => '17D045011I', 'after_bank' => '59000', 'after_cash' => '31000', 'tds' => '615'),
+            59 => array('associate' => '11D102129N', 'after_bank' => '111000', 'after_cash' => '74000', 'tds' => '5000'),
+            60 => array('associate' => '12J020012C', 'after_bank' => '40000', 'after_cash' => '6000', 'tds' => '417'),
+            61 => array('associate' => '13L020016C', 'after_bank' => '70000', 'after_cash' => '14000', 'tds' => '566'),
+            62 => array('associate' => '18A020018C', 'after_bank' => '53360', 'after_cash' => '38640', 'tds' => '459'),
+            63 => array('associate' => '12L020021C', 'after_bank' => '64800', 'after_cash' => '43200', 'tds' => '573'),
+            64 => array('associate' => '13D020022C', 'after_bank' => '50000', 'after_cash' => '21000', 'tds' => '417'),
+            65 => array('associate' => '10A102580N', 'after_bank' => '58175', 'after_cash' => '0', 'tds' => '417'),
+            66 => array('associate' => '13L102593N', 'after_bank' => '40600', 'after_cash' => '29400', 'tds' => '417'),
+            67 => array('associate' => '11D102607N', 'after_bank' => '84600', 'after_cash' => '56400', 'tds' => '1506'),
+            68 => array('associate' => '08K102664N', 'after_bank' => '133250', 'after_cash' => '71750', 'tds' => '8666'),
+            69 => array('associate' => '13E090013M', 'after_bank' => '40600', 'after_cash' => '29400', 'tds' => '417'),
+            70 => array('associate' => '18J065145K', 'after_bank' => '81000', 'after_cash' => '54000', 'tds' => '1456'),
+            71 => array('associate' => '19H500492O', 'after_bank' => '162500', 'after_cash' => '87500', 'tds' => '14360'),
+            72 => array('associate' => '12J500514O', 'after_bank' => '65000', 'after_cash' => '0', 'tds' => '529'),
+            73 => array('associate' => '10L010030B', 'after_bank' => '86000', 'after_cash' => '17000', 'tds' => '2811'),
+            74 => array('associate' => '15H025007D', 'after_bank' => '90000', 'after_cash' => '35000', 'tds' => '788'),
+            75 => array('associate' => '19A040004G', 'after_bank' => '50000', 'after_cash' => '27000', 'tds' => '587'),
+            76 => array('associate' => '14L500562O', 'after_bank' => '52200', 'after_cash' => '37800', 'tds' => '417'),
+            77 => array('associate' => '15B020024C', 'after_bank' => '54000', 'after_cash' => '0', 'tds' => '250'),
+            78 => array('associate' => '19K055025J', 'after_bank' => '99000', 'after_cash' => '66000', 'tds' => '3328'),
+            79 => array('associate' => '18M500578O', 'after_bank' => '50750', 'after_cash' => '36750', 'tds' => '587'),
+            80 => array('associate' => '18F104366N', 'after_bank' => '41470', 'after_cash' => '30030', 'tds' => '417'),
+            81 => array('associate' => '17K010035B', 'after_bank' => '40000', 'after_cash' => '10000', 'tds' => '417'),
+            82 => array('associate' => '15L010037B', 'after_bank' => '75000', 'after_cash' => '0', 'tds' => '941'),
+            83 => array('associate' => '19H010043B', 'after_bank' => '52000', 'after_cash' => '0', 'tds' => '417'),
+            84 => array('associate' => '15H010044B', 'after_bank' => '60000', 'after_cash' => '10000', 'tds' => '573'),
+            85 => array('associate' => '16K010045B', 'after_bank' => '81000', 'after_cash' => '54000', 'tds' => '1457'),
+            86 => array('associate' => '08E010046B', 'after_bank' => '100000', 'after_cash' => '52000', 'tds' => '3453'),
+            87 => array('associate' => '17M010051B', 'after_bank' => '57000', 'after_cash' => '10000', 'tds' => '477'),
+            88 => array('associate' => '18B075090L', 'after_bank' => '49500', 'after_cash' => '0', 'tds' => '550'),
+            89 => array('associate' => '17L075092L', 'after_bank' => '52865', 'after_cash' => '0', 'tds' => '577'),
+            90 => array('associate' => '10C075100L', 'after_bank' => '41000', 'after_cash' => '0', 'tds' => '417'),
+            91 => array('associate' => '08H075103L', 'after_bank' => '43200', 'after_cash' => '10800', 'tds' => '417'),
+            92 => array('associate' => '12G045019I', 'after_bank' => '40000', 'after_cash' => '24000', 'tds' => '417'),
+            93 => array('associate' => '17L045020I', 'after_bank' => '53000', 'after_cash' => '0', 'tds' => '469'),
+            94 => array('associate' => '12E055038J', 'after_bank' => '69000', 'after_cash' => '0', 'tds' => '515'),
+            95 => array('associate' => '18B055042J', 'after_bank' => '67500', 'after_cash' => '0', 'tds' => '438'),
+            96 => array('associate' => '17K010054B', 'after_bank' => '75000', 'after_cash' => '6000', 'tds' => '825'),
+            97 => array('associate' => '19J010055B', 'after_bank' => '70000', 'after_cash' => '15000', 'tds' => '1309'),
+            98 => array('associate' => '19M106378N', 'after_bank' => '70000', 'after_cash' => '38000', 'tds' => '1870'),
+            99 => array('associate' => '19M500859O', 'after_bank' => '44080', 'after_cash' => '31920', 'tds' => '417'),
+            100 => array('associate' => '20A020030C', 'after_bank' => '90000', 'after_cash' => '25000', 'tds' => '0'),
+            101 => array('associate' => '19A000443A', 'after_bank' => '60000', 'after_cash' => '40000', 'tds' => '705'),
+            102 => array('associate' => '20F025017D', 'after_bank' => '53000', 'after_cash' => '13000', 'tds' => '417'),
+            103 => array('associate' => '12M027043E', 'after_bank' => '45000', 'after_cash' => '0', 'tds' => '417'),
+            104 => array('associate' => '17E106740N', 'after_bank' => '75000', 'after_cash' => '37000', 'tds' => '1677'),
+            105 => array('associate' => '10H044006H', 'after_bank' => '66000', 'after_cash' => '44000', 'tds' => '1015'),
+            106 => array('associate' => '18C090029M', 'after_bank' => '73800', 'after_cash' => '49200', 'tds' => '1589'),
+            107 => array('associate' => '20F025018D', 'after_bank' => '120000', 'after_cash' => '80000', 'tds' => '6305'),
+            108 => array('associate' => '20C500941O', 'after_bank' => '50000', 'after_cash' => '24000', 'tds' => '587'),
+            109 => array('associate' => '19L500970O', 'after_bank' => '44660', 'after_cash' => '32340', 'tds' => '417'),
+            110 => array('associate' => '20B055046J', 'after_bank' => '66000', 'after_cash' => '0', 'tds' => '897'),
+            111 => array('associate' => '20L108097N', 'after_bank' => '38800', 'after_cash' => '9700', 'tds' => '0'),
+            112 => array('associate' => '20L108155N', 'after_bank' => '74000', 'after_cash' => '6000', 'tds' => '1604'),
+            113 => array('associate' => '20M027045E', 'after_bank' => '53000', 'after_cash' => '0', 'tds' => '495'),
+            114 => array('associate' => '20M055052J', 'after_bank' => '68050', 'after_cash' => '0', 'tds' => '754'),
+            115 => array('associate' => '21A501159O', 'after_bank' => '40000', 'after_cash' => '0', 'tds' => '417'),
+            116 => array('associate' => '20M109487N', 'after_bank' => '70800', 'after_cash' => '47200', 'tds' => '1015'),
+            117 => array('associate' => '21A700607P', 'after_bank' => '39200', 'after_cash' => '9800', 'tds' => '417'),
+            118 => array('associate' => '20H700609P', 'after_bank' => '45240', 'after_cash' => '32760', 'tds' => '417'),
+            119 => array('associate' => '20B055055J', 'after_bank' => '70000', 'after_cash' => '15000', 'tds' => '1309'),
+            120 => array('associate' => '93K501194O', 'after_bank' => '69000', 'after_cash' => '46000', 'tds' => '1236'),
+            121 => array('associate' => '10K000551A', 'after_bank' => '45820', 'after_cash' => '33180', 'tds' => '587'),
+            122 => array('associate' => '21B110415N', 'after_bank' => '45000', 'after_cash' => '30000', 'tds' => '417'),
+            123 => array('associate' => '21B501275O', 'after_bank' => '40800', 'after_cash' => '10200', 'tds' => '417'),
+            124 => array('associate' => '21B501276O', 'after_bank' => '39200', 'after_cash' => '9800', 'tds' => '417'),
+            125 => array('associate' => '21C055058J', 'after_bank' => '54000', 'after_cash' => '0', 'tds' => '451'),
+            126 => array('associate' => '21C010071B', 'after_bank' => '42400', 'after_cash' => '10600', 'tds' => '417'),
+            127 => array('associate' => '21C045050I', 'after_bank' => '52200', 'after_cash' => '34800', 'tds' => '749'),
+            128 => array('associate' => '21E020033C', 'after_bank' => '60000', 'after_cash' => '11000', 'tds' => '573'),
+            129 => array('associate' => '21F010078B', 'after_bank' => '80000', 'after_cash' => '22000', 'tds' => '2045'),
+            130 => array('associate' => '21F112975N', 'after_bank' => '55000', 'after_cash' => '0', 'tds' => '455'),
+            131 => array('associate' => '21F010082B', 'after_bank' => '43200', 'after_cash' => '10800', 'tds' => '417'),
+            132 => array('associate' => '21F035010F', 'after_bank' => '67860', 'after_cash' => '49140', 'tds' => '1152'),
+            133 => array('associate' => '21F040007G', 'after_bank' => '63000', 'after_cash' => '42000', 'tds' => '794'),
+            134 => array('associate' => '21H010084B', 'after_bank' => '65000', 'after_cash' => '0', 'tds' => '1283'),
+            135 => array('associate' => '21H115242N', 'after_bank' => '75000', 'after_cash' => '0', 'tds' => '1162'),
+            136 => array('associate' => '21H010085B', 'after_bank' => '90000', 'after_cash' => '60000', 'tds' => '2673'),
+            137 => array('associate' => '21K116444N', 'after_bank' => '42630', 'after_cash' => '30870', 'tds' => '417'),
+            138 => array('associate' => '21L055068J', 'after_bank' => '63000', 'after_cash' => '0', 'tds' => '455'),
+            139 => array('associate' => '22A117741N', 'after_bank' => '52200', 'after_cash' => '37800', 'tds' => '749'),
+            140 => array('associate' => '22C075211L', 'after_bank' => '50000', 'after_cash' => '35000', 'tds' => '535'),
+            141 => array('associate' => '22D055075J', 'after_bank' => '68000', 'after_cash' => '0', 'tds' => '823'),
+            142 => array('associate' => '22D025025D', 'after_bank' => '50000', 'after_cash' => '10000', 'tds' => '417'),
+            143 => array('associate' => '22F044008H', 'after_bank' => '80000', 'after_cash' => '50000', 'tds' => '1087'),
+            144 => array('associate' => '22F010095B', 'after_bank' => '55000', 'after_cash' => '0', 'tds' => '450'),
+            145 => array('associate' => '22G000729A', 'after_bank' => '45000', 'after_cash' => '30000', 'tds' => '417'),
+            146 => array('associate' => '22G010096B', 'after_bank' => '45000', 'after_cash' => '0', 'tds' => '417'),
+            147 => array('associate' => '22G055077J', 'after_bank' => '56000', 'after_cash' => '14000', 'tds' => '529'),
+            148 => array('associate' => '22G000733A', 'after_bank' => '45000', 'after_cash' => '30000', 'tds' => '417'),
+            149 => array('associate' => '22H010098B', 'after_bank' => '40000', 'after_cash' => '10000', 'tds' => '417'),
+            150 => array('associate' => '22H120288N', 'after_bank' => '44000', 'after_cash' => '11000', 'tds' => '417'),
+            151 => array('associate' => '22J120798N', 'after_bank' => '48000', 'after_cash' => '32000', 'tds' => '417'),
+            152 => array('associate' => '22J055080J', 'after_bank' => '65000', 'after_cash' => '0', 'tds' => '823'),
+            153 => array('associate' => '22J045066I', 'after_bank' => '54000', 'after_cash' => '36000', 'tds' => '507'),
+            154 => array('associate' => '22K065335K', 'after_bank' => '40600', 'after_cash' => '29400', 'tds' => '417'),
+            155 => array('associate' => '22K000773A', 'after_bank' => '75000', 'after_cash' => '50000', 'tds' => '1677'),
+            156 => array('associate' => '22K121738N', 'after_bank' => '51000', 'after_cash' => '34000', 'tds' => '661'),
+            157 => array('associate' => '22K121739N', 'after_bank' => '48000', 'after_cash' => '32000', 'tds' => '417'),
+            158 => array('associate' => '22K122046N', 'after_bank' => '120000', 'after_cash' => '80000', 'tds' => '6306'),
+            159 => array('associate' => '22L075248L', 'after_bank' => '54000', 'after_cash' => '36000', 'tds' => '417'),
+            160 => array('associate' => '22L000781A', 'after_bank' => '108000', 'after_cash' => '72000', 'tds' => '4461'),
+            161 => array('associate' => '22M010103B', 'after_bank' => '87000', 'after_cash' => '58000', 'tds' => '1818'),
+            162 => array('associate' => '23A045073I', 'after_bank' => '40000', 'after_cash' => '0', 'tds' => '417'),
+            163 => array('associate' => '23A055085J', 'after_bank' => '50400', 'after_cash' => '12600', 'tds' => '417'),
+            164 => array('associate' => '22M025035D', 'after_bank' => '52000', 'after_cash' => '13000', 'tds' => '417'),
+            165 => array('associate' => '22M025036D', 'after_bank' => '52000', 'after_cash' => '13000', 'tds' => '417'),
+        );
+        $d = [];
+        foreach ($data as $key => $value) {
+            // $d[] = [
+            //         'ben_as_id' => $value['associate'],
+            //         'ben_bank_amount' => $value['after_bank'],
+            //         'ben_cash_amount' => $value['after_cash'],
+            //         'ben_tds_amount' => $value['tds'],
+            //         'updated_by' => 41
+            //     ];
+            $d[$key] = DB::table('hr_benefits')
+                ->where('ben_as_id', $value['associate'])
+                ->update([
+                    'ben_bank_amount' => $value['after_bank'],
+                    'ben_cash_amount' => $value['after_cash'],
+                    'ben_tds_amount' => $value['tds'],
+                    'updated_by' => 41
+                ]);
+        }
+        dd($d);
     }
 
     public function incrementMarge()

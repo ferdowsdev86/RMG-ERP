@@ -140,7 +140,7 @@ class OrderService
                     // $insertCosting[] =$value;
                 }
             }
-            
+
             // if(count($insertCosting) > 0){
 
             //     $this->orderRepository->bomNcostStore($insertCosting);
@@ -161,7 +161,7 @@ class OrderService
         if(count($data) > 0){
             $updateOpCost = [];
             $insertOpCost = [];
-            
+
             foreach ($data as $key => $value) {
                 $vmes = $value['opr_name'];
                 $uom = '';
@@ -175,7 +175,7 @@ class OrderService
                     'uom' => $uom,
                     'unit_price' => $value['unit_price']
                 ];
-                
+
                 if(isset($value['order_op_id'])){
                     // update
                     $updateOpCost[] =
@@ -200,7 +200,7 @@ class OrderService
                 ->bulkup($updateOpCost);
             }
         }
-        
+
     }
 
     public function orderUpdateProcess($order, $type)
@@ -240,7 +240,7 @@ class OrderService
             $mail_notification_data['mail_subject'] = 'Buyer '.$buyer.' Order Costing Approval Notification - '.$order->order_code;
             $mail_notification_data['mail_body'] = 'This is to inform you that Order No.: <b>"'.$order->order_code.'"</b> of the buyer <b>'.$buyer.'</b> is
              pending for approval process. Please kindly click the below button to complete the approval process.';
-            
+
             $notified_users = [];
 
             // dd($mail_notification_data);
@@ -257,13 +257,13 @@ class OrderService
             }
             $approval['notified_id'] = implode(",",$notified_users);
             MrCommonApproval::insertOrIgnore($approval);
-            
+
             Cache::forget('typewise_approval_count');
         }else{
             $order->update(['costing_status' => 1]);
         }
         $this->orderRepository->tnaCostingStore($order->order_id);
-        
+
     }
 
     public function removeStlCosting($orderId)
@@ -353,7 +353,7 @@ class OrderService
                     ]
                 );
             }
-            
+
             $mr_order_bom_other_costing = DB::table('mr_order_bom_other_costing')->where('mr_order_entry_order_id', $order->order_id)->first();
             DB::table('mr_po_bom_other_costing')
             ->updateOrInsert(

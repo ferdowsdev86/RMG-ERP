@@ -799,7 +799,7 @@
             getArticle: [],
             getUom: [],
             cone_requ:0,
-            getThreadBrand: ['Astra', 'Dual Duty', 'Epic', 'PPC'],
+            getThreadBrand: [],
             getTerms: ['FOB', 'C&F', 'EXW'],
             availColumn: {
             	'fob': false,
@@ -850,6 +850,7 @@
               	})
               	.then(response => {
               		// console.log(response.data);
+              		this.getThreadBrand = this.data.getThreadBrand;
                   	if(response.data.type === 'success'){
                   		// this.datas = response.data.value;
                   		this.fields.fabric_bom = response.data.value.fabrics;

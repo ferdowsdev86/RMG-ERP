@@ -87,6 +87,9 @@
             <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Teeth Color</th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Puller Color</th>
             @endif
+            @if ($buyer_id == 68)
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">PC Nine</th>
+            @endif
             <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Size</th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Measurement <br> (in {{$zipper_uom}})</th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Booking qty<br> (in Piece)</th>
@@ -134,6 +137,11 @@
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{$clr->teeth_color??''}} <br>{{$clr->teeth_color_reference??''}}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{$clr->puller_color??''}} <br> {{$clr->puller_color_reference??''}}</td>
                 @endif
+                @if($buyer_id == 68)
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;">
+                    {{$details->pc_nine}}
+                </td>
+                @endif
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->size_name }}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->size_length??'' }}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->booking_qty??0 }}</td>
@@ -152,7 +160,11 @@
         @endforeach
 
         <tr class="font-bold text-center">
+             @if ($buyer_id == 68)
+            <td colspan="9" class="text-right" style="font-weight: bold; font-size:11px;border:1px solid black;">Total</td>
+             @else
             <td colspan="8" class="text-right" style="font-weight: bold; font-size:11px;border:1px solid black;">Total</td>
+             @endif
             <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $totalBooking }}</td>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>

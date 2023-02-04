@@ -109,6 +109,9 @@
 
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="12">Size/Width</th>
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Color</th>
+                @if ($buyer_id == 68) 
+                <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">PC Nine</th>
+                @endif
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="20">
                     Booking qty<br />
                     (in {{ $bookingDetails[0]->uom??'' }})
@@ -118,7 +121,6 @@
                 @endif
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Trade Term</th>
             </tr>
-
             @foreach ($bookingDetails as $booking )
 
             <tr class="text-center">
@@ -176,8 +178,10 @@
                         @endif
                     @endif
                     
-                </td>  
-
+                </td> 
+                @if ($buyer_id == 68) 
+                <td style="font-size: 11px; border: 1px solid black;">{{$booking->pc_nine}}</td>
+                @endif 
                 <td style="font-size: 11px; border: 1px solid black;">
                     @if ($booking->qty != '') {{ $booking->qty??0 }} @else {{ $booking->booking_qty??0 }} @endif
                 </td>
@@ -192,7 +196,18 @@
             @endforeach
 
             <tr class="font-bold text-center">
-            <td @if ($buyer_id == 47) colspan="7" @else colspan="14" @endif class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Total</b></td>
+            <td
+             @if ($buyer_id == 47) 
+            colspan="7" 
+            @else colspan="14" 
+            @endif 
+             @if ($buyer_id == 68) 
+            colspan="8" 
+            @else colspan="15" 
+            @endif 
+            
+            class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;">
+            <b>Total</b></td>
                 @if(count($getDetails) > 0)
                 <td style="font-size: 11px; border: 1px solid black;">{{$totalBookingDetails}}</td>
                 @else
@@ -205,7 +220,7 @@
 
             <tr class="font-bold text-center">
                 <td colspan="4" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Remarks:</b></td>
-                <td colspan="13" style="font-size: 11px; border: 1px solid black;">{{$bookingMaster[0]->remarks}}</td>
+                <td colspan="14" style="font-size: 11px; border: 1px solid black;">{{$bookingMaster[0]->remarks}}</td>
             </tr>
         </table>
     </body>

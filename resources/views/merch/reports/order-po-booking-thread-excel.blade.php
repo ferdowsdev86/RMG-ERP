@@ -112,7 +112,8 @@
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Trade Term</th>
             </tr>
 
-            @foreach ($bookingDetails as $booking ) @if(count($getDetails) > 0) 
+            @foreach ($bookingDetails as $booking )
+            @if(count($getDetails) > 0) 
             @foreach ($getDetails as $colorWise) 
             @foreach($colorWise->colors as $colors) 
             @foreach ($colors->shades as $details)
@@ -136,15 +137,13 @@
                     @endif
                 </td>
                 @endif
-                @if ($buyer_id == 68) 
-                @if ($loop->parent->index == 0 && $loop->index == 0)
+               
+                @if ($buyer_id == 68 && $loop->parent->index == 0 && $loop->index == 0)
                 <td style="font-size: 11px; border: 1px solid black;" rowspan="{{$colorWise->colorRowSpan}}">
-                    @if ($buyer_id == 68) 
                     {{$details->pc_nine}} <br />
-                    @endif
                 </td>
                 @endif
-                @endif
+               
                 @if ($loop->index == 0)
                 <td rowspan="{{$colors->shadeRowSpan}}">{{ $getShade[$details->shade_id]->shade_name??'' }}</td>
                 @endif
@@ -175,8 +174,16 @@
             </tr>
             <tr></tr>
             <tr class="font-bold text-center">
-                <td colspan="2" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Remarks:</b></td>
-                <td colspan="14" style="font-size: 11px; border: 1px solid black;">{{$bookingMaster[0]->remarks}}</td>
+            @if ($buyer_id == 68) 
+             <td colspan="2" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Remarks:</b></td>
+             <td colspan="14" style="font-size: 11px; border: 1px solid black;">{{$bookingMaster[0]->remarks}}</td>
+           
+            @else 
+             <td colspan="2" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Remarks:</b></td>
+             <td colspan="13" style="font-size: 11px; border: 1px solid black;">{{$bookingMaster[0]->remarks}}</td>
+           
+            @endif 
+               
             </tr>
         </table>
     </body>

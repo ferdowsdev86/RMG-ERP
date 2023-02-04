@@ -12,6 +12,7 @@ use App\Models\Merch\CostTemplate;
 use App\Models\Merch\CostTemplateCosting;
 use App\Models\Merch\CostTemplateOpr;
 use App\Models\Merch\CostTemplateSummary;
+use App\Models\Merch\MrThreadBrand;
 use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\OperationCost;
 use App\Models\Merch\SampleStyle;
@@ -77,6 +78,7 @@ class StyleCostingController extends Controller
                 ->whereIn('sup_id', $trimsSupplier)
                 ->where('status', 1)
                 ->get();
+            $data['getThreadBrand'] = MrThreadBrand::orderBy('id', 'desc')->pluck('name')->toArray();
 
             return view('merch.style_costing.create', compact('data', 'input'));
         } catch (\Exception $e) {

@@ -22291,7 +22291,8 @@ __webpack_require__.r(__webpack_exports__);
         week: "",
         from_date: "",
         to_date: "",
-        request_status: ''
+        request_status: '',
+        sent_date: ""
       },
       pagination: {
         current_page: 1
@@ -22345,7 +22346,8 @@ __webpack_require__.r(__webpack_exports__);
         date_type: "week",
         week: "",
         from_date: "",
-        to_date: ""
+        to_date: "",
+        sent_date: ""
       };
       this.tableData = [];
       this.inputField.po_id = [];
@@ -51549,7 +51551,7 @@ __webpack_require__.r(__webpack_exports__);
       getArticle: [],
       getUom: [],
       cone_requ: 0,
-      getThreadBrand: ['Astra', 'Dual Duty', 'Epic', 'PPC'],
+      getThreadBrand: [],
       getTerms: ['FOB', 'C&F', 'EXW'],
       availColumn: {
         'fob': false,
@@ -51602,6 +51604,7 @@ __webpack_require__.r(__webpack_exports__);
     orderCostingPreview: function orderCostingPreview() {
       var _this = this;
 
+      this.getThreadBrand = this.data.getThreadBrand;
       var showUrl = this.url + '/merch/order-costing-by-single-order';
       axios.get(showUrl, {
         params: {
@@ -58504,7 +58507,7 @@ __webpack_require__.r(__webpack_exports__);
       getArticle: [],
       getUom: [],
       cone_requ: 0,
-      getThreadBrand: ['Astra', 'Dual Duty', 'Epic', 'PPC'],
+      getThreadBrand: [],
       getTerms: ['FOB', 'C&F', 'EXW'],
       availColumn: {
         'fob': false,
@@ -58553,6 +58556,8 @@ __webpack_require__.r(__webpack_exports__);
         }
       }).then(function (response) {
         // console.log(response.data);
+        _this.getThreadBrand = _this.data.getThreadBrand;
+
         if (response.data.type === 'success') {
           // this.datas = response.data.value;
           _this.fields.fabric_bom = response.data.value.fabrics;
@@ -67832,6 +67837,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_2__["default"].prototype.push = function pus
     this.fields.getUom = this.data.getUom;
     this.fields.getFabricSupplier = this.data.getFabricSupplier;
     this.fields.getTrimsSupplier = this.data.getTrimsSupplier;
+    this.fields.getThreadBrand = this.data.getThreadBrand;
 
     if (this.attributes.type_id !== undefined && this.attributes.type_id !== '') {
       this.setInfo();
@@ -67911,7 +67917,7 @@ __webpack_require__.r(__webpack_exports__);
       getSupplier: [],
       getArticle: [],
       getUom: [],
-      getThreadBrand: ['Astra', 'Dual Duty', 'Epic', 'PPC'],
+      getThreadBrand: [],
       getTerms: ['FOB', 'C&F', 'EXW'],
       availColumn: {
         'fob': false,
@@ -67989,6 +67995,8 @@ __webpack_require__.r(__webpack_exports__);
         }
       }).then(function (response) {
         // console.log(response.data);
+        _this.getThreadBrand = _this.params.getThreadBrand;
+
         if (response.data.type === 'success') {
           // this.datas = response.data.value;
           _this.fields.fabric_bom = response.data.value.fabrics; // this.fields.fabric_bom.push(this.items);
@@ -131222,8 +131230,40 @@ var render = function render() {
     attrs: {
       "for": "country_id"
     }
-  }, [_vm._v("Country")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-6"
+  }, [_vm._v("Country")])], 1)]), _c("div", {
+    staticClass: "col-md-3 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.query.sent_date,
+      expression: "query.sent_date"
+    }],
+    staticClass: "report_date datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "sent_date",
+      placeholder: "Y-m-d",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.query.sent_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.query, "sent_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "sent_date"
+    }
+  }, [_vm._v("Sent Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3"
   }, [_c("div", {
     staticClass: "form-group m-0 text-center pull-right"
   }, [_c("button", {
@@ -274711,7 +274751,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.selvedge_center_shading_roll_check
@@ -274740,7 +274780,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.selvedge_center_shading_defective_roll
@@ -274821,7 +274861,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.running_shading_roll_check
@@ -274849,7 +274889,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.running_shading_defective_roll
@@ -274930,7 +274970,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.print_check_bowing_roll_check
@@ -274958,7 +274998,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.print_check_bowing_defective_roll
@@ -275039,7 +275079,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.selvedge_wavy_roll_check
@@ -275067,7 +275107,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.selvedge_wavy_defective_roll
@@ -276344,7 +276384,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.fab_weight
@@ -276407,7 +276447,7 @@ var render = function render() {
       }],
       staticClass: "form-control",
       attrs: {
-        type: "text"
+        type: "number"
       },
       domProps: {
         value: rollData.declaration_weight
@@ -276432,7 +276472,7 @@ var render = function render() {
       }],
       staticClass: "form-control",
       attrs: {
-        type: "text"
+        type: "number"
       },
       domProps: {
         value: rollData.physical_weight
@@ -276461,7 +276501,7 @@ var render = function render() {
       }],
       staticClass: "form-control",
       attrs: {
-        type: "text",
+        type: "number",
         readonly: ""
       },
       domProps: {

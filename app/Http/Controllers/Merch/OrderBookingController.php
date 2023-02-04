@@ -1563,12 +1563,7 @@ class OrderBookingController extends Controller
 
             // ->groupBy('po_id', true);
 
-            $getTexCount = DB::table('mr_tex_count')
-                ->select('id', 'supplier_id', 'tex_name', 'length', 'price', DB::raw("'' as brand"),
-                    DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
-                    DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"))
-                ->get()
-                ->groupBy('supplier_id', true);
+
             $size_measurements = DB::table('mr_size_measurements')->orderByDesc('id')->get();
 
             $booking_supplier_id = json_decode(json_encode($request->booking_supplier_id), FALSE);
@@ -1579,7 +1574,6 @@ class OrderBookingController extends Controller
                 ->leftJoin('mr_supplier_shades as ss', 'bd.shade_id', 'ss.id')
                 ->where('ss.supplier_id', $booking_supplier_id)
                 ->orderBy('bd.id', 'asc')->get();
-
 
 
             $color_shades_texes = DB::table('thread_tex_consumption_child as bd')
@@ -1643,9 +1637,10 @@ class OrderBookingController extends Controller
             // dd($byrItems);
             $data = collect($itemDetails)->groupBy('item_group', true)
                 ->map(function ($s) use (
-                    $purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount, $size_measurements, $booking_supplier_id, $booking_buyer_id,
+                    $purchaseOrder, $poSizes, $getSize, $getColor, $size_measurements, $booking_supplier_id, $booking_buyer_id,
                     $bookCategory, $styleColor, $byrItems, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades
                 ) {
+
 
                     $b = (object)[];
                     $x = array_values($s->toArray());
@@ -1658,7 +1653,16 @@ class OrderBookingController extends Controller
                     } else if ($b->uom == 'Yard' && $booking_buyer_id == '68') {
                         $b->precost_req_qty = floor($b->precost_req_qty);
                     }
+                    $getTexCount = (object)[];
+
                     if (in_array($b->item_name, ['Thread', 'D-core'])) {
+                        $tex_type = $b->thread_brand == "D-core"  ? 'D-core' : 'Thread';
+                        $getTexCount = DB::table('mr_tex_count')
+                            ->select('id', 'supplier_id', 'tex_name', 'length', 'price', 'tex_type', DB::raw("'' as brand"),
+                                DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
+                                DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"))
+                            ->where('tex_type', $tex_type)->get()->groupBy('supplier_id', true);
+
                         $mr_costing_booking = MrBooking::where(['mr_order_bom_costing_booking_id' => $s->first()->id, 'booking_status' => 3]);
                         if ($mr_costing_booking->count()) {
                             $qty = $mr_costing_booking->first()->qty;
@@ -1890,8 +1894,9 @@ class OrderBookingController extends Controller
                                                                 ->where(['crl_id' => $clr_id, 'shade_id' => $shade, 'tex_id' => $tx->id])
                                                                 ->orderBy('id', 'asc')->first();
                                                         }
-                                                        $t_e_x->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
-                                                        $t_e_x->brand = $tex ? $tex->brand : '';
+//                                                        $t_e_x->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
+                                                        $t_e_x->price = $tx->price;
+                                                        $t_e_x->brand = $bd->thread_brand == 'D-core' ? 'D-CORE' : ($tex ? $tex->brand : '');
                                                         $t_e_x->unit_consumption = $tex ? $tex->unit_consumption : 0;
                                                         $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
 
@@ -1922,15 +1927,15 @@ class OrderBookingController extends Controller
 
                                             }
 
-                                        }
-                                        else {
+                                        } else {
                                             $cs->shades[] = [
                                                 'shade_id' => '',
                                                 'remarks' => '',
-                                                'tex' => collect($getTexCount[$supplier_id])->map(function ($tx) use ($bd) {
-                                                    $tx->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
-                                                    return $tx;
-                                                }),
+//                                                'tex' => collect($getTexCount[$supplier_id])->map(function ($tx) use ($bd) {
+//                                                    $tx->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
+//                                                    return $tx;
+//                                                }),
+                                                'tex' => $getTexCount[$supplier_id],
                                                 'total_price' => 0,
                                                 'total_booking_qty' => 0,
                                                 'total_value' => 0,
@@ -1962,11 +1967,12 @@ class OrderBookingController extends Controller
                                                                 ->where('type', 2);
                                                         }
                                                         // $tex  = collect($color_shades_texes)->where('clr_id',$clr_id)->where('shade_id',$shade)->where('tex_id',$tx->id)->where('type',2);
-                                                        $t_e_x->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
+//                                                        $t_e_x->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
+                                                        $t_e_x->price = $tx->price;
                                                         $tex = $tex ? $tex->first() : [];
 
 
-                                                        $t_e_x->brand = $tex ? $tex->brand : '';
+                                                        $t_e_x->brand = $bd->thread_brand == 'D-core' ? 'D-CORE' : ($tex ? $tex->brand : '');
                                                         $t_e_x->unit_consumption = $tex ? $tex->unit_consumption : 0;
                                                         $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
 
@@ -1992,25 +1998,22 @@ class OrderBookingController extends Controller
                                                 }
                                             }
 
-                                        }
-                                        else {
+                                        } else {
 
                                             $cs->additional_shades[] = [
                                                 'shade_id' => '',
                                                 'remarks' => '',
-                                                'tex' => collect($getTexCount[$supplier_id])->map(function ($tx) use ($bd) {
-                                                    $tx->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
-                                                    return $tx;
-                                                }),
+//                                                'tex' => collect($getTexCount[$supplier_id])->map(function ($tx) use ($bd) {
+//                                                    $tx->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
+//                                                    return $tx;
+//                                                }),
+                                                'tex' => $getTexCount[$supplier_id],
                                                 'total_price' => 0,
                                                 'total_booking_qty' => 0,
                                                 'total_value' => 0,
                                             ];
                                         }
-                                    }
-
-
-                                    else {
+                                    } else {
                                         if (count($shades) > 0) {
 
                                             $cs->shades = [];
@@ -2031,8 +2034,9 @@ class OrderBookingController extends Controller
                                                                 ->where(['crl_id' => $clr_id, 'shade_id' => $shade, 'tex_id' => $tx->id])
                                                                 ->orderBy('id', 'asc')->first();
                                                         }
-                                                        $t_e_x->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
-                                                        $t_e_x->brand = $tex ? $tex->brand : '';
+//                                                        $t_e_x->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
+                                                        $t_e_x->price = $tx->price;
+                                                        $t_e_x->brand = $bd->thread_brand == 'D-core' ? 'D-CORE' : ($tex ? $tex->brand : '');
                                                         $t_e_x->unit_consumption = $tex ? $tex->unit_consumption : 0;
                                                         $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
 
@@ -2066,16 +2070,16 @@ class OrderBookingController extends Controller
 
                                             }
 
-                                        }
-                                        else {
+                                        } else {
 
                                             $cs->shades[] = [
                                                 'shade_id' => '',
                                                 'remarks' => '',
-                                                'tex' => collect($getTexCount[$supplier_id])->map(function ($tx) use ($bd) {
-                                                    $tx->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
-                                                    return $tx;
-                                                }),
+//                                                'tex' => collect($getTexCount[$supplier_id])->map(function ($tx) use ($bd) {
+//                                                    $tx->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
+//                                                    return $tx;
+//                                                }),
+                                                'tex' => $getTexCount[$supplier_id],
                                                 'total_price' => 0,
                                                 'total_booking_qty' => 0,
                                                 'total_value' => 0,
@@ -2098,8 +2102,9 @@ class OrderBookingController extends Controller
                                                         $tex = collect($color_shades_texes)->where('clr_id', $clr_id)->where('shade_id', $shade)->where('tex_id', $tx->id)->where('type', 2);
                                                         $tex = $tex ? $tex->first() : [];
 
-                                                        $t_e_x->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
-                                                        $t_e_x->brand = $tex ? $tex->brand : '';
+//                                                        $t_e_x->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
+                                                        $t_e_x->price = $tx->price;
+                                                        $t_e_x->brand = $bd->thread_brand == 'D-core' ? 'D-CORE' : ($tex ? $tex->brand : '');
                                                         $t_e_x->unit_consumption = $tex ? $tex->unit_consumption : 0;
                                                         $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
 
@@ -2125,16 +2130,16 @@ class OrderBookingController extends Controller
                                                 }
                                             }
 
-                                        }
-                                        else {
+                                        } else {
 
                                             $cs->additional_shades[] = [
                                                 'shade_id' => '',
                                                 'remarks' => '',
-                                                'tex' => collect($getTexCount[$supplier_id])->map(function ($tx) use ($bd) {
-                                                    $tx->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
-                                                    return $tx;
-                                                }),
+//                                                'tex' => collect($getTexCount[$supplier_id])->map(function ($tx) use ($bd) {
+//                                                    $tx->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
+//                                                    return $tx;
+//                                                }),
+                                                'tex' => $getTexCount[$supplier_id],
                                                 'total_price' => 0,
                                                 'total_booking_qty' => 0,
                                                 'total_value' => 0,

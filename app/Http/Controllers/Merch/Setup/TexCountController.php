@@ -7,42 +7,29 @@ use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
 use App\Models\Merch\TexCount;
 use App\Models\Merch\Buyer;
-use Validator,DB;
+use Validator, DB;
 
 class TexCountController extends Controller
 {
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\View\View
      */
     public function index()
     {
-        $data['texCount'] = TexCount::with('supplier','buyer')->orderBy('id', 'desc')->get();
+        $data['texCount'] = TexCount::with('supplier', 'buyer')->orderBy('id', 'desc')->get();
         $data['supplier'] = Supplier::get();
         $data['buyer'] = Buyer::get();
-        return view('merch.setup.tex_count',compact('data'));
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
+        return view('merch.setup.tex_count', compact('data'));
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
     {
-        $input = $request->all();
         $data['status'] = false;
 
         $validator = Validator::make($request->all(), [
@@ -51,8 +38,9 @@ class TexCountController extends Controller
             "length" => "required",
             "price" => "required",
             "b_id" => "required",
-            "dcore_price" => "required",
-        
+//            "dcore_price" => "required",
+            "tex_type" => "required",
+
         ]);
 
         if ($validator->fails()) {
@@ -60,10 +48,8 @@ class TexCountController extends Controller
                 $data["message"][] = $message;
             }
             return $data;
-        }
-        else{
-            if(DB::table('mr_tex_count')->where([['supplier_id',$request->supplier_id],['tex_name',$request->tex_name],['b_id',$request->b_id]])->exists())
-            {
+        } else {
+            if (DB::table('mr_tex_count')->where([['supplier_id', $request->supplier_id], ['tex_name', $request->tex_name], ['b_id', $request->b_id],['tex_type',$request->tex_type]])->exists()) {
                 $data["message"] = "This record already used!";
                 return $data;
             }
@@ -73,15 +59,15 @@ class TexCountController extends Controller
         try {
 
             $textCount = TexCount::create(collect($request->all())->merge([
-                'created_at' => date('Y-m-d H:i:s'),
-                'created_by'=>auth()->user()->id
+                'created_at' => now(),
+                'created_by' => auth()->id()
             ])->all());
-           
+
             $data['status'] = true;
             $data['message'] = 'Data Saved Successfully';
 
-          
-            $data["value"] = TexCount::with('supplier','buyer')->findOrFail($textCount->id);
+
+            $data["value"] = TexCount::with('supplier', 'buyer')->findOrFail($textCount->id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -90,33 +76,12 @@ class TexCountController extends Controller
         return response()->json($data);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
+     * @param \Illuminate\Http\Request $request
+     * @param int $id
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
@@ -131,7 +96,8 @@ class TexCountController extends Controller
             "length" => "required",
             "price" => "required",
             "b_id" => "required",
-            "dcore_price" => "required",
+            "tex_type" => "required",
+//            "dcore_price" => "required",
         ]);
 
         if ($validator->fails()) {
@@ -139,40 +105,38 @@ class TexCountController extends Controller
                 $data["message"][] = $message;
             }
             return $data;
-        }
-        else{
-            if(DB::table('mr_tex_count')->where([['b_id',$request->b_id],['dcore_price',$request->dcore_price],['tex_name',$request->tex_name],['supplier_id',$request->supplier_id],['id','<>',$id]])->exists())
-            {
+        } else {
+            if (DB::table('mr_tex_count')->where([['b_id', $request->b_id], ['tex_name', $request->tex_name], ['supplier_id', $request->supplier_id],['tex_type',$request->tex_type], ['id', '<>', $id]])->exists()) {
                 $data["message"] = "This record already used!";
                 return $data;
             }
         }
 
-      
+
         DB::beginTransaction();
         try {
 
             $textCount = TexCount::find($id);
-            $textCount->update(collect($request->all())->except(['id','index'])->merge([
-                'updated_by'=>auth()->user()->id
+            $textCount->update(collect($request->all())->except(['id', 'index'])->merge([
+                'updated_by' => auth()->id()
             ])->all());
 
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
-            $data["value"] = TexCount::with('supplier','buyer')->findOrFail($id);
+            $data["value"] = TexCount::with('supplier', 'buyer')->findOrFail($id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
-       
+
     }
 
     /**
      * Remove the specified resource from storage.
      *
-     * @param  int  $id
+     * @param int $id
      * @return \Illuminate\Http\Response
      */
     public function destroy($id)

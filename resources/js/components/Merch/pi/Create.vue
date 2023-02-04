@@ -47,7 +47,7 @@
                         </div>
 
                         <div v-else class="item_section">
-                            <div v-if="singleBom.length && (singleBom[0].item_name === 'Thread' || singleBom[0].item_name === 'D-core')">
+                            <div v-if="singleBom.length && (singleBom[0].item_name === 'Thread' || singleBom[0].item_name === 'D-CORE')">
                                 <div class="panel panel-info border-panel">
                                     <div class="panel-body">
                                         <ThreadComponent :singleBoms="singleBom" :shades="shades"
@@ -179,7 +179,7 @@ export default {
                         this.uom = response.data.uom;
                         this.suppliers = response.data.suppliers;
                         if (response.data.summary.item.length) {
-                            if (response.data.summary.item[0].item_name === 'Thread' || response.data.summary.item[0].item_name === 'D-core') {
+                            if (response.data.summary.item[0].item_name === 'Thread' || response.data.summary.item[0].item_name === 'D-CORE') {
                                 this.editIndex = response.data.summary.item_key;
                                 this.shades = response.data.shades;
                                 this.thread_brands = response.data.thread_brands;

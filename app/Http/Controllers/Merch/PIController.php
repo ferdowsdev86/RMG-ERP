@@ -266,7 +266,7 @@ class PIController extends Controller
                         return $color;
 
                     })->values();
-                }elseif ($q->item_name == 'Thread' || $q->item_name == 'D-core') {
+                }elseif ($q->item_name == 'Thread' || $q->item_name == 'D-CORE') {
                     $details = collect([]);
 
                     $size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];

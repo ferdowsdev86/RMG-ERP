@@ -991,8 +991,8 @@ export default {
                 let total_garments_qty = 0;
                 Object.values(singleBom.orderDetails[index].orderPo).forEach((po) => {
                     if (po.checked) {
-                        if (parseFloat(po.qty) > 0 && po.color_name) {
-                            total_garments_qty += parseFloat(po.qty);
+                        if ( parseInt(po.qty) > 0 && po.color_name) {
+                            total_garments_qty +=  parseInt(po.qty);
                         }
                         Object.values(po.shades).forEach((shade) => {
                             let shade_total_value = 0;
@@ -1006,7 +1006,7 @@ export default {
                                 //     }
                                 // }
                                 if (parseFloat(tex.req_qty) > 0) {
-                                    total_booking_qty += parseFloat(tex.req_qty);
+                                    total_booking_qty += parseInt(tex.req_qty);
                                 } else {
                                     total_booking_qty += 0;
                                 }

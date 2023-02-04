@@ -333,6 +333,7 @@ export default {
         },
         refreshTable() {
             this.options.request.search = "";
+            this.options.request.per_page = 30;
             for (let keyIndex in this.options.filter) {
                 if (this.options.filter.hasOwnProperty(keyIndex)) {
                     if (keyIndex === 'status') {

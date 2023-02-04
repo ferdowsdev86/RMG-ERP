@@ -27,6 +27,11 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::group(['prefix' => 'challan_received'], function () {
         Route::resource('/', ChallanReceivedController::class);
         Route::get('/list', 'ChallanReceivedController@list');
+
+        Route::get('/export-CSV', 'ChallanReceivedController@exportCSV');
+        Route::get('/export-Excel', 'ChallanReceivedController@exportExcel');
+        Route::get('/export-PDF', 'ChallanReceivedController@exportPDF');
+        Route::get('/export-Print', 'ChallanReceivedController@exportPrint');
     });
 
     Route::group(['prefix' => 'initial_inventory'], function () {

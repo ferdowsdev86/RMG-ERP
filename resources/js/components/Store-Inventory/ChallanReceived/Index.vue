@@ -8,7 +8,6 @@
             </div>
         </div>
         <slip_print :data="slip_data" v-if="printDialog" class="slippart" style="display:none;"></slip_print>
-
     </div>
 </template>
 <script>
@@ -112,14 +111,15 @@ export default {
                         type: 'text',
                         key: 'sup_name',
                         isVisible: true,
-                        orderable:false,
+                        orderable:true,
                     },
                     {
                         title: 'Status',
-                        type: 'text',
+                        type: 'component',
                         key: 'inspection_result',
                         isVisible: true,
-                        orderable:true
+                        orderable:true,
+                        componentName: 'challan-receive-status'
                     },
                     {
                         title: 'Receipt',
@@ -129,14 +129,6 @@ export default {
                         rowValues: true,
                         componentName: 'challan-receive-print-slip'
                     },
-                    // {
-                    //     title: 'Action',
-                    //     type: 'action',
-                    //     key: 'actions',
-                    //     isVisible: true,
-                    //     orderable:false,
-                    //     componentName: 'action-button'
-                    // }
                 ],
                 meta: {},
                 links: {},
@@ -147,19 +139,13 @@ export default {
                     orderDir: ""
                 },
                 exports: {
-                    csv: '/export-csv',
-                    excel: '/export-excel',
-                    pdf: '/export-pdf',
-                    print: '/export-print',
+                    csv: '/store_inventory/challan_received/export-CSV',
+                    excel: '/store_inventory/challan_received/export-Excel',
+                    pdf: '/store_inventory/challan_received/export-PDF',
+                    print: '/store_inventory/challan_received/export-Print',
                 },
                 filter:{
-                    department_id:'',
-                    designation_id:'',
-                    section_id:'',
-                    line_id:'',
-                    name:'',
-                    contact:'',
-                    status: 1,
+                    name: ''
                 },
             },
         };

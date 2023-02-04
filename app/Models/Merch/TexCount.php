@@ -19,7 +19,7 @@ class TexCount extends Model
         'created_at', 'updated_at','deleted_at'
     ];
 
-    protected static $logAttributes = ['supplier_id','tex_name','length', 'price'];
+    protected static $logAttributes = ['supplier_id','tex_name','length', 'price','tex_type'];
     protected static $logName = 'mr_tex_count';
     protected static $logOnlyDirty = true;
 

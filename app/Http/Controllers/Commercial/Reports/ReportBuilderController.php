@@ -2444,26 +2444,26 @@ class ReportBuilderController extends Controller
                        "po_delivery_date"=> $po->po_delivery_date,
                        "expected_date"=> $po->expected_date,
                        "colors" => collect($p)->map(function($c) use ($oracleDB){
-                            if($c->erp_id)
-                            {
+                            // if($c->erp_id)
+                            // {
                                 if($c->color_code){
                                     return (object)[
                                         "color_code" => $c->color_code,
                                         "color_qty" => $c->color_qty,
                                     ];
                                 }
-                            }else{
-                                
-                                $order_color = "";
-                                if($c->auto_code && $c->color_code)
-                                {
-                                    $order_color = $oracleDB->table('color_info')->where([['auto_code',$c->auto_code],['color_code',$c->color_code]])->value('color_name');
-                                }
-                                return (object)[
-                                    "color_code" => $order_color,
-                                    "color_qty" => $c->color_qty,
-                                ];
-                            }
+                            // }else{
+
+                            //     $order_color = "";
+                            //     if($c->auto_code && $c->color_code)
+                            //     {
+                            //         $order_color = $oracleDB->table('color_info')->where([['auto_code',$c->auto_code],['color_code',$c->color_code]])->value('color_name');
+                            //     }
+                            //     return (object)[
+                            //         "color_code" => $order_color,
+                            //         "color_qty" => $c->color_qty,
+                            //     ];
+                            // }
 
                        })->filter()->values()->all()
                     ];

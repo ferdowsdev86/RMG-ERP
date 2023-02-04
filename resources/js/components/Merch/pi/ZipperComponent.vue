@@ -4,7 +4,8 @@
             <div class="col-xs-12 col-sm-2">
                 <div class="form-group has-float-label has-required">
                     <input type="text" class="form-control" id="pi-no"
-                           placeholder="Enter PI Number..." v-model="inputs.pi_no" required
+                           @keydown.space.prevent
+                           placeholder="Enter PI Number..." v-model.trim="inputs.pi_no" required
                            autocomplete="off"/>
                     <label for="pi-no">PI No.</label>
                 </div>
@@ -217,15 +218,28 @@
                                            v-model="data.pi_unit_consumption"
                                            @input="zipperBookingConsumption(data,data.qty,orderDeta,singleBom,d)">
                                 </td>
-                                <td style="padding-top: 15px;" :class="data.pi_price === true ? 'table-danger' : 'table-warning'" >
-                                    <input type="text" step="any" class="form-control cursor-pointer text-right bg-white" v-model="data.pi_price" @input="zipperBookingPrice(data,orderDeta,singleBom,d)">
+                                <td style="padding-top: 15px;"
+                                    :class="data.pi_price === true ? 'table-danger' : 'table-warning'">
+                                    <input type="text" step="any"
+                                           class="form-control cursor-pointer text-right bg-white"
+                                           v-model="data.pi_price"
+                                           @input="zipperBookingPrice(data,orderDeta,singleBom,d)">
                                 </td>
-                                <td class="text-right"  style="padding-top: 15px;"> {{ parseFloat(data.total_pi_price).toFixed(4) }} </td>
-                                <td class="text-right"  style="padding-top: 15px;"> {{ parseFloat(data.pi_price_variation).toFixed(4) }} </td>
-                                <td  style="padding-top: 15px;" :class="data.pi_qty === true ? 'table-danger' : 'table-warning'">
-                                    <input type="number" step="any" class="form-control cursor-pointer text-center bg-white" v-model="data.pi_qty"  @input="zipperBookingQty(data,orderDeta,singleBom,d)">
+                                <td class="text-right" style="padding-top: 15px;">
+                                    {{ parseFloat(data.total_pi_price).toFixed(4) }}
                                 </td>
-                                <td class="text-right"  style="padding-top: 15px;">{{ parseFloat(data.pi_value).toFixed(2) }}</td>
+                                <td class="text-right" style="padding-top: 15px;">
+                                    {{ parseFloat(data.pi_price_variation).toFixed(4) }}
+                                </td>
+                                <td style="padding-top: 15px;"
+                                    :class="data.pi_qty === true ? 'table-danger' : 'table-warning'">
+                                    <input type="number" step="any"
+                                           class="form-control cursor-pointer text-center bg-white"
+                                           v-model="data.pi_qty" @input="zipperBookingQty(data,orderDeta,singleBom,d)">
+                                </td>
+                                <td class="text-right" style="padding-top: 15px;">
+                                    {{ parseFloat(data.pi_value).toFixed(2) }}
+                                </td>
                             </tr>
                         </template>
                     </template>
@@ -349,7 +363,7 @@ export default {
             if (!this.inputs.pi_no) {
                 $.notify("The pi number is required!", 'error');
                 flag = 1;
-            }
+            } else this.inputs.pi_no = this.inputs.pi_no.replace(/\s/g,'')
             if (!this.inputs.pi_date) {
                 $.notify("The pi date is required!", 'error');
                 flag = 1;

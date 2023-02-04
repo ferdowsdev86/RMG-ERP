@@ -572,6 +572,7 @@
                     $.notify(response.message, response.type);
                     if(response.type === 'success'){
                         sgmodal.modal('hide');
+						$('#styleSizeGroupFound').val("found");
 						if($('#ord-type').val()=='2'){
 							$.ajax({
 								url: "{{ url('merch/style/fetchStyleSizeData') }}" + "/" + mr_style_stl_id ,

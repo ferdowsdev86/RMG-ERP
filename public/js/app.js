@@ -9842,6 +9842,9 @@ __webpack_require__.r(__webpack_exports__);
     },
     calculateFccValue: function calculateFccValue(invoice) {
       invoice.fcc_charge = ((invoice.invoice_value ? parseFloat(invoice.invoice_value) : 0) - (invoice.rim_value ? parseFloat(invoice.rim_value) : 0)).toFixed(2);
+      invoice.fc_amount = parseFloat(invoice.rim_value * (this.fields.fc_percentage / 100)).toFixed(2);
+      invoice.cd_amount = parseFloat(invoice.rim_value * (this.fields.cd_percentage / 100)).toFixed(2);
+      invoice.fcy_amount = parseFloat(invoice.rim_value * (this.fields.fcy_percentage / 100)).toFixed(2);
       this.calculateDadValue(invoice);
     },
     calculateDadValue: function calculateDadValue(invoice) {
@@ -10912,6 +10915,14 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.total_amount = parseFloat(grand_total_amount).toFixed(2);
       this.fields.rtgs_amount = parseFloat(grand_total_amount).toFixed(2);
     },
+    calculateGrandTotalValue: function calculateGrandTotalValue() {
+      var grand_total_amount = 0;
+      Object.values(this.fields.invoice_list).forEach(function (item) {
+        grand_total_amount += item.total_amount ? parseFloat(item.total_amount) : 0;
+      });
+      this.fields.total_amount = parseFloat(grand_total_amount).toFixed(2);
+      this.fields.rtgs_amount = parseFloat(grand_total_amount).toFixed(2);
+    },
     addItem: function addItem() {
       var _this8 = this;
       this.loader = true;
@@ -10976,12 +10987,12 @@ __webpack_require__.r(__webpack_exports__);
               // this.filteredData.push(res.data.value);
             } else {
               var data = res.data.value;
-              _this9.filteredData[_this9.index].id = data.id;
-              _this9.filteredData[_this9.index].code = data.code;
-              _this9.filteredData[_this9.index].from_bank = data.from_bank;
-              _this9.filteredData[_this9.index].to_bank = data.to_bank;
-              _this9.filteredData[_this9.index].total_amount = data.total_amount;
-              _this9.filteredData[_this9.index].date = data.date;
+              _this9.filteredData[_this9.editIndex].id = data.id;
+              _this9.filteredData[_this9.editIndex].code = data.code;
+              _this9.filteredData[_this9.editIndex].from_bank = data.from_bank;
+              _this9.filteredData[_this9.editIndex].to_bank = data.to_bank;
+              _this9.filteredData[_this9.editIndex].total_amount = data.total_amount;
+              _this9.filteredData[_this9.editIndex].date = data.date;
             }
             _this9.dialog = false;
           }
@@ -10995,8 +11006,9 @@ __webpack_require__.r(__webpack_exports__);
       var _this10 = this;
       this.editIndex = index;
       this.loader = true;
+      this.invoices = [];
+      this.fields = {};
       axios.get("/commercial/bank/rtgs/".concat(item.id, "/edit")).then(function (response) {
-        _this10.fields = {};
         if (response.data.type === 'success') {
           // const invoice_list = response.data.data;
           _this10.fields = {
@@ -11010,10 +11022,11 @@ __webpack_require__.r(__webpack_exports__);
             attention: JSON.parse(item.attention),
             description: item.description,
             date: _this10.attributes.current_date,
-            invoice_list: [],
+            invoice_list: response.data.rtgs_ref,
             rtgs_amount: item.rtgs_amount,
             total_amount: item.total_amount
           };
+          _this10.invoices = response.data.invoices;
           _this10.dialog = true;
           _this10.modalType = "Edit";
           _this10.modalTitle = "".concat(item.code, " - RTGS Edit");
@@ -11030,8 +11043,8 @@ __webpack_require__.r(__webpack_exports__);
       var _this11 = this;
       this.viewData = {};
       try {
-        axios.get("/commercial/import/cf_import_bill_show/" + item.id).then(function (response) {
-          _this11.viewData = response.data.bill;
+        axios.get("/commercial/bank/rtgs/" + item.id).then(function (response) {
+          _this11.viewData = response.data.master_data;
           _this11.viewModal = true;
         });
       } catch (e) {
@@ -11054,62 +11067,22 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ViewModal",
-  props: ['item', 'groups'],
+  props: ['item'],
   data: function data() {
     return {
-      total_micellaneous_cost: 0,
-      total_charge: 0,
-      grand_total: 0,
-      alphabets: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']
+      image_src: ""
     };
   },
   created: function created() {
-    this.calculateTotal();
+    this.image_src = window.location.origin + this.item.unit.hr_unit_logo;
   },
   methods: {
-    calculateTotal: function calculateTotal() {
-      var _this = this;
-      var total_micellaneous_cost = 0;
-      var total_charge = 0;
-      var grand_total = 0;
-      Object.values(this.groups).forEach(function (group, key) {
-        Object.values(group).forEach(function (category) {
-          Object.values(category.type_list).forEach(function (type) {
-            var bill_child = _this.item.childs[type.type_id];
-            type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
-            type.calculation = bill_child ? bill_child.calculation : type.calculation;
-            if (parseFloat(type.amount) > 0) {
-              if (key === 0) {
-                total_micellaneous_cost += parseFloat(type.amount);
-              } else {
-                total_charge += parseFloat(type.amount);
-              }
-              grand_total += parseFloat(type.amount);
-              if (parseInt(type.calculation) === 2) {
-                grand_total -= parseFloat(type.amount);
-              }
-            }
-          });
-        });
-      });
-      this.total_micellaneous_cost = parseFloat(total_micellaneous_cost).toFixed(2);
-      this.total_charge = parseFloat(total_charge).toFixed(2);
-      this.grand_total = parseFloat(grand_total).toFixed(2);
-    },
-    printReport: function printReport() {
+    printFunction: function printFunction() {
       var base_url = window.location.origin;
-      // console.log(base_url + "/assets/css/your.css");
       var print = new SimplePrint({
-        styles: [
-        // base_url + "/assets/css/bootstrap-5-2-0.css",
-        base_url + "/assets/css/print/commercial/cf-import-bill.css"]
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/rtgs.css"]
       });
-      print.render(document.getElementById("printArea"));
-    },
-    excelDownloadReport: function excelDownloadReport() {
-      var url = "data:application/vnd.ms-excel," + encodeURIComponent($("#printArea").html());
-      location.href = url;
-      return false;
+      print.render(document.getElementById("printAreaOdc"));
     }
   }
 });
@@ -21578,7 +21551,8 @@ __webpack_require__.r(__webpack_exports__);
         week: "",
         from_date: "",
         to_date: "",
-        request_status: ''
+        request_status: '',
+        sent_date: ""
       },
       pagination: {
         current_page: 1
@@ -21629,7 +21603,8 @@ __webpack_require__.r(__webpack_exports__);
         date_type: "week",
         week: "",
         from_date: "",
-        to_date: ""
+        to_date: "",
+        sent_date: ""
       };
       this.tableData = [];
       this.inputField.po_id = [];
@@ -95006,11 +94981,35 @@ var render = function render() {
       })]) : _vm._e(), _vm._v(" "), _c("td", [_vm._v(_vm._s(invoice.file_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(invoice.sc_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(invoice.invoice_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(invoice.exp_no))]), _vm._v(" "), _c("td", {
         staticClass: "text-right"
       }, [_vm._v("$ " + _vm._s(invoice.amount))]), _vm._v(" "), j === 0 ? _c("td", {
-        staticClass: "text-right",
+        staticClass: "text-center",
         attrs: {
           rowspan: sr.invoices.length
         }
-      }, [_vm._v("$ " + _vm._s(sr.total_amount))]) : _vm._e()]);
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: sr.total_amount,
+          expression: "sr.total_amount"
+        }],
+        staticClass: "form-control text-right",
+        staticStyle: {
+          width: "150px",
+          margin: "0 auto"
+        },
+        attrs: {
+          type: "text"
+        },
+        domProps: {
+          value: sr.total_amount
+        },
+        on: {
+          input: [function ($event) {
+            if ($event.target.composing) return;
+            _vm.$set(sr, "total_amount", $event.target.value);
+          }, _vm.calculateGrandTotalValue]
+        }
+      })]) : _vm._e()]);
     });
   }), _vm._v(" "), _c("tr", [_c("td", [_c("button", {
     staticClass: "btn btn-xs btn-success",
@@ -95033,8 +95032,32 @@ var render = function render() {
       colspan: "6"
     }
   }, [_vm._v("Issue RTGS")]), _vm._v(" "), _c("td", {
-    staticClass: "text-right font-weight-bold"
-  }, [_vm._v("$ " + _vm._s(_vm.fields.total_amount))])])], 2)])]), _vm._v(" "), _c("div", {
+    staticClass: "text-center font-weight-bold"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.total_amount,
+      expression: "fields.total_amount"
+    }],
+    staticClass: "form-control text-right",
+    staticStyle: {
+      width: "150px",
+      margin: "0 auto"
+    },
+    attrs: {
+      type: "text"
+    },
+    domProps: {
+      value: _vm.fields.total_amount
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "total_amount", $event.target.value);
+      }
+    }
+  })])])], 2)])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_vm._l(_vm.fields.attention, function (attention, i) {
     return _c("div", {
@@ -95518,7 +95541,10 @@ var staticRenderFns = [function () {
   }, [_vm._v("Exp No.")]), _vm._v(" "), _c("th", {
     staticClass: "bg-primary text-white font-weight-bold text-center"
   }, [_vm._v("Invoice Value")]), _vm._v(" "), _c("th", {
-    staticClass: "bg-primary text-white font-weight-bold text-center"
+    staticClass: "bg-primary text-white font-weight-bold text-center",
+    staticStyle: {
+      width: "155px"
+    }
   }, [_vm._v("TT Received")])]);
 }, function () {
   var _vm = this,
@@ -95605,7 +95631,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v("C&F Import Bill")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.item.code) + " RTGS")])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-4 text-right"
   }, [_c("button", {
     staticClass: "btn btn-sm btn-primary hidden-print",
@@ -95621,7 +95647,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.printReport();
+        return _vm.printFunction();
       }
     }
   }, [_c("i", {
@@ -95629,342 +95655,246 @@ var render = function render() {
   })])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-body"
   }, [_c("div", {
+    staticClass: "modal-content-result content-result",
+    attrs: {
+      id: "body_result_section"
+    }
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body"
+  }, [_c("div", {
+    staticClass: "row",
+    attrs: {
+      id: "printAreaOdc"
+    }
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col p-0"
+  }, [_c("div", {
     staticStyle: {
-      width: "65%",
-      margin: "0 auto"
+      "text-align": "left"
+    }
+  }, [_c("img", {
+    staticStyle: {
+      "max-height": "90px",
+      "margin-right": "20px"
     },
     attrs: {
-      id: "printArea"
+      src: _vm.image_src,
+      alt: "Image Not Found"
     }
-  }, [_c("table", {
-    staticClass: "table table-borderless c-table",
+  })])])]), _vm._v(" "), _c("div", {
+    staticClass: "row fixed-a4-height"
+  }, [_c("div", {
+    staticClass: "col py-0",
+    staticStyle: {
+      "text-align": "justify"
+    }
+  }, [_c("p", {
+    staticClass: "mb-0"
+  }, [_vm._v(_vm._s(_vm.item.ref_code))]), _vm._v(" "), _c("p", {
+    staticClass: "mb-0"
+  }, [_vm._v(_vm._s(_vm.item.date))]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticClass: "mb-0"
+  }, [_vm._v("The Manager")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-weight": "bold",
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v(_vm._s(_vm.item.from_bank))]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "margin-bottom": "5px"
+    }
+  }, [_vm._v(_vm._s(_vm.item.bank_branch_address))]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless table-sm",
+    staticStyle: {
+      margin: "0 !important"
+    },
     attrs: {
       width: "100%"
     }
   }, [_c("tbody", [_c("tr", [_c("td", {
     staticStyle: {
-      "text-transform": "uppercase",
-      "text-align": "center",
-      "padding-bottom": "10px"
-    }
-  }, [_c("h5", {
-    staticStyle: {
-      "text-transform": "uppercase",
-      "font-weight": "bold",
-      margin: "0 auto",
-      color: "black",
-      "font-size": "18px",
-      border: "2px solid black",
-      width: "190px"
-    }
-  }, [_vm._v("C&F Import Bill")]), _vm._v(" "), _c("p", [_c("b", {
-    staticStyle: {
-      "font-size": "13px"
-    }
-  }, [_vm._v("Date : ")]), _vm._v(_vm._s(_vm.item.bill_date))])])])])]), _vm._v(" "), _c("table", {
-    staticClass: "table table-bordered c-table",
-    attrs: {
-      id: "invoice_table",
-      width: "100%"
-    }
-  }, [_c("tbody", [_c("tr", [_vm._m(0), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "border-bottom": "1px solid white",
-      "border-right": "1px solid white"
+      "vertical-align": "top",
+      padding: "0 !important"
     },
     attrs: {
-      width: "42%"
+      width: "15%"
     }
-  }, [_c("b", {
+  }, [_vm._v("Attention:")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "13px"
-    }
-  }, [_vm._v(": " + _vm._s(_vm.item.file_no))])]), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "text-align": "right",
-      "border-bottom": "1px solid white",
-      "border-left": "1px solid white"
+      "vertical-align": "top",
+      padding: "0 !important"
     },
     attrs: {
-      width: "20%"
+      width: "85%"
     }
-  }, [_c("b", {
+  }, [_c("ol", {
     staticStyle: {
-      "font-size": "13px"
+      margin: "0"
     }
-  }, [_vm._v(_vm._s(_vm.item.bl_no))])])]), _vm._v(" "), _c("tr", [_vm._m(2), _vm._v(" "), _c("td", {
+  }, _vm._l(JSON.parse(_vm.item.attention), function (att, i) {
+    return _c("li", {
+      key: i,
+      staticStyle: {
+        "font-weight": "bold",
+        "text-decoration": "underline"
+      }
+    }, [_vm._v(_vm._s(att.name))]);
+  }), 0)])])])]), _vm._v(" "), _c("p", {
     staticStyle: {
-      "border-top": "1px solid white",
-      "border-bottom": "1px solid white",
-      "border-right": "1px solid white"
+      margin: "0"
     }
-  }, [_c("b", {
+  }, [_vm._v("Dear Sir,")]), _vm._v(" "), _c("p", {
     staticStyle: {
-      "font-size": "13px"
+      "font-weight": "600 !important",
+      margin: "5px 0"
     }
-  }, [_vm._v(": " + _vm._s(_vm.item.bill_no))])]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                      Subject: "), _c("u", {
     staticStyle: {
-      "text-align": "right",
-      "border-top": "1px solid white",
-      "border-bottom": "1px solid white",
-      "border-left": "1px solid white"
+      "font-weight": "bold"
     }
-  }, [_c("b", {
+  }, [_vm._v("Issuance of RTGS for US $ " + _vm._s(_vm.item.total_amount) + " in favor of The " + _vm._s(_vm.item.to_bank) + " Bank.")])]), _vm._v(" "), _c("p", {
     staticStyle: {
-      "font-size": "13px"
+      "margin-bottom": "10px"
     }
-  }, [_vm._v(_vm._s(_vm.item["package"]))])])]), _vm._v(" "), _c("tr", [_vm._m(4), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                      We have learnt from you that a payment of "), _c("b", [_vm._v(_vm._s(_vm.item.tt_amount))]), _vm._v(" has been received at your Bank.\n                                                      The aforesaid payment is against following export documents of " + _vm._s(_vm.item.unit.hr_unit_name) + ", ("), _c("b", [_vm._v(_vm._s(_vm.item.to_bank_ac))]), _vm._v(").\n                                                  ")]), _vm._v(" "), _c("p", [_c("b", [_vm._v("EXP Form against the aforesaid payment has been certified by " + _vm._s(_vm.item.to_bank) + " Bank. We as such, request you to issue an RTGS for\n                                                       US $ " + _vm._s(_vm.item.total_amount) + " in favor of " + _vm._s(_vm.item.to_bank) + " Bank. Drawn on Bangladesh Bank and transfer to the concerned Bank.")])]), _vm._v(" "), _c("div", {
     staticStyle: {
-      "border-top": "1px solid white",
-      "border-right": "1px solid white"
-    }
-  }, [_c("b", {
-    staticStyle: {
-      "font-size": "13px"
-    }
-  }, [_vm._v(": " + _vm._s(_vm.item.bill_date))])]), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "text-align": "right",
-      "border-top": "1px solid white",
-      "border-left": "1px solid white"
-    }
-  }, [_c("b", {
-    staticStyle: {
-      "font-size": "13px"
-    }
-  }, [_vm._v("$ " + _vm._s(_vm.item.pkg_value))])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
-    staticClass: "table table-bordered c-table",
-    attrs: {
-      id: "invoice_table",
       width: "100%"
     }
-  }, [_c("tbody", [_vm._m(6), _vm._v(" "), _vm._l(_vm.groups, function (group, i) {
-    return [_vm._l(group, function (category, j) {
-      return [_c("tr", {
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm",
+    staticStyle: {
+      width: "90%",
+      margin: "5px auto"
+    },
+    attrs: {
+      id: "invoice_table"
+    }
+  }, [_c("tbody", [_vm._m(0), _vm._v(" "), _vm._l(_vm.item.rtgs_ref, function (sr, i) {
+    return _vm._l(sr.invoices, function (invoice, j) {
+      return _c("tr", {
         key: i + "_" + j
-      }, [_c("td", {
+      }, [j === 0 ? _c("td", {
         staticStyle: {
-          "font-weight": "bold",
-          "border-bottom": "1px solid white"
+          "text-align": "center"
         },
         attrs: {
-          colspan: "3"
+          rowspan: sr.invoices.length
         }
-      }, [i === 0 ? _c("span", [_vm._v(_vm._s(_vm.alphabets[j]) + ") ")]) : _vm._e(), _vm._v(_vm._s(category.cat_name))])]), _vm._v(" "), _vm._l(category.type_list, function (type, k) {
-        return _c("tr", {
-          key: i + "_" + j + "_" + k
-        }, [_c("td", {
-          staticStyle: {
-            "border-bottom": "1px solid white",
-            "border-right": "1px solid white"
-          }
-        }, [_vm._v(_vm._s(k + 1) + ". " + _vm._s(type.type_name) + " ")]), _vm._v(" "), _c("td", {
-          staticStyle: {
-            "text-align": "right",
-            "border-bottom": "1px solid white",
-            "border-left": "1px solid white",
-            "border-right": "1px solid white"
-          }
-        }, [parseInt(type.calculation) === 2 ? _c("span", [_vm._v("(Exc.) ")]) : _vm._e(), _vm._v("TK")]), _vm._v(" "), _c("td", {
-          staticStyle: {
-            "text-align": "right",
-            "border-bottom": "1px solid white",
-            "border-left": "1px solid white"
-          }
-        }, [_vm._v("\n                                                  " + _vm._s(parseFloat(type.amount).toFixed(2)) + "\n                                              ")])]);
-      })];
-    }), _vm._v(" "), _c("tr", {
-      key: i
-    }, [_vm._m(7, true), _vm._v(" "), _vm._m(8, true), _vm._v(" "), i === 0 ? _c("td", {
-      staticStyle: {
-        "text-align": "right",
-        "border-left": "1px solid white"
-      }
-    }, [_c("b", {
-      staticStyle: {
-        "font-size": "14px"
-      }
-    }, [_vm._v(_vm._s(_vm.total_micellaneous_cost))])]) : _vm._e(), _vm._v(" "), i === 1 ? _c("td", {
-      staticStyle: {
-        "text-align": "right",
-        "border-left": "1px solid white"
-      }
-    }, [_c("b", {
-      staticStyle: {
-        "font-size": "14px"
-      }
-    }, [_vm._v(_vm._s(_vm.total_charge))])]) : _vm._e()])];
-  }), _vm._v(" "), _c("tr", [_vm._m(9), _vm._v(" "), _vm._m(10), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(sr.swift_ref))]) : _vm._e(), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center"
+        }
+      }, [_vm._v(_vm._s(invoice.sc_no))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center"
+        }
+      }, [_vm._v(_vm._s(invoice.invoice_no))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center"
+        }
+      }, [_vm._v(_vm._s(invoice.exp_no))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center"
+        }
+      }, [_vm._v("$ " + _vm._s(invoice.amount))]), _vm._v(" "), j === 0 ? _c("td", {
+        staticStyle: {
+          "text-align": "center"
+        },
+        attrs: {
+          rowspan: sr.invoices.length
+        }
+      }, [_vm._v("$ " + _vm._s(sr.total_amount))]) : _vm._e(), _vm._v(" "), i === 0 && j === 0 ? _c("td", {
+        staticStyle: {
+          "text-align": "center"
+        },
+        attrs: {
+          rowspan: _vm.item.total_child
+        }
+      }, [_vm._v("$ " + _vm._s(_vm.item.total_amount))]) : _vm._e()]);
+    });
+  })], 2)])]), _vm._v(" "), _vm.item.description ? [_c("div", {
     staticStyle: {
-      "text-align": "right",
-      "border-left": "1px solid white"
+      width: "100%"
+    },
+    domProps: {
+      innerHTML: _vm._s(_vm.item.description)
     }
-  }, [_c("b", {
+  })] : _vm._e(), _vm._v(" "), _c("p", {
     staticStyle: {
-      "font-size": "14px"
+      margin: "0"
     }
-  }, [_vm._v(_vm._s(_vm.grand_total))])])])], 2)])])])])])]);
+  }, [_vm._v(" We hereby authorize you to deduct your charge, against the above transaction from our current ")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      margin: "0"
+    }
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.from_bank_ac))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("p", [_vm._v("Yours truly,")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "margin-bottom": "50px"
+    }
+  }, [_vm._v("\n                                                      For " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                                  ")]), _vm._v(" "), _c("p", [_vm._v("Authorized Signature")])], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+    staticClass: "content-footer-part"
+  }, [_c("div", {
+    staticClass: "row bb-2",
+    staticStyle: {
+      "font-style": "italic"
+    }
+  }, [_c("p", [_vm._v("\n                                                      " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                                  ")])]), _vm._v(" "), _c("div", {
+    staticClass: "row footer-address-section"
+  }, [_c("div", {
+    staticClass: "col br-2"
+  }, [_c("p", [_vm._v("\n                                                          Factory:\n                                                          " + _vm._s(_vm.item.unit.hr_unit_address) + "\n                                                      ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                          " + _vm._s(_vm.item.unit.hr_unit_telephone) + "\n                                                      ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                          Email:mbmcomm@mbmdhaka.com\n                                                      ")])]), _vm._v(" "), _vm._m(1)])])])])])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("td", {
-    staticStyle: {
-      "border-bottom": "1px solid white",
-      "border-right": "1px solid white"
-    },
-    attrs: {
-      width: "9%"
-    }
-  }, [_c("b", {
-    staticStyle: {
-      "font-size": "13px"
-    }
-  }, [_vm._v("File No.")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", {
-    staticStyle: {
-      "text-align": "right",
-      "border-bottom": "1px solid white",
-      "border-right": "1px solid white"
-    },
-    attrs: {
-      width: "30%"
-    }
-  }, [_c("b", {
-    staticStyle: {
-      "font-size": "13px"
-    }
-  }, [_vm._v("BL No.:")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", {
-    staticStyle: {
-      "border-top": "1px solid white",
-      "border-bottom": "1px solid white",
-      "border-right": "1px solid white"
-    }
-  }, [_c("b", {
-    staticStyle: {
-      "font-size": "13px"
-    }
-  }, [_vm._v("B/E No.")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", {
-    staticStyle: {
-      "text-align": "right",
-      "border-top": "1px solid white",
-      "border-bottom": "1px solid white",
-      "border-right": "1px solid white"
-    }
-  }, [_c("b", {
-    staticStyle: {
-      "font-size": "13px"
-    }
-  }, [_vm._v("Cartons:")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", {
-    staticStyle: {
-      "border-top": "1px solid white",
-      "border-right": "1px solid white"
-    }
-  }, [_c("b", {
-    staticStyle: {
-      "font-size": "13px"
-    }
-  }, [_vm._v("Date")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", {
-    staticStyle: {
-      "text-align": "right",
-      "border-top": "1px solid white",
-      "border-right": "1px solid white"
-    }
-  }, [_c("b", {
-    staticStyle: {
-      "font-size": "13px"
-    }
-  }, [_vm._v("INV Value:")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
   return _c("tr", [_c("td", {
     staticStyle: {
-      "border-top": "1px solid white",
-      "border-left": "1px solid white",
-      "border-right": "1px solid white"
-    },
-    attrs: {
-      colspan: "3"
+      "font-weight": "bold",
+      "text-align": "center"
     }
-  }, [_c("b", {
+  }, [_vm._v("Swift Ref")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "16px"
+      "font-weight": "bold",
+      "text-align": "center"
     }
-  }, [_vm._v("Micellaneous")])])]);
+  }, [_vm._v("Sales Contract No.")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "bold",
+      "text-align": "center"
+    }
+  }, [_vm._v("Invoice No.")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "bold",
+      "text-align": "center"
+    }
+  }, [_vm._v("Exp No.")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "bold",
+      "text-align": "center"
+    }
+  }, [_vm._v("Invoice Value")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "bold",
+      "text-align": "center"
+    }
+  }, [_vm._v("TT RECEIVED")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "bold",
+      "text-align": "center"
+    }
+  }, [_vm._v("Issue RTGS")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("td", {
-    staticStyle: {
-      "text-align": "right",
-      "border-right": "1px solid white"
-    }
-  }, [_c("b", {
-    staticStyle: {
-      "font-size": "14px"
-    }
-  }, [_vm._v("SUB TOTAL")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", {
-    staticStyle: {
-      "text-align": "right",
-      "border-left": "1px solid white",
-      "border-right": "1px solid white"
-    }
-  }, [_c("b", {
-    staticStyle: {
-      "font-size": "14px"
-    }
-  }, [_vm._v("TK")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", {
-    staticStyle: {
-      "text-align": "right",
-      "border-right": "1px solid white"
-    }
-  }, [_c("b", {
-    staticStyle: {
-      "font-size": "14px"
-    }
-  }, [_vm._v("GRAND TOTAL")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("td", {
-    staticStyle: {
-      "text-align": "right",
-      "border-left": "1px solid white",
-      "border-right": "1px solid white"
-    }
-  }, [_c("b", {
-    staticStyle: {
-      "font-size": "14px"
-    }
-  }, [_vm._v("TK")])]);
+  return _c("div", {
+    staticClass: "col"
+  }, [_c("p", [_vm._v("\n                                                          Corporate Office: Plot:\n                                                          # 1358, Road # 50\n                                                          (old),9 (new)\n                                                      ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                          Avenue # 11, Mirpur\n                                                          DOHS,Dhaka, PABX:\n                                                          +8809611 411 411\n                                                      ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                          Email:info@mbmdhaka.com\n                                                      ")])]);
 }];
 render._withStripped = true;
 
@@ -126643,8 +126573,39 @@ var render = function render() {
     attrs: {
       "for": "country_id"
     }
-  }, [_vm._v("Country")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-6"
+  }, [_vm._v("Country")])], 1)]), _c("div", {
+    staticClass: "col-md-3 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.query.sent_date,
+      expression: "query.sent_date"
+    }],
+    staticClass: "report_date datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "sent_date",
+      placeholder: "Y-m-d",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.query.sent_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.query, "sent_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "sent_date"
+    }
+  }, [_vm._v("Sent Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3"
   }, [_c("div", {
     staticClass: "form-group m-0 text-center pull-right"
   }, [_c("button", {
@@ -136114,6 +136075,10 @@ var render = function render() {
     }
   }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
     staticClass: "text-center sticky-head bg-primary"
+  }, [_vm._v("File No.")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head bg-primary"
+  }, [_vm._v("Sales Contract No.")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head bg-primary"
   }, [_vm._v("PI No.")]), _vm._v(" "), _c("th", {
     staticClass: "text-center sticky-head bg-primary"
   }, [_vm._v("PI Qty")]), _vm._v(" "), _c("th", {
@@ -136182,6 +136147,10 @@ var render = function render() {
     }, [_c("td", {
       staticClass: "text-center"
     }, [_vm._v("\n                                            " + _vm._s(i + 1) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-left"
+    }, [_vm._v("\n                                            " + _vm._s(pi.file_no) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-left"
+    }, [_vm._v("\n                                            " + _vm._s(pi.lc_contract_no) + "\n                                        ")]), _vm._v(" "), _c("td", {
       staticClass: "text-left"
     }, [_vm._v("\n                                            " + _vm._s(pi.pi_no) + "\n                                        ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -153754,7 +153723,7 @@ var render = function render() {
     staticStyle: {
       "vertical-align": "top"
     }
-  }, [_c("b", [_vm._v("বিনামূল্যে\n                                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                                    কাপড়\n                                                                ")]) : _c("span", [_vm._v("\n                                                                    আনু দ্রব্যাদি\n                                                                ")]), _vm._v("\n                                                                আমদানি করার অনুমতি প্রসঙ্গে।")])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v(" এমবিএম গার্মেন্টস লিমিটেড, এম-১৯ এবং\n                                                এম-১৪, সেকশন-১৪, মিরপুর, ঢাকা-১২০৬,বাংলাদেশ।ভ্যাট নিবন্ধন নং\n                                                ০০০৪৫০২৯৫-০৪০১ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৮,৫৪৫,৫১০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ২৯,৮৯৬,১৭৬.০০ মাঃ ডলার,\n                                                উক্ত আমদানীকৃত পন্যের মধ্যে ৮,৫৪৫,৫১০ মিটার কাপড় ও অন্যান্য দ্রব্য\n                                                ব্যবহার করে ৪৭২,১৯৭.৯০ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার\n                                                রপ্তানী মূল্য ৪৪,৮৫৪,২৩৭.০০ মাঃ ডলার।\n                                            ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v(" কাটিং এ্যাজ ইন্ডাস্ট্রিজ লিঃ, ১৬১২,\n                                                দক্ষিন সালনা, ডাকঘর- সালনা বাজার, থানা- গাজীপুর সদর, গাজীপুর-১৭০২,\n                                                বাংলাদেশ।ভ্যাট নিবন্ধন নং ০০০৪৪৯৫৯৯-০১০৩ তাং-০১-০৭-২০১৯ ইং শতভাগ\n                                                রপ্তানীমূখী শিল্প প্রতিষ্ঠান। গত বছর(২০২২ সালে) উক্ত প্রতিষ্ঠান\n                                                সর্বমোট ১,৯৪,২৪,৬২০.০০ মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে\n                                                যাহার মূল্য ৭৩,৫৬৪,৬৬৬.০০ মাঃ ডলার, উক্ত আমদানীকৃত পন্যের মধ্যে\n                                                ১,৯৪,২৪,৬২০.০০ মিটার কাপড় ও অন্যান্য দ্রব্য ব্যবহার করে ৯১১,৯৫৩.৩৫\n                                                ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য ৯১,৯৮৭,৫৪৩.০০\n                                                মাঃ ডলার। ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("এবসোলিউট কোয়ালিটি ওয়্যার লিমিটেড, টেক\n                                                কাথোরা,ডাকঘর-সালনা বাজার, গাজীপুর সদর ,থানা-গাজীপুর-১৭০২ বাংলাদেশ।\n                                                ভ্যাট নিবন্ধন নং ০০০৪৫০৭৩৫-০১০৩ শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৩,৪৮,৭২৩.৮০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ১২,৪৫,৫৫৪.৫৮ মাঃ ডলার,\n                                                উক্ত আমদানীকৃত পন্যের মধ্যে ৩,৪৮,৭২৩.৮০ মিটার কাপড় ও অন্যান্য দ্রব্য\n                                                ব্যবহার করে ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার\n                                                রপ্তানী মূল্য ৩,৪২৭,৬২৭.০০ মাঃ ডলার।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("সম্প্রতি আমরা\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                আমদানি করি, যাহার সরবরাহকারী প্রতিষ্ঠানের\n                                                নামঃ " + _vm._s(_vm.item.sup_name) + ", ইনভয়েস নং " + _vm._s(_vm.item.invoice_no) + " তারিখ :\n                                                " + _vm._s(_vm.item.invoice_date) + " ইং, মাষ্টার এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.bl_no) + "\n                                                এবং\n                                                হাউজ এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.hbl_no) + " তারিখ " + _vm._s(_vm.item.bl_date) + " ইং,\n                                                Export Contract No. " + _vm._s(_vm.item.sc_no_date) + " এর মাধ্যমে (\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                )\n                                                এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য " + _vm._s(_vm.item.value) + "\n                                                মার্কিন ডলার । ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা হয়নি বা\n                                                হবেনা।উক্ত আমদানীকৃত কাপড়/আনু দ্রব্যাদির ওজন " + _vm._s(_vm.item.weight) + "\n                                                কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি তার যোগফল গত বছরে\n                                                রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৫০.০০ শতাংশ বা তার কম ।\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("বানিজ্য মন্ত্রনালয়ের এস আর ও নং-৯২-আইন/২০২২, , IMPORT AND EXPORTS\n                                                (Control) ACT,1950(ACT NO.XXXIX OF 1950) এর SECTION 3/1 তারিখ\n                                                ২৪-০৪-২০২২ ইং\n                                                মোতাবেগ এই প্রত্যয়ন পত্র ইস্যু করা হইল।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("ধন্যবাদান্তে,")])])]), _vm._v(" "), _c("div", {
+  }, [_c("b", [_vm._v("বিনামূল্যে\n                                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                                    কাপড়\n                                                                ")]) : _c("span", [_vm._v("\n                                                                    আনু দ্রব্যাদি\n                                                                ")]), _vm._v("\n                                                                আমদানি করার অনুমতি প্রসঙ্গে।")])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v(" এমবিএম গার্মেন্টস লিমিটেড, এম-১৯ এবং\n                                                এম-১৪, সেকশন-১৪, মিরপুর, ঢাকা-১২০৬,বাংলাদেশ।ভ্যাট নিবন্ধন নং\n                                                ০০০৪৫০২৯৫-০৪০১ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৮,৫৪৫,৫১০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ২৯,৮৯৬,১৭৬.০০ মাঃ ডলার,\n                                                উক্ত আমদানীকৃত পন্যের মধ্যে ৮,৫৪৫,৫১০ মিটার কাপড় ও অন্যান্য দ্রব্য\n                                                ব্যবহার করে ৪৭২,১৯৭.৯০ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার\n                                                রপ্তানী মূল্য ৪৪,৮৫৪,২৩৭.০০ মাঃ ডলার।\n                                            ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v(" কাটিং এ্যাজ ইন্ডাস্ট্রিজ লিঃ, ১৬১২,\n                                                দক্ষিন সালনা, ডাকঘর- সালনা বাজার, থানা- গাজীপুর সদর, গাজীপুর-১৭০২,\n                                                বাংলাদেশ।ভ্যাট নিবন্ধন নং ০০০৪৪৯৫৯৯-০১০৩ তাং-০১-০৭-২০১৯ ইং শতভাগ\n                                                রপ্তানীমূখী শিল্প প্রতিষ্ঠান। গত বছর(২০২২ সালে) উক্ত প্রতিষ্ঠান\n                                                সর্বমোট ১,৯৪,২৪,৬২০.০০ মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে\n                                                যাহার মূল্য ৭৩,৫৬৪,৬৬৬.০০ মাঃ ডলার, উক্ত আমদানীকৃত পন্যের মধ্যে\n                                                ১,৯৪,২৪,৬২০.০০ মিটার কাপড় ও অন্যান্য দ্রব্য ব্যবহার করে ৯১১,৯৫৩.৩৫\n                                                ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য ৯১,৯৮৭,৫৪৩.০০\n                                                মাঃ ডলার। ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("এবসোলিউট কোয়ালিটি ওয়্যার লিমিটেড, টেক\n                                                কাথোরা,ডাকঘর-সালনা বাজার, গাজীপুর সদর ,থানা-গাজীপুর-১৭০২ বাংলাদেশ।\n                                                ভ্যাট নিবন্ধন নং ০০০৪৫০৭৩৫-০১০৩ শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৩,৪৮,৭২৩.৮০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ১২,৪৫,৫৫৪.৫৮ মাঃ ডলার,\n                                                উক্ত আমদানীকৃত পন্যের মধ্যে ৩,৪৮,৭২৩.৮০ মিটার কাপড় ও অন্যান্য দ্রব্য\n                                                ব্যবহার করে ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার\n                                                রপ্তানী মূল্য ৩,৪২৭,৬২৭.০০ মাঃ ডলার।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("সম্প্রতি আমরা\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                আমদানি করি, যাহার সরবরাহকারী প্রতিষ্ঠানের\n                                                নামঃ " + _vm._s(_vm.item.sup_name) + ", ইনভয়েস নং " + _vm._s(_vm.item.invoice_no) + " তারিখ :\n                                                " + _vm._s(_vm.item.invoice_date) + " ইং, মাষ্টার এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.bl_no) + "\n                                                এবং\n                                                হাউজ এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.hbl_no) + " তারিখ " + _vm._s(_vm.item.bl_date) + " ইং,\n                                                Export Contract No. " + _vm._s(_vm.item.sc_no_date) + " এর মাধ্যমে (\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                )\n                                                এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য " + _vm._s(_vm.item.value) + "\n                                                মার্কিন ডলার । ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা হয়নি বা\n                                                হবেনা।উক্ত আমদানীকৃত কাপড়/আনু দ্রব্যাদির ওজন " + _vm._s(_vm.item.weight) + "\n                                                কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি তার যোগফল গত বছরে\n                                                রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৫০.০০ শতাংশ বা তার কম ।\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("বানিজ্য মন্ত্রনালয়ের এস আর ও নং-৯২-আইন/২০২২, IMPORT AND EXPORTS\n                                                (Control) ACT,1950(ACT NO.XXXIX OF 1950) এর SECTION 3/1 তারিখ\n                                                ২৪-০৪-২০২২ ইং\n                                                মোতাবেগ এই প্রত্যয়ন পত্র ইস্যু করা হইল।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("ধন্যবাদান্তে,")])])]), _vm._v(" "), _c("div", {
     staticClass: "content-footer-part"
   }, [_c("div", {
     staticClass: "row bb-2",
@@ -153908,7 +153877,7 @@ var render = function render() {
     staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col"
-  }, [_c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("REF#")]), _vm._v(" "), _c("p", [_vm._v(" বরাবর,")]), _vm._v(" "), _c("p", [_vm._v("ডেপুটি কমিশনার অব কাষ্টমস")]), _vm._v(" "), _c("p", [_vm._v("কাষ্টমস হাউজ,")]), _vm._v(" "), _vm.item.shipping_mode_name == "Air" ? _c("p", [_vm._v("ঢাকা।")]) : _vm._e(), _vm._v(" "), _vm.item.shipping_mode_name == "Sea/Ship" ? _c("p", [_vm._v("চট্রগ্রাম।")]) : _vm._e(), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v(" ১। এই মর্মে প্রত্যয়ন করা যাইতেছে যে,\n                                                এমবিএম গার্মেন্টস লিমিটেড, এম-১৯ এবং\n                                                এম-১৪, সেকশন-১৪, মিরপুর, ঢাকা-১২০৬,বাংলাদেশ, ভ্যাট নিবন্ধন নং-\n                                                ০০০৪৫০২৯৫-০৪০১ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৮,৫৪৫,৫১০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ২৯,৮৯৬,১৭৬.০০ মাঃ ডলার।\n                                            ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v(" ১। এই মর্মে প্রত্যয়ন করা যাইতেছে\n                                                যে,\n                                                কাটিং এ্যাজ ইন্ডাস্ট্রিজ লিঃ,\n                                                ১৬১২, দক্ষিন\n                                                সালনা, ডাকঘর- সালনা বাজার, থানা- গাজীপুর সদর, গাজীপুর-১৭০২, বাংলাদেশ\n                                                ভ্যাট নিবন্ধন নং ০০০৪৪৯৫৯৯-০১০৩ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী\n                                                শিল্প প্রতিষ্ঠান।গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট\n                                                ১,৯৪,২৪,৬২০.০০\n                                                মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য\n                                                ৭৩,৫৬৪,৬৬৬.০০ মাঃ\n                                                ডলার।")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("১। এবসোলিউট কোয়ালিটি ওয়্যার লিমিটেড,\n                                                টেক কাথোরা,ডাকঘর-সালনা বাজার, গাজীপুর সদর ,থানা-গাজীপুর-১৭০২\n                                                বাংলাদেশ। ভ্যাট নিবন্ধন নং ০০০৪৫০৭৩৫-০১০৩ শতভাগ রপ্তানীমূখী শিল্প\n                                                প্রতিষ্ঠান। গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৩,৪৮,৭২৩.৮০\n                                                মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য\n                                                ১২,৪৫,৫৫৪.৫৮ মাঃ ডলার, উক্ত আমদানীকৃত পন্যের মধ্যে ৩,৪৮,৭২৩.৮০ মিটার\n                                                কাপড় ও অন্যান্য দ্রব্য ব্যবহার করে ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে\n                                                রপ্তানী করেছে, যাহার রপ্তানী মূল্য ৩,৪২৭,৬২৭.০০ মাঃ ডলার।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত পন্যের মধ্যে ৮,৫৪৫,৫১০\n                                                মিটার কাপড় ও অন্যান্য\n                                                দ্রব্য ব্যবহার করে ৪৭২,১৯৭.৯০ ডজন পোষাক তৈরী করে রপ্তানী করেছে,\n                                                যাহার রপ্তানী মূল্য ৪৪,৮৫৪,২৩৭.০০ মাঃ ডলার। ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত ১,৯৪,২৪,৬২০.০০ মিটার\n                                                কাপড় ও অন্যান্য দ্রব্যাদি\n                                                ব্যবহার করে\n                                                ৯১১,৯৫৩.৩৫ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য\n                                                ৯১,৯৮৭,৫৪৩.০০ মাঃ ডলার ।")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত ৩,৪৮,৭২৩.৮০ মিটার কাপড়\n                                                ও অন্যান্য দ্রব্যাদি ব্যবহার করে\n                                                ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য\n                                                ৩,৪২৭,৬২৭.০০ মাঃ ডলার ।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("৩। সরবরাহকারী প্রতিষ্ঠানঃ " + _vm._s(_vm.item.sup_name) + ", প্রতিষ্ঠান কর্তৃপক্ষ\n                                                ইনভয়েস নং " + _vm._s(_vm.item.invoice_no) + " তারিখ : " + _vm._s(_vm.item.invoice_date) + " ইং,\n                                                মাষ্টার এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.bl_no) + " এবং হাউজ এয়ার ওয়ে বিল\n                                                নং-" + _vm._s(_vm.item.hbl_no) + " তারিখ " + _vm._s(_vm.item.bl_date) + " ইং,এর মাধ্যমে (\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                )এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য\n                                                " + _vm._s(_vm.item.total_value) + " মার্কিন ডলার । যাহার Export Contract No.\n                                                " + _vm._s(_vm.item.sc_no_date) + " ইং এবং ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা\n                                                হয়নি বা হবেনা।উক্ত আমদানীকৃত কাপড়/ আনু দ্রব্যাদির ওজন\n                                                " + _vm._s(_vm.item.weight) + " কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি\n                                                তার যোগফল গত বছরে রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৩৩.৩৩ শতাংশ বা\n                                                তার কম।\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("বানিজ্য মন্ত্রনালয়ের এস আর ও নং-২৬২ আইন/৯৯ তারিখঃ০১-০৯-১৯৯৯ মোতাবেগ\n                                                এই প্রত্যয়ন পত্র ইস্যু করা হইল।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("ধন্যবাদান্তে,")])])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("REF#")]), _vm._v(" "), _c("p", [_vm._v(" বরাবর,")]), _vm._v(" "), _c("p", [_vm._v("ডেপুটি কমিশনার অব কাষ্টমস")]), _vm._v(" "), _c("p", [_vm._v("কাষ্টমস হাউজ,")]), _vm._v(" "), _vm.item.shipping_mode_name == "Air" ? _c("p", [_vm._v("ঢাকা।")]) : _vm._e(), _vm._v(" "), _vm.item.shipping_mode_name == "Sea/Ship" ? _c("p", [_vm._v("চট্রগ্রাম।")]) : _vm._e(), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v(" ১। এই মর্মে প্রত্যয়ন করা যাইতেছে যে,\n                                                এমবিএম গার্মেন্টস লিমিটেড, এম-১৯ এবং\n                                                এম-১৪, সেকশন-১৪, মিরপুর, ঢাকা-১২০৬,বাংলাদেশ, ভ্যাট নিবন্ধন নং-\n                                                ০০০৪৫০২৯৫-০৪০১ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৮,৫৪৫,৫১০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ২৯,৮৯৬,১৭৬.০০ মাঃ ডলার।\n                                            ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v(" ১। এই মর্মে প্রত্যয়ন করা যাইতেছে\n                                                যে,\n                                                কাটিং এ্যাজ ইন্ডাস্ট্রিজ লিঃ,\n                                                ১৬১২, দক্ষিন\n                                                সালনা, ডাকঘর- সালনা বাজার, থানা- গাজীপুর সদর, গাজীপুর-১৭০২, বাংলাদেশ\n                                                ভ্যাট নিবন্ধন নং ০০০৪৪৯৫৯৯-০১০৩ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী\n                                                শিল্প প্রতিষ্ঠান।গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট\n                                                ১,৯৪,২৪,৬২০.০০\n                                                মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য\n                                                ৭৩,৫৬৪,৬৬৬.০০ মাঃ\n                                                ডলার।")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("১। এবসোলিউট কোয়ালিটি ওয়্যার লিমিটেড,\n                                                টেক কাথোরা,ডাকঘর-সালনা বাজার, গাজীপুর সদর ,থানা-গাজীপুর-১৭০২\n                                                বাংলাদেশ। ভ্যাট নিবন্ধন নং ০০০৪৫০৭৩৫-০১০৩ শতভাগ রপ্তানীমূখী শিল্প\n                                                প্রতিষ্ঠান। গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৩,৪৮,৭২৩.৮০\n                                                মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য\n                                                ১২,৪৫,৫৫৪.৫৮ মাঃ ডলার, উক্ত আমদানীকৃত পন্যের মধ্যে ৩,৪৮,৭২৩.৮০ মিটার\n                                                কাপড় ও অন্যান্য দ্রব্য ব্যবহার করে ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে\n                                                রপ্তানী করেছে, যাহার রপ্তানী মূল্য ৩,৪২৭,৬২৭.০০ মাঃ ডলার।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত পন্যের মধ্যে ৮,৫৪৫,৫১০\n                                                মিটার কাপড় ও অন্যান্য\n                                                দ্রব্য ব্যবহার করে ৪৭২,১৯৭.৯০ ডজন পোষাক তৈরী করে রপ্তানী করেছে,\n                                                যাহার রপ্তানী মূল্য ৪৪,৮৫৪,২৩৭.০০ মাঃ ডলার। ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত ১,৯৪,২৪,৬২০.০০ মিটার\n                                                কাপড় ও অন্যান্য দ্রব্যাদি\n                                                ব্যবহার করে\n                                                ৯১১,৯৫৩.৩৫ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য\n                                                ৯১,৯৮৭,৫৪৩.০০ মাঃ ডলার ।")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত ৩,৪৮,৭২৩.৮০ মিটার কাপড়\n                                                ও অন্যান্য দ্রব্যাদি ব্যবহার করে\n                                                ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য\n                                                ৩,৪২৭,৬২৭.০০ মাঃ ডলার ।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("৩। সরবরাহকারী প্রতিষ্ঠানঃ " + _vm._s(_vm.item.sup_name) + ", প্রতিষ্ঠান কর্তৃপক্ষ\n                                                ইনভয়েস নং " + _vm._s(_vm.item.invoice_no) + " তারিখ : " + _vm._s(_vm.item.invoice_date) + " ইং,\n                                                মাষ্টার এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.bl_no) + " এবং হাউজ এয়ার ওয়ে বিল\n                                                নং-" + _vm._s(_vm.item.hbl_no) + " তারিখ " + _vm._s(_vm.item.bl_date) + " ইং,এর মাধ্যমে (\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                )এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য\n                                                " + _vm._s(_vm.item.value) + " মার্কিন ডলার । যাহার Export Contract No.\n                                                " + _vm._s(_vm.item.sc_no_date) + " ইং এবং ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা\n                                                হয়নি বা হবেনা।উক্ত আমদানীকৃত কাপড়/ আনু দ্রব্যাদির ওজন\n                                                " + _vm._s(_vm.item.weight) + " কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি\n                                                তার যোগফল গত বছরে রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৫০.০০ শতাংশ বা\n                                                তার কম।\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("বানিজ্য মন্ত্রনালয়ের এস আর ও নং-৯২-আইন/২০২২, IMPORT AND EXPORTS\n                                                (Control) ACT,1950 (ACT NO.XXXIX OF 1950) এর SECTION 3/1 তারিখ\n                                                ২৪-০৪-২০২২ ইং\n                                                মোতাবেগ এই প্রত্যয়ন পত্র ইস্যু করা হইল।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("ধন্যবাদান্তে,")])])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -267091,7 +267060,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.selvedge_center_shading_roll_check
@@ -267119,7 +267088,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.selvedge_center_shading_defective_roll
@@ -267199,7 +267168,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.running_shading_roll_check
@@ -267226,7 +267195,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.running_shading_defective_roll
@@ -267306,7 +267275,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.print_check_bowing_roll_check
@@ -267333,7 +267302,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.print_check_bowing_defective_roll
@@ -267413,7 +267382,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.selvedge_wavy_roll_check
@@ -267440,7 +267409,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.selvedge_wavy_defective_roll
@@ -268688,7 +268657,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.fab_weight
@@ -268749,7 +268718,7 @@ var render = function render() {
       }],
       staticClass: "form-control",
       attrs: {
-        type: "text"
+        type: "number"
       },
       domProps: {
         value: rollData.declaration_weight
@@ -268773,7 +268742,7 @@ var render = function render() {
       }],
       staticClass: "form-control",
       attrs: {
-        type: "text"
+        type: "number"
       },
       domProps: {
         value: rollData.physical_weight
@@ -268801,7 +268770,7 @@ var render = function render() {
       }],
       staticClass: "form-control",
       attrs: {
-        type: "text",
+        type: "number",
         readonly: ""
       },
       domProps: {
@@ -314912,7 +314881,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-68eac140] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n#invoice_table th[data-v-68eac140],\r\n#invoice_table th[data-v-68eac140]{\r\n    white-space: nowrap;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-68eac140] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n#invoice_table th[data-v-68eac140],\r\n#invoice_table th[data-v-68eac140]{\r\n    white-space: nowrap;\n}\np[data-v-68eac140] {\r\n    margin: 0;\n}\n.bt-1[data-v-68eac140] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-68eac140] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-68eac140] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-68eac140] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-68eac140] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-68eac140] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\r\n", ""]);
 
 // exports
 

@@ -80,6 +80,8 @@ class ShipmentScheduleController extends Controller
             $po_id = $request->has('po_id') && !empty($request->po_id) ? $request->po_id : [];
             $sender_ids = $request->has('sender_ids') && !empty($request->sender_ids) ? $request->sender_ids : [];
             $country_ids = $request->has('country_ids') && !empty($request->country_ids) ? $request->country_ids : [];
+            $sent_date = $request->has('sent_date') && $request->sent_date!=''? $request->sent_date : null;
+          
             // dd($request->all());
             // dd($unit, $buyer,$brand,$style,$order,$po_id);
             // dd(PurchaseOrder::where('sent_commercial',1)->paginate(15));
@@ -181,6 +183,9 @@ class ShipmentScheduleController extends Controller
             })
             ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                 $q->whereBetween('a.po_ex_fty',[$from_date,$to_date]);
+            })
+            ->when($sent_date, function($q) use ($sent_date){
+                $q->where('a.sent_date',$sent_date);
             })
             ->orderByDesc('a.po_ex_fty')
             ->orderByDesc('a.po_id');

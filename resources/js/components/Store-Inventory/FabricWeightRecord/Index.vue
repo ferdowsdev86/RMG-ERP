@@ -180,7 +180,7 @@
                                                                 <td style="width: 40%;">{{ fabricInputs.b_shortname }}</td>
 
                                                                 <td style="width: 25%;"><b>FABRIC WEIGHT</b></td>
-                                                                <td style="width: 25%;"><input type="text" class="form-control" v-model="fabricInputs.fab_weight" @input="declarationWeight" /></td>
+                                                                <td style="width: 25%;"><input type="number" class="form-control" v-model="fabricInputs.fab_weight" @input="declarationWeight" /></td>
                                                             </tr>
                                                             <tr>
                                                                 <td><b>STYLE/PO</b></td>
@@ -212,9 +212,9 @@
                                                             <tr v-for="(rollData,i) in fabricInputs.rollDatalist" :key="i">
                                                                 <td class="text-center">{{ rollData.roll_no }}</td>
                                                                 <td class="text-center">{{ rollData.fabric_length }}</td>
-                                                                <td style="padding: 3px 0 !important;"><input type="text" class="form-control" v-model="rollData.declaration_weight" @input="totalCalculation()" /></td>
-                                                                <td class="text-center"><input type="text" class="form-control" v-model="rollData.physical_weight" @input="totalCalculation()" /></td>
-                                                                <td style="padding: 3px 0 !important; align-content: center !important;" class="text-center"><input type="text" class="form-control" v-model="rollData.weight" readonly /></td>
+                                                                <td style="padding: 3px 0 !important;"><input type="number" class="form-control" v-model="rollData.declaration_weight" @input="totalCalculation()" /></td>
+                                                                <td class="text-center"><input type="number" class="form-control" v-model="rollData.physical_weight" @input="totalCalculation()" /></td>
+                                                                <td style="padding: 3px 0 !important; align-content: center !important;" class="text-center"><input type="number" class="form-control" v-model="rollData.weight" readonly /></td>
                                                                 <td style="padding: 3px 0 !important;"><input type="text" class="form-control" v-model="rollData.weight_remarks" /></td>
                                                             </tr>
                                                         </tbody>

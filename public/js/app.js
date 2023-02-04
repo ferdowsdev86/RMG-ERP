@@ -22291,7 +22291,8 @@ __webpack_require__.r(__webpack_exports__);
         week: "",
         from_date: "",
         to_date: "",
-        request_status: ''
+        request_status: '',
+        sent_date: ""
       },
       pagination: {
         current_page: 1
@@ -22345,7 +22346,8 @@ __webpack_require__.r(__webpack_exports__);
         date_type: "week",
         week: "",
         from_date: "",
-        to_date: ""
+        to_date: "",
+        sent_date: ""
       };
       this.tableData = [];
       this.inputField.po_id = [];
@@ -131222,8 +131224,40 @@ var render = function render() {
     attrs: {
       "for": "country_id"
     }
-  }, [_vm._v("Country")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-6"
+  }, [_vm._v("Country")])], 1)]), _c("div", {
+    staticClass: "col-md-3 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.query.sent_date,
+      expression: "query.sent_date"
+    }],
+    staticClass: "report_date datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "sent_date",
+      placeholder: "Y-m-d",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.query.sent_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.query, "sent_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "sent_date"
+    }
+  }, [_vm._v("Sent Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3"
   }, [_c("div", {
     staticClass: "form-group m-0 text-center pull-right"
   }, [_c("button", {
@@ -274620,7 +274654,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.selvedge_center_shading_roll_check
@@ -274649,7 +274683,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.selvedge_center_shading_defective_roll
@@ -274730,7 +274764,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.running_shading_roll_check
@@ -274758,7 +274792,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.running_shading_defective_roll
@@ -274839,7 +274873,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.print_check_bowing_roll_check
@@ -274867,7 +274901,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.print_check_bowing_defective_roll
@@ -274948,7 +274982,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.selvedge_wavy_roll_check
@@ -274976,7 +275010,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.selvedge_wavy_defective_roll
@@ -276253,7 +276287,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text"
+      type: "number"
     },
     domProps: {
       value: _vm.fabricInputs.fab_weight
@@ -276316,7 +276350,7 @@ var render = function render() {
       }],
       staticClass: "form-control",
       attrs: {
-        type: "text"
+        type: "number"
       },
       domProps: {
         value: rollData.declaration_weight
@@ -276341,7 +276375,7 @@ var render = function render() {
       }],
       staticClass: "form-control",
       attrs: {
-        type: "text"
+        type: "number"
       },
       domProps: {
         value: rollData.physical_weight
@@ -276370,7 +276404,7 @@ var render = function render() {
       }],
       staticClass: "form-control",
       attrs: {
-        type: "text",
+        type: "number",
         readonly: ""
       },
       domProps: {

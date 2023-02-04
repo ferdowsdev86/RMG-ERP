@@ -2691,6 +2691,7 @@ class OrderBookingController extends Controller
         // dd( $request->all());
         $result['type'] = 'error';
         DB::beginTransaction();
+        $getUom = uom_by_id();
         try {
             // dd($request->all());
             $randOrder = rand(0, 10000);
@@ -2744,6 +2745,7 @@ class OrderBookingController extends Controller
                                 'created_by' => auth()->user()->id,
                                 'booking_type' => $bookingdetail['booking_type'],
                                 'depends_on' => $bookingdetail['depends_on'],
+                                'uom' => collect($getUom)->where('measurement_name', $bookingdetail['uom'])->pluck('id')->first()??'',
                                 'description' => $item_description,
                                 'booking_status' => $bookingdetail['total_booking_require_qty'] <= $bookingdetail['booking_qty'] ? 1 : 2
                             ]);

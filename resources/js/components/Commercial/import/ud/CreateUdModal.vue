@@ -5,10 +5,10 @@
       <div class="modal-content">
         <div class="modal-header">
           <a class="view prev_btn-job" @click="$emit('hideCreateUdModal')" data-toggle="tooltip" data-dismiss="modal"
-            data-placement="top" title="" data-original-title="Back to BTB List">
+            data-placement="top" title="" data-original-title="Back to List">
             <i class="las la-chevron-left"></i>
           </a>
-          <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
+          <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Create UD</h5>
           <button type="button" class="close" @click="$emit('hideCreateUdModal')" data-dismiss="modal"
             aria-label="Close">
             <span aria-hidden="true">&times;</span>
@@ -246,177 +246,169 @@
         </div>
       </div>
     </div>
-    <v-app>
-      <!-- PI  modal -->
-      <v-dialog v-model="pi_dialog" persistent max-width="500px">
-        <v-card>
-          <v-card-title class="modal-card-title">
-            <h6 class="font-weight-bold modal-h4 text-center">
-              PI Search
-            </h6>
-          </v-card-title>
 
-          <v-card-text class="card-padding">
-            <v-container>
-              <div class="row">
-                <div class="col">
-                  <div class="form-group has-float-label">
-                    <v-select v-model="fields.lc" :options="btbMaster" label="lc_number"
-                      :reduce="(lc_number) => lc_number.id" placeholder="Select Lc No" @input="slectLcNo" multiple>
-
-                    </v-select>
-                    <label for="lc"> Lc No </label>
-                  </div>
+    <!-- Start :: BTB LC Select Modal For PI Search -->
+    <div id="splTrack-modal" v-if="pi_dialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+        <div role="document" class="modal-dialog modal-lg" style="width: 500px;margin: 50px auto;left: 0;">
+            <div class="modal-content" style="height: auto !important;">
+                <div class="modal-header bg-primary">
+                    <h4 class="modal-title text-white">PI Search</h4>
                 </div>
-              </div>
-            </v-container>
-          </v-card-text>
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn color="blue darken-1" text @click="pi_dialog = false">
-              Close
-            </v-btn>
-            <v-btn color="blue darken-1" @click="searchPiItem()" style="color: white;">
-              Search
-            </v-btn>
-          </v-card-actions>
-        </v-card>
-      </v-dialog>
-      <!-- PI modal -->
+                <form id="sampleModal">
+                    <div class="modal-body" style="padding: 0px 15px;min-height: 40vh;overflow-y: scroll;">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <v-select v-model="fields.lc" :options="btbMaster" label="lc_number"
+                                        :reduce="(lc_number) => lc_number.id" placeholder="Select L/C No" @input="slectLcNo" multiple>
 
-      <!-- Foc  modal -->
-      <v-dialog v-model="foc_dialog" persistent max-width="500px">
-        <v-card>
-          <v-card-title class="modal-card-title">
-            <h6 class="font-weight-bold modal-h4 text-center">
-              FOC Search
-            </h6>
-          </v-card-title>
+                                        </v-select>
+                                        <label for="lc">BTB L/C No.</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="border-top: 1px solid #d7dbda;padding: 10px 30px;text-align: right;">
+                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="pi_dialog = false">Close</button>
+                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="searchPiItem()">Search</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- End :: BTB LC Select Modal For PI Search -->
 
-          <v-card-text class="card-padding">
-            <v-container>
-              <div class="row">
-                <div class="col">
-                  <div class="form-group has-float-label">
-                    <v-select v-model="fields.foc_id" :options="invoiceNo" label="invoice_no"
-                      :reduce="(invoice_no) => invoice_no.id" placeholder="Select Foc Invoice No">
-                    </v-select>
-                    <label for="invoice_no">Foc Invoice</label>
-                  </div>
+    <!-- Start :: Invoice Select Modal For FOC Search -->
+    <div id="splTrack-modal" v-if="foc_dialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+        <div role="document" class="modal-dialog modal-lg" style="width: 500px;margin: 50px auto;left: 0;">
+            <div class="modal-content" style="height: auto !important;">
+                <div class="modal-header bg-primary">
+                    <h4 class="modal-title text-white">FOC Search</h4>
                 </div>
-              </div>
-            </v-container>
-          </v-card-text>
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn color="blue darken-1" text @click="foc_dialog = false">
-              Close
-            </v-btn>
-            <v-btn color="blue darken-1" @click="sendFocId()" style="color: white;">
-              Search
-            </v-btn>
-          </v-card-actions>
-        </v-card>
-      </v-dialog>
-      <!-- foc modal -->
+                <form id="sampleModal">
+                    <div class="modal-body" style="padding: 0px 15px;min-height: 40vh;overflow-y: scroll;">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <v-select v-model="fields.foc_id" :options="invoiceNo" label="invoice_no"
+                                        :reduce="(invoice_no) => invoice_no.id" placeholder="Select Foc Invoice No">
+                                        </v-select>
+                                        <label for="invoice_no">Foc Invoice</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="border-top: 1px solid #d7dbda;padding: 10px 30px;text-align: right;">
+                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="foc_dialog = false">Close</button>
+                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="sendFocId()">Search</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- End :: Invoice Select Modal For FOC Search -->
 
-      <!-- Start :: PI Select Modal -->
-      <div v-if="pi_select_dialog" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
+    <!-- Start :: PI Select Modal -->
+    <div v-if="pi_select_dialog" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
         class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
         <div class="modal-dialog modal-lg right-modal-width" role="document">
-          <div class="modal-content">
-            <div class="modal-header">
-              <a class="view prev_btn-job" @click="pi_select_dialog = false" data-toggle="tooltip" data-dismiss="modal"
-                data-placement="top" title="" data-original-title="Payment Planning">
-                <i class="las la-chevron-left"></i>
-              </a>
-              <button type="button" class="close" @click="pi_select_dialog = false" data-dismiss="modal"
-                aria-label="Close">
-                <span aria-hidden="true">&times;</span>
-              </button>
-            </div>
-            <div class="modal-body py-2" style="padding-top: 20px">
-              <div class="container-fluid table-responsive">
-                <table class="table table-responsive table-bordered table-striped" width="50%" cellpadding="0"
-                  cellspacing="0" border="0">
-                  <thead>
-                    <tr>
-                      <th style="vertical-align: middle" width="1%">
-                        <div class="
+            <div class="modal-content">
+                <div class="modal-header">
+                    <a class="view prev_btn-job" @click="pi_select_dialog = false" data-toggle="tooltip"
+                        data-dismiss="modal" data-placement="top" title="" data-original-title="Payment Planning">
+                        <i class="las la-chevron-left"></i>
+                    </a>
+                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">PI List</h5>
+                    <button type="button" class="close" @click="pi_select_dialog = false" data-dismiss="modal"
+                        aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body py-2" style="padding-top: 20px">
+                    <div class="container-fluid table-responsive">
+                        <table class="table table-responsive table-bordered table-striped" width="50%" cellpadding="0"
+                            cellspacing="0" border="0">
+                            <thead>
+                                <tr>
+                                    <th style="vertical-align: middle" width="1%">
+                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                            <input v-if="piData.length != 0" type="checkbox"
+                                                class="custom-control-input" :id="'item-check-pi'"
+                                                v-model="pi_all_check" @change="checkPIAll()" />
+                                            <label class="custom-control-label" :for="'item-check-pi'"></label>
+                                        </div>
+                                    </th>
+                                    <th style="vertical-align: middle" width="10%">Order No</th>
+                                    <th style="vertical-align: middle" width="10%">PI No</th>
+                                    <th style="vertical-align: middle" width="10%">Category</th>
+                                    <th style="vertical-align: middle" width="10%">Item</th>
+                                    <th style="vertical-align: middle" width="10%">Supplier</th>
+                                    <th style="vertical-align: middle" width="10%">Delivery Date</th>
+                                    <th style="vertical-align: middle" width="10%">UOM</th>
+                                    <th style="vertical-align: middle" width="10%">Garment Qty</th>
+                                    <th style="vertical-align: middle" width="10%">Pi Qty</th>
+                                    <th style="vertical-align: middle" width="10%">Consumption</th>
+                                    <th style="vertical-align: middle" width="10%">Unit Price</th>
+                                    <th style="vertical-align: middle" width="10%">Value</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(item, k) in piData" v-bind:key="k">
+                                    <td class="">
+                                        <div class="
                         custom-control custom-checkbox custom-control-inline
                         move-checkbox
                       ">
-                          <input v-if="piData.length != 0" type="checkbox" class="custom-control-input"
-                            :id="'item-check-pi'" v-model="pi_all_check" @change="checkPIAll()" />
-                          <label class="custom-control-label" :for="'item-check-pi'"></label>
-                        </div>
-                      </th>
-                      <th style="vertical-align: middle" width="10%">Order No</th>
-                      <th style="vertical-align: middle" width="10%">PI No</th>
-                      <th style="vertical-align: middle" width="10%">Category</th>
-                      <th style="vertical-align: middle" width="10%">Item</th>
-                      <th style="vertical-align: middle" width="10%">Supplier</th>
-                      <th style="vertical-align: middle" width="10%">Delivery Date</th>
-                      <th style="vertical-align: middle" width="10%">UOM</th>
-                      <th style="vertical-align: middle" width="10%">Garment Qty</th>
-                      <th style="vertical-align: middle" width="10%">Pi Qty</th>
-                      <th style="vertical-align: middle" width="10%">Consumption</th>
-                      <th style="vertical-align: middle" width="10%">Unit Price</th>
-                      <th style="vertical-align: middle" width="10%">Value</th>
+                                            <input type="checkbox" class="custom-control-input"
+                                                :id="'item-check-' + item.item_id + item.pi_id + k"
+                                                v-model="checkedItems" :value="item" @change="selectedPIItem()" />
+                                            <label class="custom-control-label"
+                                                :for="'item-check-' + item.item_id + item.pi_id + k"></label>
+                                        </div>
+                                    </td>
+                                    <td>{{ item.order_code }}</td>
+                                    <td>{{ item.pi_no }}</td>
+                                    <td>
+                                        {{ item.mcat_name }}
+                                    </td>
+                                    <td>{{ item.item_name }}</td>
+                                    <td>{{ item.sup_name }}</td>
+                                    <td>{{ item.order_delivery_date }}</td>
+                                    <td>{{ item.measurement_name }}</td>
+                                    <td>{{ item.req_garment_qty }}</td>
+                                    <td>{{ item.total_pi_qty }}</td>
+                                    <td>{{ item.consumption }}</td>
+                                    <td>{{ item.pi_unit_price }}</td>
+                                    <td>{{ item.total_pi_value }}</td>
 
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="(item, k) in piData" v-bind:key="k">
-                      <td class="">
-                        <div class="
-                        custom-control custom-checkbox custom-control-inline
-                        move-checkbox
-                      ">
-                          <input type="checkbox" class="custom-control-input"
-                            :id="'item-check-' + item.item_id + item.pi_id + k" v-model="checkedItems" :value="item"
-                            @change="selectedPIItem()" />
-                          <label class="custom-control-label"
-                            :for="'item-check-' + item.item_id + item.pi_id + k"></label>
-                        </div>
-                      </td>
-                      <td>{{ item.order_code }}</td>
-                      <td>{{ item.pi_no }}</td>
-                      <td>
-                        {{ item.mcat_name }}
-                      </td>
-                      <td>{{ item.item_name }}</td>
-                      <td>{{ item.sup_name }}</td>
-                      <td>{{ item.order_delivery_date }}</td>
-                      <td>{{ item.measurement_name }}</td>
-                      <td>{{ item.req_garment_qty }}</td>
-                      <td>{{ item.total_pi_qty }}</td>
-                      <td>{{ item.consumption }}</td>
-                      <td>{{ item.pi_unit_price }}</td>
-                      <td>{{ item.total_pi_value }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
 
-                    </tr>
-                  </tbody>
-                </table>
-
-              </div>
-              <div class="modal-footer">
-                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
-                  @click="pi_select_dialog = false">
-                  <i class="las la-times"></i> Close
-                </button>
-                <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="selectItem()">
-                  <i class="las la-check"></i> Done
-                </button>
-              </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                            @click="pi_select_dialog = false">
+                            <i class="las la-times"></i> Close
+                        </button>
+                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                            @click="selectItem()">
+                            <i class="las la-check"></i> Done
+                        </button>
+                    </div>
+                </div>
             </div>
-          </div>
         </div>
-      </div>
-      <!-- End :: PI Select Modal -->
+    </div>
+    <!-- End :: PI Select Modal -->
 
-      <!-- Start :: foc Select Modal -->
-      <div v-if="foc_select_dialog" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
+    <!-- Start :: foc Select Modal -->
+    <div v-if="foc_select_dialog" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
         class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
         <div class="modal-dialog modal-lg right-modal-width" role="document">
           <div class="modal-content">
@@ -503,17 +495,14 @@
             </div>
           </div>
         </div>
-      </div>
-      <!-- End :: foc Select Modal -->
-    </v-app>
+    </div>
+    <!-- End :: foc Select Modal -->
   </div>
 </template>
 
 
 
 <script>
-
-
 export default {
   name: "CreateUdModal",
   components: {},

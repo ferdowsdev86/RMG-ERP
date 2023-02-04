@@ -234,6 +234,7 @@ class ChalanController extends Controller
                 'mushok_no' => $inputField->mushok_no ??  null,
                 'mushok_date' => $inputField->mushok_date ??  null,
                 'pi_type' => $inputField->pi_type ??  null,
+                'doc_recv_date' => $inputField->doc_recv_date ??  null,
                 'created_by' => auth()->user()->id,
             ]);
             if ($import_master_id) {
@@ -1531,6 +1532,7 @@ class ChalanController extends Controller
                 'mushok_no' => $inputField->mushok_no ??  null,
                 'mushok_date' => $inputField->mushok_date ??  null,
                 'pi_type' => $inputField->pi_type ??  null,
+                'doc_recv_date' => $inputField->doc_recv_date ??  null,
             ]);
 
             if ($inputField->lc_status == "Local" && $inputField->item == "Fab" && isset($inputField->btma_no)) {

@@ -3104,7 +3104,6 @@ class SalesContractController extends Controller
          elseif ($sales->mr_buyer_b_id == 68) {
             $sales_order = DB::table("cm_sales_contract_order AS co")
                 ->select(["co.*"])
-
                 ->orderBy("order_exfactory_date", "ASC")
                 ->where("cm_sales_contract_id", $id)
                 ->where("cm_sales_contract_amend_id", $last_amend_id)
@@ -3173,7 +3172,6 @@ class SalesContractController extends Controller
             $sales->last_order_delivery_date = $expiry_date_of_shipment;
             $sales->shipment_date = $latest_date_of_shipment;
         }
-        
         else {
             $sales->last_order_delivery_date =
                 collect($sales_order)->count() > 0
@@ -3211,7 +3209,8 @@ class SalesContractController extends Controller
                     $sales->amend_row_span = count($amend);
                 }
             }
-        } else {
+        }
+         else {
             $sales->last_amend_no =
                 collect($sales_order)->count() > 0
                     ? collect($amend)->last()->amend_no
@@ -3253,9 +3252,6 @@ class SalesContractController extends Controller
 
             // dd($total_qty,$total_value,$lastPopAmend,$lastAmend_contract_qty,$lastAmend_contract_value);
         }
-        // dd($total_qty,$total_value,$sales->last_amend_no,$sales->elc_amend_date);
-
-        // $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}'];
         $replace_key = [
             "{LC_CONTRACT_NO}",
             "{CURRENCY_NAME}",
@@ -3305,107 +3301,53 @@ class SalesContractController extends Controller
             : "";
 
         if ($sales->mr_buyer->b_id == 47) {
-            $pdf = PDF::loadView(
-                "merch.salescontract.report-pdf-hm",
-                compact("sales", "sales_order")
-            );
-            return $pdf->stream(
-                "sales-contract-" . $sales->lc_contract_no . ".pdf"
-            );
+            $pdf = PDF::loadView("merch.salescontract.report-pdf-hm",compact("sales", "sales_order"));
+            return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
         } 
-        elseif ($sales->mr_buyer->b_id == 134) {
-          
-            $pdf = PDF::loadView(
-                "merch.salescontract.report-pdf-idkids",
-                compact("sales", "sales_order")
-            );
-
+        elseif ($sales->mr_buyer->b_id == 134) 
+        {
+            $pdf = PDF::loadView("merch.salescontract.report-pdf-idkids",compact("sales", "sales_order"));
             $pdf->output();
             $dom_pdf = $pdf->getDomPDF();
-
             $canvas = $dom_pdf->get_canvas();
-            $canvas->page_text(
-                520,
-                800,
-                "Page {PAGE_NUM} of {PAGE_COUNT}",
-                null,
-                10,
-                [0, 0, 0]
-            );
-
-            return $pdf->stream(
-                "sales-contract-" . $sales->lc_contract_no . ".pdf"
-            );
+            $canvas->page_text(520,800,"Page {PAGE_NUM} of {PAGE_COUNT}",null,10,[0, 0, 0]);
+            return $pdf->stream( "sales-contract-" . $sales->lc_contract_no . ".pdf");
         }
         
         elseif ($sales->mr_buyer->b_id == 68) {
-            $pdf = PDF::loadView(
-                "merch.salescontract.report-pdf-levis",
-                compact("sales", "sales_order")
-            );
-
+            $pdf = PDF::loadView("merch.salescontract.report-pdf-levis",compact("sales", "sales_order"));
             $pdf->output();
             $dom_pdf = $pdf->getDomPDF();
-
             $canvas = $dom_pdf->get_canvas();
-            $canvas->page_text(
-                520,
-                800,
-                "Page {PAGE_NUM} of {PAGE_COUNT}",
-                null,
-                10,
-                [0, 0, 0]
-            );
+            $canvas->page_text( 520, 800, "Page {PAGE_NUM} of {PAGE_COUNT}",null,10,[0, 0, 0]);
+            return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
 
-            return $pdf->stream(
-                "sales-contract-" . $sales->lc_contract_no . ".pdf"
-            );
-        } elseif ($sales->mr_buyer->b_id == 49) {
-            $pdf = PDF::loadView(
-                "merch.salescontract.report-pdf-gstar",
-                compact("sales", "sales_order")
-            );
-            return $pdf->stream(
-                "sales-contract-" . $sales->lc_contract_no . ".pdf"
-            );
+        } 
+        elseif ($sales->mr_buyer->b_id == 49)
+         {
+            $pdf = PDF::loadView( "merch.salescontract.report-pdf-gstar",compact("sales", "sales_order") );
+            return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
         } 
        
-        elseif ($sales->mr_buyer->b_id == 44 && $type == 'comm_sales_contract') {
-            $pdf = PDF::loadView(
-                "merch.salescontract.report-pdf-jcp-comm",
-                compact("sales", "sales_order")
-            );
-            return $pdf->stream(
-                "sales-contract-" . $sales->lc_contract_no . ".pdf"
-            );
+        elseif ($sales->mr_buyer->b_id == 44 && $type == 'comm_sales_contract') 
+        {
+            $pdf = PDF::loadView("merch.salescontract.report-pdf-jcp-comm",compact("sales", "sales_order"));
+            return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
         } 
-        elseif ($sales->mr_buyer->b_id == 44) {
-           
-            $pdf = PDF::loadView(
-                "merch.salescontract.report-pdf-jcp",
-                compact("sales", "sales_order")
-            );
-            return $pdf->stream(
-                "sales-contract-" . $sales->lc_contract_no . ".pdf"
-            );
+        elseif ($sales->mr_buyer->b_id == 44)
+         {
+            $pdf = PDF::loadView("merch.salescontract.report-pdf-jcp",compact("sales", "sales_order"));
+            return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
         } 
-         elseif ($sales->mr_buyer->b_id == 51) {
-            $pdf = PDF::loadView(
-                "merch.salescontract.report-pdf-ovs",
-                compact("sales", "sales_order")
-            );
-            return $pdf->stream(
-                "sales-contract-" . $sales->lc_contract_no . ".pdf"
-            );
+         elseif ($sales->mr_buyer->b_id == 51) 
+         {
+            $pdf = PDF::loadView("merch.salescontract.report-pdf-ovs",compact("sales", "sales_order"));
+            return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf" );
         } 
-        else {
-            $pdf = PDF::loadView(
-                "merch.salescontract.report-pdf",
-                compact("sales", "sales_order")
-            );
-            return $pdf->stream(
-                "sales-contract-" . $sales->lc_contract_no . ".pdf"
-            );
+        else
+         {
+            $pdf = PDF::loadView("merch.salescontract.report-pdf",compact("sales", "sales_order") );
+            return $pdf->stream( "sales-contract-" . $sales->lc_contract_no . ".pdf" );
         }
     }
 
@@ -4107,8 +4049,12 @@ class SalesContractController extends Controller
         $details["order_no"] = implode(", ", array_unique($orders));
         $details["depts_no"] = implode(", ", array_unique($depts));
         $details["description"] = $description_with_po;
-        $details["unit_price"] = array_unique(
-            array_column($sales_order->toArray(), "agent_fob")
+        //dd($sales_order);
+        // $details["unit_price"] = array_unique(
+        //     array_column($sales_order->toArray(), "agent_fob")
+        // );
+         $details["unit_price"] = array_unique(
+            array_column($sales_order->toArray(), "contract_fob")
         );
         $details["value"] = array_unique(
             array_column($sales_order->toArray(), "contract_value")

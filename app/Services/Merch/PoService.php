@@ -1350,6 +1350,13 @@ class PoService
                                 $others = $value[$plantKey];
                                 $rfid = $value[$rfidKey]??'';
                                 $inco_term = $value[$incoKey]??'';
+                                if($value[$styleLocKey] == '0010'){
+                                    $ship_mode = 'Sea';
+                                }elseif($value[$styleLocKey] == '0060'){
+                                    $ship_mode = 'Hub';
+                                }else{
+                                    $ship_mode = $value[$styleLocKey];
+                                }
                                 if (count($sizeQty) > 0) {
                                     $summeryValue[] = [
                                         'po_no' => $value[$poKey],
@@ -1365,6 +1372,7 @@ class PoService
                                         'vendor_code' => 1017864,
                                         'rfid_requirement' => $rfid,
                                         'inco_term' => $inco_term,
+                                        'ship_mode' => $ship_mode,
                                         'season_code' => $request->season_code??''
                                     ];
                                 }
@@ -1380,7 +1388,6 @@ class PoService
             }
 
         }
-
         if ($sheetFlag == 1) {
             $resultData['type'] = 'error';
             $resultData['message'] = $sheetErMes;

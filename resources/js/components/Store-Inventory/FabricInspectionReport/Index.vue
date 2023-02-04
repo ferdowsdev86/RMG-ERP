@@ -207,8 +207,8 @@
                                                             </tr>
                                                             <tr>
                                                                 <td class="text-center" id="tableTD">Selvedge to selvedge & Center Shading</td>
-                                                                <td class="text-center" id="tableTD"><input type="text" class="form-control" v-model="fabricInputs.selvedge_center_shading_roll_check" @change="calculation()" /></td>
-                                                                <td class="text-center" id="tableTD"><input type="text" class="form-control" v-model="fabricInputs.selvedge_center_shading_defective_roll" @input="calculation()" /></td>
+                                                                <td class="text-center" id="tableTD"><input type="number" class="form-control" v-model="fabricInputs.selvedge_center_shading_roll_check" @change="calculation()" /></td>
+                                                                <td class="text-center" id="tableTD"><input type="number" class="form-control" v-model="fabricInputs.selvedge_center_shading_defective_roll" @input="calculation()" /></td>
                                                                 <td class="text-center" id="tableTD">{{fabricInputs.selvedge_center_shading_defect_percent!=null?fabricInputs.selvedge_center_shading_defect_percent.toFixed(2): 0}}%</td>
                                                                 <td class="text-center" id="tableTD">
                                                                     <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;" id="checkStyle">
@@ -223,8 +223,8 @@
                                                             </tr>
                                                             <tr>
                                                                 <td class="text-center" id="tableTD">Running Shading</td>
-                                                                <td class="text-center" id="tableTD"><input type="text" class="form-control" v-model="fabricInputs.running_shading_roll_check" @input="calculation()" /></td>
-                                                                <td class="text-center" id="tableTD"><input type="text" class="form-control" v-model="fabricInputs.running_shading_defective_roll" @input="calculation()" /></td>
+                                                                <td class="text-center" id="tableTD"><input type="number" class="form-control" v-model="fabricInputs.running_shading_roll_check" @input="calculation()" /></td>
+                                                                <td class="text-center" id="tableTD"><input type="number" class="form-control" v-model="fabricInputs.running_shading_defective_roll" @input="calculation()" /></td>
                                                                 <td class="text-center" id="tableTD">{{fabricInputs.running_shading_defect_percent!=null?fabricInputs.running_shading_defect_percent.toFixed(2): 0}}%</td>
                                                                 <td class="text-center" id="tableTD">
                                                                     <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;" id="checkStyle">
@@ -239,8 +239,8 @@
                                                             </tr>
                                                             <tr>
                                                                 <td class="text-center" id="tableTD">Print/Check Bowing</td>
-                                                                <td class="text-center" id="tableTD"><input type="text" class="form-control" v-model="fabricInputs.print_check_bowing_roll_check" @input="calculation()" /></td>
-                                                                <td class="text-center" id="tableTD"><input type="text" class="form-control" v-model="fabricInputs.print_check_bowing_defective_roll" @input="calculation()" /></td>
+                                                                <td class="text-center" id="tableTD"><input type="number" class="form-control" v-model="fabricInputs.print_check_bowing_roll_check" @input="calculation()" /></td>
+                                                                <td class="text-center" id="tableTD"><input type="number" class="form-control" v-model="fabricInputs.print_check_bowing_defective_roll" @input="calculation()" /></td>
                                                                 <td class="text-center" id="tableTD">{{fabricInputs.print_check_bowing_defect_percent!=null?fabricInputs.print_check_bowing_defect_percent.toFixed(2): 0}}%</td>
                                                                 <td class="text-center" id="tableTD">
                                                                     <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;" id="checkStyle">
@@ -255,8 +255,8 @@
                                                             </tr>
                                                             <tr>
                                                                 <td class="text-center" id="tableTD">Selvedge Wavy</td>
-                                                                <td class="text-center" id="tableTD"><input type="text" class="form-control" v-model="fabricInputs.selvedge_wavy_roll_check" @input="calculation()" /></td>
-                                                                <td class="text-center" id="tableTD"><input type="text" class="form-control" v-model="fabricInputs.selvedge_wavy_defective_roll" @input="calculation()" /></td>
+                                                                <td class="text-center" id="tableTD"><input type="number" class="form-control" v-model="fabricInputs.selvedge_wavy_roll_check" @input="calculation()" /></td>
+                                                                <td class="text-center" id="tableTD"><input type="number" class="form-control" v-model="fabricInputs.selvedge_wavy_defective_roll" @input="calculation()" /></td>
                                                                 <td class="text-center" id="tableTD">{{fabricInputs.selvedge_wavy_defect_percent!=null?fabricInputs.selvedge_wavy_defect_percent.toFixed(2): 0}}%</td>
                                                                 <td class="text-center" id="tableTD">
                                                                     <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;" id="checkStyle">

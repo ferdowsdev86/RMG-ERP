@@ -145,6 +145,7 @@
             this.fields.getUom = this.data.getUom;
             this.fields.getFabricSupplier = this.data.getFabricSupplier;
             this.fields.getTrimsSupplier = this.data.getTrimsSupplier;
+            this.fields.getThreadBrand = this.data.getThreadBrand;
             if(this.attributes.type_id !== undefined && this.attributes.type_id !== ''){
                 this.setInfo();
             }

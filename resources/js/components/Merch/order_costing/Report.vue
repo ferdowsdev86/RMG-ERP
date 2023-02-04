@@ -834,7 +834,7 @@
             getArticle: [],
             getUom: [],
             cone_requ:0,
-            getThreadBrand: ['Astra', 'Dual Duty', 'Epic', 'PPC'],
+            getThreadBrand: [],
             getTerms: ['FOB', 'C&F', 'EXW'],
             availColumn: {
             	'fob': false,
@@ -886,6 +886,7 @@
         },
         methods:{
             orderCostingPreview(){
+            	this.getThreadBrand = this.data.getThreadBrand;
               	let showUrl = this.url+'/merch/order-costing-by-single-order';
               	axios.get(showUrl, {
                   params: {

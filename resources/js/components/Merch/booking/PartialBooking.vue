@@ -2,7 +2,7 @@
     <div>
         <div class="load-costing">
             <div class="page-content content-show table-section-content">
-                <div v-if="singleBom.length &&(singleBom[0].item_name === 'Thread'|| singleBom[0].item_name === 'D-core')">
+                <div v-if="singleBom.length &&(singleBom[0].item_name === 'Thread'|| singleBom[0].item_name === 'D-CORE')">
                     <div class="panel panel-info border-panel">
                         <div class="panel-heading">Order Booking For</div>
                         <div class="panel-body">
@@ -100,11 +100,11 @@ export default {
         this.fields.shipment_date = this.attributes.booking_master.delivery_date;
         this.fields.buyer_id = this.attributes.booking_master.mr_buyer_b_id;
         this.fields.booking_supplier_id = this.attributes.booking_master.booking_supplier_id;
-        
+
 
         this.summary = this.attributes.summary.item;
         if (this.attributes.summary.item.length) {
-            if (this.attributes.summary.item[0].item_name === 'Thread' || this.attributes.summary.item[0].item_name === 'D-core') {
+            if (this.attributes.summary.item[0].item_name === 'Thread' || this.attributes.summary.item[0].item_name === 'D-CORE') {
                 // this.editIndex = this.attributes.summary.item_key;
                 this.shades = this.attributes.shades;
                 this.thread_brands = this.attributes.thread_brands;

@@ -26,7 +26,7 @@
                             </div>
                         </div>
                         <div v-else class="item_section">
-                            <div v-if="pidata.item_name === 'Thread' || pidata.item_name === 'D-core'">
+                            <div v-if="pidata.item_name === 'Thread' || pidata.item_name === 'D-CORE'">
                                 <div class="panel panel-info border-panel">
                                     <div class="panel-body">
                                         <ThreadComponentEdit :inputs="inputs" :pidata="pidata" :ship_modes="ship_modes"

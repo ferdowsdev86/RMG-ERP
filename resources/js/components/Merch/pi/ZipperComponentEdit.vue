@@ -4,7 +4,8 @@
             <div class="col-xs-12 col-sm-2">
                 <div class="form-group has-float-label has-required">
                     <input type="text" class="form-control" id="pi-no"
-                           placeholder="Enter PI Number..." v-model="pidata.pi_no" required
+                           @keydown.space.prevent
+                           placeholder="Enter PI Number..." v-model.trim="pidata.pi_no" required
                            autocomplete="off"/>
                     <label for="pi-no">PI No.</label>
                 </div>
@@ -357,7 +358,7 @@ export default {
             if (!this.pidata.pi_no) {
                 $.notify("The pi number is required!", 'error');
                 flag = 1;
-            }
+            } else this.pidata.pi_no = this.pidata.pi_no.replace(/\s/g, '')
             if (!this.pidata.pi_date) {
                 $.notify("The pi date is required!", 'error');
                 flag = 1;

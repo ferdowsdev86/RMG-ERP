@@ -592,6 +592,8 @@
                                     <thead>
                                         <tr>
                                             <th class="text-center sticky-head bg-primary" width="25px">SL</th>
+                                            <th class="text-center sticky-head bg-primary">File No.</th>
+                                            <th class="text-center sticky-head bg-primary">Sales Contract No.</th>
                                             <th class="text-center sticky-head bg-primary">PI No.</th>
                                             <th class="text-center sticky-head bg-primary">PI Qty</th>
                                             <th class="text-center sticky-head bg-primary">PI Value</th>
@@ -609,6 +611,12 @@
                                         <tr v-show="pi_list.length" v-for="(pi, i) in piList" :key="i">
                                             <td class="text-center">
                                                 {{ i + 1 }}
+                                            </td>
+                                            <td class="text-left">
+                                                {{ pi.file_no }}
+                                            </td>
+                                            <td class="text-left">
+                                                {{ pi.lc_contract_no }}
                                             </td>
                                             <td class="text-left">
                                                 {{ pi.pi_no }}

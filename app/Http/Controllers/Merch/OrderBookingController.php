@@ -1580,6 +1580,8 @@ class OrderBookingController extends Controller
                 ->where('ss.supplier_id', $booking_supplier_id)
                 ->orderBy('bd.id', 'asc')->get();
 
+
+
             $color_shades_texes = DB::table('thread_tex_consumption_child as bd')
                 ->select('m.clr_id', 'm.shade_id', 'bd.tex_id', 'bd.consumption as unit_consumption', 'bd.brand_id as brand', 'm.type', 'm.remarks')
                 ->leftJoin('thread_tex_consumption_master as m', 'bd.t_t_c_master_id', 'm.id')
@@ -1854,13 +1856,9 @@ class OrderBookingController extends Controller
                                                 ->where([['bd.crl_id', $cs->clr_id], ['bd.booking_id', $color_booking_id], ['ss.supplier_id', $supplier_id]])
                                                 ->orderBy('bd.id', 'asc')->pluck('bd.shade_id')->unique();
                                         }
-
-
                                     }
-
                                     if ($booking_buyer_id == 68) {
                                         if (count($shades) > 0) {
-
                                             $cs->shades = [];
                                             $clr_id = $cs->clr_id;
                                             $qty = $mr_costing_booking->count() ? 0 : $cs->qty;
@@ -1924,8 +1922,8 @@ class OrderBookingController extends Controller
 
                                             }
 
-                                        } else {
-
+                                        }
+                                        else {
                                             $cs->shades[] = [
                                                 'shade_id' => '',
                                                 'remarks' => '',
@@ -1940,7 +1938,6 @@ class OrderBookingController extends Controller
                                         }
 
                                         if (count($additional_shades) > 0 && $booking_buyer_id == 68) {
-
                                             $cs->additional_shades = [];
                                             $clr_id = $cs->clr_id;
                                             $qty = $mr_costing_booking->count() ? 0 : $cs->qty;
@@ -1995,9 +1992,10 @@ class OrderBookingController extends Controller
                                                 }
                                             }
 
-                                        } else {
+                                        }
+                                        else {
 
-                                            $cs->shades[] = [
+                                            $cs->additional_shades[] = [
                                                 'shade_id' => '',
                                                 'remarks' => '',
                                                 'tex' => collect($getTexCount[$supplier_id])->map(function ($tx) use ($bd) {
@@ -2009,7 +2007,10 @@ class OrderBookingController extends Controller
                                                 'total_value' => 0,
                                             ];
                                         }
-                                    } else {
+                                    }
+
+
+                                    else {
                                         if (count($shades) > 0) {
 
                                             $cs->shades = [];
@@ -2065,7 +2066,8 @@ class OrderBookingController extends Controller
 
                                             }
 
-                                        } else {
+                                        }
+                                        else {
 
                                             $cs->shades[] = [
                                                 'shade_id' => '',
@@ -2123,7 +2125,8 @@ class OrderBookingController extends Controller
                                                 }
                                             }
 
-                                        } else {
+                                        }
+                                        else {
 
                                             $cs->additional_shades[] = [
                                                 'shade_id' => '',

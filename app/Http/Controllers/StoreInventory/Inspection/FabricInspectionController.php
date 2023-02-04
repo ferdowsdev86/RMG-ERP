@@ -30,14 +30,13 @@ class FabricInspectionController extends Controller
      */
     public function index()
     {
-        $data['styles']  = DB::table('mr_style')->select([
-            "stl_id",
-            "stl_no"
-        ])
+        $data['styles']  = DB::table('mr_style')->select(["stl_id","stl_no"])
         ->orderBy('stl_id', 'desc')
         ->get();
 
-        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->get();
+        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')
+        ->whereNotNull('po_no')
+        ->get();
         $data['color'] = material_color_by_id();
         $data['buyers'] = DB::table('mr_buyer')->select('b_name','b_id')->get();
         $data['suppliers'] = DB::table('mr_supplier')->select('sup_name','sup_id')->get();

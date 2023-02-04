@@ -130,7 +130,7 @@
                                             <label for="searchStyle" >Style: </label>
                                         </div>
                                         </td>
-                                    
+
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
                                             <input id="seasonSearch" type="text" class="text form-control" placeholder="Season" v-model="searchSeason" @input="allItemChecked" >
@@ -172,7 +172,7 @@
                                     <table class="table table-bordered table-fixed table-head table-quick" id="itemList" style= "width:100%">
                                         <thead>
                                             <tr class="text-center sticky-top active">
-                                                <th style= " width:2% !important"> 
+                                                <th style= " width:2% !important">
                                                     <div class="custom-control custom-checkbox custom-control-inline move-checkbox" >
                                                         <input type="checkbox" class="custom-control-input" :id="'itemAll'" v-model="fields.all_checked" @input="allChecked()">
                                                         <label class="custom-control-label" :for="'itemAll'" ></label>
@@ -195,7 +195,7 @@
                                                 <!-- <th class="vertical-align">Currency</th> -->
                                                 <th class="vertical-align" style= " width:6% !important">Unit Price</th>
                                                 <th class="vertical-align" style= " width:6% !important">Required Qty</th>
-                                               
+
                                             </tr>
                                         </thead>
 
@@ -252,7 +252,7 @@
                                                 <td> {{ item.lc_contract_no}}</td>
                                                 <td> {{ item.precost_unit_price }}</td>
                                                 <td> {{ item.precost_req_qty }}</td>
-                                         
+
                                             </tr>
                                             <tr v-if="orderList.length === 0" >
                                                 <td colspan="14"> <h4 class="text-center"> No item found! </h4></td>
@@ -286,7 +286,7 @@
             <!-- Booking details -->
             <div class="load-costing">
                 <div class="page-content content-show table-section-content">
-                    <div v-if="Object.keys(singleBom).length && (singleBom[0].item_name === 'Thread' || singleBom[0].item_name === 'D-core')">
+                    <div v-if="Object.keys(singleBom).length && (singleBom[0].item_name === 'Thread' || singleBom[0].item_name === 'D-CORE')">
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
@@ -308,12 +308,12 @@
                     <div v-else>
                         <bookingDetails v-if="dataLoading" :getdata="getdata" :summary="summary" :fields="fields" :suppliers="attributes.supplier"></bookingDetails>
                     </div>
-                    
+
                 </div>
             </div>
         </div>
         <!-- breakdown modal -->
-        
+
         <div class="modal fade apps-modal" id="bomModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
             <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 95%;width: 100%;left: 180px;top: 10px;border-radius: 15px;">
                 <div class="modal-content" style="height:auto;width: 75%;left: 12%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 400px;">
@@ -703,7 +703,7 @@
                     }
                 );
 
-              
+
 
                 if (this.searchValue != "" && this.searchValue) {
                     resultArray = resultArray.filter((item) => {
@@ -772,9 +772,9 @@
                             )
 
                         );
-                    }); 
+                    });
 
-                  
+
 
                 }
         if ((this.searchOrder && this.searchOrder.lenght != 0) ||
@@ -785,8 +785,8 @@
 		 (this.searchOrderType && this.searchOrderType.lenght != 0) ||
          (this.searchSalesContract && this.searchSalesContract.lenght != 0) ||
          (this.searchDeliveryDate && this.searchDeliveryDate.lenght != 0) ) {
-		 
-          
+
+
             resultArray = resultArray.filter((item) => {
                 return ( (item.order_code
                             ?.toLowerCase()
@@ -828,8 +828,8 @@
                                 this.searchOrderType.toLowerCase().trim()))
                         );
 		    });
-        
-        }  
+
+        }
                 return resultArray;
             },
         },
@@ -890,30 +890,30 @@
             },
             allChecked() {
                 if ( document.getElementById('itemAll').checked==true) {
-                   
-                    for (let i = 0; i < Object.values(this.orderList).length; i++) 
+
+                    for (let i = 0; i < Object.values(this.orderList).length; i++)
                     {
                       if(document.getElementById('item-'+this.orderList[i].id).disabled== false && document.getElementById('item-'+this.orderList[i].id).checked == false)
                       {
                          document.getElementById('item-'+this.orderList[i].id).checked = true;
                          this.selectedItems.push(this.orderList[i]);
-                      } 
+                      }
                     }
                 }
                 if (document.getElementById('itemAll').checked==false) {
-                   
-                    for (let i = 0; i < Object.values(this.orderList).length; i++) 
+
+                    for (let i = 0; i < Object.values(this.orderList).length; i++)
                     {
                       if(document.getElementById('item-'+this.orderList[i].id).disabled== false)
                       {
                          document.getElementById('item-'+this.orderList[i].id).checked = false;
                       }
 
-                      for (let j = 0; j < Object.values(this.selectedItems).length; j++) 
+                      for (let j = 0; j < Object.values(this.selectedItems).length; j++)
                         {
                         if(this.selectedItems[j].id == this.orderList[i].id)
                         {
-                         this.selectedItems.splice(j, 1);  
+                         this.selectedItems.splice(j, 1);
                         }
 
                         }
@@ -953,7 +953,7 @@
                             }else{
                                 this.summary = response.data.summary.item;
                                 this.fields.shipment_date = this.attributes.date;
-                                if (response.data.summary.item[0].item_name === 'Thread' || response.data.summary.item[0].item_name === 'D-core') {
+                                if (response.data.summary.item[0].item_name === 'Thread' || response.data.summary.item[0].item_name === 'D-CORE') {
                                     this.editIndex = "";
                                     this.fields.description = response.data.summary.item_description;
                                     this.shades = response.data.shades;
@@ -998,8 +998,8 @@
             },
             allCheckedReset()
             {
-              
-              
+
+
               console.log(this.chooseItem);
                 Object.values(this.chooseItem).forEach(function callback(value, index) {
                     let x = 'item-'+value.id;
@@ -1007,21 +1007,21 @@
                     if(value.id != null){
                         document.getElementById(x).checked = false;
                     }
-                  
+
                 });
 
                 this.selectedItems=[];
 
                 document.getElementById('itemAll').checked = false;
-                
-                // for (let i = 0; i <Object.values(this.orderList).length; i++) 
+
+                // for (let i = 0; i <Object.values(this.orderList).length; i++)
                 //     {
                 //         // console.log(this.orderList[i].checked+'\n');
                 //         console.log(this.orderList).indexOf(this.orderList[i]);
                 //      document.getElementById('item-'+this.orderList[i].id).checked = false;
-                    
+
                 //     }
-              
+
             },
             selectedBom(item,index){//Arman
                 this.singleBom = item;
@@ -1246,7 +1246,7 @@
                     }
                     }
                     console.log(x);
-                }); 
+                });
 
                 if(checkAll)
                 {
@@ -1256,10 +1256,10 @@
                 {
                     document.getElementById('itemAll').checked = true;
                 }
-             
+
                 if(Object.values(this.orderList).length == 0)
                 {
-                    document.getElementById('itemAll').checked = false;     
+                    document.getElementById('itemAll').checked = false;
                 }
              },
             changeBookingCategory(){

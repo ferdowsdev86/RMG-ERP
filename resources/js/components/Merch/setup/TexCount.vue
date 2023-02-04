@@ -136,8 +136,8 @@
                                             </div>
                                             <div class="form-check form-check-inline">
                                                 <input v-model="fields.tex_type" class="form-check-input" type="radio"
-                                                       id="d-core" value="D-core">
-                                                <label class="form-check-label" for="d-core">D-Core</label>
+                                                       id="d-core" value="D-CORE">
+                                                <label class="form-check-label" for="d-core">D-CORE</label>
                                             </div>
                                         </div>
                                     </div>

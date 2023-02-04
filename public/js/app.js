@@ -140894,6 +140894,10 @@ var render = function render() {
     }
   }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
     staticClass: "text-center sticky-head bg-primary"
+  }, [_vm._v("File No.")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head bg-primary"
+  }, [_vm._v("Sales Contract No.")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head bg-primary"
   }, [_vm._v("PI No.")]), _vm._v(" "), _c("th", {
     staticClass: "text-center sticky-head bg-primary"
   }, [_vm._v("PI Qty")]), _vm._v(" "), _c("th", {
@@ -140964,6 +140968,10 @@ var render = function render() {
     }, [_c("td", {
       staticClass: "text-center"
     }, [_vm._v("\n                                            " + _vm._s(i + 1) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-left"
+    }, [_vm._v("\n                                            " + _vm._s(pi.file_no) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-left"
+    }, [_vm._v("\n                                            " + _vm._s(pi.lc_contract_no) + "\n                                        ")]), _vm._v(" "), _c("td", {
       staticClass: "text-left"
     }, [_vm._v("\n                                            " + _vm._s(pi.pi_no) + "\n                                        ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"

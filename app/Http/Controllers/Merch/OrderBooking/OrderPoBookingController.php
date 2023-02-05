@@ -393,7 +393,8 @@ class OrderPoBookingController extends Controller
             )
             ->leftJoin("mr_order_entry as o", "o.order_id", "b.order_id")
             ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
-            ->where("o.order_type", 2)
+            // ->where("o.order_type", 2)
+            ->where('b.tracking_status', 1)
             ->get()
             ->groupBy('mr_booking_id', true);
         // dd($bookingDetails);

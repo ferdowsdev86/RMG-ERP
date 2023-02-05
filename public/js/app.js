@@ -73989,7 +73989,9 @@ __webpack_require__.r(__webpack_exports__);
       var inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
       var index = inputs.indexOf(event.target);
       if (column == '4') {
-        this.printSlip(roll.roll_no);
+        if (roll.roll_no) {
+          this.printSlip(roll.roll_no);
+        }
       }
 
       /*if (index < inputs.length) {
@@ -74027,7 +74029,8 @@ __webpack_require__.r(__webpack_exports__);
       }).then(function (response) {
         if (response.data.type === "success") {
           _this.loading = false;
-          _this.$emit('hideModal');
+          // this.$emit('hideModal');
+          _this.$parent.roll_entry_modal(_this.fields.id);
         }
         $.notify(response.data.message, response.data.type);
       })["catch"](function (err) {
@@ -272267,7 +272270,7 @@ var render = function render() {
         staticClass: "isseueslip",
         staticStyle: {
           height: "100%",
-          width: "600px",
+          width: "500px",
           position: "relative"
         }
       }, [_c("div", {
@@ -272275,7 +272278,7 @@ var render = function render() {
         staticStyle: {
           position: "absolute",
           top: "50%",
-          left: "50%"
+          left: "70%"
         }
       }, [_c("barcode", {
         attrs: {
@@ -272917,13 +272920,14 @@ var render = function render() {
         scope: "col"
       }
     }, [_vm._v("\n                                                            Barcode\n                                                        ")])])]), _vm._v(" "), _c("tbody", _vm._l(item.rolls, function (roll, i) {
+      var _roll$roll_no;
       return _c("tr", {
         key: item.color.clr_name + "_" + i
       }, [_c("td", {
         staticClass: "text-center"
       }, [_vm._v("\n                                                            " + _vm._s(i + 1) + "\n                                                        ")]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                                            " + _vm._s(roll.roll_no) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v("\n                                                            " + _vm._s((_roll$roll_no = roll.roll_no) !== null && _roll$roll_no !== void 0 ? _roll$roll_no : "") + "\n                                                        ")]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v("\n                                                            " + _vm._s(roll.cutable_witdh) + "\n                                                        ")]), _vm._v(" "), _c("td", {
         "class": roll.inv_width ? "table-warning" : "table-danger"
@@ -273039,7 +273043,7 @@ var render = function render() {
             return _vm.focusNext($event, roll, "4");
           }
         }
-      })]), _vm._v(" "), _c("td", {
+      })]), _vm._v(" "), roll.roll_no ? _c("td", {
         staticClass: "text-center",
         on: {
           click: function click($event) {
@@ -273056,7 +273060,7 @@ var render = function render() {
             displayValue: false
           }
         }
-      })], 1)]);
+      })], 1) : _c("td")]);
     }), 0)])])])])], 1);
   }), 1)], 1)])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
@@ -273073,7 +273077,16 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-times"
-  }), _vm._v(" Cancel ")]), _vm._v(" "), _c("a", {
+  }), _vm._v(" Cancel ")]), _vm._v(" "), _vm.loading ? _c("a", {
+    staticClass: "btn btn-primary btn-sm",
+    attrs: {
+      disabled: ""
+    }
+  }, [_c("i", {
+    staticClass: "las la-save"
+  }), _vm._v(" Save "), _c("i", {
+    staticClass: "fa fa-spinner fa-spin fa-fw text-white"
+  })]) : _c("a", {
     staticClass: "btn btn-primary btn-sm",
     attrs: {
       "data-toggle": "tooltip",
@@ -273084,18 +273097,14 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-save"
-  }), _vm._v(" Save "), _vm.loading ? _c("i", {
-    staticClass: "fa fa-spinner fa-spin fa-fw text-white"
-  }) : _vm._e()]), _vm._v(" "), _c("a", {
+  }), _vm._v(" Save ")]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-success btn-sm",
     on: {
       click: _vm.printAllSlip
     }
   }, [_c("i", {
     staticClass: "las la-print"
-  }), _vm._v(" Print "), _vm.loading ? _c("i", {
-    staticClass: "fa fa-spinner fa-spin fa-fw text-white"
-  }) : _vm._e()])])])]), _vm._v(" "), _vm.printDialog ? _c("slip_print", {
+  }), _vm._v(" Print")])])])]), _vm._v(" "), _vm.printDialog ? _c("slip_print", {
     staticClass: "slippart",
     staticStyle: {
       display: "none"

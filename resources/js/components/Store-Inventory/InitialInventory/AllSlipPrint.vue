@@ -2,12 +2,12 @@
     <div id="printArea2">
         <template v-for="(item, item_index) in data">
             <template v-for="(roll,i) in item.rolls">
-                <div class="isseueslip" style="height: 100%; width: 600px;position: relative;">
+                <div class="isseueslip" style="height: 100%; width: 500px;position: relative;">
                 <div
                     class="text-center"
                     style="position: absolute;
                     top: 50%;
-                    left: 50%;"
+                    left: 70%;"
                 >
                 <barcode
                     :value="roll.roll_no"

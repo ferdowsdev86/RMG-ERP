@@ -68,7 +68,7 @@
                                                                 {{ i + 1 }}
                                                             </td>
                                                             <td class="text-center">
-                                                                {{ roll.roll_no }}
+                                                                {{ roll.roll_no ?? '' }}
                                                             </td>
 
                                                             <td class="text-center">
@@ -91,9 +91,10 @@
                                                             <!-- <td :class="roll.act_yds ? 'table-warning' : 'table-danger'">
                                                                 <input type="text" :id="`act_yds_${i}`" class="form-control text-center bg-white" v-model="roll.act_yds">
                                                             </td> -->
-                                                            <td @click="printSlip(roll.roll_no)" class="text-center">
+                                                            <td v-if="roll.roll_no" @click="printSlip(roll.roll_no)" class="text-center">
                                                                 <barcode :value="roll.roll_no" tag="svg" :options="{height: 25,width: 0.8,displayValue: false,}"></barcode>
                                                             </td>
+                                                            <td v-else></td>
 
                                                             <!-- <td style="text-align: center;">
                                                                 <a type="button" class="btn btn-xs btn-outline-danger"
@@ -115,8 +116,9 @@
                 </div>
                 <div class="modal-footer">
                     <a class="btn btn-danger btn-sm mr-2" data-toggle="tooltip" data-dismiss="modal" @click="$emit('hideModal')"><i class="las la-times"></i> Cancel </a>
-                    <a class="btn btn-primary btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="save"><i class="las la-save"></i> Save <i v-if="loading" class="fa fa-spinner fa-spin fa-fw text-white"></i></a>
-                    <a class="btn btn-success btn-sm" @click="printAllSlip"><i class="las la-print"></i> Print <i v-if="loading" class="fa fa-spinner fa-spin fa-fw text-white"></i></a>
+                    <a class="btn btn-primary btn-sm" v-if="loading" disabled><i class="las la-save"></i> Save <i class="fa fa-spinner fa-spin fa-fw text-white"></i></a>
+                    <a class="btn btn-primary btn-sm" v-else data-toggle="tooltip" data-dismiss="modal" @click="save"><i class="las la-save"></i> Save </a>
+                    <a class="btn btn-success btn-sm" @click="printAllSlip"><i class="las la-print"></i> Print</a>
                 </div>
             </div>
         </div>
@@ -165,7 +167,9 @@ export default {
     },
     filters: {},
     props: ["data", "fields"],
-    mounted() {},
+    mounted() {
+
+    },
     methods: {
         setActYds(roll)
         {
@@ -176,7 +180,9 @@ export default {
             const index = inputs.indexOf(event.target);
             if(column == '4')
             {
-                this.printSlip(roll.roll_no);
+                if (roll.roll_no){
+                    this.printSlip(roll.roll_no);
+                }
             }
 
             /*if (index < inputs.length) {
@@ -219,7 +225,8 @@ export default {
                 .then((response) => {
                     if (response.data.type === "success") {
                         this.loading = false;
-                        this.$emit('hideModal');
+                        // this.$emit('hideModal');
+                        this.$parent.roll_entry_modal(this.fields.id)
                     }
                     $.notify(response.data.message,response.data.type);
                 })

@@ -199,10 +199,10 @@
             <td
              @if ($buyer_id == 47) 
             colspan="7" 
-            @else colspan="15" 
+            @elseif($buyer_id == 68)
+            colspan="15"
+            @else colspan="14" 
             @endif 
-          
-            
             class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;">
             <b>Total</b></td>
                 @if(count($getDetails) > 0)
@@ -211,7 +211,9 @@
                 <td style="font-size: 11px; border: 1px solid black;">{{ $totalBooking }}</td>
                 @endif
                 <td style="font-size: 11px; border: 1px solid black;"></td>
-                <td style="font-size: 11px; border: 1px solid black;"></td>
+           
+             <td style="font-size: 11px; border: 1px solid black;"></td> 
+           
             </tr>
             <tr></tr>
 

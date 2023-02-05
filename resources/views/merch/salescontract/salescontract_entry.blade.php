@@ -158,7 +158,8 @@
 
                                     <div class="col-sm-12">
                                         <input type="radio" class="form-check-input" id="lctype" name="lctype" value="ELC" checked> ELC<br/>
-                                        <input type="radio" class="form-check-input" name="lctype" value="Contract"> Contract
+                                        <input type="radio" class="form-check-input" name="lctype" value="Contract"> Contract<br/>
+                                        <input type="radio" class="form-check-input" name="lctype" value="FOC">FOC
                                     </div>
                                 </div>
                             </div>

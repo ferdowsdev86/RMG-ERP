@@ -95,6 +95,9 @@ class MaterialController extends Controller
             elseif($data->dependent_on == 5){
               return 'PO';
             }
+            elseif($data->dependent_on == 6){
+              return 'Waist Wise';
+            }
             else{
               return 'None';
             }

@@ -111,12 +111,6 @@
                                     Freight Charge
                                 </label>
                             </div>
-                            <div v-if="inputField.lc_status !== 'Local'" class="form-group has-float-label">
-                                <v-select class="select-data" v-model="inputField.doc_type"
-                                    :options="resultData.document_type" placeholder="Choose Doc Type..."></v-select>
-
-                                <label for="doc_type">Doc Type </label>
-                            </div>
                             <div v-if="inputField.lc_status !== 'Local' && !truck_ship_mode"
                                 class="form-group has-float-label">
                                 <v-select class="select-data" v-model="inputField.mother_vessel"
@@ -348,6 +342,17 @@
                                 <input type="date" id="inv_date" v-model="inputField.inv_date" class="form-control"
                                     autocomplete="off" />
                                 <label for="inv_date">Invoice Date</label>
+                            </div>
+                            <div v-if="inputField.lc_status !== 'Local'" class="form-group has-float-label">
+                                <v-select class="select-data" v-model="inputField.doc_type"
+                                    :options="resultData.document_type" placeholder="Choose Doc Type..."></v-select>
+
+                                <label for="doc_type">Doc Type </label>
+                            </div>
+                            <div class="form-group has-float-label">
+                                <input type="date" v-model="inputField.doc_recv_date" class="datepicker form-control"
+                                    id="doc_recv_date" autocomplete="off" />
+                                <label for="doc_recv_date">Non Nego Rcvd Date :</label>
                             </div>
                         </div>
                     </div>

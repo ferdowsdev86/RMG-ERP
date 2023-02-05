@@ -113,7 +113,9 @@ class OrderPoBookingController extends Controller
             ->leftJoin("mr_order_entry as o", "o.order_id", "b.order_id")
             ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id");
         if (!auth()->user()->hasRole('Super Admin')) {
-            $queryBooking->where("o.order_type", 1);
+            // $queryBooking->where("o.order_type", 1);
+            $queryBooking->where('b.tracking_status', 1);
+
         }
 
         $bookingDetails = $queryBooking->get()
@@ -393,7 +395,8 @@ class OrderPoBookingController extends Controller
             )
             ->leftJoin("mr_order_entry as o", "o.order_id", "b.order_id")
             ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
-            ->where("o.order_type", 2)
+            // ->where("o.order_type", 2)
+            ->where('b.tracking_status', 1)
             ->get()
             ->groupBy('mr_booking_id', true);
         // dd($bookingDetails);
@@ -1276,6 +1279,7 @@ class OrderPoBookingController extends Controller
                     "mbd.po_id",
                     "mpo.po_no",
                     "mpo.po_delivery_country as country_id",
+                    "mpo.remarks as pc_nine",
                     "mbd.carton_type_id"
                 );
         }

@@ -69,6 +69,10 @@
                                   <label class="custom-control-label" for="po-0"> PO </label>
                                 </div>
                                 <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
+                                  <input type="radio" id="waist-0" name="depends" class="custom-control-input bg-primary" value="6" @if($mitem->dependent_on==6) checked @endif>
+                                  <label class="custom-control-label" for="waist-0"> Waist Wise </label>
+                                </div>
+                                <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
                                   <input type="radio" id="none-0-edit" name="depends" class="custom-control-input bg-primary" value="0" @if($mitem->dependent_on==0) checked @endif>
                                   <label class="custom-control-label" for="none-0-edit"> None </label>
                                 </div>

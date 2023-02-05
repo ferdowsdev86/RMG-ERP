@@ -182,9 +182,16 @@ class ProformaInvoiceController extends Controller
                      WHERE pid.pi_id = a.id ORDER BY pid.id ASC LIMIT 1) AS booking_no"),
                 DB::raw("(SELECT mbmcomm.btb_child_pi.id FROM mbmcomm.btb_child_pi
                      WHERE mbmcomm.btb_child_pi.cm_pi_master_id = a.id ORDER BY mbmcomm.btb_child_pi.id ASC LIMIT 1) AS btb_child_pi"),
-            ])
-            ->orderBy("a.id", "DESC")
-            ->get();
+            ]);
+          
+            if (!auth()->user()->hasRole("Super Admin")) 
+            {
+               
+                $data->whereIn( "mr_buyer_b_id",auth()->user()->buyer_permissions());
+            }
+
+            
+            $data = $data->orderBy("a.id", "DESC")->get();
         $order_ids = DB::table("cm_pi_details")
             ->select("order_id", "pi_id")
             ->get();

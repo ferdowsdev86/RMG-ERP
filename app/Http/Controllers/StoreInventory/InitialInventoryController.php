@@ -108,7 +108,7 @@ class InitialInventoryController extends Controller
                         'mr_cat_item_id' => $details['mr_cat_item_id'],
                         'order_id' => $details['order_id'],
                         'act_qty' => $details['act_qty'],
-                        'cutable_witdh' => $details['cutable_witdh'], //new added by pranto
+                        'cutable_witdh' => array_key_exists('cutable_witdh', $details) ? $details['cutable_witdh'] : '', //new added by pranto
                     ]);
 
                 if ($request->mr_cat_id != 1) {
@@ -160,6 +160,7 @@ class InitialInventoryController extends Controller
                 ->where('gi.id', $gate_id)
                 ->first();
 
+            dd($gate_in_data);
             $gate_in_details = DB::table('mbm_store_inventory.gate_in_details')->where('gate_in_id', $gate_id)->get();
 
             $pi_data = collect(DB::table('mbmcomm.import_child_item_details as icd')
@@ -282,6 +283,7 @@ class InitialInventoryController extends Controller
             //     return $q;
             // });
 
+//            dd($gate_in_data);
             $data['item_data'] = $gate_in_data;
             $data['type'] = 'success';
 

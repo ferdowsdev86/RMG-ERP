@@ -337,7 +337,7 @@
                                             <label for="acc_uom">UOM</label>
                                         </div>
                                     </div>
-                                </div>                                
+                                </div>
                             </div> -->
                             <div class="form-group has-float-label">
                                 <input type="text" id="inv_no" v-model="inputField.inv_no" class="form-control"
@@ -1332,6 +1332,7 @@ export default {
                 .then((response) => {
                     if (response.data.type === "success") {
                         this.pi_information = response.data.value;
+                        this.inputField.acc_uom =  this.pi_information[0].uom
                     } else {
                         this.pi_information = [];
                     }

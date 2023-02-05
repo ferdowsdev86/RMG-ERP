@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        //return $this->benefitTdsUpdate();
+        // return $this->ceilBill();
         return "";
     }
 
@@ -964,13 +964,13 @@ class TestXYZController extends Controller
         
     }
     public function ceilBill(){
-        $date = '2022-12-';
+        $date = '2023-01-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2022-12-01', '2022-12-31'])
-            ->where('bill_type', 1)
+            ->whereBetween('bill_date', ['2023-01-01', '2023-01-31'])
+            ->where('bill_type', 2)
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -986,17 +986,17 @@ class TestXYZController extends Controller
                 $q->on('s.hr_shift_code', 'm.hr_shift_code');
             })
             ->where('m.in_date', $day)
-            // ->where('m.out_time', '>', $addEndDate.' 04:44:59')
-            ->where('m.out_time', '<=', $addEndDate.' 00:59:59')
-            ->where('m.out_time', '>', $day.' 21:59:59')
+            ->where('m.out_time', '>', $addEndDate.' 04:44:59')
+            // ->where('m.out_time', '<=', $addEndDate.' 00:59:59')
+            // ->where('m.out_time', '>', $day.' 21:59:59')
             //->where('m.out_time', '<=', $day.' 21:59:59')
             //->where('in_time', '>', $day.' 12:00:00')
-            ->where('s.hr_shift_night_flag', 0)
+            ->where('s.hr_shift_night_flag', 1)
             ->where('b.as_location', 7)
             ->where('m.remarks', '!=', 'DSI')
             ->where('b.as_subsection_id', '!=', 108)
             ->whereNotIn('b.as_department_id', [53,64])
-            ->whereIn('m.hr_shift_code', ['TWODE'])  // TWODETWODE - 7.30 C1 TWODE - 7.00
+            //->whereIn('m.hr_shift_code', ['TWODE'])  // TWODETWODE - 7.30 C1 TWODE - 7.00
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -1008,8 +1008,8 @@ class TestXYZController extends Controller
                     $insert[] = [
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
-                        'bill_type' => 1,
-                        'amount' => 30,
+                        'bill_type' => 2,
+                        'amount' => 50,
                         'pay_status' => 0
                     ];
                 

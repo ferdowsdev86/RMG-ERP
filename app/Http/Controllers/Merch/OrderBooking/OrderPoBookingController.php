@@ -1276,6 +1276,7 @@ class OrderPoBookingController extends Controller
                     "mbd.po_id",
                     "mpo.po_no",
                     "mpo.po_delivery_country as country_id",
+                    "mpo.remarks as pc_nine",
                     "mbd.carton_type_id"
                 );
         }

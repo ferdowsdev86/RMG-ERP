@@ -113,7 +113,9 @@ class OrderPoBookingController extends Controller
             ->leftJoin("mr_order_entry as o", "o.order_id", "b.order_id")
             ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id");
         if (!auth()->user()->hasRole('Super Admin')) {
-            $queryBooking->where("o.order_type", 1);
+            // $queryBooking->where("o.order_type", 1);
+            $queryBooking->where('b.tracking_status', 1);
+
         }
 
         $bookingDetails = $queryBooking->get()

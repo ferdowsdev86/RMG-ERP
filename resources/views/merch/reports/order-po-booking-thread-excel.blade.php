@@ -166,11 +166,15 @@
             @endforeach
 
             <tr class="font-bold text-center">
-                <td colspan="12" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Total</b></td>
+            @if ($buyer_id == 68) 
+            <td colspan="13" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Total</b></td>
+            @else 
+             <td colspan="13" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Total</b></td>
+            @endif 
                 <td style="font-size: 11px; border: 1px solid black;">{{ $total_booking_qty_master }}</td>
                 <td style="font-size: 11px; border: 1px solid black;"></td>
                 <td style="font-size: 11px; border: 1px solid black;"></td>
-                <td style="font-size: 11px; border: 1px solid black;"></td>
+                
             </tr>
             <tr></tr>
             <tr class="font-bold text-center">
@@ -180,7 +184,7 @@
            
             @else 
              <td colspan="2" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Remarks:</b></td>
-             <td colspan="13" style="font-size: 11px; border: 1px solid black;">{{$bookingMaster[0]->remarks}}</td>
+             <td colspan="15" style="font-size: 11px; border: 1px solid black;">{{$bookingMaster[0]->remarks}}</td>
            
             @endif 
                

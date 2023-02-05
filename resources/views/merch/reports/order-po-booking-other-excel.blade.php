@@ -201,8 +201,6 @@
             colspan="7" 
             @else colspan="15" 
             @endif 
-          
-            
             class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;">
             <b>Total</b></td>
                 @if(count($getDetails) > 0)

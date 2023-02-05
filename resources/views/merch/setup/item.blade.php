@@ -129,6 +129,10 @@
                                                                 <label class="custom-control-label" for="po-0"> PO </label>
                                                             </div>
                                                             <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
+                                                                <input type="radio" id="waist-0" name="depends" class="custom-control-input bg-primary" value="6">
+                                                                <label class="custom-control-label" for="waist-0"> Waist Wise </label>
+                                                            </div>
+                                                            <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
                                                               <input type="radio" id="none-0" name="depends" class="custom-control-input bg-primary" value="0" checked>
                                                               <label class="custom-control-label" for="none-0"> None </label>
                                                             </div>

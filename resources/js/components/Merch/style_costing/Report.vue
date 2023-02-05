@@ -731,6 +731,7 @@
             	'3': 'Color & Size',
             	'4': 'Country',
             	'5': 'PO',
+            	'6': 'Waist Wise',
             	'0': 'None',
             },
             categtoryType:{},
@@ -1233,6 +1234,8 @@
 		    		return 'Country';
 		    	}else if(item.depends_on === '5'){
 		    		return 'PO';
+		    	}else if(item.depends_on === '6'){
+		    		return 'Waist Wise';
 		    	}else{
 		    		return 'None';
 		    	}

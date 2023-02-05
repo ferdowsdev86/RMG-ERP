@@ -2193,4 +2193,62 @@ class PoService
             dd($e->getMessage());
         }
     }
+
+    public function poOrcMultiStoreUpdate()
+    {
+        $getColor = material_color_by_id();
+        $getCountry = country_by_id();
+        $getPurchase = DB::table('mr_purchase_order as p')
+            ->select('p.po_id as PO_ID', 'o.order_code as MR_ORDER_ENTRY_ORDER_ID', 'p.po_no as PO_NO', 'p.po_qty as PO_QTY', 'p.po_ex_fty as PO_EX_FTY', 'p.po_delivery_country as PO_DELIVERY_COUNTRY', 'p.clr_id as COLOR')
+            ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+            ->where('o.order_delivery_date', '>=', '2022-07-01')
+            ->get();
+
+        $getOraPo = DB::connection('oracle')
+            ->table('PURCHASE_ORDER')
+            ->get()
+            ->keyBy('po_id');
+        // DB::connection('oracle')
+        //     ->table('PURCHASE_ORDER')
+        //     ->delete();
+        // dd("HI");
+        // dd($getPurchase, $getOraPo);
+        $insert = [];
+        foreach ($getPurchase as $key => $value) {
+            if(!isset($getOraPo[$value->PO_ID])){
+                $value->PO_DELIVERY_COUNTRY = $getCountry[$value->PO_DELIVERY_COUNTRY]->cnt_name??'';
+                $value->COLOR = $getColor[$value->COLOR]->clr_name??'';
+                $po = (array)$value;
+                $insert[] = $po;
+            }
+            
+
+            // DB::connection('oracle')
+            //     ->table('PURCHASE_ORDER')
+            //     ->insert($po);
+            // if(DB::connection('oracle')
+            // ->table('PURCHASE_ORDER')
+            // ->where('PO_ID', $po['PO_ID'])->exists())
+            // {
+            //     // DB::connection('oracle')
+            //     // ->table('PURCHASE_ORDER')
+            //     // ->where('PO_ID', $po['PO_ID'])
+            //     // ->update($po);
+            // }else{
+            //     DB::connection('oracle')
+            //     ->table('PURCHASE_ORDER')
+            //     ->insert($po);
+            // }
+        }
+        // dd($insert);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(500);
+            foreach ($chunk as $key => $n) {   
+                // dd($n);     
+                DB::connection('oracle')
+                ->table('PURCHASE_ORDER')->insert(collect($n)->toArray());
+            }
+        }
+        dd('hi');
+    }
 }

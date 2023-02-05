@@ -199,12 +199,9 @@
             <td
              @if ($buyer_id == 47) 
             colspan="7" 
-            @else colspan="14" 
-            @endif 
-             @if ($buyer_id == 68) 
-            colspan="8" 
             @else colspan="15" 
             @endif 
+          
             
             class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;">
             <b>Total</b></td>

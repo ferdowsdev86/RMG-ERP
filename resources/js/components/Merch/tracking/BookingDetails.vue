@@ -20,10 +20,10 @@
                                                         <label for="order-no">Order No</label>
                                                     </div>
                                                     <!-- <div class="form-group has-float-label select-search-group" -->
-                                                        <!-- v-if="details.depends_on === '2' || details.depends_on === '3'"> -->
-                                                        <!-- <div v-html="get_size_from_sample(details)"></div> -->
-                                                        <!-- {{ get_size_from_sample(details) }} -->
-                                                        <!-- <v-select @input="get_size_from_sample(details)"
+                                                    <!-- v-if="details.depends_on === '2' || details.depends_on === '3'"> -->
+                                                    <!-- <div v-html="get_size_from_sample(details)"></div> -->
+                                                    <!-- {{ get_size_from_sample(details) }} -->
+                                                    <!-- <v-select @input="get_size_from_sample(details)"
                                                             v-model="details.sample_id" :options="samples" label="code"
                                                             id="sample" :reduce="(sample) => sample.id"
                                                             placeholder="Type To Search Sample ...">
@@ -514,10 +514,23 @@ export default {
         setTimeout(() => this.summaryChangeData(), 500);
         this.onSearchSample('');
         Object.values(this.getdata).forEach(details => {
-            if (details.depends_on === '2' || details.depends_on === '3') {
-                this.get_size_from_sample(details);
+            if (details.order_type == '2') {
+                if (details.depends_on === '2' || details.depends_on === '3') {
+                    this.get_size_from_sample(details);
+                }
             }
         });
+    },
+    watch: {
+        getdata: function (val) {
+            Object.values(this.getdata).forEach(details => {
+                if (details.order_type == '2') {
+                    if (details.depends_on === '2' || details.depends_on === '3') {
+                        this.get_size_from_sample(details);
+                    }
+                }
+            });
+        }
     },
     methods: {
         summaryChangeData() {

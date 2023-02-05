@@ -41,6 +41,8 @@ class POController extends Controller
     public function index()
     {
         // $d = $this->poService->poOrcMultiStore();
+        // $d = $this->poService->poOrcStoreUpdate(11940);
+        // $d = $this->poService->poOrcMultiStoreUpdate();
         // return $d;
         return view("merch.po.list");
     }
@@ -534,6 +536,7 @@ class POController extends Controller
             );
             // oracle insert
             if(config('app.env') != 'local'){
+                $this->poService->poOrcStoreUpdate($poId);
                 $this->poService->poOrcStore($input['po_no']);
             }
 
@@ -720,6 +723,7 @@ class POController extends Controller
                 $input['po_ex_fty'] = $getPo->po_ex_fty;
             }
             if(config('app.env') != 'local'){
+                $this->poService->poOrcStoreUpdate($id);
                 $this->poService->poOrcStore($input['po_no']);
                 if($poNo != $input['po_no'] || $poExFac != $input['po_ex_fty']){
                     $this->poService->poOrcStore($poNo, $getPo->order->order_code);
@@ -761,13 +765,11 @@ class POController extends Controller
             $purchaseOrder->delete();
             // oracle delete
             if(config('app.env') != 'local'){
+                $this->poService->poOrcDelete($id);
                 $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
             }
             DB::commit();
-            $this->logFileWrite(
-                "Purchase Order Deleted - " . auth()->user()->id,
-                $id
-            );
+            
             toastr()->success("Purchase Order  Deleted Successfully!!");
             return back();
         } catch (\Exception $e) {
@@ -801,10 +803,11 @@ class POController extends Controller
                     MrPoOperationNCost::deleteRowPOWise($purchaseOrder->po_id);
                     // delete mr_po_bom_other_costing in po_id
                     MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
-                    
+                    if(config('app.env') != 'local'){
+                        $this->poService->poOrcDelete($purchaseOrder->po_id);
+                    }
                     // delete po
                     $purchaseOrder->delete();
-                    
                 }
                 // oracle delete
                 if(config('app.env') != 'local'){
@@ -858,13 +861,17 @@ class POController extends Controller
                     MrPoOperationNCost::deleteRowPOWise($purchaseOrder->po_id);
                     // delete mr_po_bom_other_costing in po_id
                     MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
-                    
+                    if(config('app.env') != 'local'){
+                        $this->poService->poOrcDelete($purchaseOrder->po_id);
+                    }
                     // delete po
                     $purchaseOrder->delete();
+                    
                 } 
             }
-
-            $this->poService->poOrcOrdWiseDelete($order_code);
+            if(config('app.env') != 'local'){
+                $this->poService->poOrcOrdWiseDelete($order_code);
+            }
             DB::commit();
             return 'success';
         } catch (\Exception $e) {
@@ -1205,6 +1212,7 @@ class POController extends Controller
                 $input['po_ex_fty'] = $getPo->po_ex_fty;
             }
             if(config('app.env') != 'local'){
+                $this->poService->poOrcStoreUpdate($id);
                 $this->poService->poOrcStore($input['po_no']);
                 if($poNo != $input['po_no'] || $poExFac != $input['po_ex_fty']){
                     $this->poService->poOrcStore($poNo, $getPo->order->order_code);
@@ -1309,46 +1317,4 @@ class POController extends Controller
             ])
             ->make(true);
     }
-
-    // public function transfer_to_commercial($id)
-    // {
-    //     $data['type']= 'error';
-    //     DB::beginTransaction();
-    //     try {
-    //         $purchase_order = PurchaseOrder::with('order')->findOrFail($id);
-    //         if($purchase_order)
-    //         {
-
-    //             $purchase_order->update([
-    //                 'sent_commercial' => 1,
-    //                 'sent_date'       => date('Y-m-d'),
-    //                 'sent_by'         => auth()->user()->id
-    //             ]);
-    //             if($purchase_order->sent_commercial == 1)
-    //             {
-    //                 $data['btn_link'] = url('commercial/export/shipment_schedule');
-    //                 $data['subject'] = "PO No. $purchase_order->po_no Added In Shipment Schedule List";
-    //                 $data['body'] = 'This is to inform you that a new PO No. <b>'.$purchase_order->po_no.'</b> of Order No. <b>'.$purchase_order->order->order_code.'</b> added in shipment schedule list.';
-    //                 $users = User::permission('PO Shipment Notification')->get();
-    //                 if(!$users->isEmpty())
-    //                 {
-    //                     foreach ($users as $user) {
-    //                         $user->notify((new NotifyWithEmail($data))->delay(now()->addSeconds(2)));
-    //                     }
-    //                 }
-    //                 $data['type']= 'success';
-    //                 $data['message'] = 'Sent Commercial Successfully';
-    //             }else{
-    //                 $data['message'] = 'Failed To Sent';
-    //             }
-    //         }else{
-    //             $data['message'] = 'No Data Found';
-    //         }
-    //         DB::commit();
-    //     } catch (\Throwable $th) {
-    //         DB::rollBack();
-    //         $data['message'] = $th->getMessage();
-    //     }
-    //     return response()->json($data);
-    // }
 }

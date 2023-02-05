@@ -70,14 +70,54 @@
                         {{ $inc->employee->as_gender == 'Male'?'জনাব,':'জনাবা,' }}
                     </strong></p>
                     <p style="text-align: justify;line-height: 30px;">আনন্দের সাথে জানানো যাইতেছে যে, আপনার বিগত দিনের কার্যাবলী সন্তোষজনক বিবেচিত হওয়ায় কর্তৃপক্ষ আপনাকে আপনার পূর্বের মজুরী <strong id="bn_prev_salary">{{ eng_to_bn(bn_money($inc->current_salary)) }}</strong> হইতে <strong id="bn_incr">{{ eng_to_bn(bn_money($inc->increment_amount)) }}</strong> টাকা বৃদ্ধি করেছেন। আপনার বর্তমান মাসিক মজুরি হইবে সর্বমোট <strong id="bn_present_salary">{{ eng_to_bn(bn_money($inc->current_salary + $inc->increment_amount)) }}</strong>   যাহা <strong id="bn_effective_date">{{ eng_to_bn(date('d-F-Y', strtotime($inc->effective_date))) }}</strong>  ইং তারিখ হইতে কার্যকর হইবে।</p>
-                    <br> <br>
+                    
+                    <div class="salary-break-down" style="margin-left: 20%;">
+                        <div class="salary-head">
+                            <p><b>বেতনের বিবরণঃ </b></p>
+                        </div>
+                        <table border="0" >
+                            <tr>
+                                <td style="width: 40%;">মূল বেতন (Basic Salary) </td>
+                                <td><p style="display:flex; justify-content:space-between;width: 60px;">: <span id="basic" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_basic)) }}</span> </p></td>
+                            </tr>
+                            <tr>
+                                <td style="width: 40%;">বাড়ী ভাড়া (House Rent) </td>
+                                <td><p style="display:flex; justify-content:space-between;width: 60px;">: <span id="house_rent" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_house_rent)) }}</span></p></td>
+                            </tr>
+                            <tr>
+                                <td style="width: 40%;">খাদ্য ভাতা (Food Allowance) </td>
+                                <td><p style="display:flex; justify-content:space-between;width: 60px;">: <span id="food_allowance" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_food)) }}</span></p></td>
+                            </tr>
+                            <tr>
+                                <td style="width: 40%;">চিকিৎসা ভাতা (Medical Allowance) </td>
+                                <td><p style="display:flex; justify-content:space-between;width: 60px;">: <span id="medical_allowance" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_medical)) }}</span></p></td>
+                            </tr>
+                            <tr>
+                                <td style="width: 40%;">যাতায়াত ভাতা(Conveyance Allowance) </td>
+                                <td><p style="display:flex; justify-content:space-between;width: 60px;">: <span id="conveyance_allowance" class="text-right">{{ eng_to_bn(bn_money($inc->employee->ben_transport)) }}</span></p></td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" style="padding: 0px;"><hr style="margin:0px;"></td>
+                            </tr>
+                            <tr>
+                                <td style="width: 40%;"><b>সর্বমোট বেতন (Grand Total) </b></td>
+                                <td><p style="display:flex; justify-content:space-between;width: 60px; font-weight:bold;">: <span id="grand_total" style=" text-align:right !important;" >{{ eng_to_bn(bn_money($inc->current_salary+ $inc->increment_amount)) }}</span></p></td>
+                            </tr>
+                            <tr>
+                                @php
+                                    $overtime_rate = number_format((($inc->employee->ben_basic/208)*2), 2, ".", "");
+                                @endphp
+                                <td style="width: 40%;"><b>অতিরিক্ত কর্ম ঘন্টার হার (OT Rate) </b></td>
+                                <td><p style="display:flex; justify-content:space-between;width: 60px; font-weight:bold;">: <span id="grand_total" style=" text-align:right !important;" >{{ eng_to_bn($overtime_rate) }}</span></p></td>
+                            </tr>
+                        </table>
+                    </div>
+                     <br>
                     <p>আপনার বেতনভাতা ও অন্যান্য সুযোগ-সুবিধাদি বর্তমান নিয়ম অনুযায়ী বলবৎ থাকিবে।</p>
                     <br> 
-                    <br>
                     <p> কর্তৃপক্ষ আশা করে, ভবিষ্যতে আপনি কর্মক্ষেত্রে আরও বেশি দায়িত্বশীল হবেন ও সাথে সাথে কারখানার উন্নয়নে অগ্রণী ভূমিকা পালন করবেন। </p>
-                    <br><br><br><br><br><br>
+                    <br><br>
                     <h2><strong>ধন্যবাদান্তে</strong></h2>
-                    <br>
                     <br>
                     <br>
                     @if($inc->employee->as_emp_type_id == 3)
@@ -86,7 +126,7 @@
                             
                         @endphp
                         @if($signature != '')
-                            <img style="height: 40px;padding-top: -35px;" src='{{asset("$signature")}}'>
+                            <img style="height: 40px;padding-top: -25px;" src='{{asset("$signature")}}'>
                         @endif
 
                         <br>

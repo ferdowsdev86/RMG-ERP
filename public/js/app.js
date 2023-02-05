@@ -49525,6 +49525,7 @@ __webpack_require__.r(__webpack_exports__);
         '3': 'Color & Size',
         '4': 'Country',
         '5': 'PO',
+        '6': 'Waist Wise',
         '0': 'None'
       },
       categtoryType: {},
@@ -50024,6 +50025,8 @@ __webpack_require__.r(__webpack_exports__);
         return 'Country';
       } else if (item.depends_on === '5') {
         return 'PO';
+      } else if (item.depends_on === '6') {
+        return 'Waist Wise';
       } else {
         return 'None';
       }
@@ -64966,6 +64969,7 @@ __webpack_require__.r(__webpack_exports__);
         '3': 'Color & Size',
         '4': 'Country',
         '5': 'PO',
+        '6': 'Waist Wise',
         '0': 'None'
       },
       categtoryType: {},
@@ -65443,6 +65447,8 @@ __webpack_require__.r(__webpack_exports__);
         return 'Country';
       } else if (item.depends_on === '5') {
         return 'PO';
+      } else if (item.depends_on === '6') {
+        return 'Waist Wise';
       } else {
         return 'None';
       }
@@ -65557,10 +65563,24 @@ __webpack_require__.r(__webpack_exports__);
     }, 500);
     this.onSearchSample('');
     Object.values(this.getdata).forEach(function (details) {
-      if (details.depends_on === '2' || details.depends_on === '3') {
-        _this.get_size_from_sample(details);
+      if (details.order_type == '2') {
+        if (details.depends_on === '2' || details.depends_on === '3') {
+          _this.get_size_from_sample(details);
+        }
       }
     });
+  },
+  watch: {
+    getdata: function getdata(val) {
+      var _this2 = this;
+      Object.values(this.getdata).forEach(function (details) {
+        if (details.order_type == '2') {
+          if (details.depends_on === '2' || details.depends_on === '3') {
+            _this2.get_size_from_sample(details);
+          }
+        }
+      });
+    }
   },
   methods: {
     summaryChangeData: function summaryChangeData() {
@@ -65936,13 +65956,13 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     onSearchSample: function onSearchSample(search) {
-      var _this2 = this;
+      var _this3 = this;
       // loading(true);
       axios.get(this.url + "/merch/get_sample_list?search_text=".concat(search)).then(function (response) {
-        _this2.samples = Object.values(response.data);
+        _this3.samples = Object.values(response.data);
       })["catch"](function (error) {
         console.log(error);
-        _this2.errors = true;
+        _this3.errors = true;
       })["finally"](function () {
         // loading(false);
       });
@@ -68616,10 +68636,19 @@ __webpack_require__.r(__webpack_exports__);
     // this.singleBom.zipper_uom = this.fields.zipper_uom;
     // this.calculateAllData();
     this.onSearchSample('');
-    this.get_size_from_sample(this.singleBom, this.fields.buyer_id, this.fields.booking_supplier_id);
+    if (this.singleBom.order_type == "2") {
+      this.get_size_from_sample(this.singleBom, this.fields.buyer_id, this.fields.booking_supplier_id);
+    }
     // this.autoStandardSizeIncrement();
   },
 
+  watch: {
+    singleBom: function singleBom(val) {
+      if (this.singleBom.order_type == "2") {
+        this.get_size_from_sample(this.singleBom, this.fields.buyer_id, this.fields.booking_supplier_id);
+      }
+    }
+  },
   methods: {
     autoStandardSizeIncrement: function autoStandardSizeIncrement() {
       if (this.fields.buyer_id === '68') {
@@ -125983,7 +126012,18 @@ var render = function render() {
           staticClass: "text-warning fa fa-file bigger-120"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("Sales Contract (Merchandising)")])])])])];
+        }, [_vm._v("Sales Contract (Merchandising)")])]), _vm._v(" "), item.mr_buyer_b_id == 47 && item.march_amendment_pdf != "" ? _c("a", {
+          staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+          attrs: {
+            href: _vm.url + item.march_amendment_pdf,
+            type: "button",
+            target: "_blank"
+          }
+        }, [_c("i", {
+          staticClass: "text-warning fa fa-file bigger-120"
+        }), _vm._v(" "), _c("span", {
+          staticClass: "text-black"
+        }, [_vm._v("Amendment Report")])]) : _vm._e()])])];
       }
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _c("v-dialog", {

@@ -150,7 +150,8 @@ class OrderTrackingController extends Controller
                                 'description' => $request->description,
                                 'created_at' => date('Y-m-d H:i:s'),
                                 'sample_id' => $bookingdetails['sample_id'] ?? null,
-                                'zipper_std_data' => json_encode($zipper_std_data)
+                                'zipper_std_data' => json_encode($zipper_std_data),
+                                'tracking_status' => 1
                             ]);
                         if ($bookingdetail['item_name'] == 'Zipper'  || $bookingdetail['item_name'] == 'Hidden Zipper') {
                             $booking_status = 2;
@@ -396,6 +397,7 @@ class OrderTrackingController extends Controller
                     'c.*',
                     'o.order_code',
                     'o.mr_season_se_id',
+                    'o.order_type',
                     's.stl_no'
                 )
                 ->leftJoin('mr_order_bom_costing_booking AS c', 'b.mr_order_bom_costing_booking_id', '=', 'c.id')
@@ -566,6 +568,9 @@ class OrderTrackingController extends Controller
             //     ->select('id', 'po_id', 'mr_product_size_id', 'qty')
             //     ->get();
             // // ->groupBy('po_id', true);
+            $Po_Sizes = DB::table('mr_po_size_qty')
+                ->select('id', 'po_id', 'mr_product_size_id', 'qty')
+                ->get();
             $getTexCount = DB::table('mr_tex_count')
                 ->select(
                     'id',
@@ -603,13 +608,17 @@ class OrderTrackingController extends Controller
             $getColor = $color;
             $byrItems = DB::table('mr_buyer_items')->select('item_id', 'qty_seg')->whereNotNull('qty_seg')->where('buyer_id', $booking_master->mr_buyer_b_id)->get()->keyBy('item_id');
             $bookItems = collect($itemDetails)->groupBy('item_group', true)
-                ->map(function ($s) use ($booking_details, $zipper_details, $purchaseOrder_size, $purchaseOrder_color_size, $poSizes, $getSize, $getColor, $getTexCount, $size_measurements, $booking_supplier_id, $booking_master, $styleColor, $byrItems, $Purchase_Order) {
+                ->map(function ($s) use ($booking_details, $zipper_details, $purchaseOrder_size, $purchaseOrder_color_size, $poSizes, $getSize, $getColor, $getTexCount, $size_measurements, $booking_supplier_id, $booking_master, $styleColor, $byrItems, $Purchase_Order, $Po_Sizes) {
                     if ($s->contains('depends_on', 3)) {
                         $purchaseOrder = $purchaseOrder_color_size;
                     } else if ($s->contains('depends_on', 1)) {
                         $purchaseOrder = $Purchase_Order;
                     } else {
                         $purchaseOrder = $purchaseOrder_size;
+                    }
+                    if ($s->contains('order_type', '1')) {
+                        $purchaseOrder = $Purchase_Order;
+                        $poSizes = $Po_Sizes;
                     }
                     $b = (object)[];
                     $x = array_values($s->toArray());
@@ -1193,7 +1202,7 @@ class OrderTrackingController extends Controller
         try {
             $getItems = $this->bookingPiService->filteredOrderItemsList($request);
             // $getItems = $this->bookingPiService->filteredOrderList($request);
-            $getItems = collect($getItems)->where('order_type', 2)->where('precost_req_qty', '>', 0);
+            $getItems = collect($getItems)->where('precost_req_qty', '>', 0);
             $data['getItems'] = collect($getItems)->sortBy('mr_material_category_mcat_id');
             return response()->json($data);
         } catch (\Exception $e) {
@@ -2405,7 +2414,8 @@ class OrderTrackingController extends Controller
                                 'created_by' => auth()->user()->id,
                                 'booking_type' => $bookingdetail['booking_type'],
                                 'description' => $item_description,
-                                'sample_id' => $bookingdetails['sample_id'] ?? null
+                                'sample_id' => $bookingdetails['sample_id'] ?? null,
+                                'tracking_status' => 1
                             ]);
                         $booking_status = 1;
                         if ($bookingdetail['booking_type'] == 'po_costing') {
@@ -2571,7 +2581,8 @@ class OrderTrackingController extends Controller
                                 'delivery_date' => $request->shipment_date,
                                 'updated_by' => auth()->user()->id,
                                 'description' => $item_description,
-                                'sample_id' => $bookingdetails['sample_id'] ?? null
+                                'sample_id' => $bookingdetails['sample_id'] ?? null,
+                                'tracking_status' => 1
 
                             ]);
 
@@ -2600,7 +2611,8 @@ class OrderTrackingController extends Controller
                                     'created_by' => auth()->user()->id,
                                     'booking_type' => $bookingdetail['booking_type'],
                                     'description' => $item_description,
-                                    'sample_id' => $bookingdetails['sample_id'] ?? null
+                                    'sample_id' => $bookingdetails['sample_id'] ?? null,
+                                    'tracking_status' => 1
                                 ]);
                         }
 
@@ -2760,7 +2772,8 @@ class OrderTrackingController extends Controller
                             'delivery_date' => $request->shipment_date,
                             'updated_by' => auth()->user()->id,
                             'description' => $item_description,
-                            'sample_id' => $bookingdetails['sample_id'] ?? null
+                            'sample_id' => $bookingdetails['sample_id'] ?? null,
+                            'tracking_status' => 1
                         ]);
                         $id = $mr_booking->id;
                     }

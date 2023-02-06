@@ -20,31 +20,31 @@ class StockController extends Controller
     {
         $uom = uom_by_id();
         $item = item_by_id();
-       
+
       $getSotck = StoreInventoryStocks::select('item_id', 'order_id', DB::raw("SUM(qty) as qty"))->orderBy('id', 'desc')->groupBy('order_id', 'item_id')->get();
-       
+
         $getSotck = collect($getSotck)->map(function($q)use($uom,$item){
             $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
             $q->item_name = $item[$q->item_id]->item_name??'';
-           
+
             $getData = DB::table("mr_order_entry as me")
             ->leftJoin("mr_buyer as mb", "mb.b_id", "me.mr_buyer_b_id")
             ->leftJoin("mr_style as ms", "ms.stl_id", "me.mr_style_stl_id")
             ->where("order_id", $q->order_id)
             ->first();
-         
+
             $q->b_name = $getData->b_name;
             $q->stl_no = $getData->stl_no;
             $q->order_code = $getData->order_code;
-         
-            
+
+
 
             return $q;
         });
        // dd($getSotck);
         $stock_data['regular'] = $getSotck;
-       
-    
+
+
         return view("store_inventory.stock.list", compact("stock_data"));
     }
 
@@ -79,16 +79,16 @@ class StockController extends Controller
             ->where('a.item_id',$request->item_id)
             ->where('a.remaining_qty', '<>' , 0)
             ->where('a.remaining_qty', '<>' , null)
-            ->select('a.*', 'b.name as warehouse_name', 'c.name as bin_name','d.shade','e.clr_name')
+            ->select('a.*', 'b.name as warehouse_name', 'c.name as bin_name','d.shade','e.clr_name', 'd.sup_roll_no')
             ->get();
-      
+
         $data['sum']= $data['value']->sum('remaining_qty');
-        
+
         return response()->json($data);
-       
-       
+
+
     }
-    
+
 
     /**
      * Display the specified resource.

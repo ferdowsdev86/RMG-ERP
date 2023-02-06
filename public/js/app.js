@@ -77281,6 +77281,9 @@ __webpack_require__.r(__webpack_exports__);
       filterItemInput: "",
       filterRackInput: "",
       itemListView: false,
+      itemModalZipper: false,
+      itemModalFabric: false,
+      itemModalThread: false,
       stockType: false,
       total: "",
       binList: "",
@@ -77377,6 +77380,7 @@ __webpack_require__.r(__webpack_exports__);
   methods: {
     itemListViewMethod: function itemListViewMethod(item, index) {
       var _this2 = this;
+      console.log(item);
       axios.get("/store_inventory/stock_qty_list", {
         params: {
           order_id: item.order_id,
@@ -77385,11 +77389,31 @@ __webpack_require__.r(__webpack_exports__);
       }).then(function (response) {
         _this2.total = response.data.sum;
         _this2.binList = response.data.value;
-        _this2.itemListView = true;
+        if (item.item_name === 'Zipper') {
+          _this2.itemModalZipper = true;
+        } else if (item.item_name === "Thread") {
+          _this2.itemModalThread = true;
+        } else if (item.item_name === "Shell" || item.item_name === "Fabric") {
+          _this2.itemModalFabric = true;
+        } else {
+          _this2.itemListView = true;
+        }
       })["catch"](function (error) {
         $.notify("Something wrong, please try again!", "error");
         console.log(error);
       });
+    },
+    closeZipperModal: function closeZipperModal() {
+      this.itemModalZipper = false;
+      this.binList = [];
+    },
+    closeThreadModal: function closeThreadModal() {
+      this.itemModalThread = false;
+      this.binList = [];
+    },
+    closeFabricModal: function closeFabricModal() {
+      this.itemModalFabric = false;
+      this.binList = [];
     },
     closeAction: function closeAction() {
       this.itemListView = false;
@@ -279149,7 +279173,358 @@ var render = function render() {
     attrs: {
       justify: "center"
     }
-  }, [_c("v-dialog", {
+  }, [_vm.itemModalZipper ? _c("v-dialog", {
+    attrs: {
+      persistent: "",
+      "max-width": "600px"
+    },
+    model: {
+      value: _vm.itemModalZipper,
+      callback: function callback($$v) {
+        _vm.itemModalZipper = $$v;
+      },
+      expression: "itemModalZipper"
+    }
+  }, [_c("v-card", [_c("v-card-title", {
+    staticClass: "modal-card-title d-flex justify-content-between"
+  }, [_c("h6", {
+    staticClass: "font-weight-bold modal-h4 text-center"
+  }, [_vm._v("Bin List")]), _vm._v(" "), _c("span", {
+    staticClass: "btn btn-link",
+    on: {
+      click: function click($event) {
+        return _vm.closeZipperModal();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-times"
+  })])]), _vm._v(" "), _c("v-card-text", {
+    staticClass: "card-padding"
+  }, [_c("v-container", [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row",
+    attrs: {
+      id: "address"
+    }
+  }, [_c("div", {
+    staticClass: "col-sm-12"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm text-center"
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Sl.")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Warehouse")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Bin No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Shade")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Measurement")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Qty")])])]), _vm._v(" "), _c("tbody", [_vm._l(_vm.binList, function (item, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", [_vm._v(_vm._s(i = i + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.warehouse_name != null ? item.warehouse_name : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.bin_name != null ? item.bin_name : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.clr_name != null ? item.clr_name : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shade != null ? item.shade : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.size_length != null ? item.size_length : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.remaining_qty != null ? item.remaining_qty : ""))])]);
+  }), _vm._v(" "), _vm.binList != 0 ? _c("tr", [_c("td", {
+    attrs: {
+      colspan: "6"
+    }
+  }, [_c("b", [_vm._v("Total")])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.total != null ? _vm.total : ""))])]) : _vm._e(), _vm._v(" "), _vm.binList == 0 ? _c("tr", [_c("td", {
+    attrs: {
+      colspan: "7"
+    }
+  }, [_vm._v("No Record Found")])]) : _vm._e()], 2)])])])])])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+    attrs: {
+      color: "blue darken-1",
+      text: ""
+    },
+    on: {
+      click: function click($event) {
+        return _vm.closeZipperModal();
+      }
+    }
+  }, [_vm._v("\n                            Close\n                        ")])], 1)], 1)], 1) : _vm.itemModalFabric ? _c("v-dialog", {
+    attrs: {
+      persistent: "",
+      "max-width": "700px"
+    },
+    model: {
+      value: _vm.itemModalFabric,
+      callback: function callback($$v) {
+        _vm.itemModalFabric = $$v;
+      },
+      expression: "itemModalFabric"
+    }
+  }, [_c("v-card", [_c("v-card-title", {
+    staticClass: "modal-card-title d-flex justify-content-between"
+  }, [_c("h6", {
+    staticClass: "font-weight-bold modal-h4 text-center"
+  }, [_vm._v("Bin List")]), _vm._v(" "), _c("span", {
+    staticClass: "btn btn-link",
+    on: {
+      click: function click($event) {
+        return _vm.closeFabricModal();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-times"
+  })])]), _vm._v(" "), _c("v-card-text", {
+    staticClass: "card-padding"
+  }, [_c("v-container", [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row",
+    attrs: {
+      id: "address"
+    }
+  }, [_c("div", {
+    staticClass: "col-sm-12"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm text-center",
+    staticStyle: {
+      "white-space": "nowrap"
+    }
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Sl.")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Warehouse")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Bin No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Shade")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Factory Roll No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Supplier Roll No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Qty")])])]), _vm._v(" "), _c("tbody", [_vm._l(_vm.binList, function (item, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", [_vm._v(_vm._s(i = i + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.warehouse_name != null ? item.warehouse_name : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.bin_name != null ? item.bin_name : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.clr_name != null ? item.clr_name : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shade != null ? item.shade : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.roll != null ? item.roll : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_roll_no != null ? item.sup_roll_no : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.remaining_qty != null ? item.remaining_qty : ""))])]);
+  }), _vm._v(" "), _vm.binList != 0 ? _c("tr", [_c("td", {
+    attrs: {
+      colspan: "7"
+    }
+  }, [_c("b", [_vm._v("Total")])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.total != null ? _vm.total : ""))])]) : _vm._e(), _vm._v(" "), _vm.binList == 0 ? _c("tr", [_c("td", {
+    attrs: {
+      colspan: "8"
+    }
+  }, [_vm._v("No Record Found")])]) : _vm._e()], 2)])])])])])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+    attrs: {
+      color: "blue darken-1",
+      text: ""
+    },
+    on: {
+      click: function click($event) {
+        return _vm.closeFabricModal();
+      }
+    }
+  }, [_vm._v("\n                            Close\n                        ")])], 1)], 1)], 1) : _vm.itemModalThread ? _c("v-dialog", {
+    attrs: {
+      persistent: "",
+      "max-width": "600px"
+    },
+    model: {
+      value: _vm.itemModalThread,
+      callback: function callback($$v) {
+        _vm.itemModalThread = $$v;
+      },
+      expression: "itemModalThread"
+    }
+  }, [_c("v-card", [_c("v-card-title", {
+    staticClass: "modal-card-title d-flex justify-content-between"
+  }, [_c("h6", {
+    staticClass: "font-weight-bold modal-h4 text-center"
+  }, [_vm._v("Bin List")]), _vm._v(" "), _c("span", {
+    staticClass: "btn btn-link",
+    on: {
+      click: function click($event) {
+        return _vm.closeThreadModal();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-times"
+  })])]), _vm._v(" "), _c("v-card-text", {
+    staticClass: "card-padding"
+  }, [_c("v-container", [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row",
+    attrs: {
+      id: "address"
+    }
+  }, [_c("div", {
+    staticClass: "col-sm-12"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm text-center",
+    staticStyle: {
+      "white-space": "nowrap"
+    }
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Sl.")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Warehouse")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Bin No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Shade")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Qty")])])]), _vm._v(" "), _c("tbody", [_vm._l(_vm.binList, function (item, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", [_vm._v(_vm._s(i = i + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.warehouse_name != null ? item.warehouse_name : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.bin_name != null ? item.bin_name : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.clr_name != null ? item.clr_name : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shade != null ? item.shade : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.remaining_qty != null ? item.remaining_qty : ""))])]);
+  }), _vm._v(" "), _vm.binList != 0 ? _c("tr", [_c("td", {
+    attrs: {
+      colspan: "5"
+    }
+  }, [_c("b", [_vm._v("Total")])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.total != null ? _vm.total : ""))])]) : _vm._e(), _vm._v(" "), _vm.binList == 0 ? _c("tr", [_c("td", {
+    attrs: {
+      colspan: "6"
+    }
+  }, [_vm._v("No Record Found")])]) : _vm._e()], 2)])])])])])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+    attrs: {
+      color: "blue darken-1",
+      text: ""
+    },
+    on: {
+      click: function click($event) {
+        return _vm.closeThreadModal();
+      }
+    }
+  }, [_vm._v("\n                            Close\n                        ")])], 1)], 1)], 1) : _vm.itemListView ? _c("v-dialog", {
     attrs: {
       persistent: "",
       "max-width": "600px"
@@ -279162,10 +279537,19 @@ var render = function render() {
       expression: "itemListView"
     }
   }, [_c("v-card", [_c("v-card-title", {
-    staticClass: "modal-card-title"
+    staticClass: "modal-card-title d-flex justify-content-between"
   }, [_c("h6", {
     staticClass: "font-weight-bold modal-h4 text-center"
-  }, [_vm._v("Bin List")])]), _vm._v(" "), _c("v-card-text", {
+  }, [_vm._v("Bin List")]), _vm._v(" "), _c("span", {
+    staticClass: "btn btn-link",
+    on: {
+      click: function click($event) {
+        return _vm.closeAction();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-times"
+  })])]), _vm._v(" "), _c("v-card-text", {
     staticClass: "card-padding"
   }, [_c("v-container", [_c("div", {
     staticClass: "row"
@@ -279248,7 +279632,7 @@ var render = function render() {
         return _vm.closeAction();
       }
     }
-  }, [_vm._v("\n                            Close\n                        ")])], 1)], 1)], 1)], 1)], 1)]);
+  }, [_vm._v("\n                            Close\n                        ")])], 1)], 1)], 1) : _vm._e()], 1)], 1)]);
 };
 var staticRenderFns = [];
 render._withStripped = true;
@@ -322806,7 +323190,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.stock_regular {\r\ncolor:white !important;\r\nbackground:#0692a2 !important;\n}\n.text-white{\r\ncolor:white !important;\n}\n.elevation-2 td:nth-child(5)\r\n{\r\npadding: 0 !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.stock_regular {\ncolor:white !important;\nbackground:#0692a2 !important;\n}\n.text-white{\ncolor:white !important;\n}\n.elevation-2 td:nth-child(5)\n{\npadding: 0 !important;\n}\n", ""]);
 
 // exports
 

@@ -114,7 +114,6 @@
                                                     </tbody>
                                                 </table>
 
-                                                <br />
                                                 <p>Thanking you,</p><br>
                                                 <p>Yours Faithfully,</p>
                                                 <p>

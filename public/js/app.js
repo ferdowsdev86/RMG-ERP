@@ -139576,7 +139576,7 @@ var render = function render() {
   }, [_vm._v("\n                                                Subject: Submission of\n                                                Photocopy Bills of Entry.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                We are submitting herewith\n                                                the following photocopy of\n                                                Bill of Entry for your\n                                                onward submission to the\n                                                exchange control dept. of\n                                                Bangladesh Bank.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless"
   }, [_vm._m(0), _vm._v(" "), _c("tbody", [_vm._l(_vm.item.child_data, function (child_data, ch_key) {
-    return _c("tr", [_c("td", [_vm._v("\n                                                            " + _vm._s(ch_key + 1) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.currency_name) + _vm._s(child_data.currency_symbol) + " " + _vm._s(child_data.pkg_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.entry_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.entry_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.file_no))])]);
+    return _c("tr", [_c("td", [_vm._v("\n                                                            " + _vm._s(ch_key + 1) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.currency_name) + _vm._s(child_data.currency_symbol) + "\n                                                            " + _vm._s(child_data.pkg_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.entry_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.entry_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.file_no))])]);
   }), _vm._v(" "), _vm._m(1)], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours Faithfully,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _c("br"), _c("br"), _vm._v(" "), _c("p", {
     staticClass: "bt-1",
     staticStyle: {
@@ -139586,7 +139586,7 @@ var render = function render() {
     staticStyle: {
       "margin-bottom": "10px"
     }
-  }, [_vm._v("Encls " + _vm._s(_vm.item.total_bill) + " (" + _vm._s(_vm.item.total_bill_in_word) + ") Bills of Entry.")]), _vm._v(" "), _c("p", [_c("span", [_vm._v("\n                                                    " + _vm._s(_vm.item.user.name))])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+  }, [_vm._v("Encls " + _vm._s(_vm.item.total_bill) + "\n                                                (" + _vm._s(_vm.item.total_bill_in_word) + ") Bills of Entry.")]), _vm._v(" "), _c("p", [_c("span", [_vm._v("\n                                                    " + _vm._s(_vm.item.user.name))])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
     staticClass: "content-footer-part"
   }, [_c("div", {
     staticClass: "row bb-2",
@@ -139665,7 +139665,7 @@ var staticRenderFns = [function () {
     staticStyle: {
       "text-decoration": "underline"
     }
-  }, [_vm._v("Bills of Entry\n                                                            No")])]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Bills of Entry\n                                                                No")])]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -316735,7 +316735,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\np[data-v-617321d1] {\r\n    margin: 0;\n}\n.bt-1[data-v-617321d1] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-617321d1] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-617321d1] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-617321d1] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-617321d1] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-617321d1] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-617321d1] {\r\n    /* height: 800px !important;\r\n    min-height: 800px !important; */\n}\n.modal-footer[data-v-617321d1] {\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit; /* [1] */\r\n    z-index: 1055; /* [2] */\n}\nspan[data-v-617321d1] {\r\n    font-size: 12px;\n}\r\n", ""]);
+exports.push([module.i, "\np[data-v-617321d1] {\r\n    margin: 0;\n}\n.bt-1[data-v-617321d1] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-617321d1] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-617321d1] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-617321d1] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-617321d1] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-617321d1] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-617321d1] {\r\n    /* height: 800px !important;\r\n    min-height: 800px !important; */\n}\n.modal-footer[data-v-617321d1] {\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit;\r\n    /* [1] */\r\n    z-index: 1055;\r\n    /* [2] */\n}\nspan[data-v-617321d1] {\r\n    font-size: 12px;\n}\r\n", ""]);
 
 // exports
 

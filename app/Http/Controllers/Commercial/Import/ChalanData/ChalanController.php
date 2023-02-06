@@ -234,6 +234,7 @@ class ChalanController extends Controller
                 'mushok_no' => $inputField->mushok_no ??  null,
                 'mushok_date' => $inputField->mushok_date ??  null,
                 'pi_type' => $inputField->pi_type ??  null,
+                'doc_recv_date' => $inputField->doc_recv_date ??  null,
                 'created_by' => auth()->user()->id,
             ]);
             if ($import_master_id) {
@@ -1531,6 +1532,7 @@ class ChalanController extends Controller
                 'mushok_no' => $inputField->mushok_no ??  null,
                 'mushok_date' => $inputField->mushok_date ??  null,
                 'pi_type' => $inputField->pi_type ??  null,
+                'doc_recv_date' => $inputField->doc_recv_date ??  null,
             ]);
 
             if ($inputField->lc_status == "Local" && $inputField->item == "Fab" && isset($inputField->btma_no)) {
@@ -1815,6 +1817,8 @@ class ChalanController extends Controller
                     'b.order_id',
                     'b.consumption',
                     'b.garments_qty as garment_qty',
+                    'b.pi_revision_price',
+                    'b.pi_revision_value',
                     // 'c.clr_name',
                     // DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
                     DB::raw('false AS imp_uom'),
@@ -1831,6 +1835,8 @@ class ChalanController extends Controller
                 ->distinct('a.id')
                 ->get();
             collect($pi)->map(function ($q) use ($getColor) {
+                $q->pi_unit_price = ($q->pi_revision_price != null && $q->pi_revision_price != "0") ? $q->pi_revision_price : $q->pi_unit_price;
+                $q->pi_value = ($q->pi_revision_value != null && $q->pi_revision_value != "0") ? $q->pi_revision_value : $q->pi_value;
                 $q->clr_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
                 $q->clr_name .=  isset($getColor[$q->clr_id]->clr_addt_name) ? ' ' . $getColor[$q->clr_id]->clr_addt_name : '';
                 return $q;
@@ -1848,6 +1854,8 @@ class ChalanController extends Controller
                 ])
                 ->get();
             collect($details_size)->map(function ($q) use ($getColor, $getCountry) {
+                $q->pi_price = ($q->pi_revision_price != null && $q->pi_revision_price != "0") ? $q->pi_revision_price : $q->pi_price;
+                $q->pi_value = ($q->pi_revision_value != null && $q->pi_revision_value != "0") ? $q->pi_revision_value : $q->pi_value;
                 $q->clr_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
                 $q->clr_name .=  isset($getColor[$q->clr_id]->clr_addt_name) ? ' ' . $getColor[$q->clr_id]->clr_addt_name : '';
                 $q->country_name = $getCountry[$q->country_id]->cnt_name ?? null;
@@ -1876,6 +1884,8 @@ class ChalanController extends Controller
                 ->whereIn('sd.cm_pi_details_id', $pi->pluck('cm_pi_details_id'))
                 ->get();
             collect($pi_size_details)->map(function ($q) use ($getColor, $getCountry) {
+                $q->pi_price = ($q->pi_revision_price != null && $q->pi_revision_price != "0") ? $q->pi_revision_price : $q->pi_price;
+                $q->pi_value = ($q->pi_revision_value != null && $q->pi_revision_value != "0") ? $q->pi_revision_value : $q->pi_value;
                 $q->clr_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
                 $q->clr_name .=  isset($getColor[$q->clr_id]->clr_addt_name) ? ' ' . $getColor[$q->clr_id]->clr_addt_name : '';
                 $q->country_name = $getCountry[$q->country_id]->cnt_name ?? null;
@@ -1886,19 +1896,24 @@ class ChalanController extends Controller
             }
 
             $zipper_details = DB::table('cm_pi_zipper_details as zd')
-                ->leftJoin('mr_material_color as c', 'zd.clr_id', 'c.clr_id')
+                // ->leftJoin('mr_material_color as c', 'zd.clr_id', 'c.clr_id')
                 ->leftJoin('mr_tape_color as t', 'zd.tape_id', 't.id')
                 ->leftJoin('mr_purchase_order as mpo', 'zd.po_id', '=', 'mpo.po_id')
                 ->select(
                     'zd.*',
                     // 'c.clr_name',
-                    DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
+                    // DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
 
                     't.tape_color',
                     'mpo.remarks as pc_nine'
                 )
                 ->whereIn('zd.cm_pi_details_id', $pi->pluck('cm_pi_details_id'))
                 ->get();
+            collect($zipper_details)->map(function ($q) use ($getColor) {
+                $q->clr_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
+                $q->clr_name .=  isset($getColor[$q->clr_id]->clr_addt_name) ? ' ' . $getColor[$q->clr_id]->clr_addt_name : '';
+                return $q;
+            });
             if (!$zipper_details->isEmpty()) {
                 $zipper_details = collect($zipper_details)->groupBy('cm_pi_details_id', true);
             }

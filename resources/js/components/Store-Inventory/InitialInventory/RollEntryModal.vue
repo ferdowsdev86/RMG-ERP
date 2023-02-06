@@ -68,7 +68,7 @@
                                                                 {{ i + 1 }}
                                                             </td>
                                                             <td class="text-center">
-                                                                {{ roll.roll_no }}
+                                                                {{ roll.roll_no ?? '' }}
                                                             </td>
 
                                                             <td class="text-center">
@@ -76,24 +76,25 @@
                                                             </td>
 
                                                             <td :class="roll.inv_width ? 'table-warning' : 'table-danger'">
-                                                                <input type="text" :id="`inv_width_${i}`" class="form-control text-center bg-white" v-model="roll.inv_width" @keydown.enter="focusNext($event,roll,'1')">
+                                                                <input type="text" :id="`inv_width_${i}`" :name="`invWidth${item.color.clr_name}_${i}`" class="form-control text-center bg-white" v-model="roll.inv_width" @keydown.enter="focusNext($event,roll,'1')">
                                                             </td>
 
                                                             <td :class="roll.act_width ? 'table-warning' : 'table-danger'">
-                                                                <input type="text" :id="`act_width_${i}`" class="form-control text-center bg-white" v-model="roll.act_width" @keydown.enter="focusNext($event,roll,'2')">
+                                                                <input type="text" :id="`act_width_${i}`" :name="`actWidth${item.color.clr_name}_${i}`" class="form-control text-center bg-white" v-model="roll.act_width" @keydown.enter="focusNext($event,roll,'2')">
                                                             </td>
                                                             <td :class="roll.sup_roll_no ? 'table-warning' : 'table-danger'">
-                                                                <input type="text" :id="`sup_roll_no_${i}`" class="form-control text-center bg-white" v-model="roll.sup_roll_no" @keydown.enter="focusNext($event,roll,'3')">
+                                                                <input type="text" :id="`sup_roll_no_${i}`" :name="`supRollNo${item.color.clr_name}_${i}`" class="form-control text-center bg-white" v-model="roll.sup_roll_no" @keydown.enter="focusNext($event,roll,'3')">
                                                             </td>
                                                             <td :class="roll.inv_yds ? 'table-warning' : 'table-danger'">
-                                                                <input type="text" :id="`inv_yds_${i}`" @input="setActYds(roll)" class="form-control text-center bg-white" v-model="roll.inv_yds" @keydown.enter="focusNext($event,roll,'4')">
+                                                                <input type="text" :id="`inv_yds_${i}`" :name="`invYds${item.color.clr_name}_${i}`" @input="setActYds(roll)" class="form-control text-center bg-white" v-model="roll.inv_yds" @keydown.enter="focusNext($event,roll,'4')">
                                                             </td>
                                                             <!-- <td :class="roll.act_yds ? 'table-warning' : 'table-danger'">
                                                                 <input type="text" :id="`act_yds_${i}`" class="form-control text-center bg-white" v-model="roll.act_yds">
                                                             </td> -->
-                                                            <td @click="printSlip(roll.roll_no)" class="text-center">
+                                                            <td v-if="roll.roll_no" @click="printSlip(roll.roll_no)" class="text-center">
                                                                 <barcode :value="roll.roll_no" tag="svg" :options="{height: 25,width: 0.8,displayValue: false,}"></barcode>
                                                             </td>
+                                                            <td v-else></td>
 
                                                             <!-- <td style="text-align: center;">
                                                                 <a type="button" class="btn btn-xs btn-outline-danger"
@@ -115,12 +116,15 @@
                 </div>
                 <div class="modal-footer">
                     <a class="btn btn-danger btn-sm mr-2" data-toggle="tooltip" data-dismiss="modal" @click="$emit('hideModal')"><i class="las la-times"></i> Cancel </a>
-                    <a class="btn btn-primary btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="save"><i class="las la-save"></i> Save <i v-if="loading" class="fa fa-spinner fa-spin fa-fw text-white"></i></a>
+                    <a class="btn btn-primary btn-sm" v-if="loading" disabled><i class="las la-save"></i> Save <i class="fa fa-spinner fa-spin fa-fw text-white"></i></a>
+                    <a class="btn btn-primary btn-sm" v-else data-toggle="tooltip" data-dismiss="modal" @click="save"><i class="las la-save"></i> Save </a>
+                    <a class="btn btn-success btn-sm" @click="printAllSlip"><i class="las la-print"></i> Print</a>
                 </div>
             </div>
         </div>
 
         <slip_print :data="slip_data" v-if="printDialog" class="slippart" style="display: none;"></slip_print>
+        <all-roll-slip-print :data="data" v-if="allPrint" class="slippart" style="display: none;"/>
     </div>
 </template>
 
@@ -137,6 +141,7 @@ export default {
             tab: null,
             dialog: false,
             printDialog: false,
+            allPrint: false,
             loading:false,
             slip_data: {},
             inputField: {
@@ -162,7 +167,9 @@ export default {
     },
     filters: {},
     props: ["data", "fields"],
-    mounted() {},
+    mounted() {
+
+    },
     methods: {
         setActYds(roll)
         {
@@ -171,25 +178,40 @@ export default {
         focusNext(event,roll,column) {
             const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
             const index = inputs.indexOf(event.target);
-            console.log(inputs);
-            console.log(index);
             if(column == '4')
             {
-                this.printSlip(roll.roll_no);
+                if (roll.roll_no){
+                    this.printSlip(roll.roll_no);
+                }
             }
 
-                if (index < inputs.length) {
-                    if(column == '3')
-                    {
-                        inputs[index + 1].focus();
+            /*if (index < inputs.length) {
+                if (column == '3') {
+                    inputs[index + 1].focus();
 
-                    }else if(column == '4')
+                } else if (column == '4') {
+                    inputs[index + 3].focus();
+                }
+            }*/
+
+                if (index < inputs.length) {
+                    if(column == '4')
                     {
-                        inputs[index + 3].focus();
+                        inputs[index + 4] ? inputs[index + 4].focus() : $.notify('No more roll are exist !', 'error');
+                    }else {
+                        const current_input = event.target.name
+                        const current_input_prefix = current_input.split('_')[0]
+                        const current_input_sl = current_input.split('_')[1]
+                        const new_input_sl = (parseInt(current_input_sl)+1)
+                        const new_input = current_input_prefix+'_'+new_input_sl
+                        let focusInput = document.getElementsByName(new_input)[0];
+                        if (focusInput){
+                            focusInput.focus()
+                        }else {
+                            $.notify('No more roll are exist !', 'error');
+                        }
                     }
                 }
-
-
         },
         save() {
             this.loading = true;
@@ -203,7 +225,8 @@ export default {
                 .then((response) => {
                     if (response.data.type === "success") {
                         this.loading = false;
-                        this.$emit('hideModal');
+                        // this.$emit('hideModal');
+                        this.$parent.roll_entry_modal(this.fields.id)
                     }
                     $.notify(response.data.message,response.data.type);
                 })
@@ -218,6 +241,12 @@ export default {
                 this.printDialog = true;
             }, 10);
         },
+        printAllSlip(){
+            this.allPrint = true
+            setTimeout(() => {
+                this.allPrint = false;
+            }, 10);
+        }
     },
 };
 </script>

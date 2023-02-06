@@ -40,10 +40,10 @@
                 </div>
             </div>
             <!-- <div class="col-sm-2" style="z-index: 999999999;"> -->
-                <!-- <div class="form-group has-float-label select-search-group"> -->
-                    <!-- <div v-html="get_size_from_sample(singleBom, fields.buyer_id, fields.booking_supplier_id)"></div> -->
+            <!-- <div class="form-group has-float-label select-search-group"> -->
+            <!-- <div v-html="get_size_from_sample(singleBom, fields.buyer_id, fields.booking_supplier_id)"></div> -->
 
-                    <!-- <v-select @input="get_size_from_sample(singleBom, fields.buyer_id, fields.booking_supplier_id)"
+            <!-- <v-select @input="get_size_from_sample(singleBom, fields.buyer_id, fields.booking_supplier_id)"
                         v-model="singleBom.sample_id" :options="samples" label="code" id="sample"
                         :reduce="(sample) => sample.id" placeholder="Type To Search Sample ...">
                         <template slot="no-options">Type To Search Sample
@@ -51,7 +51,7 @@
                     </v-select>
 
                     <label for="sample">Sample</label> -->
-                <!-- </div> -->
+            <!-- </div> -->
             <!-- </div> -->
             <div class="col-sm-2">
                 <div class="form-group has-float-label">
@@ -433,9 +433,18 @@ export default {
         // this.singleBom.zipper_uom = this.fields.zipper_uom;
         // this.calculateAllData();
         this.onSearchSample('');
-        this.get_size_from_sample(this.singleBom, this.fields.buyer_id, this.fields.booking_supplier_id)
+        if (this.singleBom.order_type == "2") {
+            this.get_size_from_sample(this.singleBom, this.fields.buyer_id, this.fields.booking_supplier_id);
+        }
         // this.autoStandardSizeIncrement();
 
+    },
+    watch: {
+        singleBom: function (val) {
+            if (this.singleBom.order_type == "2") {
+                this.get_size_from_sample(this.singleBom, this.fields.buyer_id, this.fields.booking_supplier_id);
+            }
+        }
     },
     methods: {
         autoStandardSizeIncrement() {

@@ -182,9 +182,15 @@ class ProformaInvoiceController extends Controller
                      WHERE pid.pi_id = a.id ORDER BY pid.id ASC LIMIT 1) AS booking_no"),
                 DB::raw("(SELECT mbmcomm.btb_child_pi.id FROM mbmcomm.btb_child_pi
                      WHERE mbmcomm.btb_child_pi.cm_pi_master_id = a.id ORDER BY mbmcomm.btb_child_pi.id ASC LIMIT 1) AS btb_child_pi"),
-            ])
-            ->orderBy("a.id", "DESC")
-            ->get();
+            ]);
+
+        if (!auth()->user()->hasRole("Super Admin")) {
+
+            $data->whereIn("mr_buyer_b_id", auth()->user()->buyer_permissions());
+        }
+
+
+        $data = $data->orderBy("a.id", "DESC")->get();
         $order_ids = DB::table("cm_pi_details")
             ->select("order_id", "pi_id")
             ->get();
@@ -1776,7 +1782,6 @@ class ProformaInvoiceController extends Controller
     {
         $data = $this->pIReportData($pi_id);
 
-
         $view_type = $request["view_type"];
 
         $pi_details_info = $data["pi_details_info"];
@@ -1787,7 +1792,6 @@ class ProformaInvoiceController extends Controller
         $pi_no = $pIMaster->first()->pi_no;
         $piDetails = $data["piDetails"];
         $buyer_id = $pIMaster->first()->mr_buyer_b_id;
-
         $greige_order_qty = collect($piDetails)
             ->unique("order_code")
             ->sum("greige_order_qty");
@@ -1805,6 +1809,7 @@ class ProformaInvoiceController extends Controller
         $uom = uom_by_id();
         $carton_type = carton_by_id();
         $getCountry = country_by_id();
+        $depends_on = $data["depends_on"];
         $thread_brand = DB::table("mr_thread_brand")
             ->get()
             ->keyBy("id");
@@ -1966,61 +1971,62 @@ class ProformaInvoiceController extends Controller
         // dd($booking_ref);
 
         if ($reportType == "Thread") {
-            $query = DB::table("cm_pi_size_details as mbd")
-                ->where("cm_pi_details_id", $pi_details_info->id)
-                ->select(
-                    "mbd.clr_id",
-                    "mbd.size_id",
-                    "mbd.shade_id",
-                    "mbd.pi_qty",
-                    "mbd.garment_qty",
-                    "mbd.pi_unit_consumption",
-                    "mbd.pi_price",
-                    "mbd.brand",
-                    "mbd.po_id",
-                    "mbd.tex_id",
-                    "mbd.remarks",
-                    "mbd.pi_value"
-                );
-            $query
-                ->leftJoin(
-                    "mr_purchase_order as mpo",
-                    "mbd.po_id",
-                    "=",
-                    "mpo.po_id"
-                )
-                ->addSelect(
-                    "mpo.remarks as pc_nine",
-                    "mpo.clr_id as pcnine_color_id",
-                    "mpo.po_qty as po_garment_qty"
-                );
-            $query = $query->get();
+            $getDetails = [];
+            foreach ($pi_details_info->toArray() as $key => $single_pi_details_info) {
+                $query = DB::table("cm_pi_size_details as mbd")
+                    ->where("cm_pi_details_id", $single_pi_details_info->id)
+                    ->select(
+                        "mbd.clr_id",
+                        "mbd.size_id",
+                        "mbd.shade_id",
+                        "mbd.pi_qty",
+                        "mbd.garment_qty",
+                        "mbd.pi_unit_consumption",
+                        "mbd.pi_price",
+                        "mbd.brand",
+                        "mbd.po_id",
+                        "mbd.tex_id",
+                        "mbd.remarks",
+                        "mbd.pi_value"
+                    );
+                $query
+                    ->leftJoin(
+                        "mr_purchase_order as mpo",
+                        "mbd.po_id",
+                        "=",
+                        "mpo.po_id"
+                    )
+                    ->addSelect(
+                        "mpo.remarks as pc_nine",
+                        "mpo.clr_id as pcnine_color_id",
+                        "mpo.po_qty as po_garment_qty"
+                    );
+                $query = $query->get();
 
-            $getDetails = $query
-                ->groupBy("clr_id")
-                ->map(function ($q, $key) {
-                    $colorGroup = new stdClass();
-                    $colorGroup->colors = collect($q)
-                        ->groupBy("shade_id")
-                        ->map(function ($i) {
-                            $shadeGroup = new stdClass();
-                            $shadeGroup->shades = collect($i);
-                            $shadeGroup->shadeRowSpan = collect($i)->count();
-                            return $shadeGroup;
-                        })
-                        ->values()
-                        ->all();
-                    $colorGroup->colorRowSpan = collect($q)->count();
-                    return $colorGroup;
-                })
-                ->values();
 
-            // dd($getDetails);
+                $getDetails[$single_pi_details_info->id] = $query
+                    ->groupBy("clr_id")
+                    ->map(function ($q, $key) {
+                        $colorGroup = new stdClass();
+                        $colorGroup->colors = collect($q)
+                            ->groupBy("shade_id")
+                            ->map(function ($i) {
+                                $shadeGroup = new stdClass();
+                                $shadeGroup->shades = collect($i);
+                                $shadeGroup->shadeRowSpan = collect($i)->count();
+                                return $shadeGroup;
+                            })
+                            ->values()
+                            ->all();
+                        $colorGroup->colorRowSpan = collect($q)->count();
+                        return $colorGroup;
+                    })
+                    ->values();
+            }
         } elseif ($reportType == "Others" || $reportType == "Fabric") {
             $getDetails = $piDetails;
             // dd($getDetails);
-        }
-        else {
+        } else {
             if ($reportType == "Zipper" || $reportType == "Hidden Zipper") {
                 $getDetails = [];
                 foreach ($pi_details_info->toArray() as $key => $single_pi_details_info) {
@@ -2099,8 +2105,7 @@ class ProformaInvoiceController extends Controller
                     );
                 }
                 $getDetails = collect($getDetails);
-            }
-            else {
+            } else {
                 $query = DB::table("mr_booking_details as mbd")
                     ->where("mbd.booking_id", $pi_details_info->id)
                     ->select(
@@ -2263,6 +2268,7 @@ class ProformaInvoiceController extends Controller
                         "color",
                         "buyer_id",
                         "article",
+                        "depends_on",
                         "greige_order_qty",
                         "pi_uom_id",
                         "uom",
@@ -2531,11 +2537,13 @@ class ProformaInvoiceController extends Controller
         $data["poNo"] = $poNo;
         $data["supplierTerms"] = $supplierTerms;
 
+
         $data["userName"] = $userName;
         $data["garment_exfactory_date"] = $garment_exfactory_date;
         // $data['totalBooking'] = $totalBooking;
         // $data['totalPrice'] = $totalPrice;
-        $data["pi_details_info"] = in_array($reportType, ["Zipper", "Hidden Zipper"]) ? $pi_details_info : $pi_details_info->first();
+        $data["depends_on"] = $pi_details_info->first()->depends_on;
+        $data["pi_details_info"] = in_array($reportType, ["Zipper", "Hidden Zipper", 'Thread', 'D-CORE']) ? $pi_details_info : $pi_details_info->first();
 
         $data["uniqueBooking"] = $uniquePi;
         $data["orderQty"] = $orderQty;

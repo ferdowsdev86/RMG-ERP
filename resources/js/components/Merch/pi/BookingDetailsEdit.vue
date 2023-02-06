@@ -8,6 +8,7 @@
                         <div class="col-xs-12 col-sm-2">
                             <div class="form-group has-float-label has-required">
                                 <input type="text" class="form-control" id="pi-no"
+                                       @keydown.space.prevent
                                     placeholder="Enter PI Number..." v-model="getdata.pi_no" required
                                     autocomplete="off" />
                                 <label for="pi-no">PI No.</label>
@@ -55,12 +56,12 @@
                                 <label for="supplier">PI Supplier</label>
                             </div>
                         </div>
-                        
+
                     </div>
                     <div class="item_section">
                         <div v-for="(details, f) in getdata.piDetails" :key="f">
                             <div class="panel border-1">
-                                <div class="panel-body pb-0" :class="(details.depends_on === '2' || details.depends_on === '3' || details.depends_on === '5')?'fixed_making':''">
+                                <div class="panel-body pb-0" :class="(details.depends_on === '2' || details.depends_on === '6' || details.depends_on === '3' || details.depends_on === '5')?'fixed_making':''">
                                     <div class='row'>
                                         <div class="col-sm-9">
                                             <div class="row">
@@ -107,7 +108,7 @@
                                                     <label for="description">Item Description</label>
                                                 </div>
                                             </div> -->
-                                            
+
                                             <div class="form-group has-float-label mb-0">
                                                 <input type="text" class="form-control" id="hs_code"
                                                     v-model="details.hs_code" />
@@ -123,7 +124,7 @@
                                                 <tr class="text-center active ">
                                                     <th class="vertical-align" v-if="details.depends_on !== '0' && details.depends_on !== ''">
                                                         <p v-if="details.depends_on === '1' || details.depends_on === '3' || details.depends_on === '5'">Color</p>
-                                                        <p v-if="details.depends_on === '2' || details.depends_on === '3' || details.depends_on === '5'">Size</p>
+                                                        <p v-if="details.depends_on === '2' || details.depends_on === '6' || details.depends_on === '3' || details.depends_on === '5'">Size</p>
                                                         <p v-if="details.depends_on === '4'">Country</p>
                                                     </th>
                                                     <template v-else>
@@ -142,7 +143,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody class="xyz-body ">
-                                                
+
                                                 <template v-if="details.depends_on === '0'">
                                                     <tr>
                                                         <td class="text-right"> {{ details.color_name }}</td>
@@ -192,7 +193,7 @@
                                                              <!-- {{ item.garment_qty }} -->
                                                             <input type="number" step="any" v-model="item.garment_qty" class="form-control cursor-pointer" @input="changeGarmentQty(k,details.po_size_details, details)">
                                                         </td>
-                                                        
+
                                                         <td class="table-warning" :class="item.consumption_status">
                                                             <input type="number" step="any" v-model="item.pi_unit_consumption" class="form-control cursor-pointer" @input="changeConsumption(k,details.po_size_details, details)">
                                                         </td>
@@ -201,16 +202,16 @@
                                                             <input type="number" step="any" v-model="item.pi_price" class="form-control cursor-pointer" @input="changePrice(k,details.po_size_details, details)">
                                                         </td>
                                                         <td>{{ item.total_pi_price }}</td>
-                                                        
+
                                                         <td class="text-right"> {{ item.bk_qty }}</td>
-                                                        <td class="table-warning":class="item.qty_status">
+                                                        <td class="table-warning" :class="item.qty_status">
                                                             <input type="number" step="any" v-model="item.pi_qty" class="form-control cursor-pointer" @input="changeQty(k,details.po_size_details, details)">
                                                         </td>
 
                                                         <td class="text-right"> {{ item.pi_value }}</td>
                                                     </tr>
                                                 </template>
-                                                <template v-if="details.depends_on === '2'" v-for="(item,k) in details.po_size_details">
+                                                <template v-if="details.depends_on === '2' || details.depends_on === '6'" v-for="(item,k) in details.po_size_details">
                                                     <tr>
                                                         <td>
                                                             <p>
@@ -233,7 +234,7 @@
                                                         <!-- <td>{{ item.variation_unit_price }}</td> -->
 
                                                         <td class="text-right"> {{ item.bk_qty }}</td>
-                                                        <td class="table-warning":class="item.qty_status">
+                                                        <td class="table-warning" :class="item.qty_status">
                                                             <input type="number" step="any" v-model="item.pi_qty" class="form-control cursor-pointer" @input="changeQty(k,details.po_size_details, details)">
                                                         </td>
 
@@ -274,7 +275,7 @@
                                                             <!-- <td>{{ item.variation_unit_price }}</td> -->
 
                                                             <td class="text-right"> {{ item.bk_qty }}</td>
-                                                            <td class="table-warning":class="item.qty_status">
+                                                            <td class="table-warning" :class="item.qty_status">
                                                                 <input type="number" step="any" v-model="item.pi_qty" class="form-control cursor-pointer" @input="changeMultiQty(k,details.po_size_details, po, details)">
                                                             </td>
 
@@ -303,7 +304,7 @@
                                                              <!-- {{ item.garment_qty }} -->
                                                             <input type="number" step="any" v-model="item.garment_qty" class="form-control cursor-pointer" @input="changeGarmentQty(k,details.po_size_details, details)">
                                                         </td>
-                                                        
+
                                                         <td class="table-warning" :class="item.consumption_status">
                                                             <input type="number" step="any" v-model="item.pi_unit_consumption" class="form-control cursor-pointer" @input="changeConsumption(k,details.po_size_details, details)">
                                                         </td>
@@ -312,9 +313,9 @@
                                                             <input type="number" step="any" v-model="item.pi_price" class="form-control cursor-pointer" @input="changePrice(k,details.po_size_details, details)">
                                                         </td>
                                                         <td>{{ item.total_pi_price }}</td>
-                                                        
+
                                                         <td class="text-right"> {{ item.bk_qty }}</td>
-                                                        <td class="table-warning":class="item.qty_status">
+                                                        <td class="table-warning" :class="item.qty_status">
                                                             <input type="number" step="any" v-model="item.pi_qty" class="form-control cursor-pointer" @input="changeQty(k,details.po_size_details, details)">
                                                         </td>
 
@@ -342,12 +343,12 @@
                                                     </td>
                                                     <td class="fwb tsticky-bottom">{{ details.pi_unit_price }}</td>
                                                     <td class="fwb tsticky-bottom">
-                                                        
+
                                                         <p >{{ details.total_pi_price }}</p>
                                                     </td>
                                                     <!-- <td class="fwb tsticky-bottom">{{ details.total_price_varia }}</td> -->
                                                     <td class="fwb text-right tsticky-bottom">
-                                                        
+
                                                         <p>{{ details.booking_qty }}</p>
 
                                                     </td>
@@ -515,7 +516,7 @@
                             });
                         }
                         val.total_pi_price = parseFloat(val.pi_price*val.pi_unit_consumption).toFixed(4);
-                        
+
                         val.pi_value = parseFloat(val.pi_price*val.pi_qty).toFixed(2);
                         total += parseFloat(parseFloat(val.pi_unit_consumption).toFixed(4));
                         totalPrice += parseFloat(val.total_pi_price);
@@ -572,10 +573,10 @@
 
                 if(parseFloat(totalPrice) > 0){
                     itemSum.total_pi_price = parseFloat(parseFloat(totalPrice)/items.length).toFixed(4);
-                    
+
 
                 }
-                
+
                 if(parseFloat(total) > 0){
                     itemSum.pi_unit_price = parseFloat(total/items.length).toFixed(4);
                 }
@@ -603,8 +604,8 @@
                 }else{
                     itemSum.pi_qty = Math.round(piQty);
                 }
-                
-                
+
+
                 itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(2);
                 this.summaryCalChange();
             },
@@ -626,7 +627,7 @@
                                 val.pi_qty = parseFloat((val.pi_unit_consumption*val.garment_qty)/144).toFixed(2);
                             }
                             val.total_pi_price = parseFloat(val.pi_price*val.pi_unit_consumption).toFixed(4);
-                            
+
                             val.pi_value = parseFloat(val.pi_price*val.pi_qty).toFixed(2);
                             total += parseFloat(parseFloat(val.pi_unit_consumption).toFixed(4));
                             totalPrice += parseFloat(val.total_pi_price);
@@ -682,7 +683,7 @@
                         if(val.pi_price !== ''){
                             itemCount += 1;
                             val.total_pi_price = parseFloat(val.pi_unit_consumption*val.pi_price).toFixed(4);
-                            
+
                             val.pi_value = parseFloat(val.pi_price*val.pi_qty).toFixed(2);
                             total += parseFloat(parseFloat(val.pi_price).toFixed(4));
                             totalPrice += parseFloat(val.total_pi_price);
@@ -693,10 +694,10 @@
 
                 if(parseFloat(totalPrice) > 0){
                     itemSum.total_pi_price = parseFloat(parseFloat(totalPrice)/itemCount).toFixed(4);
-                    
+
 
                 }
-                
+
                 if(parseFloat(total) > 0){
                     itemSum.pi_unit_price = parseFloat(total/itemCount).toFixed(4);
                 }
@@ -726,7 +727,7 @@
                 }else{
                     itemSum.pi_qty = Math.round(piQty);
                 }
-                
+
                 itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(2);
                 this.summaryCalChange();
             },

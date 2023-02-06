@@ -108,7 +108,7 @@ class InitialInventoryController extends Controller
                         'mr_cat_item_id' => $details['mr_cat_item_id'],
                         'order_id' => $details['order_id'],
                         'act_qty' => $details['act_qty'],
-                        'cutable_witdh' => $details['cutable_witdh'], //new added by pranto
+                        'cutable_witdh' => array_key_exists('cutable_witdh', $details) ? $details['cutable_witdh'] : '', //new added by pranto
                     ]);
 
                 if ($request->mr_cat_id != 1) {
@@ -326,7 +326,7 @@ class InitialInventoryController extends Controller
                                 'id' => '',
                                 'inspection_id' => $inspection_master->id,
                                 'sup_roll_no' => '',
-                                'roll_no' => date('di') . substr(number_format(time() * rand(), 0, '', ''), 0, 8),
+                                'roll_no' => '',//date('di') . substr(number_format(time() * rand(), 0, '', ''), 0, 8),
                                 'inv_width' => $inspection_master->width ?? $q[0]->cutable_witdh,
                                 'act_width' => '',
                                 'lot_no' => '',
@@ -356,7 +356,7 @@ class InitialInventoryController extends Controller
                                 'id' => '',
                                 'inspection_id' => $inspection_master->id,
                                 'sup_roll_no' => '',
-                                'roll_no' => date('di') . substr(number_format(time() * rand(), 0, '', ''), 0, 8),
+                                'roll_no' => '',//date('di') . substr(number_format(time() * rand(), 0, '', ''), 0, 8),
                                 'inv_width' => $inspection_master->width ?? $q[0]->cutable_witdh,
                                 'act_width' => $inspection_master->width,
                                 'lot_no' => '',
@@ -686,7 +686,20 @@ class InitialInventoryController extends Controller
                 $counter++;
                 $chunk = collect($insertData)->chunk(20);
                 foreach ($chunk as $key => $n) {
-                    InspectionFabric::insert(collect($n)->toArray());
+                    //InspectionFabric::insert(collect($n)->toArray());
+                    foreach (collect($n)->toArray() as $rollInfo){
+                        $rollMonthYear = date('ym');
+                        $maxUniqueNumber = (int)(InspectionFabric::query()
+                                        ->where('roll_no_year_month', $rollMonthYear)
+                                        ->max('roll_no_unique'))+1;
+
+                        $newRollNo = $rollMonthYear.str_pad($maxUniqueNumber, 6, 00, STR_PAD_LEFT);
+
+                        $rollInfo['roll_no'] = $newRollNo;
+                        $rollInfo['roll_no_year_month'] = $rollMonthYear;
+                        $rollInfo['roll_no_unique'] = $maxUniqueNumber;
+                        InspectionFabric::query()->create($rollInfo);
+                    }
                 }
                 $total_act_yds = InspectionFabric::where('inspection_id', $color['inspection_master']['id'])->sum('act_yds');
                 InspectionMaster::findOrFail($color['inspection_master']['id'])->update(['act_qty' => $total_act_yds]);

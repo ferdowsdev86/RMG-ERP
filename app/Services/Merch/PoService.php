@@ -990,8 +990,11 @@ class PoService
             $styleKey = 0;
             $colorKey = 0;
             $qtyKey = 0;
+            $rfidKey = 0;
             $exFactory = '';
             $styleValue = '';
+            $ship_mode = '';
+            $rfid_requirement = '';
             foreach ($multiSheets as $key => $row) {
                 if ($row[0] == 'Order #') {
                     $po = (int) $row[3];
@@ -1006,10 +1009,22 @@ class PoService
                     $UNIX_DATE = ($variantDate - 25569) * 86400;
                     $exFactory = date("Y-m-d", $UNIX_DATE);
                 }
-
+                
                 // location address
                 if (in_array('Whse Loc', $row)) {
                     $countryName = 'USA, ' . $row[9];
+                }
+
+                // Ship Mode
+                if (in_array('Port Of Origin', $row)) {
+                    $ship_mode = $row[20]??'';
+                    if($ship_mode != ''){
+                        if(strpos($ship_mode, 'CHITTAGONG BANGLADESH') !== false){
+                            $ship_mode = 'Sea';
+                        }else{
+                            $ship_mode = 'Air';
+                        }
+                    }
                 }
 
                 if ($itemFlag == 1) {
@@ -1077,6 +1092,16 @@ class PoService
                     }
                 }
 
+                if($itemFlag == 1 || $itemFlag == 2){
+                    if($rfid_requirement == ''){
+                        $rfid_requirement = $row[$rfidKey]??'';
+                        if($rfid_requirement != ''){
+                            $rfidEx = explode('||', $rfid_requirement);
+                            $rfid_requirement = trim(end($rfidEx))??'';
+                        }
+                    }
+                }
+
                 if ($itemFlag != 0) {
                     if ($row[4] == 'Color Level Subtotal' || $row[1] == 'Pack item Subtotal' || $row[2] == 'Color Level Subtotal' || $row[1] == 'Pack item Subtotal') {
                         if(isset($sizeQty) && count($sizeQty) > 0){
@@ -1095,6 +1120,10 @@ class PoService
                                 'clr_id' => $colorId,
                                 'others' => $others,
                                 'size_qty' => $sizeQty,
+                                'vendor_code' => '764761',
+                                'season_code' => $request->season_code??'',
+                                'ship_mode' => $ship_mode,
+                                'rfid_requirement' => $rfid_requirement
                             ];
                             $sizeQty = [];
                         }
@@ -1123,6 +1152,8 @@ class PoService
                     } else if ($row[0] == 'Item #' || $row[0] == 'Pack Item #') {
                         $itemFlag = 2;
                     }
+                    $rfidKey = array_search('TSN#||Hanger#||Hanger Type||RFID', $row);
+
                 }
                 $colorWise[] = $row;
             }
@@ -1151,7 +1182,7 @@ class PoService
             unset($x['po_group']);
             return $x;
         })->values()->all();
-
+        // dd($summeryValue);
         // if((int)$totalPoQty != (int)$request->order_qty){
         //     $resultData['type'] = 'error';
         //     $resultData['message'] = 'Order Quantity: '. $request->order_qty.'<br> PO Quantity: '. $totalPoQty.'<br> The Total Quantity of PO Quantity does not match! <br> Please Update Order Quantity!';
@@ -1196,7 +1227,6 @@ class PoService
     {
         $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
         $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
-
         $multiPo = [];
         $summeryValue = [];
         $totalPoQty = 0;
@@ -1241,6 +1271,8 @@ class PoService
                     $waistKey = array_search('Waist', $sheetHead);
                     $lenghtKey = array_search('Lenght', $sheetHead) ?? '';
                     $sizeKey = array_search('Size', $sheetHead);
+                    $incoKey = array_search('Inco', $sheetHead);
+                    $rfidKey = array_search('Ean Code', $sheetHead);
 
                     if ($plantKey == false) {
                         $msg = 'Plant';
@@ -1347,7 +1379,15 @@ class PoService
                                 }
                                 $remarks = $mkey . ' (' . $value[$colorTexKey] . ')';
                                 $others = $value[$plantKey];
-
+                                $rfid = $value[$rfidKey]??'';
+                                $inco_term = $value[$incoKey]??'';
+                                if($value[$styleLocKey] == '0010'){
+                                    $ship_mode = 'Sea';
+                                }elseif($value[$styleLocKey] == '0060'){
+                                    $ship_mode = 'Hub';
+                                }else{
+                                    $ship_mode = $value[$styleLocKey];
+                                }
                                 if (count($sizeQty) > 0) {
                                     $summeryValue[] = [
                                         'po_no' => $value[$poKey],
@@ -1360,6 +1400,11 @@ class PoService
                                         'others' => $others,
                                         'remarks' => $remarks,
                                         'size_qty' => $sizeQty,
+                                        'vendor_code' => 1017864,
+                                        'rfid_requirement' => $rfid,
+                                        'inco_term' => $inco_term,
+                                        'ship_mode' => $ship_mode,
+                                        'season_code' => $request->season_code??''
                                     ];
                                 }
 
@@ -1374,7 +1419,6 @@ class PoService
             }
 
         }
-
         if ($sheetFlag == 1) {
             $resultData['type'] = 'error';
             $resultData['message'] = $sheetErMes;
@@ -1773,6 +1817,55 @@ class PoService
 
     }
 
+    public function poOrcStoreUpdate($poId)
+    {
+        try {
+            $getColor = material_color_by_id();
+            $getCountry = country_by_id();
+            $po = DB::table('mr_purchase_order as p')
+                ->select('p.po_id as PO_ID', 'o.order_code as MR_ORDER_ENTRY_ORDER_ID', 'p.po_no as PO_NO', 'p.po_qty as PO_QTY', 'p.po_ex_fty as PO_EX_FTY', 'p.po_delivery_country as PO_DELIVERY_COUNTRY', 'p.clr_id as COLOR')
+                ->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
+                ->where('p.po_id', $poId)
+                ->first();
+            $po->PO_DELIVERY_COUNTRY = $getCountry[$po->PO_DELIVERY_COUNTRY]->cnt_name??'';
+            $po->COLOR = $getColor[$po->COLOR]->clr_name??'';
+            $po = (array)$po;
+            
+            if(DB::connection('oracle')
+            ->table('PURCHASE_ORDER')
+            ->where('PO_ID', $po['PO_ID'])->exists())
+            {
+                DB::connection('oracle')
+                ->table('PURCHASE_ORDER')
+                ->where('PO_ID', $po['PO_ID'])
+                ->update($po);
+            }else{
+                DB::connection('oracle')
+                ->table('PURCHASE_ORDER')
+                ->insert($po);
+            }
+            return 'success';
+        } catch (\Exception $e) {
+            DB::table('error')->insert(['msg'=> 'Oracle purchase order Create/Update issue '.$poId.' '.$e->getMessage()]);
+            return 'error';
+        }
+
+    }
+
+    public function poOrcDelete($poId)
+    {
+        try {
+            DB::connection('oracle')
+            ->table('PURCHASE_ORDER')
+            ->where('PO_ID', $poId)->delete();
+            return 'success';
+        } catch (\Exception $e) {
+            DB::table('error')->insert(['msg'=> 'Oracle purchase order Delete issue '.$poId.' '.$e->getMessage()]);
+            return 'error';
+        }
+
+    }
+
     public function poOrcOrdWiseDelete($orderNo)
     {
         try {
@@ -2099,5 +2192,63 @@ class PoService
             DB::rollBack();
             dd($e->getMessage());
         }
+    }
+
+    public function poOrcMultiStoreUpdate()
+    {
+        $getColor = material_color_by_id();
+        $getCountry = country_by_id();
+        $getPurchase = DB::table('mr_purchase_order as p')
+            ->select('p.po_id as PO_ID', 'o.order_code as MR_ORDER_ENTRY_ORDER_ID', 'p.po_no as PO_NO', 'p.po_qty as PO_QTY', 'p.po_ex_fty as PO_EX_FTY', 'p.po_delivery_country as PO_DELIVERY_COUNTRY', 'p.clr_id as COLOR')
+            ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+            ->where('o.order_delivery_date', '>=', '2022-07-01')
+            ->get();
+
+        $getOraPo = DB::connection('oracle')
+            ->table('PURCHASE_ORDER')
+            ->get()
+            ->keyBy('po_id');
+        // DB::connection('oracle')
+        //     ->table('PURCHASE_ORDER')
+        //     ->delete();
+        // dd("HI");
+        // dd($getPurchase, $getOraPo);
+        $insert = [];
+        foreach ($getPurchase as $key => $value) {
+            if(!isset($getOraPo[$value->PO_ID])){
+                $value->PO_DELIVERY_COUNTRY = $getCountry[$value->PO_DELIVERY_COUNTRY]->cnt_name??'';
+                $value->COLOR = $getColor[$value->COLOR]->clr_name??'';
+                $po = (array)$value;
+                $insert[] = $po;
+            }
+            
+
+            // DB::connection('oracle')
+            //     ->table('PURCHASE_ORDER')
+            //     ->insert($po);
+            // if(DB::connection('oracle')
+            // ->table('PURCHASE_ORDER')
+            // ->where('PO_ID', $po['PO_ID'])->exists())
+            // {
+            //     // DB::connection('oracle')
+            //     // ->table('PURCHASE_ORDER')
+            //     // ->where('PO_ID', $po['PO_ID'])
+            //     // ->update($po);
+            // }else{
+            //     DB::connection('oracle')
+            //     ->table('PURCHASE_ORDER')
+            //     ->insert($po);
+            // }
+        }
+        // dd($insert);
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(500);
+            foreach ($chunk as $key => $n) {   
+                // dd($n);     
+                DB::connection('oracle')
+                ->table('PURCHASE_ORDER')->insert(collect($n)->toArray());
+            }
+        }
+        dd('hi');
     }
 }

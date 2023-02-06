@@ -121,12 +121,6 @@
                                     Freight Charge
                                 </label>
                             </div>
-                            <div v-if="inputField.lc_status !== 'Local'" class="form-group has-float-label">
-                                <v-select class="select-data" v-model="inputField.doc_type"
-                                    :options="resultData.document_type" placeholder="Choose Doc Type..."></v-select>
-
-                                <label for="doc_type">Doc Type </label>
-                            </div>
                             <div v-if="inputField.lc_status !== 'Local' && !truck_ship_mode"
                                 class="form-group has-float-label">
                                 <v-select class="select-data" v-model="inputField.mother_vessel"
@@ -371,6 +365,17 @@
                                 <input type="date" id="inv_date" v-model="inputField.inv_date" class="form-control"
                                     autocomplete="off" />
                                 <label for="inv_date">Invoice Date</label>
+                            </div>
+                            <div v-if="inputField.lc_status !== 'Local'" class="form-group has-float-label">
+                                <v-select class="select-data" v-model="inputField.doc_type"
+                                    :options="resultData.document_type" placeholder="Choose Doc Type..."></v-select>
+
+                                <label for="doc_type">Doc Type </label>
+                            </div>
+                            <div class="form-group has-float-label">
+                                <input type="date" v-model="inputField.doc_recv_date" class="datepicker form-control"
+                                    id="doc_recv_date" autocomplete="off" />
+                                <label for="doc_recv_date">Non Nego Rcvd Date :</label>
                             </div>
                         </div>
                     </div>
@@ -1169,6 +1174,7 @@ export default {
         this.inputField.inv_no = this.resultData.import_master.inv_no;
         this.inputField.inv_date = this.resultData.import_master.inv_date;
         this.inputField.pi_type = this.resultData.import_master.pi_type ? parseInt(this.resultData.import_master.pi_type) : null;
+        this.inputField.doc_recv_date = this.resultData.import_master.doc_recv_date;
         if (this.inputField.pi_type == 1) {
             this.onInputPiTypeChange();
             this.inputField.manual_pi = Object.values(this.resultData.import_child_manual_pi);
@@ -1862,7 +1868,7 @@ export default {
                 }
             });
 
-            u_price == 0 ? "" : u_price.toFixed(2);
+            this.pi_input.u_price = u_price == 0 ? "" : u_price.toFixed(2);
             this.pi_input.pi_qty = pi_qty == 0 ? "" : pi_qty;
             this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
 

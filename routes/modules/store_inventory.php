@@ -5,6 +5,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::group(['prefix' => 'reports', 'namespace' => 'Reports'], function () {
         Route::get('builder', 'ReportBuilderController@index');
         Route::get('builder/data', 'ReportBuilderController@report_data');
+        Route::post('four-point-inspection/pass-this-challan', 'ReportBuilderController@passThisChallan');
 
     });
 
@@ -13,6 +14,12 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::group(['prefix' => 'gate_in'], function () {
         Route::resource('/', GateInController::class);
+        Route::get('/list-data', 'GateInController@listData');
+        Route::get('/gate-in-export-csv', 'GateInController@exportCsv');
+        Route::get('/gate-in-export-excel', 'GateInController@exportExcel');
+        Route::get('/gate-in-export-pdf', 'GateInController@exportPdf');
+        Route::get('/gate-in-export-print', 'GateInController@exportPrint');
+
         Route::get('/slip_data/{master_id}', 'GateInController@slip_data');
         Route::put('/{id}', 'GateInController@update');
         Route::get('/list', 'GateInController@list');
@@ -20,6 +27,11 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::group(['prefix' => 'challan_received'], function () {
         Route::resource('/', ChallanReceivedController::class);
         Route::get('/list', 'ChallanReceivedController@list');
+
+        Route::get('/export-CSV', 'ChallanReceivedController@exportCSV');
+        Route::get('/export-Excel', 'ChallanReceivedController@exportExcel');
+        Route::get('/export-PDF', 'ChallanReceivedController@exportPDF');
+        Route::get('/export-Print', 'ChallanReceivedController@exportPrint');
     });
 
     Route::group(['prefix' => 'initial_inventory'], function () {

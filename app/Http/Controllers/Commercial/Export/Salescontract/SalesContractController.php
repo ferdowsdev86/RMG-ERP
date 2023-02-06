@@ -384,11 +384,22 @@ class SalesContractController extends Controller
            
             $q->march_sales_contract_pdf = '/merch/sales_contract/report_pdf_download/'.$q->id;
 
+            $last_amend_no =  collect($salesContractAmend)->count() > 0 ? collect($salesContractAmend)->last()->amend_no: "";
+
+            if($q->mr_buyer_b_id==47 && $last_amend_no != 0)
+            {
+                $q->march_amendment_pdf = '/merch/sales_contract/report_amend_pdf_download/'.$q->id;
+            }
+            else
+            {
+                $q->march_amendment_pdf = '';
+            }
             if($q->mr_buyer_b_id==44)
             {
                 $q->comm_sales_contract_pdf = '/merch/sales_contract/report_pdf_download/'.$q->id.'?type=comm_sales_contract';
             }
-            else{
+            else
+            {
                 $q->comm_sales_contract_pdf = '';
             }
            

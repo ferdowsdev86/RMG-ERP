@@ -11,7 +11,7 @@ class RTGSMaster extends Model
 	protected $primaryKey = 'id';
     protected $fillable = [
         'code','from_bank_id','from_bank_ac','to_bank_id','to_bank_ac','rtgs_amount',
-        'total_amount','attention','description','date','created_by','updated_by'
+        'total_amount','attention','description','date','created_by','updated_by','ref_code'
     ];
 
     protected $dates = [

@@ -159,8 +159,16 @@
                                                 placeholder="Choose Country..."></v-select>
                                             <label for="country_id">Country</label>
                                         </div>
+                                    </div><div class="col-md-3 px-1">
+                                        <div class="form-group m-0 has-float-label select-search-group">
+                                            <input type="date" v-model="query.sent_date"
+                                                class="report_date datepicker form-control"
+                                                id="sent_date" placeholder="Y-m-d"
+                                                autocomplete="off" />
+                                            <label for="sent_date">Sent Date</label>
+                                        </div>
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-md-3">
                                         <div class="form-group m-0 text-center pull-right">
                                             <button type="button" class="btn btn-success mr-3" title="Search"
                                                 @click="getData()">
@@ -438,6 +446,7 @@ export default {
                 from_date: "",
                 to_date: "",
                 request_status: '',
+                sent_date:""
             },
             pagination: {
                 current_page: 1
@@ -495,6 +504,7 @@ export default {
                 week: "",
                 from_date: "",
                 to_date: "",
+                sent_date:""
             };
             this.tableData = [];
             this.inputField.po_id = [];

@@ -718,7 +718,7 @@
             getSupplier: [],
             getArticle: [],
             getUom: [],
-            getThreadBrand: ['Astra', 'Dual Duty', 'Epic', 'PPC'],
+            getThreadBrand: [],
             getTerms: ['FOB', 'C&F', 'EXW'],
             availColumn: {
             	'fob': false,
@@ -731,6 +731,7 @@
             	'3': 'Color & Size',
             	'4': 'Country',
             	'5': 'PO',
+            	'6': 'Waist Wise',
             	'0': 'None',
             },
             categtoryType:{},
@@ -793,6 +794,7 @@
               	})
               	.then(response => {
               		// console.log(response.data);
+              		this.getThreadBrand = this.params.getThreadBrand;
                   	if(response.data.type === 'success'){
                   		// this.datas = response.data.value;
                   		this.fields.fabric_bom = response.data.value.fabrics;
@@ -1232,6 +1234,8 @@
 		    		return 'Country';
 		    	}else if(item.depends_on === '5'){
 		    		return 'PO';
+		    	}else if(item.depends_on === '6'){
+		    		return 'Waist Wise';
 		    	}else{
 		    		return 'None';
 		    	}

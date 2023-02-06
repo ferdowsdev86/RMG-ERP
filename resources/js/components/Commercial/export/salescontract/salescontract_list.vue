@@ -339,6 +339,18 @@
                                                             >Sales Contract (Merchandising)</span
                                                         >
                                                     </a>
+                                                    <a   v-if="item.mr_buyer_b_id ==47 && item.march_amendment_pdf !=''"
+                                                        :href="url+item.march_amendment_pdf"
+                                                        type="button"
+                                                        target="_blank"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >Amendment Report</span
+                                                        >
+                                                    </a>
                                                     
 
                                                 </div>

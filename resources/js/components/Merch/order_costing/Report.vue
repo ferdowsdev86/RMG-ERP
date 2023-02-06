@@ -834,7 +834,7 @@
             getArticle: [],
             getUom: [],
             cone_requ:0,
-            getThreadBrand: ['Astra', 'Dual Duty', 'Epic', 'PPC'],
+            getThreadBrand: [],
             getTerms: ['FOB', 'C&F', 'EXW'],
             availColumn: {
             	'fob': false,
@@ -847,6 +847,7 @@
             	'3': 'Color & Size',
             	'4': 'Country',
             	'5': 'PO',
+            	'6': 'Waist Wise',
             	'0': 'None',
             },
             categtoryType:{},
@@ -886,6 +887,7 @@
         },
         methods:{
             orderCostingPreview(){
+            	this.getThreadBrand = this.data.getThreadBrand;
               	let showUrl = this.url+'/merch/order-costing-by-single-order';
               	axios.get(showUrl, {
                   params: {
@@ -1361,6 +1363,8 @@
 		    		return 'Country';
 		    	}else if(item.depends_on === '5'){
 		    		return 'PO';
+		    	}else if(item.depends_on === '6'){
+		    		return 'Waist Wise';
 		    	}else{
 		    		return 'None';
 		    	}

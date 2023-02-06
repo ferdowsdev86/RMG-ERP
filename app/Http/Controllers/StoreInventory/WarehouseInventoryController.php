@@ -62,12 +62,26 @@ class WarehouseInventoryController extends Controller
                 "u.measurement_short_name",
                 "m.qty",
                 "m.act_qty"
-            );
+            )
+            ->when($request->filled('search'), function ($q) use ($request){
+                $q->where(function ($q) use ($request){
+                    $q->where('sti.challan_no', 'like', "%{$request->search}%")
+                    ->orWhere('gi.inv_no', 'like', "%{$request->search}%")
+                    ->orWhere('st.stl_no', 'like', "%{$request->search}%")
+                    ->orWhere('s.sup_name', 'like', "%{$request->search}%")
+                    ->orWhere('sti.inspection_type', 'like', "%{$request->search}%")
+                    ->orWhere('b.name', 'like', "%{$request->search}%")
+                    ->orWhere('u.measurement_short_name', 'like', "%{$request->search}%")
+                    ->orWhere('m.qty', 'like', "%{$request->search}%")
+                    ->orWhere('w.name', 'like', "%{$request->search}%")
+                    ->orWhere('m.act_qty', 'like', "%{$request->search}%");
+                });
+            });
 
         $priId = "id"; // primary key
 
         $itemsPerPage = 10;
-        if ($request->has("search") && trim($request->get("search")) != "") {
+        /*if ($request->has("search") && trim($request->get("search")) != "") {
             $searchKey = trim($request->get("search"));
             foreach ($request->columns as $key => $value) {
                 $col = json_decode($value);
@@ -91,7 +105,9 @@ class WarehouseInventoryController extends Controller
                     }
                 }
             }
-        }
+        }*/
+
+
         if ($request->has("sortBy")) {
             $sortEx = explode(".", $request->get("sortBy"));
             if (count($sortEx) > 1) {
@@ -114,7 +130,18 @@ class WarehouseInventoryController extends Controller
                 $itemsPerPage = $query->count();
             }
         }
-        $query = $query->paginate($itemsPerPage);
+
+        $query = $query->get()->unique(function ($item){
+            return $item;
+        });
+
+        $queryData = [];
+        foreach ($query as $queryValue){
+            unset($queryValue->id);
+            $queryData[] = $queryValue;
+        }
+
+        $query = collect($queryData)->paginate($itemsPerPage);
 
         $query = tap($query, function ($q) {
             return $q->getCollection()->transform(function ($value) {

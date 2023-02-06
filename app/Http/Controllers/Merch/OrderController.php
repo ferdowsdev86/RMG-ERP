@@ -115,7 +115,7 @@ class OrderController extends Controller
                 'b.mr_product_size_group_id'
             )->where('a.mr_style_stl_id', $request->stl_id)->select('b.*')->get();
             $styleSizeGroupFound = 'found';
-            if($styleSizeGroup){
+            if($styleSizeGroup->count()==0){
                 $styleSizeGroupFound = 'not_found';
             }
             return view(

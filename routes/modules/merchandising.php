@@ -5,23 +5,23 @@
 | MERCHANDISING
 |--------------------------------------------------------------------------
 */
-Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
-	Route::get('/', 'DashboardController@index')->middleware(['permission:Manage Dashboard']);
-	// Route::get('/', 'DashboardController@barChart');
+Route::group(['prefix' => 'merchandising', 'namespace' => 'Merch'], function () {
+    Route::get('/', 'DashboardController@index')->middleware(['permission:Manage Dashboard']);
+    // Route::get('/', 'DashboardController@barChart');
 });
 
-Route::get('verify-style-costing-approval-url','Merch\Style\StyleApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
-Route::get('verify-order-costing-approval-url','Merch\Orders\OrderCostingApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
-Route::get('verify-order-unit-change-approval-url','Merch\Orders\OrderUnitApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
-Route::get('verify-tna-email-url','Merch\TimeAction\TnaReportController@verify_approval_url')->withoutMiddleware(['auth']);
+Route::get('verify-style-costing-approval-url', 'Merch\Style\StyleApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
+Route::get('verify-order-costing-approval-url', 'Merch\Orders\OrderCostingApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
+Route::get('verify-order-unit-change-approval-url', 'Merch\Orders\OrderUnitApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
+Route::get('verify-tna-email-url', 'Merch\TimeAction\TnaReportController@verify_approval_url')->withoutMiddleware(['auth']);
 
 /*
 |--------------------------------------------------------------------------
 | MERCHANDISING Dashboard
 |--------------------------------------------------------------------------
 */
-Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
-	Route::get('/bi-dashboard', 'BI\DashboardController@index')->middleware(['permission:Manage Dashboard']);
+Route::group(['prefix' => 'merchandising', 'namespace' => 'Merch'], function () {
+    Route::get('/bi-dashboard', 'BI\DashboardController@index')->middleware(['permission:Manage Dashboard']);
 });
 
 /*
@@ -29,82 +29,82 @@ Route::group(['prefix' => 'merchandising','namespace' => 'Merch'], function(){
 * Style
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(){
-	// Route::get('/', 'StyleController@showList');
-	Route::get('/create', 'StyleController@showForm')->middleware(['permission:Manage Style|Create Style']);
-	Route::get('/edit/{stl_id}', 'StyleController@editForm')->middleware(['permission:Manage Style|Edit Style']);
-	Route::get('get_buyerAgent', 'StyleController@buyerAgent');
+Route::group(['prefix' => 'merch/style', 'namespace' => 'Merch\Style'], function () {
+    // Route::get('/', 'StyleController@showList');
+    Route::get('/create', 'StyleController@showForm')->middleware(['permission:Manage Style|Create Style']);
+    Route::get('/edit/{stl_id}', 'StyleController@editForm')->middleware(['permission:Manage Style|Edit Style']);
+    Route::get('get_buyerAgent', 'StyleController@buyerAgent');
 
-	// Route::get('style_new', 'StyleController@showForm');
-	Route::post('check-style-no', 'StyleController@checkStlNo');
-	Route::get('sample_season', 'StyleController@getSampleByBuyer');
-	Route::get('remove_image/', 'StyleController@removeGalleryImage');
-	Route::post('style_store', 'StyleController@store');
-	Route::get('style_list', 'StyleController@showList')->middleware(['permission:Manage Style|Style List']);
-	Route::get('/unlock-style/{style_id}', 'StyleController@unlockStyle');
-	Route::get('style-costing-history/{stl_id}', 'StyleController@costingHistory');
-	Route::get("delete/{id}", "StyleController@styleDelete");
-	Route::get('sample_garments', 'StyleController@garmentsList');
+    // Route::get('style_new', 'StyleController@showForm');
+    Route::post('check-style-no', 'StyleController@checkStlNo');
+    Route::get('sample_season', 'StyleController@getSampleByBuyer');
+    Route::get('remove_image/', 'StyleController@removeGalleryImage');
+    Route::post('style_store', 'StyleController@store');
+    Route::get('style_list', 'StyleController@showList')->middleware(['permission:Manage Style|Style List']);
+    Route::get('/unlock-style/{style_id}', 'StyleController@unlockStyle');
+    Route::get('style-costing-history/{stl_id}', 'StyleController@costingHistory');
+    Route::get("delete/{id}", "StyleController@styleDelete");
+    Route::get('sample_garments', 'StyleController@garmentsList');
 
-	Route::post('style_list_data', 'StyleController@getData');
-	Route::get('style_new_edit/{stl_id}', 'StyleController@styleDevelopmentEditForm');
-	Route::post('style_update', 'StyleController@styleUpdate');
+    Route::post('style_list_data', 'StyleController@getData');
+    Route::get('style_new_edit/{stl_id}', 'StyleController@styleDevelopmentEditForm');
+    Route::post('style_update', 'StyleController@styleUpdate');
 
     Route::get('style-wise-order-list/{stl_id}', 'StyleController@stlOrdList');
-	// Route::get('style_copy/{stl_id}', 'StyleController@styleCopyForm');
+    // Route::get('style_copy/{stl_id}', 'StyleController@styleCopyForm');
 
-	Route::get('style_copy/{stl_id}', 'StyleController@styleNewCopyForm');
-	Route::post('style_copy_store', 'StyleController@storeNewCopy');
-	Route::get('style_copy_search', 'StyleController@styleNewCopySearchForm');
+    Route::get('style_copy/{stl_id}', 'StyleController@styleNewCopyForm');
+    Route::post('style_copy_store', 'StyleController@storeNewCopy');
+    Route::get('style_copy_search', 'StyleController@styleNewCopySearchForm');
 
-	Route::get('create_bulk', 'StyleController@styleBulkForm');
-	// Route::get('style_copy_search', 'StyleController@styleCopySearchForm');
-	Route::get('style_profile/{stl_id}', 'StyleController@getStyleProfile')->middleware(['permission:Manage Style|Style View']);
+    Route::get('create_bulk', 'StyleController@styleBulkForm');
+    // Route::get('style_copy_search', 'StyleController@styleCopySearchForm');
+    Route::get('style_profile/{stl_id}', 'StyleController@getStyleProfile')->middleware(['permission:Manage Style|Style View']);
 
-	Route::get('style_profile_test/{stl_id}', 'StyleController@getStyleProfileTest');
+    Route::get('style_profile_test/{stl_id}', 'StyleController@getStyleProfileTest');
 
-	// Route::get('find_bulk', 'StyleController@styleFindBulk');
+    // Route::get('find_bulk', 'StyleController@styleFindBulk');
 
-	Route::post('bulk_store', 'StyleController@storeBulk');
+    Route::post('bulk_store', 'StyleController@storeBulk');
 
-	Route::get('product', 'StyleController@productList');
-	Route::get('season', 'StyleController@seasonList');
-	Route::get('wash', 'StyleController@washList');
-	Route::get('fetchsizegroup/{buyerid}/{p_type}', 'StyleController@fetchSizeGroup');
-	Route::get('fetchStyleSizeData/{style_id}', 'StyleController@fetchStyleSizeData');
-	Route::post('fetchwashgroup', 'StyleController@fetchWashGroup');
-	Route::get('sizegroup', 'StyleController@sizegroupList');
-	Route::get('buyerlist', 'StyleController@buyerList');
-	Route::get('get_brands_data', 'StyleController@getBrandsData');
+    Route::get('product', 'StyleController@productList');
+    Route::get('season', 'StyleController@seasonList');
+    Route::get('wash', 'StyleController@washList');
+    Route::get('fetchsizegroup/{buyerid}/{p_type}', 'StyleController@fetchSizeGroup');
+    Route::get('fetchStyleSizeData/{style_id}', 'StyleController@fetchStyleSizeData');
+    Route::post('fetchwashgroup', 'StyleController@fetchWashGroup');
+    Route::get('sizegroup', 'StyleController@sizegroupList');
+    Route::get('buyerlist', 'StyleController@buyerList');
+    Route::get('get_brands_data', 'StyleController@getBrandsData');
 
-	Route::get('get_sz_grp_modal_data', 'StyleController@getSzGrpModalData');
-	Route::get('get_sz_grp_details', 'StyleController@getSzGrpDetails');
-	Route::get('fetchspecialmechines', 'StyleController@fetchspecialmechines');
+    Route::get('get_sz_grp_modal_data', 'StyleController@getSzGrpModalData');
+    Route::get('get_sz_grp_details', 'StyleController@getSzGrpDetails');
+    Route::get('fetchspecialmechines', 'StyleController@fetchspecialmechines');
 
-	Route::get('style-gallery', 'StyleController@styleGallery');
+    Route::get('style-gallery', 'StyleController@styleGallery');
 
-	// BOM
-	Route::get('/bom-list', 'BOMController@index');
-	Route::get("/bom-list-data", "BOMController@getListData");
-	Route::get('bom/{id}', 'BOMController@show')->middleware(['permission:Manage Style|Create Style BOM']);
-	Route::post('bom-ajax-store', 'BOMController@ajaxStore');
-	Route::get('bom-single-view/{id}', 'BOMController@bomSingleView');
+    // BOM
+    Route::get('/bom-list', 'BOMController@index');
+    Route::get("/bom-list-data", "BOMController@getListData");
+    Route::get('bom/{id}', 'BOMController@show')->middleware(['permission:Manage Style|Create Style BOM']);
+    Route::post('bom-ajax-store', 'BOMController@ajaxStore');
+    Route::get('bom-single-view/{id}', 'BOMController@bomSingleView');
 
-	// Costing
-	Route::get('/costing-list', 'CostingController@index');
-	Route::get("/costing-list-data", "CostingController@getListData");
-	Route::get('costing/{id}', 'CostingController@show')->middleware(['permission:Manage Style|Create Style Costing']);
-          Route::get('costing-by-single-style', 'CostingController@costingByStl')->middleware(['permission:Manage Style|Create Style Costing']);
-	Route::post('costing-ajax-store', 'CostingController@ajaxStore');
+    // Costing
+    Route::get('/costing-list', 'CostingController@index');
+    Route::get("/costing-list-data", "CostingController@getListData");
+    Route::get('costing/{id}', 'CostingController@show')->middleware(['permission:Manage Style|Create Style Costing']);
+    Route::get('costing-by-single-style', 'CostingController@costingByStl')->middleware(['permission:Manage Style|Create Style Costing']);
+    Route::post('costing-ajax-store', 'CostingController@ajaxStore');
 
-	// bom & costing
-	Route::get('bom-costing/{id}', 'BomCostingController@show')->middleware(['permission:Manage Style|Create Style BOM|Create Style Costing']);
+    // bom & costing
+    Route::get('bom-costing/{id}', 'BomCostingController@show')->middleware(['permission:Manage Style|Create Style BOM|Create Style Costing']);
 
-	//approval
-	Route::get('/style-approval-list', 'StyleApprovalController@list');
-	Route::post('/style-approval-process-data', 'StyleApprovalController@process_data');
-	Route::post('/change-style-approve-status', 'StyleApprovalController@changeStyleApproveStatus');
-	Route::post('/style-bulk-process-approval', 'StyleApprovalController@processBulkApproval');
+    //approval
+    Route::get('/style-approval-list', 'StyleApprovalController@list');
+    Route::post('/style-approval-process-data', 'StyleApprovalController@process_data');
+    Route::post('/change-style-approve-status', 'StyleApprovalController@changeStyleApproveStatus');
+    Route::post('/style-bulk-process-approval', 'StyleApprovalController@processBulkApproval');
     Route::get('/style-costing-details/{mca_id}', 'StyleApprovalController@style_costing_details');
 });
 
@@ -113,11 +113,11 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 * Style Costing
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch','namespace' => 'Merch', 'middleware' => ['permission:Create Style Costing']], function(){
-	Route::get('/style-costing/{id}', 'StyleCostingController@show');
-	Route::post('/style-costing', 'StyleCostingController@store');
-	Route::get('/style-costing-by-single-style', 'StyleCostingController@sigleStyle');
-	Route::get('/style-costing-by-single-quick-costing', 'StyleCostingController@sigleTemplate');
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch', 'middleware' => ['permission:Create Style Costing']], function () {
+    Route::get('/style-costing/{id}', 'StyleCostingController@show');
+    Route::post('/style-costing', 'StyleCostingController@store');
+    Route::get('/style-costing-by-single-style', 'StyleCostingController@sigleStyle');
+    Route::get('/style-costing-by-single-quick-costing', 'StyleCostingController@sigleTemplate');
 });
 
 /*
@@ -125,10 +125,10 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch', 'middleware' => ['perm
 * Quick Costing
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch','namespace' => 'Merch', 'middleware' => ['permission:Quick Costing']], function(){
-	Route::resource('/quick-costing', 'QuickCostingController');
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch', 'middleware' => ['permission:Quick Costing']], function () {
+    Route::resource('/quick-costing', 'QuickCostingController');
     Route::get('quick-costing-delete/{id}', 'QuickCostingController@destroy');
-	Route::get('quick-costing-list', 'QuickCostingController@list');
+    Route::get('quick-costing-list', 'QuickCostingController@list');
 });
 
 
@@ -137,58 +137,58 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch', 'middleware' => ['perm
 * Order
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
-	Route::resource('orders', 'OrderController');
-	Route::get('orders/unlock-order/{order_id}', 'OrderController@unlockOrder');
-	Route::get('orders/costingView/{id}/{view_type}', 'OrderController@costingView');
-	Route::post('orders/sizeGroupAdd', 'OrderController@sizeGroupAdd');
-	Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
-	Route::post('/orders-list-data','OrderController@list');
-	Route::get('/orders-activity','OrderController@activityIndex');
-	Route::get('/orders-activity-list','OrderController@activityList');
-	Route::get('orders/approval-history/{order_id}/{type}', 'OrderController@approvalHistory');
-	// Route::get('orders/costing-approval-history/{order_id}', 'OrderController@approvalHistory');
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::resource('orders', 'OrderController');
+    Route::get('orders/unlock-order/{order_id}', 'OrderController@unlockOrder');
+    Route::get('orders/costingView/{id}/{view_type}', 'OrderController@costingView');
+    Route::post('orders/sizeGroupAdd', 'OrderController@sizeGroupAdd');
+    Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
+    Route::post('/orders-list-data', 'OrderController@list');
+    Route::get('/orders-activity', 'OrderController@activityIndex');
+    Route::get('/orders-activity-list', 'OrderController@activityList');
+    Route::get('orders/approval-history/{order_id}/{type}', 'OrderController@approvalHistory');
+    // Route::get('orders/costing-approval-history/{order_id}', 'OrderController@approvalHistory');
     Route::get('order_copy_search', 'OrderController@orderCopySearchForm');
-	Route::post('order_copy_store', 'OrderController@orderCopy');
-	Route::post('check-reservation-for-unit-change', 'OrderController@checkReservtionForUnitChange');
+    Route::post('order_copy_store', 'OrderController@orderCopy');
+    Route::post('check-reservation-for-unit-change', 'OrderController@checkReservtionForUnitChange');
     Route::get('orders/order-wise-po-list/{order_id}', 'OrderController@ordPoList');
     Route::get('orders/order-wise-booking-list/{order_id}', 'OrderController@ordBookList');
-	Route::group(['prefix' => 'order','namespace' => 'Orders'], function(){
-		//approval
-		Route::get('/order-unit-approval-list', 'OrderUnitApprovalController@index');
-		Route::post('/order-unit-approval-process-data', 'OrderUnitApprovalController@process_data');
-		Route::post('/change-order-unit-approve-status', 'OrderUnitApprovalController@changeOrderUnitApproveStatus');
-		Route::post('/order-unit-bulk-process-approval', 'OrderUnitApprovalController@processBulkApproval');
-		Route::get('/order-details/{mca_id}', 'OrderUnitApprovalController@order_details');
+    Route::group(['prefix' => 'order', 'namespace' => 'Orders'], function () {
+        //approval
+        Route::get('/order-unit-approval-list', 'OrderUnitApprovalController@index');
+        Route::post('/order-unit-approval-process-data', 'OrderUnitApprovalController@process_data');
+        Route::post('/change-order-unit-approve-status', 'OrderUnitApprovalController@changeOrderUnitApproveStatus');
+        Route::post('/order-unit-bulk-process-approval', 'OrderUnitApprovalController@processBulkApproval');
+        Route::get('/order-details/{mca_id}', 'OrderUnitApprovalController@order_details');
 
-		Route::get('/costing-approval-list', 'OrderCostingApprovalController@index');
-		Route::post('/costing-approval-process-data', 'OrderCostingApprovalController@process_data');
-		Route::post('/change-costing-approve-status', 'OrderCostingApprovalController@changeOrderCostingApproveStatus');
-		Route::post('/costing-bulk-process-approval', 'OrderCostingApprovalController@processBulkApproval');
-	});
-	// Route::post('/order-create-n-reservation', 'OrderController@dirOrder');
+        Route::get('/costing-approval-list', 'OrderCostingApprovalController@index');
+        Route::post('/costing-approval-process-data', 'OrderCostingApprovalController@process_data');
+        Route::post('/change-costing-approve-status', 'OrderCostingApprovalController@changeOrderCostingApproveStatus');
+        Route::post('/costing-bulk-process-approval', 'OrderCostingApprovalController@processBulkApproval');
+    });
+    // Route::post('/order-create-n-reservation', 'OrderController@dirOrder');
 });
 // Route::get('merch/orders/mnthResCheck','Merch\OrderController@mnthResData');
 
 // Route::get('orders/mnthResCheck/{id}', 'OrderController@mnthResCheck');
 
-Route::group(['prefix' => 'merch/order','namespace' => 'Merch\Orders'], function(){
-	Route::get("/delete/{id}", "OrderController@orderDelete");
+Route::group(['prefix' => 'merch/order', 'namespace' => 'Merch\Orders'], function () {
+    Route::get("/delete/{id}", "OrderController@orderDelete");
 
-	// BOM
-	Route::get('/bom-list', 'BOMController@index');
-	Route::post("/bom-list-data", "BOMController@getListData");
-	Route::get('bom/{id}', 'BOMController@show');
-	Route::get('orderSingleview/{id}', 'BOMController@orderSingleview');
-	Route::post('bom-ajax-store', 'BOMController@ajaxStore');
+    // BOM
+    Route::get('/bom-list', 'BOMController@index');
+    Route::post("/bom-list-data", "BOMController@getListData");
+    Route::get('bom/{id}', 'BOMController@show');
+    Route::get('orderSingleview/{id}', 'BOMController@orderSingleview');
+    Route::post('bom-ajax-store', 'BOMController@ajaxStore');
 
 
-	// Costing
-	Route::get('/costing-list', 'CostingController@index');
-	Route::get("/costing-list-data", "CostingController@getListData");
-	Route::get('costing/{id}', 'CostingController@show');
-	Route::get('costingSingleview/{id}', 'CostingController@costingSingleview');
-	Route::post('costing-ajax-store', 'CostingController@ajaxStore');
+    // Costing
+    Route::get('/costing-list', 'CostingController@index');
+    Route::get("/costing-list-data", "CostingController@getListData");
+    Route::get('costing/{id}', 'CostingController@show');
+    Route::get('costingSingleview/{id}', 'CostingController@costingSingleview');
+    Route::post('costing-ajax-store', 'CostingController@ajaxStore');
 
 });
 
@@ -197,10 +197,10 @@ Route::group(['prefix' => 'merch/order','namespace' => 'Merch\Orders'], function
 * Order Costing
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
-	Route::get('/order-costing/{id}', 'OrderCostingController@show');
-	Route::post('/order-costing', 'OrderCostingController@store');
-	Route::get('/order-costing-by-single-order', 'OrderCostingController@sigleOrder');
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::get('/order-costing/{id}', 'OrderCostingController@show');
+    Route::post('/order-costing', 'OrderCostingController@store');
+    Route::get('/order-costing-by-single-order', 'OrderCostingController@sigleOrder');
 });
 
 /*
@@ -209,14 +209,14 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 *--------------------------------------------------------------
 */
 
-Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
-	Route::resource('reservation', 'ReservationController');
-	Route::get('reservation_list_data', 'ReservationController@getData');
-	Route::get('reservation/order-entry/{resid}', 'ReservationController@orderEntry');
-	// Route::post('reservation/order-entry-store', 'ReservationController@orderStore');
-	Route::get('reservation/order-list/{resid}', 'ReservationController@orderList');
-	Route::get('check-reservation', 'ReservationController@checkForOrder');
-	Route::get('filter-wise-reservation', 'ReservationController@resFilter');
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::resource('reservation', 'ReservationController');
+    Route::get('reservation_list_data', 'ReservationController@getData');
+    Route::get('reservation/order-entry/{resid}', 'ReservationController@orderEntry');
+    // Route::post('reservation/order-entry-store', 'ReservationController@orderStore');
+    Route::get('reservation/order-list/{resid}', 'ReservationController@orderList');
+    Route::get('check-reservation', 'ReservationController@checkForOrder');
+    Route::get('filter-wise-reservation', 'ReservationController@resFilter');
 });
 
 /*
@@ -224,33 +224,33 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 * PO (Purchase Order)
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
-	Route::resource('po', 'POController');
-	// Route::get('po/transfer_to_commercial/{id}', 'POController@transfer_to_commercial');
-	Route::get('po-list', 'POController@list');
-	// Route::get('po-export/{id}', 'POController@bomSingleView');
-	Route::get('po-order', 'POController@orderWise');
-	Route::post('po-process-text', 'POController@process');
-	Route::get('po-size-breakdown', 'POController@sizeBreakdown');
-	Route::get('single-po-size-breakdown', 'POController@poSizeQty');
-	// all po delete
-	Route::post('po-all-delete', 'POController@allPoDelete');
-	// activity
-	Route::get('/po-activity','POController@activityIndex');
-	Route::get('/po-activity-list','POController@activityList');
-	// po manual update
-	Route::post('po-manual-update/{id}', 'POController@manualUpdate');
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::resource('po', 'POController');
+    // Route::get('po/transfer_to_commercial/{id}', 'POController@transfer_to_commercial');
+    Route::get('po-list', 'POController@list');
+    // Route::get('po-export/{id}', 'POController@bomSingleView');
+    Route::get('po-order', 'POController@orderWise');
+    Route::post('po-process-text', 'POController@process');
+    Route::get('po-size-breakdown', 'POController@sizeBreakdown');
+    Route::get('single-po-size-breakdown', 'POController@poSizeQty');
+    // all po delete
+    Route::post('po-all-delete', 'POController@allPoDelete');
+    // activity
+    Route::get('/po-activity', 'POController@activityIndex');
+    Route::get('/po-activity-list', 'POController@activityList');
+    // po manual update
+    Route::post('po-manual-update/{id}', 'POController@manualUpdate');
     //PO Profile
-	Route::get('po-profile/{id}', 'POController@getPoProfile');
+    Route::get('po-profile/{id}', 'POController@getPoProfile');
 
-	// BOM
-	Route::get('po-bom/{id}', 'PO\BOMController@show');
-	Route::post('po-bom-ajax-store', 'PO\BOMController@ajaxStore');
+    // BOM
+    Route::get('po-bom/{id}', 'PO\BOMController@show');
+    Route::post('po-bom-ajax-store', 'PO\BOMController@ajaxStore');
 
-	// Costing
-	Route::get('po-costing/{id}', 'PO\CostingController@show');
-	Route::get('po-excel-view/{id}', 'PO\CostingController@single_view');
-	Route::post('po-costing-ajax-store', 'PO\CostingController@ajaxStore');
+    // Costing
+    Route::get('po-costing/{id}', 'PO\CostingController@show');
+    Route::get('po-excel-view/{id}', 'PO\CostingController@single_view');
+    Route::post('po-costing-ajax-store', 'PO\CostingController@ajaxStore');
 });
 
 /*
@@ -258,10 +258,10 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 * PO (Purchase Order) Costing
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
-	Route::get('/purchase-order-costing/{id}', 'PoCostingController@show');
-	Route::post('/purchase-order-costing', 'PoCostingController@store');
-	Route::get('/purchase-order-costing-by-single-po', 'PoCostingController@siglePoCost');
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::get('/purchase-order-costing/{id}', 'PoCostingController@show');
+    Route::post('/purchase-order-costing', 'PoCostingController@store');
+    Route::get('/purchase-order-costing-by-single-po', 'PoCostingController@siglePoCost');
 });
 
 /*
@@ -269,23 +269,23 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 * Search
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch/search','namespace' => 'Merch\Search'], function(){
-	Route::get('ajax-item-search', 'AjaxSearchController@item');
-	Route::get('ajax-bom-item-search', 'AjaxSearchController@bomItem');
-	Route::get('quick-item-search', 'AjaxSearchController@quickItemSearch');
-	Route::get('ajax-supplier-article-search', 'AjaxSearchController@article');
-	Route::get('ajax-buyer-wise-season-search', 'AjaxSearchController@buyerWiseSeason');
-	Route::get('ajax-buyer-wise-style-season-search', 'AjaxSearchController@buyerStlSeason');
-	Route::get('ajax-season-wise-style-search', 'AjaxSearchController@seasonWiseStyle');
-	Route::get('ajax-style-wise-info', 'AjaxSearchController@styleInfo');
-	Route::get('mbm-order-no', 'AjaxSearchController@orderNo');
-	Route::get('po-no', 'AjaxSearchController@poNo');
-	Route::get('bulk-style-no', 'AjaxSearchController@bulkStyleNo');
-	Route::get('ajax-country-port-search', 'AjaxSearchController@port');
-	Route::get('ajax-style-search', 'AjaxSearchController@styleSearch');
-	Route::get('ajax-style-search-with-buyer-brand', 'AjaxSearchController@stlSearchWithR');
-	Route::get('ajax-quick-costing-search', 'AjaxSearchController@templateSearch');
-	Route::get('single-style-search', 'AjaxSearchController@singleStlSearch');
+Route::group(['prefix' => 'merch/search', 'namespace' => 'Merch\Search'], function () {
+    Route::get('ajax-item-search', 'AjaxSearchController@item');
+    Route::get('ajax-bom-item-search', 'AjaxSearchController@bomItem');
+    Route::get('quick-item-search', 'AjaxSearchController@quickItemSearch');
+    Route::get('ajax-supplier-article-search', 'AjaxSearchController@article');
+    Route::get('ajax-buyer-wise-season-search', 'AjaxSearchController@buyerWiseSeason');
+    Route::get('ajax-buyer-wise-style-season-search', 'AjaxSearchController@buyerStlSeason');
+    Route::get('ajax-season-wise-style-search', 'AjaxSearchController@seasonWiseStyle');
+    Route::get('ajax-style-wise-info', 'AjaxSearchController@styleInfo');
+    Route::get('mbm-order-no', 'AjaxSearchController@orderNo');
+    Route::get('po-no', 'AjaxSearchController@poNo');
+    Route::get('bulk-style-no', 'AjaxSearchController@bulkStyleNo');
+    Route::get('ajax-country-port-search', 'AjaxSearchController@port');
+    Route::get('ajax-style-search', 'AjaxSearchController@styleSearch');
+    Route::get('ajax-style-search-with-buyer-brand', 'AjaxSearchController@stlSearchWithR');
+    Route::get('ajax-quick-costing-search', 'AjaxSearchController@templateSearch');
+    Route::get('single-style-search', 'AjaxSearchController@singleStlSearch');
 });
 
 
@@ -296,12 +296,11 @@ Route::group(['prefix' => 'merch/search','namespace' => 'Merch\Search'], functio
 */
 
 
-
-Route::group(['prefix' => 'merch/reports','namespace' => 'Merch\Report'], function(){
-	Route::get('/style_details_final', 'NewReportController@styleDetailsFinal');
-	Route::get('style_details', 'NewReportController@styleDetails');
-	Route::get('style_details_data', 'NewReportController@getData');
-	Route::get('order_details', 'NewReportController@orderDetails');
+Route::group(['prefix' => 'merch/reports', 'namespace' => 'Merch\Report'], function () {
+    Route::get('/style_details_final', 'NewReportController@styleDetailsFinal');
+    Route::get('style_details', 'NewReportController@styleDetails');
+    Route::get('style_details_data', 'NewReportController@getData');
+    Route::get('order_details', 'NewReportController@orderDetails');
 });
 
 /*
@@ -315,227 +314,227 @@ Route::get('merch/page-content-load', 'Merch\PageContentController@index');
 * Setup
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(){
+Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function () {
 
-	//Sample type
-	Route::get('sampletype', 'SampleController@sampleType');
-	Route::post('sampletypestore', 'SampleController@sampletypeStore');
-	Route::get('sampletypedelete/{clr_id}', 'SampleController@sampletypeDelete');
-	Route::get('sampletypedit/{clr_id}', 'SampleController@sampletypeEdit');
-	Route::post('sampletypeupdate', 'SampleController@sampletypeUpdate');
-	Route::post('sampletypeupdate-ajax', 'SampleController@sampletypeUpdateAjax');
-	Route::get('sampletypecheck', 'SampleController@sampletypeCheck');
+    //Sample type
+    Route::get('sampletype', 'SampleController@sampleType');
+    Route::post('sampletypestore', 'SampleController@sampletypeStore');
+    Route::get('sampletypedelete/{clr_id}', 'SampleController@sampletypeDelete');
+    Route::get('sampletypedit/{clr_id}', 'SampleController@sampletypeEdit');
+    Route::post('sampletypeupdate', 'SampleController@sampletypeUpdate');
+    Route::post('sampletypeupdate-ajax', 'SampleController@sampletypeUpdateAjax');
+    Route::get('sampletypecheck', 'SampleController@sampletypeCheck');
 
-	//Product Size
-	Route::get('productsize', 'ProductsizeController@productSize');
-	Route::get('productsize_brand_generate', 'ProductsizeController@brandGenerate');
-	Route::post('productsizestore', 'ProductsizeController@productSizeStore');
-	Route::get('sizegroupsave', 'ProductsizeController@sizegroupSave');
-	Route::get('productsizedelete/{prdsz_id}', 'ProductsizeController@productSizeDelete');
-	Route::get('productsizedit/{prdsz_id}', 'ProductsizeController@productSizeEdit');
-	Route::post('productsizeupdate', 'ProductsizeController@productSizeUpdate');
+    //Product Size
+    Route::get('productsize', 'ProductsizeController@productSize');
+    Route::get('productsize_brand_generate', 'ProductsizeController@brandGenerate');
+    Route::post('productsizestore', 'ProductsizeController@productSizeStore');
+    Route::get('sizegroupsave', 'ProductsizeController@sizegroupSave');
+    Route::get('productsizedelete/{prdsz_id}', 'ProductsizeController@productSizeDelete');
+    Route::get('productsizedit/{prdsz_id}', 'ProductsizeController@productSizeEdit');
+    Route::post('productsizeupdate', 'ProductsizeController@productSizeUpdate');
 
-	// Buyer
-	Route::get('buyer_info', 'BuyerController@showForm');
-	Route::match(['get','post'],'buyer_info_store', 'BuyerController@buyerInfoStore');
-	Route::post('ajax_save_buyer', 'BuyerController@ajaxSaveBuyer');
-	Route::get('buyerinfo_listdata', 'BuyerController@buyerinfoListData');
-	Route::get('buyer_profile/{buyer_id}', 'BuyerController@getBuyerProfile');
-	Route::get('buyer_profile_pdf/{buyer_id}', 'BuyerController@pdfBuyer');
-	Route::get('buyer_info_edit/{b_id}', 'BuyerController@buyerUpdate');
-	Route::post('update','BuyerController@buyerUpdateAction');
-	Route::get('buyerdelete/{b_id}', 'BuyerController@buyerDelete');
+    // Buyer
+    Route::get('buyer_info', 'BuyerController@showForm');
+    Route::match(['get', 'post'], 'buyer_info_store', 'BuyerController@buyerInfoStore');
+    Route::post('ajax_save_buyer', 'BuyerController@ajaxSaveBuyer');
+    Route::get('buyerinfo_listdata', 'BuyerController@buyerinfoListData');
+    Route::get('buyer_profile/{buyer_id}', 'BuyerController@getBuyerProfile');
+    Route::get('buyer_profile_pdf/{buyer_id}', 'BuyerController@pdfBuyer');
+    Route::get('buyer_info_edit/{b_id}', 'BuyerController@buyerUpdate');
+    Route::post('update', 'BuyerController@buyerUpdateAction');
+    Route::get('buyerdelete/{b_id}', 'BuyerController@buyerDelete');
 
-	Route::post('buyer-style-list', 'BuyerController@buyer_style_list');
-	Route::post('buyer-sample-list', 'BuyerController@buyer_sample_list');
-	Route::post('buyer-order-list', 'BuyerController@buyer_order_list');
+    Route::post('buyer-style-list', 'BuyerController@buyer_style_list');
+    Route::post('buyer-sample-list', 'BuyerController@buyer_sample_list');
+    Route::post('buyer-order-list', 'BuyerController@buyer_order_list');
 
-	Route::resource('buyer','BuyerController');
-	Route::post('buyer-update','BuyerController@update');
-	//Agent
-	Route::get('agent', 'AgentController@index');
-	Route::post('ajax_save_agent', 'AgentController@ajaxSaveAgent');
-	Route::get('agent_edit/{id}', 'AgentController@edit');
-	Route::post('agent_update', 'AgentController@update');
-
-
-	//product Type
-	Route::get("product_type", "ProductTypeController@showForm");
-	Route::post("product_type_store", "ProductTypeController@store");
-	Route::get("product_type_edit/{id}", "ProductTypeController@edit");
-	Route::post("product_type_update", "ProductTypeController@update");
-	Route::post("product_type_update-ajax", "ProductTypeController@updateAjax");
-	Route::get("product_type_delete/{id}", "ProductTypeController@destroy");
-
-	//Garments Type
-	Route::get("garments_type", "GarmentsTypeController@showForm");
-	Route::post("garments_type_store", "GarmentsTypeController@store");
-	Route::get("garments_type_edit/{id}", "GarmentsTypeController@edit");
-	Route::post("garments_type_update", "GarmentsTypeController@update");
-	Route::post("garments_type_update-ajax", "GarmentsTypeController@updateAjax");
-	Route::get("garments_type_delete/{id}", "GarmentsTypeController@destroy");
-
-	//Season Type
-	Route::get("season", "SeasonController@showForm");
-	Route::post("season_store", "SeasonController@store");
-	Route::get("season_edit/{id}", "SeasonController@edit");
-	Route::post("season_update", "SeasonController@update");
-	Route::get("season_delete/{id}", "SeasonController@destroy");
-	Route::get('season_input', 'SeasonController@searchSeason');
-
-	//Supplier
-	// Route::get('supplier', 'SupplierController@showForm');
-	// Route::get('supplier_data', 'SupplierController@getData');
-	// Route::post('supplier', 'SupplierController@saveData');
-	// Route::post('ajax_save_supplier', 'SupplierController@ajaxSaveSupplier');
-	// Route::get('supplier_delete/{sup_id}', 'SupplierController@SupplierDelete');
-	// Route::get('supplier_edit/{sup_id}', 'SupplierController@SupplierEdit');
-	// Route::post('supplier_update', 'SupplierController@ajaxUpdateSupplier');
-
-	Route::resource('supplier', 'SupplierController');
-	Route::get('supplier-list', 'SupplierController@list');
-	Route::patch('supplier_status_change/{id}', 'SupplierController@statusChange');
-	Route::post('supplier-update', 'SupplierController@update');
+    Route::resource('buyer', 'BuyerController');
+    Route::post('buyer-update', 'BuyerController@update');
+    //Agent
+    Route::get('agent', 'AgentController@index');
+    Route::post('ajax_save_agent', 'AgentController@ajaxSaveAgent');
+    Route::get('agent_edit/{id}', 'AgentController@edit');
+    Route::post('agent_update', 'AgentController@update');
 
 
-	//Materials item
-	Route::get('item', 'MaterialController@itemForm');
-	Route::get('item_data', 'MaterialController@itemData');
-	Route::post('item_store', 'MaterialController@itemStore');
-	Route::post('item_store_ajax', 'MaterialController@itemStoreAjax');
-	Route::post('main_category_store', 'MaterialController@mainCategoryStore');
-	Route::get('main_category_delete/{mcat_id}', 'MaterialController@mainCategoryDelete');
-	Route::get('item_edit_ajax/{mcat_id}', 'MaterialController@itemEditAjax');
-	Route::get('item_edit/{mcat_id}', 'MaterialController@itemEdit');
-	Route::post('item_update', 'MaterialController@itemUpdate');
-	Route::post("item_update-ajax", "MaterialController@updateAjax");
-	Route::get('item_delete/{mcat_id}', 'MaterialController@itemDelete');
-	Route::get('get_material_sub_cat_name_suggestion', 'MaterialController@getMaterialSubcategorySuggestion');
+    //product Type
+    Route::get("product_type", "ProductTypeController@showForm");
+    Route::post("product_type_store", "ProductTypeController@store");
+    Route::get("product_type_edit/{id}", "ProductTypeController@edit");
+    Route::post("product_type_update", "ProductTypeController@update");
+    Route::post("product_type_update-ajax", "ProductTypeController@updateAjax");
+    Route::get("product_type_delete/{id}", "ProductTypeController@destroy");
 
-	//Materials Color
-	Route::get('color', 'MaterialController@color');
-	Route::post('colorstore', 'MaterialController@colorStore');
-	Route::get('colordelete/{clr_id}', 'MaterialController@colorDelete');
-	Route::get('coloredit/{clr_id}', 'MaterialController@colorEdit');
-	Route::post('colorupdate', 'MaterialController@colorUpdate');
+    //Garments Type
+    Route::get("garments_type", "GarmentsTypeController@showForm");
+    Route::post("garments_type_store", "GarmentsTypeController@store");
+    Route::get("garments_type_edit/{id}", "GarmentsTypeController@edit");
+    Route::post("garments_type_update", "GarmentsTypeController@update");
+    Route::post("garments_type_update-ajax", "GarmentsTypeController@updateAjax");
+    Route::get("garments_type_delete/{id}", "GarmentsTypeController@destroy");
 
-	//article
-	Route::get('article/{sup_id}', 'ArticleController@articleForm');
-	Route::get('article', 'ArticleController@articleForm');
-	Route::post('article_store', 'ArticleController@articleStore');
-	Route::post('ajax_save_article', 'ArticleController@articleAjaxStore');
-	Route::get('article_edit/{type}/{a_id}', 'ArticleController@articleEdit');
-	// Route::get('composition_edit/{a_id}', 'ArticleController@compositionEdit');
-	// Route::get('construction_edit/{a_id}', 'ArticleController@constructionEdit');
-	Route::post('article_update', 'ArticleController@articleUpdate');
-	Route::post('article_update_ajax', 'ArticleController@updateAjax');
-	Route::get('article_delete/{art_id}', 'ArticleController@articleDelete');
+    //Season Type
+    Route::get("season", "SeasonController@showForm");
+    Route::post("season_store", "SeasonController@store");
+    Route::get("season_edit/{id}", "SeasonController@edit");
+    Route::post("season_update", "SeasonController@update");
+    Route::get("season_delete/{id}", "SeasonController@destroy");
+    Route::get('season_input', 'SeasonController@searchSeason');
 
-	// operation
-	Route::get('operation', 'OperationController@operation');
-	Route::post('operationstore', 'OperationController@operationStore');
-	Route::get('operationdelete/{op_id}', 'OperationController@operationDelete');
-	Route::get('operationedit/{op_id}', 'OperationController@operationEdit');
-	Route::post('operationupdate', 'OperationController@operationUpdate');
-	Route::post('operationupdate-ajax', 'OperationController@operationUpdateAjax');
+    //Supplier
+    // Route::get('supplier', 'SupplierController@showForm');
+    // Route::get('supplier_data', 'SupplierController@getData');
+    // Route::post('supplier', 'SupplierController@saveData');
+    // Route::post('ajax_save_supplier', 'SupplierController@ajaxSaveSupplier');
+    // Route::get('supplier_delete/{sup_id}', 'SupplierController@SupplierDelete');
+    // Route::get('supplier_edit/{sup_id}', 'SupplierController@SupplierEdit');
+    // Route::post('supplier_update', 'SupplierController@ajaxUpdateSupplier');
 
-	//Special Machine
-	Route::get('spmachine', 'SpmachineController@spmachine');
-	Route::post('spmachinestore', 'SpmachineController@spmachineStore');
-	Route::get('spmachinedelete/{spmachine_id}', 'SpmachineController@spmachineDelete');
-	Route::get('spmachineedit/{spmachine_id}', 'SpmachineController@spmachineEdit');
-	Route::post('spmachineupdate', 'SpmachineController@spmachineUpdate');
-	Route::post('spmachineupdate-ajax', 'SpmachineController@spmachineUpdateAjax');
-
-	//Wash Category
-	Route::get('wash_category','WashCategoryController@showForm');
-	Route::post('wash_category_save','WashCategoryController@saveForm');
-	Route::get('wash_category_edit/{id}','WashCategoryController@editForm');
-	Route::post('wash_category_update','WashCategoryController@updateForm');
-	Route::post('wash_category_update-ajax','WashCategoryController@updateAjax');
-	Route::get('wash_category_delete/{id}','WashCategoryController@deleteEntry');
-
-	//Wash Type
-	Route::get('wash_type','WashTypeController@showForm');
-	Route::post('wash_type','WashTypeController@saveForm');
-	Route::get('wash_type_edit/{id}','WashTypeController@editForm');
-	Route::post('wash_type_update','WashTypeController@updateForm');
-	Route::post('wash_type_update-ajax','WashTypeController@updateAjax');
-	Route::get('wash_type_delete/{id}','WashTypeController@deleteWash');
-	Route::post('wash_category_add','WashTypeController@saveWashCategory');
-
-	//Booking Terms
-	Route::get('booking_terms','MrBookingTermsController@index');
-	Route::post('booking_terms_store', 'MrBookingTermsController@bookingTermsStore');
-	Route::get('booking_terms_edit/{id}', 'MrBookingTermsController@bookingTermsEdit');
-	Route::post('booking_terms_update', 'MrBookingTermsController@bookingTermsUpdate');
+    Route::resource('supplier', 'SupplierController');
+    Route::get('supplier-list', 'SupplierController@list');
+    Route::patch('supplier_status_change/{id}', 'SupplierController@statusChange');
+    Route::post('supplier-update', 'SupplierController@update');
 
 
-	// TNA Library
-	Route::get('tna_library', 'TimeActionController@timeActionForm');
-	Route::post('tna_library_store', 'TimeActionController@libraryStore');
-	Route::get('library_edit/{id}', 'TimeActionController@libraryEdit');
-	Route::post('library_update', 'TimeActionController@libraryUpdate');
-	Route::post('tna_library_update-ajax', 'TimeActionController@libraryUpdateAjax');
-	Route::get('tna_library_delete/{id}', 'TimeActionController@libraryDelete');
+    //Materials item
+    Route::get('item', 'MaterialController@itemForm');
+    Route::get('item_data', 'MaterialController@itemData');
+    Route::post('item_store', 'MaterialController@itemStore');
+    Route::post('item_store_ajax', 'MaterialController@itemStoreAjax');
+    Route::post('main_category_store', 'MaterialController@mainCategoryStore');
+    Route::get('main_category_delete/{mcat_id}', 'MaterialController@mainCategoryDelete');
+    Route::get('item_edit_ajax/{mcat_id}', 'MaterialController@itemEditAjax');
+    Route::get('item_edit/{mcat_id}', 'MaterialController@itemEdit');
+    Route::post('item_update', 'MaterialController@itemUpdate');
+    Route::post("item_update-ajax", "MaterialController@updateAjax");
+    Route::get('item_delete/{mcat_id}', 'MaterialController@itemDelete');
+    Route::get('get_material_sub_cat_name_suggestion', 'MaterialController@getMaterialSubcategorySuggestion');
 
-	// TNA Template
-	Route::get('tna_template', 'TimeActionController@templateForm');
-	Route::post('tna_temp_store', 'TimeActionController@templateStore');
-	Route::get('tna_template_edit/{id}', 'TimeActionController@templateEdit');
-	Route::post('tna_template_update', 'TimeActionController@templateUpdate');
-	Route::post('tna_template_update-ajax', 'TimeActionController@templateUpdateAjax');
-	Route::get('tna_template_delete/{id}', 'TimeActionController@templateDelete');
+    //Materials Color
+    Route::get('color', 'MaterialController@color');
+    Route::post('colorstore', 'MaterialController@colorStore');
+    Route::get('colordelete/{clr_id}', 'MaterialController@colorDelete');
+    Route::get('coloredit/{clr_id}', 'MaterialController@colorEdit');
+    Route::post('colorupdate', 'MaterialController@colorUpdate');
 
-	//Approval Hierarchy
-	Route::get('approval', 'ApprovalController@showForm');
-	Route::post('approval_store', 'ApprovalController@approvalStore');
-	Route::get('approval_edit/{id}', 'ApprovalController@approvalEdit');
-	Route::post('approval_update', 'ApprovalController@approvalUpdate');
-	Route::get('approv_delete/{id}','ApprovalController@deleteApprov');
+    //article
+    Route::get('article/{sup_id}', 'ArticleController@articleForm');
+    Route::get('article', 'ArticleController@articleForm');
+    Route::post('article_store', 'ArticleController@articleStore');
+    Route::post('ajax_save_article', 'ArticleController@articleAjaxStore');
+    Route::get('article_edit/{type}/{a_id}', 'ArticleController@articleEdit');
+    // Route::get('composition_edit/{a_id}', 'ArticleController@compositionEdit');
+    // Route::get('construction_edit/{a_id}', 'ArticleController@constructionEdit');
+    Route::post('article_update', 'ArticleController@articleUpdate');
+    Route::post('article_update_ajax', 'ArticleController@updateAjax');
+    Route::get('article_delete/{art_id}', 'ArticleController@articleDelete');
 
-	Route::resource('team', 'TeamController');
-	Route::get('buyer_wise_user_list/{buyer_id}', 'TeamController@buyer_wise_user_list');
-	Route::post('buyer_wise_team_list', 'TeamController@buyer_wise_team_list');
-	Route::post('user_wise_team_list', 'TeamController@user_wise_team_list');
+    // operation
+    Route::get('operation', 'OperationController@operation');
+    Route::post('operationstore', 'OperationController@operationStore');
+    Route::get('operationdelete/{op_id}', 'OperationController@operationDelete');
+    Route::get('operationedit/{op_id}', 'OperationController@operationEdit');
+    Route::post('operationupdate', 'OperationController@operationUpdate');
+    Route::post('operationupdate-ajax', 'OperationController@operationUpdateAjax');
 
-	Route::resource('factory-capacity', 'FactoryCapacityController');
+    //Special Machine
+    Route::get('spmachine', 'SpmachineController@spmachine');
+    Route::post('spmachinestore', 'SpmachineController@spmachineStore');
+    Route::get('spmachinedelete/{spmachine_id}', 'SpmachineController@spmachineDelete');
+    Route::get('spmachineedit/{spmachine_id}', 'SpmachineController@spmachineEdit');
+    Route::post('spmachineupdate', 'SpmachineController@spmachineUpdate');
+    Route::post('spmachineupdate-ajax', 'SpmachineController@spmachineUpdateAjax');
 
-	//Buyer Notify
-	Route::resource('buyer_notify_party', 'BuyerNotifyPartyController');
-	Route::get('buyer_notify_party_list', 'BuyerNotifyPartyController@list');
-	Route::resource('buyer_notify_contact', 'BuyerNotifyContactsController');
-	Route::get('buyer_notify_contact_list', 'BuyerNotifyContactsController@list');
+    //Wash Category
+    Route::get('wash_category', 'WashCategoryController@showForm');
+    Route::post('wash_category_save', 'WashCategoryController@saveForm');
+    Route::get('wash_category_edit/{id}', 'WashCategoryController@editForm');
+    Route::post('wash_category_update', 'WashCategoryController@updateForm');
+    Route::post('wash_category_update-ajax', 'WashCategoryController@updateAjax');
+    Route::get('wash_category_delete/{id}', 'WashCategoryController@deleteEntry');
 
-	//Tex Count
-	Route::resource('tex_count', 'TexCountController');
+    //Wash Type
+    Route::get('wash_type', 'WashTypeController@showForm');
+    Route::post('wash_type', 'WashTypeController@saveForm');
+    Route::get('wash_type_edit/{id}', 'WashTypeController@editForm');
+    Route::post('wash_type_update', 'WashTypeController@updateForm');
+    Route::post('wash_type_update-ajax', 'WashTypeController@updateAjax');
+    Route::get('wash_type_delete/{id}', 'WashTypeController@deleteWash');
+    Route::post('wash_category_add', 'WashTypeController@saveWashCategory');
 
-	//Supplier Shade
-	Route::resource('supplier_shade', 'SupplierShadeController');
+    //Booking Terms
+    Route::get('booking_terms', 'MrBookingTermsController@index');
+    Route::post('booking_terms_store', 'MrBookingTermsController@bookingTermsStore');
+    Route::get('booking_terms_edit/{id}', 'MrBookingTermsController@bookingTermsEdit');
+    Route::post('booking_terms_update', 'MrBookingTermsController@bookingTermsUpdate');
 
-	//Size Measurement
-	Route::resource('size_measurement', 'SizeMeasurementController');
-	Route::post('excel_data_upload', 'SizeMeasurementController@excelDataUpload');
 
-	//Tape color
-	Route::resource('tape_color', 'TapeColorController');
-	Route::post('tape_color/excel_data_upload', 'TapeColorController@excelDataUpload');
+    // TNA Library
+    Route::get('tna_library', 'TimeActionController@timeActionForm');
+    Route::post('tna_library_store', 'TimeActionController@libraryStore');
+    Route::get('library_edit/{id}', 'TimeActionController@libraryEdit');
+    Route::post('library_update', 'TimeActionController@libraryUpdate');
+    Route::post('tna_library_update-ajax', 'TimeActionController@libraryUpdateAjax');
+    Route::get('tna_library_delete/{id}', 'TimeActionController@libraryDelete');
 
-	//Thread brand
-    Route::resource('thread_brand','ThreadBrandController');
+    // TNA Template
+    Route::get('tna_template', 'TimeActionController@templateForm');
+    Route::post('tna_temp_store', 'TimeActionController@templateStore');
+    Route::get('tna_template_edit/{id}', 'TimeActionController@templateEdit');
+    Route::post('tna_template_update', 'TimeActionController@templateUpdate');
+    Route::post('tna_template_update-ajax', 'TimeActionController@templateUpdateAjax');
+    Route::get('tna_template_delete/{id}', 'TimeActionController@templateDelete');
 
-	//Buyer Wise Item
-	Route::resource('buyer_wise_item','BuyerWiseItemController');
-	Route::resource('zipper_standard_size','ZipperStandardSizeController');
-	// thread_tex_consumption
-	Route::resource('thread_tex_consumption','ThreadTexConsumptionController');
-	Route::post('thread_tex_consumption_color_existence_check','ThreadTexConsumptionController@checkColorExistence');
-	Route::get('get_supplier_by_id','ThreadTexConsumptionController@get_supplier_by_id');
+    //Approval Hierarchy
+    Route::get('approval', 'ApprovalController@showForm');
+    Route::post('approval_store', 'ApprovalController@approvalStore');
+    Route::get('approval_edit/{id}', 'ApprovalController@approvalEdit');
+    Route::post('approval_update', 'ApprovalController@approvalUpdate');
+    Route::get('approv_delete/{id}', 'ApprovalController@deleteApprov');
+
+    Route::resource('team', 'TeamController');
+    Route::get('buyer_wise_user_list/{buyer_id}', 'TeamController@buyer_wise_user_list');
+    Route::post('buyer_wise_team_list', 'TeamController@buyer_wise_team_list');
+    Route::post('user_wise_team_list', 'TeamController@user_wise_team_list');
+
+    Route::resource('factory-capacity', 'FactoryCapacityController');
+
+    //Buyer Notify
+    Route::resource('buyer_notify_party', 'BuyerNotifyPartyController');
+    Route::get('buyer_notify_party_list', 'BuyerNotifyPartyController@list');
+    Route::resource('buyer_notify_contact', 'BuyerNotifyContactsController');
+    Route::get('buyer_notify_contact_list', 'BuyerNotifyContactsController@list');
+
+    //Tex Count
+    Route::resource('tex_count', 'TexCountController')->except(['create', 'show', 'edit']);
+
+    //Supplier Shade
+    Route::resource('supplier_shade', 'SupplierShadeController');
+
+    //Size Measurement
+    Route::resource('size_measurement', 'SizeMeasurementController');
+    Route::post('excel_data_upload', 'SizeMeasurementController@excelDataUpload');
+
+    //Tape color
+    Route::resource('tape_color', 'TapeColorController');
+    Route::post('tape_color/excel_data_upload', 'TapeColorController@excelDataUpload');
+
+    //Thread brand
+    Route::resource('thread_brand', 'ThreadBrandController');
+
+    //Buyer Wise Item
+    Route::resource('buyer_wise_item', 'BuyerWiseItemController');
+    Route::resource('zipper_standard_size', 'ZipperStandardSizeController');
+    // thread_tex_consumption
+    Route::resource('thread_tex_consumption', 'ThreadTexConsumptionController');
+    Route::post('thread_tex_consumption_color_existence_check', 'ThreadTexConsumptionController@checkColorExistence');
+    Route::get('get_supplier_by_id', 'ThreadTexConsumptionController@get_supplier_by_id');
     //Country
-    Route::resource('country','CountryController');
+    Route::resource('country', 'CountryController');
 
     //Brand
-    Route::delete('brand_delete/{id}','BuyerController@brand_delete');
+    Route::delete('brand_delete/{id}', 'BuyerController@brand_delete');
     Route::post('brand_save', 'BuyerController@brand_save');
     Route::patch('brand_update/{id}', 'BuyerController@brand_update');
 
@@ -544,10 +543,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 });
 
 
-
-
-
-Route::get('merch/dashboard','Merch\DashboardController@index');
+Route::get('merch/dashboard', 'Merch\DashboardController@index');
 
 
 //Brand
@@ -559,7 +555,7 @@ Route::post('merch/setup/ajax_save_buyer_brand', 'Merch\Setup\BuyerController@aj
 Route::post('merch/setup/brandstore', 'Merch\Setup\BuyerController@brandStore');
 //Brand Update
 Route::get('merch/setup/brandupdate/{b_id}', 'Merch\Setup\BuyerController@brandUpdate');
-Route::post('merch/setup/brandUpdateAction','Merch\Setup\BuyerController@brandUpdateAction');
+Route::post('merch/setup/brandUpdateAction', 'Merch\Setup\BuyerController@brandUpdateAction');
 //Brand delete
 Route::get('merch/setup/brand_delete/{br_id}', 'Merch\Setup\BuyerController@brandDelete');
 
@@ -570,8 +566,6 @@ Route::post('merch/setup/item_tab_index_store', 'Merch\Setup\MaterialController@
 
 //Article & Dimension Booking
 // Route::get('merch/setup/articledimension', 'Merch\Setup\articledimensionController@article');
-
-
 
 
 //Operation
@@ -616,17 +610,14 @@ Route::get('merch/setup/excecutive/delete_team/{id}', 'Merch\Setup\ExcecutiveTea
 Route::post('merch/setup/excecutive/members_update', 'Merch\Setup\ExcecutiveTeamSetupController@updateTeam');
 
 
-
-
-
 #----------------- Capacity Reservation --------------#
 #-------------------------------------------------------------#
-Route::get('merch/reservation/reservation','Merch\Reservation\ReservationController@showForm');
-Route::post('merch/reservation/reservation','Merch\Reservation\ReservationController@storeData');
-Route::get('merch/reservation/reservation_list','Merch\Reservation\ReservationController@getReservationList');
-Route::get('merch/reservation/reservation_list_data','Merch\Reservation\ReservationController@getReservationListData');
-Route::get('merch/reservation/reservation_edit/{res_id}','Merch\Reservation\ReservationController@resEdit');
-Route::post('merch/reservation/reservation_update','Merch\Reservation\ReservationController@resUpdate');
+Route::get('merch/reservation/reservation', 'Merch\Reservation\ReservationController@showForm');
+Route::post('merch/reservation/reservation', 'Merch\Reservation\ReservationController@storeData');
+Route::get('merch/reservation/reservation_list', 'Merch\Reservation\ReservationController@getReservationList');
+Route::get('merch/reservation/reservation_list_data', 'Merch\Reservation\ReservationController@getReservationListData');
+Route::get('merch/reservation/reservation_edit/{res_id}', 'Merch\Reservation\ReservationController@resEdit');
+Route::post('merch/reservation/reservation_update', 'Merch\Reservation\ReservationController@resUpdate');
 
 
 /*Route::get('merch/orders/order_entry/{res_id}', 'Merch\Orders\OrderController@orderEntry');
@@ -666,22 +657,19 @@ Route::get('merch/orders/get_po_edit_options', 'Merch\Orders\OrderController@get
 */
 
 
-
-
-
 // TNA Order
 Route::get('merch/time_action/tna_order_list',
-	'Merch\TimeAction\TnaOrderController@tnaOrderList');
+    'Merch\TimeAction\TnaOrderController@tnaOrderList');
 Route::post('merch/time_action/tna_order_list_data',
-	'Merch\TimeAction\TnaOrderController@tnaOrderListData');
+    'Merch\TimeAction\TnaOrderController@tnaOrderListData');
 Route::get('merch/time_action/tna_order', 'Merch\TimeAction\TnaOrderController@orderForm');
 // Route::get('merch/orders/po_edit_modal_data', 'Merch\Orders\OrderController@poEdit');
 Route::get('merch/time_action/tna_order_edit/{id}',
-	'Merch\TimeAction\TnaOrderController@tnaOrderEdit');
+    'Merch\TimeAction\TnaOrderController@tnaOrderEdit');
 Route::post('merch/time_action/tna_order_update',
-	'Merch\TimeAction\TnaOrderController@tnaOrderUpdate');
+    'Merch\TimeAction\TnaOrderController@tnaOrderUpdate');
 Route::get('merch/time_action/tna_order_delete/{id}',
-	'Merch\TimeAction\TnaOrderController@tnaOrderDelete');
+    'Merch\TimeAction\TnaOrderController@tnaOrderDelete');
 //TNA Status
 Route::get('merch/time_action/tna_status', 'Merch\TimeAction\TnaStatusController@tnaShowStatus');
 Route::get('merch/time_action/report_one', 'Merch\TimeAction\TnaReportController@index');
@@ -731,32 +719,32 @@ Route::post('merch/pi-update-common-booking', 'Merch\PIController@commonPiUpdate
 * PI
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
-	Route::resource('pi', 'PIController');
-	Route::post('pi-data-update', 'PIController@update');
-	Route::get('pi-delete/{id}', 'PIController@piDelete');
-	Route::get('pi-edit/{id}', 'PIController@edit');
-	Route::get('booking-place-info', 'PIController@bookingInfo');
-	Route::post('selected-booking-info', 'PIController@selectedBook');
-	Route::get('pi-wise-files/{id}', 'PIController@piFile');
-	Route::post('pi-wise-files-store', 'PIController@piFileStore');
-	// Route::get('manual-pi', 'PIController@manual_pi');
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::resource('pi', 'PIController');
+    Route::post('pi-data-update', 'PIController@update');
+    Route::get('pi-delete/{id}', 'PIController@piDelete');
+    Route::get('pi-edit/{id}', 'PIController@edit');
+    Route::get('booking-place-info', 'PIController@bookingInfo');
+    Route::post('selected-booking-info', 'PIController@selectedBook');
+    Route::get('pi-wise-files/{id}', 'PIController@piFile');
+    Route::post('pi-wise-files-store', 'PIController@piFileStore');
+    // Route::get('manual-pi', 'PIController@manual_pi');
 
-	// Route::post('selected-manual-pi-item-booking', 'PIController@seletedItem');
-	// Route::post('selected-manual-pi-group-item-booking', 'PIController@seletedGroupItem');
-	// Route::post('manual-pi-booking', 'PIController@manual_pi_store');
-	Route::post('common-pi-booking', 'PIController@commonStore');
+    // Route::post('selected-manual-pi-item-booking', 'PIController@seletedItem');
+    // Route::post('selected-manual-pi-group-item-booking', 'PIController@seletedGroupItem');
+    // Route::post('manual-pi-booking', 'PIController@manual_pi_store');
+    Route::post('common-pi-booking', 'PIController@commonStore');
 
-	Route::get('pi-partial-create/{booking_no}', 'PIController@partialPIBooking');
-	Route::post('pi-partial-data-store', 'PIController@partialPIStore');
-	// direct pi
-	Route::resource('direct-pi', 'DirectPiController');
-	Route::get('search-order-po-autocomplete', 'DirectPiController@searchOrder');
-	Route::get('style-ex-factory-wise-search', 'DirectPiController@searchStlOrder');
+    Route::get('pi-partial-create/{booking_no}', 'PIController@partialPIBooking');
+    Route::post('pi-partial-data-store', 'PIController@partialPIStore');
+    // direct pi
+    Route::resource('direct-pi', 'DirectPiController');
+    Route::get('search-order-po-autocomplete', 'DirectPiController@searchOrder');
+    Route::get('style-ex-factory-wise-search', 'DirectPiController@searchStlOrder');
 
 });
 
-Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('manual-pi', 'ManualPIController@create');
     Route::get('manual-pi-order-get-item', 'ManualPIController@getItem');
     Route::post('selected-order-item-manual-pi', 'ManualPIController@seletedItem');
@@ -770,32 +758,31 @@ Route::get('merch/costing-compare/{id}', 'Merch\Costing\CostingController@orderW
 Route::post('merch/costing/list-data', 'Merch\Costing\CostingController@listData');
 
 
-
 /*
 *--------------------------------------------------------------
 * Order Booking
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
-	Route::resource('order-booking', 'OrderBookingController');
-	Route::get('order-booking-get-item', 'OrderBookingController@getItem');
-	Route::post('selected-order-item-booking', 'OrderBookingController@seletedItem');
-	Route::post('selected-order-group-item-booking', 'OrderBookingController@seletedGroupItem');
-	Route::post('order-greige-booking', 'OrderBookingController@greigeStore');
-	Route::post('order-greige-booking-update', 'OrderBookingController@greigeUpdate');
-	Route::post('order-common-booking', 'OrderBookingController@commonStore');
-	Route::post('order-partial-common-booking', 'OrderBookingController@commonPartialBookingStore');
-	Route::post('order-partial-global-booking', 'OrderBookingController@commonPartialGlobalBookingStore');
-	Route::post('order-common-booking-update', 'OrderBookingController@commonUpdate');
-	Route::post('order-booking-global-update', 'OrderBookingController@globalUpdate');
-	Route::post('thread-consumption-data', 'OrderBookingController@thread_consumption_data');
-	Route::post('thread-additional-consumption-data', 'OrderBookingController@thread_additional_consumption_data');
-	Route::get('order-booking-remaining-qty/{id}', 'OrderBookingController@edit_partial_booking');
-	Route::get('order-booking-increased-qty/{id}', 'OrderBookingController@bookingIncreasedQty');
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::resource('order-booking', 'OrderBookingController');
+    Route::get('order-booking-get-item', 'OrderBookingController@getItem');
+    Route::post('selected-order-item-booking', 'OrderBookingController@seletedItem');
+    Route::post('selected-order-group-item-booking', 'OrderBookingController@seletedGroupItem');
+    Route::post('order-greige-booking', 'OrderBookingController@greigeStore');
+    Route::post('order-greige-booking-update', 'OrderBookingController@greigeUpdate');
+    Route::post('order-common-booking', 'OrderBookingController@commonStore');
+    Route::post('order-partial-common-booking', 'OrderBookingController@commonPartialBookingStore');
+    Route::post('order-partial-global-booking', 'OrderBookingController@commonPartialGlobalBookingStore');
+    Route::post('order-common-booking-update', 'OrderBookingController@commonUpdate');
+    Route::post('order-booking-global-update', 'OrderBookingController@globalUpdate');
+    Route::post('thread-consumption-data', 'OrderBookingController@thread_consumption_data');
+    Route::post('thread-additional-consumption-data', 'OrderBookingController@thread_additional_consumption_data');
+    Route::get('order-booking-remaining-qty/{id}', 'OrderBookingController@edit_partial_booking');
+    Route::get('order-booking-increased-qty/{id}', 'OrderBookingController@bookingIncreasedQty');
 
-	// greige to assort booking
-	Route::get('order-assort-booking/{id}', 'OrderBookingController@greigeToassort');
-	Route::post('order-assort-booking-report', 'OrderBookingController@greigeToassortReport');
+    // greige to assort booking
+    Route::get('order-assort-booking/{id}', 'OrderBookingController@greigeToassort');
+    Route::post('order-assort-booking-report', 'OrderBookingController@greigeToassortReport');
 });
 
 /*
@@ -803,25 +790,25 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 * Order Tracking
 *--------------------------------------------------------------
 */
-Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
-	Route::resource('order-tracking', 'OrderTrackingController');
-	Route::get('order-tracking-get-item', 'OrderTrackingController@getItem');
-	Route::post('selected-order-item-tracking', 'OrderTrackingController@seletedItem');
-	Route::post('selected-order-group-item-tracking', 'OrderTrackingController@seletedGroupItem');
-	Route::post('order-greige-tracking', 'OrderTrackingController@greigeStore');
-	Route::post('order-greige-tracking-update', 'OrderTrackingController@greigeUpdate');
-	Route::post('order-common-tracking', 'OrderTrackingController@commonStore');
-	Route::post('order-common-tracking-update', 'OrderTrackingController@commonUpdate');
-	Route::post('order-tracking-global-update', 'OrderTrackingController@globalUpdate');
-	Route::post('thread-tracking-consumption-data', 'OrderTrackingController@thread_consumption_data');
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::resource('order-tracking', 'OrderTrackingController');
+    Route::get('order-tracking-get-item', 'OrderTrackingController@getItem');
+    Route::post('selected-order-item-tracking', 'OrderTrackingController@seletedItem');
+    Route::post('selected-order-group-item-tracking', 'OrderTrackingController@seletedGroupItem');
+    Route::post('order-greige-tracking', 'OrderTrackingController@greigeStore');
+    Route::post('order-greige-tracking-update', 'OrderTrackingController@greigeUpdate');
+    Route::post('order-common-tracking', 'OrderTrackingController@commonStore');
+    Route::post('order-common-tracking-update', 'OrderTrackingController@commonUpdate');
+    Route::post('order-tracking-global-update', 'OrderTrackingController@globalUpdate');
+    Route::post('thread-tracking-consumption-data', 'OrderTrackingController@thread_consumption_data');
 
-	// greige to assort booking
-	Route::get('order-assort-tracking/{id}', 'OrderTrackingController@greigeToassort');
-	Route::post('order-assort-tracking-report', 'OrderTrackingController@greigeToassortReport');
+    // greige to assort booking
+    Route::get('order-assort-tracking/{id}', 'OrderTrackingController@greigeToassort');
+    Route::post('order-assort-tracking-report', 'OrderTrackingController@greigeToassortReport');
 
-	Route::get('get_sample_list', 'OrderTrackingController@get_sample_list');
-	Route::get('getSampleWiseSizeData', 'OrderTrackingController@getSampleWiseSizeData');
-	Route::get('getSampleWiseSizeDataForZipper', 'OrderTrackingController@getSampleWiseSizeDataForZipper');
+    Route::get('get_sample_list', 'OrderTrackingController@get_sample_list');
+    Route::get('getSampleWiseSizeData', 'OrderTrackingController@getSampleWiseSizeData');
+    Route::get('getSampleWiseSizeDataForZipper', 'OrderTrackingController@getSampleWiseSizeDataForZipper');
 
 });
 
@@ -833,7 +820,6 @@ Route::post("merch/order_booking_data", "Merch\OrderBooking\OrderBookingControll
 Route::get("merch/order_booking/{id}/create", "Merch\OrderBooking\OrderBookingController@showForm");
 Route::post("merch/order_booking/{id}/create", "Merch\OrderBooking\OrderBookingController@store");
 Route::get("merch/order_booking/{id}/edit", "Merch\OrderBooking\OrderBookingController@editForm");
-
 
 
 #-------------------------------------------------------------#
@@ -866,7 +852,7 @@ Route::get("merch/order_po_booking/booking_pdf_excel_report/{bookingId}/{type}",
 Route::get("merch/order_po_booking/test-pdf", "Merch\OrderBooking\OrderPoBookingController@testPdf");
 Route::get("merch/order_po_booking/delete/{mr_booking_id}", "Merch\OrderBooking\OrderPoBookingController@deleteBooking");
 
-Route::get('merch/order_profile','Merch\OrderProfile\ProfileController@index');
+Route::get('merch/order_profile', 'Merch\OrderProfile\ProfileController@index');
 // Route::get('merch/orders/order_profile_data','Merch\OrderProfile\ProfileController@orderProfileData');
 // Route::get('merch/orders/order_profile_show/{id}','Merch\OrderProfile\ProfileController@orderProfileShow');
 // Route::get('merch/orders/order_profile_pdf/{id}','Merch\OrderProfile\ProfileController@orderProfilePdf');
@@ -879,15 +865,15 @@ Route::get('merch/order_profile','Merch\OrderProfile\ProfileController@index');
 // Route::get('merch/order_breakdown_edit/{id}','Merch\OrderBreakdown\OrderBreakDownController@edit');
 // Route::post('merch/order_breakdown_update','Merch\OrderBreakdown\OrderBreakDownController@update');
 
-Route::get('merch/order_breakdown','Merch\OrderBreakdown\OrderBreakDownControllerNew@index');
-Route::get('merch/getOrder','Merch\OrderBreakdown\OrderBreakDownControllerNew@orderData');
-Route::get('merch/order_breakdown/show/{id}','Merch\OrderBreakdown\OrderBreakDownControllerNew@show');
-Route::post('merch/order_breakdown_store','Merch\OrderBreakdown\OrderBreakDownControllerNew@store');
-Route::get('merch/order_breakdown_edit/{id}','Merch\OrderBreakdown\OrderBreakDownControllerNew@edit');
-Route::post('merch/order_breakdown_update','Merch\OrderBreakdown\OrderBreakDownControllerNew@update');
+Route::get('merch/order_breakdown', 'Merch\OrderBreakdown\OrderBreakDownControllerNew@index');
+Route::get('merch/getOrder', 'Merch\OrderBreakdown\OrderBreakDownControllerNew@orderData');
+Route::get('merch/order_breakdown/show/{id}', 'Merch\OrderBreakdown\OrderBreakDownControllerNew@show');
+Route::post('merch/order_breakdown_store', 'Merch\OrderBreakdown\OrderBreakDownControllerNew@store');
+Route::get('merch/order_breakdown_edit/{id}', 'Merch\OrderBreakdown\OrderBreakDownControllerNew@edit');
+Route::post('merch/order_breakdown_update', 'Merch\OrderBreakdown\OrderBreakDownControllerNew@update');
 
-Route::get('merch/order_booking_edit/{id}','Merch\OrderBooking\OrderBookingController@edit');
-Route::post('merch/order_booking_update','Merch\OrderBooking\OrderBookingController@update');
+Route::get('merch/order_booking_edit/{id}', 'Merch\OrderBooking\OrderBookingController@edit');
+Route::post('merch/order_booking_update', 'Merch\OrderBooking\OrderBookingController@update');
 
 // order bom details
 Route::resource('order-bom-details', "Merch\OrderBOM\OrderBomDetailsController");
@@ -916,67 +902,63 @@ Route::post('merch/reports/builder/get_dependent_data', 'Merch\Reports\ReportBui
 Route::get('merch/reports/builder/capacity_utilization_order_details_report_data', 'Merch\Reports\ReportBuilderController@capacity_utilization_order_details_report_data');
 Route::get('merch/reports/builder/capacity_utilization_order_po_details_report_data', 'Merch\Reports\ReportBuilderController@capacity_utilization_order_po_details_report_data');
 //Query
-Route::group(['prefix' => 'merch/query/','namespace' => 'Merch\Query'], function(){
+Route::group(['prefix' => 'merch/query/', 'namespace' => 'Merch\Query'], function () {
 
-	Route::get('/', 'QueryController@merchQuery');
-	//order
-	Route::get('merch_order_query', 'OrderQueryController@merchOrderQuery');
-	Route::get('merch_order_query_unit', 'OrderQueryController@merchOrderQueryUnit');
-	Route::get('merch_order_query_buyer', 'OrderQueryController@merchOrderQueryBuyer');
-	Route::get('merch_order_query_order', 'OrderQueryController@merchOrderQueryOrder');
-	Route::get('merch_order_query_listorder', 'OrderQueryController@merchOrderQueryListOrder');
-	//style
-	Route::get('merch_style_query', 'StyleQueryController@merchStyleQuery');
-	Route::get('merch_style_query_buyer', 'StyleQueryController@merchStyleQueryBuyer');
-	Route::get('merch_style_query_style', 'StyleQueryController@merchStyleQueryStyle');
-	Route::get('merch_style_query_liststyle', 'StyleQueryController@merchStyleQueryListStyle');
-	//reservation
-	Route::get('merch_resv_query', 'ResvQueryController@merchResvQuery');
-	Route::get('merch_resv_query_unit', 'ResvQueryController@merchResvQueryUnit');
-	Route::get('merch_resv_query_buyer', 'ResvQueryController@merchResvQueryBuyer');
-	Route::get('merch_resv_query_resv', 'ResvQueryController@merchResvQueryResv');
-	Route::get('merch_resv_query_listresv', 'ResvQueryController@merchResvQueryListResv');
+    Route::get('/', 'QueryController@merchQuery');
+    //order
+    Route::get('merch_order_query', 'OrderQueryController@merchOrderQuery');
+    Route::get('merch_order_query_unit', 'OrderQueryController@merchOrderQueryUnit');
+    Route::get('merch_order_query_buyer', 'OrderQueryController@merchOrderQueryBuyer');
+    Route::get('merch_order_query_order', 'OrderQueryController@merchOrderQueryOrder');
+    Route::get('merch_order_query_listorder', 'OrderQueryController@merchOrderQueryListOrder');
+    //style
+    Route::get('merch_style_query', 'StyleQueryController@merchStyleQuery');
+    Route::get('merch_style_query_buyer', 'StyleQueryController@merchStyleQueryBuyer');
+    Route::get('merch_style_query_style', 'StyleQueryController@merchStyleQueryStyle');
+    Route::get('merch_style_query_liststyle', 'StyleQueryController@merchStyleQueryListStyle');
+    //reservation
+    Route::get('merch_resv_query', 'ResvQueryController@merchResvQuery');
+    Route::get('merch_resv_query_unit', 'ResvQueryController@merchResvQueryUnit');
+    Route::get('merch_resv_query_buyer', 'ResvQueryController@merchResvQueryBuyer');
+    Route::get('merch_resv_query_resv', 'ResvQueryController@merchResvQueryResv');
+    Route::get('merch_resv_query_listresv', 'ResvQueryController@merchResvQueryListResv');
 
-	//purchase order
-	Route::get('merch_po_query', 'PoQueryController@merchPoQuery');
-	Route::get('merch_po_query_country', 'PoQueryController@merchPoQueryCountry');
-	Route::get('merch_po_query_po', 'PoQueryController@merchPoQueryPo');
-	Route::get('merch_po_query_listpo', 'PoQueryController@merchPoQueryListPo');
+    //purchase order
+    Route::get('merch_po_query', 'PoQueryController@merchPoQuery');
+    Route::get('merch_po_query_country', 'PoQueryController@merchPoQueryCountry');
+    Route::get('merch_po_query_po', 'PoQueryController@merchPoQueryPo');
+    Route::get('merch_po_query_listpo', 'PoQueryController@merchPoQueryListPo');
 
-	//order by team
-	Route::get('merch_team_query', 'TeamQueryController@merchTeamQuery');
-	Route::get('merch_team_query_unit', 'TeamQueryController@merchTeamQueryUnit');
-	Route::get('merch_team_query_team', 'TeamQueryController@merchTeamQueryTeam');
-	Route::get('merch_team_query_executive', 'TeamQueryController@merchTeamQueryExecutive');
-	Route::get('merch_team_query_order', 'TeamQueryController@merchTeamQueryOrder');
-	Route::get('merch_team_query_listorder', 'TeamQueryController@merchTeamQueryListOrder');
+    //order by team
+    Route::get('merch_team_query', 'TeamQueryController@merchTeamQuery');
+    Route::get('merch_team_query_unit', 'TeamQueryController@merchTeamQueryUnit');
+    Route::get('merch_team_query_team', 'TeamQueryController@merchTeamQueryTeam');
+    Route::get('merch_team_query_executive', 'TeamQueryController@merchTeamQueryExecutive');
+    Route::get('merch_team_query_order', 'TeamQueryController@merchTeamQueryOrder');
+    Route::get('merch_team_query_listorder', 'TeamQueryController@merchTeamQueryListOrder');
 
-	//pi
-	Route::get('merch_pi_query', 'PiQueryController@merchPiQuery');
-	Route::get('merch_pi_query_unit', 'PiQueryController@merchPiQueryUnit');
-	Route::get('merch_pi_query_buyer', 'PiQueryController@merchPiQueryBuyer');
-	Route::get('merch_pi_query_supplier', 'PiQueryController@merchPiQuerySupplier');
-	Route::get('merch_pi_query_pi', 'PiQueryController@merchPiQueryPi');
-	Route::get('merch_pi_query_listpi', 'PiQueryController@merchPiQueryListPi');
+    //pi
+    Route::get('merch_pi_query', 'PiQueryController@merchPiQuery');
+    Route::get('merch_pi_query_unit', 'PiQueryController@merchPiQueryUnit');
+    Route::get('merch_pi_query_buyer', 'PiQueryController@merchPiQueryBuyer');
+    Route::get('merch_pi_query_supplier', 'PiQueryController@merchPiQuerySupplier');
+    Route::get('merch_pi_query_pi', 'PiQueryController@merchPiQueryPi');
+    Route::get('merch_pi_query_listpi', 'PiQueryController@merchPiQueryListPi');
 
-	//order booking
-	Route::get('merch_ob_query', 'BookingQueryController@merchBookingQuery');
-	Route::get('merch_ob_query_unit', 'BookingQueryController@merchBookingQueryUnit');
-	Route::get('merch_ob_query_buyer', 'BookingQueryController@merchBookingQueryBuyer');
-	Route::get('merch_ob_query_supplier', 'BookingQueryController@merchBookingQuerySupplier');
-	Route::get('merch_ob_query_ob', 'BookingQueryController@merchBookingQueryBooking');
-	Route::get('merch_ob_query_listob', 'BookingQueryController@merchBookingQueryListBooking');
+    //order booking
+    Route::get('merch_ob_query', 'BookingQueryController@merchBookingQuery');
+    Route::get('merch_ob_query_unit', 'BookingQueryController@merchBookingQueryUnit');
+    Route::get('merch_ob_query_buyer', 'BookingQueryController@merchBookingQueryBuyer');
+    Route::get('merch_ob_query_supplier', 'BookingQueryController@merchBookingQuerySupplier');
+    Route::get('merch_ob_query_ob', 'BookingQueryController@merchBookingQueryBooking');
+    Route::get('merch_ob_query_listob', 'BookingQueryController@merchBookingQueryListBooking');
 
 
 });
 
 
-
-
 Route::get('merch/report/report_view/tna_due_report', "Merch\Report\TimeActionDueReportController@tnaDueViewReport");
 Route::get('merch/report/tna_report_ajax_call', "Merch\Report\TimeActionDueReportController@tnaDueReportResult");
-
-
 
 
 //sales contract merch
@@ -1003,55 +985,49 @@ Route::post('merch/sales_contract/sales_contract_update', 'Merch\Salescontract\S
 Route::get('merch/sales_contract/btb_list/{id}', 'Merch\Salescontract\SalesContractController@salesContractBTBList');
 Route::get('merch/sales_contract/export_list/{id}', 'Merch\Salescontract\SalesContractController@salesContractExportList');
 
-Route::get('merch/sales_contract/sales_contract_delete/{id}','Merch\Salescontract\SalesContractController@salesDelete');
+Route::get('merch/sales_contract/sales_contract_delete/{id}', 'Merch\Salescontract\SalesContractController@salesDelete');
 
-Route::get('merch/sales_contract/amendment/{id}','Merch\Salescontract\SalesContractController@amendmentForm');
-Route::post('merch/sales_contract/amendment','Merch\Salescontract\SalesContractController@amendmentStore');
+Route::get('merch/sales_contract/amendment/{id}', 'Merch\Salescontract\SalesContractController@amendmentForm');
+Route::post('merch/sales_contract/amendment', 'Merch\Salescontract\SalesContractController@amendmentStore');
 
 
 //pi to file
-Route::get('merch/pi_to_file','Merch\PiToFile\PiToFileController@showForm');
-Route::get('merch/pi_to_file/pi_bom_info','Merch\PiToFile\PiToFileController@piBomInfo');
-Route::post('merch/pi_to_file/update','Merch\PiToFile\PiToFileController@updatePiToFile');
+Route::get('merch/pi_to_file', 'Merch\PiToFile\PiToFileController@showForm');
+Route::get('merch/pi_to_file/pi_bom_info', 'Merch\PiToFile\PiToFileController@piBomInfo');
+Route::post('merch/pi_to_file/update', 'Merch\PiToFile\PiToFileController@updatePiToFile');
 
 // Sample requisition
 
 
-Route::group(['prefix' => 'merch/sample','namespace' => 'Merch\Sample'], function(){
+Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], function () {
 
-Route::get('/sample_requisition','sampleRequisitionController@insertForm');
-Route::post('/sample_req_store','sampleRequisitionController@savetData');
-Route::post('/washgroup', 'sampleRequisitionController@washGroup');
-Route::get('/sample_requisition_list','sampleRequisitionController@list');
-Route::get('/sample_requisition_listcollect','sampleRequisitionController@listSelect');
-Route::get('/sample_requisition_edit/{id?}','sampleRequisitionController@splreqedit');
-Route::post('/sample_req_update/{id?}','sampleRequisitionController@splupdate');
-Route::get('/sample_requisition_delete/{id}','sampleRequisitionController@splreqdelete');
-Route::get('/sample_requisition_view/{id}','sampleRequisitionController@splreqview');
-Route::get('/sample_requisition_consumption', 'sampleRequisitionController@consumption');
-Route::get('/get_sample_types_id', 'sampleRequisitionController@getSampleTypesId');
-Route::post('/spltrackinsert', 'sampleRequisitionController@stltrack');
-Route::get('/getArtical', 'sampleRequisitionController@getArtical');
-Route::get('/getSampleTypes', 'sampleRequisitionController@getSampleTypes');
-Route::get('/getSampleTrackingHistory', 'sampleRequisitionController@getSampleTrackingHistory');
-Route::get('/getSplReqHistory', 'sampleRequisitionController@getSplReqHistory');
-
-
-
-
-
-
+    Route::get('/sample_requisition', 'sampleRequisitionController@insertForm');
+    Route::post('/sample_req_store', 'sampleRequisitionController@savetData');
+    Route::post('/washgroup', 'sampleRequisitionController@washGroup');
+    Route::get('/sample_requisition_list', 'sampleRequisitionController@list');
+    Route::get('/sample_requisition_listcollect', 'sampleRequisitionController@listSelect');
+    Route::get('/sample_requisition_edit/{id?}', 'sampleRequisitionController@splreqedit');
+    Route::post('/sample_req_update/{id?}', 'sampleRequisitionController@splupdate');
+    Route::get('/sample_requisition_delete/{id}', 'sampleRequisitionController@splreqdelete');
+    Route::get('/sample_requisition_view/{id}', 'sampleRequisitionController@splreqview');
+    Route::get('/sample_requisition_consumption', 'sampleRequisitionController@consumption');
+    Route::get('/get_sample_types_id', 'sampleRequisitionController@getSampleTypesId');
+    Route::post('/spltrackinsert', 'sampleRequisitionController@stltrack');
+    Route::get('/getArtical', 'sampleRequisitionController@getArtical');
+    Route::get('/getSampleTypes', 'sampleRequisitionController@getSampleTypes');
+    Route::get('/getSampleTrackingHistory', 'sampleRequisitionController@getSampleTrackingHistory');
+    Route::get('/getSplReqHistory', 'sampleRequisitionController@getSplReqHistory');
 
 
 });
 
-Route::group(['prefix' => 'merch','namespace' => 'Merch\TransferShipmentSchedule'], function(){
-	Route::get('/transfer-shipment-schedule', 'TransferShipmentScheduleController@index');
-	Route::post('/transfer-shipment-schedule/report-data', 'TransferShipmentScheduleController@report_data');
-	Route::post('/transfer-shipment-schedule/update-status', 'TransferShipmentScheduleController@update_status');
-	Route::get('/transfer-shipment-schedule/sent-commercial', 'TransferShipmentScheduleController@sent_commercial');
-	Route::post('/transfer-shipment-schedule/sent-commercial-report', 'TransferShipmentScheduleController@sent_commercial_report');
-	Route::get('/transfer-shipment-schedule/report-data-excel', 'TransferShipmentScheduleController@shipment_schedule_excel');
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch\TransferShipmentSchedule'], function () {
+    Route::get('/transfer-shipment-schedule', 'TransferShipmentScheduleController@index');
+    Route::post('/transfer-shipment-schedule/report-data', 'TransferShipmentScheduleController@report_data');
+    Route::post('/transfer-shipment-schedule/update-status', 'TransferShipmentScheduleController@update_status');
+    Route::get('/transfer-shipment-schedule/sent-commercial', 'TransferShipmentScheduleController@sent_commercial');
+    Route::post('/transfer-shipment-schedule/sent-commercial-report', 'TransferShipmentScheduleController@sent_commercial_report');
+    Route::get('/transfer-shipment-schedule/report-data-excel', 'TransferShipmentScheduleController@shipment_schedule_excel');
 });
 /// Route get data from API
 

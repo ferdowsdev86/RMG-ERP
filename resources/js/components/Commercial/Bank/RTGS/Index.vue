@@ -194,7 +194,7 @@
                                                     <th class="bg-primary text-white font-weight-bold text-center">Invoice No.</th>
                                                     <th class="bg-primary text-white font-weight-bold text-center">Exp No.</th>
                                                     <th class="bg-primary text-white font-weight-bold text-center">Invoice Value</th>
-                                                    <th class="bg-primary text-white font-weight-bold text-center">TT Received</th>
+                                                    <th class="bg-primary text-white font-weight-bold text-center" style="width:155px;">TT Received</th>
                                                 </thead>
                                                 <tbody>
                                                     <template v-for="(sr,i) in fields.invoice_list">
@@ -218,7 +218,7 @@
                                                             <td>{{ invoice.invoice_no }}</td>
                                                             <td>{{ invoice.exp_no }}</td>
                                                             <td class="text-right">$ {{ invoice.amount }}</td>
-                                                            <td v-if="j === 0" class="text-right" :rowspan="sr.invoices.length">$ {{ sr.total_amount }}</td>
+                                                            <td v-if="j === 0" class="text-center" :rowspan="sr.invoices.length"><input type="text" @input="calculateGrandTotalValue" v-model="sr.total_amount" class="form-control text-right" style="width:150px;margin: 0 auto;" /></td>
 
                                                         </tr>
                                                     </template>
@@ -236,7 +236,7 @@
                                                             </button>
                                                         </td>
                                                         <td class="text-right font-weight-bold" colspan="6">Issue RTGS</td>
-                                                        <td class="text-right font-weight-bold">$ {{ fields.total_amount }}</td>
+                                                        <td class="text-center font-weight-bold"><input type="text" v-model="fields.total_amount" class="form-control text-right" style="width:150px;margin: 0 auto;" /></td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -748,6 +748,16 @@ export default {
             this.fields.rtgs_amount = parseFloat(grand_total_amount).toFixed(2);
         },
 
+        calculateGrandTotalValue()
+        {
+            let grand_total_amount = 0;
+            Object.values(this.fields.invoice_list).forEach((item) => {
+                grand_total_amount +=  item.total_amount ? parseFloat(item.total_amount) : 0;
+            });
+            this.fields.total_amount = parseFloat(grand_total_amount).toFixed(2);
+            this.fields.rtgs_amount = parseFloat(grand_total_amount).toFixed(2);
+        },
+
         addItem() {
             this.loader = true;
             this.fields = {
@@ -807,12 +817,12 @@ export default {
                             // this.filteredData.push(res.data.value);
                         }else{
                             let data = res.data.value;
-                            this.filteredData[this.index].id = data.id;
-                            this.filteredData[this.index].code = data.code;
-                            this.filteredData[this.index].from_bank = data.from_bank;
-                            this.filteredData[this.index].to_bank = data.to_bank;
-                            this.filteredData[this.index].total_amount = data.total_amount;
-                            this.filteredData[this.index].date = data.date;
+                            this.filteredData[this.editIndex].id = data.id;
+                            this.filteredData[this.editIndex].code = data.code;
+                            this.filteredData[this.editIndex].from_bank = data.from_bank;
+                            this.filteredData[this.editIndex].to_bank = data.to_bank;
+                            this.filteredData[this.editIndex].total_amount = data.total_amount;
+                            this.filteredData[this.editIndex].date = data.date;
                         }
                         this.dialog = false;
                     }
@@ -827,10 +837,12 @@ export default {
         {
             this.editIndex = index;
             this.loader = true;
+            this.invoices = [];
+            this.fields = {};
             axios
                 .get(`/commercial/bank/rtgs/${item.id}/edit`)
                 .then((response) => {
-                    this.fields = {};
+
                     if(response.data.type === 'success')
                     {
                         // const invoice_list = response.data.data;
@@ -845,11 +857,11 @@ export default {
                             attention: JSON.parse(item.attention),
                             description: item.description,
                             date: this.attributes.current_date,
-                            invoice_list: [],
+                            invoice_list: response.data.rtgs_ref,
                             rtgs_amount: item.rtgs_amount,
                             total_amount: item.total_amount,
                         };
-
+                        this.invoices = response.data.invoices;
                         this.dialog = true;
                         this.modalType = "Edit";
                         this.modalTitle = `${item.code} - RTGS Edit`;
@@ -869,9 +881,9 @@ export default {
             this.viewData = {};
             try {
                 axios
-                    .get("/commercial/import/cf_import_bill_show/" + item.id)
+                    .get("/commercial/bank/rtgs/" + item.id)
                     .then((response) => {
-                        this.viewData = response.data.bill;
+                        this.viewData = response.data.master_data;
                         this.viewModal = true;
                     });
             } catch (e) {

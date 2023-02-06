@@ -90,6 +90,7 @@ Route::group(['middleware' => 'auth'], function(){
 	include('modules/bill_tracking.php');
 	include('modules/machine_inventory.php');
 	include('modules/indent_tracking.php');
+	include('modules/production_tracking.php');
 
 
 

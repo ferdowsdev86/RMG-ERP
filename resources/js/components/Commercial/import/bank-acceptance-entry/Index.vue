@@ -626,7 +626,7 @@
                                                 >
                                             </div>
                                         </div>
-                                        
+
                                         <div class="col-md-2 col-sm-3">
                                             <div
                                                 class="form-group has-float-label"
@@ -859,7 +859,7 @@
                                 B/L List
                             </h4>
                         </div>
-                        
+
                         <div class="col-md-4 col-sm-4 p-0" >
                             <div class="form-group has-float-label">
                                 <v-select v-model="checkedInvoice" multiple  :options="invoiceList" label="bl_no" :reduce="
@@ -882,7 +882,7 @@
                             ">
                             <div class="container p-o">
                                 <table class="table table-bordered table-sm">
-                                 
+
                                     <tbody>
                                         <tr class="bg-primary">
                                             <td class="text-center">
@@ -1528,7 +1528,7 @@ export default {
                         console.log(error);
                         this.errors = true;
                     });
-                    
+
                 }
             }
 
@@ -1549,7 +1549,7 @@ export default {
         {
             if(this.fields.due_date && this.fields.mix_period)
             {
-                this.fields.supplier_due_date = moment(this.fields.due_date).add(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
+                this.fields.supplier_due_date = moment(this.fields.due_date).subtract(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
             }
         },
         checkAll(){
@@ -1564,7 +1564,7 @@ export default {
         updateCheckAll(){
             console.log(this.checkedInvoice.length,this.fields.invoice_list.length);
             if(this.checkedInvoice.length == this.invoice_list.length){
-                
+
                 this.isCheckAll = true;
             }else{
                 this.isCheckAll = false;

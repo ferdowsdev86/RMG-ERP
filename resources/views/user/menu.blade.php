@@ -67,7 +67,7 @@
           <li>
               <a href="{{ route('production-tracking.dashboard') }}" class="iq-waves-effect" data-toggle="tooltip"
                  data-placement="top" title="Production Tracking"
-                 data-original-title="Production Tracking"><i class="las la-industry"></i><span>Production Tracking</span></a>
+                 data-original-title="Production Tracking"><i class="las la-clipboard-list"></i><span>Production Tracking</span></a>
           </li>
 
 

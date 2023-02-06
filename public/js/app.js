@@ -45165,8 +45165,7 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
-/* harmony default export */ __webpack_exports__["default"] = (_defineProperty({
+/* harmony default export */ __webpack_exports__["default"] = ({
   name: "BookingDetailsEdit",
   data: function data() {
     return {
@@ -45191,7 +45190,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
     this.fields.shipment_date = this.booking_master.delivery_date;
   },
-  mounted: function mounted() {},
   methods: {
     totalValueCalculation: function totalValueCalculation() {
       this.details.orderDetails;
@@ -45550,14 +45548,15 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         });
       }
     }
+  },
+  mounted: function mounted() {
+    var self = this;
+    // console.log(this.fields.supplier_id)
+    setTimeout(function () {
+      self.booking_supplier_id = self.fields.supplier_id;
+    }, 400);
   }
-}, "mounted", function mounted() {
-  var self = this;
-  // console.log(this.fields.supplier_id)
-  setTimeout(function () {
-    self.booking_supplier_id = self.fields.supplier_id;
-  }, 400);
-}));
+});
 
 /***/ }),
 
@@ -197237,7 +197236,7 @@ var render = function render() {
       staticClass: "panel border-1"
     }, [_c("div", {
       staticClass: "panel-body pb-0",
-      "class": details.depends_on === "2" || details.depends_on === "3" ? "fixed_making" : ""
+      "class": details.depends_on === "2" || details.depends_on === "6" || details.depends_on === "3" ? "fixed_making" : ""
     }, [_c("div", {
       staticClass: "row"
     }, [_c("div", {
@@ -197388,7 +197387,7 @@ var render = function render() {
       staticClass: "text-center active"
     }, [details.depends_on !== "0" && details.depends_on !== "" ? _c("th", {
       staticClass: "vertical-align"
-    }, [details.depends_on === "1" || details.depends_on === "3" ? _c("p", [_vm._v("Color")]) : _vm._e(), _vm._v(" "), details.depends_on === "2" || details.depends_on === "3" ? _c("p", [_vm._v("Size")]) : _vm._e()]) : [_c("th", {
+    }, [details.depends_on === "1" || details.depends_on === "3" ? _c("p", [_vm._v("Color")]) : _vm._e(), _vm._v(" "), details.depends_on === "2" || details.depends_on === "6" || details.depends_on === "3" ? _c("p", [_vm._v("Size")]) : _vm._e()]) : [_c("th", {
       staticClass: "vertical-align"
     }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
       staticClass: "vertical-align"
@@ -197852,7 +197851,7 @@ var render = function render() {
           }, [_vm._v(" " + _vm._s(item.booking_value))])])];
         })] : _vm._e();
       }), _vm._v(" "), _vm._l(orderDeta.poSize, function (item, k) {
-        return orderDeta.orderBom.depends_on === "2" ? [_c("tr", [_c("td", [_c("p", [_c("a", {
+        return orderDeta.orderBom.depends_on === "2" || orderDeta.orderBom.depends_on === "6" ? [_c("tr", [_c("td", [_c("p", [_c("a", {
           staticClass: "number fwb",
           attrs: {
             "data-toggle": "tooltip",

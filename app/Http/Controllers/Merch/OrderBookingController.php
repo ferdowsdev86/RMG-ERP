@@ -584,7 +584,7 @@ class OrderBookingController extends Controller
                             if (in_array($bd->depends_on, [2, 3, 5, 6]) && count($getPo) > 0) {
 
                                 $poId = array_column($orderPo->toArray(), 'po_id');
-                                $poSizeData = collect($poSizes)->whereIn('po_id', $poId)->map(function ($pza) use ($getSize,$bd) {
+                                $poSizeData = collect($poSizes)->whereIn('po_id', $poId)->map(function ($pza) use ($getSize, $bd) {
                                     $pza->size_name = $bd->depends_on == 6 ? explode('x', $getSize[$pza->mr_product_size_id]->mr_product_pallete_name)[0] : $getSize[$pza->mr_product_size_id]->mr_product_pallete_name;
                                     return $pza;
                                 });
@@ -3910,13 +3910,13 @@ class OrderBookingController extends Controller
                             });
                         }
 
-                        if (in_array($bd->depends_on, [2, 3]) && count($getPo) > 0) {
+                        if (in_array($bd->depends_on, [2, 3, 6]) && count($getPo) > 0) {
                             $poId = array_column($orderPo->toArray(), 'po_id');
-                            $poSizeData = collect($poSizes)->whereIn('po_id', $poId)->map(function ($pza) use ($getSize) {
-                                $pza->size_name = $getSize[$pza->mr_product_size_id]->mr_product_pallete_name;
+                            $poSizeData = collect($poSizes)->whereIn('po_id', $poId)->map(function ($pza) use ($getSize,$bd) {
+                                $pza->size_name = $bd->depends_on == 6 ? explode('x', $getSize[$pza->mr_product_size_id]->mr_product_pallete_name)[0] : $getSize[$pza->mr_product_size_id]->mr_product_pallete_name;
                                 return $pza;
                             });
-                            if ($bd->depends_on == 2) {
+                            if ($bd->depends_on == 2 || $bd->depends_on == 6) {
                                 $bd_data->poSize = $this->poSizeGroupWisePartialEdit($poSizeData, $booking_details, $bd, $size_measurements, $b, $booking_supplier_id, $byrItems);
                             }
                         } else {
@@ -3932,7 +3932,7 @@ class OrderBookingController extends Controller
                                 $cs = (object)[];
                                 $cns = array_values($cn->toArray());
 
-                                if (in_array($bd->depends_on, [2, 3])) {
+                                if (in_array($bd->depends_on, [2, 3, 6])) {
                                     //cns[0]->po_id
                                     $colorPo = collect($cns)->pluck('po_id');
                                     $bk_details = collect($booking_details)->where('booking_id', $bd->booking_id)->whereIn('po_id', $colorPo);
@@ -3969,7 +3969,7 @@ class OrderBookingController extends Controller
                                 } else {
                                     $cs->req_qty = $bdetails ? $bdetails->remaining_qty : round($cs->qty * $bd->unit_consumption);
                                 }
-                                if ($bd->depends_on == 2) {
+                                if ($bd->depends_on == 2 || $bd->depends_on == 6) {
                                     $cs->req_qty = $bdetails ? $bdetails->remaining_qty : collect($bd_data->poSize)->sum('req_qty');
                                 }
 

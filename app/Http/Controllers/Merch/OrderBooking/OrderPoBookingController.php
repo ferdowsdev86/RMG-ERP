@@ -113,7 +113,9 @@ class OrderPoBookingController extends Controller
             ->leftJoin("mr_order_entry as o", "o.order_id", "b.order_id")
             ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id");
         if (!auth()->user()->hasRole('Super Admin')) {
-            $queryBooking->where("o.order_type", 1);
+            // $queryBooking->where("o.order_type", 1);
+            $queryBooking->where('b.tracking_status', 0);
+
         }
 
         $bookingDetails = $queryBooking->get()
@@ -393,7 +395,8 @@ class OrderPoBookingController extends Controller
             )
             ->leftJoin("mr_order_entry as o", "o.order_id", "b.order_id")
             ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
-            ->where("o.order_type", 2)
+            // ->where("o.order_type", 2)
+            ->where('b.tracking_status', 1)
             ->get()
             ->groupBy('mr_booking_id', true);
         // dd($bookingDetails);
@@ -635,6 +638,7 @@ class OrderPoBookingController extends Controller
         $carton_type = carton_by_id();
         $getCountry = country_by_id();
 
+
         $thread_brand = DB::table("mr_thread_brand")
             ->get()
             ->keyBy("id");
@@ -739,57 +743,60 @@ class OrderPoBookingController extends Controller
         // dd($booking_date,$greige_date);
         // dd($booking_ref);
         if ($reportType == "Thread") {
-            $query = DB::table("mr_booking_details as mbd")
-                ->where("booking_id", $booking_info->id)
-                ->select(
-                    "mbd.crl_id",
-                    "mbd.tape_id",
-                    "mbd.size_id",
-                    "mbd.size_length",
-                    "mbd.shade_id",
-                    "mbd.tex_id",
-                    "mbd.qty",
-                    "mbd.garment_qty",
-                    "mbd.unit_consumption",
-                    "mbd.price",
-                    "mbd.description",
-                    "mbd.brand",
-                    "mbd.po_id",
-                    "mbd.remarks"
-                );
-            if ($booking_category == "Assort") {
-                $query
-                    ->leftJoin(
-                        "mr_purchase_order as mpo",
+            $getDetails = [];
+            foreach ($booking_info->toArray() as $key => $single_booking_info) {
+                $query = DB::table("mr_booking_details as mbd")
+                    ->where("booking_id", $single_booking_info->id)
+                    ->select(
+                        "mbd.crl_id",
+                        "mbd.tape_id",
+                        "mbd.size_id",
+                        "mbd.size_length",
+                        "mbd.shade_id",
+                        "mbd.tex_id",
+                        "mbd.qty",
+                        "mbd.garment_qty",
+                        "mbd.unit_consumption",
+                        "mbd.price",
+                        "mbd.description",
+                        "mbd.brand",
                         "mbd.po_id",
-                        "=",
-                        "mpo.po_id"
-                    )
-                    ->addSelect(
-                        "mpo.remarks as pc_nine",
-                        "mpo.clr_id as pcnine_color_id",
-                        "mpo.po_qty as po_garment_qty"
+                        "mbd.remarks"
                     );
+                if ($booking_category == "Assort") {
+                    $query
+                        ->leftJoin(
+                            "mr_purchase_order as mpo",
+                            "mbd.po_id",
+                            "=",
+                            "mpo.po_id"
+                        )
+                        ->addSelect(
+                            "mpo.remarks as pc_nine",
+                            "mpo.clr_id as pcnine_color_id",
+                            "mpo.po_qty as po_garment_qty"
+                        );
+                }
+                $query = $query->get();
+                $getDetails[$single_booking_info->id] = $query
+                    ->groupBy("crl_id")
+                    ->map(function ($q, $key) {
+                        $colorGroup = new stdClass();
+                        $colorGroup->colors = collect($q)
+                            ->groupBy("shade_id")
+                            ->map(function ($i) {
+                                $shadeGroup = new stdClass();
+                                $shadeGroup->shades = collect($i);
+                                $shadeGroup->shadeRowSpan = collect($i)->count();
+                                return $shadeGroup;
+                            })
+                            ->values()
+                            ->all();
+                        $colorGroup->colorRowSpan = collect($q)->count();
+                        return $colorGroup;
+                    })
+                    ->values();
             }
-            $query = $query->get();
-            $getDetails = $query
-                ->groupBy("crl_id")
-                ->map(function ($q, $key) {
-                    $colorGroup = new stdClass();
-                    $colorGroup->colors = collect($q)
-                        ->groupBy("shade_id")
-                        ->map(function ($i) {
-                            $shadeGroup = new stdClass();
-                            $shadeGroup->shades = collect($i);
-                            $shadeGroup->shadeRowSpan = collect($i)->count();
-                            return $shadeGroup;
-                        })
-                        ->values()
-                        ->all();
-                    $colorGroup->colorRowSpan = collect($q)->count();
-                    return $colorGroup;
-                })
-                ->values();
 
             // dd($getDetails);
         } elseif ($reportType == "Others" || $reportType == "Fabric") {
@@ -880,7 +887,8 @@ class OrderPoBookingController extends Controller
                 }
                 $getDetails = collect($getDetails);
 //                dd($getDetails);
-            } else {
+            }
+            else {
                 $query = DB::table("mr_booking_details as mbd")
                     ->where("mbd.booking_id", $booking_info->id)
                     ->select(
@@ -1105,6 +1113,7 @@ class OrderPoBookingController extends Controller
             $excel_data["carton_type"] = $carton_type;
             $excel_data["buyer_id"] = $buyer_id;
             $excel_data["article"] = $article;
+            $excel_data["depends_on"] = $depends_on;
             $excel_data["garment_exfactory_date"] = $garment_exfactory_date;
             $excel_data["total_booking_qty_master"] = $total_booking_qty_master;
             $excel_data["greige_order_qty"] = $greige_order_qty;
@@ -1397,7 +1406,7 @@ class OrderPoBookingController extends Controller
         $data["garment_exfactory_date"] = $garment_exfactory_date;
         // $data['totalBooking'] = $totalBooking;
         // $data['totalPrice'] = $totalPrice;
-        $data["booking_info"] = in_array($reportType,[ "Zipper","Hidden Zipper"]) ? $booking_info : $booking_info->first();
+        $data["booking_info"] = in_array($reportType,[ "Zipper","Hidden Zipper",'Thread','D-CORE']) ? $booking_info : $booking_info->first();
 
         $data["uniqueBooking"] = $uniqueBooking;
         $data["orderQty"] = $orderQty;

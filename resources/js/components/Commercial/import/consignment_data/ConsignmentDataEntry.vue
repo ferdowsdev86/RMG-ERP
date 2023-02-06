@@ -331,7 +331,7 @@
                                             <label for="acc_uom">UOM</label>
                                         </div>
                                     </div>
-                                </div>                                
+                                </div>
                             </div> -->
                             <div class="form-group has-float-label">
                                 <input type="text" id="inv_no" v-model="inputField.inv_no" class="form-control"
@@ -699,182 +699,182 @@
                     </v-card-title>
 
                     <v-card-text class="card-padding">
-                        <v-container>
-                            <div class="row" style="margin-top: 0px">
-                                <div class="row" style="margin-top: 8px">
-                                    <div class="col">
-                                        <div class="form-group has-required has-float-label">
-                                            <vue-autosuggest v-model="pi_input.pi_no" :suggestions="filteredOptions"
-                                                @focus="focusMe" @click="clickHandler" @input="onInputChange"
-                                                @selected="onSelected" :get-suggestion-value="getSuggestionValue"
-                                                :input-props="{ id: 'autosuggest__input', class: 'form-control', disabled: pi_dialog_done_btn_for_edit }">
-                                                <div slot-scope="{ suggestion }"
-                                                    style="display: flex; align-items: center;">
-                                                    <div style="{ display: 'flex', color: 'navyblue' }"> {{
-                                                        suggestion.item.pi_no
-                                                    }}
-                                                    </div>
+                        <!-- <v-container> -->
+                        <div class="row mx-1" style="margin-top: 0px">
+                            <div class="row" style="margin-top: 8px">
+                                <div class="col">
+                                    <div class="form-group has-required has-float-label">
+                                        <vue-autosuggest v-model="pi_input.pi_no" :suggestions="filteredOptions"
+                                            @focus="focusMe" @click="clickHandler" @input="onInputChange"
+                                            @selected="onSelected" :get-suggestion-value="getSuggestionValue"
+                                            :input-props="{ id: 'autosuggest__input', class: 'form-control', disabled: pi_dialog_done_btn_for_edit }">
+                                            <div slot-scope="{ suggestion }"
+                                                style="display: flex; align-items: center;">
+                                                <div style="{ display: 'flex', color: 'navyblue' }"> {{
+                                                    suggestion.item.pi_no
+                                                }}
                                                 </div>
-                                            </vue-autosuggest>
-                                            <label for="pi_no">PI. No.</label>
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="form-group has-float-label">
-                                            <input type="number" id="f_qty" v-model="pi_input.f_qty"
-                                                class="form-control" autocomplete="off" readonly />
-                                            <label for="f_qty">Total Invoice Qty</label>
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="form-group has-float-label">
-                                            <input type="number" v-model="pi_input.u_price" class="form-control"
-                                                autocomplete="off" readonly />
-                                            <label for="u_price">Total PI Unit Price</label>
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="form-group has-float-label">
-                                            <input type="number" v-model="pi_input.pi_qty" class="form-control"
-                                                autocomplete="off" readonly />
-                                            <label for="pi_qty">Total Pi Qty</label>
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="form-group has-float-label">
-                                            <input type="number" v-model="pi_input.total_inv_value" class="form-control"
-                                                autocomplete="off" readonly />
-                                            <label for="total_inv_value">Total PI Value</label>
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="form-group has-float-label">
-                                            <input type="number" id="value" v-model="pi_input.value"
-                                                class="form-control" autocomplete="off" readonly />
-                                            <label for="value">Total Invoice Value</label>
-                                        </div>
+                                            </div>
+                                        </vue-autosuggest>
+                                        <label for="pi_no">PI. No.</label>
                                     </div>
                                 </div>
-                                <div class="row consignment-pi-table table-responsive pt-0"
-                                    style="height: 350px; width: auto">
-                                    <table class="table table-hover table-sm table-bordered" style="text-align: center">
-                                        <thead>
-                                            <tr class="sticky-top" style="background: aliceblue;">
-                                                <th scope="col">
-                                                    <input type="checkbox" id="check" v-model="check_all_pi"
-                                                        :value="false" @change="check_all_pi_data(pi_information)" />
-                                                </th>
-                                                <th scope="col">Item</th>
-                                                <th scope="col">Color</th>
-                                                <th scope="col">Size</th>
-                                                <th scope="col">Country</th>
-                                                <th scope="col">Tape Color</th>
-                                                <th scope="col">Length</th>
-                                                <th scope="col">PC Nine</th>
-                                                <th scope="col">Shade</th>
-                                                <th scope="col">Brand</th>
-                                                <th scope="col">Tex</th>
-                                                <th scope="col">DESC.</th>
-                                                <th scope="col">CONS.</th>
-                                                <th scope="col">PI PRICE</th>
-                                                <th scope="col">PI QTY</th>
-                                                <th scope="col">UOM</th>
-                                                <th scope="col">PI VALUE</th>
-                                                <th scope="col" style="width: 110px">IMP VALUE</th>
-                                                <th scope="col">
-                                                    Previous Imp Qty
-                                                </th>
-                                                <th scope="col">
-                                                    Remaining qty
-                                                </th>
-                                                <th scope="col" style="width: 110px">
-                                                    QTY
-                                                </th>
-                                                <!-- <th scope="col" style="width: 80px">
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="number" id="f_qty" v-model="pi_input.f_qty" class="form-control"
+                                            autocomplete="off" readonly />
+                                        <label for="f_qty">Total Invoice Qty</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="number" v-model="pi_input.u_price" class="form-control"
+                                            autocomplete="off" readonly />
+                                        <label for="u_price">Total PI Unit Price</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="number" v-model="pi_input.pi_qty" class="form-control"
+                                            autocomplete="off" readonly />
+                                        <label for="pi_qty">Total Pi Qty</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="number" v-model="pi_input.total_inv_value" class="form-control"
+                                            autocomplete="off" readonly />
+                                        <label for="total_inv_value">Total PI Value</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="number" id="value" v-model="pi_input.value" class="form-control"
+                                            autocomplete="off" readonly />
+                                        <label for="value">Total Invoice Value</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row consignment-pi-table table-responsive pt-0"
+                                style="height: 350px; width: auto">
+                                <table class="table table-hover table-sm table-bordered" style="text-align: center">
+                                    <thead>
+                                        <tr class="sticky-top" style="background: aliceblue;">
+                                            <th scope="col">
+                                                <input type="checkbox" id="check" v-model="check_all_pi" :value="false"
+                                                    @change="check_all_pi_data(pi_information)" />
+                                            </th>
+                                            <th scope="col">Item</th>
+                                            <th scope="col">Color</th>
+                                            <th scope="col">Size</th>
+                                            <th scope="col">Country</th>
+                                            <th scope="col">Tape Color</th>
+                                            <th scope="col">Length</th>
+                                            <th scope="col">PC Nine</th>
+                                            <th scope="col">Shade</th>
+                                            <th scope="col">Brand</th>
+                                            <th scope="col">Tex</th>
+                                            <th scope="col">DESC.</th>
+                                            <th scope="col">CONS.</th>
+                                            <th scope="col">PI PRICE</th>
+                                            <th scope="col">PI QTY</th>
+                                            <th scope="col">UOM</th>
+                                            <th scope="col">PI VALUE</th>
+                                            <th scope="col" style="width: 110px">IMP VALUE</th>
+                                            <th scope="col">
+                                                Previous Imp Qty
+                                            </th>
+                                            <th scope="col">
+                                                Remaining qty
+                                            </th>
+                                            <th scope="col" style="width: 110px">
+                                                QTY
+                                            </th>
+                                            <!-- <th scope="col" style="width: 80px">
                                                     UOM
                                                 </th> -->
-                                            </tr>
-                                        </thead>
+                                        </tr>
+                                    </thead>
 
-                                        <tbody>
-                                            <tr v-for="(
+                                    <tbody>
+                                        <tr v-for="(
                                                     pi_info_data, index
                                                 ) in pi_information" :key="index">
-                                                <td>
-                                                    <input type="checkbox" id="check" v-model="pi_info_data.check"
-                                                        :value="false" @change="calculatePiInfo(pi_information)" />
-                                                </td>
-                                                <td>
-                                                    {{ pi_info_data.item_name }}
-                                                </td>
-                                                <td>
-                                                    {{ pi_info_data.clr_name }}
-                                                </td>
-                                                <td>
-                                                    {{ pi_info_data.mr_product_size_name }}
-                                                </td>
-                                                <td>
-                                                    {{ pi_info_data.country_name }}
-                                                </td>
-                                                <td>
-                                                    {{ pi_info_data.tape_color }}
-                                                </td>
-                                                <td>
-                                                    {{ pi_info_data.size_length }}
-                                                </td>
-                                                <td>
-                                                    {{ pi_info_data.pc_nine }}
-                                                </td>
-                                                <td>
-                                                    {{ pi_info_data.shade_name }}
-                                                </td>
-                                                <td>
-                                                    {{ pi_info_data.brand }}
-                                                </td>
-                                                <td>
-                                                    {{ pi_info_data.tex_name }}
-                                                </td>
-                                                <td>
-                                                    {{ pi_info_data.stl_description }}
-                                                </td>
-                                                <td>
-                                                    {{ pi_info_data.construction }}
-                                                </td>
-                                                <td>
-                                                    {{ pi_info_data.pi_unit_price }}
-                                                </td>
-                                                <td>
-                                                    {{ pi_info_data.pi_qty }}
-                                                </td>
-                                                <td>
-                                                    {{ pi_info_data.measurement_short_name }}
-                                                </td>
-                                                <td>
-                                                    {{ pi_info_data.pi_value }}
-                                                </td>
-                                                <td>
-                                                    <input type="number" @input="calculateTotalImpValue(pi_information)"
-                                                        v-model="pi_info_data.imp_value" class="p-0 form-control"
-                                                        style="width: 60px;    text-align: center;" autocomplete="off"
-                                                        :readonly="pi_info_data.check ? false : true" />
-                                                </td>
-                                                <td>
-                                                    {{
-                                                        pi_info_data.pre_imp_qty
-                                                    }}
-                                                </td>
-                                                <td>
-                                                    {{ parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) -
-                                                    parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0) -
-                                                    parseInt(pi_info_data.qty ? pi_info_data.qty : 0) }}
-                                                </td>
-                                                <td>
-                                                    <input type="number" @input="calculatePiInfo(pi_information)"
-                                                        v-model="pi_info_data.qty" class="p-0 form-control"
-                                                        autocomplete="off" style="width: 60px;    text-align: center;"
-                                                        :readonly="pi_info_data.check ? false : true" />
-                                                </td>
-                                                <!-- <td>
+                                            <td>
+                                                <input type="checkbox" id="check" v-model="pi_info_data.check"
+                                                    :value="false" @change="calculatePiInfo(pi_information)" />
+                                            </td>
+                                            <td>
+                                                {{ pi_info_data.item_name }}
+                                            </td>
+                                            <td>
+                                                {{ pi_info_data.clr_name }}
+                                            </td>
+                                            <td>
+                                                {{ pi_info_data.mr_product_size_name }}
+                                            </td>
+                                            <td>
+                                                {{ pi_info_data.country_name }}
+                                            </td>
+                                            <td>
+                                                {{ pi_info_data.tape_color }}
+                                            </td>
+                                            <td>
+                                                {{ pi_info_data.size_length }}
+                                            </td>
+                                            <td>
+                                                {{ pi_info_data.pc_nine }}
+                                            </td>
+                                            <td>
+                                                {{ pi_info_data.shade_name }}
+                                            </td>
+                                            <td>
+                                                {{ pi_info_data.brand }}
+                                            </td>
+                                            <td>
+                                                {{ pi_info_data.tex_name }}
+                                            </td>
+                                            <td>
+                                                {{ pi_info_data.stl_description }}
+                                            </td>
+                                            <td>
+                                                {{ pi_info_data.construction }}
+                                            </td>
+                                            <td>
+                                                {{ pi_info_data.pi_unit_price }}
+                                            </td>
+                                            <td>
+                                                {{ pi_info_data.pi_qty }}
+                                            </td>
+                                            <td>
+                                                {{ pi_info_data.measurement_short_name }}
+                                            </td>
+                                            <td>
+                                                {{ pi_info_data.pi_value }}
+                                            </td>
+                                            <td>
+                                                <input type="number" @input="calculateTotalImpValue(pi_information)"
+                                                    v-model="pi_info_data.imp_value" class="p-0 form-control"
+                                                    style="width: 60px;    text-align: center;" autocomplete="off"
+                                                    :readonly="pi_info_data.check ? false : true" />
+                                            </td>
+                                            <td>
+                                                {{
+                                                    pi_info_data.pre_imp_qty
+                                                }}
+                                            </td>
+                                            <td>
+                                                {{ parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) -
+                                                parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0) -
+                                                parseInt(pi_info_data.qty ? pi_info_data.qty : 0) }}
+                                            </td>
+                                            <td>
+                                                <input type="number" @input="calculatePiInfo(pi_information)"
+                                                    v-model="pi_info_data.qty" class="p-0 form-control"
+                                                    autocomplete="off" style="width: 60px;    text-align: center;"
+                                                    :readonly="pi_info_data.check ? false : true" />
+                                            </td>
+                                            <!-- <td>
                                                     <v-select class="select-data " v-model="pi_info_data.imp_uom"
                                                         :options="resultData.uomList" label="measurement_short_name"
                                                         :reduce="(measurement_short_name) => measurement_short_name.id"
@@ -883,12 +883,12 @@
                                                         autocomplete="off">
                                                     </v-select>
                                                 </td> -->
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
-                        </v-container>
+                        </div>
+                        <!-- </v-container> -->
                     </v-card-text>
                     <v-card-actions>
                         <v-spacer></v-spacer>
@@ -1337,6 +1337,7 @@ export default {
                 .then((response) => {
                     if (response.data.type === "success") {
                         this.pi_information = response.data.value;
+                        this.inputField.acc_uom = this.pi_information[0].uom
                     } else {
                         this.pi_information = [];
                     }

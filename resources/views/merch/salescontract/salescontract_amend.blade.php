@@ -133,7 +133,8 @@
 
                                             <div class="col-sm-6">
                                               <input type="radio" class="form-check-input" id="lctype" name="lctype" value="ELC" <?php if($lc=='ELC'){ echo "checked=checked";}?> > ELC <br/>
-                                              <input type="radio" class="form-check-input" id="lctype" name="lctype" value="Contract" <?php if($lc=='Contract'){ echo "checked=checked";}?> > Contract
+                                              <input type="radio" class="form-check-input" id="lctype" name="lctype" value="Contract" <?php if($lc=='Contract'){ echo "checked=checked";}?> > Contract <br/>
+                                              <input type="radio" class="form-check-input" id="lctype" name="lctype" value="FOC" <?php if($lc=='FOC'){ echo "checked=checked";}?> > FOC
                                           </div>
                                         </div>
                                       </div>

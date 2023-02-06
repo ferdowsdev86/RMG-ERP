@@ -287,7 +287,11 @@
                         }
                     },
                     error: function (reject) {
-                        $.notify(reject, 'error');
+                        let response = JSON.parse(reject.responseText);
+                        $.each(response.errors, function(key, value) {
+                            $.notify(value, 'error');
+                        });
+
                     }
                 });
             });

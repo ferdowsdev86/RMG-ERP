@@ -14,6 +14,7 @@ use App\Models\Merch\McatItem;
 use App\Models\Merch\MrTapeColor;
 use App\Models\Merch\MrMaterialSubCategory;
 use App\Models\Merch\SubCategory;
+use Facade\FlareClient\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Yajra\DataTables\DataTables;
 use Illuminate\Http\Request;
@@ -797,7 +798,13 @@ class MaterialController extends Controller
     public function updateAjax(Request $request)
     {
         $input = $request->all();
+        $validator = Validator::make($input, [
+            'main_reference' => 'required|max:50'
+        ]);
 
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()->all()],400);
+        }
         $data['type'] = 'error';
         $id = $this->quoteReplaceHtmlEntry($input['clr_id']);
         $input2['clr_name'] = $this->quoteReplaceHtmlEntry($input['main_reference']);
@@ -809,7 +816,7 @@ class MaterialController extends Controller
         $input2['updated_by'] = auth()->user()->id;
         try {
             $hasColor = DB::table('mr_material_color')->where('clr_name', $input2['clr_name'])->where('clr_id', '!=', $id)->count();
-            if ($hasColor){
+            if ($hasColor) {
                 throw new \Exception("Same color name already exist.");
             }
             DB::table('mr_material_color')->where('clr_id', $id)

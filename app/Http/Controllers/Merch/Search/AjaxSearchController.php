@@ -269,6 +269,30 @@ class AjaxSearchController extends Controller
         return response()->json($data);
     }
 
+    public function groupPoNo(Request $request)
+    {
+        $data = [];
+        if ($request->has('keyword')) {
+            $orderData = DB::table('mr_order_entry');
+            $orderSqlData = $orderData->toSql();
+            $search = $request->keyword;
+            $data = DB::table('mr_purchase_order as o')
+                ->select('o.po_no', 'ord.order_code', 'ord.order_id')
+                ->where('o.sent_commercial', 1)
+                ->whereIn('ord.mr_buyer_b_id', auth()->user()->buyer_permissions())
+                ->leftJoin(DB::raw('(' . $orderSqlData . ') AS ord'), function ($join) use ($orderData) {
+                    $join->on('ord.order_id', "o.mr_order_entry_order_id")->addBinding($orderData->getBindings());
+                })
+                ->where(function ($q) use ($search) {
+                    $q->where("o.po_no", "LIKE", "%{$search}%");
+                })
+                ->groupBy('o.po_no')
+                ->take(20)
+                ->get();
+        }
+        return response()->json($data);
+    }
+
     public function stlSearchWithR(Request $request)
     {
         $data = [];

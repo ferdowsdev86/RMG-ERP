@@ -707,7 +707,7 @@ class BookingPiService
                             }
 
                         }
-                    }else if($bookingdetail->depends_on == '2'){
+                    }else if($bookingdetail->depends_on == '2' || $bookingdetail->depends_on == '6'){
                         foreach ($bookItemdetails->poSize as $key => $po) {
                             DB::table('cm_pi_size_details')
                                 ->insert([
@@ -864,7 +864,7 @@ class BookingPiService
 
                     }
                 }
-                else if($bookingdetail['depends_on'] == '2'){
+                else if($bookingdetail['depends_on'] == '2' || $bookingdetail['depends_on'] == '6'){
                     foreach ($bookingdetail['po_size_details'] as $key => $po) {
                         DB::table('cm_pi_size_details')
                             ->where('id', $po['id'])
@@ -1276,13 +1276,13 @@ class BookingPiService
                             });
                         }
 
-                        if(in_array($bd->depends_on, [2,3,5]) && count($getPo) > 0){
+                        if(in_array($bd->depends_on, [2,3,5,6]) && count($getPo) > 0){
                             $poId = array_column($orderPo->toArray(), 'po_id');
-                            $poSizeData = collect($poSizes)->whereIn('po_id', $poId)->map(function($pza)use($getSize){
-                                $pza->size_name = $getSize[$pza->mr_product_size_id]->mr_product_pallete_name;
+                            $poSizeData = collect($poSizes)->whereIn('po_id', $poId)->map(function($pza)use($getSize,$bd){
+                                $pza->size_name = $bd->depends_on == 6 ? explode('x', $getSize[$pza->mr_product_size_id]->mr_product_pallete_name)[0] : $getSize[$pza->mr_product_size_id]->mr_product_pallete_name;
                                 return $pza;
                             });
-                            if($bd->depends_on == 2){
+                            if($bd->depends_on == 2 || $bd->depends_on == 6){
                                 $bd_data->poSize = $this->poSizeGroupWiseEdit($poSizeData,$booking_details,$bd,$size_measurements,$b,$booking_supplier_id, $byrItems);
                             }
                         }else{
@@ -1303,7 +1303,7 @@ class BookingPiService
                                 $cs = (object)[];
                                 $cns = array_values($cn->toArray());
 
-                                if(in_array($bd->depends_on, [2,3,5]))
+                                if(in_array($bd->depends_on, [2,3,5,6]))
                                 {
                                     $colorPo = collect($cns)->pluck('po_id');
                                     if (in_array($bd->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord'])) {

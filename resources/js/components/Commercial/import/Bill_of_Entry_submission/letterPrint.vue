@@ -93,7 +93,7 @@
                                                 <p>Dear Sir,</p>
                                                 <p>
                                                     We are submitting herewith
-                                                    the foolowing photocopy of
+                                                    the following photocopy of
                                                     Bill of Entry for your
                                                     onward submission to the
                                                     exchange control dept. of

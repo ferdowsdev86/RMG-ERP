@@ -33210,6 +33210,7 @@ __webpack_require__.r(__webpack_exports__);
   components: {},
   data: function data() {
     return {
+      save_btn_loading: false,
       pi_search_loading: false,
       foc_search_loading: false,
       pi_select_dialog: false,
@@ -33460,32 +33461,16 @@ __webpack_require__.r(__webpack_exports__);
       var _this7 = this;
 
       try {
+        this.save_btn_loading = true;
         axios.post("/commercial/import/ud", this.fields).then(function (response) {
-          //    console.log(response.data);
-          if (response.data.type === "success") {
-            _this7.fields = {
-              ud_no: '',
-              ud_date: '',
-              remarks: '',
-              garment_qty: '',
-              lc: '',
-              contract_no: '',
-              contract_value: '',
-              pi_qty: '',
-              consumption_avg: ''
-            };
-            _this7.fields.items = [];
-            _this7.file_id = "";
-            _this7.piData = [];
-            _this7.btbMaster = [];
-            _this7.btb_master_id = [];
+          $.notify(response.data.message, response.data.type);
+          _this7.save_btn_loading = false;
 
+          if (response.data.type === "success") {
             _this7.$emit('hideCreateUdModal');
 
             window.location.href = "/commercial/import/ud";
           }
-
-          $.notify(response.data.message, response.data.type);
         });
       } catch (e) {
         $.notify(response.data.message, response.data.type);
@@ -34198,12 +34183,6 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "Ud Date",
         value: "ud_date",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Garment",
-        value: "garment_qty",
         align: "center",
         filterable: true,
         divider: true
@@ -169188,7 +169167,9 @@ var render = function render() {
         return _vm.saveUd();
       }
     }
-  }, [_vm._v(" Save\n        ")])])])]), _vm._v(" "), _vm.pi_dialog ? _c("div", {
+  }, [_vm.save_btn_loading ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _vm._e(), _vm._v("Save\n        ")])])])]), _vm._v(" "), _vm.pi_dialog ? _c("div", {
     staticClass: "modal fade show",
     staticStyle: {
       display: "block",
@@ -325845,7 +325826,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.modal-footer[data-v-cf4afae6] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit;\r\n    /* [1] */\r\n    z-index: 1055;\r\n    /* [2] */\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-footer[data-v-cf4afae6] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit;\n    /* [1] */\n    z-index: 1055;\n    /* [2] */\n}\n", ""]);
 
 // exports
 

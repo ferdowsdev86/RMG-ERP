@@ -164,14 +164,6 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Garment",
-                    value: "garment_qty",
-                    align: "center",
-
-                    filterable: true,
-                    divider: true,
-                },
-                {
                     text: "Actions",
                     value: "actions",
                     align: "center",

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\StoreInventory;
 
 use App\Http\Controllers\Controller;
+use App\Models\StoreInventory\StStocks;
 use Illuminate\Http\Request;
 use App\Models\StoreInventory\StoreInventoryStocks;
 use DB;
@@ -75,12 +76,27 @@ class StockController extends Controller
             ->leftJoin('mbm_store_inventory.st_bin as c', 'a.bin_id', 'c.id')
             ->leftJoin('mbm_store_inventory.st_inspection_fabric as d', 'a.roll', 'd.roll_no')
             ->leftJoin('mr_material_color as e', 'a.clr_id', 'e.clr_id')
+            ->leftJoin('mr_supplier_shades as s_sd', 'a.shade_id', 's_sd.id')
+            ->leftJoin('mr_tex_count as m_tex', 'a.tex_id', 'm_tex.id')
             ->where('a.order_id',$request->order_id)
             ->where('a.item_id',$request->item_id)
             ->where('a.remaining_qty', '<>' , 0)
             ->where('a.remaining_qty', '<>' , null)
-            ->select('a.*', 'b.name as warehouse_name', 'c.name as bin_name','d.shade','e.clr_name', 'd.sup_roll_no')
+            ->select('a.*', 'b.name as warehouse_name', 'm_tex.tex_name', 's_sd.shade_name', 'c.name as bin_name','e.clr_name', 'd.sup_roll_no')
             ->get();
+
+        /*if ($request->item_id == '167'){
+            $stock = StStocks::query()
+                ->with(['shade','tex'])
+                ->where(['order_id' => $request->order_id, 'item_id' => $request->item_id,])
+                ->whereIn('clr_id', $data['value']->pluck('clr_id'))
+                ->get(['shade_id', 'tex_id'])
+                ->toArray();
+
+            $data['value'] = $data['value']->map(function ($item, $index) use ($stock){
+                return array_merge((array)$item, $stock[$index]);
+            });
+        }*/
 
         $data['sum']= $data['value']->sum('remaining_qty');
 

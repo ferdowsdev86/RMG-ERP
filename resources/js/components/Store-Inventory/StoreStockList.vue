@@ -174,7 +174,6 @@
                                                                     <th scope="col" style="background-color: #e5faff;">Warehouse</th>
                                                                     <th scope="col" style="background-color: #e5faff;">Bin No</th>
                                                                     <th scope="col" style="background-color: #e5faff;">Color</th>
-                                                                    <th scope="col" style="background-color: #e5faff;">Shade</th>
                                                                     <th scope="col" style="background-color: #e5faff;">Measurement</th>
                                                                     <th scope="col" style="background-color: #e5faff;">Qty</th>
                                                                 </tr>
@@ -185,16 +184,15 @@
                                                                     <td>{{item.warehouse_name !=null ? item.warehouse_name:''}}</td>
                                                                     <td>{{item.bin_name !=null ? item.bin_name:''}}</td>
                                                                     <td>{{item.clr_name !=null ? item.clr_name:''}}</td>
-                                                                    <td>{{item.shade !=null ? item.shade:''}}</td>
                                                                     <td>{{item.size_length !=null ? item.size_length:''}}</td>
                                                                     <td>{{item.remaining_qty !=null ? item.remaining_qty:''}}</td>
                                                                 </tr>
                                                                 <tr v-if="binList != 0">
-                                                                    <td colspan="6"><b>Total</b></td>
+                                                                    <td colspan="5"><b>Total</b></td>
                                                                     <td>{{total !=null ? total:''}}</td>
                                                                 </tr>
                                                                 <tr v-if="binList == 0">
-                                                                    <td colspan="7">No Record Found</td>
+                                                                    <td colspan="6">No Record Found</td>
                                                                 </tr>
                                                             </tbody>
                                                         </table>
@@ -240,7 +238,6 @@
                                                                 <th scope="col" style="background-color: #e5faff;">Warehouse</th>
                                                                 <th scope="col" style="background-color: #e5faff;">Bin No</th>
                                                                 <th scope="col" style="background-color: #e5faff;">Color</th>
-                                                                <th scope="col" style="background-color: #e5faff;">Shade</th>
                                                                 <th scope="col" style="background-color: #e5faff;">Factory Roll No</th>
                                                                 <th scope="col" style="background-color: #e5faff;">Supplier Roll No</th>
                                                                 <th scope="col" style="background-color: #e5faff;">Qty</th>
@@ -252,17 +249,16 @@
                                                                 <td>{{item.warehouse_name !=null ? item.warehouse_name:''}}</td>
                                                                 <td>{{item.bin_name !=null ? item.bin_name:''}}</td>
                                                                 <td>{{item.clr_name !=null ? item.clr_name:''}}</td>
-                                                                <td>{{item.shade !=null ? item.shade:''}}</td>
                                                                 <td>{{item.roll !=null ? item.roll:''}}</td>
                                                                 <td>{{ item.sup_roll_no != null ? item.sup_roll_no : '' }}</td>
                                                                 <td>{{item.remaining_qty !=null ? item.remaining_qty:''}}</td>
                                                             </tr>
                                                             <tr v-if="binList != 0">
-                                                                <td colspan="7"><b>Total</b></td>
+                                                                <td colspan="6"><b>Total</b></td>
                                                                 <td>{{total !=null ? total:''}}</td>
                                                             </tr>
                                                             <tr v-if="binList == 0">
-                                                                <td colspan="8">No Record Found</td>
+                                                                <td colspan="7">No Record Found</td>
                                                             </tr>
                                                             </tbody>
                                                         </table>
@@ -309,6 +305,7 @@
                                                                 <th scope="col" style="background-color: #e5faff;">Bin No</th>
                                                                 <th scope="col" style="background-color: #e5faff;">Color</th>
                                                                 <th scope="col" style="background-color: #e5faff;">Shade</th>
+                                                                <th scope="col" style="background-color: #e5faff;">Tex</th>
                                                                 <th scope="col" style="background-color: #e5faff;">Qty</th>
                                                             </tr>
                                                             </thead>
@@ -318,15 +315,20 @@
                                                                 <td>{{item.warehouse_name !=null ? item.warehouse_name:''}}</td>
                                                                 <td>{{item.bin_name !=null ? item.bin_name:''}}</td>
                                                                 <td>{{item.clr_name !=null ? item.clr_name:''}}</td>
-                                                                <td>{{item.shade !=null ? item.shade:''}}</td>
+                                                                <td>
+                                                                    {{item.shade_name !=null ? item.shade_name:''}}
+                                                                </td>
+                                                                <td>
+                                                                    {{item.tex_name !=null ? item.tex_name:''}}
+                                                                </td>
                                                                 <td>{{item.remaining_qty !=null ? item.remaining_qty:''}}</td>
                                                             </tr>
                                                             <tr v-if="binList != 0">
-                                                                <td colspan="5"><b>Total</b></td>
+                                                                <td colspan="6"><b>Total</b></td>
                                                                 <td>{{total !=null ? total:''}}</td>
                                                             </tr>
                                                             <tr v-if="binList == 0">
-                                                                <td colspan="6">No Record Found</td>
+                                                                <td colspan="7">No Record Found</td>
                                                             </tr>
                                                             </tbody>
                                                         </table>

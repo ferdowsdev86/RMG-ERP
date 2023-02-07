@@ -143,7 +143,7 @@
 
                                                 </tr>
                                                 <tr>
-                                                    <td width="70%"><b>Color:</b> {{fields.clr_id ?color_list[fields.clr_id].clr_name: ''}}</td>
+                                                    <td width="70%"><b>Color:</b> {{fields.clr_id ?color_list[fields.clr_id]?.clr_name: ''}}</td>
 
                                                     <td width="30%"><b>Challan:</b> {{fields.challan_no}}</td>
 
@@ -423,10 +423,10 @@
                         console.log(error);
                     });
             },
-            addFinalInventory(data, k) {
+            async addFinalInventory(data, k) {
 
                 console.log('1',data);
-                
+
                 this.tableIndex = k;
                 this.fields.roll_no = data.roll_no;
                 this.fields.inspection_id = data.inspection_id;
@@ -446,7 +446,7 @@
                 this.fields.roll_act_yds = data.act_yds;
                 this.fields.cm_pi_details_id = data.cm_pi_details_id;
                 // console.log(this.fields.sup_id)
-                axios
+                await axios
                     .get(this.url + "/store_inventory/final_inventory/fabric_get_ware_house_list")
                     .then((response) => {
                         this.wareHouseList = response.data;

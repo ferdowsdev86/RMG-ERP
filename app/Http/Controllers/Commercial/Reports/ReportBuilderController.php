@@ -1891,27 +1891,27 @@ class ReportBuilderController extends Controller
             }
 
 
-        //     $received_po = $oracleDB->table('EXPORT123')
-        //     ->leftJoin('EXPORT01B', function($q) {
-        //         $q->on('EXPORT01B.fno', 'EXPORT123.fno')
-        //           ->on('EXPORT01B.invno','EXPORT123.invno' )
-        //           ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
-        //     })
-        //     ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-        //     ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.ram AS value','EXPORT123.bsd','EXPORT123.rdt',
-        //    'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno','EXPORT01B.po_code',
-        //     DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
-        //     DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
-        //     DB::raw("to_char(EXPORT123.rdt,'yyyy-mm-dd') AS expected_dt"),
-        //     DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
-        //     'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
-        //     )
-        //     ->whereNotNull('EXPORT123.vsl_sail')
-        //     ->whereNotNull('EXPORT123.rdt')
-        //     // ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
-        //     ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') <= ?",[$to_date])
-        //     ->get();
-            $received_po = [];
+            $received_po = $oracleDB->table('EXPORT123')
+            ->leftJoin('EXPORT01B', function($q) {
+                $q->on('EXPORT01B.fno', 'EXPORT123.fno')
+                  ->on('EXPORT01B.invno','EXPORT123.invno' )
+                  ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
+            })
+            ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+            ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.ram AS value','EXPORT123.bsd','EXPORT123.rdt',
+           'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno','EXPORT01B.po_code',
+            DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
+            DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+            DB::raw("to_char(EXPORT123.rdt,'yyyy-mm-dd') AS expected_dt"),
+            DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
+            'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
+            )
+            ->whereNotNull('EXPORT123.vsl_sail')
+            ->whereNotNull('EXPORT123.rdt')
+            // ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
+            ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') <= ?",[$to_date])
+            ->get();
+        
 
             if($bf_data)
             {

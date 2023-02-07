@@ -131,8 +131,8 @@
         <div id="header">
             <h6 style="text-align: center;">
                 This Irrevocable contract made between - OKAIDI SAS, 162 BOULEVARD DE FOURMIES 59100 ROUBAIX, FRANCE <br />
-                Panasia clothing Ltd <br />
-                Aziz Chowdhury Complex-2, Vogra, Gazipur -1704. Bangladesh
+                {{ $sales->mr_unit->hr_unit_name }} <br />
+                {{ $sales->mr_unit->hr_unit_address }}
             </h6>
         </div>
 
@@ -168,9 +168,8 @@
                     <tr>
                         <td width="50%" style="border-bottom: 0 !important; padding-bottom: 0 !important;">
                             <p><b>SUPPLIER'S NAME</b></p>
-                            <p>Panasia clothing Ltd.</p>
-                            <p>Aziz Chowdhury Complex-2, Vogra</p>
-                            <p>Gazipur -1704. Bangladesh</p>
+                            <p>{{ $sales->mr_unit->hr_unit_name }}</p>
+                            <p>{{ $sales->mr_unit->hr_unit_address }}</p>
                         </td>
                         <td width="15%" style="border-bottom: 0 !important; text-align: right; padding-bottom: 0 !important;"></td>
                         <td width="35%" style="border-bottom: 0 !important; text-align: left; padding-bottom: 0 !important;"></td>
@@ -181,13 +180,12 @@
                             <br />
                             <p ><b>SUPPLIER'S BANK</b></p>
                             <p>BANK DETAILS</p>
-                            <p>UNITED COMMERCIAL BANK LTD.</p>
-                            <p>Uttara Branch . Paradise Tower(1st & 2nd floor),Plot-11,Sector-3,Dhaka</p>
-                            <p>Mymensing Road</p>
-                            <p>Uttara,Dhaka-1230,Bangladesh</p>
-                            <p>CD Acc no. 0831101000001131</p>
-                            <p>Swift Code UCBLBDDHUTR</p>
-                            <p>Bank Code BIN No. 000875839-0101</p>
+                            <p>Dhaka Bank Ltd</p>
+                            <p>CPC Trade Operations,Holding No:71, Road No :13,</p>
+                            <p>Thana : Paltan, Dhaka, Bangladesh</p>
+                            <p>CD Acc no. 2231000005891</p>
+                            <p>Swift Code DHBLBDDH</p>
+                            <p>Bank Code BIN No. 000449599-0103</p>
                         </td>
                         <td width="15%" style="border-bottom: 0 !important; text-align: right; padding-bottom: 0 !important;"></td>
                         <td width="35%" style="border-bottom: 0 !important; text-align: left; padding-top: 30px !important; padding-bottom: 0 !important;">
@@ -276,9 +274,9 @@
 
                             <div>
                                 <b style="border-top: 1px solid black; font-size: 12px;">For and on behalf of the Supplier:</b>
-                                <p>Panasia Clothing Ltd</p>
-                                <p>Aziz Chowdhury Complex-2, Vogra</p>
-                                <p>Gazipur-1704, Bangladesh</p>
+                                <p>{{ $sales->mr_unit->hr_unit_name }}</p>
+                                <p>{{ $sales->mr_unit->hr_unit_address }}</p>
+                              
                             </div>
                         </td>
                     </tr>

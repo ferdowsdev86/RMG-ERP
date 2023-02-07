@@ -3,357 +3,436 @@
 @section('main-content')
 @push('css')
 <style>
-   .panel-heading {
-	    border-top: 1px solid rgb(195 225 228);
+	.panel-heading {
+		border-top: 1px solid rgb(195 225 228);
 	}
+
 	.select2 {
-	    width: 100% !important;
+		width: 100% !important;
 	}
-	.size-qty{
+
+	.size-qty {
 		position: relative;
 	}
-	.preview-po{
+
+	.preview-po {
 		width: 14%;
-    	margin: 0 auto;
+		margin: 0 auto;
 	}
+
 	.preview-small {
-	    width: 20% !important;
+		width: 20% !important;
 	}
 </style>
 @endpush
 <div class="main-content">
-  <div class="main-content-inner">
-    <div class="breadcrumbs ace-save-state" id="breadcrumbs">
-          <ul class="breadcrumb">
-              <li>
-                  <i class="ace-icon fa fa-home home-icon"></i>
-                  <a href="#">Merchandising</a>
-              </li>
-              <li>
-                  <a href="#">Order</a>
-              </li>
-              <li class="active">Create</li>
-              <li class="top-nav-btn">
-                <a class="btn btn-sm btn-primary text-white" href="{{ url('merch/orders') }}"><i class="las la-list"></i> Order List</a>
-              </li>
-          </ul><!-- /.breadcrumb -->
+	<div class="main-content-inner">
+		<div class="breadcrumbs ace-save-state" id="breadcrumbs">
+			<ul class="breadcrumb">
+				<li>
+					<i class="ace-icon fa fa-home home-icon"></i>
+					<a href="#">Merchandising</a>
+				</li>
+				<li>
+					<a href="#">Order</a>
+				</li>
+				<li class="active">Create</li>
+				<li class="top-nav-btn">
+					<a class="btn btn-sm btn-primary text-white" href="{{ url('merch/orders') }}"><i
+							class="las la-list"></i> Order List</a>
+				</li>
+			</ul><!-- /.breadcrumb -->
 
-      </div>
+		</div>
 
-    <div class="page-content">
-        <div class="panel panel-success">
-            <div class="panel-body pb-2">
-            	<div class="row">
-		            <div class="offset-sm-2 col-sm-8">
-		              <form role="form" method="get" action="{{ url('merch/orders/create')}}" class="style" id="styleForm">
-		                <div class="panel" style="margin-bottom: 0;">
+		<div class="page-content">
+			<div class="panel panel-success">
+				<div class="panel-body pb-2">
+					<div class="row">
+						<div class="offset-sm-2 col-sm-8">
+							<form role="form" method="get" action="{{ url('merch/orders/create')}}" class="style"
+								id="styleForm">
+								<div class="panel" style="margin-bottom: 0;">
 
-		                    <div class="panel-body" style="padding-bottom: 5px;">
-		                        <div class="row">
-		                            <div class="col-8">
-		                                <div class="form-group has-float-label has-required select-search-group">
-		                                	{{-- @if($style !='' && $style != null)
-		                                	{{ Form::select('stl_id', [$style->stl_id=>$style->stl_no], $style->stl_id, ['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=> 'bulk-style-no no-select ','style', 'required'=>'required']) }}
-		                                	@else
-		                                    {{ Form::select('stl_id', [Request::get('stl_id') => Request::get('stl_id')], Request::get('stl_id'), ['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=> 'bulk-style-no no-select ','style', 'required'=>'required']) }}
-		                                    @endif --}}
-		                                    
-		                                  @if(isset($style) && $style != null)
-		                                  	@php
-		                                		$seName = $season[$style->mr_season_se_id]->se_name??'';
-		                                		$stlInfo = $style->stl_no.' - '.$seName.'-'.$style->stl_year;
-		                                	@endphp
-		                                	{{ Form::select('stl_id', [$style->stl_id=>$stlInfo], $style->stl_id, ['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=> 'bulk-style-no no-select ','style', 'required'=>'required']) }}
-		                                	@else
-		                                    {{ Form::select('stl_id', [Request::get('stl_id') => Request::get('stl_id')], Request::get('stl_id'), ['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=> 'bulk-style-no no-select ','style', 'required'=>'required']) }}
-		                                  @endif
-		                                    <label  for="stl_id"> Style No </label>
-		                                </div>
-		                            </div>
+									<div class="panel-body" style="padding-bottom: 5px;">
+										<div class="row">
+											<div class="col-8">
+												<div
+													class="form-group has-float-label has-required select-search-group">
+													{{-- @if($style !='' && $style != null)
+													{{ Form::select('stl_id', [$style->stl_id=>$style->stl_no],
+													$style->stl_id, ['placeholder'=>'Select Style No', 'id'=>'stl_id',
+													'class'=> 'bulk-style-no no-select ','style',
+													'required'=>'required']) }}
+													@else
+													{{ Form::select('stl_id', [Request::get('stl_id') =>
+													Request::get('stl_id')], Request::get('stl_id'),
+													['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=>
+													'bulk-style-no no-select ','style', 'required'=>'required']) }}
+													@endif --}}
 
-		                            <div class="col-4">
-		                                <button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-search"></i> Search </button>
-
-		                            </div>
-		                        </div>
-		                    </div>
-		                </div>
-		            </form>
-		          </div>
-		      	</div>
-           {{-- {!! $$reservation->id !!} --}}
-
-
-		      	@if(isset($style) && $style != null)
-
-		      @php
-		      		// $yearMonth = date('Y-m', strtotime('+1 months'));
-		      		$yearMonth = date('Y-m');
-		      		// $resYearMonth = $yearMonth;
-		      		// $attr = '';
-					// if($reservation != null){
-					// 	$attr = 'readonly';
-					// 	$resYearMonth = $reservation->res_year.'-'.$reservation->res_month;
-					// 	$resYearMonth = $reservation->res_year;
-					// 	$resYearMonth = date('Y-m', strtotime($resYearMonth));
-					//   }
-           @endphp
-
-         {{--   @php
-           dd($reservation);
-           @endphp --}}
-
-
-		      	<div class="row">
-		      		<div class="offset-1 col-10">
-						<form class="form-horizontal" id="orderForm" role="form" method="post" >
-						    <input type="hidden" name="_token" value="{{ csrf_token() }}" />
-
-						    <input type="hidden" id="page-type" value="reservation-store" />
-						    <input type="hidden" name="mr_style_stl_id" id="mr_style_stl_id" value="{{ $style->stl_id}}">
-						    <input type="hidden" name="mr_season_se_id" value="{{ $style->mr_season_se_id}}">
-						    {{-- <input type="hidden" name="unit_id" value="{{ $style->unit_id}}"> --}}
-						    <input type="hidden" name="mr_buyer_b_id" id="buyer_id" value="{{ $style->mr_buyer_b_id}}">
-						    <input type="hidden" name="prd_type_id" id="product-type-id" value="{{ $style->prd_type_id}}">
-						    <input type="hidden" id="res_id" name="res_id" >
-						    <input type="hidden" name="mr_brand_br_id" value="{{ $style->mr_brand_br_id??0}}">
-						    <input type="hidden" name="stl_order_type" value="B">
-							<input type="hidden" value="{{ $styleSizeGroupFound }}" id="styleSizeGroupFound">							
-						    <div class="row">
-						    	<div class="col-sm-4">
-						    		<div class="form-group has-required has-float-label select-search-group">
-								      {{-- <input type="text" class="form-control" id="unit" placeholder="Unit Name" value="{{ $unitList[$style->unit_id]['hr_unit_name']??'' }}" readonly autocomplete="off" /> --}}
-									  {{ Form::select('hr_unit_id', $unitList,'hr_unit_id', ['id'=> 'unit', 'placeholder' => 'Select unit', 'required' => 'required']) }}
-								      <label for="unit" > Unit Name </label>
-								    </div>
-						    	</div>
-						    	<div class="col-sm-4">
-						    		<div class="form-group has-required has-float-label select-search-group">
-								      <input type="text" class="form-control" id="buyer" placeholder="Buyer Name" value="{!! $buyerList[$style->mr_buyer_b_id]->b_name??'' !!}" readonly autocomplete="off" />
-								      <label for="buyer" > Buyer Name </label>
-								    </div>
-						    	</div>
-						    	<div class="col-sm-4">
-						    		<div class="form-group has-required has-float-label select-search-group">
-								      <input type="text" class="form-control" id="product-type" placeholder="Product Type Name" value="{!! $productType[$style->prd_type_id]->prd_type_name??'' !!}" readonly autocomplete="off" />
-								      <label for="product-type" > Product Type Name </label>
-
-								    </div>
-						    	</div>
-						    </div>
-						    <div class="row">
-						    	<div class="col-sm-4">
-						    		<div class="form-group has-required has-float-label select-search-group">
-								      <input type="text" class="form-control" id="season" placeholder="Season Name" value="{{ $season[$style->mr_season_se_id]->se_name??'' }}-{{$style->stl_year}}" readonly autocomplete="off" />
-								      <label for="season" > Season </label>
-								    </div>
-						    	</div>
-						    	<div class="col-sm-4">
-						    		<div class="form-group has-required has-float-label select-search-group">
-								      <input type="text" class="form-control" id="brand" placeholder="Brand Name" value="{!! $brand[$style->mr_brand_br_id]->br_name??'' !!}" readonly autocomplete="off" />
-								      <label for="brand" > Brand </label>
-								    </div>
-						    	</div>
-						    	<div class="col-sm-4">
-						    		<div class="form-group  has-float-label select-search-group">
-								      <input type="text" class="form-control" id="style-reference-2" placeholder="Style Reference 2" value="{!! $style->stl_product_name??'' !!}" readonly autocomplete="off" />
-								      <label for="style-reference-2" > Style Reference 2 </label>
-								    </div>
-						    </div>
-						  </div>
-						    <div class="row">
-						    	<div class="col-sm-4">
-						    		<div class="form-group has-required has-float-label">
-
-						    			<input type="month" class="form-control" id="res_month" name="res_year_month" placeholder=" Month-Year" required="required" value="{{ $yearMonth }}"autocomplete="off" data-style-id="{{$style->stl_id}}" />
-						    			<label for="res-year-month" > Reservation Year-Month </label>
-						    		</div>
-
-						    	</div>
-						    	<div class="col-sm-4">
-						    		<div class="form-group has-required has-float-label">
-						    			{{-- <input type="number" id="res-quantity" name="res_quantity" placeholder="Enter Quantity" class="form-control sah_cal" autocomplete="off" value="{{ $reservation->resbalance??0 }}" onClick="this.select()" required min="0"  /> --}}
-						    			<input type="number" id="res-quantity" name="res_quantity" placeholder="Enter Quantity" class="form-control sah_cal" autocomplete="off" value="0" onClick="this.select()" required min="0"  />
-						    			{{-- {{ $attr }} --}}
-						    			<label for="res-quantity" > Reservation Quantity </label>
-						    		</div>
-						    	</div>
-						    	<div class="col-sm-4">
-						    		<div class="row">
-						    			<div class="col">
-						    				<div class="form-group has-required has-float-label">
-						    					<input type="number" id="res-smv" name="res_sewing_smv" placeholder="Enter Sewing SMV " class="form-control sah_cal" autocomplete="off" step="any" onClick="this.select()" required min="0"  />
-						    					<label for="res-smv" > Reservation SMV </label>
-						    				</div>
-						    			</div>
-						    			<div class="col">
-						    				<div class="form-group has-required has-float-label">
-						    					<input type="number" id="sah" name="res_sah" placeholder="Enter SAH" class="form-control" autocomplete="off" step="any" required readonly  min="0"  />
-						    					<label for="sah" > SAH </label>
-						    				</div>
-						    			</div>
-						    		</div>
-						    	</div>
-
-						    </div>
-
-						    <div class="row">
-						    	<div class="col-sm-4">
-						    		<div class="form-group  has-float-label select-search-group">
-								      <input type="text" name="order_ref_no" class="form-control" id="reference-no" placeholder="Order Reference No" value="" autocomplete="off" />
-								      <label for="reference-no" > Order Reference No </label>
-								    </div>
-						    	</div>
-						    	<div class="col-sm-4">
-						    		<div class="form-group has-required has-float-label">
-								        <input type="number" id="order-qty" name="order_qty" placeholder="Enter Order Quantity" class="form-control" autocomplete="off" value="0" onClick="this.select()" required min="0" />
-								        <label for="order-qty" > Order Quantity </label>
-								    </div>
-						    	</div>
-						    	{{-- <div class="col-sm-4">
-						    		<div class="form-group has-required has-float-label">
-								        <input type="month" class="form-control" id="month" name="order_year_month" placeholder=" Month-Year"required="required" value="{{ $yearMonth }}"autocomplete="off" @if($reservation != null) min="{{ $resYearMonth }}" @endif />
-								        <label for="month" >Order Year-Month </label>
-								    </div>
-						    	</div> --}}
-								<div class="col-sm-4">
-						    		<div class="row">
-						    			<div class="col">
-						    				<div class="form-group has-required has-float-label">
-						    					<input type="number" id="stl-smv" name="stl_sewing_smv" placeholder="Enter Sewing SMV " class="form-control sah_cal" autocomplete="off" value="{{ $style->stl_smv??'' }}" readonly />
-						    					<label for="stl-smv" > Style SMV </label>
-						    				</div>
-						    			</div>
-						    			<div class="col">
-						    				<div class="form-group has-float-label has-required select-search-group">
-												<select name="order_type" id="ord-type" class="form-control" required onchange="checkOrderType()">
-													<option value="1" selected>Bulk</option>
-													<option value="2">Sample</option>
-												</select>
-												<label for="ord-type"> Order Type </label>
+													@if(isset($style) && $style != null)
+													@php
+													$seName = $season[$style->mr_season_se_id]->se_name??'';
+													$stlInfo = $style->stl_no.' - '.$seName.'-'.$style->stl_year;
+													@endphp
+													{{ Form::select('stl_id', [$style->stl_id=>$stlInfo],
+													$style->stl_id, ['placeholder'=>'Select Style No', 'id'=>'stl_id',
+													'class'=> 'bulk-style-no no-select ','style',
+													'required'=>'required']) }}
+													@else
+													{{ Form::select('stl_id', [Request::get('stl_id') =>
+													Request::get('stl_id')], Request::get('stl_id'),
+													['placeholder'=>'Select Style No', 'id'=>'stl_id', 'class'=>
+													'bulk-style-no no-select ','style', 'required'=>'required']) }}
+													@endif
+													<label for="stl_id"> Style No </label>
+												</div>
 											</div>
-						    			</div>
 
-						    		</div>
-						    	</div>
+											<div class="col-4">
+												<button type="submit"
+													class="btn btn-primary btn-sm activityReportBtn"><i
+														class="fa fa-search"></i> Search </button>
 
-						    </div>
-						    <div class="row">
-                                <div class="col-sm-4">
-                                    <div class="form-group has-required has-float-label">
-                                        <input type="month" class="form-control" id="month" name="order_year_month" placeholder=" Month-Year"required="required" value="{{ $yearMonth }}"autocomplete="off" />
-                                        <label for="month" >Order Year-Month </label>
-                                    </div>
-                                </div>
-					    		<div class="col-sm-4">
-						    		<div class="form-group has-required has-float-label">
-								        <input type="date" class="form-control" id="pcd-date" name="pcd" placeholder="Enter Planned Cut Date" required="required" value="{{ date('Y-m-d') }}"autocomplete="off" />
-								        <label for="pcd-date" > PCD </label>
-								    </div>
-						    	</div>
-						    	<div class="col-sm-2">
-						    		<div class="form-group has-required has-float-label">
-								        <input type="date" class="form-control" id="delivery-date" name="order_delivery_date" placeholder="Enter Delivery Date"required="required" value="{{ date('Y-m-d') }}"autocomplete="off" />
-								        <label for="delivery-date" > Delivery Date </label>
-								    </div>
-						    	</div>
-								<div class="col-sm-2" id="size_section">
-									<div class="form-group">
-										<button class="btn btn-outline-primary pull-right" type="button" id="size_qty"
-											onclick="$('#size_qty_modal_item').modal('show')">
-											Size & Qty
-										</button>
+											</div>
+										</div>
 									</div>
 								</div>
-						    	<div class="col">
-						    		<div class="form-group">
-								        <button class="btn btn-outline-success pull-right" type="button" id="saveBtn">
-								            <i class="fa fa-save"></i> Save
-								        </button>
-								    </div>
-						    	</div>
-					    	</div>
-							{{-- Start Size group add modal --}}
-							<div class="modal right fade" id="size_qty_modal_item" tabindex="-1" role="dialog"
-								aria-labelledby="size_qty_modal_item">
-								<div class="modal-dialog modal-lg right-modal-width" role="document">
-									<div class="modal-content">
-										<div class="modal-header">
-											<a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
-												data-original-title="Back to Order">
-												<i class="las la-chevron-left"></i>
-											</a>
-											<h5 class="modal-title right-modal-title text-center" id="modal-title-right"> &nbsp; </h5>
-											<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-												<span aria-hidden="true">&times;</span>
+							</form>
+						</div>
+					</div>
+					{{-- {!! $$reservation->id !!} --}}
+
+
+					@if(isset($style) && $style != null)
+
+					@php
+					// $yearMonth = date('Y-m', strtotime('+1 months'));
+					$yearMonth = date('Y-m');
+					// $resYearMonth = $yearMonth;
+					// $attr = '';
+					// if($reservation != null){
+					// $attr = 'readonly';
+					// $resYearMonth = $reservation->res_year.'-'.$reservation->res_month;
+					// $resYearMonth = $reservation->res_year;
+					// $resYearMonth = date('Y-m', strtotime($resYearMonth));
+					// }
+					@endphp
+
+					{{-- @php
+					dd($reservation);
+					@endphp --}}
+
+
+					<div class="row">
+						<div class="offset-1 col-10">
+							<form class="form-horizontal" id="orderForm" role="form" method="post">
+								<input type="hidden" name="_token" value="{{ csrf_token() }}" />
+
+								<input type="hidden" id="page-type" value="reservation-store" />
+								<input type="hidden" name="mr_style_stl_id" id="mr_style_stl_id"
+									value="{{ $style->stl_id}}">
+								<input type="hidden" name="mr_season_se_id" value="{{ $style->mr_season_se_id}}">
+								{{-- <input type="hidden" name="unit_id" value="{{ $style->unit_id}}"> --}}
+								<input type="hidden" name="mr_buyer_b_id" id="buyer_id"
+									value="{{ $style->mr_buyer_b_id}}">
+								<input type="hidden" name="prd_type_id" id="product-type-id"
+									value="{{ $style->prd_type_id}}">
+								<input type="hidden" id="res_id" name="res_id">
+								<input type="hidden" name="mr_brand_br_id" value="{{ $style->mr_brand_br_id??0}}">
+								<input type="hidden" name="stl_order_type" value="B">
+								<input type="hidden" value="{{ $styleSizeGroupFound }}" id="styleSizeGroupFound">
+								<div class="row">
+									<div class="col-sm-4">
+										<div class="form-group has-required has-float-label select-search-group">
+											{{-- <input type="text" class="form-control" id="unit"
+												placeholder="Unit Name"
+												value="{{ $unitList[$style->unit_id]['hr_unit_name']??'' }}" readonly
+												autocomplete="off" /> --}}
+											{{ Form::select('hr_unit_id', $unitList,'hr_unit_id', ['id'=> 'unit',
+											'placeholder' => 'Select unit', 'required' => 'required']) }}
+											<label for="unit"> Unit Name </label>
+										</div>
+									</div>
+									<div class="col-sm-4">
+										<div class="form-group has-required has-float-label select-search-group">
+											<input type="text" class="form-control" id="buyer" placeholder="Buyer Name"
+												value="{!! $buyerList[$style->mr_buyer_b_id]->b_name??'' !!}" readonly
+												autocomplete="off" />
+											<label for="buyer"> Buyer Name </label>
+										</div>
+									</div>
+									<div class="col-sm-4">
+										<div class="form-group has-required has-float-label select-search-group">
+											<input type="text" class="form-control" id="product-type"
+												placeholder="Product Type Name"
+												value="{!! $productType[$style->prd_type_id]->prd_type_name??'' !!}"
+												readonly autocomplete="off" />
+											<label for="product-type"> Product Type Name </label>
+
+										</div>
+									</div>
+								</div>
+								<div class="row">
+									<div class="col-sm-4">
+										<div class="form-group has-required has-float-label select-search-group">
+											<input type="text" class="form-control" id="season"
+												placeholder="Season Name"
+												value="{{ $season[$style->mr_season_se_id]->se_name??'' }}-{{$style->stl_year}}"
+												readonly autocomplete="off" />
+											<label for="season"> Season </label>
+										</div>
+									</div>
+									<div class="col-sm-4">
+										<div class="form-group has-required has-float-label select-search-group">
+											<input type="text" class="form-control" id="brand" placeholder="Brand Name"
+												value="{!! $brand[$style->mr_brand_br_id]->br_name??'' !!}" readonly
+												autocomplete="off" />
+											<label for="brand"> Brand </label>
+										</div>
+									</div>
+									<div class="col-sm-4">
+										<div class="form-group  has-float-label select-search-group">
+											<input type="text" class="form-control" id="style-reference-2"
+												placeholder="Style Reference 2"
+												value="{!! $style->stl_product_name??'' !!}" readonly
+												autocomplete="off" />
+											<label for="style-reference-2"> Style Reference 2 </label>
+										</div>
+									</div>
+								</div>
+								<div class="row">
+									<div class="col-sm-4">
+										<div class="form-group has-required has-float-label">
+
+											<input type="month" class="form-control" id="res_month"
+												name="res_year_month" placeholder=" Month-Year" required="required"
+												value="{{ $yearMonth }}" autocomplete="off"
+												data-style-id="{{$style->stl_id}}" />
+											<label for="res-year-month"> Reservation Year-Month </label>
+										</div>
+
+									</div>
+									<div class="col-sm-4">
+										<div class="form-group has-required has-float-label">
+											{{-- <input type="number" id="res-quantity" name="res_quantity"
+												placeholder="Enter Quantity" class="form-control sah_cal"
+												autocomplete="off" value="{{ $reservation->resbalance??0 }}"
+												onClick="this.select()" required min="0" /> --}}
+											<input type="number" id="res-quantity" name="res_quantity"
+												placeholder="Enter Quantity" class="form-control sah_cal"
+												autocomplete="off" value="0" onClick="this.select()" required min="0" />
+											{{-- {{ $attr }} --}}
+											<label for="res-quantity"> Reservation Quantity </label>
+										</div>
+									</div>
+									<div class="col-sm-4">
+										<div class="row">
+											<div class="col">
+												<div class="form-group has-required has-float-label">
+													<input type="number" id="res-smv" name="res_sewing_smv"
+														placeholder="Enter Sewing SMV " class="form-control sah_cal"
+														autocomplete="off" step="any" onClick="this.select()" required
+														min="0" />
+													<label for="res-smv"> Reservation SMV </label>
+												</div>
+											</div>
+											<div class="col">
+												<div class="form-group has-required has-float-label">
+													<input type="number" id="sah" name="res_sah" placeholder="Enter SAH"
+														class="form-control" autocomplete="off" step="any" required
+														readonly min="0" />
+													<label for="sah"> SAH </label>
+												</div>
+											</div>
+										</div>
+									</div>
+
+								</div>
+
+								<div class="row">
+									<div class="col-sm-4">
+										<div class="form-group  has-float-label select-search-group">
+											<input type="text" name="order_ref_no" class="form-control"
+												id="reference-no" placeholder="Order Reference No" value=""
+												autocomplete="off" />
+											<label for="reference-no"> Order Reference No </label>
+										</div>
+									</div>
+									<div class="col-sm-4">
+										<div class="form-group has-required has-float-label">
+											<input type="number" id="order-qty" name="order_qty"
+												placeholder="Enter Order Quantity" class="form-control"
+												autocomplete="off" value="0" onClick="this.select()" required min="0" />
+											<label for="order-qty"> Order Quantity </label>
+										</div>
+									</div>
+									{{-- <div class="col-sm-4">
+										<div class="form-group has-required has-float-label">
+											<input type="month" class="form-control" id="month" name="order_year_month"
+												placeholder=" Month-Year" required="required" value="{{ $yearMonth }}"
+												autocomplete="off" @if($reservation !=null) min="{{ $resYearMonth }}"
+												@endif />
+											<label for="month">Order Year-Month </label>
+										</div>
+									</div> --}}
+									<div class="col-sm-4">
+										<div class="row">
+											<div class="col">
+												<div class="form-group has-required has-float-label">
+													<input type="number" id="stl-smv" name="stl_sewing_smv"
+														placeholder="Enter Sewing SMV " class="form-control sah_cal"
+														autocomplete="off" value="{{ $style->stl_smv??'' }}" readonly />
+													<label for="stl-smv"> Style SMV </label>
+												</div>
+											</div>
+											<div class="col">
+												<div
+													class="form-group has-float-label has-required select-search-group">
+													<select name="order_type" id="ord-type" class="form-control"
+														required onchange="checkOrderType()">
+														<option value="1" selected>Bulk</option>
+														<option value="2">Sample</option>
+														<option value="3">Combined</option>
+													</select>
+													<label for="ord-type"> Order Type </label>
+												</div>
+											</div>
+
+										</div>
+									</div>
+
+								</div>
+								<div class="row">
+									<div class="col-sm-4">
+										<div class="form-group has-required has-float-label">
+											<input type="month" class="form-control" id="month" name="order_year_month"
+												placeholder=" Month-Year" required="required" value="{{ $yearMonth }}"
+												autocomplete="off" />
+											<label for="month">Order Year-Month </label>
+										</div>
+									</div>
+									<div class="col-sm-4">
+										<div class="form-group has-required has-float-label">
+											<input type="date" class="form-control" id="pcd-date" name="pcd"
+												placeholder="Enter Planned Cut Date" required="required"
+												value="{{ date('Y-m-d') }}" autocomplete="off" />
+											<label for="pcd-date"> PCD </label>
+										</div>
+									</div>
+									<div class="col-sm-2">
+										<div class="form-group has-required has-float-label">
+											<input type="date" class="form-control" id="delivery-date"
+												name="order_delivery_date" placeholder="Enter Delivery Date"
+												required="required" value="{{ date('Y-m-d') }}" autocomplete="off" />
+											<label for="delivery-date"> Delivery Date </label>
+										</div>
+									</div>
+									<div class="col-sm-2" id="size_section">
+										<div class="form-group">
+											<button class="btn btn-outline-primary pull-right" type="button"
+												id="size_qty" onclick="checkOrderType()">
+												Size & Qty
 											</button>
 										</div>
-										<div class="modal-body">
-											<div class="row" id="size-group-content-result">
-												@foreach ( $styleSizeGroup as $size)
-												<div class="col-4 border">
-													<div class="d-flex flex-row">
-														<div class="w-50">{{ $size->mr_product_pallete_name??null }}</div>
-														<div class="w-50">
-															<input class="w-100 rounded text-center" type="number" name="size_qty[{{ $size->id }}]">
+									</div>
+									<div class="col">
+										<div class="form-group">
+											<button class="btn btn-outline-success pull-right" type="button"
+												id="saveBtn">
+												<i class="fa fa-save"></i> Save
+											</button>
+										</div>
+									</div>
+								</div>
+								{{-- Start Size group add modal --}}
+								<div class="modal right fade" id="size_qty_modal_item" tabindex="-1" role="dialog"
+									aria-labelledby="size_qty_modal_item">
+									<div class="modal-dialog modal-lg right-modal-width" role="document">
+										<div class="modal-content">
+											<div class="modal-header">
+												<a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal"
+													data-placement="top" title="" data-original-title="Back to Order">
+													<i class="las la-chevron-left"></i>
+												</a>
+												<h5 class="modal-title right-modal-title text-center"
+													id="modal-title-right"> &nbsp; </h5>
+												<button type="button" class="close" data-dismiss="modal"
+													aria-label="Close">
+													<span aria-hidden="true">&times;</span>
+												</button>
+											</div>
+											<div class="modal-body">
+												<div class="row" id="size-group-content-result">
+													@foreach ( $styleSizeGroup as $size)
+													<div class="col-4 border">
+														<div class="d-flex flex-row">
+															<div class="w-50">{{ $size->mr_product_pallete_name??null }}
+															</div>
+															<div class="w-50">
+																<input class="w-100 rounded text-center" type="number"
+																	name="size_qty[{{ $size->id }}]">
+															</div>
 														</div>
 													</div>
+													@endforeach
 												</div>
-												@endforeach
 											</div>
-										</div>
-										<div class="modal-footer">
-											<a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i
-													class="las la-times"></i> Cancel
-											</a>
-											<button type="button" class="btn btn-primary btn-sm" tabindex="0" data-dismiss="modal">
-												<i class="fa fa-check" aria-hidden="true"></i> Done
-											</button>
+											<div class="modal-footer">
+												<a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip"
+													data-dismiss="modal"><i class="las la-times"></i> Cancel
+												</a>
+												<button type="button" class="btn btn-primary btn-sm" tabindex="0"
+													data-dismiss="modal">
+													<i class="fa fa-check" aria-hidden="true"></i> Done
+												</button>
+											</div>
 										</div>
 									</div>
 								</div>
-							</div>
-							{{-- End Size group add modal --}}
-						</form>
+								{{-- End Size group add modal --}}
+							</form>
+						</div>
 					</div>
-		      	</div>
-		      	@endif
-            </div>
-        </div>
+					@endif
+				</div>
+			</div>
 
-    </div><!-- /.page-content -->
+		</div><!-- /.page-content -->
 
-    {{-- Start Size group add modal --}}
-    <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
-        <div class="modal-dialog modal-lg right-modal-width" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
-                       data-original-title="Back to Report">
-                        <i class="las la-chevron-left"></i>
-                    </a>
-                    <h5 class="modal-title right-modal-title text-center" id="modal-title-right"> &nbsp; </h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    @hasanyrole('Super Admin|Merch Admin')
-                        <div class="col-md-12  text-right">
-                            <a id="size-group-buyer"
-                                href="{{ url('/merch/setup/productsize?buyer=&&p_type=') }}" target="_blank"
-                                class="addart btn btn-sm btn-info " data-toggle="tooltip" data-placement="top"
-                                title="" data-original-title="Add Size Group"><i class="fa fa-plus"></i></a>
-                        </div>
-                    @endhasanyrole
-                    <div class="modal-content-result" id="content-result"></div>
-                </div>
+		{{-- Start Size group add modal --}}
+		<div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog"
+			aria-labelledby="right_modal_item">
+			<div class="modal-dialog modal-lg right-modal-width" role="document">
+				<div class="modal-content">
+					<div class="modal-header">
+						<a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
+							title="" data-original-title="Back to Report">
+							<i class="las la-chevron-left"></i>
+						</a>
+						<h5 class="modal-title right-modal-title text-center" id="modal-title-right"> &nbsp; </h5>
+						<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+							<span aria-hidden="true">&times;</span>
+						</button>
+					</div>
+					<div class="modal-body">
+						@hasanyrole('Super Admin|Merch Admin')
+						<div class="col-md-12  text-right">
+							<a id="size-group-buyer" href="{{ url('/merch/setup/productsize?buyer=&&p_type=') }}"
+								target="_blank" class="addart btn btn-sm btn-info " data-toggle="tooltip"
+								data-placement="top" title="" data-original-title="Add Size Group"><i
+									class="fa fa-plus"></i></a>
+						</div>
+						@endhasanyrole
+						<div class="modal-content-result" id="content-result"></div>
+					</div>
 
-            </div>
-        </div>
-    </div>
-    {{-- End Size group add modal --}}
-  </div>
+				</div>
+			</div>
+		</div>
+		{{-- End Size group add modal --}}
+	</div>
 </div>
 @push('js')
 <script type="text/javascript">
@@ -385,7 +464,7 @@
 			}
 
 			// check reservation order qty
-			if(parseInt($("#order-qty").val()) > parseInt($("#res-quantity").val())){
+			if(($("#buyer_id").val()!='140') && (parseInt($("#order-qty").val()) > parseInt($("#res-quantity").val()))  ){
 				$("#res-quantity").notify('Order quantity not longer reservation quantity', 'error');
 				return false;
 			}
@@ -602,6 +681,7 @@
 
 	function checkOrderType(){
 		if($('#ord-type').val()=='2'){
+			$("#size_section").show();
 			if($('#styleSizeGroupFound').val()=='not_found'){
 				var buyer = $("#buyer_id").val();
 				if (buyer == "") {
@@ -630,7 +710,6 @@
 					}
 				}
 			}else{
-				$("#size_section").show();
 				$('#size_qty_modal_item').modal('show');
 			}
 		}else{

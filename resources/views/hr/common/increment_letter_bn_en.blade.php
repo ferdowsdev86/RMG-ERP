@@ -36,7 +36,7 @@
                     @php
                         $nLakh = new \App\Packages\NumberLakh\NumberLakh;
                         $promotionContent = '';
-                        $pro_head = '';
+                        $pro_head = 'মজুরী বৃদ্ধি প্রসঙ্গে।';
                         $pro_designation = '';
                         if(isset($inc->inc_promotion->designation_id) && $inc->inc_promotion->designation_id != ''){
                             $pro_designation = $inc->inc_promotion->designation_id;
@@ -49,8 +49,6 @@
                                 $promotionContent = '& promotion from '.$pre_desg_name.' to '.$cur_desg_name;
                                 $pro_head = 'বেতন ও পদোন্নতি বৃদ্ধি প্রসঙ্গে ।';
                             }
-                        }else{
-                            $pro_head = 'মজুরী বৃদ্ধি প্রসঙ্গে।';
                         }
                     @endphp
                     <table border="0" style="width: 100%;">

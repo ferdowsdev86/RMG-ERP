@@ -1568,7 +1568,10 @@ export default {
         },
         setFromMonthDate() {
             if (this.fields.from_month_year) {
-                this.fields.to_month_year = this.fields.from_month_year;
+
+                this.fields.to_month_year = moment(moment(this.fields.from_month_year).add(4, 'M').format('YYYY-MM-DD')).subtract(1,'d').format('YYYY-MM-DD');
+                // console.log(moment(moment(this.fields.from_month_year).add(4, 'M').format('YYYY-MM-DD')).subtract(1,'d').format('YYYY-MM-DD'));
+                // this.fields.to_month_year = this.fields.from_month_year;
             }
         },
         setToMonthDate() {

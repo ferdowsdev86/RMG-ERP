@@ -33,7 +33,26 @@
                 
                 @foreach($incrementWorker as $inc)
                 <div class="bn1 page-break">
-                    
+                    @php
+                        $nLakh = new \App\Packages\NumberLakh\NumberLakh;
+                        $promotionContent = '';
+                        $pro_head = '';
+                        $pro_designation = '';
+                        if(isset($inc->inc_promotion->designation_id) && $inc->inc_promotion->designation_id != ''){
+                            $pro_designation = $inc->inc_promotion->designation_id;
+
+                            if(isset($inc->promotion->current_designation_id) && $inc->promotion->current_designation_id == $pro_designation){
+                                
+                                $pre_desg = $inc->promotion->previous_designation_id;
+                                $pre_desg_name = $designation[$pre_desg]['hr_designation_name_bn']??'';
+                                $cur_desg_name = $designation[$pro_designation]['hr_designation_name_bn']??'';
+                                $promotionContent = '& promotion from '.$pre_desg_name.' to '.$cur_desg_name;
+                                $pro_head = 'বেতন ও পদোন্নতি বৃদ্ধি প্রসঙ্গে ।';
+                            }
+                        }else{
+                            $pro_head = 'মজুরী বৃদ্ধি প্রসঙ্গে।';
+                        }
+                    @endphp
                     <table border="0" style="width: 100%;">
                         <tr>
                             <td colspan="2">তারিখঃ {{ eng_to_bn(date('d-m-Y'))}} ইং
@@ -44,33 +63,35 @@
                             <td colspan="2"><h2><strong>প্রাপক,</strong></h2></td>
                         </tr>
                         <tr>
-                            <td style="width: 20%;line-height: 30px;">নামঃ</td>
+                            <td style="width: 20%;line-height: 25px;">নামঃ</td>
                             <td id="bn_letter_name">
                                 {{ $inc->employee->hr_bn_associate_name }}
                             </td>
                         </tr>
                         <tr>
-                            <td style="width: 20%;line-height: 30px;">পদবীঃ</td>
+                            <td style="width: 20%;line-height: 25px;">পদবীঃ</td>
                             <td id="bn_letter_designation">{{ $designation[$inc->employee->as_designation_id]['hr_designation_name_bn']??'' }}</td>
                             <br> <br>
                         </tr>
                         <tr>
-                            <td style="width: 20%;line-height: 30px;">আইডি নংঃ</td>
+                            <td style="width: 20%;line-height: 25px;">আইডি নংঃ</td>
                             <td id="bn_letter_id">{{ eng_to_bn($inc->employee->associate_id) }} / {{ eng_to_bn($inc->employee->as_oracle_code) }}</td>
                             <br> <br>
                         </tr>
                         <tr>
-                            <td style="width: 20%;line-height: 30px;">সেকশনঃ</td>
+                            <td style="width: 20%;line-height: 25px;">সেকশনঃ</td>
                             <td id="bn_letter_section">{{ $select[$inc->employee->as_section_id]['hr_section_name_bn']??'' }}</td>
                             <br> <br>
                         </tr>
                     </table>
-                    <h2><strong>বিষয়ঃ  মজুরী বৃদ্ধি প্রসঙ্গে।</strong></h2>
+                    <h2><strong>বিষয়ঃ  {!! $pro_head !!}</strong></h2>
                     <p > <strong id="dearStatus2">
                         {{ $inc->employee->as_gender == 'Male'?'জনাব,':'জনাবা,' }}
                     </strong></p>
-                    <p style="text-align: justify;line-height: 30px;">আনন্দের সাথে জানানো যাইতেছে যে, আপনার বিগত দিনের কার্যাবলী সন্তোষজনক বিবেচিত হওয়ায় কর্তৃপক্ষ আপনাকে আপনার পূর্বের মজুরী <strong id="bn_prev_salary">{{ eng_to_bn(bn_money($inc->current_salary)) }}</strong> হইতে <strong id="bn_incr">{{ eng_to_bn(bn_money($inc->increment_amount)) }}</strong> টাকা বৃদ্ধি করেছেন। আপনার বর্তমান মাসিক মজুরি হইবে সর্বমোট <strong id="bn_present_salary">{{ eng_to_bn(bn_money($inc->current_salary + $inc->increment_amount)) }}</strong>   যাহা <strong id="bn_effective_date">{{ eng_to_bn(date('d-F-Y', strtotime($inc->effective_date))) }}</strong>  ইং তারিখ হইতে কার্যকর হইবে।</p>
-                    
+                    <p style="text-align: justify;line-height: 24px;">আনন্দের সাথে জানানো যাইতেছে যে, আপনার বিগত দিনের কার্যাবলী সন্তোষজনক বিবেচিত হওয়ায় কর্তৃপক্ষ আপনাকে আপনার পূর্বের মজুরী <strong id="bn_prev_salary">{{ eng_to_bn(bn_money($inc->current_salary)) }}</strong> হইতে <strong id="bn_incr">{{ eng_to_bn(bn_money($inc->increment_amount)) }}</strong> টাকা বৃদ্ধি করেছেন। আপনার বর্তমান মাসিক মজুরি হইবে সর্বমোট <strong id="bn_present_salary">{{ eng_to_bn(bn_money($inc->current_salary + $inc->increment_amount)) }}</strong>   যাহা <strong id="bn_effective_date">{{ eng_to_bn(date('d-F-Y', strtotime($inc->effective_date))) }}</strong>  ইং তারিখ হইতে কার্যকর হইবে।</p>
+                    @if($promotionContent != '')
+                    <p style="text-align: justify;line-height: 22px;" >আরও উল্লেখ থাকে যে, আপনার বর্তমান পদবী <strong id="pre_desg_name_both">{{ $pre_desg_name }}</strong> হইতে পদবী <strong id="cur_desg_name_both">{{ $cur_desg_name }}</strong> করা হইল, যাহা <strong id="bn_effective_date_both1">{{ eng_to_bn(date('d-F-Y', strtotime($inc->effective_date))) }}</strong> তারিখ হইতে কার্যকর হইবে।</p>
+                    @endif
                     <div class="salary-break-down" style="margin-left: 20%;">
                         <div class="salary-head">
                             <p><b>বেতনের বিবরণঃ </b></p>
@@ -126,7 +147,7 @@
                             
                         @endphp
                         @if($signature != '')
-                            <img style="height: 40px;padding-top: -25px;" src='{{asset("$signature")}}'>
+                            <img style="height: 45px;width:auto;padding-top: -25px;" src='{{asset("$signature")}}'>
                         @endif
 
                         <br>
@@ -136,6 +157,8 @@
                     <p><u>
                         @if($inc->employee->as_unit_id == 2 && $inc->employee->as_emp_type_id == 3)
                         উপ-মহাব্যবস্থাপক
+                        @elseif($inc->employee->as_unit_id == 3 && $inc->employee->as_emp_type_id == 3)
+                        সহঃ মহাব্যবস্থাপক
                         @else
                         ব্যবস্থাপক 
                         @endif

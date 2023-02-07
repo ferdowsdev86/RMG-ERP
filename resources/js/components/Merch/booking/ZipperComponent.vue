@@ -62,7 +62,7 @@
                 </div>
                 <div class="col-sm-2 mb-3" style="z-index: 1001">
                     <div class="form-group has-float-label">
-                        <v-select v-model="fields.zipper_uom" :options="uom" label="measurement_short_name"
+                        <v-select v-model="singleBom.uom_measurement_id" :options="uom" label="measurement_short_name"
                                   :reduce="(um) => um.id" placeholder="Choose UOM..." id="uom">
                             <template slot="option.hr_unit_id" slot-scope="option">
                                 <div style="display: flex; align-items: baseline;">

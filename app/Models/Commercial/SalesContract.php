@@ -27,6 +27,10 @@ class SalesContract extends Model
     {
     	return $this->hasMany(SalesContractAmend::class, 'cm_sales_contract_id', 'id');
     }
+    public function latest_amend()
+    {
+    	return $this->hasOne(SalesContractAmend::class, 'cm_sales_contract_id', 'id')->latest();
+    }
     public function approver()
     {
     	return $this->belongsTo(User::class, 'approved_by', 'id');
@@ -40,7 +44,7 @@ class SalesContract extends Model
     	return $this->belongsTo(CmFile::class, 'file_no_id', 'id');
     }
 
-    
+
     public function cm_bank()
     {
     	return $this->hasOne('App\Models\Commercial\Bank', 'id', 'lc_open_bank_id');
@@ -58,5 +62,5 @@ class SalesContract extends Model
         );
     }
 
-    
+
 }

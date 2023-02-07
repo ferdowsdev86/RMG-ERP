@@ -79,18 +79,9 @@
                                         <div class="row">
                                             <div class="col-8">
                                                 <div class="form-group has-float-label has-required select-search-group">
-                                                    @php
-                                                        if(isset($po) && $po != null){
-                                                            $poId = $po->po_id;
-                                                            $poNo = $po->po_no;
-                                                        }else{
-                                                            $poId = Request::get('po_id');
-                                                            $poNo = Request::get('po_id');
-                                                        }
-                                                    @endphp
-                                                    
-                                                    {{ Form::select('po_id', [$poId => $poNo], Request::get('po_id'), ['placeholder'=>'PO number', 'id'=>'po_id', 'class'=> 'po-no no-select ', 'required'=>'required']) }}
-                                                    <label  for="po_id"> PO Number </label>
+
+                                                    {{ Form::select('po_no', [Request::get('po_no') => Request::get('po_no')], Request::get('po_no'), ['placeholder'=>'PO number', 'id'=>'po_no', 'class'=> 'group-po-no no-select ', 'required'=>'required']) }}
+                                                    <label  for="po_no"> PO Number </label>
                                                 </div>
                                             </div>
 
@@ -112,7 +103,7 @@
             @endphp
             @if(isset($po) && $po != null)
                 <div class="iq-accordion career-style mat-style  ">
-                    @if(in_array($po->mr_buyer_b_id, $existBuyer))
+                    @if(in_array($order->mr_buyer_b_id, $existBuyer))
                     <div class="iq-card iq-accordion-block accordion-active">
                        <div class="active-mat clearfix">
                           <div class="container-fluid">
@@ -128,8 +119,9 @@
                                     
                                     <form class="" id="pdfProcess" method="post" enctype="multipart/form-data"> 
                                         {{ csrf_field() }} 
-                                        <input type="hidden" name="po_id" id="po_id" value="{{ $po->po_id }}">
-                                        <input type="hidden" name="b_id" id="b_id" value="{{ $po->mr_buyer_b_id }}">
+                                        <input type="hidden" name="po_no" id="po_no" value="{{ $po_no }}">
+                                        <input type="hidden" name="order_id" id="order_id" value="{{ $order_id }}">
+                                        <input type="hidden" name="b_id" id="b_id" value="{{ $order->mr_buyer_b_id }}">
                                         <div class="process w-100 mt-3" id="process-file">
                                             <div class="alert alert-danger alert-dismissible" role="alert" id="alert-section" style="display:none;"><button type="button" class="close text-black" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button> <p id="alert-message"></p></div>
                                             
@@ -186,7 +178,7 @@
                                     <tr>
                                         <td>{{ ++$i }}</td>
                                         <td>{{ $po->po_no }}</td>
-                                        <td></td>
+                                        <td>{{ $getColor[$po->clr_id]->clr_name??'' }}</td>
                                         <td>{{ $po->headline }}</td>
                                         <td>{{ $po->description }}</td>
                                         <td>
@@ -207,7 +199,7 @@
                                 @endforeach
                                 @else
                                 <tr>
-                                    <td colspan="10" class="text-center">No Data Found!</td>
+                                    <td colspan="11" class="text-center">No Data Found!</td>
                                 </tr>
                                 @endif
                             </tbody>

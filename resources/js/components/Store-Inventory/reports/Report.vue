@@ -58,6 +58,35 @@
                                                 >
                                                     <i class="las la-print"></i>
                                                 </button>
+
+                                                    <button
+                                                        v-if="passChallanLoading === false"
+                                                        type="button"
+                                                        class="btn btn-sm btn-success hidden-print"
+                                                        @click="passThisChallan"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Pass This Challan"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="las la-check"></i> Pass This Challan
+                                                    </button>
+
+                                                    <button
+                                                        v-else
+                                                        type="button"
+                                                        class="btn btn-sm btn-success hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Pass This Challan"
+                                                        style="font-size: 14px"
+                                                        disabled>
+                                                        <span class="spinner-border spinner-border-sm"></span>
+                                                        Pass This Challan
+                                                    </button>
+
                                                 <!-- <button
                                                     type="button"
                                                     class="btn btn-sm btn-info hidden-print"
@@ -580,6 +609,7 @@ export default {
             searchValue: "",
             urldata: "",
             staticReports: ['four_point_inspection','fabric_inspection'],
+            passChallanLoading:false
         };
     },
     props: ["attributes", "fields", "availcolumn"],
@@ -684,11 +714,11 @@ export default {
                 .catch((error) => {
                     console.log(error);
                 });
-           
-           
+
+
         },
         reportPreview() {
-            
+
             $("html, body").animate(
                 {
                     scrollTop: $("#report-section-container").offset().top,
@@ -788,6 +818,21 @@ export default {
             print.render(document.getElementById("printarea"));
         },
 
+        async passThisChallan(){
+            this.passChallanLoading = true;
+            let url = window.location.origin+'/store_inventory/reports/four-point-inspection/pass-this-challan'
+            await axios.post(url, this.fields)
+                .then(res => {
+                    if (res.data === 1){
+                        $.notify('This challan all Fabric inspection done.', 'success')
+                        this.passChallanLoading = false
+                    }
+                })
+                .catch(err => {
+                    console.error(err)
+                })
+        }
+
 
     },
     mounted() {
@@ -800,7 +845,7 @@ export default {
         {
             this.reportPreview();
         }
-       
+
     },
 };
 </script>

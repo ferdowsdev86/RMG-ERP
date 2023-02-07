@@ -44,3 +44,7 @@ Vue.component('store-inv-issue-pending-create', require('./../components/Store-I
 
 Vue.component("store-inventory-stock-list",require("../components/Store-Inventory/StoreStockList.vue").default);
 Vue.component("store-inventory-issue-view",require("../components/Store-Inventory/Issue/StoreIusseShow.vue").default);
+Vue.component("gate-in-print-slip",require("../components/Store-Inventory/GateIn/PrintSlip.vue").default);
+Vue.component("challan-receive-print-slip",require("../components/Store-Inventory/ChallanReceived/PrintSlipButton.vue").default);
+Vue.component("challan-receive-status",require("../components/Store-Inventory/ChallanReceived/ChallanReceiveStatus.vue").default);
+Vue.component("all-roll-slip-print",require("../components/Store-Inventory/InitialInventory/AllSlipPrint.vue").default);

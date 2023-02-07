@@ -24,7 +24,7 @@ $totalPiValue = 0;
                         }else{
                             $totalPiValue += $pi->greige_pi_value;
                         }
-                        
+
                     @endphp
             @endforeach
 
@@ -33,15 +33,15 @@ $totalPiValue = 0;
         <table class="table table-bordered" style="width: 100%;">
             <tr class="text-center">
                 <th width="2%">SL</th>
-               
+
                     <th width="5%">Order Ref No</th>
-                   
-               
-                
+
+
+
                 <th width="4%">Item</th>
                 <th width="6%">Article</th>
                 <th width="6%">Description</th>
-                
+
                 <th width="4%">Width</th>
                 <th width="4%">Color Code</th>
                 <th width="4%">PI QTY @if (isset($uom[$pi_uom_id]->measurement_name))
@@ -49,45 +49,39 @@ $totalPiValue = 0;
                 @endif</th>
                 <th width="4%">Pi Price</th>
                 <th width="4%">Pi Value</th>
-                
+
             </tr>
-            
+
 
             @foreach ($piDetails as $pi )
-
-            
-                
                         <tr class="text-center">
                             <td>{{ $i++ }}</td>
-                           
+
                                 <td>{{ $pi->order_code??'' }}</td>
-                                
-                            
-                            
+
+
+
                             <td>{{ $pi->item_name??''}}</td>
                             <td>{{ isset($article[$pi->art_id]->art_name) ? $article[$pi->art_id]->art_name : ''}}</td>
                             <td>
                                 @if(isset($pi->carton_type_id) && $pi->carton_type_id != '')
                                     {{$carton_type[$pi->carton_type_id]->type}}
                                 @endif
-                            </td>   
-                            
-                            
-                            
+                            </td>
                             <td>@if ($pi->greige_size != '')
                                 {{$pi->greige_size}}
                                 @else
                                     @if (isset($pi->size_id))
                                         @if ($pi->size_id != null)
-                                        {{ $size[$pi->size_id]->mr_product_pallete_name??'' }}
+                                            {{$depends_on == 6 ? explode('x', $size[$pi->size_id]->mr_product_pallete_name)[0] : $size[$pi->size_id]->mr_product_pallete_name }}
                                         @else
                                             {{ $pi->assort_size??'' }}
-                                        @endif 
+                                        @endif
                                     @endif
                                 @endif
                             </td>
-                              
-                            
+
+
                             <td>
                                 {{-- @if ($buyer_id == 68)
                                     {{$details->pc_nine}} <br>
@@ -98,10 +92,10 @@ $totalPiValue = 0;
                                         {{$color[$pi->clr_id]->clr_addt_name??''}}
                                         {{ $color[$pi->clr_id]->clr_name??'' }}
                                     @else
-                                    
+
                                         {{ $color[$pi->clr_id]->clr_name??'' }}
-                                    @endif 
-                                    
+                                    @endif
+
                                 @else
                                     @if (isset($pi->material_clr_id) && $pi->material_clr_id != 0)
                                         @if ($color[$pi->material_clr_id]->clr_addt_name != '')
@@ -109,14 +103,14 @@ $totalPiValue = 0;
                                             {{ $color[$pi->material_clr_id]->clr_name??'' }}
 
                                         @else
-                                        
+
                                             {{ $color[$pi->material_clr_id]->clr_name??'' }}
                                         @endif
                                     @endif
                                 @endif
-                                
-                            </td>    
-                                                
+
+                            </td>
+
                             <td>
                                 @if ($pi->qty != '')
                                     {{ $pi->qty??0 }}
@@ -138,28 +132,28 @@ $totalPiValue = 0;
                                     {{ $pi->greige_pi_value??0 }}
                                 @endif
                             </td>
-                            
-                                                                       
-                            
+
+
+
                         </tr>
-                        
-            
+
+
         @endforeach
 
             <tr class="font-bold text-center">
                 <td colspan="7" class="text-right">Total
                 </td>
-               
+
                     <td>{{$pIMaster->first()->total_pi_qty??''}}</td>
                     <td>{{number_format($totalPiPrice,2)}}</td>
                     <td>{{isset($pIMaster->first()->total_pi_value)? number_format($pIMaster->first()->total_pi_value ,2):''}}</td>
-                
-                
-                    
-                
 
 
-                
+
+
+
+
+
             </tr>
 
         </table>

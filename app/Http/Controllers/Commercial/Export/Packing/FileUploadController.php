@@ -8,6 +8,7 @@ use App\Models\Merch\ProductSize;
 use App\Models\Merch\PurchaseOrder;
 use DB, Validator, Cache;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 class FileUploadController extends Controller
 {
     public function index()
@@ -20,17 +21,33 @@ class FileUploadController extends Controller
     public function getPacking(Request $request)
     {
         try {
+            // dd($request->all());
+            $poEx = explode('¿', $request->po_no);
+            $poNo = $poEx[0];
+            $orderId = $poEx[1];
+            $orderData = DB::table('mr_order_entry');
+            $orderSqlData = $orderData->toSql();
             $data['getPacking'] = DB::table('mbm_production.pr_po_packing_list as pl')
                 ->select('pl.*', 'p.po_no', 'p.clr_id')
                 ->leftJoin('mr_purchase_order as p', 'pl.po_id', 'p.po_id')
-                ->where('pl.po_id', $request->po_id)
+                ->where('p.po_no', $poNo)
+                ->orderBy('pl.headline', 'asc')
                 ->get();
             $data['po'] = DB::table('mr_purchase_order as p')
-                ->select('p.*', 'o.mr_buyer_b_id')
-                ->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
-                ->where('p.po_id', $request->po_id)
+                ->select('p.*', 'ord.order_id')
+                ->leftJoin(DB::raw('(' . $orderSqlData . ') AS ord'), function ($join) use ($orderData) {
+                    $join->on('ord.order_id', "p.mr_order_entry_order_id")->addBinding($orderData->getBindings());
+                })
+                ->where('ord.order_id', $orderId)
+                ->where('p.po_no', $poNo)
+                ->get();
+            $data['order'] = DB::table('mr_order_entry')
+                ->where('order_id', $orderId)
                 ->first();
             $data['getColor'] = material_color_by_id();
+            $data['po_no'] = $poNo;
+            $data['order_id'] = $orderId;
+            // dd($data);
             return view('commercial.export.packing.upload-index', $data);
         } catch (\Exception $e) {
             $bug = $e->getMessage();
@@ -77,6 +94,17 @@ class FileUploadController extends Controller
     public function ovsSizeBreakdown($pages, $request)
     {
         $dataFormat['type'] = 'error';
+        $getColor = material_color_by_id();
+        $getPo = DB::table('mr_purchase_order')
+            ->select('po_id', 'mr_order_entry_order_id as order_id', 'po_no', 'clr_id as clr_name')
+            ->where('mr_order_entry_order_id', $request->order_id)
+            ->where('po_no', $request->po_no)
+            ->get();
+        $getPo = collect($getPo)->map(function($q)use($getColor){
+            $q->clr_name = Str::lower($getColor[$q->clr_name]->clr_name);
+            return $q;
+        });
+        // dd($getPo);
         try {
             $flag = 0;
             $dataResult = [];
@@ -91,7 +119,8 @@ class FileUploadController extends Controller
                 if (strpos($firstPage, 'Goods Description') !== false) {
                     $getDesExplode = explode('Goods Description', $firstPage);
                     if(isset($getDesExplode[1])){
-                        $desIndeExp = array_diff(explode(PHP_EOL, $getDesExplode[1]), array(' '));
+                        // $desIndeExp = array_diff(explode(PHP_EOL, $getDesExplode[1]), array(' '));
+                        $desIndeExp = preg_split('/\n|\t\n|\r\n?/', $getDesExplode[1]);
                         $description = $desIndeExp[0]??'';
                     }
                 }
@@ -99,7 +128,8 @@ class FileUploadController extends Controller
                 if (strpos($firstPage, 'HS CODE :') !== false) {
                     $getHsExplode = explode('HS CODE :', $firstPage);
                     if(isset($getHsExplode[1])){
-                        $hsIndeExp = array_diff(explode(PHP_EOL, $getHsExplode[1]), array(' '));
+                        // $hsIndeExp = array_diff(explode(PHP_EOL, $getHsExplode[1]), array(' '));
+                        $hsIndeExp = preg_split('/\n|\t\n|\r\n?/', $getHsExplode[1]);
                         $hs_code = $hsIndeExp[0]??'';
                         $hs_code = trim(preg_replace('/([\s\t\n\r])/', ' ', $hs_code));
                     }
@@ -110,7 +140,9 @@ class FileUploadController extends Controller
                     $getHeadExp = explode('Heading:', $firstPage);
                     if(isset($getHeadExp[1])){
                         $headInfo = substr($getHeadExp[1], 0, strpos($getHeadExp[1], "Ordine:"));
-                        $headline = trim(array_diff(explode(PHP_EOL, $headInfo), array(' '))[0])??'';
+                        // $headline = trim(array_diff(explode(PHP_EOL, $headInfo), array(' '))[0])??'';
+                        $headline = preg_split('/\n|\t\n|\r\n?/', $headInfo)[0]??'';
+                        $headline = trim($headline);
                         $headInfoPreg = trim(preg_replace('/([\s\t\n\r])/', ' ', $headInfo));
                         $headInfoPreg = preg_replace('/\s+/', ' ',$headInfoPreg);
                         if (strpos($headInfoPreg, "Supplier's Style:") !== false) {
@@ -131,20 +163,26 @@ class FileUploadController extends Controller
                     if (strpos($lot, "Ordine:") !== false) {
                         $companyExp = explode(' ', trim($lot), 2)[0]??'';
                         if($headline == 'OVS-EZ'){
-                            $sizeAreaEx = explode('Lot'.PHP_EOL.'Nr', $lot);
+                            // $sizeAreaEx = explode('Lot'.PHP_EOL.'Nr', $lot);
+                            $sizeAreaEx = explode('Lot'."\n".'Nr', $lot);;
                             if(isset($sizeAreaEx[1])){
                                 if (strpos($sizeAreaEx[1], "LOT Total:") !== false) {
                                     $sizeAreaPos = substr($sizeAreaEx[1], 0, strpos($sizeAreaEx[1], "LOT Total:"));
-                                    $sizeExlo = array_filter(array_diff(explode(PHP_EOL, $sizeAreaPos), array(' ')));
+                                    // $sizeExlo = array_filter(array_diff(explode(PHP_EOL, $sizeAreaPos), array(' ')));
+                                    $sizeExlo = preg_split('/\n|\r\n?/', $sizeAreaPos);
+                                    $sizeExlo = array_filter($sizeExlo);
                                     array_shift($sizeExlo);
                                     $lotNo = trim(end($sizeExlo));
                                     array_pop($sizeExlo);
                                 }else{
                                     $sizeAreaPos = substr($sizeAreaEx[1], 0, strpos($sizeAreaEx[1], "Signature & Date"));
-                                    $sizeExlo = array_filter(array_diff(explode(PHP_EOL, $sizeAreaPos), array(' ')));
+                                    // $sizeExlo = array_filter(array_diff(explode(PHP_EOL, $sizeAreaPos), array(' ')));
+                                    $sizeExlo = preg_split('/\n|\r\n?/', $sizeAreaPos);
+                                    $sizeExlo = array_filter($sizeExlo);
                                     array_shift($sizeExlo);
                                     $lotNo = trim(end($sizeExlo));
                                 }
+                                
                                 $sizeValue = $this->sizeQtyChunkValue($sizeExlo);
                                 $sizeValue['lot_no'] = $lotNo;
                                 $sizeValue['pcs_kit'] = 1;
@@ -153,11 +191,16 @@ class FileUploadController extends Controller
                                 $dataResult[] = $sizeValue;
                             }
                         }else{
-                            $sizeAreaEx = explode('Lot'.PHP_EOL.'Nr'.PHP_EOL, $lot);
+                            
+                            // $sizeAreaEx = explode('Lot'.PHP_EOL.'Nr'.PHP_EOL, $lot);
+                            $sizeAreaEx = explode('Lot'."\n".'Nr'."\n", $lot);
+                            // dd($sizeAreaEx);
                             if(isset($sizeAreaEx[1])){
                                 if (strpos($sizeAreaEx[1], "Pcs for Kit") !== false) {
                                     $sizeAreaPos = substr($sizeAreaEx[1], 0, strpos($sizeAreaEx[1], "Pcs for Kit"));
-                                    $sizeExlo = array_filter(array_diff(explode(PHP_EOL, $sizeAreaPos), array(' ')));
+                                    // $sizeExlo = array_filter(array_diff(explode(PHP_EOL, $sizeAreaPos), array(' ')));
+                                    $sizeExlo = preg_split('/\n|\t\n|\r\n?/', $sizeAreaPos);
+                                    $sizeExlo = array_filter($sizeExlo);
                                     array_shift($sizeExlo);
                                     $pcsKit = trim(end($sizeExlo));
                                     array_pop($sizeExlo);
@@ -168,7 +211,9 @@ class FileUploadController extends Controller
                                     $dataResult[] = $sizeValue;
                                 }else{
                                     $sizeAreaPos = substr($sizeAreaEx[1], 0, strpos($sizeAreaEx[1], "Signature & Date"));
-                                    $sizeExlo = array_filter(array_diff(explode(PHP_EOL, $sizeAreaPos), array(' ')));
+                                    // $sizeExlo = array_filter(array_diff(explode(PHP_EOL, $sizeAreaPos), array(' ')));
+                                    $sizeExlo = preg_split('/\n|\t\n|\r\n?/', $sizeAreaPos);
+                                    $sizeExlo = array_filter($sizeExlo);
                                     array_shift($sizeExlo);
                                     $sizeValue = $this->sizeQtyValue($sizeExlo);
                                     $dataResult[] = $sizeValue;
@@ -181,7 +226,9 @@ class FileUploadController extends Controller
                         if(isset($sizeAreaEx[1]) && strpos($sizeAreaEx[1], "Pcs for Kit") !== false){
                             $lotSummary = $this->getLotSummary($lot);
                             $sizeAreaPos = substr($sizeAreaEx[1], 0, strpos($sizeAreaEx[1], "Pcs for Kit"));
-                            $sizeExlo = array_filter(array_diff(explode(PHP_EOL, $sizeAreaPos), array(' ')));
+                            // $sizeExlo = array_filter(array_diff(explode(PHP_EOL, $sizeAreaPos), array(' ')));
+                            $sizeExlo = preg_split('/\n|\t\n|\r\n?/', $sizeAreaPos);
+                            $sizeExlo = array_filter($sizeExlo);
                             $pcsKit = trim(end($sizeExlo));
                             array_shift($sizeExlo);
                             array_pop($sizeExlo);
@@ -194,15 +241,38 @@ class FileUploadController extends Controller
                     }
                 }
             }
-            $summary['headline'] = $headline;
-            $summary['hs_code'] = $hs_code;
-            $summary['description'] = $description;
+            // dd($dataResult);
+
+            // color wise po details
+            $dataResult = collect($dataResult)->map(function($q)use($getPo){
+                $color = Str::lower($q['color']);
+                $q['po_id'] = collect($getPo)->where('clr_name', $color)->pluck('po_id')->first();
+                if($q['po_id'] != null){
+                    return $q;
+                }
+            })->filter()->values();
+            $getPo = collect($dataResult)->pluck('po_id');
+            if(count($getPo)==0){
+                $dataFormat['message'] = 'PO color not match!';
+                return $dataFormat;
+            }
             $fname = $poId.'-packing-list.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
-            $summary['file_url'] = $this->fileSore($request->file('size_color_file'), $fname);
-            $summary['b_id'] = $request->b_id;
-            $summary['po_id'] = $request->po_id;
-            // insert data
-            return $this->storePackingList($dataResult, $summary);
+            $filePath = $this->fileSore($request->file('size_color_file'), $fname);
+            foreach ($getPo as $key => $po) {
+                $summary['headline'] = $headline;
+                $summary['hs_code'] = $hs_code;
+                $summary['description'] = $description;
+                $summary['file_url'] = $filePath;
+                $summary['b_id'] = $request->b_id;
+                $summary['po_id'] = $po;
+                $sizeDataDetails = collect($dataResult)->where('po_id', $po);
+                // insert data
+                $this->storePackingList($sizeDataDetails, $summary);
+            }
+            
+            $dataFormat['type'] = 'success';
+            $dataFormat['message'] = 'Successfully Updated';
+            return $dataFormat;
         } catch (\Exception $e) {
             $dataFormat['message'] = $e->getMessage();
             return $dataFormat;
@@ -224,9 +294,21 @@ class FileUploadController extends Controller
                     if(str_contains($sizeReplace, '-')){
                         $str = preg_replace('/[^0-9.-]+/', '', $sizeReplace);
                         $size_key = str_replace('-', '/', $str);
+                        $strKey = $str;
                     }else{
                         $size_key = substr($sizeReplace, -1);
+                        $strKey = $size_key;
                     }
+                    // color info
+                    $colorName = '';
+                    $colorEx = explode($sizeExlode[0], $value);
+                    $colorMapTrim = array_values(array_filter(array_map('trim', $colorEx)));
+                    if(count($colorMapTrim) > 0){
+                        if(strpos($colorMapTrim[0], $strKey) !== false){
+                            $colorName = substr($colorMapTrim[0], 0, strpos($colorMapTrim[0], $strKey));
+                        }
+                    }
+                    $sizeData['color'] = $colorName;
                 }else{
                     $size_key = $sizeExlode[count($sizeExlode) -2];
                     $size_key = str_replace('-', '/', $size_key??'');
@@ -264,6 +346,7 @@ class FileUploadController extends Controller
                 $gross_weight = end($weightSpace);
                 $pcs = (float)($sizeValue[2]);
                 $sizeColor = $sizeValue[3];
+                // dd($sizeValue);
                 // size and color
                 $sizeColorRep = trim(preg_replace('/([\t])/', '@', $sizeColor));
                 $sizeColorEx = array_filter(explode('@', $sizeColorRep));
@@ -286,8 +369,11 @@ class FileUploadController extends Controller
         $summary = [];
         if (strpos($lot, 'LOT Total:') !== false) {
             $getLotExplode = explode("LOT Total:", $lot);
-            $getLotArea = substr($getLotExplode[1], 0, strpos($getLotExplode[1], "Ctns".PHP_EOL));
-            $getLotExlo = array_filter(array_diff(explode(PHP_EOL, $getLotArea), array(' ')));
+            // $getLotArea = substr($getLotExplode[1], 0, strpos($getLotExplode[1], "Ctns".PHP_EOL));
+            $getLotArea = substr($getLotExplode[1], 0, strpos($getLotExplode[1], "Ctns"."\n"));
+            // $getLotExlo = array_filter(array_diff(explode(PHP_EOL, $getLotArea), array(' ')));
+            $getLotExlo = preg_split('/\n|\t\n|\r\n?/', $getLotArea);
+            $getLotExlo = array_filter($getLotExlo);
             if(count($getLotExlo) > 3){
                 $lotSumm = [];
                 foreach ($getLotExlo as $key => $q) {

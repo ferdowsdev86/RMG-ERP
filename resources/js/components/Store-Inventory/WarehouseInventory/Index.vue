@@ -195,7 +195,7 @@
                         },
                     })
                     .then((response) => {
-                        console.log(response.data);
+                        // console.log(response.data);
                         self.tableData = response.data.data;
                         self.totalDesserts = response.data.total;
                         self.loading = false;

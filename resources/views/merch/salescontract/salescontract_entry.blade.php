@@ -486,7 +486,13 @@
                     var contractChar   = (contract.substr(0, 3)).toUpperCase();
 
                     var year=new Date().getFullYear().toString();
-                    var exlc_contract = buyerChar.toUpperCase()+'/'+unitChar+'/'+data+'/'+year;
+                    var lc_contract_type = $('input[name="lctype"]:checked').val();
+                    if(lc_contract_type=='FOC'){
+                        var exlc_contract = buyerChar.toUpperCase()+'/'+'FOC'+'/'+data+'/'+year;
+                    }
+                    else{
+                        var exlc_contract = buyerChar.toUpperCase()+'/'+unitChar+'/'+data+'/'+year;
+                    }
 
                     if(contractText=='In House'){
 

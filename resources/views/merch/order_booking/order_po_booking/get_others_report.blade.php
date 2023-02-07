@@ -3,39 +3,39 @@ $i =1;
 $totalBookingDetails = 0;
 $totalBooking = 0;
 @endphp
-            
+
 @foreach ($bookingDetails as $booking )
 @php
-    if($booking->qty != ''){
-        $totalBookingDetails += $booking->qty;
-    }else{
-        $totalBookingDetails += $booking->booking_qty;
-    }
-    
+      if($booking->qty != ''){
+          $totalBookingDetails += $booking->qty;
+      }else{
+          $totalBookingDetails += $booking->booking_qty;
+      }
+
 @endphp
 @endforeach
 @if ($buyer_id == 68)
 <div class="row fs-10 ">
     <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100%;">
-            
+
             <tbody>
                 <tr>
-                
+
                     <td width="79%" class="text-right"> <b>Total Garment Qty:</b>
                     </td>
-                    
+
                         <td><b>{{ $greige_order_qty }}</b></td>
-                    
+
                 </tr>
 
             </tbody>
-            
-                       
+
+
         </table>
-                            
+
     </div>
-</div>   
+</div>
 @endif
 <div class="row fs-10">
     <div class="col-sm-12 table-responsive">
@@ -50,7 +50,7 @@ $totalBooking = 0;
                 <th width="5%">Item</th>
                 <th width="5%">Article</th>
                 <th width="9%">Description</th>
-            
+
                 @if ($buyer_id != 47)
                 @if (($buyer_id == 68)&&($depends_on == 2 || $depends_on == 3 ))
                 <th width="5%">PO No</th>
@@ -87,7 +87,7 @@ $totalBooking = 0;
                     @endif
                     @if ($booking->description != '')
                     {{$booking->description??'' }}
-                        
+
                     @else
                     {{ $booking->details_description??'' }}
                     @endif
@@ -102,26 +102,26 @@ $totalBooking = 0;
                 <td>
                     @if ($booking->details_consumption != '')
                     {{$booking->details_consumption??0 }}
-                        
+
                     @else
-                    
+
                     {{ $booking->booking_consumption??0 }}
                     @endif
                 </td>
                 @endif
                 {{-- <td>{{ $details->price??0 }}</td> --}}
-                
+
                 <td>@if ($booking->greige_size != '')
                     {{$booking->greige_size}}
                     @else
                         @if (isset($booking->size_id))
-                            @if ($booking->size_id != null)
-                            {{ $size[$booking->size_id]->mr_product_pallete_name??'' }}
+                            @if ($booking->size_id != null && $size[$booking->size_id]->mr_product_pallete_name)
+                            {{$depends_on == 6 ? explode('x', $size[$booking->size_id]->mr_product_pallete_name)[0] : $size[$booking->size_id]->mr_product_pallete_name }}
                             @else
                                 {{ $booking->assort_size??'' }}
                             @endif
                         @endif
-                        
+
                     @endif
                 </td>
                 <td>
@@ -136,24 +136,24 @@ $totalBooking = 0;
                             {{ $color[$booking->crl_id]->clr_name??'' }}
                         @else
                             {{ $color[$booking->crl_id]->clr_name??'' }}
-                        @endif 
-                        
+                        @endif
+
                     @else
                         @if (isset($booking->mr_material_color_id) && $booking->mr_material_color_id != 0)
                             @if ($color[$booking->mr_material_color_id]->clr_addt_name != '')
                                 @if ($buyer_id == 68)
                                 {{$color[$booking->mr_material_color_id]->clr_addt_name??''}}
                                 @endif
-                                
+
                                 {{ $color[$booking->mr_material_color_id]->clr_name??'' }}
                             @else
                                 {{ $color[$booking->mr_material_color_id]->clr_name??'' }}
                             @endif
                         @endif
                     @endif
-                    
-                </td>  
-                                    
+
+                </td>
+
                 <td>
                     @if ($booking->qty != '')
                         {{ $booking->qty??0 }}
@@ -165,21 +165,21 @@ $totalBooking = 0;
                 <td>
                     @if ($booking->details_gmt_qty != '')
                     {{$booking->details_gmt_qty??0 }}
-                        
+
                     @else
-                    
+
                     {{ $booking->mr_booking_garment_qty??0 }}
                     @endif
-                </td>  
-                @endif                                         
+                </td>
+                @endif
                 <td>{{ $booking->bom_term??'' }}</td>
             </tr>
-            
-                
+
+
             @endforeach
 
             <tr class="font-bold text-center">
-                @if ($buyer_id == 47) 
+                @if ($buyer_id == 47)
 
                     <td  colspan="6"  class="text-right">Total</td>
                     @if(count($getDetails) > 0)
@@ -188,9 +188,9 @@ $totalBooking = 0;
                         <td>{{ $totalBooking }}</td>
                     @endif
                     <td></td>
-                    
 
-                @else 
+
+                @else
 
                     <td  colspan="12"  class="text-right">Total</td>
                     @if(count($getDetails) > 0)
@@ -201,8 +201,8 @@ $totalBooking = 0;
                     <td></td>
                     <td></td>
                 @endif
-                
-                
+
+
             </tr>
 
         </table>

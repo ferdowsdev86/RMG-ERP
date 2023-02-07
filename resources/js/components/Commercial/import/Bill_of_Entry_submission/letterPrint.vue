@@ -1,45 +1,21 @@
 <template>
-    <div
-        id="right_modal_item"
-        role="dialog"
-        aria-labelledby="right_modal_item"
-        class="modal right fade show"
-        aria-modal="true"
-        style="display: block; background: rgba(0, 0, 0, 0.5)"
-    >
+    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
+        aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <a
-                        class="view prev_btn-job"
-                        @click="$emit('hideModal')"
-                        data-toggle="tooltip"
-                        data-dismiss="modal"
-                        data-placement="top"
-                        title=""
-                        data-original-title="Back to BTB List"
-                    >
+                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
+                        data-placement="top" title="" data-original-title="Back to BTB List">
                         <i class="las la-chevron-right"></i>
                     </a>
-                    <h5
-                        class="modal-title right-modal-title text-center capitalize"
-                        id="modal-title-right"
-                    ></h5>
-                    <button
-                        type="button"
-                        class="close"
-                        @click="$emit('hideModal')"
-                        data-dismiss="modal"
-                        aria-label="Close"
-                    >
+                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
+                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal"
+                        aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div
-                        class="modal-content-result content-result"
-                        id="body_result_section"
-                    >
+                    <div class="modal-content-result content-result" id="body_result_section">
                         <div class="panel">
                             <div class="panel-body">
                                 <div class="row" id="printAreaOdc">
@@ -47,12 +23,8 @@
                                         <div class="row">
                                             <div class="col py-0">
                                                 <div style="text-align:right;">
-                                                    <img
-                                                        class=""
-                                                        :src="image_src"
-                                                        alt="Image Not Found"
-                                                        style="max-height: 70px"
-                                                    />
+                                                    <img class="" :src="image_src" alt="Image Not Found"
+                                                        style="max-height: 70px" />
                                                 </div>
                                             </div>
                                         </div>
@@ -81,11 +53,7 @@
                                                 </p>
 
                                                 <br />
-                                                <p
-                                                    style="
-                                                        font-weight: 600 !important;
-                                                    "
-                                                >
+                                                <p style="font-weight: 600 !important;">
                                                     Subject: Submission of
                                                     Photocopy Bills of Entry.
                                                 </p>
@@ -93,16 +61,14 @@
                                                 <p>Dear Sir,</p>
                                                 <p>
                                                     We are submitting herewith
-                                                    the foolowing photocopy of
+                                                    the following photocopy of
                                                     Bill of Entry for your
                                                     onward submission to the
                                                     exchange control dept. of
                                                     Bangladesh Bank.
                                                 </p>
                                                 <br />
-                                                <table
-                                                    class="table table-borderless"
-                                                >
+                                                <table class="table table-borderless">
                                                     <thead>
                                                         <tr>
                                                             <th scope="col">
@@ -116,7 +82,7 @@
                                                             </th>
                                                             <th scope="col">
                                                                 <p style="text-decoration:underline;">Bills of Entry
-                                                                No</p>
+                                                                    No</p>
                                                             </th>
 
                                                             <th scope="col">
@@ -130,13 +96,16 @@
                                                     <tbody>
                                                         <tr v-for="(child_data, ch_key) in item.child_data">
                                                             <td>
-                                                                {{ch_key+1}}
+                                                                {{ ch_key+ 1}}
                                                             </td>
-                                                            <td>{{child_data.lc_number}}</td>
-                                                            <td>{{child_data.currency_name}}{{child_data.currency_symbol}} {{child_data.pkg_value}}</td>
-                                                            <td>{{child_data.entry_no}}</td>
-                                                            <td>{{child_data.entry_date}}</td>
-                                                            <td>{{child_data.file_no}}</td>
+                                                            <td>{{ child_data.lc_number }}</td>
+                                                            <td>{{ child_data.currency_name }}{{
+                                                                child_data.currency_symbol
+                                                            }}
+                                                                {{ child_data.pkg_value }}</td>
+                                                            <td>{{ child_data.entry_no }}</td>
+                                                            <td>{{ child_data.entry_date }}</td>
+                                                            <td>{{ child_data.file_no }}</td>
 
                                                         </tr>
                                                         <tr>
@@ -145,7 +114,6 @@
                                                     </tbody>
                                                 </table>
 
-                                                <br />
                                                 <p>Thanking you,</p><br>
                                                 <p>Yours Faithfully,</p>
                                                 <p>
@@ -163,30 +131,25 @@
                                                 <p class="bt-1" style="margin-bottom:10px;">
                                                     (Authorized Signature)
                                                 </p>
-                                                <p  style="margin-bottom:10px;">Encls {{item.total_bill}} ({{item.total_bill_in_word}}) Bills of Entry.</p>
+                                                <p style="margin-bottom:10px;">Encls {{ item.total_bill }}
+                                                    ({{ item.total_bill_in_word }}) Bills of Entry.</p>
                                                 <p>
                                                     <span>
                                                         {{
                                                             item.user.name
-                                                        }}</span
-                                                    >
+                                                        }}</span>
                                                 </p>
 
                                             </div>
                                         </div>
                                         <br />
                                         <div class="content-footer-part">
-                                            <div
-                                                class="row bb-2"
-                                                style="font-style: italic"
-                                            >
+                                            <div class="row bb-2" style="font-style: italic">
                                                 <p>
                                                     {{ item.unit.hr_unit_name }}
                                                 </p>
                                             </div>
-                                            <div
-                                                class="row footer-address-section"
-                                            >
+                                            <div class="row footer-address-section">
                                                 <div class="col br-2">
                                                     <p>
                                                         Factory:
@@ -229,20 +192,10 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <a
-                        class="prev_btn btn btn-danger btn-sm"
-                        data-toggle="tooltip"
-                        data-dismiss="modal"
-                        style="color: white"
-                        @click="$emit('hideModal')"
-                        ><i class="las la-times"></i> Cancel
+                    <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"
+                        style="color: white" @click="$emit('hideModal')"><i class="las la-times"></i> Cancel
                     </a>
-                    <button
-                        type="button"
-                        class="btn btn-primary btn-sm"
-                        @click="printFunction()"
-                        tabindex="0"
-                    >
+                    <button type="button" class="btn btn-primary btn-sm" @click="printFunction()" tabindex="0">
                         <i class="fa fa-print"></i> Print
                     </button>
                 </div>
@@ -313,9 +266,9 @@ export default {
         this.dad_amount =
             totalValue -
             (totalValue * parseFloat(this.item.master_data.fc_percantage)) /
-                100 +
+            100 +
             (totalValue * parseFloat(this.item.master_data.cd_percantage)) /
-                100;
+            100;
 
         let fcc_total = 0;
         Object.values(this.item.child_data).forEach((val) => {
@@ -355,12 +308,13 @@ export default {
 p {
     margin: 0;
 }
+
 .bt-1 {
     border-top: 1px solid #000;
     width: 137px !important;
 }
 
-.fixed-a4-height table.table-bordered > tbody > tr > td {
+.fixed-a4-height table.table-bordered>tbody>tr>td {
     border: 1px solid #000;
 }
 
@@ -372,6 +326,7 @@ p {
     border-bottom: 1px solid #000;
     font-size: 9pt !important;
 }
+
 .bb-2 p {
     margin-left: 10px !important;
     font-family: "Z003";
@@ -391,9 +346,12 @@ p {
 .modal-footer {
     position: sticky;
     bottom: 0;
-    background-color: inherit; /* [1] */
-    z-index: 1055; /* [2] */
+    background-color: inherit;
+    /* [1] */
+    z-index: 1055;
+    /* [2] */
 }
+
 span {
     font-size: 12px;
 }

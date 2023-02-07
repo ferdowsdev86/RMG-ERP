@@ -89,7 +89,6 @@ export default {
 
     created() {
         $('.app-loader').hide();
-
         this.dataLoading = false;
         this.getdata = this.attributes.value;
         this.singleBom = {};

@@ -79,7 +79,8 @@ return [
         ],
         'oracle' => [
             'driver' => 'oracle',
-            'host' => env('DB_HOST24', '123.200.11.74'),
+            // 'host' => env('DB_HOST24', '123.200.11.74'),
+            'host' => env('DB_HOST24', '123.200.18.206'),
             'port' => env('DB_PORT24', '1522'),
             'database' => env('DB_DATABASE24', 'orcl2'),
             'username' => env('DB_USERNAME24', 'ops$comm'),

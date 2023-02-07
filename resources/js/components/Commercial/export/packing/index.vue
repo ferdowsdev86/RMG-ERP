@@ -285,9 +285,9 @@
                                 </div>
                             </div>
                             <div class="table-responsive" style="height: 245px">
-                                <table class="table table-sm table-bordered table-hover" style="display: table">
+                                <table class="table table-sm table-bordered table-hover m-0" style="display: table">
                                     <thead>
-                                        <tr>
+                                        <tr class="sticky-top" style="background: aliceblue;">
                                             <th scope="col">Size</th>
                                             <th scope="col">Qty</th>
                                             <th v-if="
@@ -316,16 +316,23 @@
                                                 {{ item.previous_packing_qty }}
                                             </td>
                                             <td>
-                                                <input type="number" v-model="item.packing_qty" style="
-                                                        width: 100%;
-                                                        border: 1px solid
-                                                            cadetblue;
-                                                        border-radius: 5px;
-                                                        text-align: center;
-                                                    " />
+                                                <input type="number" v-model="item.packing_qty"
+                                                    @input="calculatePoPackingQty(inputField.po_size_qty[selected_po_id])"
+                                                    style="width: 100%;border: 1px solid cadetblue; border-radius: 5px; text-align: center;" />
                                             </td>
                                         </tr>
                                     </tbody>
+                                    <tfoot>
+                                        <tr style="background: aliceblue;position: sticky;bottom: 0;">
+                                            <th scope="col">Total</th>
+                                            <th scope="col">{{ Po_Total_Qty }}</th>
+                                            <th v-if="previous_packing_qty_column" scope="col" style="width: 82px">
+                                            </th>
+                                            <th scope="col" style="width: 100px">
+                                                {{ Po_Packing_Qty }}
+                                            </th>
+                                        </tr>
+                                    </tfoot>
                                 </table>
                             </div>
                         </v-container>
@@ -662,6 +669,8 @@ export default {
             selected_po_id: null,
             selected_po_index: null,
             previous_packing_qty_column: false,
+            Po_Total_Qty: null,
+            Po_Packing_Qty: null,
         };
     },
 
@@ -787,6 +796,8 @@ export default {
                             this.inputField.po_size_qty[po_id] =
                                 response.data.value;
 
+                            var Po_Total_Qty = 0;
+                            var Po_Packing_Qty = 0;
                             // if (this.selected_buyer_id == 68) {
                             Object.values(
                                 this.inputField.po_size_qty[po_id]
@@ -794,8 +805,12 @@ export default {
                                 // val.packing_qty = val.qty;
                                 // if (self.previous_packing_qty_column) {
                                 val.packing_qty = val.qty - val.previous_packing_qty;
+                                Po_Total_Qty += val.qty != null && val.qty != '' ? parseInt(val.qty) : 0;
+                                Po_Packing_Qty += val.packing_qty != null && val.packing_qty != '' ? parseInt(val.packing_qty) : 0;
                                 // }
                             });
+                            this.Po_Total_Qty = Po_Total_Qty;
+                            this.Po_Packing_Qty = Po_Packing_Qty;
                             // }
                             this.selectedModel = Object.values(
                                 response.data.value
@@ -818,6 +833,16 @@ export default {
                         }
                     });
             } else {
+                var Po_Total_Qty = 0;
+                var Po_Packing_Qty = 0;
+                Object.values(
+                    this.inputField.po_size_qty[po_id]
+                ).forEach(function (val) {
+                    Po_Total_Qty += val.qty != null && val.qty != '' ? parseInt(val.qty) : 0;
+                    Po_Packing_Qty += val.packing_qty != null && val.packing_qty != '' ? parseInt(val.packing_qty) : 0;
+                });
+                this.Po_Total_Qty = Po_Total_Qty;
+                this.Po_Packing_Qty = Po_Packing_Qty;
                 // if (this.selected_buyer_id == 68) {
                 //     this.dialog = true;
                 // } else {
@@ -870,6 +895,14 @@ export default {
                 this.all_dialog = false;
                 this.dialog = false;
             }
+        },
+        calculatePoPackingQty(po) {
+            var Po_Packing_Qty = 0;
+            Object.values(po).forEach(function (val) {
+                Po_Packing_Qty += val.packing_qty != '' && val.packing_qty != null ? parseInt(val.packing_qty) : 0;
+            });
+            this.Po_Packing_Qty = Po_Packing_Qty;
+
         },
         calculate_carton_and_packing_qty(item) {
             item.carton = Math.floor(item.qty / item.pcs_per_ctn);

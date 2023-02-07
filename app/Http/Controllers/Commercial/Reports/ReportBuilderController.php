@@ -21,7 +21,7 @@ class ReportBuilderController extends Controller
     public function __construct()
     {
         ini_set('zlib.output_compression', 1);
-        ini_set('max_execution_time', 320);
+        ini_set('max_execution_time', 380);
     }
 
     public function index(Request $request)
@@ -43,6 +43,7 @@ class ReportBuilderController extends Controller
         $oracleDB = oracle_db();
         $data['oracle_files']  = $oracleDB->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
         $data['banks'] = $oracleDB->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
+        // dd($oracleDB->table('order_po_info as po')->where('po.flx1','N')->get());
         // dd(DB::connection("oracle")->select(DB::raw("SELECT a.*,b.color_name,a.qty FROM ORDER_COLOR a,color_info b
         // where a.auto_code=b.auto_code and a.color_code=B.COLOR_CODE")));
         return view('commercial.reports.index', compact('data'));
@@ -1719,6 +1720,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
         ->whereRaw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])
         ->where('po.qty','<>',0)
+        ->whereNull('po.flx1')
         // ->where('PO.PO_CODE','000640870A-20220131')
         ->get();
 
@@ -1956,7 +1958,7 @@ class ReportBuilderController extends Controller
             ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') <= ?",[$to_date])
             ->get();
 
-
+// dd(collect($received_po)->whereIn('po_code',['Y0814H01','Y0812H01']));
             $transit = $oracleDB->table('EXPORT123')
             ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
             ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
@@ -2094,8 +2096,10 @@ class ReportBuilderController extends Controller
             ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
             ->whereRaw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
             ->where('po.qty','<>',0)
+            ->whereNull('po.flx1')
             // ->where('PO.PO_CODE','000640870A-20220131')
             ->get();
+
 
             $comm_po = collect($oracleDB->select(DB::raw("
             SELECT * FROM (
@@ -2112,6 +2116,9 @@ class ReportBuilderController extends Controller
             $taken = array_intersect(collect($merchandise_po)->pluck('po_code')->all(),$comm_po);
             $merchandise_po = collect($merchandise_po)->whereIn('po_code',$taken);
 
+            // $merchandise_po = collect($merchandise_po)->whereNotIn('po_nbr',collect($received_po)->pluck('br4')->filter()->unique()->all());
+            // $merchandise_po = collect($merchandise_po)->whereNotIn('po_nbr',collect($received_po)->pluck('fabric_code')->filter()->unique()->all());
+
             $mr_order_entries = collect(DB::table('mr_order_entry as o')
             ->leftJoin('mr_order_bom_other_costing as bm','o.order_id','bm.mr_order_entry_order_id')
             ->whereIn('o.order_id',collect($merchandise_po)->pluck('erp_id')->unique()->all())
@@ -2127,7 +2134,7 @@ class ReportBuilderController extends Controller
                 'SMR' => 'SANMAR'
             ];
 
-            $comm_po = collect($merchandise_po)->map(function($q) use ($mr_order_entries,$buyers,$oracle_buyer){
+            $merch_po = collect($merchandise_po)->map(function($q) use ($mr_order_entries,$buyers,$oracle_buyer){
                 $q->erp_po = $q->po_nbr;
                 $q->order_fob = $q->erp_id ?  (isset($mr_order_entries[$q->erp_id]) ? $mr_order_entries[$q->erp_id]->agent_fob : 0) : 0;
                 $q->po_value = $q->qty * $q->order_fob;
@@ -2142,7 +2149,7 @@ class ReportBuilderController extends Controller
                 }
                 return $q;
             });
-
+// dd(collect($merch_po)->where('erp_po','4500302877'));
             $mbm_order = $oracleDB->table('mbm_order as o')
             ->select('o.*','b.ageing',DB::raw("to_char(o.gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as exp_date"))
             ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
@@ -2186,7 +2193,7 @@ class ReportBuilderController extends Controller
 
 
             $order_amount = count($exp_orders) > 0 ? collect($exp_orders)->whereBetween('exp_date',[$from_date,$to_date])->sum('order_value') : 0;
-            $order_po_amount = count($comm_po) > 0 ? collect($comm_po)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_value') : 0;
+            $order_po_amount = count($merch_po) > 0 ? collect($merch_po)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_value') : 0;
 
             $total_amount = $expected_amount + $order_amount + $order_po_amount;
 
@@ -2204,7 +2211,7 @@ class ReportBuilderController extends Controller
             $total_qty  += count($expected) > 0 ? collect($expected)->sum('po_qty') : 0;
 
             $total_qty  += count($exp_orders) > 0 ? collect($exp_orders)->whereBetween('exp_date',[$from_date,$to_date])->sum('order_qty') : 0;
-            $total_qty  += count($comm_po) > 0 ? collect($comm_po)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_qty') : 0;
+            $total_qty  += count($merch_po) > 0 ? collect($merch_po)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_qty') : 0;
 
             $orders = collect([]);
             $bank_advise_stage_orders = collect([]);
@@ -2240,7 +2247,6 @@ class ReportBuilderController extends Controller
             }
             if(count($transit_two_data) > 0)
             {
-
                 $not_received_stage_two_orders = collect($transit_two_data)->map(function($q) use ($transit_two_po){
                     $po_list = collect($transit_two_po)->where('fno_invno_invdt',$q->fno_invno_invdt);
                     $q->po_list = $po_list;
@@ -2266,9 +2272,9 @@ class ReportBuilderController extends Controller
 
 
             $po_stage_orders = collect([]);
-            if(count($comm_po) > 0)
+            if(count($merch_po) > 0)
             {
-                $po_stage_orders = collect($comm_po)->groupBy('mbm_order')->map(function($q){
+                $po_stage_orders = collect($merch_po)->groupBy('mbm_order')->map(function($q){
                     return (object)[
                         'order_code' => collect($q)->first()->mbm_order,
                         'order_qty' => collect($q)->sum('qty'),

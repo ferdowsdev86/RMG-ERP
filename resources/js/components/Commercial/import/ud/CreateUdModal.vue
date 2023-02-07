@@ -298,7 +298,7 @@
           <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"
             @click="$emit('hideCreateUdModal')"> Cancel
           </a>
-          <button type="button" class="btn btn-primary btn-sm" @click="saveUd()"> Save
+          <button type="button" class="btn btn-primary btn-sm" @click="saveUd()"> <i v-if="save_btn_loading" class="fa fa-spinner fa-spin"></i>Save
           </button>
         </div>
       </div>
@@ -557,6 +557,7 @@ export default {
   components: {},
   data() {
     return {
+        save_btn_loading:false,
         pi_search_loading:false,
         foc_search_loading:false,
         pi_select_dialog: false,
@@ -812,34 +813,18 @@ export default {
     },
     saveUd() {
       try {
+        this.save_btn_loading = true;
         axios
           .post("/commercial/import/ud", this.fields)
 
           .then((response) => {
-            //    console.log(response.data);
+            $.notify(response.data.message, response.data.type);
+            this.save_btn_loading = false;
             if (response.data.type === "success") {
-              this.fields = {
-                ud_no: '',
-                ud_date: '',
-                remarks: '',
-                garment_qty: '',
-                lc: '',
-                contract_no: '',
-                contract_value: '',
-                pi_qty: '',
-                consumption_avg: ''
-              };
-              this.fields.items = [];
-              this.file_id = "";
-              this.piData = [];
-              this.btbMaster = [];
-              this.btb_master_id = [];
               this.$emit('hideCreateUdModal')
               window.location.href = "/commercial/import/ud";
             }
-
-            $.notify(response.data.message, response.data.type);
-          });
+        });
       } catch (e) {
         $.notify(response.data.message, response.data.type);
         console.log(e);

@@ -155,10 +155,9 @@ class OrderController extends Controller
         }
         if (!isset($input["b_id"])) {
             $input["b_id"] = $input["mr_buyer_b_id"];
-        } else {
-            $input["mr_buyer_b_id"] = $input["b_id"];
         }
-
+        // $input["mr_buyer_b_id"] = $input["b_id"];
+        
         DB::beginTransaction();
         try {
             $resYearMonth = explode("-", $input["res_year_month"]);
@@ -198,7 +197,7 @@ class OrderController extends Controller
                 }
             }
             // check order qty > reservation qty
-            if ($input["order_qty"] > $input["res_quantity"]) {
+            if ($input["mr_buyer_b_id"] != '140' && $input["order_qty"] > $input["res_quantity"]) {
                 DB::rollback();
                 $data["message"] =
                     "Order quantity can't be larger then Reservation Quantity!";

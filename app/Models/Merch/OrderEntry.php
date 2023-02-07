@@ -124,7 +124,8 @@ class OrderEntry extends Model
     {
         $team = login_user_team();
         $query = OrderEntry::with('style')
-        ->whereHas('style')->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        // ->whereHas('style')->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
         // if(!$team->isEmpty())
         // {
         //     $query->whereHas('style',function($q) use ($team){

@@ -777,7 +777,8 @@ class FocController extends Controller
                 ->leftJoin('mr_order_entry as e', 'a.order_id', 'e.order_id')
                 ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.item_name', 'c.clr_name', 'd.composition', 'd.construction', DB::raw('@import_qty := null AS import_qty'))
                 ->whereIn('a.order_id', $orderIds)
-                ->where('e.order_type', 2)
+                // ->where('e.order_type', 2)
+                ->where('a.tracking_status', 1)
                 ->get();
             $bookingIds = $mr_booking->pluck('id');
 

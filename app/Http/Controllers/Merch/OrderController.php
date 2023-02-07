@@ -832,7 +832,6 @@ class OrderController extends Controller
         $po_list = auth()->user()->can("PO List");
         $booking_report = auth()->user()->can("Booking Report");
 
-
         $data = OrderEntry::getOrderListDelieryWithStyleResIdWise();
 
         $orderPoQty = PurchaseOrder::orderWisePoQty();

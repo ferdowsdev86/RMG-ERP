@@ -1845,7 +1845,7 @@ class ReportBuilderController extends Controller
             $to_date = date('Y-m-d',strtotime($request->end_date));
             $buyers = buyer_by_id();
             $from_start_date = '2022-10-01';
-
+            $oracleDB = oracle_db();
             // dd(json_encode(DB::connection("oracle_radio")->table('EXPORT123')
             // ->leftJoin('EXPORT01B', function($q) {
             //     $q->on('EXPORT01B.fno', 'EXPORT123.fno')
@@ -1873,7 +1873,7 @@ class ReportBuilderController extends Controller
             {
                 $received = json_decode($bf_data->received);
             }else{
-                $received = DB::connection("oracle_radio")->table('EXPORT123')
+                $received = $oracleDB->table('EXPORT123')
                 ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
                 ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.ram AS value','EXPORT123.bsd','EXPORT123.rdt',
                 'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
@@ -1919,7 +1919,7 @@ class ReportBuilderController extends Controller
                 $transit = json_decode($bf_data->transit);
                 $transit_po = json_decode($bf_data->transit_po);
             }else{
-                $transit = DB::connection("oracle_radio")->table('EXPORT123')
+                $transit = $oracleDB->table('EXPORT123')
                 ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
                 ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
                 'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
@@ -1934,7 +1934,7 @@ class ReportBuilderController extends Controller
                 ->whereRaw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
                 ->get();
 
-                $transit_po = DB::connection("oracle_radio")->table('EXPORT123')
+                $transit_po = $oracleDB->table('EXPORT123')
                 ->leftJoin('EXPORT01B', function($q) {
                     $q->on('EXPORT01B.fno', 'EXPORT123.fno')
                     ->on('EXPORT01B.invno','EXPORT123.invno' )
@@ -1970,7 +1970,7 @@ class ReportBuilderController extends Controller
                     $transit_two = json_decode($bf_data->transit_two);
                     $transit_two_po = json_decode($bf_data->transit_two_po);
                 }else{
-                    $transit_two = DB::connection("oracle_radio")->table('EXPORT123')
+                    $transit_two = $oracleDB->table('EXPORT123')
                     ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
                     ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
                     'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
@@ -1985,7 +1985,7 @@ class ReportBuilderController extends Controller
                     ->whereNull('EXPORT123.rdt')
                     ->whereRaw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') < ?",[$start_date])
                     ->get();
-                    $transit_two_po = DB::connection("oracle_radio")->table('EXPORT123')
+                    $transit_two_po = $oracleDB->table('EXPORT123')
                     ->leftJoin('EXPORT01B', function($q) {
                         $q->on('EXPORT01B.fno', 'EXPORT123.fno')
                         ->on('EXPORT01B.invno','EXPORT123.invno' )
@@ -2017,7 +2017,7 @@ class ReportBuilderController extends Controller
                 $expected = json_decode($bf_data->expected);
                 $expected_po = json_decode($bf_data->expected_po);
             }else{
-                $expected = DB::connection("oracle_radio")->table('EXPORT123')
+                $expected = $oracleDB->table('EXPORT123')
                 ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
                 ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
                 'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
@@ -2032,7 +2032,7 @@ class ReportBuilderController extends Controller
                 ->whereNull('EXPORT123.vsl_sail')
                 ->whereRaw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
                 ->get();
-                $expected_po = DB::connection("oracle_radio")->table('EXPORT123')
+                $expected_po = $oracleDB->table('EXPORT123')
                 ->leftJoin('EXPORT01B', function($q) {
                     $q->on('EXPORT01B.fno', 'EXPORT123.fno')
                     ->on('EXPORT01B.invno','EXPORT123.invno' )
@@ -2062,7 +2062,7 @@ class ReportBuilderController extends Controller
             {
                 $merchandise_po = json_decode($bf_data->merchandise_po);
             }else{
-                $merchandise_po = DB::connection("oracle_radio")->table('order_po_info as po')
+                $merchandise_po = $oracleDB->table('order_po_info as po')
                 ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing','o.byr',
                 DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
                 DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
@@ -2073,8 +2073,8 @@ class ReportBuilderController extends Controller
                 ->whereNull('po.flx1')
                 ->get();
             }
-
-            $comm_po = collect(DB::connection("oracle_radio")->select(DB::raw("
+            // dd(json_decode($bf_data->received));
+            $comm_po = collect($oracleDB->select(DB::raw("
             SELECT * FROM (
                 SELECT A.PO_CODE
                 FROM ORDER_PO_INFO A , MBM_ORDER B
@@ -2120,7 +2120,7 @@ class ReportBuilderController extends Controller
                 return $q;
             });
             // dd(collect($merch_po)->where('erp_po','4500302877'));
-            $mbm_order = DB::connection("oracle_radio")->table('mbm_order as o')
+            $mbm_order = $oracleDB->table('mbm_order as o')
             ->select('o.*','b.ageing',DB::raw("to_char(o.gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as exp_date"))
             ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
             ->where('o.gdd','>=',$from_start_date)

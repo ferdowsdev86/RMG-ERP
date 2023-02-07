@@ -35331,6 +35331,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         key: "DAD Transaction",
         value: "dad_transaction"
       }, {
+        key: "Import VAT Return",
+        value: "import_vat_return"
+      }, {
         key: "LCAF",
         value: "lcaf"
       }, {
@@ -36353,6 +36356,68 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
             name: "delivery_date"
           }];
         }
+      }
+
+      if (this.fields.report_type === 'import_vat_return') {
+        this.availableColumn = [{
+          sl: 1,
+          name: "file_no"
+        }, {
+          sl: 2,
+          name: "bl_no"
+        }, {
+          sl: 3,
+          name: "bl_date"
+        }, {
+          sl: 4,
+          name: "buyer"
+        }, {
+          sl: 5,
+          name: "ship_mode"
+        }, {
+          sl: 6,
+          name: "ilc_number"
+        }, {
+          sl: 7,
+          name: "item"
+        }, {
+          sl: 8,
+          name: "fabric_qty"
+        }, {
+          sl: 9,
+          name: "invoice_no"
+        }, {
+          sl: 10,
+          name: "invoice_date"
+        }, {
+          sl: 11,
+          name: "value"
+        }, {
+          sl: 12,
+          name: "supplier_name"
+        }, {
+          sl: 13,
+          name: "company"
+        }, {
+          sl: 14,
+          name: "bank"
+        }, {
+          sl: 15,
+          name: "package"
+        }, {
+          sl: 16,
+          name: "assesment_date"
+        }, {
+          sl: 17,
+          name: "bill_of_entry_no"
+        }, {
+          sl: 18,
+          name: "bill_of_entry_date"
+        }, {
+          sl: 19,
+          name: "hs_code"
+        }];
+        this.fields.columns = this.availableColumn;
       }
     },
     setFromDate: function setFromDate() {
@@ -177800,7 +177865,7 @@ var render = function render() {
     staticClass: "col-sm-9 input-col z-index-2"
   }, [_vm.showAttributes.file_no.show ? _c("div", {
     staticClass: "form-group has-float-label"
-  }, [_vm.fields.report_type === "dad_transaction" ? _c("v-select", {
+  }, [_vm.fields.report_type === "dad_transaction" || _vm.fields.report_type === "import_vat_return" ? _c("v-select", {
     attrs: {
       multiple: "",
       options: _vm.attributes.erp_files,
@@ -177904,7 +177969,7 @@ var render = function render() {
     staticClass: "col-sm-9 input-col z-index-1"
   }, [_vm.showAttributes.bank.show ? _c("div", {
     staticClass: "form-group has-float-label"
-  }, [_vm.fields.report_type === "dad_transaction" ? _c("v-select", {
+  }, [_vm.fields.report_type === "dad_transaction" || _vm.fields.report_type === "import_vat_return" ? _c("v-select", {
     attrs: {
       options: _vm.attributes.erp_banks,
       label: "bank_name",
@@ -245619,14 +245684,14 @@ var render = function render() {
       }
     }, [_vm._v("SL.")]), _vm._v(" "), _c("th", {
       staticStyle: {
-        width: "30%"
+        width: "45%"
       },
       attrs: {
         scope: "col"
       }
     }, [_vm._v("Tex")]), _vm._v(" "), _c("th", {
       staticStyle: {
-        width: "30%"
+        width: "15%"
       },
       attrs: {
         scope: "col"
@@ -245816,14 +245881,14 @@ var render = function render() {
       }
     }, [_vm._v("SL.")]), _vm._v(" "), _c("th", {
       staticStyle: {
-        width: "30%"
+        width: "45%"
       },
       attrs: {
         scope: "col"
       }
     }, [_vm._v("Tex")]), _vm._v(" "), _c("th", {
       staticStyle: {
-        width: "30%"
+        width: "15%"
       },
       attrs: {
         scope: "col"
@@ -326219,7 +326284,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\r\n/* table,\r\nth,\r\ntr,\r\ntd {\r\n    border: 1px solid black;\r\n} */\n.empty-cell[data-v-05b00ea4] {\r\n    border: none;\r\n    background: white;\n}\n.total[data-v-05b00ea4] {\r\n    background: yellow;\n}\n.delivery_date[data-v-05b00ea4] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-05b00ea4] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-05b00ea4] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-05b00ea4] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-05b00ea4] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background: white;\n}\n#printArea table thead tr th[data-v-05b00ea4] {\r\n    border-bottom: none !important;\n}\n.custom-control[data-v-05b00ea4] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-05b00ea4] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-05b00ea4] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-05b00ea4] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-05b00ea4] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-05b00ea4] {\r\n        background: yellow;\n}\n.delivery_date[data-v-05b00ea4] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-05b00ea4] {\r\n        border: none;\n}\n}\n.text-block[data-v-05b00ea4] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-05b00ea4] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-05b00ea4] {\r\n    background: yellow;\n}\n.modal[data-v-05b00ea4] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-05b00ea4] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-05b00ea4] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.custom-table td[data-v-05b00ea4]{\r\n    white-space:nowrap;\n}\r\n", ""]);
+exports.push([module.i, "\n/* table,\nth,\ntr,\ntd {\n    border: 1px solid black;\n} */\n.empty-cell[data-v-05b00ea4] {\n    border: none;\n    background: white;\n}\n.total[data-v-05b00ea4] {\n    background: yellow;\n}\n.delivery_date[data-v-05b00ea4] {\n    width: 100px !important;\n}\n.custom-control-label[data-v-05b00ea4] {\n    min-width: 45px;\n}\n.report-section-fixed[data-v-05b00ea4] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-05b00ea4] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-05b00ea4] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background: white;\n}\n#printArea table thead tr th[data-v-05b00ea4] {\n    border-bottom: none !important;\n}\n.custom-control[data-v-05b00ea4] {\n    padding-top: 4px;\n}\n.table-warning[data-v-05b00ea4] {\n    background-color: #fff271;\n}\n.table-danger[data-v-05b00ea4] {\n    background-color: #ff7775;\n}\n.table-success[data-v-05b00ea4] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-05b00ea4] {\n        white-space: nowrap !important;\n        width: 80px !important;\n}\n.total[data-v-05b00ea4] {\n        background: yellow;\n}\n.delivery_date[data-v-05b00ea4] {\n        width: 100px !important;\n}\n.empty-cell[data-v-05b00ea4] {\n        border: none;\n}\n}\n.text-block[data-v-05b00ea4] {\n    white-space: nowrap;\n    width: 80px;\n}\n.text-block-extra[data-v-05b00ea4] {\n    width: 200px;\n}\n.bg-yellow[data-v-05b00ea4] {\n    background: yellow;\n}\n.modal[data-v-05b00ea4] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-05b00ea4] {\n    margin-bottom: 10px;\n    position: relative;\n    float: right;\n}\n.icon-input i[data-v-05b00ea4] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.custom-table td[data-v-05b00ea4]{\n    white-space:nowrap;\n}\n", ""]);
 
 // exports
 
@@ -327986,7 +328051,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.vs__search[data-v-ba59326a],\r\n.vs__search[data-v-ba59326a]:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.vs__search[data-v-ba59326a],\n.vs__search[data-v-ba59326a]:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 

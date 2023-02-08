@@ -70295,6 +70295,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       order_item.uom_id = null;
       order_item.invoice = null;
       order_item.remarks = null;
+      order_item.po_delivery_country = null;
       this.inputField.order.splice(index + 1, 0, order_item);
       this.inputField.order = JSON.parse(JSON.stringify(this.inputField.order));
     }

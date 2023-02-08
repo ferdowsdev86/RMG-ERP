@@ -75,7 +75,8 @@ class SalesContractController extends Controller
                 "st.stl_year",
                 "mb.br_name",
                 "b.agent_fob",
-                "m.created_by"
+                "m.created_by",
+                "m.order_type"
             )
             ->leftJoin(
                 "mr_order_bom_other_costing AS b",
@@ -141,6 +142,15 @@ class SalesContractController extends Controller
             ? $users[$q->created_by]
             : "";
 
+            if($q->order_type == 1){
+                $order_type = 'Bulk';
+            }else if($q->order_type == 2){
+                $order_type = 'FOC';
+            }else if ($q->order_type ==3){
+                $order_type = 'Combine';
+            }
+            $q->order_type_text = $order_type;
+            
             return $q;
         });
 
@@ -1020,7 +1030,7 @@ class SalesContractController extends Controller
     # Sales Store
     public function salesStore(Request $request)
     {
-        // dd($request->all());
+
         $validator = Validator::make($request->all(), [
             "buyer" => "required|max:11",
             "unit" => "required|max:11",
@@ -1180,6 +1190,8 @@ class SalesContractController extends Controller
                                             ? $request->order_value[$i]
                                             : 0,
                                     "cm_sales_contract_amend_id" => $last_id,
+                                    "order_type" => $request->orderType[$i],
+                                    
                                 ]);
                             } else {
                                 SalesContractOrder::insert([
@@ -1216,6 +1228,7 @@ class SalesContractController extends Controller
                                             ? $request->order_value[$i]
                                             : 0,
                                     "cm_sales_contract_amend_id" => $last_id,
+                                    "order_type" => $request->orderType[$i],
                                 ]);
                             }
 
@@ -1719,7 +1732,7 @@ class SalesContractController extends Controller
             ->get()
             ->groupBy("cm_sales_contract_amend_id");
 
-
+        dd($sales_order);
         $valeus["subject_id"] = $id;
         $valeus["subject_type"] = "sales_contract";
         $fileName = MrFile::files($valeus);

@@ -34066,6 +34066,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         key: "DAD Transaction",
         value: "dad_transaction"
       }, {
+        key: "Import VAT Return",
+        value: "import_vat_return"
+      }, {
         key: "LCAF",
         value: "lcaf"
       }, {
@@ -35076,6 +35079,67 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
             name: "delivery_date"
           }];
         }
+      }
+      if (this.fields.report_type === 'import_vat_return') {
+        this.availableColumn = [{
+          sl: 1,
+          name: "file_no"
+        }, {
+          sl: 2,
+          name: "bl_no"
+        }, {
+          sl: 3,
+          name: "bl_date"
+        }, {
+          sl: 4,
+          name: "buyer"
+        }, {
+          sl: 5,
+          name: "ship_mode"
+        }, {
+          sl: 6,
+          name: "ilc_number"
+        }, {
+          sl: 7,
+          name: "item"
+        }, {
+          sl: 8,
+          name: "fabric_qty"
+        }, {
+          sl: 9,
+          name: "invoice_no"
+        }, {
+          sl: 10,
+          name: "invoice_date"
+        }, {
+          sl: 11,
+          name: "value"
+        }, {
+          sl: 12,
+          name: "supplier_name"
+        }, {
+          sl: 13,
+          name: "company"
+        }, {
+          sl: 14,
+          name: "bank"
+        }, {
+          sl: 15,
+          name: "pkg"
+        }, {
+          sl: 16,
+          name: "assesment_date"
+        }, {
+          sl: 17,
+          name: "ben"
+        }, {
+          sl: 18,
+          name: "bed"
+        }, {
+          sl: 19,
+          name: "hs_code"
+        }];
+        this.fields.columns = this.availableColumn;
       }
     },
     setFromDate: function setFromDate() {
@@ -172163,7 +172227,7 @@ var render = function render() {
     staticClass: "col-sm-9 input-col z-index-2"
   }, [_vm.showAttributes.file_no.show ? _c("div", {
     staticClass: "form-group has-float-label"
-  }, [_vm.fields.report_type === "dad_transaction" ? _c("v-select", {
+  }, [_vm.fields.report_type === "dad_transaction" || _vm.fields.report_type === "import_vat_return" ? _c("v-select", {
     attrs: {
       multiple: "",
       options: _vm.attributes.erp_files,
@@ -172246,7 +172310,7 @@ var render = function render() {
     return _c("tr", {
       key: index
     }, [_c("td", [_vm._v(_vm._s(btb_item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_status))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_date))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(btb_item.lc_currency) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.previous_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.total_amend_amount))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.sup_name))])]);
-  })], 2)])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type !== "certificate_of_origin" && _vm.fields.report_type !== "chiles_certificate_of_origin" && _vm.fields.report_type !== "lc" && _vm.fields.report_type !== "lcaf" && _vm.fields.report_type !== "GSP" && _vm.fields.report_type !== "B255E" && _vm.fields.report_type !== "manufacturers_decleration" && _vm.fields.report_type !== "ldc" && _vm.fields.report_type !== "btb_certificate" && _vm.fields.report_type !== "Shipping_Guarantee_Submission" && _vm.fields.report_type !== "budgeting_and_forcasting" ? _c("div", {
+  })], 2)])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type !== "certificate_of_origin" && _vm.fields.report_type !== "chiles_certificate_of_origin" && _vm.fields.report_type !== "lc" && _vm.fields.report_type !== "lcaf" && _vm.fields.report_type !== "GSP" && _vm.fields.report_type !== "B255E" && _vm.fields.report_type !== "manufacturers_decleration" && _vm.fields.report_type !== "ldc" && _vm.fields.report_type !== "btb_certificate" && _vm.fields.report_type !== "Shipping_Guarantee_Submission" && _vm.fields.report_type !== "budgeting_and_forcasting" && _vm.fields.report_type !== "import_vat_return" ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-3"
@@ -172267,7 +172331,7 @@ var render = function render() {
     staticClass: "col-sm-9 input-col z-index-1"
   }, [_vm.showAttributes.bank.show ? _c("div", {
     staticClass: "form-group has-float-label"
-  }, [_vm.fields.report_type === "dad_transaction" ? _c("v-select", {
+  }, [_vm.fields.report_type === "dad_transaction" || _vm.fields.report_type === "import_vat_return" ? _c("v-select", {
     attrs: {
       options: _vm.attributes.erp_banks,
       label: "bank_name",
@@ -238672,14 +238736,14 @@ var render = function render() {
       }
     }, [_vm._v("SL.")]), _vm._v(" "), _c("th", {
       staticStyle: {
-        width: "30%"
+        width: "45%"
       },
       attrs: {
         scope: "col"
       }
     }, [_vm._v("Tex")]), _vm._v(" "), _c("th", {
       staticStyle: {
-        width: "30%"
+        width: "15%"
       },
       attrs: {
         scope: "col"
@@ -238868,14 +238932,14 @@ var render = function render() {
       }
     }, [_vm._v("SL.")]), _vm._v(" "), _c("th", {
       staticStyle: {
-        width: "30%"
+        width: "45%"
       },
       attrs: {
         scope: "col"
       }
     }, [_vm._v("Tex")]), _vm._v(" "), _c("th", {
       staticStyle: {
-        width: "30%"
+        width: "15%"
       },
       attrs: {
         scope: "col"

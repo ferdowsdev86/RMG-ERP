@@ -12,7 +12,7 @@ class TestController extends Controller
 {
     public function check()
     {
-        // return $this->sellingFObUpdate();
+        // return $this->piDetails();
         // return $this->orderPoQtyCheck();
         // $this->update_bom_id_booking();
         // $data = $this->garment_qty_update();
@@ -314,5 +314,64 @@ class TestController extends Controller
         }
         return 'success';
             
+    }
+
+    public function piDetails()
+    {
+        $color = material_color_by_id();
+        $supplier = supplier_by_id();
+        $item = item_by_id();
+        // dd($item);
+        $getPI = DB::table('cm_pi_details as d')
+            ->select('d.pi_id', 'm.pi_no', 'm.pi_date', 'm.mr_supplier_sup_id', 'd.order_id', 'd.mr_cat_item_id', 'd.clr_id', 'd.size', 'd.pi_qty', 'd.pi_value', 'bom.uom', 'o.order_code', 'd.garments_qty')
+            ->leftJoin('cm_pi_master as m', 'd.pi_id', 'm.id')
+            ->leftJoin('mr_order_bom_costing_booking as bom', 'd.mr_order_bom_costing_booking_id', 'bom.id')
+            ->leftJoin('mr_order_entry as o', 'd.order_id', 'o.order_id')
+            ->where('d.pi_qty', '>', 0)
+            ->whereNotNull('d.mr_cat_item_id')
+            ->get();
+        $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+            ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+            ->orderBy('a.amend_no', 'desc')
+            ->get();
+        $sales_contact_amend = collect($sales_contact_amend)
+            ->groupBy('cm_sales_contract_id', true)
+            ->map(function ($q) {
+                return $q->pluck('id')->first();
+            });
+
+        $file_info = DB::table('cm_file')->get()->pluck('file_no', 'id');
+
+        $sales_contact_info = DB::table('cm_sales_contract_order as a')
+            ->leftJoin('cm_sales_contract as c', 'a.cm_sales_contract_id', 'c.id')
+            ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
+            ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+            ->get();
+        $sales_contract = collect($sales_contact_info)
+            ->groupBy('mr_order_entry_order_id', true)
+            ->map(function ($q) use ($file_info) {
+                $p = $q->first();
+                $p->file_no = isset($file_info[$p->file_no_id]) ? $file_info[$p->file_no_id] : '';
+                return $p;
+            });
+
+        $data = [];
+        foreach ($getPI as $key => $value) {
+            $data[] = array(
+                'PI NO' => $value->pi_no,
+                'Supplier' => $supplier[$value->mr_supplier_sup_id]->sup_name,
+                'PI Date' => $value->pi_date,
+                'Sales Contract' => isset($sales_contract[$value->order_id]->lc_contract_no) ? $sales_contract[$value->order_id]->lc_contract_no : '',
+                'File No' => isset($sales_contract[$value->order_id]->file_no) ? $sales_contract[$value->order_id]->file_no : '',
+                'Order Code' => $value->order_code,
+                'Item Name' => $item[$value->mr_cat_item_id]->item_name,
+                'PI Qty' => $value->pi_qty,
+                'PI value' => $value->pi_value,
+                'Garments Qty' => $value->garments_qty,
+            );
+            
+        }
+        // dd($data);
+        return (new FastExcel(collect($data)))->download('PI details.xlsx');
     }
 }

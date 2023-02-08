@@ -879,7 +879,7 @@ export default {
             reportWiseColumn: [],
             getType: [
                 {
-                    key: "Budgeting And Forcasting",
+                    key: "Budgeting And Forecasting",
                     value: "budgeting_and_forcasting",
                 },
                 {

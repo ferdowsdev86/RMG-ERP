@@ -27,7 +27,7 @@ class StockController extends Controller
             $q->rack_name = $rack[$q->rack_id]->rack_name??'';
             return $q;
         });
-        
+
         $stock_data['regular'] = $getSotck;
         $stock_data['low'] = collect($getSotck)->where('total_qty','<',10)->values();
         return view('store.stock.list',compact('stock_data'));

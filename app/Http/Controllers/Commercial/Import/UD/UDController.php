@@ -178,7 +178,7 @@ class UDController extends Controller
     public function edit($id)
     {
 
-        $data = [];
+        $data = $this->ud_data($id);
         return view('commercial.import.ud.amend', compact('data'));
     }
 
@@ -190,14 +190,39 @@ class UDController extends Controller
         ->where('um.id',$id)
         ->first();
 
-        $ud_amend = DB::table('mbmcomm.ud_amend')->where('ud_master_id',$id)->orderBy('amend_no','asc')->get();
-
-        $ud_amend_pi = DB::table('mbmcomm.ud_amend_pi as uap')
+        $ud_amend_pi = collect(DB::table('mbmcomm.ud_amend_pi as uap')
         ->leftJoin('mbmcomm.btb_master as btb','uap.btb_master_id','btb.id')
-        ->leftJoin('mbmcomm.imp_master as imp','uap.import_master_id','imp.id')
-        ->leftJoin('cm_pi_master as pm','uap.cm_pi_master_id','pm.id')
+        ->leftJoin('mbmcomm.import_master as imp','uap.import_master_id','imp.id')
+        ->leftJoin('cm_pi_master as pi','uap.cm_pi_master_id','pi.id')
+        ->leftJoin('mr_cat_item AS i', 'uap.mr_cat_item_id', 'i.id')
+        ->leftJoin('uom AS um', 'uap.imp_uom_id', 'um.id')
+        ->select('uap.*','btb.lc_number','imp.transp_doc_no1 as bl_no',
+        'um.measurement_short_name as uom_name','pi.pi_no','i.item_name',DB::raw("CASE WHEN uap.mr_cat_item_mcat_id = '1' THEN 'Fabric'
+         ELSE 'Accessories' END AS category"))
         ->where('uap.ud_master_id',$id)
-        ->get();
+        ->get())->groupBy('ud_amend_id');
+
+        $ud_amend_foc = collect(DB::table('mbmcomm.ud_amend_foc as a')
+        ->leftJoin('mbmcomm.import_foc as b', 'a.import_foc_id', 'b.id')
+        ->leftJoin('mr_cat_item as e', 'a.mr_cat_item_id', 'e.id')
+        ->select('a.*','b.invoice_no','e.item_name', DB::raw("CASE WHEN a.mr_cat_item_mcat_id = '1' THEN 'Fabric' ELSE 'Accessories' END AS category"))
+        ->where('a.ud_master_id',$id)
+        ->get())->groupBy('ud_amend_id');
+
+        $ud_master->amends = collect(DB::table('mbmcomm.ud_amend')->where('ud_master_id',$id)->orderBy('amend_no','asc')->get())->map(function($q) use ($ud_amend_pi,$ud_amend_foc){
+            return (object)[
+                'id' => $q->id,
+                'amend_no' => $q->amend_no,
+                'summary' => json_decode($q->summary),
+                'pi_items' => isset($ud_amend_pi[$q->id]) ? $ud_amend_pi[$q->id] : [],
+                'lc_id' => isset($ud_amend_pi[$q->id]) ? collect($ud_amend_pi[$q->id])->pluck('btb_master_id')->unique()->all() : [],
+                'foc_items' => isset($ud_amend_foc[$q->id]) ? $ud_amend_foc[$q->id] : [],
+                'foc_id' => isset($ud_amend_foc[$q->id]) ? collect($ud_amend_foc[$q->id])->pluck('import_foc_id')->unique()->all() : [],
+            ];
+        })->values();
+
+        return $ud_master;
+
     }
 
     /**
@@ -354,6 +379,8 @@ class UDController extends Controller
             $file_id = $request->file_id;
             $btb_master_ids = $request->lc;
 
+
+
             $sales_contracts_ammends =  collect(DB::table('cm_sales_contract_amend as a')
             ->leftJoin('cm_sales_contract as sc','a.cm_sales_contract_id','sc.id')
             ->where('sc.file_no_id',$file_id)
@@ -432,7 +459,29 @@ class UDController extends Controller
                 return null;
             })->filter()->values();
 
+
+
             $pi_data = $pi_data->merge($consignment_manual_pi)->sortBy('btb_master_id');
+
+            if($request->has('amend_id'))
+            {
+                if(!empty($request->amend_id))
+                {
+                    $ud_amend_pi = DB::table('mbmcomm.ud_amend_pi as uap')
+                    ->leftJoin('mbmcomm.btb_master as btb','uap.btb_master_id','btb.id')
+                    ->leftJoin('mbmcomm.import_master as imp','uap.import_master_id','imp.id')
+                    ->leftJoin('cm_pi_master as pi','uap.cm_pi_master_id','pi.id')
+                    ->leftJoin('mr_cat_item AS i', 'uap.mr_cat_item_id', 'i.id')
+                    ->leftJoin('uom AS um', 'uap.imp_uom_id', 'um.id')
+                    ->select('uap.*','btb.lc_number','imp.transp_doc_no1 as bl_no',
+                    'um.measurement_short_name as uom_name','pi.pi_no','i.item_name',
+                    DB::raw("CASE WHEN uap.mr_cat_item_mcat_id = '1' THEN 'Fabric'
+                    ELSE 'Accessories' END AS category"))
+                    ->where('uap.ud_amend_id',$request->amend_id)
+                    ->get();
+                    $pi_data = $pi_data->merge($ud_amend_pi)->sortBy('btb_master_id');
+                }
+            }
             if(collect($pi_data)->count() > 0)
             {
                 $data['type'] = 'success';
@@ -449,7 +498,14 @@ class UDController extends Controller
     {
         $ud_data  = collect([]);
         $ud_data  = $ud_data->merge($request->pi_data);
-        $ud_data = $ud_data->merge($request->foc_data);
+        if(collect($request->foc_data)->count() > 0)
+        {
+            $ud_data = $ud_data->merge(collect($request->foc_data)->map(function($q){
+                $q->imp_value = 0;
+                return $q;
+            }));
+        }
+
 
         $data = collect($ud_data)->groupBy('category')->map(function($q,$key){
                 $cat = new stdClass;
@@ -1006,10 +1062,11 @@ class UDController extends Controller
         }
     }
 
-    public function focChildInfo($foc_id)
+    public function focChildInfo(Request $request)
     {
         $data['type'] = 'error';
         try {
+            $foc_id = $request->foc_id;
             $foc_child_info = DB::table('mbmcomm.import_foc_booking as a')
                 ->leftJoin('mbmcomm.import_foc as b', 'a.import_foc_id', 'b.id')
                 ->leftJoin('cm_sales_contract as d', 'b.sales_contract_id', 'd.id')
@@ -1037,17 +1094,21 @@ class UDController extends Controller
                 )
                 ->where('a.import_foc_id', $foc_id)
                 ->get();
-
-
-
-            // $sales_contract = SalesContractAmend::whereIn('cm_sales_contract_id', $foc_child_info->pluck('sales_contract_id')->toArray())->orderBy('id', 'DESC')->get();
-
+            if($request->has('amend_id'))
+            {
+                if(!empty($request->amend_id))
+                {
+                    $ud_amend_foc = DB::table('mbmcomm.ud_amend_foc as a')
+                    ->leftJoin('mbmcomm.import_foc as b', 'a.import_foc_id', 'b.id')
+                    ->leftJoin('mr_cat_item as e', 'a.mr_cat_item_id', 'e.id')
+                    ->select('a.*','b.invoice_no','e.item_name',
+                    DB::raw("CASE WHEN a.mr_cat_item_mcat_id = '1' THEN 'Fabric' ELSE 'Accessories' END AS category"))
+                    ->where('a.ud_amend_id',$request->amend_id)
+                    ->get();
+                }
+                $foc_child_info = $foc_child_info->merge($ud_amend_foc);
+            }
             $data['foc_child_info'] =  $foc_child_info;
-            // collect($foc_child_info)->map(function ($q) use ($sales_contract) {
-            //     $amend_info =  $sales_contract->where('cm_sales_contract_id', $q->sales_contract_id)->first();
-            //     $q->contact_value = $amend_info['contract_value'];
-            //     return $q;
-            // });
 
             $data['type'] = 'success';
             return $data;

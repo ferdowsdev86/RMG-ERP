@@ -177,7 +177,27 @@ class UDController extends Controller
      */
     public function edit($id)
     {
-        //
+
+        $data = [];
+        return view('commercial.import.ud.amend', compact('data'));
+    }
+
+    private function ud_data($id)
+    {
+        $ud_master = DB::table('mbmcomm.ud_master as um')
+        ->leftJoin('cm_file as f','um.file_id','f.id')
+        ->select('um.*','f.file_no')
+        ->where('um.id',$id)
+        ->first();
+
+        $ud_amend = DB::table('mbmcomm.ud_amend')->where('ud_master_id',$id)->orderBy('amend_no','asc')->get();
+
+        $ud_amend_pi = DB::table('mbmcomm.ud_amend_pi as uap')
+        ->leftJoin('mbmcomm.btb_master as btb','uap.btb_master_id','btb.id')
+        ->leftJoin('mbmcomm.imp_master as imp','uap.import_master_id','imp.id')
+        ->leftJoin('cm_pi_master as pm','uap.cm_pi_master_id','pm.id')
+        ->where('uap.ud_master_id',$id)
+        ->get();
     }
 
     /**

@@ -49,7 +49,11 @@ class FocController extends Controller
         $data['uoms'] = DB::table("uom")->select('id', 'measurement_short_name as uom_name')->get();
         $data['current_date'] = date('Y-m-d');
         $data['vesselList'] = DB::table('mbmcomm.setup_vessel_name')->get();
-        $data['portList'] = Port::select('port_name', 'id')->get();
+        $data['portList'] = Port::with('country')->get();
+        collect($data['portList'])->map(function ($q) {
+            $q->port_name = $q->port_name . '-' . $q->country->cnt_name;
+            return $q;
+        });
         return view('commercial/import/foc/index', compact('data'));
     }
 
@@ -144,7 +148,11 @@ class FocController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            // dd($request->validated());
+            if (ImportFoc::where('invoice_no', $request->validated()['invoice_no'])->exists()) {
+                $data['errors'] = ['invoice_no' => ["This invoice number has already been used!"]];
+                $data['type'] = 'error';
+                return $data;
+            }
             $collection = collect($request->validated())->merge(['created_by' => auth()->user()->id, 'created_at' => date('Y-m-d H:i:s')])->all();
             if ($collection['item_id'] == "3") {
                 $collection['item_id'] = "1,2";
@@ -280,6 +288,11 @@ class FocController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+            if (ImportFoc::where('id', '!=', $request->id)->where('invoice_no', $request->validated()['invoice_no'])->exists()) {
+                $data['errors'] = ['invoice_no' => ["This invoice number has already been used!"]];
+                $data['type'] = 'error';
+                return $data;
+            }
             $collection = collect($request->validated())->merge(['updated_by' => auth()->user()->id, 'updated_at' => date('Y-m-d H:i:s')])->all();
             if ($collection['item_id'] == "3") {
                 $collection['item_id'] = "1,2";

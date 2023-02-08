@@ -263,6 +263,10 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('anti-mold-bags-statement/{id}', 'ExportEntry\ExportEntryController@anti_mold_bags_statement');
         Route::get('statement-of-acceptance/{id}', 'ExportEntry\ExportEntryController@statement_of_acceptance');
 
+    //export-entry datatable
+    Route::get('list-data-get', 'ExportEntry\ExportEntryController@listDataGet');
+    Route::get('list-data-report', 'ExportEntry\ExportEntryController@entryExportList');
+    
     });
 
     // Route::resource('export-document', 'ExportDocument\ExportDocumentController');

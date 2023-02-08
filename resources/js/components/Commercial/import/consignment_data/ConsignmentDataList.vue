@@ -7,7 +7,7 @@
                 <div>
                     <div class="row">
                         <div class="col-md-12 px-1">
-                            <a class="btn btn-primary btn-sm float-right" :href="`entry`" >
+                            <a class="btn btn-primary btn-sm float-right" :href="`entry`" style="position: absolute; right: 10px; top: -60px;" >
                                 <i class="las la-plus-circle"></i> Add New
                             </a>
                         </div>

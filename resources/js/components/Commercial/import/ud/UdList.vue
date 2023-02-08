@@ -57,22 +57,22 @@
                                                     style=" position: absolute;  will-change: transform; top: -15px; left: 0px; transform: translate3d( -150px, -52px, 0px  ); ">
                                                     <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        :href="'/commercial/import/ud/amendment/view/' + item.id">
+                                                        :href="'/commercial/import/ud/' + item.id">
                                                         <i class="ace-icon fa fa-eye bigger-120"></i>
                                                         <span class="text-black">View</span>
                                                     </a>
                                                     <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        :href="'/commercial/import/ud/amendment/' + item.id">
+                                                        :href="'/commercial/import/ud/edit/' + item.id">
                                                         <i class="ace-icon fa fa-pencil bigger-120"></i>
                                                         <span class="text-black">Edit</span>
                                                     </a>
-                                                    <a class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    <!-- <a class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         :href="'/commercial/import/ud/amendment/delete/' + item.id"><i
                                                             class="
                                                         fa fa-trash text-danger"></i>
                                                         <span class="text-black">Delete</span>
-                                                    </a>
+                                                    </a> -->
                                                 </div>
                                             </div>
                                         </template>

@@ -26739,6 +26739,20 @@ __webpack_require__.r(__webpack_exports__);
       })["catch"](function (err) {
         console.log(err);
       });
+    },
+    dueDate: function dueDate() {
+      if (this.fields.acceptance_date && this.fields.days) {
+        this.fields.due_date = moment(this.fields.acceptance_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD');
+        this.supplierDueDate();
+      } else {
+        this.fields.due_date = '';
+        this.fields.supplier_due_date = '';
+      }
+    },
+    supplierDueDate: function supplierDueDate() {
+      if (this.fields.due_date) {
+        this.fields.supplier_due_date = moment(this.fields.acceptance_date).add(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD'); // this.fields.supplier_due_date = moment(this.fields.due_date).subtract(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
+      }
     }
   }
 });
@@ -27095,7 +27109,6 @@ __webpack_require__.r(__webpack_exports__);
     },
     dueDate: function dueDate() {
       if (this.fields.acceptance_date && this.fields.days) {
-        console.log(moment__WEBPACK_IMPORTED_MODULE_0___default()(this.fields.acceptance_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD'));
         this.fields.due_date = moment__WEBPACK_IMPORTED_MODULE_0___default()(this.fields.acceptance_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD');
         this.supplierDueDate();
       } else {
@@ -27104,8 +27117,8 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     supplierDueDate: function supplierDueDate() {
-      if (this.fields.due_date && this.fields.mix_period) {
-        this.fields.supplier_due_date = moment__WEBPACK_IMPORTED_MODULE_0___default()(this.fields.due_date).subtract(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
+      if (this.fields.due_date) {
+        this.fields.supplier_due_date = moment__WEBPACK_IMPORTED_MODULE_0___default()(this.fields.acceptance_date).add(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD'); // this.fields.supplier_due_date = moment(this.fields.due_date).subtract(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
       }
     },
     checkAll: function checkAll() {
@@ -146290,6 +146303,7 @@ var render = function render() {
       value: _vm.fields.acceptance_date
     },
     on: {
+      change: _vm.dueDate,
       input: function input($event) {
         if ($event.target.composing) return;
 
@@ -173845,7 +173859,7 @@ var render = function render() {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           attrs: {
             type: "button",
-            href: "/commercial/import/ud/amendment/view/" + item.id
+            href: "/commercial/import/ud/" + item.id
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-eye bigger-120"
@@ -173855,22 +173869,13 @@ var render = function render() {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           attrs: {
             type: "button",
-            href: "/commercial/import/ud/amendment/" + item.id
+            href: "/commercial/import/ud/edit/" + item.id
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-pencil bigger-120"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("Edit")])]), _vm._v(" "), _c("a", {
-          staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-          attrs: {
-            href: "/commercial/import/ud/amendment/delete/" + item.id
-          }
-        }, [_c("i", {
-          staticClass: "fa fa-trash text-danger"
-        }), _vm._v(" "), _c("span", {
-          staticClass: "text-black"
-        }, [_vm._v("Delete")])])])])];
+        }, [_vm._v("Edit")])])])])];
       }
     }])
   })], 1)])], 1)], 1)], 1)], 1)]), _vm._v(" "), _vm.CreateUdModal ? _c("CreateUdModal", {
@@ -325367,7 +325372,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-a670b9be] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-a670b9be] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-a670b9be] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-a670b9be] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.form-control[data-v-a670b9be]{\r\n    height: 35px !important;\n}\n.form-group label[data-v-a670b9be]{\r\n    color:black !important;\n}\n.vs__search[data-v-a670b9be]{\r\n    height: 20px !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-a670b9be] {\n  position: -webkit-sticky;\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n.modal-header[data-v-a670b9be] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-a670b9be] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-a670b9be] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.form-control[data-v-a670b9be]{\n    height: 35px !important;\n}\n.form-group label[data-v-a670b9be]{\n    color:black !important;\n}\n.vs__search[data-v-a670b9be]{\n    height: 20px !important;\n}\n", ""]);
 
 // exports
 

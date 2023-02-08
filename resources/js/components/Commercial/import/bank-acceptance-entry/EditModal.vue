@@ -48,7 +48,7 @@
                                         <small v-if="errors.bill_ex_rec_date" class="text-danger">{{ errors.bill_ex_rec_date[0] }}</small>
                                     </div>
                                 </div>
-                            
+
                                 <div class="col-md-2 col-sm-3">
                                     <div class="form-group has-float-label ">
                                         <label for="discre_date" >Discre. Date</label>
@@ -56,7 +56,7 @@
                                         <small v-if="errors.discre_date" class="text-danger">{{ errors.discre_date[0] }}</small>
                                     </div>
                                 </div>
-                            
+
                                 <div class="col-md-2 col-sm-3">
                                     <div class="form-group has-float-label ">
                                         <label for="discre_acp_date" >Discre. Acpt. Date</label>
@@ -64,15 +64,15 @@
                                         <small v-if="errors.discre_acp_date" class="text-danger">{{ errors.discre_acp_date[0] }}</small>
                                     </div>
                                 </div>
-                            
+
                                 <div class="col-md-2 col-sm-3">
                                     <div class="form-group has-float-label ">
                                         <label for="acceptance_date" >Acceptance Date</label>
-                                        <input type="date" id="acceptance_date" class="form-control" v-model="fields.acceptance_date" autocomplete="off" />
+                                        <input type="date" id="acceptance_date" class="form-control" @change="dueDate" v-model="fields.acceptance_date" autocomplete="off" />
                                         <small v-if="errors.acceptance_date" class="text-danger">{{ errors.acceptance_date[0] }}</small>
                                     </div>
                                 </div>
-                            
+
                                 <div class="col-md-2 col-sm-3">
                                     <div class="form-group has-float-label ">
                                         <label for="negotiation_date" >Negotitation Date</label>
@@ -80,7 +80,7 @@
                                         <small v-if="errors.negotiation_date" class="text-danger">{{ errors.negotiation_date[0] }}</small>
                                     </div>
                                 </div>
-                            
+
                                 <div class="col-md-2 col-sm-3">
                                     <div class="form-group has-float-label ">
                                         <label for="days" >Days</label>
@@ -88,7 +88,7 @@
                                         <small v-if="errors.days" class="text-danger">{{ errors.days[0] }}</small>
                                     </div>
                                 </div>
-                            
+
                                 <div class="col-md-2 col-sm-3">
                                     <div class="form-group has-float-label ">
                                         <label for="due_date" >Due Date</label>
@@ -103,7 +103,7 @@
                                         <small v-if="errors.supplier_due_date" class="text-danger">{{ errors.supplier_due_date[0] }}</small>
                                     </div>
                                 </div>
-                            
+
                                 <div class="col-md-2 col-sm-3">
                                     <div class="form-group has-float-label ">
                                         <label for="exchange_rate" >Exchange Rate</label>
@@ -118,7 +118,7 @@
                                         <small v-if="errors.bank_bill_no" class="text-danger">{{ errors.bank_bill_no[0] }}</small>
                                     </div>
                                 </div>
-                                
+
                                 <div class="col-md-2 col-sm-3">
                                     <div class="form-group has-float-label ">
                                         <label for="acceptance_comm" >Acceptance Comm</label>
@@ -144,7 +144,7 @@
                                         <small v-if="errors.libor_rate_present" class="text-danger">{{ errors.libor_rate_present[0] }}</small>
                                     </div>
                                 </div>
-                            
+
                                 <div class="col-md-2 col-sm-3">
                                     <div class="form-group has-float-label ">
                                         <label for="libor_rate" >Libor Rate</label>
@@ -201,7 +201,7 @@ export default {
     },
     created(){
         this.fields = this.item;
-        console.log(this.item);    
+        console.log(this.item);
     },
     methods:{
         update(){
@@ -209,7 +209,7 @@ export default {
             .then(res => {
                 if(res.data.status === true)
                 {
-                    
+
                     $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
                     this.$emit('update',res.data);
                 }else{
@@ -220,8 +220,27 @@ export default {
                 console.log(err);
             });
         },
+        dueDate()
+        {
+            if(this.fields.acceptance_date && this.fields.days)
+            {
+                this.fields.due_date = moment(this.fields.acceptance_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD');
+                this.supplierDueDate();
+            }else{
+                this.fields.due_date ='';
+                this.fields.supplier_due_date ='';
+            }
+        },
+        supplierDueDate()
+        {
+            if(this.fields.due_date)
+            {
+                this.fields.supplier_due_date = moment(this.fields.acceptance_date).add(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
+                // this.fields.supplier_due_date = moment(this.fields.due_date).subtract(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
+            }
+        },
     }
-    
+
 }
 </script>
 

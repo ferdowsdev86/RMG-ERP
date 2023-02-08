@@ -436,7 +436,7 @@
                                             <td class="text-center">{{item.article}}</td>
                                             <td class="text-center">{{item.cnt_name}}</td>
                                             <td class="text-center">{{item.season_code }}</td>
-                                            <td class="text-center"></td>
+                                            <td class="text-center">{{ item.rfid_requirement }}</td>
                                             <td class="text-center">{{item.lc_contract_no}}</td>
                                             <td class="text-center">{{item.file_no}}</td>
                                             <td class="text-center">{{item.ship_mode }}</td>

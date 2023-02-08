@@ -22,7 +22,7 @@
                                         <a target="_blank" class="btn btn-sm btn-danger hidden-print text-white" id="pdf" data-toggle="tooltip" data-placement="top" title="" @click="printReport" data-original-title="PDF Download">
                                             <i class="fa fa-file-pdf-o"></i>
                                         </a>
-                                       
+
                                     </v-card-title>
                                 </div>
 
@@ -56,7 +56,7 @@
                                                     <td >{{data.order_code}}</td>
                                                     <td >{{data.item_name}}</td>
                                                     <td >{{data.qty}}</td>
-                                                  
+
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -130,7 +130,7 @@
                                             {{ tableData.indexOf(item) +1 }}
                                         </template>
                                         <!-- <template #item.qty="{ item }">
-                                                       
+
                                                     </template> -->
                                         <template v-slot:item.qty="{ item }">
                                             <a class="btn btn-xs btn-link" @click="itemListViewMethod(item, tableData.indexOf(item))">{{item.qty}}</a>
@@ -152,10 +152,211 @@
             </div>
             <!-- edit modal -->
             <v-row justify="center">
-                <v-dialog v-model="itemListView" persistent max-width="600px">
+                <v-dialog v-if="itemModalZipper" v-model="itemModalZipper" persistent max-width="600px">
                     <v-card>
-                        <v-card-title class="modal-card-title">
+                        <v-card-title class="modal-card-title d-flex justify-content-between">
                             <h6 class="font-weight-bold modal-h4 text-center">Bin List</h6>
+                            <span class="btn btn-link" @click="closeZipperModal()"><i class="las la-times"></i></span>
+                        </v-card-title>
+
+                        <v-card-text class="card-padding">
+                            <v-container>
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="row" id="address">
+                                            <div class="col-sm-12">
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <table class="table table-bordered table-sm text-center">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th scope="col" style="background-color: #e5faff;">Sl.</th>
+                                                                    <th scope="col" style="background-color: #e5faff;">Warehouse</th>
+                                                                    <th scope="col" style="background-color: #e5faff;">Bin No</th>
+                                                                    <th scope="col" style="background-color: #e5faff;">Color</th>
+                                                                    <th scope="col" style="background-color: #e5faff;">Measurement</th>
+                                                                    <th scope="col" style="background-color: #e5faff;">Qty</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr v-for="(item,i) in binList" :key="i">
+                                                                    <td>{{i=i+1}}</td>
+                                                                    <td>{{item.warehouse_name !=null ? item.warehouse_name:''}}</td>
+                                                                    <td>{{item.bin_name !=null ? item.bin_name:''}}</td>
+                                                                    <td>{{item.clr_name !=null ? item.clr_name:''}}</td>
+                                                                    <td>{{item.size_length !=null ? item.size_length:''}}</td>
+                                                                    <td>{{item.remaining_qty !=null ? item.remaining_qty:''}}</td>
+                                                                </tr>
+                                                                <tr v-if="binList != 0">
+                                                                    <td colspan="5"><b>Total</b></td>
+                                                                    <td>{{total !=null ? total:''}}</td>
+                                                                </tr>
+                                                                <tr v-if="binList == 0">
+                                                                    <td colspan="6">No Record Found</td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </v-container>
+                        </v-card-text>
+                        <v-card-actions>
+                            <v-spacer></v-spacer>
+                            <!-- <v-btn color="blue darken-1" text @click="update()">
+                                            Update
+                                        </v-btn> -->
+                            <v-btn color="blue darken-1" text @click="closeZipperModal()">
+                                Close
+                            </v-btn>
+                        </v-card-actions>
+                    </v-card>
+                </v-dialog>
+
+                <v-dialog v-else-if="itemModalFabric" v-model="itemModalFabric" persistent max-width="700px">
+                    <v-card>
+                        <v-card-title class="modal-card-title d-flex justify-content-between">
+                            <h6 class="font-weight-bold modal-h4 text-center">Bin List</h6>
+                            <span class="btn btn-link" @click="closeFabricModal()"><i class="las la-times"></i></span>
+                        </v-card-title>
+
+                        <v-card-text class="card-padding">
+                            <v-container>
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="row" id="address">
+                                            <div class="col-sm-12">
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <table class="table table-bordered table-sm text-center" style="white-space: nowrap">
+                                                            <thead>
+                                                            <tr>
+                                                                <th scope="col" style="background-color: #e5faff;">Sl.</th>
+                                                                <th scope="col" style="background-color: #e5faff;">Warehouse</th>
+                                                                <th scope="col" style="background-color: #e5faff;">Bin No</th>
+                                                                <th scope="col" style="background-color: #e5faff;">Color</th>
+                                                                <th scope="col" style="background-color: #e5faff;">Factory Roll No</th>
+                                                                <th scope="col" style="background-color: #e5faff;">Supplier Roll No</th>
+                                                                <th scope="col" style="background-color: #e5faff;">Qty</th>
+                                                            </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                            <tr v-for="(item,i) in binList" :key="i">
+                                                                <td>{{i=i+1}}</td>
+                                                                <td>{{item.warehouse_name !=null ? item.warehouse_name:''}}</td>
+                                                                <td>{{item.bin_name !=null ? item.bin_name:''}}</td>
+                                                                <td>{{item.clr_name !=null ? item.clr_name:''}}</td>
+                                                                <td>{{item.roll !=null ? item.roll:''}}</td>
+                                                                <td>{{ item.sup_roll_no != null ? item.sup_roll_no : '' }}</td>
+                                                                <td>{{item.remaining_qty !=null ? item.remaining_qty:''}}</td>
+                                                            </tr>
+                                                            <tr v-if="binList != 0">
+                                                                <td colspan="6"><b>Total</b></td>
+                                                                <td>{{total !=null ? total:''}}</td>
+                                                            </tr>
+                                                            <tr v-if="binList == 0">
+                                                                <td colspan="7">No Record Found</td>
+                                                            </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </v-container>
+                        </v-card-text>
+                        <v-card-actions>
+                            <v-spacer></v-spacer>
+                            <!-- <v-btn color="blue darken-1" text @click="update()">
+                                            Update
+                                        </v-btn> -->
+                            <v-btn color="blue darken-1" text @click="closeFabricModal()">
+                                Close
+                            </v-btn>
+                        </v-card-actions>
+                    </v-card>
+                </v-dialog>
+
+                <v-dialog v-else-if="itemModalThread" v-model="itemModalThread" persistent max-width="600px">
+                    <v-card>
+                        <v-card-title class="modal-card-title d-flex justify-content-between">
+                            <h6 class="font-weight-bold modal-h4 text-center">Bin List</h6>
+                            <span class="btn btn-link" @click="closeThreadModal()"><i class="las la-times"></i></span>
+                        </v-card-title>
+
+                        <v-card-text class="card-padding">
+                            <v-container>
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="row" id="address">
+                                            <div class="col-sm-12">
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <table class="table table-bordered table-sm text-center" style="white-space: nowrap">
+                                                            <thead>
+                                                            <tr>
+                                                                <th scope="col" style="background-color: #e5faff;">Sl.</th>
+                                                                <th scope="col" style="background-color: #e5faff;">Warehouse</th>
+                                                                <th scope="col" style="background-color: #e5faff;">Bin No</th>
+                                                                <th scope="col" style="background-color: #e5faff;">Color</th>
+                                                                <th scope="col" style="background-color: #e5faff;">Shade</th>
+                                                                <th scope="col" style="background-color: #e5faff;">Tex</th>
+                                                                <th scope="col" style="background-color: #e5faff;">Qty</th>
+                                                            </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                            <tr v-for="(item,i) in binList" :key="i">
+                                                                <td>{{i=i+1}}</td>
+                                                                <td>{{item.warehouse_name !=null ? item.warehouse_name:''}}</td>
+                                                                <td>{{item.bin_name !=null ? item.bin_name:''}}</td>
+                                                                <td>{{item.clr_name !=null ? item.clr_name:''}}</td>
+                                                                <td>
+                                                                    {{item.shade_name !=null ? item.shade_name:''}}
+                                                                </td>
+                                                                <td>
+                                                                    {{item.tex_name !=null ? item.tex_name:''}}
+                                                                </td>
+                                                                <td>{{item.remaining_qty !=null ? item.remaining_qty:''}}</td>
+                                                            </tr>
+                                                            <tr v-if="binList != 0">
+                                                                <td colspan="6"><b>Total</b></td>
+                                                                <td>{{total !=null ? total:''}}</td>
+                                                            </tr>
+                                                            <tr v-if="binList == 0">
+                                                                <td colspan="7">No Record Found</td>
+                                                            </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </v-container>
+                        </v-card-text>
+                        <v-card-actions>
+                            <v-spacer></v-spacer>
+                            <!-- <v-btn color="blue darken-1" text @click="update()">
+                                            Update
+                                        </v-btn> -->
+                            <v-btn color="blue darken-1" text @click="closeThreadModal()">
+                                Close
+                            </v-btn>
+                        </v-card-actions>
+                    </v-card>
+                </v-dialog>
+
+                <v-dialog v-else-if="itemListView" v-model="itemListView" persistent max-width="600px">
+                    <v-card>
+                        <v-card-title class="modal-card-title d-flex justify-content-between">
+                            <h6 class="font-weight-bold modal-h4 text-center">Bin List</h6>
+                            <span class="btn btn-link" @click="closeAction()"><i class="las la-times"></i></span>
                         </v-card-title>
 
                         <v-card-text class="card-padding">
@@ -229,6 +430,9 @@
                 filterItemInput: "",
                 filterRackInput: "",
                 itemListView: false,
+                itemModalZipper: false,
+                itemModalFabric: false,
+                itemModalThread: false,
                 stockType: false,
                 total: "",
                 binList: "",
@@ -301,6 +505,7 @@
         },
         methods: {
             itemListViewMethod(item, index) {
+                console.log(item)
                 axios
                     .get("/store_inventory/stock_qty_list", {
                         params: {
@@ -311,7 +516,15 @@
                     .then((response) => {
                         this.total = response.data.sum;
                         this.binList = response.data.value;
-                        this.itemListView = true;
+                        if (item.item_name === 'Zipper'){
+                            this.itemModalZipper = true
+                        }else if (item.item_name === "Thread"){
+                            this.itemModalThread = true
+                        }else if (item.item_name === "Shell" || item.item_name === "Fabric"){
+                            this.itemModalFabric = true
+                        }else {
+                            this.itemListView = true;
+                        }
                     })
                     .catch((error) => {
                         $.notify("Something wrong, please try again!", "error");
@@ -319,6 +532,18 @@
                     });
             },
 
+            closeZipperModal() {
+                this.itemModalZipper = false;
+                this.binList = [];
+            },
+            closeThreadModal() {
+                this.itemModalThread = false;
+                this.binList = [];
+            },
+            closeFabricModal() {
+                this.itemModalFabric = false;
+                this.binList = [];
+            },
             closeAction() {
                 this.itemListView = false;
                 this.binList = [];

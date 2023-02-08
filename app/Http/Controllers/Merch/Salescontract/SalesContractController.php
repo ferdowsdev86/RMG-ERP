@@ -1732,14 +1732,32 @@ class SalesContractController extends Controller
             ->get()
             ->groupBy("cm_sales_contract_amend_id");
 
-        dd($sales_order);
         $valeus["subject_id"] = $id;
         $valeus["subject_type"] = "sales_contract";
         $fileName = MrFile::files($valeus);
+        $sales_order = collect($sales_order)->map(function ($q) {
+            
+            $q = collect($q)->map(function($p){
+                if($p->order_type == 1){
+                    $order_type = 'Bulk';
+                }else if($p->order_type == 2){
+                    $order_type = 'FOC';
+                }else if ($p->order_type ==3){
+                    $order_type = 'Combine';
+                }
+                $p->order_type_text = $order_type;
+                
+                return $p;
+            });
+
+            return $q;
+            
+        });
         $amendData = collect($amend)->map(function ($q, $k) use ($sales_order) {
             $q->details = $sales_order[$q->id] ?? [];
             return $q;
         });
+
 
         return view(
             "merch.salescontract.salescontract_amend",

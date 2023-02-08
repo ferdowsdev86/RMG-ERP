@@ -1574,6 +1574,7 @@ export default {
                         $.notify(res.data.message, res.data.type);
                         this.focEntryModal = false;
                     } else {
+                        console.log(res.data.errors);
                         this.errors = res.data.errors;
                     }
                 })

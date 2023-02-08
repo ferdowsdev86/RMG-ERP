@@ -2205,7 +2205,7 @@ class PoService
             ->select('p.po_id as PO_ID', 'o.order_code as MR_ORDER_ENTRY_ORDER_ID', 'p.po_no as PO_NO', 'p.po_qty as PO_QTY', 'p.po_ex_fty as PO_EX_FTY', 'p.po_delivery_country as PO_DELIVERY_COUNTRY', 'p.clr_id as COLOR')
             ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
             ->where('o.order_delivery_date', '>=', '2022-07-01')
-            ->where('p.po_delivery_country', 99)
+            // ->where('p.po_delivery_country', 99)
             ->get();
 
         $getOraPo = DB::connection('oracle')
@@ -2219,14 +2219,14 @@ class PoService
         // dd($getPurchase, $getOraPo);
         $insert = [];
         foreach ($getPurchase as $key => $value) {
-            /*if(isset($getOraPo[$value->PO_ID])){
+            if(!isset($getOraPo[$value->PO_ID])){
                 $value->PO_DELIVERY_COUNTRY = $getCountry[$value->PO_DELIVERY_COUNTRY]->cnt_name??'';
                 $color = $getColor[$value->COLOR]->clr_name??'';
                 $value->COLOR = preg_replace( "/<br>|\n/", " ", $color);
                 $po = (array)$value;
                 $insert[] = $po;
-            }*/
-            $value->PO_DELIVERY_COUNTRY = $getCountry[$value->PO_DELIVERY_COUNTRY]->cnt_name??'';
+            }
+            /*$value->PO_DELIVERY_COUNTRY = $getCountry[$value->PO_DELIVERY_COUNTRY]->cnt_name??'';
             $color = $getColor[$value->COLOR]->clr_name??'';
             $value->COLOR = preg_replace( "/<br>|\n/", " ", $color);
             $po = (array)$value;
@@ -2246,9 +2246,9 @@ class PoService
                 DB::connection('oracle')
                 ->table('PURCHASE_ORDER')
                 ->insert($po);
-            }
+            }*/
         }
-        dd($insert);
+        // dd($insert);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(500);
             foreach ($chunk as $key => $n) {   

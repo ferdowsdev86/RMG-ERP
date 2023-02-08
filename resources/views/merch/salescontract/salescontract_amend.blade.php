@@ -305,24 +305,26 @@
                                                         @endif
                                                         <th class="text-center" width="15%">Qty</th>
                                                         <th class="text-center" width="15%">Value</th>
+                                                        <th class="text-center" width="15%">Order Type</th>
                                                       <tr>
                                                   </thead>
                                               <tbody id="">
                                                 <?php $amend_qty=0; $amend_order_val=0;?>
                                                       @foreach($order['details'] as $key2 => $data)
                                                         <tr class="edit_rows" id="{{$data->mr_order_entry_order_id}}">
-                                                          <td class="text-center" width="15%">{{$data->order_no??''}}</td>
-                                                          <td class="text-center" width="15%">{{$data->stl_no??''}}</td>
+                                                          <td class="text-center" width="10%">{{$data->order_no??''}}</td>
+                                                          <td class="text-center" width="10%">{{$data->stl_no??''}}</td>
                                                           @if ($sales['mr_buyer_b_id'] == 68)
-                                                          <td class="text-center" width="15%">{{$data->destination??''}}</td>
-                                                          <td class="text-center" width="15%">{{$data->order_fob??0}}</td>
-                                                          <td class="text-center" width="15%">{{$data->additional_cost??0}}</td>
-                                                          <td class="text-center" width="15%">{{$data->contract_fob??0}}</td>
+                                                          <td class="text-center" width="10%">{{$data->destination??''}}</td>
+                                                          <td class="text-center" width="10%">{{$data->order_fob??0}}</td>
+                                                          <td class="text-center" width="10%">{{$data->additional_cost??0}}</td>
+                                                          <td class="text-center" width="10%">{{$data->contract_fob??0}}</td>
                                                           @else
-                                                          <td class="text-center" width="15%">{{$data->contract_fob??0}}</td>
+                                                          <td class="text-center" width="10%">{{$data->contract_fob??0}}</td>
                                                           @endif
-                                                          <td class="text-center" width="15%">{{$data->order_qty??0}}</td>
-                                                          <td class="text-center" width="15%">{{$order_value=$data->contract_fob*$data->order_qty}}</td>
+                                                          <td class="text-center" width="10%">{{$data->order_qty??0}}</td>
+                                                          <td class="text-center" width="10%">{{$order_value=$data->contract_fob*$data->order_qty}}</td>
+                                                          <td class="text-center" width="10%">{{$data->order_type_text}}</td>
                                                         </tr>
 
                                                         <?php $amend_qty+=$data->order_qty;
@@ -335,11 +337,11 @@
                                                     @if ($sales['mr_buyer_b_id'] == 68)
                                                       <th width="20%" class="text-right" colspan="6" ><b>Total :</b></th>
                                                       <th class="text-center" >{{$amend_qty}}</th>
-                                                      <th class="text-center" width="20%">{{$amend_order_val}}</th>
+                                                      <th class="text-center" width="20%" colspan="2">{{$amend_order_val}}</th>
                                                     @else
                                                       <th width="20%" class="text-right" colspan="3" ><b>Total :</b></th>
                                                       <th class="text-center" >{{$amend_qty}}</th>
-                                                      <th class="text-center" width="20%">{{$amend_order_val}}</th>
+                                                      <th class="text-center" width="20%" colspan="2">{{$amend_order_val}}</th>
                                                     @endif
 
 
@@ -578,9 +580,10 @@ function check_all() {
             var season = $.trim($('#seasonSearch').val().toLowerCase());
             var delivery = $.trim($('#deliverySearch').val().toLowerCase());
             var createdBy = $.trim($('#createdBySearch').val().toLowerCase());
+            var orderType = $.trim($('#orderTypeSearch').val().toLowerCase());
             $('#orderListTable tr').removeAttr('class');
             $("#orderListTable #order_info tr").filter(function() {
-                $(this).toggle($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1 && $(this).find("td:eq(6)").text().toLowerCase().indexOf(createdBy) > -1);
+                $(this).toggle($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1 && $(this).find("td:eq(7)").text().toLowerCase().indexOf(createdBy) > -1 && $(this).find("td:eq(6)").text().toLowerCase().indexOf(orderType) > -1);
 
                 // if($(this).text().toLowerCase().indexOf(orderNo) > -1) {
                 //     $(this).attr('class','add');
@@ -592,7 +595,7 @@ function check_all() {
                 //         $('#checkAll').prop('checked', false);
                 //     }
                 // }
-                if($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1  && $(this).find("td:eq(6)").text().toLowerCase().indexOf(createdBy) > -1) {
+                if($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1  && $(this).find("td:eq(7)").text().toLowerCase().indexOf(createdBy) > -1 && $(this).find("td:eq(6)").text().toLowerCase().indexOf(orderType) > -1) {
 
                     $(this).attr('class','add');
                     var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
@@ -867,6 +870,7 @@ function check_all() {
                       <th class="text-center" width="10%">Ex-Factory</th>\
                       <th class="text-center" width="10%">Qty</th>\
                       <th class="text-center" width="10%">Value</th>\
+                      <th class="text-center" width="10%">Order Type</th>\
                     <tr>';
 
                 table_foot='<th width="20%" class="text-right" colspan="7"><b>Total QTY:</b></th>\
@@ -889,6 +893,7 @@ function check_all() {
                       <th class="text-center" width="10%">Ex-Factory</th>\
                       <th class="text-center" width="20%">Qty</th>\
                       <th class="text-center" width="20%">Value</th>\
+                      <th class="text-center" width="10%">Order Type</th>\
                     <tr>';
 
                 table_foot='<th width="20%" class="text-right" colspan="4"><b>Total QTY:</b></th>\
@@ -953,6 +958,8 @@ function check_all() {
                     var ord_fabric_sup_name= $(this).next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_name').val();
                     var ord_fabric_art_id= $(this).next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_id').val();
                     var ord_fabric_art_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_name').val();
+                    var ord_type= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_type').val();
+                    var order_type_text= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next('.order_type_text').val();
                   }else{
                     var common_destination = $(this).next().next().next('.destination').val();
                     var common_additional_cost = $(this).next().next().next().next('.additional_cost').val();
@@ -976,8 +983,10 @@ function check_all() {
                     var ord_fabric_sup_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_name').val();
                     var ord_fabric_art_id= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_id').val();
                     var ord_fabric_art_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_name').val();
+                    var ord_type= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_type').val();
+                    var order_type_text= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.order_type_text').val();
 
-                    console.log(order_del_date);
+                    console.log(ord_type,order_type_text);
                   }
 
                 }else{
@@ -997,6 +1006,8 @@ function check_all() {
                     var ord_fabric_sup_name= $(this).next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_name').val();
                     var ord_fabric_art_id= $(this).next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_id').val();
                     var ord_fabric_art_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_name').val();
+                    var ord_type= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_type').val();
+                    var order_type_text= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next('.order_type_text').val();
 
                   }else{
 
@@ -1018,6 +1029,8 @@ function check_all() {
                     var ord_fabric_sup_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_name').val();
                     var ord_fabric_art_id= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_id').val();
                     var ord_fabric_art_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_name').val();
+                    var ord_type= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_type').val();
+                    var order_type_text= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.order_type_text').val();
 
                   }
 
@@ -1076,6 +1089,7 @@ function check_all() {
                             <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
                             <td width="10%">\
                             <input type="text" name="order_value[]" class="order_value text-center" value="'+cvalue+'" id="final_value_'+id+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
+                            <td class="text-center" width="10%"><input type="hidden" name="orderType[]" class="orderType" placeholder="" value="'+ord_type+'"  readonly/>'+order_type_text+'</td>\
                             </tr>';
 
                       }else{
@@ -1103,6 +1117,7 @@ function check_all() {
                               <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
                               <td width="10%">\
                               <input type="text" name="order_value[]" class="order_value text-center" value="'+cvalue+'" id="final_value_'+id+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
+                              <td class="text-center" width="10%"><input type="hidden" name="orderType[]" class="orderType" placeholder="" value="'+ord_type+'"  readonly/>'+order_type_text+'</td>\
                               </tr>';
 
                       }
@@ -1129,6 +1144,7 @@ function check_all() {
                             <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
                             <td width="10%">\
                             <input type="text" name="order_value[]" class="order_value text-center" value="'+cvalue+'" id="final_value_'+id+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
+                            <td class="text-center" width="10%"><input type="hidden" name="orderType[]" class="orderType" placeholder="" value="'+ord_type+'"  readonly/>'+order_type_text+'</td>\
                             </tr>';
 
                     }

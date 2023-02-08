@@ -305,14 +305,15 @@
             var season = $.trim($('#seasonSearch').val().toLowerCase());
             var delivery = $.trim($('#deliverySearch').val().toLowerCase());
             var createdBy = $.trim($('#createdBySearch').val().toLowerCase());
+            var orderType = $.trim($('#orderTypeSearch').val().toLowerCase());
 
             $('.app-loader').show();
             $('#orderListTable tr').removeAttr('class');
             $("#orderListTable #order_info tr").filter(function() {
-                $(this).toggle($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1 && $(this).find("td:eq(6)").text().toLowerCase().indexOf(createdBy) > -1);
+                $(this).toggle($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1 && $(this).find("td:eq(7)").text().toLowerCase().indexOf(createdBy) > -1 && $(this).find("td:eq(6)").text().toLowerCase().indexOf(orderType) > -1);
                
                 
-                if($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1 && $(this).find("td:eq(6)").text().toLowerCase().indexOf(createdBy) > -1) {
+                if($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1 && $(this).find("td:eq(7)").text().toLowerCase().indexOf(createdBy) > -1 && $(this).find("td:eq(6)").text().toLowerCase().indexOf(orderType) > -1) {
                 
                     $(this).attr('class','add');
                     var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
@@ -486,7 +487,13 @@
                     var contractChar   = (contract.substr(0, 3)).toUpperCase();
 
                     var year=new Date().getFullYear().toString();
-                    var exlc_contract = buyerChar.toUpperCase()+'/'+unitChar+'/'+data+'/'+year;
+                    var lc_contract_type = $('input[name="lctype"]:checked').val();
+                    if(lc_contract_type=='FOC'){
+                        var exlc_contract = buyerChar.toUpperCase()+'/'+'FOC'+'/'+data+'/'+year;
+                    }
+                    else{
+                        var exlc_contract = buyerChar.toUpperCase()+'/'+unitChar+'/'+data+'/'+year;
+                    }
 
                     if(contractText=='In House'){
 
@@ -574,21 +581,22 @@
 
                 table_head='<tr>\
                       <th class="text-center" width="10%">Order Number</th>\
-                      <th class="text-center" width="20%">Style No</th>\
+                      <th class="text-center" width="10%">Style No</th>\
                       <th class="text-center" width="10%">Destination</th>\
                       <th class="text-center" width="10%">FOB</th>\
                       <th class="text-center" width="10%">RFID</th>\
                       <th class="text-center" width="10%">Fob with RFID</th>\
                       <th class="text-center" width="10%">Ex-Factory</th>\
                       <th class="text-center" width="10%">Qty</th>\
-                      <th class="text-center" width="15%">Value</th>\
+                      <th class="text-center" width="10%">Value</th>\
+                      <th class="text-center" width="10%">Order Type</th>\
                     <tr>';
 
                 table_foot='<th width="20%" class="text-right" colspan="7"><b>Total :</b></th>\
                             <th >\
                               <input type="text" name="total_qty" readonly="readonly" id="total_qty" style="padding:0 !important; width: 100% !important;">\
                             </th>\
-                            <th width="20%">\
+                            <th width="20%" colspan="2">\
                               <input type="text" name="total_value" readonly="readonly" id="total_value" style="padding:0 !important; width: 100% !important;">\
                             </th>';
 
@@ -604,14 +612,15 @@
                       <th class="text-center" width="10%">Ex-Factory</th>\
                       <th class="text-center" width="10%">Qty</th>\
                       <th class="text-center" width="10%">Value</th>\
+                      <th class="text-center" width="10%">Order Type</th>\
                     <tr>';
 
                 table_foot='<th width="20%" class="text-right" colspan="4"><b>Total :</b></th>\
                             <th >\
                               <input type="text" name="total_qty" readonly="readonly" id="total_qty">\
                             </th>\
-                            <th width="20%">\
-                              <input type="text" name="total_value" readonly="readonly" id="total_value">\
+                            <th width="20%" colspan="2">\
+                              <input type="text"  name="total_value" readonly="readonly" id="total_value">\
                             </th>';
             }
             
@@ -644,6 +653,8 @@
                     var ord_fabric_sup_name= $(this).next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_name').val();
                     var ord_fabric_art_id= $(this).next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_id').val();
                     var ord_fabric_art_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_name').val();
+                    var ord_type= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_type').val();
+                    var order_type_text= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next('.order_type_text').val();
                     // var cvalue=(qty*fob).toFixed(4);
                     console.log('item_name:'+item_name);
                     console.log('qty:'+qty);
@@ -660,6 +671,7 @@
                     console.log('ord_fabric_sup_name:'+ord_fabric_sup_name);
                     console.log('ord_fabric_art_id:'+ord_fabric_art_id);
                     console.log('fabric_art_name:'+ord_fabric_art_name);
+                    console.log('ord_type:'+ord_type);
                     var cvalue=parseFloat(qty*final_fob).toFixed(4);
                     // var cvalue=qty*fob;
                     if(buyer == 68){
@@ -686,6 +698,7 @@
                             <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
                             <td width="10%">\
                             <input type="text" name="order_value[]" class="order_value text-center" value="'+cvalue+'" id="final_value_'+id+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
+                            <td class="text-center" width="10%"><input type="hidden" name="orderType[]" class="orderType" placeholder="" value="'+ord_type+'"  readonly/>'+order_type_text+'</td>\
                             </tr>';
 
                     }else{
@@ -710,6 +723,7 @@
                             <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
                             <td width="10%">\
                             <input type="text" name="order_value[]" class="order_value text-center" value="'+cvalue+'" id="final_value_'+id+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
+                            <td class="text-center" width="10%"><input type="hidden" name="orderType[]" class="orderType" placeholder="" value="'+ord_type+'"  readonly/>'+order_type_text+'</td>\
                             </tr>';
 
                     }

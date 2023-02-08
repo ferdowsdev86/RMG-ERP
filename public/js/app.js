@@ -70067,13 +70067,13 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
     },
     copyExportOrder: function copyExportOrder(orderItem, index) {
       var order_item = JSON.parse(JSON.stringify(orderItem));
-      ;
       order_item.shift_qty = null;
       order_item.shift_uom_id = null;
       order_item.carton_qty = null;
       order_item.uom_id = null;
       order_item.invoice = null;
       order_item.remarks = null;
+      order_item.po_delivery_country = null;
       this.inputField.order.splice(index + 1, 0, order_item);
       this.inputField.order = JSON.parse(JSON.stringify(this.inputField.order));
     }
@@ -70295,6 +70295,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       order_item.uom_id = null;
       order_item.invoice = null;
       order_item.remarks = null;
+      order_item.po_delivery_country = null;
       this.inputField.order.splice(index + 1, 0, order_item);
       this.inputField.order = JSON.parse(JSON.stringify(this.inputField.order));
     }
@@ -254182,7 +254183,27 @@ var render = function render() {
   }, [_vm._v("\n                                                    No PO Found\n                                                ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.inputField.order, function (order_item, index) {
     return _c("tr", {
       key: index
-    }, [_c("td", [_vm._v("\n                                                    " + _vm._s(order_item.po_no) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.order_code) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.stl_no) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.stl_description) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.clr_name) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.po_qty) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.cnt_name) + "\n                                                ")]), _vm._v(" "), _c("td", {
+    }, [_c("td", [_vm._v("\n                                                    " + _vm._s(order_item.po_no) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.order_code) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.stl_no) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.stl_description) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.clr_name) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.po_qty) + "\n                                                ")]), _vm._v(" "), _c("td", [_c("v-select", {
+      staticClass: "select-data",
+      staticStyle: {
+        width: "100px"
+      },
+      attrs: {
+        options: Object.values(_vm.resultData.country),
+        label: "cnt_name",
+        reduce: function reduce(country) {
+          return country.cnt_id;
+        },
+        placeholder: "Country"
+      },
+      model: {
+        value: order_item.po_delivery_country,
+        callback: function callback($$v) {
+          _vm.$set(order_item, "po_delivery_country", $$v);
+        },
+        expression: "order_item.po_delivery_country"
+      }
+    })], 1), _vm._v(" "), _c("td", {
       staticClass: "p-1"
     }, [_c("input", {
       directives: [{
@@ -255832,7 +255853,27 @@ var render = function render() {
   }, [_vm._v("\n                                                    No PO Found\n                                                ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.inputField.order, function (order_item, index) {
     return _c("tr", {
       key: index
-    }, [_c("td", [_vm._v("\n                                                    " + _vm._s(order_item.po_no) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.order_code) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.stl_no) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.stl_description) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.clr_name) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.po_qty) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.cnt_name) + "\n                                                ")]), _vm._v(" "), _c("td", {
+    }, [_c("td", [_vm._v("\n                                                    " + _vm._s(order_item.po_no) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.order_code) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.stl_no) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.stl_description) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.clr_name) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.po_qty) + "\n                                                ")]), _vm._v(" "), _c("td", [_c("v-select", {
+      staticClass: "select-data",
+      staticStyle: {
+        width: "100px"
+      },
+      attrs: {
+        options: Object.values(_vm.resultData.country),
+        label: "cnt_name",
+        reduce: function reduce(country) {
+          return country.cnt_id;
+        },
+        placeholder: "Country"
+      },
+      model: {
+        value: order_item.po_delivery_country,
+        callback: function callback($$v) {
+          _vm.$set(order_item, "po_delivery_country", $$v);
+        },
+        expression: "order_item.po_delivery_country"
+      }
+    })], 1), _vm._v(" "), _c("td", {
       staticClass: "p-1"
     }, [_c("input", {
       directives: [{

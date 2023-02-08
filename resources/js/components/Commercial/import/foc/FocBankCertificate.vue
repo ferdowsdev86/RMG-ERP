@@ -107,7 +107,13 @@
                                                         আনু দ্রব্যাদি
                                                     </span>
                                                     )এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য
-                                                    {{ item.value }} মার্কিন ডলার । যাহার Export Contract No.
+                                                    {{ item.value }} মার্কিন ডলার
+                                                    <span
+                                                        v-if="item.item_type == 'fab' || item.item_type == 'fab_and_acc'">
+                                                        এবং মোট কাপড়ের পরিমান {{ item.quantity }} {{
+                                                            item.quantity_uom
+                                                        }}
+                                                    </span>। যাহার Export Contract No.
                                                     {{ item.sc_no_date }} ইং এবং ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা
                                                     হয়নি বা হবেনা।উক্ত আমদানীকৃত কাপড়/ আনু দ্রব্যাদির ওজন
                                                     {{ item.weight }} কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি

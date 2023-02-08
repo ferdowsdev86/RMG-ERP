@@ -2906,13 +2906,20 @@ class ReportBuilderController extends Controller
             $input = $request->all();
 
             $unit = [];
-            if ( $request->has('unit') && !empty($request->unit)) {
-                $unit[] =  $request->unit;
-                if ($request->unit == 'CEIL') {
+            if ($request->has('unit') && !empty($request->unit)) {
+                if(is_array($request->unit)){
+                    $unit = $request->unit;
+                }else{
+                    $unit[] = $request->unit;
+                }
+                if (in_array('CEIL', $unit)) {
                     array_push($unit, 'CEG');
                 }
+                // if ($request->unit == 'CEIL') {
+                //     array_push($unit, 'CEG');
+                // }
             }
-
+            // dd($unit);
             $buyer_id = $request->buyer;
             $month_year = $request->month_year ?? '';
 
@@ -3139,7 +3146,7 @@ class ReportBuilderController extends Controller
                     }
                 }
                 return $q;
-            })->values();
+            })->sortByDesc('unit')->values();
 
             if (isset($input['global_search'])) {
                 $report_data = collect($report_data)->filter(function ($item) use ($input) {

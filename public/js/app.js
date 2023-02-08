@@ -62191,7 +62191,8 @@ $(document).on('click', '.order-new', function () {
       this.reservation_search_params = {
         unit: unit,
         buyer: buyer_ids,
-        month_year: month_year
+        month_year: month_year,
+        filter_unit: this.fields.unit
       };
       setTimeout(function () {
         return _this2.reservationModal = true;
@@ -62202,6 +62203,19 @@ $(document).on('click', '.order-new', function () {
       var buyer_ids = [];
       Object.values(unitData).forEach(function (val) {
         buyer_ids.push(val[0].b_id);
+      });
+      this.showOrderDetailsReportModal(unit, buyer_ids, month_year);
+    },
+    showOrderDetailsAllReportData: function showOrderDetailsAllReportData() {
+      var month_year = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : null;
+      var data = this.resultData.report_main_unit;
+      var buyer_ids = [];
+      var unit = [];
+      $.each(data, function (unitKey, unitData) {
+        unit.push(unitKey);
+        Object.values(unitData).forEach(function (val) {
+          buyer_ids.push(val[0].b_id);
+        });
       });
       this.showOrderDetailsReportModal(unit, buyer_ids, month_year);
     },
@@ -133006,7 +133020,7 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.season_code))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(item.rfid_requirement))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.lc_contract_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -239213,6 +239227,11 @@ var render = function render() {
       staticClass: "cursor-pointer font-weight-bold text-blue5",
       domProps: {
         innerHTML: _vm._s(_vm.unitBuyerWiseSum(_vm.resultData.reserveNdevi, m, "r_qty"))
+      },
+      on: {
+        click: function click($event) {
+          return _vm.showReservationReportModal(["MBM", "CEIL", "AQL"], [], m);
+        }
       }
     })]), _vm._v(" "), _c("td", {
       staticClass: "cursor-pointer"
@@ -239220,6 +239239,11 @@ var render = function render() {
       staticClass: "fwb text-black",
       domProps: {
         innerHTML: _vm._s(_vm.unitBuyerWiseSum(_vm.resultData.reserveNdevi, m, "o_qty"))
+      },
+      on: {
+        click: function click($event) {
+          return _vm.showOrderDetailsAllReportData(m);
+        }
       }
     })]), _vm._v(" "), _c("td", {
       staticClass: "cursor-pointer tr-right-border"
@@ -239249,6 +239273,11 @@ var render = function render() {
       staticClass: "cursor-pointer tr-right-border",
       attrs: {
         colspan: "3"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.showOrderDetailsAllReportData(m);
+        }
       }
     }, [_c("a", {
       staticClass: "fwb text-black",
@@ -239277,6 +239306,11 @@ var render = function render() {
       staticClass: "cursor-pointer tr-right-border",
       attrs: {
         colspan: "3"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.showOrderDetailsAllReportData(m);
+        }
       }
     }, [_c("a", {
       staticClass: "fwb text-black",
@@ -262027,7 +262061,7 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.season_code))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(item.rfid_requirement))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.lc_contract_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"

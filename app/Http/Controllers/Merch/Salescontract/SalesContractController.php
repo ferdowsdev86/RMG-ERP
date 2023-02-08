@@ -1070,7 +1070,7 @@ class SalesContractController extends Controller
                     $order_type = 'Combine';
                 }
                 $q->order_type_text = $order_type;
-                
+
                 return $q;
             });
 
@@ -1800,7 +1800,10 @@ class SalesContractController extends Controller
                     $order_type = 'FOC';
                 }else if ($p->order_type ==3){
                     $order_type = 'Combine';
+                }else{
+                    $order_type = '';
                 }
+
                 $p->order_type_text = $order_type;
                 
                 return $p;
@@ -1838,7 +1841,7 @@ class SalesContractController extends Controller
     //amendment store
     public function amendmentStore(Request $request)
     {
-        // dd($request->all());
+
         $validator = Validator::make($request->all(), [
             "total_contract_qty" => "required|max:45",
             "total_contract_value" => "required|max:45",
@@ -1957,6 +1960,7 @@ class SalesContractController extends Controller
                                                 ? $request->order_value[$i]
                                                 : 0,
                                         "cm_sales_contract_amend_id" => $last_id,
+                                        "order_type" => $request->orderType[$i],
                                     ]);
                                 } else {
                                     SalesContractOrder::insert([
@@ -1994,6 +1998,7 @@ class SalesContractController extends Controller
                                                 ? $request->order_value[$i]
                                                 : 0,
                                         "cm_sales_contract_amend_id" => $last_id,
+                                        "order_type" => $request->orderType[$i],
                                     ]);
                                 }
 
@@ -2218,6 +2223,7 @@ class SalesContractController extends Controller
                                                         : 0,
                                                 "cm_sales_contract_amend_id" =>
                                                     $request->amendment_id,
+                                                "order_type" => $request->orderType[$i],
                                             ]
                                         );
                                     } else {
@@ -2286,6 +2292,7 @@ class SalesContractController extends Controller
                                                         ],
                                                 "cm_sales_contract_amend_id" =>
                                                     $request->amendment_id,
+                                                "order_type" => $request->orderType[$i],
                                             ]
                                         );
                                     }

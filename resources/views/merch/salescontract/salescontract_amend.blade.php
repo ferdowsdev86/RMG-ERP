@@ -870,6 +870,7 @@ function check_all() {
                       <th class="text-center" width="10%">Ex-Factory</th>\
                       <th class="text-center" width="10%">Qty</th>\
                       <th class="text-center" width="10%">Value</th>\
+                      <th class="text-center" width="10%">Order Type</th>\
                     <tr>';
 
                 table_foot='<th width="20%" class="text-right" colspan="7"><b>Total QTY:</b></th>\
@@ -892,6 +893,7 @@ function check_all() {
                       <th class="text-center" width="10%">Ex-Factory</th>\
                       <th class="text-center" width="20%">Qty</th>\
                       <th class="text-center" width="20%">Value</th>\
+                      <th class="text-center" width="10%">Order Type</th>\
                     <tr>';
 
                 table_foot='<th width="20%" class="text-right" colspan="4"><b>Total QTY:</b></th>\
@@ -956,6 +958,8 @@ function check_all() {
                     var ord_fabric_sup_name= $(this).next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_name').val();
                     var ord_fabric_art_id= $(this).next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_id').val();
                     var ord_fabric_art_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_name').val();
+                    var ord_type= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_type').val();
+                    var order_type_text= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next('.order_type_text').val();
                   }else{
                     var common_destination = $(this).next().next().next('.destination').val();
                     var common_additional_cost = $(this).next().next().next().next('.additional_cost').val();
@@ -979,8 +983,10 @@ function check_all() {
                     var ord_fabric_sup_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_name').val();
                     var ord_fabric_art_id= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_id').val();
                     var ord_fabric_art_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_name').val();
+                    var ord_type= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_type').val();
+                    var order_type_text= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.order_type_text').val();
 
-                    console.log(order_del_date);
+                    console.log(ord_type,order_type_text);
                   }
 
                 }else{
@@ -1000,6 +1006,8 @@ function check_all() {
                     var ord_fabric_sup_name= $(this).next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_name').val();
                     var ord_fabric_art_id= $(this).next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_id').val();
                     var ord_fabric_art_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_name').val();
+                    var ord_type= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_type').val();
+                    var order_type_text= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next('.order_type_text').val();
 
                   }else{
 
@@ -1021,6 +1029,8 @@ function check_all() {
                     var ord_fabric_sup_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_name').val();
                     var ord_fabric_art_id= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_id').val();
                     var ord_fabric_art_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_name').val();
+                    var ord_type= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_type').val();
+                    var order_type_text= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.order_type_text').val();
 
                   }
 
@@ -1079,6 +1089,7 @@ function check_all() {
                             <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
                             <td width="10%">\
                             <input type="text" name="order_value[]" class="order_value text-center" value="'+cvalue+'" id="final_value_'+id+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
+                            <td class="text-center" width="10%"><input type="hidden" name="orderType[]" class="orderType" placeholder="" value="'+ord_type+'"  readonly/>'+order_type_text+'</td>\
                             </tr>';
 
                       }else{
@@ -1106,6 +1117,7 @@ function check_all() {
                               <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
                               <td width="10%">\
                               <input type="text" name="order_value[]" class="order_value text-center" value="'+cvalue+'" id="final_value_'+id+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
+                              <td class="text-center" width="10%"><input type="hidden" name="orderType[]" class="orderType" placeholder="" value="'+ord_type+'"  readonly/>'+order_type_text+'</td>\
                               </tr>';
 
                       }
@@ -1132,6 +1144,7 @@ function check_all() {
                             <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
                             <td width="10%">\
                             <input type="text" name="order_value[]" class="order_value text-center" value="'+cvalue+'" id="final_value_'+id+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
+                            <td class="text-center" width="10%"><input type="hidden" name="orderType[]" class="orderType" placeholder="" value="'+ord_type+'"  readonly/>'+order_type_text+'</td>\
                             </tr>';
 
                     }

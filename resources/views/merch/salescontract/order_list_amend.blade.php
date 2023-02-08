@@ -100,6 +100,8 @@
                 <input type="hidden" class="ord_fabric_sup_name" value=" {{$value->fabric_sup_name}} ">
                 <input type="hidden" class="ord_fabric_art_id" value=" {{$value->fabric_art_id}} ">
                 <input type="hidden" class="ord_fabric_art_name" value=" {{$value->fabric_art_name}} ">
+                <input type="hidden" class="ord_type" value=" {{$value->order_type}} ">
+                <input type="hidden" class="order_type_text" value=" {{$value->order_type_text}} ">
                 
               </td>
               <td>

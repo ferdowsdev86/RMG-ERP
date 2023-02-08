@@ -32,6 +32,12 @@
     </td>
     <td>
       <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+        <input id="orderTypeSearch" type="text" class="text form-control" placeholder="Search Order Type">
+        <label for="orderTypeSearch" >Search Order Type: </label>
+      </div>
+    </td>
+    <td>
+      <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
         <input id="createdBySearch" type="text" class="text form-control" placeholder="Search Created By">
         <label for="createdBySearch" >Search Created By: </label>
       </div>
@@ -63,6 +69,9 @@
       </th>
       <th width="10%" class="">Order Qty</th>
       <th width="10%" class="">Order Delivary Date</th>
+      <th width=10%" class="">
+        Order Type
+        </th>
       <th width=10%" class="">
         Created By
         </th>
@@ -108,6 +117,9 @@
               <td>
                 <span class="lbl">{{$value->order_delivery_date}}  </span>
               </td>
+              <td>
+                <span class="lbl">{{$value->order_type_text}}  </span>
+             </td>
               <td>
                 <span class="lbl">{{$value->creator_name}}  </span>
              </td>

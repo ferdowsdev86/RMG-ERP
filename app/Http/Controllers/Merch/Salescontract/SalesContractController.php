@@ -211,7 +211,8 @@ class SalesContractController extends Controller
                     "st.stl_year",
                     "mb.br_name",
                     "b.agent_fob",
-                    "m.created_by"
+                    "m.created_by",
+                    "m.order_type"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -262,7 +263,8 @@ class SalesContractController extends Controller
                     "st.stl_year",
                     "mb.br_name",
                     "b.agent_fob",
-                    "m.created_by"
+                    "m.created_by",
+                    "m.order_type"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -362,6 +364,16 @@ class SalesContractController extends Controller
                 $q->creator_name = isset($users[$q->created_by])
                 ? $users[$q->created_by]
                 : "";
+
+                if($q->order_type == 1){
+                    $order_type = 'Bulk';
+                }else if($q->order_type == 2){
+                    $order_type = 'FOC';
+                }else if ($q->order_type ==3){
+                    $order_type = 'Combine';
+                }
+                $q->order_type_text = $order_type;
+
                 return $q;
             });
             $list = view(
@@ -382,7 +394,8 @@ class SalesContractController extends Controller
                     "st.stl_year",
                     "mb.br_name",
                     "b.agent_fob",
-                    "m.created_by"
+                    "m.created_by",
+                    "m.order_type"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -434,7 +447,8 @@ class SalesContractController extends Controller
                     "st.stl_year",
                     "mb.br_name",
                     "b.agent_fob",
-                    "m.created_by"
+                    "m.created_by",
+                    "m.order_type"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -526,6 +540,15 @@ class SalesContractController extends Controller
                 ? $users[$q->created_by]
                 : "";
 
+                if($q->order_type == 1){
+                    $order_type = 'Bulk';
+                }else if($q->order_type == 2){
+                    $order_type = 'FOC';
+                }else if ($q->order_type ==3){
+                    $order_type = 'Combine';
+                }
+                $q->order_type_text = $order_type;
+
                 return $q;
             });
 
@@ -558,7 +581,8 @@ class SalesContractController extends Controller
                 "st.stl_year",
                 "mb.br_name",
                 "b.agent_fob",
-                "m.created_by"
+                "m.created_by",
+                "m.order_type"
             )
             ->leftJoin(
                 "mr_order_bom_other_costing AS b",
@@ -630,6 +654,15 @@ class SalesContractController extends Controller
             ? $users[$q->created_by]
             : "";
 
+            if($q->order_type == 1){
+                $order_type = 'Bulk';
+            }else if($q->order_type == 2){
+                $order_type = 'FOC';
+            }else if ($q->order_type ==3){
+                $order_type = 'Combine';
+            }
+            $q->order_type_text = $order_type;
+
             return $q;
         });
 
@@ -689,7 +722,8 @@ class SalesContractController extends Controller
                     "st.stl_year",
                     "mb.br_name",
                     "b.agent_fob",
-                    "m.created_by"
+                    "m.created_by",
+                    "m.order_type"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -748,7 +782,8 @@ class SalesContractController extends Controller
                     "st.stl_year",
                     "mb.br_name",
                     "b.agent_fob",
-                    "m.created_by"
+                    "m.created_by",
+                    "m.order_type"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -848,6 +883,16 @@ class SalesContractController extends Controller
                 $q->creator_name = isset($users[$q->created_by])
                 ? $users[$q->created_by]
                 : "";
+
+                if($q->order_type == 1){
+                    $order_type = 'Bulk';
+                }else if($q->order_type == 2){
+                    $order_type = 'FOC';
+                }else if ($q->order_type ==3){
+                    $order_type = 'Combine';
+                }
+                $q->order_type_text = $order_type;
+
                 return $q;
             });
 
@@ -869,7 +914,8 @@ class SalesContractController extends Controller
                     "st.stl_year",
                     "mb.br_name",
                     "b.agent_fob",
-                    "m.created_by"
+                    "m.created_by",
+                    "m.order_type"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -923,7 +969,8 @@ class SalesContractController extends Controller
                     "st.stl_year",
                     "mb.br_name",
                     "b.agent_fob",
-                    "m.created_by"
+                    "m.created_by",
+                    "m.order_type"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -1015,6 +1062,15 @@ class SalesContractController extends Controller
                 ? $users[$q->created_by]
                 : "";
 
+                if($q->order_type == 1){
+                    $order_type = 'Bulk';
+                }else if($q->order_type == 2){
+                    $order_type = 'FOC';
+                }else if ($q->order_type ==3){
+                    $order_type = 'Combine';
+                }
+                $q->order_type_text = $order_type;
+                
                 return $q;
             });
 

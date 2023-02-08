@@ -248,7 +248,11 @@
                                                         {{ order_item.po_qty }}
                                                     </td>
                                                     <td>
-                                                        {{ order_item.cnt_name }}
+                                                        <v-select style="width: 100px" class="select-data"
+                                                            v-model="order_item.po_delivery_country"
+                                                            :options="Object.values(resultData.country)"
+                                                            label="cnt_name" :reduce="(country) => country.cnt_id"
+                                                            placeholder="Country"></v-select>
                                                     </td>
                                                     <td class="p-1">
                                                         <input type="number" v-model="order_item.shift_qty"

@@ -1498,7 +1498,7 @@ export default {
 </script>
 <style scoped>
 .consignment-delivery-date {
-    background-color: #ceebee;
+    background-color: #ceebee!important;
 }
 .table-title {
     background-color: #089bab;

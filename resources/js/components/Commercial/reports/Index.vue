@@ -43,7 +43,7 @@
                                     <v-select
                                         v-if="
                                             fields.report_type ===
-                                            'dad_transaction'
+                                            'dad_transaction' || fields.report_type === 'import_vat_return'
                                         "
                                         v-model="fields.file_no"
                                         multiple
@@ -167,7 +167,8 @@
                                     'manufacturers_decleration' &&
                                 fields.report_type !== 'ldc' &&
                                 fields.report_type !== 'btb_certificate' &&
-                                fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting'
+                                fields.report_type !== 'Shipping_Guarantee_Submission' &&
+                                fields.report_type !== 'budgeting_and_forcasting' && fields.report_type !== 'import_vat_return'
                             "
                         >
                             <div class="col-sm-3">
@@ -188,7 +189,7 @@
                                     <v-select
                                         v-if="
                                             fields.report_type ===
-                                            'dad_transaction'
+                                            'dad_transaction' || fields.report_type === 'import_vat_return'
                                         "
                                         v-model="fields.bank"
                                         :options="attributes.erp_banks"
@@ -878,7 +879,7 @@ export default {
             reportWiseColumn: [],
             getType: [
                 {
-                    key: "Budgeting And Forcasting",
+                    key: "Budgeting And Forecasting",
                     value: "budgeting_and_forcasting",
                 },
                 {
@@ -905,6 +906,7 @@ export default {
                 },
 
                 { key: "DAD Transaction", value: "dad_transaction" },
+                { key: "Import VAT Return", value: "import_vat_return" },
                 {
                     key: "LCAF",
                     value: "lcaf",
@@ -1491,6 +1493,31 @@ export default {
                         { sl: 26, name: "delivery_date" },
                     ];
                 }
+            }
+            if(this.fields.report_type ==='import_vat_return')
+            {
+                this.availableColumn = [
+                        { sl: 1, name: "file_no" },
+                        { sl: 2, name: "bl_no" },
+                        { sl: 3, name: "bl_date" },
+                        { sl: 4, name: "buyer" },
+                        { sl: 5, name: "ship_mode" },
+                        { sl: 6, name: "ilc_number" },
+                        { sl: 7, name: "item" },
+                        { sl: 8, name: "fabric_qty" },
+                        { sl: 9, name: "invoice_no" },
+                        { sl: 10, name: "invoice_date" },
+                        { sl: 11, name: "value" },
+                        { sl: 12, name: "supplier_name" },
+                        { sl: 13, name: "company" },
+                        { sl: 14, name: "bank" },
+                        { sl: 15, name: "pkg" },
+                        { sl: 16, name: "assesment_date" },
+                        { sl: 17, name: "ben" },
+                        { sl: 18, name: "bed" },
+                        { sl: 19, name: "hs_code" },
+                    ];
+                this.fields.columns = this.availableColumn;
             }
         },
         setFromDate() {

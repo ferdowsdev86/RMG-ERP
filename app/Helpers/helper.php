@@ -1755,7 +1755,7 @@ function employee_benefit_calculate($benefit)
         $benefit->after_percent = $benefit->bank_percent;
         $benefit->ben_bank_amount =  $benefit->bank;
     }
-    
+
     $benefit->ben_cash_amount =  $benefit->gross - $benefit->ben_bank_amount;
     // TDS calculate
     $convenience = 2500;
@@ -1779,7 +1779,7 @@ function employee_benefit_calculate($benefit)
     // $getBonusCal = $benefit->ben_basic;
     $bonus = $benefit->ben_basic * ($benefit->after_percent/100);
     $getBonusCal = $bonus * 2;
-    
+
     $yearlyIncome = ($basic * 12 + $getBonusCal); // 12 month or 1 year income
     $benefit->yearly_bonus = $getBonusCal;
     $benefit->yearly_basic = $basic * 12;
@@ -1800,7 +1800,7 @@ function employee_benefit_calculate($benefit)
         $benefit->tds = 0;
         return $benefit;
     }
-     
+
     $secStep = 100000;
     /*if($totalIncome > $secStep){
         $totalIncome = $totalIncome - $secStep;
@@ -1863,7 +1863,7 @@ function employee_benefit_calculate($benefit)
     $percent = .25;
     $totalIncome = $getCalculate['totalIncome'];
     $totalValAmount = $getCalculate['totalValAmount'];
-    
+
     $setpVal = $totalIncome * $percent; // 5%
     $totalValAmount += $setpVal;
     $tds = ($totalValAmount-$rebate)/12;

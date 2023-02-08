@@ -619,8 +619,8 @@
                             <th >\
                               <input type="text" name="total_qty" readonly="readonly" id="total_qty">\
                             </th>\
-                            <th width="20%">\
-                              <input type="text" colspan="2" name="total_value" readonly="readonly" id="total_value">\
+                            <th width="20%" colspan="2">\
+                              <input type="text"  name="total_value" readonly="readonly" id="total_value">\
                             </th>';
             }
             

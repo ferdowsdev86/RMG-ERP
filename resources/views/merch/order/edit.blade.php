@@ -96,6 +96,7 @@
     					<select name="order_type" id="ord-type" class="form-control" required onchange="checkOrderType()">
     						<option value="1" @if($order->order_type == 1) selected @endif>Bulk</option>
     						<option value="2" @if($order->order_type == 2) selected @endif>Sample</option>
+    						<option value="3" @if($order->order_type == 3) selected @endif>Combined</option>
     					</select>
     					<label for="ord-type" > Order Type </label>
     				</div>

@@ -25439,6 +25439,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Bank Sub Date",
+        value: "control_bank_sub_date",
+        align: "center",
+        // width: "25%",
+        filterable: true,
+        divider: true
+      }, {
         text: "Actions",
         value: "actions",
         // width: "100px",
@@ -25552,7 +25559,7 @@ __webpack_require__.r(__webpack_exports__);
           _this.fields.bond_date = data.bond_date;
           _this.fields.trip_rcv_date = data.trip_rcv_date;
           _this.fields.control_copy_rcv_date = data.control_copy_rcv_date;
-          _this.fields.control_bank_sub_date = data.control_copy_rcv_date;
+          _this.fields.control_bank_sub_date = data.control_bank_sub_date;
           _this.fields.duty_amount = data.duty_amount;
           _this.fields.hs_code = data.hs_code;
           _this.fields.assesment_value = data.assesment_value;
@@ -25614,6 +25621,7 @@ __webpack_require__.r(__webpack_exports__);
         axios.post('/commercial/import/bill-of-entry/store', this.fields).then(function (response) {
           if (response.data.status === true) {
             _this3.tableData[_this3.editIndex].bill_id = response.data.value.id;
+            _this3.tableData[_this3.editIndex].control_bank_sub_date = response.data.value.control_bank_sub_date;
             _this3.billEntryModal = false;
           } else {
             console.log(response.data.errors);
@@ -25646,6 +25654,11 @@ __webpack_require__.r(__webpack_exports__);
         styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/bill-entry-report.css"]
       });
       print.render(document.getElementById("printArea"));
+    },
+    rowClass: function rowClass(cellData) {
+      if (cellData.control_bank_sub_date != null) {
+        return 'Bill_control_bank_sub_date';
+      }
     }
   }
 });
@@ -26726,6 +26739,20 @@ __webpack_require__.r(__webpack_exports__);
       })["catch"](function (err) {
         console.log(err);
       });
+    },
+    dueDate: function dueDate() {
+      if (this.fields.acceptance_date && this.fields.days) {
+        this.fields.due_date = moment(this.fields.acceptance_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD');
+        this.supplierDueDate();
+      } else {
+        this.fields.due_date = '';
+        this.fields.supplier_due_date = '';
+      }
+    },
+    supplierDueDate: function supplierDueDate() {
+      if (this.fields.due_date) {
+        this.fields.supplier_due_date = moment(this.fields.acceptance_date).add(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD'); // this.fields.supplier_due_date = moment(this.fields.due_date).subtract(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
+      }
     }
   }
 });
@@ -27082,7 +27109,6 @@ __webpack_require__.r(__webpack_exports__);
     },
     dueDate: function dueDate() {
       if (this.fields.acceptance_date && this.fields.days) {
-        console.log(moment__WEBPACK_IMPORTED_MODULE_0___default()(this.fields.acceptance_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD'));
         this.fields.due_date = moment__WEBPACK_IMPORTED_MODULE_0___default()(this.fields.acceptance_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD');
         this.supplierDueDate();
       } else {
@@ -27091,8 +27117,8 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     supplierDueDate: function supplierDueDate() {
-      if (this.fields.due_date && this.fields.mix_period) {
-        this.fields.supplier_due_date = moment__WEBPACK_IMPORTED_MODULE_0___default()(this.fields.due_date).subtract(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
+      if (this.fields.due_date) {
+        this.fields.supplier_due_date = moment__WEBPACK_IMPORTED_MODULE_0___default()(this.fields.acceptance_date).add(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD'); // this.fields.supplier_due_date = moment(this.fields.due_date).subtract(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
       }
     },
     checkAll: function checkAll() {
@@ -31035,6 +31061,7 @@ __webpack_require__.r(__webpack_exports__);
           $.notify(res.data.message, res.data.type);
           _this4.focEntryModal = false;
         } else {
+          console.log(res.data.errors);
           _this4.errors = res.data.errors;
         }
       })["catch"](function (err) {
@@ -31996,7 +32023,8 @@ __webpack_require__.r(__webpack_exports__);
         orig_s_g: "",
         loading_port: "",
         priority: "",
-        epz_id: null
+        epz_id: null,
+        cnf_agent_child_id: ''
       },
       Accessories_field: false,
       epz_ship_mode: false
@@ -32040,6 +32068,7 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.inv_no = this.resultData.import_master.inv_no;
     this.inputField.transp_doc_no1 = this.resultData.import_master.transp_doc_no1;
     this.inputField.orig_doc_recv_date = this.resultData.import_master.orig_doc_recv_date;
+    this.inputField.cnf_agent_child_id = this.resultData.import_master.cnf_agent_child_id ? this.resultData.import_master.cnf_agent_child_id : "";
   },
   computed: {},
   methods: {
@@ -33250,6 +33279,7 @@ __webpack_require__.r(__webpack_exports__);
   components: {},
   data: function data() {
     return {
+      save_btn_loading: false,
       pi_search_loading: false,
       foc_search_loading: false,
       pi_select_dialog: false,
@@ -33500,32 +33530,16 @@ __webpack_require__.r(__webpack_exports__);
       var _this7 = this;
 
       try {
+        this.save_btn_loading = true;
         axios.post("/commercial/import/ud", this.fields).then(function (response) {
-          //    console.log(response.data);
-          if (response.data.type === "success") {
-            _this7.fields = {
-              ud_no: '',
-              ud_date: '',
-              remarks: '',
-              garment_qty: '',
-              lc: '',
-              contract_no: '',
-              contract_value: '',
-              pi_qty: '',
-              consumption_avg: ''
-            };
-            _this7.fields.items = [];
-            _this7.file_id = "";
-            _this7.piData = [];
-            _this7.btbMaster = [];
-            _this7.btb_master_id = [];
+          $.notify(response.data.message, response.data.type);
+          _this7.save_btn_loading = false;
 
+          if (response.data.type === "success") {
             _this7.$emit('hideCreateUdModal');
 
             window.location.href = "/commercial/import/ud";
           }
-
-          $.notify(response.data.message, response.data.type);
         });
       } catch (e) {
         $.notify(response.data.message, response.data.type);
@@ -34238,12 +34252,6 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "Ud Date",
         value: "ud_date",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Garment",
-        value: "garment_qty",
         align: "center",
         filterable: true,
         divider: true
@@ -35352,6 +35360,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         key: "DAD Transaction",
         value: "dad_transaction"
       }, {
+        key: "Import VAT Return",
+        value: "import_vat_return"
+      }, {
         key: "LCAF",
         value: "lcaf"
       }, {
@@ -36375,6 +36386,68 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           }];
         }
       }
+
+      if (this.fields.report_type === 'import_vat_return') {
+        this.availableColumn = [{
+          sl: 1,
+          name: "file_no"
+        }, {
+          sl: 2,
+          name: "bl_no"
+        }, {
+          sl: 3,
+          name: "bl_date"
+        }, {
+          sl: 4,
+          name: "buyer"
+        }, {
+          sl: 5,
+          name: "ship_mode"
+        }, {
+          sl: 6,
+          name: "ilc_number"
+        }, {
+          sl: 7,
+          name: "item"
+        }, {
+          sl: 8,
+          name: "fabric_qty"
+        }, {
+          sl: 9,
+          name: "invoice_no"
+        }, {
+          sl: 10,
+          name: "invoice_date"
+        }, {
+          sl: 11,
+          name: "value"
+        }, {
+          sl: 12,
+          name: "supplier_name"
+        }, {
+          sl: 13,
+          name: "company"
+        }, {
+          sl: 14,
+          name: "bank"
+        }, {
+          sl: 15,
+          name: "pkg"
+        }, {
+          sl: 16,
+          name: "assesment_date"
+        }, {
+          sl: 17,
+          name: "ben"
+        }, {
+          sl: 18,
+          name: "bed"
+        }, {
+          sl: 19,
+          name: "hs_code"
+        }];
+        this.fields.columns = this.availableColumn;
+      }
     },
     setFromDate: function setFromDate() {
       if (this.fields.from_date) {
@@ -36427,7 +36500,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     },
     setFromMonthDate: function setFromMonthDate() {
       if (this.fields.from_month_year) {
-        this.fields.to_month_year = this.fields.from_month_year;
+        this.fields.to_month_year = moment(moment(this.fields.from_month_year).add(4, 'M').format('YYYY-MM-DD')).subtract(1, 'd').format('YYYY-MM-DD'); // console.log(moment(moment(this.fields.from_month_year).add(4, 'M').format('YYYY-MM-DD')).subtract(1,'d').format('YYYY-MM-DD'));
+        // this.fields.to_month_year = this.fields.from_month_year;
       }
     },
     setToMonthDate: function setToMonthDate() {
@@ -73262,13 +73336,13 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
     },
     copyExportOrder: function copyExportOrder(orderItem, index) {
       var order_item = JSON.parse(JSON.stringify(orderItem));
-      ;
       order_item.shift_qty = null;
       order_item.shift_uom_id = null;
       order_item.carton_qty = null;
       order_item.uom_id = null;
       order_item.invoice = null;
       order_item.remarks = null;
+      order_item.po_delivery_country = null;
       this.inputField.order.splice(index + 1, 0, order_item);
       this.inputField.order = JSON.parse(JSON.stringify(this.inputField.order));
     }
@@ -73507,6 +73581,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       order_item.uom_id = null;
       order_item.invoice = null;
       order_item.remarks = null;
+      order_item.po_delivery_country = null;
       this.inputField.order.splice(index + 1, 0, order_item);
       this.inputField.order = JSON.parse(JSON.stringify(this.inputField.order));
     }
@@ -143240,7 +143315,8 @@ var render = function render() {
       headers: _vm.headers,
       items: _vm.filteredData,
       "items-per-page": 15,
-      search: _vm.search
+      search: _vm.search,
+      "item-class": _vm.rowClass
     },
     scopedSlots: _vm._u([{
       key: "item.index",
@@ -146909,7 +146985,7 @@ var render = function render() {
     staticClass: "text-center"
   }, [_vm._v(_vm._s(_vm.item.transp_doc_date))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.item.value))])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(parseFloat(_vm.item.value).toFixed(2)))])])])]), _vm._v(" "), _c("div", {
     staticClass: "row py-3"
   }, [_c("div", {
     staticClass: "col-md-2 col-sm-3"
@@ -147035,6 +147111,7 @@ var render = function render() {
       value: _vm.fields.acceptance_date
     },
     on: {
+      change: _vm.dueDate,
       input: function input($event) {
         if ($event.target.composing) return;
 
@@ -160001,7 +160078,7 @@ var render = function render() {
     staticStyle: {
       "vertical-align": "top"
     }
-  }, [_c("b", [_vm._v("বিনামূল্যে\n                                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                                    কাপড়\n                                                                ")]) : _c("span", [_vm._v("\n                                                                    আনু দ্রব্যাদি\n                                                                ")]), _vm._v("\n                                                                আমদানি করার অনুমতি প্রসঙ্গে।")])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v(" এমবিএম গার্মেন্টস লিমিটেড, এম-১৯ এবং\n                                                এম-১৪, সেকশন-১৪, মিরপুর, ঢাকা-১২০৬,বাংলাদেশ।ভ্যাট নিবন্ধন নং\n                                                ০০০৪৫০২৯৫-০৪০১ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৮,৫৪৫,৫১০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ২৯,৮৯৬,১৭৬.০০ মাঃ ডলার,\n                                                উক্ত আমদানীকৃত পন্যের মধ্যে ৮,৫৪৫,৫১০ মিটার কাপড় ও অন্যান্য দ্রব্য\n                                                ব্যবহার করে ৪৭২,১৯৭.৯০ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার\n                                                রপ্তানী মূল্য ৪৪,৮৫৪,২৩৭.০০ মাঃ ডলার।\n                                            ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v(" কাটিং এ্যাজ ইন্ডাস্ট্রিজ লিঃ, ১৬১২,\n                                                দক্ষিন সালনা, ডাকঘর- সালনা বাজার, থানা- গাজীপুর সদর, গাজীপুর-১৭০২,\n                                                বাংলাদেশ।ভ্যাট নিবন্ধন নং ০০০৪৪৯৫৯৯-০১০৩ তাং-০১-০৭-২০১৯ ইং শতভাগ\n                                                রপ্তানীমূখী শিল্প প্রতিষ্ঠান। গত বছর(২০২২ সালে) উক্ত প্রতিষ্ঠান\n                                                সর্বমোট ১,৯৪,২৪,৬২০.০০ মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে\n                                                যাহার মূল্য ৭৩,৫৬৪,৬৬৬.০০ মাঃ ডলার, উক্ত আমদানীকৃত পন্যের মধ্যে\n                                                ১,৯৪,২৪,৬২০.০০ মিটার কাপড় ও অন্যান্য দ্রব্য ব্যবহার করে ৯১১,৯৫৩.৩৫\n                                                ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য ৯১,৯৮৭,৫৪৩.০০\n                                                মাঃ ডলার। ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("এবসোলিউট কোয়ালিটি ওয়্যার লিমিটেড, টেক\n                                                কাথোরা,ডাকঘর-সালনা বাজার, গাজীপুর সদর ,থানা-গাজীপুর-১৭০২ বাংলাদেশ।\n                                                ভ্যাট নিবন্ধন নং ০০০৪৫০৭৩৫-০১০৩ শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৩,৪৮,৭২৩.৮০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ১২,৪৫,৫৫৪.৫৮ মাঃ ডলার,\n                                                উক্ত আমদানীকৃত পন্যের মধ্যে ৩,৪৮,৭২৩.৮০ মিটার কাপড় ও অন্যান্য দ্রব্য\n                                                ব্যবহার করে ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার\n                                                রপ্তানী মূল্য ৩,৪২৭,৬২৭.০০ মাঃ ডলার।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("সম্প্রতি আমরা\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                আমদানি করি, যাহার সরবরাহকারী প্রতিষ্ঠানের\n                                                নামঃ " + _vm._s(_vm.item.sup_name) + ", ইনভয়েস নং " + _vm._s(_vm.item.invoice_no) + " তারিখ :\n                                                " + _vm._s(_vm.item.invoice_date) + " ইং, মাষ্টার এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.bl_no) + "\n                                                এবং\n                                                হাউজ এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.hbl_no) + " তারিখ " + _vm._s(_vm.item.bl_date) + " ইং,\n                                                Export Contract No. " + _vm._s(_vm.item.sc_no_date) + " এর মাধ্যমে (\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                )\n                                                এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য " + _vm._s(_vm.item.value) + "\n                                                মার্কিন ডলার । ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা হয়নি বা\n                                                হবেনা।উক্ত আমদানীকৃত কাপড়/আনু দ্রব্যাদির ওজন " + _vm._s(_vm.item.weight) + "\n                                                কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি তার যোগফল গত বছরে\n                                                রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৫০.০০ শতাংশ বা তার কম ।\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("বানিজ্য মন্ত্রনালয়ের এস আর ও নং-৯২-আইন/২০২২, IMPORT AND EXPORTS\n                                                (Control) ACT,1950(ACT NO.XXXIX OF 1950) এর SECTION 3/1 তারিখ\n                                                ২৪-০৪-২০২২ ইং\n                                                মোতাবেগ এই প্রত্যয়ন পত্র ইস্যু করা হইল।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("ধন্যবাদান্তে,")])])]), _vm._v(" "), _c("div", {
+  }, [_c("b", [_vm._v("বিনামূল্যে\n                                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                                    কাপড়\n                                                                ")]) : _c("span", [_vm._v("\n                                                                    আনু দ্রব্যাদি\n                                                                ")]), _vm._v("\n                                                                আমদানি করার অনুমতি প্রসঙ্গে।")])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v(" এমবিএম গার্মেন্টস লিমিটেড, এম-১৯ এবং\n                                                এম-১৪, সেকশন-১৪, মিরপুর, ঢাকা-১২০৬,বাংলাদেশ।ভ্যাট নিবন্ধন নং\n                                                ০০০৪৫০২৯৫-০৪০১ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৮,৫৪৫,৫১০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ২৯,৮৯৬,১৭৬.০০ মাঃ ডলার,\n                                                উক্ত আমদানীকৃত পন্যের মধ্যে ৮,৫৪৫,৫১০ মিটার কাপড় ও অন্যান্য দ্রব্য\n                                                ব্যবহার করে ৪৭২,১৯৭.৯০ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার\n                                                রপ্তানী মূল্য ৪৪,৮৫৪,২৩৭.০০ মাঃ ডলার।\n                                            ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v(" কাটিং এ্যাজ ইন্ডাস্ট্রিজ লিঃ, ১৬১২,\n                                                দক্ষিন সালনা, ডাকঘর- সালনা বাজার, থানা- গাজীপুর সদর, গাজীপুর-১৭০২,\n                                                বাংলাদেশ।ভ্যাট নিবন্ধন নং ০০০৪৪৯৫৯৯-০১০৩ তাং-০১-০৭-২০১৯ ইং শতভাগ\n                                                রপ্তানীমূখী শিল্প প্রতিষ্ঠান। গত বছর(২০২২ সালে) উক্ত প্রতিষ্ঠান\n                                                সর্বমোট ১,৯৪,২৪,৬২০.০০ মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে\n                                                যাহার মূল্য ৭৩,৫৬৪,৬৬৬.০০ মাঃ ডলার, উক্ত আমদানীকৃত পন্যের মধ্যে\n                                                ১,৯৪,২৪,৬২০.০০ মিটার কাপড় ও অন্যান্য দ্রব্য ব্যবহার করে ৯১১,৯৫৩.৩৫\n                                                ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য ৯১,৯৮৭,৫৪৩.০০\n                                                মাঃ ডলার। ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("এবসোলিউট কোয়ালিটি ওয়্যার লিমিটেড, টেক\n                                                কাথোরা,ডাকঘর-সালনা বাজার, গাজীপুর সদর ,থানা-গাজীপুর-১৭০২ বাংলাদেশ।\n                                                ভ্যাট নিবন্ধন নং ০০০৪৫০৭৩৫-০১০৩ শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৩,৪৮,৭২৩.৮০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ১২,৪৫,৫৫৪.৫৮ মাঃ ডলার,\n                                                উক্ত আমদানীকৃত পন্যের মধ্যে ৩,৪৮,৭২৩.৮০ মিটার কাপড় ও অন্যান্য দ্রব্য\n                                                ব্যবহার করে ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার\n                                                রপ্তানী মূল্য ৩,৪২৭,৬২৭.০০ মাঃ ডলার।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("সম্প্রতি আমরা\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                আমদানি করি, যাহার সরবরাহকারী প্রতিষ্ঠানের\n                                                নামঃ " + _vm._s(_vm.item.sup_name) + ", ইনভয়েস নং " + _vm._s(_vm.item.invoice_no) + " তারিখ :\n                                                " + _vm._s(_vm.item.invoice_date) + " ইং, মাষ্টার এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.bl_no) + "\n                                                এবং\n                                                হাউজ এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.hbl_no) + " তারিখ " + _vm._s(_vm.item.bl_date) + " ইং,\n                                                Export Contract No. " + _vm._s(_vm.item.sc_no_date) + " এর মাধ্যমে (\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                )\n                                                এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য " + _vm._s(_vm.item.value) + "\n                                                মার্কিন ডলার "), _vm.item.item_type == "fab" || _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    এবং মোট কাপড়ের পরিমান " + _vm._s(_vm.item.quantity) + " " + _vm._s(_vm.item.quantity_uom) + "\n                                                ")]) : _vm._e(), _vm._v(" । ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা হয়নি বা\n                                                হবেনা।উক্ত আমদানীকৃত কাপড়/আনু দ্রব্যাদির ওজন " + _vm._s(_vm.item.weight) + "\n                                                কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি তার যোগফল গত বছরে\n                                                রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৫০.০০ শতাংশ বা তার কম ।\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("বানিজ্য মন্ত্রনালয়ের এস আর ও নং-৯২-আইন/২০২২, IMPORT AND EXPORTS\n                                                (Control) ACT,1950(ACT NO.XXXIX OF 1950) এর SECTION 3/1 তারিখ\n                                                ২৪-০৪-২০২২ ইং\n                                                মোতাবেগ এই প্রত্যয়ন পত্র ইস্যু করা হইল।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("ধন্যবাদান্তে,")])])]), _vm._v(" "), _c("div", {
     staticClass: "content-footer-part"
   }, [_c("div", {
     staticClass: "row bb-2",
@@ -160159,7 +160236,7 @@ var render = function render() {
     staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col"
-  }, [_c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("REF#")]), _vm._v(" "), _c("p", [_vm._v(" বরাবর,")]), _vm._v(" "), _c("p", [_vm._v("ডেপুটি কমিশনার অব কাষ্টমস")]), _vm._v(" "), _c("p", [_vm._v("কাষ্টমস হাউজ,")]), _vm._v(" "), _vm.item.shipping_mode_name == "Air" ? _c("p", [_vm._v("ঢাকা।")]) : _vm._e(), _vm._v(" "), _vm.item.shipping_mode_name == "Sea/Ship" ? _c("p", [_vm._v("চট্রগ্রাম।")]) : _vm._e(), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v(" ১। এই মর্মে প্রত্যয়ন করা যাইতেছে যে,\n                                                এমবিএম গার্মেন্টস লিমিটেড, এম-১৯ এবং\n                                                এম-১৪, সেকশন-১৪, মিরপুর, ঢাকা-১২০৬,বাংলাদেশ, ভ্যাট নিবন্ধন নং-\n                                                ০০০৪৫০২৯৫-০৪০১ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৮,৫৪৫,৫১০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ২৯,৮৯৬,১৭৬.০০ মাঃ ডলার।\n                                            ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v(" ১। এই মর্মে প্রত্যয়ন করা যাইতেছে\n                                                যে,\n                                                কাটিং এ্যাজ ইন্ডাস্ট্রিজ লিঃ,\n                                                ১৬১২, দক্ষিন\n                                                সালনা, ডাকঘর- সালনা বাজার, থানা- গাজীপুর সদর, গাজীপুর-১৭০২, বাংলাদেশ\n                                                ভ্যাট নিবন্ধন নং ০০০৪৪৯৫৯৯-০১০৩ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী\n                                                শিল্প প্রতিষ্ঠান।গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট\n                                                ১,৯৪,২৪,৬২০.০০\n                                                মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য\n                                                ৭৩,৫৬৪,৬৬৬.০০ মাঃ\n                                                ডলার।")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("১। এবসোলিউট কোয়ালিটি ওয়্যার লিমিটেড,\n                                                টেক কাথোরা,ডাকঘর-সালনা বাজার, গাজীপুর সদর ,থানা-গাজীপুর-১৭০২\n                                                বাংলাদেশ। ভ্যাট নিবন্ধন নং ০০০৪৫০৭৩৫-০১০৩ শতভাগ রপ্তানীমূখী শিল্প\n                                                প্রতিষ্ঠান। গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৩,৪৮,৭২৩.৮০\n                                                মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য\n                                                ১২,৪৫,৫৫৪.৫৮ মাঃ ডলার, উক্ত আমদানীকৃত পন্যের মধ্যে ৩,৪৮,৭২৩.৮০ মিটার\n                                                কাপড় ও অন্যান্য দ্রব্য ব্যবহার করে ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে\n                                                রপ্তানী করেছে, যাহার রপ্তানী মূল্য ৩,৪২৭,৬২৭.০০ মাঃ ডলার।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত পন্যের মধ্যে ৮,৫৪৫,৫১০\n                                                মিটার কাপড় ও অন্যান্য\n                                                দ্রব্য ব্যবহার করে ৪৭২,১৯৭.৯০ ডজন পোষাক তৈরী করে রপ্তানী করেছে,\n                                                যাহার রপ্তানী মূল্য ৪৪,৮৫৪,২৩৭.০০ মাঃ ডলার। ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত ১,৯৪,২৪,৬২০.০০ মিটার\n                                                কাপড় ও অন্যান্য দ্রব্যাদি\n                                                ব্যবহার করে\n                                                ৯১১,৯৫৩.৩৫ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য\n                                                ৯১,৯৮৭,৫৪৩.০০ মাঃ ডলার ।")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত ৩,৪৮,৭২৩.৮০ মিটার কাপড়\n                                                ও অন্যান্য দ্রব্যাদি ব্যবহার করে\n                                                ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য\n                                                ৩,৪২৭,৬২৭.০০ মাঃ ডলার ।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("৩। সরবরাহকারী প্রতিষ্ঠানঃ " + _vm._s(_vm.item.sup_name) + ", প্রতিষ্ঠান কর্তৃপক্ষ\n                                                ইনভয়েস নং " + _vm._s(_vm.item.invoice_no) + " তারিখ : " + _vm._s(_vm.item.invoice_date) + " ইং,\n                                                মাষ্টার এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.bl_no) + " এবং হাউজ এয়ার ওয়ে বিল\n                                                নং-" + _vm._s(_vm.item.hbl_no) + " তারিখ " + _vm._s(_vm.item.bl_date) + " ইং,এর মাধ্যমে (\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                )এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য\n                                                " + _vm._s(_vm.item.value) + " মার্কিন ডলার । যাহার Export Contract No.\n                                                " + _vm._s(_vm.item.sc_no_date) + " ইং এবং ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা\n                                                হয়নি বা হবেনা।উক্ত আমদানীকৃত কাপড়/ আনু দ্রব্যাদির ওজন\n                                                " + _vm._s(_vm.item.weight) + " কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি\n                                                তার যোগফল গত বছরে রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৫০.০০ শতাংশ বা\n                                                তার কম।\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("বানিজ্য মন্ত্রনালয়ের এস আর ও নং-৯২-আইন/২০২২, IMPORT AND EXPORTS\n                                                (Control) ACT,1950 (ACT NO.XXXIX OF 1950) এর SECTION 3/1 তারিখ\n                                                ২৪-০৪-২০২২ ইং\n                                                মোতাবেগ এই প্রত্যয়ন পত্র ইস্যু করা হইল।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("ধন্যবাদান্তে,")])])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("REF#")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v(" বরাবর,")]), _vm._v(" "), _c("p", [_vm._v("ডেপুটি কমিশনার অব কাষ্টমস")]), _vm._v(" "), _c("p", [_vm._v("কাষ্টমস হাউজ,")]), _vm._v(" "), _vm.item.shipping_mode_name == "Air" ? _c("p", [_vm._v("ঢাকা।")]) : _vm._e(), _vm._v(" "), _vm.item.shipping_mode_name == "Sea/Ship" ? _c("p", [_vm._v("চট্রগ্রাম।")]) : _vm._e(), _vm._v(" "), _vm._m(0), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v(" ১। এই মর্মে প্রত্যয়ন করা যাইতেছে যে,\n                                                এমবিএম গার্মেন্টস লিমিটেড, এম-১৯ এবং\n                                                এম-১৪, সেকশন-১৪, মিরপুর, ঢাকা-১২০৬,বাংলাদেশ, ভ্যাট নিবন্ধন নং-\n                                                ০০০৪৫০২৯৫-০৪০১ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী শিল্প প্রতিষ্ঠান।\n                                                গত বছর (২০২২সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৮,৫৪৫,৫১০ মিটার কাপড় ও\n                                                অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য ২৯,৮৯৬,১৭৬.০০ মাঃ ডলার।\n                                            ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v(" ১। এই মর্মে প্রত্যয়ন করা যাইতেছে\n                                                যে,\n                                                কাটিং এ্যাজ ইন্ডাস্ট্রিজ লিঃ,\n                                                ১৬১২, দক্ষিন\n                                                সালনা, ডাকঘর- সালনা বাজার, থানা- গাজীপুর সদর, গাজীপুর-১৭০২, বাংলাদেশ\n                                                ভ্যাট নিবন্ধন নং ০০০৪৪৯৫৯৯-০১০৩ তাং-০১-০৭-২০১৯ ইং শতভাগ রপ্তানীমূখী\n                                                শিল্প প্রতিষ্ঠান।গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট\n                                                ১,৯৪,২৪,৬২০.০০\n                                                মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য\n                                                ৭৩,৫৬৪,৬৬৬.০০ মাঃ\n                                                ডলার।")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("১। এবসোলিউট কোয়ালিটি ওয়্যার লিমিটেড,\n                                                টেক কাথোরা,ডাকঘর-সালনা বাজার, গাজীপুর সদর ,থানা-গাজীপুর-১৭০২\n                                                বাংলাদেশ। ভ্যাট নিবন্ধন নং ০০০৪৫০৭৩৫-০১০৩ শতভাগ রপ্তানীমূখী শিল্প\n                                                প্রতিষ্ঠান। গত বছর (২০২২ সালে) উক্ত প্রতিষ্ঠান সর্বমোট ৩,৪৮,৭২৩.৮০\n                                                মিটার কাপড় ও অন্যান্য দ্রব্যাদি আমদানি করেছে যাহার মূল্য\n                                                ১২,৪৫,৫৫৪.৫৮ মাঃ ডলার, উক্ত আমদানীকৃত পন্যের মধ্যে ৩,৪৮,৭২৩.৮০ মিটার\n                                                কাপড় ও অন্যান্য দ্রব্য ব্যবহার করে ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে\n                                                রপ্তানী করেছে, যাহার রপ্তানী মূল্য ৩,৪২৭,৬২৭.০০ মাঃ ডলার।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _vm.item.hr_unit_id == 1 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত পন্যের মধ্যে ৮,৫৪৫,৫১০\n                                                মিটার কাপড় ও অন্যান্য\n                                                দ্রব্য ব্যবহার করে ৪৭২,১৯৭.৯০ ডজন পোষাক তৈরী করে রপ্তানী করেছে,\n                                                যাহার রপ্তানী মূল্য ৪৪,৮৫৪,২৩৭.০০ মাঃ ডলার। ")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 2 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত ১,৯৪,২৪,৬২০.০০ মিটার\n                                                কাপড় ও অন্যান্য দ্রব্যাদি\n                                                ব্যবহার করে\n                                                ৯১১,৯৫৩.৩৫ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য\n                                                ৯১,৯৮৭,৫৪৩.০০ মাঃ ডলার ।")]) : _vm._e(), _vm._v(" "), _vm.item.hr_unit_id == 3 ? _c("p", [_vm._v("২। উক্ত আমদানীকৃত ৩,৪৮,৭২৩.৮০ মিটার কাপড়\n                                                ও অন্যান্য দ্রব্যাদি ব্যবহার করে\n                                                ৩৩,৪৩৩.৯১ ডজন পোষাক তৈরী করে রপ্তানী করেছে, যাহার রপ্তানী মূল্য\n                                                ৩,৪২৭,৬২৭.০০ মাঃ ডলার ।")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("৩। সরবরাহকারী প্রতিষ্ঠানঃ " + _vm._s(_vm.item.sup_name) + ", প্রতিষ্ঠান কর্তৃপক্ষ\n                                                ইনভয়েস নং " + _vm._s(_vm.item.invoice_no) + " তারিখ : " + _vm._s(_vm.item.invoice_date) + " ইং,\n                                                মাষ্টার এয়ার ওয়ে বিল নং-" + _vm._s(_vm.item.bl_no) + " এবং হাউজ এয়ার ওয়ে বিল\n                                                নং-" + _vm._s(_vm.item.hbl_no) + " তারিখ " + _vm._s(_vm.item.bl_date) + " ইং,এর মাধ্যমে (\n                                                "), _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    কাপড় এবং আনু দ্রব্যাদি\n                                                ")]) : _vm.item.item_type == "fab" ? _c("span", [_vm._v("\n                                                    কাপড়\n                                                ")]) : _c("span", [_vm._v("\n                                                    আনু দ্রব্যাদি\n                                                ")]), _vm._v("\n                                                )এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য\n                                                " + _vm._s(_vm.item.value) + " মার্কিন ডলার\n                                                "), _vm.item.item_type == "fab" || _vm.item.item_type == "fab_and_acc" ? _c("span", [_vm._v("\n                                                    এবং মোট কাপড়ের পরিমান " + _vm._s(_vm.item.quantity) + " " + _vm._s(_vm.item.quantity_uom) + "\n                                                ")]) : _vm._e(), _vm._v("। যাহার Export Contract No.\n                                                " + _vm._s(_vm.item.sc_no_date) + " ইং এবং ইহার জন্য কোন বৈদেশিক মুদ্রা প্রেরণ করা\n                                                হয়নি বা হবেনা।উক্ত আমদানীকৃত কাপড়/ আনু দ্রব্যাদির ওজন\n                                                " + _vm._s(_vm.item.weight) + " কেজি,যাহা দ্বারা তৈরী পোষাক এখনও রপ্তানী করা হয়নি\n                                                তার যোগফল গত বছরে রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৫০.০০ শতাংশ বা\n                                                তার কম।\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("বানিজ্য মন্ত্রনালয়ের এস আর ও নং-৯২-আইন/২০২২, IMPORT AND EXPORTS\n                                                (Control) ACT,1950 (ACT NO.XXXIX OF 1950) এর SECTION 3/1 তারিখ\n                                                ২৪-০৪-২০২২ ইং\n                                                মোতাবেগ এই প্রত্যয়ন পত্র ইস্যু করা হইল।")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("ধন্যবাদান্তে,")])])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -165809,7 +165886,30 @@ var render = function render() {
     attrs: {
       "for": "doc_date"
     }
-  }, [_vm._v("BL Date :")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("BL Date :")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: _vm.resultData.cnf_agent,
+      label: "label",
+      reduce: function reduce(label) {
+        return label.id;
+      },
+      placeholder: "Choose C&F Agent..."
+    },
+    model: {
+      value: _vm.inputField.cnf_agent_child_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "cnf_agent_child_id", $$v);
+      },
+      expression: "inputField.cnf_agent_child_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "cnf_agent"
+    }
+  }, [_vm._v("C&F Agent")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -170099,7 +170199,9 @@ var render = function render() {
         return _vm.saveUd();
       }
     }
-  }, [_vm._v(" Save\n        ")])])])]), _vm._v(" "), _vm.pi_dialog ? _c("div", {
+  }, [_vm.save_btn_loading ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _vm._e(), _vm._v("Save\n        ")])])])]), _vm._v(" "), _vm.pi_dialog ? _c("div", {
     staticClass: "modal fade show",
     staticStyle: {
       display: "block",
@@ -174588,7 +174690,7 @@ var render = function render() {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           attrs: {
             type: "button",
-            href: "/commercial/import/ud/amendment/view/" + item.id
+            href: "/commercial/import/ud/" + item.id
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-eye bigger-120"
@@ -174598,22 +174700,13 @@ var render = function render() {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           attrs: {
             type: "button",
-            href: "/commercial/import/ud/amendment/" + item.id
+            href: "/commercial/import/ud/edit/" + item.id
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-pencil bigger-120"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("Edit")])]), _vm._v(" "), _c("a", {
-          staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-          attrs: {
-            href: "/commercial/import/ud/amendment/delete/" + item.id
-          }
-        }, [_c("i", {
-          staticClass: "fa fa-trash text-danger"
-        }), _vm._v(" "), _c("span", {
-          staticClass: "text-black"
-        }, [_vm._v("Delete")])])])])];
+        }, [_vm._v("Edit")])])])])];
       }
     }])
   })], 1)])], 1)], 1)], 1)], 1)]), _vm._v(" "), _vm.CreateUdModal ? _c("CreateUdModal", {
@@ -178622,7 +178715,7 @@ var render = function render() {
     staticClass: "col-sm-9 input-col z-index-2"
   }, [_vm.showAttributes.file_no.show ? _c("div", {
     staticClass: "form-group has-float-label"
-  }, [_vm.fields.report_type === "dad_transaction" ? _c("v-select", {
+  }, [_vm.fields.report_type === "dad_transaction" || _vm.fields.report_type === "import_vat_return" ? _c("v-select", {
     attrs: {
       multiple: "",
       options: _vm.attributes.erp_files,
@@ -178705,7 +178798,7 @@ var render = function render() {
     return _c("tr", {
       key: index
     }, [_c("td", [_vm._v(_vm._s(btb_item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_status))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_date))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(btb_item.lc_currency) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.previous_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.total_amend_amount))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.sup_name))])]);
-  })], 2)])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type !== "certificate_of_origin" && _vm.fields.report_type !== "chiles_certificate_of_origin" && _vm.fields.report_type !== "lc" && _vm.fields.report_type !== "lcaf" && _vm.fields.report_type !== "GSP" && _vm.fields.report_type !== "B255E" && _vm.fields.report_type !== "manufacturers_decleration" && _vm.fields.report_type !== "ldc" && _vm.fields.report_type !== "btb_certificate" && _vm.fields.report_type !== "Shipping_Guarantee_Submission" && _vm.fields.report_type !== "budgeting_and_forcasting" ? _c("div", {
+  })], 2)])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type !== "certificate_of_origin" && _vm.fields.report_type !== "chiles_certificate_of_origin" && _vm.fields.report_type !== "lc" && _vm.fields.report_type !== "lcaf" && _vm.fields.report_type !== "GSP" && _vm.fields.report_type !== "B255E" && _vm.fields.report_type !== "manufacturers_decleration" && _vm.fields.report_type !== "ldc" && _vm.fields.report_type !== "btb_certificate" && _vm.fields.report_type !== "Shipping_Guarantee_Submission" && _vm.fields.report_type !== "budgeting_and_forcasting" && _vm.fields.report_type !== "import_vat_return" ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-3"
@@ -178726,7 +178819,7 @@ var render = function render() {
     staticClass: "col-sm-9 input-col z-index-1"
   }, [_vm.showAttributes.bank.show ? _c("div", {
     staticClass: "form-group has-float-label"
-  }, [_vm.fields.report_type === "dad_transaction" ? _c("v-select", {
+  }, [_vm.fields.report_type === "dad_transaction" || _vm.fields.report_type === "import_vat_return" ? _c("v-select", {
     attrs: {
       options: _vm.attributes.erp_banks,
       label: "bank_name",
@@ -246441,14 +246534,14 @@ var render = function render() {
       }
     }, [_vm._v("SL.")]), _vm._v(" "), _c("th", {
       staticStyle: {
-        width: "30%"
+        width: "45%"
       },
       attrs: {
         scope: "col"
       }
     }, [_vm._v("Tex")]), _vm._v(" "), _c("th", {
       staticStyle: {
-        width: "30%"
+        width: "15%"
       },
       attrs: {
         scope: "col"
@@ -246638,14 +246731,14 @@ var render = function render() {
       }
     }, [_vm._v("SL.")]), _vm._v(" "), _c("th", {
       staticStyle: {
-        width: "30%"
+        width: "45%"
       },
       attrs: {
         scope: "col"
       }
     }, [_vm._v("Tex")]), _vm._v(" "), _c("th", {
       staticStyle: {
-        width: "30%"
+        width: "15%"
       },
       attrs: {
         scope: "col"
@@ -262213,7 +262306,27 @@ var render = function render() {
   }, [_vm._v("\n                                                    No PO Found\n                                                ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.inputField.order, function (order_item, index) {
     return _c("tr", {
       key: index
-    }, [_c("td", [_vm._v("\n                                                    " + _vm._s(order_item.po_no) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.order_code) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.stl_no) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.stl_description) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.clr_name) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.po_qty) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.cnt_name) + "\n                                                ")]), _vm._v(" "), _c("td", {
+    }, [_c("td", [_vm._v("\n                                                    " + _vm._s(order_item.po_no) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.order_code) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.stl_no) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.stl_description) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.clr_name) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.po_qty) + "\n                                                ")]), _vm._v(" "), _c("td", [_c("v-select", {
+      staticClass: "select-data",
+      staticStyle: {
+        width: "100px"
+      },
+      attrs: {
+        options: Object.values(_vm.resultData.country),
+        label: "cnt_name",
+        reduce: function reduce(country) {
+          return country.cnt_id;
+        },
+        placeholder: "Country"
+      },
+      model: {
+        value: order_item.po_delivery_country,
+        callback: function callback($$v) {
+          _vm.$set(order_item, "po_delivery_country", $$v);
+        },
+        expression: "order_item.po_delivery_country"
+      }
+    })], 1), _vm._v(" "), _c("td", {
       staticClass: "p-1"
     }, [_c("input", {
       directives: [{
@@ -263898,7 +264011,27 @@ var render = function render() {
   }, [_vm._v("\n                                                    No PO Found\n                                                ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.inputField.order, function (order_item, index) {
     return _c("tr", {
       key: index
-    }, [_c("td", [_vm._v("\n                                                    " + _vm._s(order_item.po_no) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.order_code) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.stl_no) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.stl_description) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.clr_name) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.po_qty) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.cnt_name) + "\n                                                ")]), _vm._v(" "), _c("td", {
+    }, [_c("td", [_vm._v("\n                                                    " + _vm._s(order_item.po_no) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.order_code) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.stl_no) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.stl_description) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.clr_name) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.po_qty) + "\n                                                ")]), _vm._v(" "), _c("td", [_c("v-select", {
+      staticClass: "select-data",
+      staticStyle: {
+        width: "100px"
+      },
+      attrs: {
+        options: Object.values(_vm.resultData.country),
+        label: "cnt_name",
+        reduce: function reduce(country) {
+          return country.cnt_id;
+        },
+        placeholder: "Country"
+      },
+      model: {
+        value: order_item.po_delivery_country,
+        callback: function callback($$v) {
+          _vm.$set(order_item, "po_delivery_country", $$v);
+        },
+        expression: "order_item.po_delivery_country"
+      }
+    })], 1), _vm._v(" "), _c("td", {
       staticClass: "p-1"
     }, [_c("input", {
       directives: [{
@@ -327621,6 +327754,25 @@ exports.push([module.i, "\n.modal-header[data-v-45e466e9] {\n  position: -webkit
 
 /***/ }),
 
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/Bill_of_Entry/Index.vue?vue&type=style&index=0&id=4e314e85&lang=css&":
+/*!*******************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/import/Bill_of_Entry/Index.vue?vue&type=style&index=0&id=4e314e85&lang=css& ***!
+  \*******************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.Bill_control_bank_sub_date {\n    background-color: #ceebee;\n}\n", ""]);
+
+// exports
+
+
+/***/ }),
+
 /***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/Bill_of_Entry_submission/create.vue?vue&type=style&index=0&id=40f1cdc2&lang=css&":
 /*!*******************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/import/Bill_of_Entry_submission/create.vue?vue&type=style&index=0&id=40f1cdc2&lang=css& ***!
@@ -327918,7 +328070,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.consignment-delivery-date[data-v-2b535012] {\n    background-color: #ceebee;\n}\n.table-title[data-v-2b535012] {\n    background-color: #089bab;\n    color: #ffffff\n}\n.per_page[data-v-2b535012] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-2b535012] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-2b535012] {\n    position: absolute;\n    /*z-index: 2;*/\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-2b535012] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-2b535012] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-2b535012]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-2b535012] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-2b535012]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-2b535012]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-2b535012]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-2b535012] {\n    margin-top: 0px\n}\n.dropdown-button-menu[data-v-2b535012]{\n    left: -60px !important;\n}\n\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-2b535012] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable th[data-v-2b535012],\ntable td[data-v-2b535012] {\n    white-space: nowrap;\n}\ntable tr th[data-v-2b535012]:last-child{\n    position: -webkit-sticky;\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    background: #089bab;\n}\ntable td[data-v-2b535012]:last-child {\n    position: -webkit-sticky;\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-2b535012] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n", ""]);
+exports.push([module.i, "\n.consignment-delivery-date[data-v-2b535012] {\n    background-color: #ceebee!important;\n}\n.table-title[data-v-2b535012] {\n    background-color: #089bab;\n    color: #ffffff\n}\n.per_page[data-v-2b535012] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-2b535012] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-2b535012] {\n    position: absolute;\n    /*z-index: 2;*/\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-2b535012] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-2b535012] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-2b535012]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-2b535012] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-2b535012]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-2b535012]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-2b535012]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-2b535012] {\n    margin-top: 0px\n}\n.dropdown-button-menu[data-v-2b535012]{\n    left: -60px !important;\n}\n\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-2b535012] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable th[data-v-2b535012],\ntable td[data-v-2b535012] {\n    white-space: nowrap;\n}\ntable tr th[data-v-2b535012]:last-child{\n    position: -webkit-sticky;\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    background: #089bab;\n}\ntable td[data-v-2b535012]:last-child {\n    position: -webkit-sticky;\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-2b535012] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n", ""]);
 
 // exports
 
@@ -406798,6 +406950,36 @@ if(false) {}
 
 
 var content = __webpack_require__(/*! !../../../../../../node_modules/css-loader??ref--6-1!../../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./ViewModal.vue?vue&type=style&index=0&id=45e466e9&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/BTB/ViewModal.vue?vue&type=style&index=0&id=45e466e9&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/Bill_of_Entry/Index.vue?vue&type=style&index=0&id=4e314e85&lang=css&":
+/*!***********************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/import/Bill_of_Entry/Index.vue?vue&type=style&index=0&id=4e314e85&lang=css& ***!
+  \***********************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../../node_modules/css-loader??ref--6-1!../../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./Index.vue?vue&type=style&index=0&id=4e314e85&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/Bill_of_Entry/Index.vue?vue&type=style&index=0&id=4e314e85&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -502395,7 +502577,9 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Index_vue_vue_type_template_id_4e314e85___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Index.vue?vue&type=template&id=4e314e85& */ "./resources/js/components/Commercial/import/Bill_of_Entry/Index.vue?vue&type=template&id=4e314e85&");
 /* harmony import */ var _Index_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Index.vue?vue&type=script&lang=js& */ "./resources/js/components/Commercial/import/Bill_of_Entry/Index.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+/* empty/unused harmony star reexport *//* harmony import */ var _Index_vue_vue_type_style_index_0_id_4e314e85_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Index.vue?vue&type=style&index=0&id=4e314e85&lang=css& */ "./resources/js/components/Commercial/import/Bill_of_Entry/Index.vue?vue&type=style&index=0&id=4e314e85&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
 
 
 
@@ -502403,7 +502587,7 @@ __webpack_require__.r(__webpack_exports__);
 
 /* normalize component */
 
-var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
   _Index_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
   _Index_vue_vue_type_template_id_4e314e85___WEBPACK_IMPORTED_MODULE_0__["render"],
   _Index_vue_vue_type_template_id_4e314e85___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
@@ -502432,6 +502616,22 @@ component.options.__file = "resources/js/components/Commercial/import/Bill_of_En
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./Index.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/Bill_of_Entry/Index.vue?vue&type=script&lang=js&");
 /* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/import/Bill_of_Entry/Index.vue?vue&type=style&index=0&id=4e314e85&lang=css&":
+/*!************************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/import/Bill_of_Entry/Index.vue?vue&type=style&index=0&id=4e314e85&lang=css& ***!
+  \************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_style_index_0_id_4e314e85_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../../node_modules/style-loader!../../../../../../node_modules/css-loader??ref--6-1!../../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./Index.vue?vue&type=style&index=0&id=4e314e85&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/Bill_of_Entry/Index.vue?vue&type=style&index=0&id=4e314e85&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_style_index_0_id_4e314e85_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_style_index_0_id_4e314e85_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_style_index_0_id_4e314e85_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_style_index_0_id_4e314e85_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
 
 /***/ }),
 

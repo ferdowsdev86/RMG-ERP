@@ -49,7 +49,11 @@ class FocController extends Controller
         $data['uoms'] = DB::table("uom")->select('id', 'measurement_short_name as uom_name')->get();
         $data['current_date'] = date('Y-m-d');
         $data['vesselList'] = DB::table('mbmcomm.setup_vessel_name')->get();
-        $data['portList'] = Port::select('port_name', 'id')->get();
+        $data['portList'] = Port::with('country')->get();
+        collect($data['portList'])->map(function ($q) {
+            $q->port_name = $q->port_name . '-' . $q->country->cnt_name;
+            return $q;
+        });
         return view('commercial/import/foc/index', compact('data'));
     }
 
@@ -144,7 +148,11 @@ class FocController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            // dd($request->validated());
+            if (ImportFoc::where('invoice_no', $request->validated()['invoice_no'])->exists()) {
+                $data['errors'] = ['invoice_no' => ["This invoice number has already been used!"]];
+                $data['type'] = 'error';
+                return $data;
+            }
             $collection = collect($request->validated())->merge(['created_by' => auth()->user()->id, 'created_at' => date('Y-m-d H:i:s')])->all();
             if ($collection['item_id'] == "3") {
                 $collection['item_id'] = "1,2";
@@ -280,6 +288,11 @@ class FocController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+            if (ImportFoc::where('id', '!=', $request->id)->where('invoice_no', $request->validated()['invoice_no'])->exists()) {
+                $data['errors'] = ['invoice_no' => ["This invoice number has already been used!"]];
+                $data['type'] = 'error';
+                return $data;
+            }
             $collection = collect($request->validated())->merge(['updated_by' => auth()->user()->id, 'updated_at' => date('Y-m-d H:i:s')])->all();
             if ($collection['item_id'] == "3") {
                 $collection['item_id'] = "1,2";
@@ -584,6 +597,8 @@ class FocController extends Controller
                 DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),
                 'fc.value',
                 'fc.item_id',
+                'fc.quantity',
+                'fc.uom_id',
                 'h.hr_unit_id',
                 'h.hr_unit_name',
                 'h.hr_unit_logo',
@@ -597,7 +612,8 @@ class FocController extends Controller
             )
             ->where('fc.id', $id)
             ->first();
-
+        $uom = uom_by_id();
+        $import_foc->quantity_uom = $uom[$import_foc->uom_id]->measurement_name ?? null;
         $import_foc->value = number_format($import_foc->value, 2, '.', ',');
         $file_sales_contract = DB::table('cm_sales_contract')->where('file_no_id', $import_foc->file_id)->get();
         $import_foc->current_date = date('d-m-Y');
@@ -617,7 +633,7 @@ class FocController extends Controller
         $import_foc->sc_no_date_value = count($sc_no_date_value) > 0 ? (count($sc_no_date_value) > 2 ? rtrim(implode(', ', $sc_no_date_value), ', ') : rtrim(implode(' & ', $sc_no_date_value), ' & ')) : "";
         $import_foc->code = $import_foc->file_no . '/' . date('Y');
         $import_foc->total_value = number_format(array_sum($total_value), 2, '.', ',');
-        
+
         $import_foc->item_type = 'acc';
         if ($import_foc->item_id == "1,2" || $import_foc->item_id == "2,1") {
             $import_foc->item_type = 'fab_and_acc';
@@ -777,7 +793,8 @@ class FocController extends Controller
                 ->leftJoin('mr_order_entry as e', 'a.order_id', 'e.order_id')
                 ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.item_name', 'c.clr_name', 'd.composition', 'd.construction', DB::raw('@import_qty := null AS import_qty'))
                 ->whereIn('a.order_id', $orderIds)
-                ->where('e.order_type', 2)
+                // ->where('e.order_type', 2)
+                ->where('a.tracking_status', 1)
                 ->get();
             $bookingIds = $mr_booking->pluck('id');
 

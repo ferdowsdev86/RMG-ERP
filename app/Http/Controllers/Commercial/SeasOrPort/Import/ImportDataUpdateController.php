@@ -393,6 +393,10 @@ class ImportDataUpdateController extends Controller
                 ->where('btb.id', $data['import_master']->btb_master_id)
                 ->orderByDesc('btb.id')
                 ->first();
+            $data['cnf_agent'] = DB::table('mbmcomm.setup_cnf_agent_child as a')
+                ->leftJoin('mbmcomm.setup_cnf_agent_master as b', 'a.agent_master_id', 'b.id')
+                ->select('a.*', DB::raw("CONCAT(b.agent_name, '-',a.person_name) AS label"), 'b.agent_name')
+                ->get();
             $item_cat_id = explode(',', $data['btb_list']->mr_cat_id);
             $data['fab_item'] = false;
             $data['acc_item'] = false;
@@ -466,6 +470,7 @@ class ImportDataUpdateController extends Controller
                 'inv_no' => $request->inv_no,
                 'transp_doc_no1' => $request->transp_doc_no1,
                 'orig_doc_recv_date' => $request->orig_doc_recv_date,
+                'cnf_agent_child_id' => $request->cnf_agent_child_id ?? null,
             ]);
 
 

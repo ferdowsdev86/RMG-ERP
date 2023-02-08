@@ -32022,7 +32022,8 @@ __webpack_require__.r(__webpack_exports__);
         orig_s_g: "",
         loading_port: "",
         priority: "",
-        epz_id: null
+        epz_id: null,
+        cnf_agent_child_id: ''
       },
       Accessories_field: false,
       epz_ship_mode: false
@@ -32066,6 +32067,7 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.inv_no = this.resultData.import_master.inv_no;
     this.inputField.transp_doc_no1 = this.resultData.import_master.transp_doc_no1;
     this.inputField.orig_doc_recv_date = this.resultData.import_master.orig_doc_recv_date;
+    this.inputField.cnf_agent_child_id = this.resultData.import_master.cnf_agent_child_id ? this.resultData.import_master.cnf_agent_child_id : "";
   },
   computed: {},
   methods: {
@@ -165078,7 +165080,30 @@ var render = function render() {
     attrs: {
       "for": "doc_date"
     }
-  }, [_vm._v("BL Date :")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("BL Date :")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: _vm.resultData.cnf_agent,
+      label: "label",
+      reduce: function reduce(label) {
+        return label.id;
+      },
+      placeholder: "Choose C&F Agent..."
+    },
+    model: {
+      value: _vm.inputField.cnf_agent_child_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "cnf_agent_child_id", $$v);
+      },
+      expression: "inputField.cnf_agent_child_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "cnf_agent"
+    }
+  }, [_vm._v("C&F Agent")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -325505,7 +325530,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.consignment-delivery-date[data-v-2b535012] {\r\n    background-color: #ceebee;\n}\n.table-title[data-v-2b535012] {\r\n    background-color: #089bab;\r\n    color: #ffffff\n}\n.per_page[data-v-2b535012] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-2b535012] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-2b535012] {\r\n    position: absolute;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 2.375rem;\r\n    height: 2.375rem;\r\n    line-height: 2.2rem;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-2b535012] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-2b535012] {\r\n    border-radius: 20px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-2b535012]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-2b535012] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-2b535012]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-2b535012]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-2b535012]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-2b535012] {\r\n    margin-top: 0px\n}\n.dropdown-button-menu[data-v-2b535012]{\r\n    left: -60px !important;\n}\r\n\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-2b535012] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable th[data-v-2b535012],\r\ntable td[data-v-2b535012] {\r\n    white-space: nowrap;\n}\ntable tr th[data-v-2b535012]:last-child{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    background: #089bab;\n}\ntable td[data-v-2b535012]:last-child {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-2b535012] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\r\n", ""]);
+exports.push([module.i, "\n.consignment-delivery-date[data-v-2b535012] {\r\n    background-color: #ceebee!important;\n}\n.table-title[data-v-2b535012] {\r\n    background-color: #089bab;\r\n    color: #ffffff\n}\n.per_page[data-v-2b535012] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-2b535012] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-2b535012] {\r\n    position: absolute;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 2.375rem;\r\n    height: 2.375rem;\r\n    line-height: 2.2rem;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-2b535012] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-2b535012] {\r\n    border-radius: 20px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-2b535012]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-2b535012] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-2b535012]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-2b535012]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-2b535012]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-2b535012] {\r\n    margin-top: 0px\n}\n.dropdown-button-menu[data-v-2b535012]{\r\n    left: -60px !important;\n}\r\n\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-2b535012] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable th[data-v-2b535012],\r\ntable td[data-v-2b535012] {\r\n    white-space: nowrap;\n}\ntable tr th[data-v-2b535012]:last-child{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    background: #089bab;\n}\ntable td[data-v-2b535012]:last-child {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-2b535012] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\r\n", ""]);
 
 // exports
 

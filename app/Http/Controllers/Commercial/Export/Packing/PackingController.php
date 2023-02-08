@@ -250,6 +250,8 @@ class PackingController extends Controller
                     'b.mr_product_pallete_name',
                 ])
                 ->where('a.po_id', $id)
+                ->whereNotNull('a.qty')
+                ->where('a.qty', '!=', 0)
                 ->get()->toArray();
             $packing_qty = DB::table('mbm_production.pr_po_packing')
                 ->where('po_id', $id)
@@ -717,6 +719,8 @@ class PackingController extends Controller
                     'b.mr_product_pallete_name',
                 ])
                 ->whereIn('po_id', $po->pluck('po_id'))
+                ->whereNotNull('a.qty')
+                ->where('a.qty', '!=', 0)
                 ->get();
 
             collect($po_sixe_qty)->map(function ($q, $k) use ($po_packing, $id) {

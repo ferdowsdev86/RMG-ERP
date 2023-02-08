@@ -43,6 +43,13 @@
                             autocomplete="off" />
                         <label for="doc_date">BL Date :</label>
                     </div>
+                    <div class="form-group has-float-label">
+                        <v-select class="select-data" v-model="inputField.cnf_agent_child_id"
+                            :options="resultData.cnf_agent" label="label" :reduce="(label) => label.id"
+                            placeholder="Choose C&F Agent..."></v-select>
+
+                        <label for="cnf_agent">C&F Agent</label>
+                    </div>
                 </div>
                 <div class="col-sm-3">
                     <div class="form-group has-float-label">
@@ -136,9 +143,9 @@
                     <!-- {{ resultData.pi_exist }} -->
                     <div class="form-group has-float-label">
                         <input type="date" v-model="inputField.delivery" class="form-control" autocomplete="off"
-                            style="background: darkorange; border-color: navy;" :readonly="!resultData.pi_exist"/>
+                            style="background: darkorange; border-color: navy;" :readonly="!resultData.pi_exist" />
                         <label for="delivery" data-toggle="tooltip" data-placement="top"
-                            :title="!resultData.pi_exist?'Add at least one PI':'set delivery date for available into store module gate in Section'"
+                            :title="!resultData.pi_exist ? 'Add at least one PI' : 'set delivery date for available into store module gate in Section'"
                             style="color: black!important; background: white;">Delivery
                             <i class="fa fa-question-circle-o" aria-hidden="true"></i></label>
                     </div>
@@ -207,6 +214,7 @@ export default {
                 loading_port: "",
                 priority: "",
                 epz_id: null,
+                cnf_agent_child_id: '',
             },
             Accessories_field: false,
             epz_ship_mode: false,
@@ -274,6 +282,7 @@ export default {
         this.inputField.inv_no = this.resultData.import_master.inv_no;
         this.inputField.transp_doc_no1 = this.resultData.import_master.transp_doc_no1;
         this.inputField.orig_doc_recv_date = this.resultData.import_master.orig_doc_recv_date;
+        this.inputField.cnf_agent_child_id = this.resultData.import_master.cnf_agent_child_id ? this.resultData.import_master.cnf_agent_child_id : "";
     },
     computed: {},
     methods: {

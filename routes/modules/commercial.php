@@ -302,7 +302,7 @@ Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Imp
     Route::post('get_ud_summary', 'UDController@get_ud_summary');
     Route::post('get_pi_info_amend', 'UDController@piInfoForAmend');
     Route::post('get_foc_info', 'UDController@focInfo');
-    Route::get('get_child_foc_info/{id}', 'UDController@focChildInfo');
+    Route::post('get_child_foc_info', 'UDController@focChildInfo');
     Route::get('filter/{id}', 'UDController@filterLc');
     Route::get('amendment/{id}', 'UDController@amendmentForm');
     Route::get('amendment/view/{id}', 'UDController@udView');

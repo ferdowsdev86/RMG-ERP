@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\StoreInventory;
 
 use App\Http\Controllers\Controller;
+use App\Models\StoreInventory\StStocks;
 use Illuminate\Http\Request;
 use App\Models\StoreInventory\StoreInventoryStocks;
 use DB;
@@ -20,31 +21,31 @@ class StockController extends Controller
     {
         $uom = uom_by_id();
         $item = item_by_id();
-       
+
       $getSotck = StoreInventoryStocks::select('item_id', 'order_id', DB::raw("SUM(qty) as qty"))->orderBy('id', 'desc')->groupBy('order_id', 'item_id')->get();
-       
+
         $getSotck = collect($getSotck)->map(function($q)use($uom,$item){
             $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
             $q->item_name = $item[$q->item_id]->item_name??'';
-           
+
             $getData = DB::table("mr_order_entry as me")
             ->leftJoin("mr_buyer as mb", "mb.b_id", "me.mr_buyer_b_id")
             ->leftJoin("mr_style as ms", "ms.stl_id", "me.mr_style_stl_id")
             ->where("order_id", $q->order_id)
             ->first();
-         
+
             $q->b_name = $getData->b_name;
             $q->stl_no = $getData->stl_no;
             $q->order_code = $getData->order_code;
-         
-            
+
+
 
             return $q;
         });
        // dd($getSotck);
         $stock_data['regular'] = $getSotck;
-       
-    
+
+
         return view("store_inventory.stock.list", compact("stock_data"));
     }
 
@@ -75,20 +76,35 @@ class StockController extends Controller
             ->leftJoin('mbm_store_inventory.st_bin as c', 'a.bin_id', 'c.id')
             ->leftJoin('mbm_store_inventory.st_inspection_fabric as d', 'a.roll', 'd.roll_no')
             ->leftJoin('mr_material_color as e', 'a.clr_id', 'e.clr_id')
+            ->leftJoin('mr_supplier_shades as s_sd', 'a.shade_id', 's_sd.id')
+            ->leftJoin('mr_tex_count as m_tex', 'a.tex_id', 'm_tex.id')
             ->where('a.order_id',$request->order_id)
             ->where('a.item_id',$request->item_id)
             ->where('a.remaining_qty', '<>' , 0)
             ->where('a.remaining_qty', '<>' , null)
-            ->select('a.*', 'b.name as warehouse_name', 'c.name as bin_name','d.shade','e.clr_name')
+            ->select('a.*', 'b.name as warehouse_name', 'm_tex.tex_name', 's_sd.shade_name', 'c.name as bin_name','e.clr_name', 'd.sup_roll_no')
             ->get();
-      
+
+        /*if ($request->item_id == '167'){
+            $stock = StStocks::query()
+                ->with(['shade','tex'])
+                ->where(['order_id' => $request->order_id, 'item_id' => $request->item_id,])
+                ->whereIn('clr_id', $data['value']->pluck('clr_id'))
+                ->get(['shade_id', 'tex_id'])
+                ->toArray();
+
+            $data['value'] = $data['value']->map(function ($item, $index) use ($stock){
+                return array_merge((array)$item, $stock[$index]);
+            });
+        }*/
+
         $data['sum']= $data['value']->sum('remaining_qty');
-        
+
         return response()->json($data);
-       
-       
+
+
     }
-    
+
 
     /**
      * Display the specified resource.

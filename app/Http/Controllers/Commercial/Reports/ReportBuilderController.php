@@ -45,7 +45,7 @@ class ReportBuilderController extends Controller
         $oracleDB = oracle_db();
         $data['oracle_files']  = $oracleDB->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
         $data['banks'] = $oracleDB->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
-        // dd($oracleDB->table('order_po_info as po')->where('po.flx1','N')->get());
+        // dd(collect($oracleDB->table('v_fno_bnk')->pluck('bnk','fno'))->all());
         // dd(DB::connection("oracle_radio")->select(DB::raw("SELECT a.*,b.color_name,a.qty FROM ORDER_COLOR a,color_info b
         // where a.auto_code=b.auto_code and a.color_code=B.COLOR_CODE")));
         return view('commercial.reports.index', compact('data'));
@@ -2156,7 +2156,7 @@ class ReportBuilderController extends Controller
                 $merchandise_po = json_decode($bf_data->merchandise_po);
             }else{
                 $merchandise_po = $oracleDB->table('order_po_info as po')
-                ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing','o.byr',
+                ->select('po.*','o.gdd AS order_delivery_date','o.fno','o.erp_id','b.ageing','o.byr',
                 DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
                 DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
                 ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
@@ -2166,7 +2166,7 @@ class ReportBuilderController extends Controller
                 ->whereNull('po.flx1')
                 ->get();
             }
-            // dd(json_decode($bf_data->received));
+
             $comm_po = collect($oracleDB->select(DB::raw("
             SELECT * FROM (
                 SELECT A.PO_CODE
@@ -2196,13 +2196,14 @@ class ReportBuilderController extends Controller
                 'TEN' => 'TOPTEN',
                 'SMR' => 'SANMAR'
             ];
-
-            $merch_po = collect($merchandise_po)->map(function($q) use ($mr_order_entries,$buyers,$oracle_buyer){
+            $file_banks = collect($oracleDB->table('v_fno_bnk')->pluck('bnk','fno'))->all();
+            $merch_po = collect($merchandise_po)->map(function($q) use ($mr_order_entries,$buyers,$oracle_buyer,$file_banks){
                 $q->erp_po = $q->po_nbr;
                 $q->order_fob = $q->erp_id ?  (isset($mr_order_entries[$q->erp_id]) ? $mr_order_entries[$q->erp_id]->agent_fob : 0) : 0;
                 $q->po_value = $q->qty * $q->order_fob;
                 $q->po_qty = $q->qty;
                 $q->exp_date = $q->expected_date;
+                $q->bnk = !empty($q->fno) ? (isset($file_banks[$q->fno]) ? $file_banks[$q->fno] : '') : '';
                 if($q->erp_id)
                 {
                     $buyer_id = isset($mr_order_entries[$q->erp_id]) ? $mr_order_entries[$q->erp_id]->mr_buyer_b_id : "";
@@ -2212,7 +2213,7 @@ class ReportBuilderController extends Controller
                 }
                 return $q;
             });
-            // dd(collect($merch_po)->where('erp_po','4500302877'));
+
             $mbm_order = $oracleDB->table('mbm_order as o')
             ->select('o.*','b.ageing',DB::raw("to_char(o.gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as exp_date"))
             ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
@@ -2226,11 +2227,14 @@ class ReportBuilderController extends Controller
                 return collect($q)->first();
             });
             $exp_orders = collect(OrderEntry::whereDoesntHave('po_list')->with('bom_costing')
-            ->whereIn('order_id',collect($mbm_order)->pluck('erp_id')->all())->get())->map(function($q) use ($orders,$buyers){
+            ->whereIn('order_id',collect($mbm_order)->pluck('erp_id')->all())->get())->map(function($q) use ($orders,$buyers,$file_banks){
                 $order_qty = isset($orders[$q->order_id]) ? $orders[$q->order_id]->qty : 0;
+                $fno = isset($orders[$q->order_id]) ? $orders[$q->order_id]->fno : '';
                 return (object)[
                     'order_code' => $q->order_code,
                     'order_qty' => isset($orders[$q->order_id]) ? $orders[$q->order_id]->qty : 0,
+                    'fno' => $fno,
+                    'bnk' => $fno ? (isset($file_banks[$fno]) ? $file_banks[$fno] : '') : '',
                     'order_fob' => $q->bom_costing->agent_fob,
                     'order_value' => number_format($order_qty * $q->bom_costing->agent_fob,2,'.',''),
                     'order_delivery_date' => isset($orders[$q->order_id]) ? date('Y-m-d',strtotime($orders[$q->order_id]->gdd)) : '',
@@ -2320,7 +2324,7 @@ class ReportBuilderController extends Controller
                     $po_list = collect($expected_po)->where('fno_invno_invdt',$q->fno_invno_invdt);
                     $q->po_list = $po_list;
                     $q->po_value = $po_list->count() > 0 ? $po_list->sum('po_value') : 0;
-                   $q->inv_val_diff =  $q->po_value - $q->value;
+                    $q->inv_val_diff =  $q->po_value - $q->value;
                     return $q;
                 })->values();
 
@@ -2355,7 +2359,7 @@ class ReportBuilderController extends Controller
                 $order_stage_orders = collect($exp_orders)->whereBetween('exp_date',[$from_date,$to_date])->values();
                 // $orders = $orders->merge($order_stage_orders);
             }
-            // dd($orders);
+
 
             // $result['data'] = $orders;
             $result['total_value'] = number_format($total_amount,2,'.',',');
@@ -2456,7 +2460,12 @@ class ReportBuilderController extends Controller
                 'total' =>  number_format(
                     (collect($received)->sum('value') + collect($transit)->sum('value')
                 + collect($expected)->sum('value') +
-               collect($po_stage_orders)->sum('order_value') + collect($order_stage_orders)->sum('order_value')),2,'.',',')
+               collect($po_stage_orders)->sum('order_value') + collect($order_stage_orders)->sum('order_value')),2,'.',','),
+               'bank_receive_stage_data' => $bank_advise_stage_orders,
+               'not_received_stage_data' => $not_received_stage_orders,
+               'transit_stage_data' => $expected,
+               'po_stage_data' => $po_stage_orders,
+               'order_stage_data' => $order_stage_orders,
             ];
 
         }catch(\Throwable $e)

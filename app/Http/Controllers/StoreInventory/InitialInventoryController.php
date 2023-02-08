@@ -533,10 +533,18 @@ class InitialInventoryController extends Controller
                 } else {
                     if ($item->depends_on == 2) {
 
-                        $item->size_details = collect($size_data)->where('import_child_item_details_id', $item->import_child_details_id)->map(function ($s) {
+                        $newSizeDetails = collect($size_data)->where('import_child_item_details_id', $item->import_child_details_id)->map(function ($s) {
                             $s->receive_qty = $s->receive_qty ? $s->receive_qty : $s->pi_qty;
                             return $s;
                         });
+
+                        $formatSizeDetails = [];
+                        foreach ($newSizeDetails as $key => $newSize){
+                            $formatSizeDetails[] = $newSize;
+                        }
+
+                        $item->size_details = $formatSizeDetails;
+
                         $item->rowSpan = count($size_data);
                     } else {
                         $acc_details = DB::table('mbm_store_inventory.st_accessories_details')->where('import_child_details_id', $item->import_child_details_id)->first();

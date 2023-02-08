@@ -29956,6 +29956,7 @@ __webpack_require__.r(__webpack_exports__);
           $.notify(res.data.message, res.data.type);
           _this4.focEntryModal = false;
         } else {
+          console.log(res.data.errors);
           _this4.errors = res.data.errors;
         }
       })["catch"](function (err) {

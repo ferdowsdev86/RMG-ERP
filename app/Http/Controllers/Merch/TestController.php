@@ -12,7 +12,7 @@ class TestController extends Controller
 {
     public function check()
     {
-        // return $this->piDetails();
+        // return $this->poSizeIssue();
         // return $this->orderPoQtyCheck();
         // $this->update_bom_id_booking();
         // $data = $this->garment_qty_update();
@@ -321,12 +321,14 @@ class TestController extends Controller
         $color = material_color_by_id();
         $supplier = supplier_by_id();
         $item = item_by_id();
+        $buyer = buyer_by_id();
         // dd($item);
         $getPI = DB::table('cm_pi_details as d')
-            ->select('d.pi_id', 'm.pi_no', 'm.pi_date', 'm.mr_supplier_sup_id', 'd.order_id', 'd.mr_cat_item_id', 'd.clr_id', 'd.size', 'd.pi_qty', 'd.pi_value', 'bom.uom', 'o.order_code', 'd.garments_qty')
+            ->select('d.pi_id', 'm.pi_no', 'm.pi_date', 'm.mr_supplier_sup_id', 'd.order_id', 'd.mr_cat_item_id', 'd.clr_id', 'd.size', 'd.pi_qty', 'd.pi_value', 'bom.uom', 'o.order_code', 'd.garments_qty', 'stl.stl_no', 'o.mr_buyer_b_id')
             ->leftJoin('cm_pi_master as m', 'd.pi_id', 'm.id')
             ->leftJoin('mr_order_bom_costing_booking as bom', 'd.mr_order_bom_costing_booking_id', 'bom.id')
             ->leftJoin('mr_order_entry as o', 'd.order_id', 'o.order_id')
+            ->leftJoin('mr_style as stl', 'o.mr_style_stl_id', 'stl.stl_id')
             ->where('d.pi_qty', '>', 0)
             ->whereNotNull('d.mr_cat_item_id')
             ->get();
@@ -359,10 +361,12 @@ class TestController extends Controller
         foreach ($getPI as $key => $value) {
             $data[] = array(
                 'PI NO' => $value->pi_no,
+                'Buyer' => $buyer[$value->mr_buyer_b_id]->b_name,
                 'Supplier' => $supplier[$value->mr_supplier_sup_id]->sup_name,
                 'PI Date' => $value->pi_date,
                 'Sales Contract' => isset($sales_contract[$value->order_id]->lc_contract_no) ? $sales_contract[$value->order_id]->lc_contract_no : '',
                 'File No' => isset($sales_contract[$value->order_id]->file_no) ? $sales_contract[$value->order_id]->file_no : '',
+                'Style No' => $value->stl_no,
                 'Order Code' => $value->order_code,
                 'Item Name' => $item[$value->mr_cat_item_id]->item_name,
                 'PI Qty' => $value->pi_qty,
@@ -373,5 +377,21 @@ class TestController extends Controller
         }
         // dd($data);
         return (new FastExcel(collect($data)))->download('PI details.xlsx');
+    }
+
+    public function poSizeIssue($value='')
+    {
+        $product = size_by_id();
+        $data = DB::table('mr_po_size_qty')
+            ->select('mr_product_size_id')
+            ->groupBy('mr_product_size_id')
+            ->get();
+        $d = [];
+        foreach ($data as $key => $value) {
+            if(!isset($product[$value->mr_product_size_id])){
+               $d[] =  $value->mr_product_size_id;
+            }
+        }
+        dd($d);
     }
 }

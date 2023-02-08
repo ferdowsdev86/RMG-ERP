@@ -867,7 +867,7 @@ class StyleService
             $style->GARMENT_TYPE = $garmentType[$style->GARMENT_TYPE]->gmt_name??'';
             // dd($sewOpr, $style);
             $style = (array)$style;
-            dd($style);
+            // dd($style);
             $check = DB::connection('oracle')
             ->table('style_information')
             ->where(['ERP_ID' => $style['ERP_ID']])->first();

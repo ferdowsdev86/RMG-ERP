@@ -719,7 +719,7 @@ export default {
         this.foc_all_check = false;
         this.searchValue = "";
         axios
-          .get("/commercial/import/ud/get_child_foc_info/" + this.fields.foc_id)
+          .post("/commercial/import/ud/get_child_foc_info" ,{foc_id:this.fields.foc_id})
           .then((response) => {
             this.foc_data = response.data.foc_child_info;
             this.checkFocAll();

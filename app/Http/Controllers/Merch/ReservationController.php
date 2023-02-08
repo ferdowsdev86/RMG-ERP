@@ -391,6 +391,7 @@ class ReservationController extends Controller
         $data['type'] = 'error';
         try {
             $input = $request->all();
+            // dd($input);
             $unit = unit_by_id();
             $buyer = buyer_by_id();
             $productType = product_type_by_id();
@@ -412,7 +413,14 @@ class ReservationController extends Controller
                 $q->balance = ($q->res_quantity - $q->ordered);
                 return $q;
             });
-            $getRes = collect($getRes)->where('unit_name', $request->unit)->where('month_year', $request->month_year)->values();
+            if(is_array($request->unit)){
+                $getRes = collect($getRes)->whereIn('unit_name', $request->unit)->where('month_year', $request->month_year)->sortByDesc('unit_name')->values();
+                if(isset($request->filter_unit)){
+                    $getRes = collect($getRes)->whereIn('hr_unit_id', $request->filter_unit)->values();
+                }
+            }else{
+                $getRes = collect($getRes)->where('unit_name', $request->unit)->where('month_year', $request->month_year)->values();
+            }
             $totalResQty = collect($getRes)->sum('res_quantity')??0;
             $data['value'] = $getRes;
             $data['totalResQty'] = $totalResQty;

@@ -162,7 +162,7 @@ export default {
     };
   },
   methods: {
-      download_excel() {
+    download_excel() {
       this.fields.excel = "download";
       // this.report_preview();
       let self = this;
@@ -171,7 +171,7 @@ export default {
         "/merch/filter-wise-reservation-report?" +
         query+'excel';
     },
-      printReport() {
+    printReport() {
       var base_url = window.location.origin;
       var print = new SimplePrint({
         styles: [

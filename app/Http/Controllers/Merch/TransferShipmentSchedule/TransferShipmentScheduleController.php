@@ -100,6 +100,7 @@ class TransferShipmentScheduleController extends Controller
                     'a.vendor_code as vendor_code',
                     'a.ship_mode as ship_mode',
                     'a.inco_term as inco_term',
+                    'a.rfid_requirement',
                     'a.comments',
                     'a.created_by',
                     'b.order_id',
@@ -372,6 +373,9 @@ class TransferShipmentScheduleController extends Controller
             $style = $request->has('style') && !empty($request->style) ? $request->style : [];
             $order = $request->has('order') && !empty($request->order) ? $request->order : [];
             $po_id = $request->has('po_id') && !empty($request->po_id) ? $request->po_id : [];
+            if(count($po_id) == 0){
+                $po_id = $request->has('po_no') && !empty($request->po_no) ? $request->po_no : [];
+            }
             $sent_commercial = $request->has('sent_commercial') && !empty($request->sent_commercial) ? (int) $request->sent_commercial : '';
 
        
@@ -405,6 +409,7 @@ class TransferShipmentScheduleController extends Controller
                'a.vendor_code as vendor_code',
                'a.ship_mode as ship_mode',
                'a.inco_term as inco_term',
+               'a.rfid_requirement',
                'b.order_id',
                'a.comments',
                DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
@@ -620,6 +625,7 @@ class TransferShipmentScheduleController extends Controller
                 'a.vendor_code as vendor_code',
                 'a.ship_mode as ship_mode',
                 'a.inco_term as inco_term',
+                'a.rfid_requirement',
                 'b.order_id',
                 DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
                 DB::raw('(CASE 

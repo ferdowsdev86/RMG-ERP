@@ -1537,7 +1537,6 @@ export default {
         {
             if(this.fields.acceptance_date && this.fields.days)
             {
-                console.log(moment(this.fields.acceptance_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD'));
                 this.fields.due_date = moment(this.fields.acceptance_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD');
                 this.supplierDueDate();
             }else{
@@ -1547,9 +1546,10 @@ export default {
         },
         supplierDueDate()
         {
-            if(this.fields.due_date && this.fields.mix_period)
+            if(this.fields.due_date)
             {
-                this.fields.supplier_due_date = moment(this.fields.due_date).subtract(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
+                this.fields.supplier_due_date = moment(this.fields.acceptance_date).add(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
+                // this.fields.supplier_due_date = moment(this.fields.due_date).subtract(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
             }
         },
         checkAll(){

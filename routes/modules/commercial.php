@@ -296,9 +296,10 @@ UD Routes
 ------------------------------------------------------------------------------------------*/
 Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Import\UD'], function () {
     Route::resource('/', 'UDController');
-    // Route::get('get_pi_info/{file_id}', 'UDController@piInfo');
+    Route::get('edit/{id}', 'UDController@edit');
     Route::post('foc_store', 'UDController@focStore');
     Route::post('get_pi_info', 'UDController@piInfo');
+    Route::post('get_ud_summary', 'UDController@get_ud_summary');
     Route::post('get_pi_info_amend', 'UDController@piInfoForAmend');
     Route::post('get_foc_info', 'UDController@focInfo');
     Route::get('get_child_foc_info/{id}', 'UDController@focChildInfo');

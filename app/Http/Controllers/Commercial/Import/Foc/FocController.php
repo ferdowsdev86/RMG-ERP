@@ -584,6 +584,8 @@ class FocController extends Controller
                 DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),
                 'fc.value',
                 'fc.item_id',
+                'fc.quantity',
+                'fc.uom_id',
                 'h.hr_unit_id',
                 'h.hr_unit_name',
                 'h.hr_unit_logo',
@@ -597,7 +599,8 @@ class FocController extends Controller
             )
             ->where('fc.id', $id)
             ->first();
-
+        $uom = uom_by_id();
+        $import_foc->quantity_uom = $uom[$import_foc->uom_id]->measurement_name ?? null;
         $import_foc->value = number_format($import_foc->value, 2, '.', ',');
         $file_sales_contract = DB::table('cm_sales_contract')->where('file_no_id', $import_foc->file_id)->get();
         $import_foc->current_date = date('d-m-Y');
@@ -617,7 +620,7 @@ class FocController extends Controller
         $import_foc->sc_no_date_value = count($sc_no_date_value) > 0 ? (count($sc_no_date_value) > 2 ? rtrim(implode(', ', $sc_no_date_value), ', ') : rtrim(implode(' & ', $sc_no_date_value), ' & ')) : "";
         $import_foc->code = $import_foc->file_no . '/' . date('Y');
         $import_foc->total_value = number_format(array_sum($total_value), 2, '.', ',');
-        
+
         $import_foc->item_type = 'acc';
         if ($import_foc->item_id == "1,2" || $import_foc->item_id == "2,1") {
             $import_foc->item_type = 'fab_and_acc';
@@ -777,7 +780,8 @@ class FocController extends Controller
                 ->leftJoin('mr_order_entry as e', 'a.order_id', 'e.order_id')
                 ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.item_name', 'c.clr_name', 'd.composition', 'd.construction', DB::raw('@import_qty := null AS import_qty'))
                 ->whereIn('a.order_id', $orderIds)
-                ->where('e.order_type', 2)
+                // ->where('e.order_type', 2)
+                ->where('a.tracking_status', 1)
                 ->get();
             $bookingIds = $mr_booking->pluck('id');
 

@@ -7,7 +7,7 @@
                     <div class="item_section">
                         <div v-for="(details, f) in getdata" :key="f">
                             <div class="panel border-1">
-                                <div class="panel-body pb-0" :class="(details.depends_on === '2' || details.depends_on === '3')?'fixed_making':''">
+                                <div class="panel-body pb-0" :class="(details.depends_on === '2' || details.depends_on === '6' || details.depends_on === '3')?'fixed_making':''">
                                     <div class='row'>
                                         <div class="col-sm-9">
                                             <div class="row" v-for="detailSingle in details.orderDetails">
@@ -64,7 +64,7 @@
                                                 <tr class="text-center active ">
                                                     <th class="vertical-align" v-if="details.depends_on !== '0' && details.depends_on !== ''">
                                                         <p v-if="details.depends_on === '1' || details.depends_on === '3'">Color</p>
-                                                        <p v-if="details.depends_on === '2' || details.depends_on === '3'">Size</p>
+                                                        <p v-if="details.depends_on === '2' || details.depends_on === '6' || details.depends_on === '3'">Size</p>
                                                     </th>
                                                     <template v-else>
                                                         <th class="vertical-align">Color</th>
@@ -230,7 +230,7 @@
                                                         </tr>
                                                     </template>
                                                 </template>
-                                                <template v-if="orderDeta.orderBom.depends_on === '2'" v-for="(item,k) in orderDeta.poSize">
+                                                <template v-if="orderDeta.orderBom.depends_on === '2' || orderDeta.orderBom.depends_on === '6'" v-for="(item,k) in orderDeta.poSize">
 
                                                     <tr>
                                                         <td>
@@ -362,9 +362,6 @@
             }, 400);
             this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
             this.fields.shipment_date = this.booking_master.delivery_date;
-        },
-        mounted() {
-
         },
         methods:{
             totalValueCalculation()

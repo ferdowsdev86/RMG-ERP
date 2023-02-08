@@ -16,232 +16,289 @@
         </div>
         <div class="modal-body">
           <div class="modal-content-result content-result" id="body_result_section">
-            <div class="panel">
-              <div class="panel-body">
-                <div class="row">
-                  <div class="col-3">
-                    <div class="form-group has-float-label">
-                      <v-select v-model="file_id" :options="filesUd" label="file_no" :reduce="(file_no) => file_no.id"
-                        placeholder="Select File No" @input="slectFileNo">
-                      </v-select>
-                      <label for="file_no"> File</label>
-                    </div>
+            <div class="panel mb-0">
+                <div class="panel-body pb-0">
                     <div class="row">
-                      <div class="col">
-                        <div class="form-group">
-                          <button type="button" class="btn btn-primary btn-sm" style="width: 100%; border-radius: 5px"
-                            @click="pi_dialog = true">
-                            <i class="fa fa-plus" aria-hidden="true"></i>PI
-                          </button>
+                        <div class="col-2">
+                            <div class="form-group has-float-label">
+                                <v-select v-model="fields.file_id" :options="filesUd" label="file_no" :reduce="(file_no) => file_no.id"
+                                    placeholder="Select File No" @input="slectFileNo">
+                                </v-select>
+                                <label for="file_no"> File</label>
+                            </div>
                         </div>
-                      </div>
-                      <div class="col">
-                        <div class="form-group">
-                          <button type="button" class="btn btn-primary btn-sm" style="width: 100%; border-radius: 5px"
-                            @click="foc_dialog = true">
-                            <i class="fa fa-plus" aria-hidden="true"></i>FOC
-                          </button>
+                        <div class="col-2">
+                            <div class="form-group has-required has-float-label">
+                                <input type="text" id="ud_no" placeholder="Enter UD No" class="form-control"
+                                    v-model="fields.ud_no" autocomplete="off" required />
+                                <label for="ud_no"> UD NO </label>
+                            </div>
                         </div>
-                      </div>
-                    </div>
+                        <div class="col-2">
+                            <div class="form-group has-required has-float-label">
+                                <input type="date" id="ud_date" placeholder="Enter UD Date" class="form-control"
+                                    v-model="fields.ud_date" autocomplete="off" required />
+                                <label for="ud_date"> UD Date </label>
+                            </div>
+                        </div>
+                        <div class="col-2">
+                            <div class="form-group has-float-label">
+                                <input type="text" id="ud_remarks" placeholder="Enter Remarks" class="form-control"
+                                    v-model="fields.remarks" autocomplete="off" required />
+                                <label for="ud_remarks"> Remarks </label>
+                            </div>
+                        </div>
+                        <div class="col-2">
+                            <div class="form-group">
+                                <button type="button" class="btn btn-primary btn-sm" style="width: 100%; border-radius: 5px"
+                                @click="fields.file_id ? pi_dialog = true : pi_dialog = false">
+                                <i class="fa fa-plus" aria-hidden="true"></i>PI
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-2">
+                            <div class="form-group">
+                                <button type="button" class="btn btn-primary btn-sm" style="width: 100%; border-radius: 5px"
+                                @click="fields.file_id ? foc_dialog = true : foc_dialog = false">
+                                <i class="fa fa-plus" aria-hidden="true"></i>FOC
+                                </button>
+                            </div>
+                        </div>
 
-                  </div>
-                  <div class="col-3">
-                    <div class="form-group has-float-label">
-                      <input type="text" id="contract_no" placeholder="Contract No" class="form-control"
-                        v-model="fields.contract_no" autocomplete="off" readonly />
-                      <label for="contract_no">Sales Contract No</label>
                     </div>
-                    <div class="form-group has-float-label">
-                      <input type="text" id="contract_value" placeholder="Contract Value" class="form-control"
-                        v-model="fields.contract_value" autocomplete="off" readonly />
-                      <label for="contract_value">Sales Contract Value</label>
+                    <div class="row" v-if="fields.sales_contracts.length">
+                        <table class="table table-bordered table-sm">
+                            <thead>
+                                <th class="font-weight-bold text-center">Unit</th>
+                                <th class="font-weight-bold text-center">Buyer</th>
+                                <th class="font-weight-bold text-center">Sales Contract NO.</th>
+                                <th class="font-weight-bold text-center">Value</th>
+                            </thead>
+                            <tbody>
+                                <template  v-if="Object.values(fields.sales_contracts).length > 0">
+                                    <tr v-for="(sc,i) in fields.sales_contracts" :key="i">
+                                        <td class="text-center">{{ sc.unit }}</td>
+                                        <td class="text-center">{{ sc.buyer }}</td>
+                                        <td class="text-center">{{ sc.sc_no }}</td>
+                                        <td class="text-right">$ {{ sc.sc_value }}</td>
+                                    </tr>
+                                </template>
+                                <template  v-else>
+                                    <tr><td colspan="4" class="text-center text-danger">No Data Found</td></tr>
+                                </template>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th class="font-weight-bold text-right" colspan="3">Total</th>
+                                    <th class="font-weight-bold text-right">$ {{ fields.total_contract_value }}</th>
+                                </tr>
+                            </tfoot>
+                        </table>
                     </div>
-                  </div>
-                  <div class="col-2">
-                    <div class="form-group has-required has-float-label">
-                      <input type="text" id="ud_no" placeholder="Enter UD No" class="form-control"
-                        v-model="fields.ud_no" autocomplete="off" required />
-                      <label for="ud_no"> UD NO </label>
-                    </div>
-
-                    <div class="form-group has-required has-float-label">
-                      <input type="date" id="ud_date" placeholder="Enter UD Date" class="form-control"
-                        v-model="fields.ud_date" autocomplete="off" required />
-                      <label for="ud_date"> UD Date </label>
-                    </div>
-                  </div>
-
-                  <div class="col-2">
-                    <div class="form-group has-float-label">
-                      <input type="text" id="total_pi_qty" placeholder="Total Qty" class="form-control"
-                        v-model="fields.pi_qty" autocomplete="off" required />
-                      <label for="total_pi_qty">Total Qty</label>
-                    </div>
-
-                    <div class="form-group has-float-label">
-                      <input type="text" id="consumption_avg" placeholder="Consumption Avg" class="form-control"
-                        v-model="fields.consumption_avg" autocomplete="off" />
-                      <label for="consumption_avg"> Consumption Avg</label>
-                    </div>
-                  </div>
-                  <div class="col-2">
-                    <div class="form-group has-float-label">
-                      <input type="text" id="ud_remarks" placeholder="Enter Remarks" class="form-control"
-                        v-model="fields.remarks" autocomplete="off" required />
-                      <label for="ud_remarks"> Remarks </label>
-                    </div>
-                    <div class="form-group has-float-label">
-                      <input type="text" id="ud_gmt_qty" class="form-control" v-model="fields.garment_qty"
-                        autocomplete="off" />
-                      <label for="ud_gmt_qty"> Garment Qty </label>
-                    </div>
-                  </div>
-
-                  <!-- <div class="col-md-2"> -->
-                  <!-- <div class="form-group">
-                      <button type="button" class="btn btn-outline-success btn-md" @click="searchPiForUd()"
-                        style="width: 100%; border-radius: 5px">
-                        <i class="fa fa-refresh"></i> Search
-                      </button>
-                    </div> -->
-                  <!-- <div class="form-group">
-                      <button type="button" class="btn btn-primary btn-sm" @click="saveUd()"
-                        style="width: 100%; border-radius: 5px">
-                        Save
-                      </button>
-                    </div> -->
-                  <!-- </div> -->
                 </div>
-              </div>
+            </div>
+
+            <!-- Start -->
+            <div class="panel-body py-0">
+                <div class="row">
+                    <div class="col form-horizontal">
+                        <ul class="nav nav-pills mb-2 mt-2 d-flex" id="pills-tab" role="tablist">
+                            <li class="nav-item">
+                                <a data-toggle="tab" class="amend-active-tav nav-link active" role="tab" aria-controls="home" aria-selected="true" href="#tab_fabric">Fabric Summary</a>
+                            </li>
+                            <li class="nav-item">
+                                <a data-toggle="tab" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true" href="#tab_accessories">Accessories Summary</a>
+                            </li>
+                        </ul>
+                        <hr />
+                        <div class="tabbable">
+                            <div class="tab-content no-border">
+                                <div id="tab_fabric" class="tab-pane in active">
+                                    <div class="col-md-12">
+                                        <table class="table table-bordered table-striped c-table table-sm" cellpadding="0" cellspacing="0" border="0">
+                                            <thead>
+                                                <th class="text-center">Item</th>
+                                                <th class="text-center">UOM</th>
+                                                <th class="text-center">Garment Qty</th>
+                                                <th class="text-center">Consumption</th>
+                                                <th class="text-center">Total Qty</th>
+                                                <th class="text-center">Total Value</th>
+                                            </thead>
+                                            <tbody>
+                                                <template v-if="fields. summary['Fabric']">
+                                                    <template v-for="(item,i) in fields.summary['Fabric'].cat_items">
+                                                        <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
+                                                            <td v-if="j===0" :rowspan="item.rowspan">{{ item.item_name }}</td>
+                                                            <td class="text-center">{{ uom.uom_name }}</td>
+                                                            <td class="text-center">{{ uom.garments_qty }}</td>
+                                                            <td class="text-center">{{ uom.consumption }}</td>
+                                                            <td class="text-center">{{ uom.imp_qty }}</td>
+                                                            <td class="text-right">{{ uom.imp_value }}</td>
+                                                        </tr>
+                                                    </template>
+                                                    <tr>
+                                                        <td colspan="2" class="font-weight-bold">Total</td>
+                                                        <td class="text-center font-weight-bold">{{ fields.summary['Fabric'].garments_qty }}</td>
+                                                        <td class="text-center font-weight-bold">{{ fields.summary['Fabric'].consumption }}</td>
+                                                        <td class="text-center font-weight-bold">{{ fields.summary['Fabric'].imp_qty }}</td>
+                                                        <td class="text-right font-weight-bold">{{ fields.summary['Fabric'].imp_value }}</td>
+                                                    </tr>
+                                                </template>
+
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                </div>
+                                <div id="tab_accessories" class="tab-pane">
+                                    <div class="col-md-12">
+                                        <table class="table table-bordered c-table table-sm" cellpadding="0" cellspacing="0" border="0">
+                                            <thead>
+                                                <th class="text-center">Item</th>
+                                                <th class="text-center">UOM</th>
+                                                <th class="text-center">Garment Qty</th>
+                                                <th class="text-center">Total Qty</th>
+                                                <th class="text-center">Total Value</th>
+                                            </thead>
+                                            <tbody>
+                                                <template v-if="fields.summary['Accessories']">
+                                                    <template v-for="(item,i) in fields.summary['Accessories'].cat_items">
+                                                        <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
+                                                            <td v-if="j === 0" :rowspan="item.rowspan">{{ item.item_name }}</td>
+                                                            <td class="text-center">{{ uom.uom_name }}</td>
+                                                            <td class="text-center">{{ uom.garments_qty }}</td>
+                                                            <td class="text-center">{{ uom.imp_qty }}</td>
+                                                            <td class="text-right">{{ uom.imp_value }}</td>
+                                                        </tr>
+                                                        <tr :key="i+'_'+'2'">
+                                                            <td colspan="2" class="font-weight-bold">Total</td>
+                                                            <td class="font-weight-bold text-center">{{ item.garments_qty }}</td>
+                                                            <td class="font-weight-bold text-center">{{ item.imp_qty }}</td>
+                                                            <td class="font-weight-bold text-right">{{ item.imp_value }}</td>
+                                                        </tr>
+                                                        <tr :key="i+'_'+'3'"><td colspan="5" style="height:20px;"></td></tr>
+                                                    </template>
+
+                                                </template>
+
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End -->
+
+            <div class="panel">
+                <div class="panel-heading">
+
+                    <div class="row">
+                        <div class="col-md-6"><h6>Pi Info</h6></div>
+                        <div class="col-md-6 text-right">
+                            <button type="button" class="btn btn-sm btn-primary"  v-if="Object.values(piData).length > 0" @click="pi_select_dialog = true"><i class="fa fa-th-list"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-12 table-responsive">
+                            <table class="table table-bordered table-striped c-table table-sm" cellpadding="0"
+                                    cellspacing="0" border="0">
+                                    <thead>
+                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BTB L/C No.</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BL No.</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI No</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Category</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">UOM</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Garment Qty</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Consumption</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI Qty</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Value</th>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="Object.values(fields.pi_items).length > 0">
+                                            <tr v-for="(item, k) in fields.pi_items" :key="k">
+                                                <td>{{ item.lc_number }}</td>
+                                                <td>{{ item.bl_no }}</td>
+                                                <td>{{ item.pi_no }}</td>
+                                                <td class="text-center">{{ item.category }}</td>
+                                                <td>{{ item.item_name }}</td>
+                                                <td class="text-center">{{ item.uom_name }}</td>
+                                                <td class="text-center">{{item.garments_qty}}</td>
+                                                <td class="text-center">{{item.consumption}}</td>
+                                                <td class="text-center">{{item.imp_qty}}</td>
+                                                <td class="text-right">{{item.imp_value}}</td>
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr><td colspan="10" class="text-center text-danger">No Data Found</td></tr>
+                                        </template>
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
             </div>
             <div class="panel">
               <div class="panel-heading">
-                <h6>Pi Info</h6>
+                <div class="row">
+                        <div class="col-md-6"><h6>FOC Info</h6></div>
+                        <div class="col-md-6 text-right">
+                            <button type="button" class="btn btn-sm btn-primary"  v-if="Object.values(foc_data).length > 0" @click="foc_select_dialog = true"><i class="fa fa-th-list"></i></button>
+                        </div>
+                    </div>
               </div>
               <div class="panel-body">
                 <div class="row">
                   <div class="col table-responsive">
-                    <table class="table custom-font-table detailTable table-bordered" width="50%" cellpadding="0"
+                    <table class="table custom-font-table detailTable table-bordered c-table table-sm" width="100%" cellpadding="0"
                       cellspacing="0" border="0">
                       <thead>
-                        <tr>
-                          <th style="vertical-align: middle" width="10%">Contact No</th>
-                          <th style="vertical-align: middle" width="10%">Contact Value</th>
-                          <th style="vertical-align: middle" width="10%">Order No</th>
-                          <th style="vertical-align: middle" width="10%">PI No</th>
-                          <th style="vertical-align: middle" width="10%">Item</th>
-                          <th style="vertical-align: middle" width="10%">Supplier</th>
-                          <th style="vertical-align: middle" width="10%">Delivery Date</th>
-                          <th style="vertical-align: middle" width="10%">UOM</th>
-                          <th style="vertical-align: middle" width="10%">Garment Qty</th>
-                          <th style="vertical-align: middle" width="10%">Pi Qty</th>
-                          <th style="vertical-align: middle" width="10%">Consumption</th>
-                          <th></th>
-                        </tr>
+                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Invoice No</th>
+                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Category</th>
+                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
+                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">UOM</th>
+                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Garment Qty</th>
+                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Consumption</th>
+                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Import Qty</th>
+                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Import Value</th>
                       </thead>
                       <tbody>
-                        <tr v-for="(item, k) in fields.items" v-bind:key="k">
-                          <td>{{ item.contract_no }}</td>
-                          <td>{{ item.contact_value }}</td>
-                          <td>{{ item.order_code }}</td>
-                          <td>{{ item.pi_no }}</td>
-                          <td>{{ item.item_name }}</td>
-                          <td>{{ item.sup_name }}</td>
-                          <td>{{ item.order_delivery_date }}</td>
-                          <td>{{ item.measurement_name }}</td>
+                        <template v-if="Object.values(fields.foc_items).length > 0">
+                            <tr v-for="(item, k) in fields.foc_items" :key="k">
+                                <td>{{ item.invoice_no }}</td>
+                                <td class="text-center">{{ item.category }}</td>
+                                <td>{{ item.item_name }}</td>
+                                <td class="text-center">{{ item.uom_name }}</td>
+                                <td class="text-center">{{item.garments_qty}}</td>
+                                <td class="text-center">{{item.consumption}}</td>
+                                <td class="text-center">{{item.imp_qty}}</td>
+                                <td class="text-right">{{item.imp_value}}</td>
 
-                          <td>
-                            <input type="number" v-model="item.req_garment_qty" class="form-control" autocomplete="off"
-                              required @input="uniqueItemsOnChange()" />
-                          </td>
-                          <td>{{ item.total_pi_qty }}</td>
-                          <td>
-                            <input type="number" v-model="item.consumption" class="form-control" autocomplete="off"
-                              @input="qtyAndConsumptionAvgCalculation()" required />
-                          </td>
-                          <td>
-                            <button class="btn btn-xs btn-outline-danger" @click="removePiRow(k)">
-                              <i class="ace-icon fa fa-trash">
-                              </i>
-                            </button>
-                          </td>
-                        </tr>
+                            </tr>
+                        </template>
+                        <template v-else>
+                            <tr><td colspan="8" class="text-center text-danger">No Data Found</td></tr>
+                        </template>
                       </tbody>
-
                     </table>
                   </div>
                 </div>
               </div>
             </div>
-            <div class="panel">
-              <div class="panel-heading">
-                <h6>FOC Info</h6>
-              </div>
-              <div class="panel-body">
-                <div class="row">
-                  <div class="col table-responsive">
-                    <table class="table custom-font-table detailTable table-bordered" width="50%" cellpadding="0"
-                      cellspacing="0" border="0">
-                      <thead>
-                        <tr>
-                          <th style="vertical-align: middle;" width="10%">Contract No</th>
-                          <th style="vertical-align: middle;" width="10%">Contract Value</th>
-                          <th style="vertical-align: middle;" width="10%">Order No</th>
-                          <th style="vertical-align: middle;" width="10%">Invoice No</th>
-                          <th style="vertical-align: middle;" width="10%">Item</th>
-                          <th style="vertical-align: middle;" width="10%">Supplier</th>
-                          <th style="vertical-align: middle;" width="10%">Delivery Date</th>
-                          <th style="vertical-align: middle;" width="10%">UOM</th>
-                          <th style="vertical-align: middle;" width="10%">Garments Qty</th>
 
-                          <th style="vertical-align: middle;" width="10%">Import Qty</th>
-                          <th style="vertical-align: middle;" width="10%">Consumption</th>
-                          <th></th>
-                        </tr>
-                      </thead>
-                      <tbody>
 
-                        <tr v-for="(item, k) in fields.foc_data" v-bind:key="k">
-
-                          <td>{{ item.lc_contract_no }}</td>
-                          <td>{{ item.contact_value }}</td>
-                          <td>{{ item.order_code }}</td>
-                          <td>{{ item.invoice_no }}</td>
-                          <td>{{ item.item_name }}</td>
-                          <td>{{ item.sup_name }}</td>
-                          <td>{{ item.delivery_date }}</td>
-                          <td>{{ item.uom }}</td>
-                          <td>
-                            <input type="text" v-model="item.garments_qty" class="form-control"
-                              @input="uniqueItemsOnChange()" autocomplete="off" required />
-                          </td>
-
-                          <td>{{ item.import_qty }}</td>
-                          <td>
-                            <input type="text" v-model="item.consumption" class="form-control"
-                              @input="qtyAndConsumptionAvgCalculation()" autocomplete="off" required />
-                          </td>
-                          <td>
-                            <button class="btn btn-xs btn-outline-danger" @click="removeFocRow(k)">
-                              <i class="ace-icon fa fa-trash">
-                              </i>
-                            </button>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
         <div class="modal-footer">
           <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"
             @click="$emit('hideCreateUdModal')"> Cancel
           </a>
-          <button type="button" class="btn btn-primary btn-sm" @click="saveUd()"> Save
+          <button type="button" class="btn btn-primary btn-sm" @click="saveUd()"> <i v-if="save_btn_loading" class="fa fa-spinner fa-spin"></i>Save
           </button>
         </div>
       </div>
@@ -272,7 +329,7 @@
                     </div>
                     <div style="border-top: 1px solid #d7dbda;padding: 10px 30px;text-align: right;">
                         <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="pi_dialog = false">Close</button>
-                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="searchPiItem()">Search</button>
+                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="searchPiItem()"><i v-if="pi_search_loading" class="fa fa-spinner fa-spin"></i> Search</button>
                     </div>
                 </form>
             </div>
@@ -304,7 +361,7 @@
                     </div>
                     <div style="border-top: 1px solid #d7dbda;padding: 10px 30px;text-align: right;">
                         <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="foc_dialog = false">Close</button>
-                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="sendFocId()">Search</button>
+                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="sendFocId()"><i v-if="foc_search_loading" class="fa fa-spinner fa-spin"></i>Search</button>
                     </div>
                 </form>
             </div>
@@ -329,68 +386,63 @@
                     </button>
                 </div>
                 <div class="modal-body py-2" style="padding-top: 20px">
-                    <div class="container-fluid table-responsive">
-                        <table class="table table-responsive table-bordered table-striped" width="50%" cellpadding="0"
-                            cellspacing="0" border="0">
-                            <thead>
-                                <tr>
-                                    <th style="vertical-align: middle" width="1%">
-                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                            <input v-if="piData.length != 0" type="checkbox"
-                                                class="custom-control-input" :id="'item-check-pi'"
-                                                v-model="pi_all_check" @change="checkPIAll()" />
-                                            <label class="custom-control-label" :for="'item-check-pi'"></label>
-                                        </div>
-                                    </th>
-                                    <th style="vertical-align: middle" width="10%">Order No</th>
-                                    <th style="vertical-align: middle" width="10%">PI No</th>
-                                    <th style="vertical-align: middle" width="10%">Category</th>
-                                    <th style="vertical-align: middle" width="10%">Item</th>
-                                    <th style="vertical-align: middle" width="10%">Supplier</th>
-                                    <th style="vertical-align: middle" width="10%">Delivery Date</th>
-                                    <th style="vertical-align: middle" width="10%">UOM</th>
-                                    <th style="vertical-align: middle" width="10%">Garment Qty</th>
-                                    <th style="vertical-align: middle" width="10%">Pi Qty</th>
-                                    <th style="vertical-align: middle" width="10%">Consumption</th>
-                                    <th style="vertical-align: middle" width="10%">Unit Price</th>
-                                    <th style="vertical-align: middle" width="10%">Value</th>
-
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="(item, k) in piData" v-bind:key="k">
-                                    <td class="">
-                                        <div class="
-                        custom-control custom-checkbox custom-control-inline
-                        move-checkbox
-                      ">
-                                            <input type="checkbox" class="custom-control-input"
-                                                :id="'item-check-' + item.item_id + item.pi_id + k"
-                                                v-model="checkedItems" :value="item" @change="selectedPIItem()" />
-                                            <label class="custom-control-label"
-                                                :for="'item-check-' + item.item_id + item.pi_id + k"></label>
-                                        </div>
-                                    </td>
-                                    <td>{{ item.order_code }}</td>
-                                    <td>{{ item.pi_no }}</td>
-                                    <td>
-                                        {{ item.mcat_name }}
-                                    </td>
-                                    <td>{{ item.item_name }}</td>
-                                    <td>{{ item.sup_name }}</td>
-                                    <td>{{ item.order_delivery_date }}</td>
-                                    <td>{{ item.measurement_name }}</td>
-                                    <td>{{ item.req_garment_qty }}</td>
-                                    <td>{{ item.total_pi_qty }}</td>
-                                    <td>{{ item.consumption }}</td>
-                                    <td>{{ item.pi_unit_price }}</td>
-                                    <td>{{ item.total_pi_value }}</td>
-
-                                </tr>
-                            </tbody>
-                        </table>
-
+                    <div class="row mt-2">
+                        <div class="icon-input col-md-11 p-0 m-0 offset-md-8">
+                            <input class="form-control float-right bg-white" style="width: 250px" type="text"
+                                v-model="searchValue" placeholder="Search..." />
+                            <i class="fa fa-search"></i>
+                        </div>
+                        <div class="col-md-12 table-responsive">
+                            <table class="table table-bordered table-striped c-table table-sm" cellpadding="0"
+                                cellspacing="0" border="0">
+                                <thead>
+                                        <th style="vertical-align: middle" class="sticky-head text-center" width="1%">
+                                            <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                <input :disabled="piData.length != 0 ? false : true" type="checkbox" class="custom-control-input" :id="'item-check-pi'"
+                                                    v-model="pi_all_check" @click="checkPIAll()" />
+                                                <label class="custom-control-label" :for="'item-check-pi'"></label>
+                                            </div>
+                                        </th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center">BTB L/C No.</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center">BL No.</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center">PI No</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center">Category</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center">Item</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center">UOM</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center">Garment Qty</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center">Consumption</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center">PI Qty</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center">Value</th>
+                                </thead>
+                                <tbody>
+                                    <template v-if="Object.values(piList).length > 0">
+                                        <tr v-for="(item, k) in piList" :key="k">
+                                            <td class="text-center">
+                                                <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                    <input type="checkbox" class="custom-control-input" :id="'item-check-' + (k+1)" v-model="item.checked" @change="selectedPIItem()" />
+                                                    <label class="custom-control-label" :for="'item-check-' + (k+1)"></label>
+                                                </div>
+                                            </td>
+                                            <td>{{ item.lc_number }}</td>
+                                            <td>{{ item.bl_no }}</td>
+                                            <td>{{ item.pi_no }}</td>
+                                            <td class="text-center">{{ item.category }}</td>
+                                            <td>{{ item.item_name }}</td>
+                                            <td>{{ item.uom_name }}</td>
+                                            <td><input type="text" v-model="item.garments_qty" :id="`garments_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                            <td><input type="text" v-model="item.consumption" :id="`consumption_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                            <td><input type="text" v-model="item.imp_qty" :id="`imp_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                            <td><input type="text" v-model="item.imp_value" :id="`imp_value_${k+1}`" class="form-control bg-white text-right" style="width:80px;margin:0 auto;"/></td>
+                                        </tr>
+                                    </template>
+                                    <template v-else>
+                                        <tr><td colspan="11" class="text-center text-danger">No Data Found</td></tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
+
                     <div class="modal-footer">
                         <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
                             @click="pi_select_dialog = false">
@@ -398,7 +450,7 @@
                         </button>
                         <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
                             @click="selectItem()">
-                            <i class="las la-check"></i> Done
+                            <i v-if="pi_search_loading" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-check"></i> Done
                         </button>
                     </div>
                 </div>
@@ -423,75 +475,72 @@
               </button>
             </div>
             <div class="modal-body py-2" style="padding-top: 20px">
-              <div class="container-fluid table-responsive">
-                <table class="table table-responsive table-bordered table-striped" width="50%" cellpadding="0"
-                  cellspacing="0" border="0">
-                  <thead>
-                    <tr>
-                      <th style="vertical-align: middle" width="2%">
-                        <div class="
-                        custom-control custom-checkbox custom-control-inline
-                        move-checkbox
-                      ">
-                          <input v-if="foc_data.length != 0" type="checkbox" class="custom-control-input"
-                            :id="'item-check-foc'" v-model="foc_all_check" @change="checkFocAll()" />
-                          <label class="custom-control-label" :for="'item-check-foc'"></label>
-                        </div>
-                      </th>
-                      <th style="vertical-align: middle" width="10%">Contract No</th>
-                      <th style="vertical-align: middle" width="10%">Contract Value</th>
-                      <th style="vertical-align: middle" width="10%">Order No</th>
-                      <th style="vertical-align: middle" width="10%">Invoice No</th>
-                      <th style="vertical-align: middle" width="10%">Item</th>
-                      <th style="vertical-align: middle" width="10%">Supplier</th>
-                      <th style="vertical-align: middle" width="10%">Delivery Date</th>
-                      <th style="vertical-align: middle" width="10%">UOM</th>
-                      <th style="vertical-align: middle" width="10%">Garment Qty</th>
-                      <th style="vertical-align: middle" width="10%">Import Qty</th>
-                      <th style="vertical-align: middle" width="10%">Consumption</th>
+                <div class="row mt-2">
+                    <div class="icon-input col-md-11 p-0 m-0 offset-md-8">
+                        <input class="form-control float-right bg-white" style="width: 250px" type="text"
+                            v-model="searchValue" placeholder="Search..." />
+                        <i class="fa fa-search"></i>
+                    </div>
+                    <div class="col-md-12 table-responsive">
+                        <table class="table table-bordered table-striped c-table table-sm" width="100%" cellpadding="0"
+                        cellspacing="0" border="0">
+                        <thead>
+                            <tr>
+                            <th style="vertical-align: middle" width="2%" class="sticky-head text-center">
+                                <div class="
+                                custom-control custom-checkbox custom-control-inline
+                                move-checkbox
+                            ">
+                                <input :disabled="foc_data.length != 0 ? false : true" type="checkbox" class="custom-control-input"
+                                    :id="'item-check-foc'" v-model="foc_all_check" @click="checkFocAll()" />
+                                <label class="custom-control-label" :for="'item-check-foc'"></label>
+                                </div>
+                            </th>
+                            <th style="vertical-align: middle" class="sticky-head text-center">Invoice No</th>
+                            <th style="vertical-align: middle" class="sticky-head text-center">Category</th>
+                            <th style="vertical-align: middle" class="sticky-head text-center">Item</th>
+                            <th style="vertical-align: middle" class="sticky-head text-center">UOM</th>
+                            <th style="vertical-align: middle" class="sticky-head text-center">Garment Qty</th>
+                            <th style="vertical-align: middle" class="sticky-head text-center">Consumption</th>
+                            <th style="vertical-align: middle" class="sticky-head text-center">Import Qty</th>
+                            <th style="vertical-align: middle" class="sticky-head text-center">Import Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template v-if="Object.values(focList).length > 0">
+                                <tr v-for="(item, k) in focList" v-bind:key="k">
+                                    <td class="text-center">
+                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                        <input type="checkbox" class="custom-control-input" :id="'item-check-' + item.id + k"
+                                            v-model="item.checked" @change="selectedFocItem()" />
+                                        <label class="custom-control-label" :for="'item-check-' + item.id + k"></label>
+                                        </div>
+                                    </td>
+                                    <td>{{ item.invoice_no }}</td>
+                                    <td class="text-center">{{ item.category }}</td>
+                                    <td>{{ item.item_name }}</td>
+                                    <td>{{ item.uom_name }}</td>
+                                    <td><input type="text" v-model="item.garments_qty" :id="`garments_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                    <td><input type="text" v-model="item.consumption" :id="`consumption_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                    <td><input type="text" v-model="item.imp_qty" :id="`imp_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                    <td><input type="text" v-model="item.imp_value" :id="`imp_value_${k+1}`" class="form-control bg-white text-right" style="width:80px;margin:0 auto;"/></td>
+                                </tr>
+                            </template>
+                        </tbody>
 
-
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="(item, k) in foc_data" v-bind:key="k">
-                      <td class="">
-                        <div class="
-                      custom-control custom-checkbox custom-control-inline
-                      move-checkbox
-                    ">
-                          <input type="checkbox" class="custom-control-input" :id="'item-check-' + item.id + k"
-                            v-model="checkedItems" :value="item" @change="selectedFocItem()" />
-                          <label class="custom-control-label" :for="'item-check-' + item.id + k"></label>
-                        </div>
-                      </td>
-                      <td>{{ item.lc_contract_no }}</td>
-                      <td>{{ item.contact_value }}</td>
-                      <td>{{ item.order_code }}</td>
-                      <td>{{ item.invoice_no }}</td>
-                      <td>{{ item.item_name }}</td>
-                      <td>{{ item.sup_name }}</td>
-                      <td>{{ item.delivery_date }}</td>
-                      <td>{{ item.uom }}</td>
-                      <td>{{ item.garments_qty }}</td>
-                      <td>{{ item.import_qty }}</td>
-                      <td>{{ item.consumption }}</td>
-                    </tr>
-
-                  </tbody>
-
-                </table>
-              </div>
-              <div class="modal-footer">
-                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
-                  @click="foc_select_dialog = false">
-                  <i class="las la-times"></i> Close
-                </button>
-                <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
-                  @click="selectFocItem()">
-                  <i class="las la-check"></i> Done
-                </button>
-              </div>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                    @click="foc_select_dialog = false">
+                    <i class="las la-times"></i> Close
+                    </button>
+                    <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                    @click="selectFocItem()">
+                    <i v-if="foc_search_loading" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-check"></i> Done
+                    </button>
+                </div>
             </div>
           </div>
         </div>
@@ -508,26 +557,28 @@ export default {
   components: {},
   data() {
     return {
-      pi_select_dialog: false,
-      foc_select_dialog: false,
-      FocInfoModal: false,
-      pi_dialog: false,
-      foc_dialog: false,
-      base_url: window.location.origin,
-      fields: {
-        ud_no: '',
-        ud_date: '',
-        remarks: '',
-        garment_qty: '',
-        lc: '',
-        foc_id: null,
-        items: [],
-        foc_data: [],
-        contract_no: '',
-        contract_value: '',
-        pi_qty: '',
-        consumption_avg: ''
-      },
+        save_btn_loading:false,
+        pi_search_loading:false,
+        foc_search_loading:false,
+        pi_select_dialog: false,
+        foc_select_dialog: false,
+        FocInfoModal: false,
+        pi_dialog: false,
+        foc_dialog: false,
+        base_url: window.location.origin,
+        fields: {
+            file_id:"",
+            ud_no: '',
+            ud_date: '',
+            remarks: '',
+            lc: '',
+            foc_id: null,
+            pi_items: [],
+            summary:[],
+            foc_items: [],
+            sales_contracts:[],
+            total_contract_value:0
+        },
       pi_all_check: false,
       foc_all_check: false,
       file_id: "",
@@ -542,7 +593,7 @@ export default {
       pi_total: 0,
       consumption_total_foc: 0,
       foc_total: 0,
-
+      searchValue:""
     };
   },
 
@@ -554,7 +605,38 @@ export default {
   },
 
   created() { },
-  computed: {},
+  computed: {
+    piList() {
+            let resultArray = this.piData;
+            if (this.searchValue != "" && this.searchValue) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.pi_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
+                        item.bl_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
+                        item.lc_number?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
+                        item.item_name?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
+                        item.category?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
+                        item.uom_name?.toLowerCase().includes(this.searchValue.toLowerCase().trim())
+                    );
+                });
+            }
+            return resultArray;
+        },
+    focList() {
+            let resultArray = this.foc_data;
+            if (this.searchValue != "" && this.searchValue) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.invoice_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
+                        item.item_name?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
+                        item.category?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
+                        item.uom_name?.toLowerCase().includes(this.searchValue.toLowerCase().trim())
+                    );
+                });
+            }
+            return resultArray;
+        },
+  },
   methods: {
     removeFocRow(index) {
       this.fields.foc_data.splice(index, 1);
@@ -568,82 +650,80 @@ export default {
       this.uniqueItemsOnChange();
     },
     selectItem() {
-      // document.getElementById('item-check-pi').checked = false;
-      if (this.checkedItems.length > 0) {
-        this.fields.items = [];
-        if (this.fields.items.length == 0) {
-          this.fields.items = this.checkedItems;
+        let total_checked = 0;
+        let pi_data = [];
+        Object.values(this.piData).forEach((item) => {
+            if(item.checked === true)
+            {
+                total_checked++;
+                pi_data.push(item);
+            }
 
-        } else {
-          this.checkedItems.forEach((val) => {
-            this.fields.items.push(val);
-          });
+        });
+        if (total_checked > 0) {
+            this.pi_search_loading = true;
+            this.fields.pi_items = [];
+            this.fields.summary = [];
+            this.fields.pi_items = pi_data;
+            this.summary();
+        }else{
+            $.notify('Please checked at least one data','error');
         }
-
-        this.qtyAndConsumptionAvgCalculation();
-        this.uniqueItemsOnChange();
-        this.pi_select_dialog = false;
-        this.pi_dialog = false;
-        this.foc_dialog = false;
-        this.foc_select_dialog = false;
-
-      }
     },
-    qtyAndConsumptionAvgCalculation() {
-      ///pi
-      this.consumption_total_pi = 0;
-      this.pi_total = 0;
-      Object.values(this.fields.items).forEach((item) => {
-        this.consumption_total_pi = parseFloat(parseFloat(this.consumption_total_pi) + parseFloat(item.consumption));
-        this.pi_total = parseFloat(parseFloat(this.pi_total) + parseFloat(item.total_pi_qty));
-      });
 
-      ///foc
-      this.consumption_total_foc = 0;
-      this.foc_total = 0;
-      Object.values(this.fields.foc_data).forEach((item) => {
-        this.consumption_total_foc = parseFloat(parseFloat(this.consumption_total_foc) + parseFloat(item.consumption));
-        this.foc_total = parseFloat(parseFloat(this.foc_total) + parseFloat(item.import_qty));
-      });
-
-      this.fields.pi_qty = parseFloat(this.pi_total) + parseFloat(this.foc_total) != 0 ? parseFloat(this.pi_total) + parseFloat(this.foc_total) : 0;
-      this.fields.consumption_avg = (parseInt(this.fields.foc_data.length) + parseInt(this.fields.items.length)) != 0 ? ((parseFloat(this.consumption_total_pi) + parseFloat(this.consumption_total_foc)) / (parseInt(this.fields.foc_data.length) + parseInt(this.fields.items.length))).toFixed(2) : 0;
-
-    },
     selectFocItem() {
-      // document.getElementById('item-check-foc').checked = false;
-      if (this.checkedItems.length > 0) {
-        this.fields.foc_data = [];
-        if (this.fields.foc_data.length == 0) {
-          this.fields.foc_data = this.checkedItems;
-
-        } else {
-          this.checkedItems.forEach((val) => {
-            this.fields.foc_data.push(val);
-          });
+        let total_checked = 0;
+        let foc_data = [];
+        Object.values(this.foc_data).forEach((item) => {
+            if(item.checked === true)
+            {
+                total_checked++;
+                foc_data.push(item);
+            }
+        });
+        if (total_checked > 0) {
+            this.foc_search_loading = true;
+            this.fields.foc_items = [];
+            this.fields.summary = [];
+            this.fields.foc_items = foc_data;
+            this.summary();
+        }else{
+            $.notify('Please checked at least one data','error');
         }
 
+    },
 
-        this.qtyAndConsumptionAvgCalculation();
-        this.uniqueItemsOnChange();
-        this.pi_select_dialog = false;
-        this.pi_dialog = false;
-        this.foc_dialog = false;
-        this.foc_select_dialog = false;
-
-
-      }
+    summary()
+    {
+        axios
+            .post("/commercial/import/ud/get_ud_summary",{ pi_data:this.fields.pi_items,foc_data:this.fields.foc_items})
+            .then((response) => {
+                this.fields.summary = response.data;
+                this.pi_search_loading = false;
+                this.foc_search_loading = false;
+                this.pi_select_dialog = false;
+                this.pi_dialog = false;
+                this.foc_dialog = false;
+                this.foc_select_dialog = false;
+            })
+            .catch((err) => {
+                console.log(err);
+            });
     },
     sendFocId() {
       if (this.fields.foc_id) {
+        this.foc_search_loading = true;
         this.saveButton = false;
         this.checkedItems = [];
         this.foc_data = [];
         this.foc_all_check = false;
+        this.searchValue = "";
         axios
           .get("/commercial/import/ud/get_child_foc_info/" + this.fields.foc_id)
           .then((response) => {
-            this.foc_data = Object.values(response.data.foc_child_info);
+            this.foc_data = response.data.foc_child_info;
+            this.checkFocAll();
+            this.foc_search_loading = false;
             this.pi_select_dialog = false;
             this.pi_dialog = false;
             this.foc_dialog = false;
@@ -658,14 +738,17 @@ export default {
     searchPiItem() {
       if (this.fields.lc.length > 0) {
         this.saveButton = false;
-        let self = this;
         this.piData = [];
         this.checkedItems = [];
         this.pi_all_check = false;
+        this.pi_search_loading = true;
+        this.searchValue = "";
         axios
-          .post("/commercial/import/ud/get_pi_info", this.fields.lc)
+          .post("/commercial/import/ud/get_pi_info", {file_id:this.fields.file_id,lc:this.fields.lc})
           .then((response) => {
-            self.piData = Object.values(response.data.pi_data);
+            this.pi_search_loading = false;
+            this.piData = Object.values(response.data.pi_data);
+            this.checkPIAll();
             this.pi_dialog = false;
             this.foc_dialog = false;
             this.pi_select_dialog = true;
@@ -677,15 +760,14 @@ export default {
       }
     },
     slectFileNo() {
-      if (this.file_id) {
-        axios.get(`/commercial/import/ud/filter/${this.file_id}`)
-          .then((response) => {
+      if (this.fields.file_id) {
 
+        axios.get(`/commercial/import/ud/filter/${this.fields.file_id}`)
+          .then((response) => {
             this.btbMaster = response.data.btbMaster;
             this.invoiceNo = response.data.invoiceNo;
-            this.fields.file_no = this.file_id;
-            this.fields.contract_no = response.data.contract_no;
-            this.fields.contract_value = response.data.contract_value;
+            this.fields.sales_contracts = response.data.sales_contracts;
+            this.fields.total_contract_value = response.data.total_sc_value;
 
           })
           .catch((error) => {
@@ -731,34 +813,18 @@ export default {
     },
     saveUd() {
       try {
+        this.save_btn_loading = true;
         axios
           .post("/commercial/import/ud", this.fields)
 
           .then((response) => {
-            //    console.log(response.data);
+            $.notify(response.data.message, response.data.type);
+            this.save_btn_loading = false;
             if (response.data.type === "success") {
-              this.fields = {
-                ud_no: '',
-                ud_date: '',
-                remarks: '',
-                garment_qty: '',
-                lc: '',
-                contract_no: '',
-                contract_value: '',
-                pi_qty: '',
-                consumption_avg: ''
-              };
-              this.fields.items = [];
-              this.file_id = "";
-              this.piData = [];
-              this.btbMaster = [];
-              this.btb_master_id = [];
               this.$emit('hideCreateUdModal')
               window.location.href = "/commercial/import/ud";
             }
-
-            $.notify(response.data.message, response.data.type);
-          });
+        });
       } catch (e) {
         $.notify(response.data.message, response.data.type);
         console.log(e);
@@ -773,60 +839,7 @@ export default {
     },
 
 
-    // switchContentUdToFoc() {
-    //   if (this.change_ud_to_foc) {
-    //     this.fields.change_ud_to_foc_label = 'Foc';
-    //     this.FocContent = true;
-    //     this.UdContent = false;
 
-    //     axios({
-    //       url: '/commercial/import/ud/get_foc_info',
-    //       method: 'post',
-
-    //     })
-    //       .then((response) => {
-
-    //         this.invoiceNo = response.data.foc_info;
-    //         this.itemData = response.data.item_info;
-    //         this.uomData = response.data.uom;
-
-    //       })
-    //       .catch((error) => {
-    //         console.log(error);
-    //         this.errors = true;
-    //       });
-
-    //   } else {
-    //     this.fields.change_ud_to_foc_label = 'Ud';
-    //     this.UdContent = true;
-    //     this.FocContent = false;
-    //     this.UdData = this.item;
-    //   }
-    // },
-    // sendBtbIdToUdlist(btbMasterId) {
-    //   this.$emit('getBtbId', btbMasterId)
-    // },
-
-    // searchFoc(focId) {
-    //   this.FocInfoModal = true;
-    //   axios.get(`/commercial/import/ud/get_child_foc_info/${focId}`)
-    //     .then((response) => {
-    //       this.focData = response.data.foc_child_info;
-    //     })
-    //     .catch((error) => {
-    //       console.log(error);
-    //       this.errors = true;
-    //     });
-
-
-    // },
-
-    // setFocItems(foc_info) {
-    //   this.checkedFocInfo = foc_info;
-    // },
-    // setFocQty(foc_qty) {
-    // foc_qty;
-    // },
     hideUdInfoModal() {
       this.$emit('hideCreateUdModal');
       this.FocContent = false;
@@ -837,55 +850,62 @@ export default {
     },
 
     checkPIAll() {
-      this.checkedItems = [];
-      if (this.pi_all_check) {
+      this.pi_all_check = !this.pi_all_check;
+      if (this.piData.length > 0 && this.pi_all_check === true) {
         Object.values(this.piData).forEach((item) => {
-          item.checked = "1";
-          this.checkedItems.push(item);
+          item.checked = true;
         });
       } else {
         Object.values(this.piData).forEach((item) => {
-          item.checked = "0";
+          item.checked = false;
         });
-
-        this.checkedItems = [];
-
       }
     },
 
     checkFocAll() {
-      this.checkedItems = [];
-      if (this.foc_all_check) {
-        Object.values(this.foc_data).forEach((item) => {
-          item.checked = "1";
-          this.checkedItems.push(item);
-        });
-      } else {
-        Object.values(this.foc_data).forEach((item) => {
-          item.checked = "0";
-        });
-        this.checkedItems = [];
-
-      }
+        this.foc_all_check = !this.foc_all_check;
+        if (this.foc_data.length > 0 && this.foc_all_check === true) {
+            Object.values(this.foc_data).forEach((item) => {
+            item.checked = true;
+            });
+        } else {
+            Object.values(this.foc_data).forEach((item) => {
+            item.checked = false;
+            });
+        }
     },
 
 
     selectedPIItem() {
-      if (this.checkedItems.length == this.piData.length) {
-        this.pi_all_check = true;
-      }
-      else {
-        this.pi_all_check = false;
-      }
+        let total_checked = 0;
+        Object.values(this.piData).forEach((item) => {
+            if(item.checked === true)
+            {
+                total_checked++;
+            }
+
+        });
+        if (this.piData.length === total_checked) {
+            this.pi_all_check = true;
+        }else {
+            this.pi_all_check = false;
+        }
     },
 
     selectedFocItem() {
-      if (this.checkedItems.length == this.foc_data.length) {
-        this.foc_all_check = true;
-      }
-      else {
-        this.foc_all_check = false;
-      }
+        let total_checked = 0;
+        Object.values(this.foc_data).forEach((item) => {
+            if(item.checked === true)
+            {
+                total_checked++;
+            }
+
+        });
+        if (this.foc_data.length === total_checked) {
+            this.foc_all_check = true;
+        }else {
+            this.foc_all_check = false;
+        }
     },
 
   },
@@ -895,12 +915,41 @@ export default {
 </script>
 
 <style scoped>
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1rem 1rem;
+  border-bottom: 1px solid #dee2e6;
+  border-top-left-radius: calc(0.3rem - 1px);
+  border-top-right-radius: calc(0.3rem - 1px);
+}
 .modal-footer {
-  position: sticky;
+  position: fixed;
   bottom: 0;
+  right: 0;
+  width:100%;
   background-color: inherit;
-  /* [1] */
   z-index: 1055;
-  /* [2] */
+  background: #fff;
+}
+.modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.75rem;
+  border-top: 1px solid #dee2e6;
+  border-bottom-right-radius: calc(0.3rem - 1px);
+  border-bottom-left-radius: calc(0.3rem - 1px);
+  z-index: 99999;
+}
+.c-table{
+    white-space: nowrap;
+}
+.sticky-head{
+    position:sticky;
+    top:0;
+    background: #fff;
 }
 </style>

@@ -104,6 +104,30 @@ $(function() {
             cache: true
         }
     });
+    $('select.group-po-no').select2({
+        placeholder: 'Select PO Number',
+        ajax: {
+            url: baseurl+'merch/search/group-po-no',
+            dataType: 'json',
+            delay: 250,
+            data: function (params) {
+                return { 
+                    keyword: params.term
+                }; 
+            },
+            processResults: function (data) { 
+                return {
+                    results:  $.map(data, function (item) {
+                        return {
+                            text: item.po_no+'-'+item.order_code,
+                            id: item.po_no+'¿'+item.order_id,
+                        }
+                    }) 
+                };
+            },
+            cache: true
+        }
+    });
     $('select.mbm-order-no').select2({
         placeholder: 'Select MBM Order No - Style No',
         ajax: {

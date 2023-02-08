@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->aqlBillCheck();
+        // return $this->ceilBill();
         return "";
     }
 
@@ -987,8 +987,9 @@ class TestXYZController extends Controller
             })
             ->where('m.in_date', $day)
             // ->where('m.out_time', '>', $addEndDate.' 04:44:59')
-            ->where('m.out_time', '<=', $addEndDate.' 00:59:59')
-            ->where('m.out_time', '>', $day.' 20:59:59')
+            ->where('m.out_time', '>', $addEndDate.' 00:59:59')
+            // ->where('m.out_time', '<=', $addEndDate.' 00:59:59')
+            // ->where('m.out_time', '>', $day.' 20:59:59')
             // ->where('m.out_time', '<=', $day.' 20:59:59')
             //->where('in_time', '>', $day.' 12:00:00')
             ->where('s.hr_shift_night_flag', 0)
@@ -996,11 +997,11 @@ class TestXYZController extends Controller
             ->where('m.remarks', '!=', 'DSI')
             ->where('b.as_subsection_id', '!=', 108)
             ->whereNotIn('b.as_department_id', [53,64])
-            ->whereIn('m.hr_shift_code', ['TWODETWODETWODE'])  // TWODETWODE - 7.30 C1 - 08:00 TWODE - 7.00 TWODETWODETWODE - 6:00 
+            // ->whereIn('m.hr_shift_code', ['TWODETWODETWODE'])  // TWODETWODE - 7.30 C1 - 08:00 TWODE - 7.00 TWODETWODETWODE - 6:00 
             ->get()
             ->keyBy('asdate')
             ->toArray();
-            //return $getatt;
+            // return $getatt;
             foreach ($getatt as $att) {
                 if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
 
@@ -1016,6 +1017,7 @@ class TestXYZController extends Controller
                 }
                 elseif(isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type == 1){
                     $data[] = $getBill[$att->in_date.$att->as_id];
+                    // $data[] = $att;
                     // DB::table('hr_bill')
                     // ->where('bill_date', $att->in_date)
                     // ->where('as_id', $att->as_id)
@@ -1031,7 +1033,7 @@ class TestXYZController extends Controller
             }
 
         }
-        // return ($data);
+        return ($data);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(100);
             foreach ($chunk as $key => $n) {        

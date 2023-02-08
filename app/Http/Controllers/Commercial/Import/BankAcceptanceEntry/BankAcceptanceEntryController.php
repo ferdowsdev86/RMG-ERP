@@ -19,7 +19,7 @@ class BankAcceptanceEntryController extends Controller
         try {
             $data['bank_acceptance'] = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
             ->select('acc.*','im.transp_doc_no1 as bl_no','im.transp_doc_date','f.file_no','b.bank_name',
-            's.sup_name','btb.lc_number',DB::raw('(IFNULL(im.fab_value,0) + IFNULL(im.acc_value,0)) AS value'))
+            's.sup_name','btb.lc_number',DB::raw("(REPLACE(FORMAT(IFNULL(im.pkg_value,0), 2), ',', '')) AS value"))
             ->join('mbmcomm.import_master as im','acc.cm_imp_data_entry_id','=','im.id')
             ->join('mbmcomm.btb_master as btb','im.btb_master_id','=','btb.id')
             ->join('bank as b','btb.bank_id','=','b.id')
@@ -62,7 +62,7 @@ class BankAcceptanceEntryController extends Controller
 
                 $data['value'] = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
                 ->select('acc.*','transp_doc_no1 as bl_no','im.transp_doc_date','f.file_no','b.bank_name',
-                's.sup_name','btb.lc_number',DB::raw('(IFNULL(im.fab_value,0) + IFNULL(im.acc_value,0)) AS value'))
+                's.sup_name','btb.lc_number',DB::raw("(REPLACE(FORMAT(IFNULL(im.pkg_value,0), 2), ',', '')) AS value"))
                 ->join('mbmcomm.import_master as im','acc.cm_imp_data_entry_id','=','im.id')
                 ->join('mbmcomm.btb_master as btb','im.btb_master_id','=','btb.id')
                 ->join('bank as b','btb.bank_id','=','b.id')
@@ -144,7 +144,7 @@ class BankAcceptanceEntryController extends Controller
     public function lc_invoice_list($btb_master_id)
     {
         $data = DB::table('mbmcomm.import_master AS a')
-        ->select('a.id','a.transp_doc_no1 as bl_no','a.transp_doc_date as bl_date',DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value'),'g.file_no',
+        ->select('a.id','a.transp_doc_no1 as bl_no','a.transp_doc_date as bl_date',DB::raw("(REPLACE(FORMAT(IFNULL(a.pkg_value,0), 2), ',', '')) AS value"),'g.file_no',
             's.sup_name')
         ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
         ->join('mr_supplier as s','b.mr_supplier_id','=','s.sup_id')

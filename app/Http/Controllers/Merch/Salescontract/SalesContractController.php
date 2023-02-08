@@ -2969,8 +2969,8 @@ class SalesContractController extends Controller
                 ->pluck("po_ex_fty")
                 ->values()->toArray();
                 
-            $latest_date_of_shipment = date("d-M-y",strTotime(max($order_delivery_date)));
-            $expiry_date_of_shipment = date("d-M-y",strTotime(min($order_delivery_date)));
+            $latest_date_of_shipment = date("d-M-y",strTotime(min($order_delivery_date)));
+            $expiry_date_of_shipment = date("d-M-y",strTotime(max($order_delivery_date)));
 
             $sales_order = collect($sales_order)->map(function($q)
             {

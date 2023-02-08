@@ -27,6 +27,7 @@
                                     :items-per-page="15"
                                     :search="search"
                                     class="elevation-2"
+                                    :item-class="rowClass"
                                 >
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) + 1 }}
@@ -448,7 +449,14 @@ export default {
                     filterable: true,
                     divider: true,
                 },
-                
+                {
+                    text: "Bank Sub Date",
+                    value: "control_bank_sub_date",
+                    align: "center",
+                    // width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
                 {
                     text: "Actions",
                     value: "actions",
@@ -566,7 +574,7 @@ export default {
                         this.fields.bond_date = data.bond_date;
                         this.fields.trip_rcv_date = data.trip_rcv_date; 
                         this.fields.control_copy_rcv_date = data.control_copy_rcv_date;
-                        this.fields.control_bank_sub_date = data.control_copy_rcv_date;
+                        this.fields.control_bank_sub_date = data.control_bank_sub_date;
                         this.fields.duty_amount = data.duty_amount;
                         this.fields.hs_code = data.hs_code; 
                         this.fields.assesment_value = data.assesment_value;
@@ -636,6 +644,7 @@ export default {
                 .then(response => {
                         if(response.data.status === true){
                             this.tableData[this.editIndex].bill_id = response.data.value.id;
+                            this.tableData[this.editIndex].control_bank_sub_date = response.data.value.control_bank_sub_date;
                             this.billEntryModal = false;
                         }else{
                             console.log(response.data.errors);
@@ -673,7 +682,16 @@ export default {
             });
             print.render(document.getElementById("printArea"));
         },
+        rowClass(cellData) {
+            if (cellData.control_bank_sub_date != null) {
+                return 'Bill_control_bank_sub_date';
+            }
+        }
     },
 };
 </script>
-<style></style>
+<style >
+.Bill_control_bank_sub_date {
+    background-color: #ceebee;
+}
+</style>

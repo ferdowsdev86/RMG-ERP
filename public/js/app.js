@@ -146177,7 +146177,7 @@ var render = function render() {
     staticClass: "text-center"
   }, [_vm._v(_vm._s(_vm.item.transp_doc_date))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.item.value))])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(parseFloat(_vm.item.value).toFixed(2)))])])])]), _vm._v(" "), _c("div", {
     staticClass: "row py-3"
   }, [_c("div", {
     staticClass: "col-md-2 col-sm-3"

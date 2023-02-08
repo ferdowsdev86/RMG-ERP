@@ -36,7 +36,7 @@
                                         <td class="text-center">{{ item.sup_name }}</td>
                                         <td class="text-center">{{ item.bl_no }}</td>
                                         <td class="text-center">{{ item.transp_doc_date }}</td>
-                                        <td class="text-right">{{ item.value }}</td>
+                                        <td class="text-right">{{ parseFloat(item.value).toFixed(2) }}</td>
                                     </tbody>
                                  </table>
                             </div>

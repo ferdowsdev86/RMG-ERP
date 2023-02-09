@@ -770,12 +770,12 @@
                                         <td class="empty-cell"></td>
                                         <template v-for="m in resultData.months">
                                             <td class="cursor-pointer">
-                                                <a class="cursor-pointer font-weight-bold  text-blue5" v-html="unitBuyerWiseSum(resultData.reserveNdevi, m, 'r_qty')">
+                                                <a @click="showReservationReportModal(['MBM', 'CEIL', 'AQL'],[],m)" class="cursor-pointer font-weight-bold  text-blue5" v-html="unitBuyerWiseSum(resultData.reserveNdevi, m, 'r_qty')">
 
                                                 </a>
                                             </td>
                                             <td class="cursor-pointer">
-                                                <a class="fwb text-black" v-html="unitBuyerWiseSum(resultData.reserveNdevi, m, 'o_qty')"></a>
+                                                <a @click="showOrderDetailsAllReportData(m)" class="fwb text-black" v-html="unitBuyerWiseSum(resultData.reserveNdevi, m, 'o_qty')"></a>
 
                                             </td>
                                             <td class="cursor-pointer tr-right-border">
@@ -792,7 +792,7 @@
                                     <tr class="table-primary text-center">
                                         <td class="text-left">G. Act. SAH</td>
                                         <td class="empty-cell"></td>
-                                        <td
+                                        <td @click="showOrderDetailsAllReportData(m)"
                                             colspan="3"
                                             class="cursor-pointer tr-right-border"
                                             v-for="(
@@ -815,7 +815,7 @@
                                            G. Cap.SAH
                                         </td>
                                         <td class="empty-cell"></td>
-                                        <td colspan="3"
+                                        <td @click="showOrderDetailsAllReportData(m)" colspan="3"
                                             class="cursor-pointer tr-right-border"
                                             v-for="(
                                                 m, mkey
@@ -4201,7 +4201,7 @@ export default {
             this.order_details_search_params = {
                 unit: unit,
                 buyer: buyer_ids,
-                month_year: month_year,
+                month_year: month_year
             };
             this.orderDetailsModal = true;
         },
@@ -4212,6 +4212,7 @@ export default {
                 unit: unit,
                 buyer: buyer_ids,
                 month_year: month_year,
+                filter_unit: this.fields.unit
             };
             setTimeout(() => (this.reservationModal = true), 400);
         },
@@ -4219,6 +4220,18 @@ export default {
             var buyer_ids = [];
             Object.values(unitData).forEach((val) => {
                 buyer_ids.push(val[0].b_id);
+            });
+            this.showOrderDetailsReportModal(unit, buyer_ids, month_year);
+        },
+        showOrderDetailsAllReportData(month_year = null) {
+            let data = this.resultData.report_main_unit;
+            let buyer_ids = [];
+            let unit = [];
+            $.each(data, function(unitKey, unitData) {
+                unit.push(unitKey);
+                Object.values(unitData).forEach((val) => {
+                    buyer_ids.push(val[0].b_id);
+                });
             });
             this.showOrderDetailsReportModal(unit, buyer_ids, month_year);
         },

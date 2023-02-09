@@ -735,6 +735,7 @@ class AccessoriesController extends Controller
                                     'qty' => $accesories_detail_info[$i]->receive_qty,
                                     'stock_qty' => $prev_stock_qty,
                                     'remaining_qty' => $accesories_detail_info[$i]->receive_qty,
+                                    'size_id' => $accesories_detail_info[$i]->size_id,
                                     'inspection_type' => 'Accessories',
                                     'created_by' => auth()->user()->id
                                 ]

@@ -1257,7 +1257,7 @@
                                             </div>
                                         </div>
                                         <div v-else class="row m-0" >
-                                            <BFOrderReport v-if="bfOrderReport" :order_data="bf_orders" :start_date="start_date" :end_date="end_date" :from_date="bf_from_date" @showBuyerBFModal="buyerBFSummaryReport = true" />
+                                            <BFOrderReport v-if="bfOrderReport" :order_data="bf_orders" :start_date="start_date" :end_date="end_date" :from_date="bf_from_date" @showBuyerBFModal="buyerBFSummaryReport = true" @showFullDetailsModal="bfDetailsReport = true"  />
                                         </div>
                                     </div>
 
@@ -2964,6 +2964,7 @@
             <!-- End :: Dynamic Report Builder-->
         </div>
         <BuyerBFSummaryReport v-if="buyerBFSummaryReport" :order_data="bf_buyer_data" :start_date="start_date" :end_date="end_date" @hideModal="buyerBFSummaryReport = false" />
+        <BFDetailsReport v-if="bfDetailsReport" :order_data="bf_buyer_data" :start_date="start_date" :end_date="end_date" @hideModal="bfDetailsReport = false" />
     </div>
 
 </template>
@@ -2981,6 +2982,7 @@ import BFOrderReport from "./BFOrderReport";
 import BuyerBFSummaryReport from "./BuyerBFSummaryReport";
 import ShipModeWiseImportMonitoring from "./ShipModeWiseImportMonitoring.vue";
 import BuyerWiseImportMonitoring from "./BuyerWiseImportMonitoring.vue";
+import BFDetailsReport from "./BFDetailsReport.vue";
 
 export default {
     name: "filterReport",
@@ -2996,7 +2998,8 @@ export default {
         LcReport,
         ShippingGuaranteeSubmissionReport,
         BFOrderReport,
-        BuyerBFSummaryReport
+        BuyerBFSummaryReport,
+        BFDetailsReport
     },
     data() {
         return {
@@ -3005,6 +3008,7 @@ export default {
             bfloader: false,
             availableColumnSection: false,
             buyerBFSummaryReport: false,
+            bfDetailsReport: false,
             resultData: [],
             getData: [],
             sort: {
@@ -3049,7 +3053,7 @@ export default {
             start_date:"",
             end_date:"",
             bf_from_date:"",
-            bf_buyer_data:[]
+            bf_buyer_data:[],
         };
     },
     props: ["attributes", "fields", "availcolumn"],

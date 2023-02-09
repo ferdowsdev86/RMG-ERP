@@ -64,7 +64,12 @@
          </li>
          @endif
 
-         
+          <li>
+              <a href="{{ route('production-tracking.dashboard') }}" class="iq-waves-effect" data-toggle="tooltip"
+                 data-placement="top" title="Production Tracking"
+                 data-original-title="Production Tracking"><i class="las la-clipboard-list"></i><span>Production Tracking</span></a>
+          </li>
+
 
         @if(auth()->user()->module_permission('Bill-Tracking'))
          <li>

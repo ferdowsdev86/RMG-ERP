@@ -24,7 +24,7 @@
                         <td class="text-right">{{ resultData.total_expected_value }}</td>
                         <td class="text-center">{{ resultData.total_expected_value_percentage }}%</td>
                     </tr>
-                    <tr>
+                    <tr style="cursor:pointer;"  @click="$emit('showFullDetailsModal')"  title="Click To See Details">
                         <th>Total</th>
                         <td class="text-right">{{ total_value }}</td>
                         <td class="text-center"></td>

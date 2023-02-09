@@ -11,9 +11,9 @@
                 </li>
                 <li>
                     <a href="#"> Stock </a>
-                </li> 
+                </li>
                 <li class="active"> List </li>
-            </ul><!-- /.breadcrumb --> 
+            </ul><!-- /.breadcrumb -->
         </div>
         @include('inc/message')
         <store-inventory-stock-list :dbdata="{{ json_encode($stock_data) }}"/>
@@ -23,7 +23,7 @@
 
 @push('js')
     <script type="text/javascript">
-    
+
     </script>
 @endpush
 @endsection

@@ -1318,7 +1318,7 @@ class ReportBuilderController extends Controller
             $file->net_position = (int) round($net_position/1000);
 
             // dd($file);
-            if(isset($input['unit'])){ // 1 1 1
+            if(isset($input['unit'])){
                 if(collect($input['unit'])->contains($file->unit_name))
                 {
                     $elcFiles[] = $file;

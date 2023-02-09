@@ -228,6 +228,10 @@ class AccessoriesController extends Controller
                 ->first();
 
             if($item_id == 26){
+                /*
+                 * Zipper Section start
+                 *
+                 * */
 
                 $prev_stock_qty = 0;
 
@@ -339,6 +343,11 @@ class AccessoriesController extends Controller
                 $data["warehouse_name"] = $ware_house_list[$data["warehouse_id"]];
                 $data["bin_id"] = $input['bin_id'];
                 $data["bin_name"] =  $bin_list[$input['bin_id']];
+
+                /*
+                 * Zipper Section End
+                 *
+                 * */
 
             }else if($item_id == 167){
 

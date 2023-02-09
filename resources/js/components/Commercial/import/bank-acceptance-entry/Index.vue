@@ -1355,11 +1355,12 @@ export default {
         },
 
         addItem() {
-            (this.modalType = "Add"),
-                (this.modalTitle = "Bank Acceptance Entry Form"),
-                (this.disabled = true);
+            this.modalType = "Add",
+            this.modalTitle = "Bank Acceptance Entry Form",
+            this.disabled = true;
             this.lcList = [];
             this.invoice_list = [];
+            this.checkedInvoice = [];
             this.errors = {};
             this.viewData = [];
             this.editData = [];
@@ -1493,6 +1494,7 @@ export default {
             this.fields.invoice_list = [];
             this.fields.bank = "";
             this.invoice_list = [];
+            this.checkedInvoice = [];
             this.fields.bank = "";
             this.fields.days = "";
             this.fields.mix_period = "";

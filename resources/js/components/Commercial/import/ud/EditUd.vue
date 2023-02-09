@@ -36,20 +36,21 @@
                                             <label for="ud_remarks"> Remarks </label>
                                         </div>
                                     </div>
-                                    <div class="col-2">
+                                    <div class="col-4" style="display: flex;justify-content: space-between;">
                                         <div class="form-group">
-                                            <button type="button" class="btn btn-primary btn-sm" style="width: 100%; border-radius: 5px"
+                                            <button type="button" class="btn btn-success btn-sm" style="width:100px;"
                                             @click="showBTBListModal">
                                             <i class="fa fa-plus" aria-hidden="true"></i>PI
                                             </button>
                                         </div>
-                                    </div>
-                                    <div class="col-2">
                                         <div class="form-group">
-                                            <button type="button" class="btn btn-primary btn-sm" style="width: 100%; border-radius: 5px"
+                                            <button type="button" class="btn btn-success btn-sm" style="width:100px;"
                                             @click="showFOCListModal">
                                             <i class="fa fa-plus" aria-hidden="true"></i>FOC
                                             </button>
+                                        </div>
+                                        <div class="form-group">
+                                            <button type="button" class="btn btn-primary btn-sm" @click="saveUd()"> <i v-if="save_btn_loading" class="fa fa-spinner fa-spin"></i><i class="fa fa-floppy-o" aria-hidden="true"></i> Update</button>
                                         </div>
                                     </div>
 
@@ -124,13 +125,13 @@
                                                                         <td class="text-right">{{ uom.imp_value }}</td>
                                                                     </tr>
                                                                 </template>
-                                                                <tr>
+                                                                <!-- <tr>
                                                                     <td colspan="2" class="font-weight-bold">Total</td>
                                                                     <td class="text-center font-weight-bold">{{ fields.summary['Fabric'].garments_qty }}</td>
                                                                     <td class="text-center font-weight-bold">{{ fields.summary['Fabric'].consumption }}</td>
                                                                     <td class="text-center font-weight-bold">{{ fields.summary['Fabric'].imp_qty }}</td>
                                                                     <td class="text-right font-weight-bold">{{ fields.summary['Fabric'].imp_value }}</td>
-                                                                </tr>
+                                                                </tr> -->
                                                             </template>
 
                                                         </tbody>
@@ -158,13 +159,13 @@
                                                                         <td class="text-center">{{ uom.imp_qty }}</td>
                                                                         <td class="text-right">{{ uom.imp_value }}</td>
                                                                     </tr>
-                                                                    <tr :key="i+'_'+'2'">
+                                                                    <!-- <tr :key="i+'_'+'2'">
                                                                         <td colspan="2" class="font-weight-bold">Total</td>
                                                                         <td class="font-weight-bold text-center">{{ item.garments_qty }}</td>
                                                                         <td class="font-weight-bold text-center">{{ item.imp_qty }}</td>
                                                                         <td class="font-weight-bold text-right">{{ item.imp_value }}</td>
                                                                     </tr>
-                                                                    <tr :key="i+'_'+'3'"><td colspan="5" style="height:20px;"></td></tr>
+                                                                    <tr :key="i+'_'+'3'"><td colspan="5" style="height:20px;"></td></tr> -->
                                                                 </template>
 
                                                             </template>
@@ -196,7 +197,7 @@
                                                     Amend:
                                                     <span style="font-weight: 600;">{{ item.amend_no }}</span>
                                                 </a>
-                                                <button v-if="k !== 0" type="button" class="btn btn-danger btn-sm" @click="removeAmend(k)" :title="`Remove Amend: ${item.amend_no}`" style="position: absolute;top: -10px; right: -10px;border-radius: 50%;padding: 2px;width: 25px;height: 25px;"><i class="fa fa-close"></i></button>
+                                                <button v-if="k !== 0 && k === (fields.amends.length - 1)" type="button" class="btn btn-danger btn-sm" @click="removeAmend(k)" :title="`Remove Amend: ${item.amend_no}`" style="position: absolute;top: -10px; right: -10px;border-radius: 50%;padding: 0px;width: 25px;height: 25px;"><i class="fa fa-close"></i></button>
                                             </li>
                                         </ul>
                                     </div>
@@ -245,13 +246,13 @@
                                                                                                     <td class="text-right">{{ uom.imp_value }}</td>
                                                                                                 </tr>
                                                                                             </template>
-                                                                                            <tr>
+                                                                                            <!-- <tr>
                                                                                                 <td colspan="2" class="font-weight-bold">Total</td>
                                                                                                 <td class="text-center font-weight-bold">{{ amend.summary['Fabric'].garments_qty }}</td>
                                                                                                 <td class="text-center font-weight-bold">{{ amend.summary['Fabric'].consumption }}</td>
                                                                                                 <td class="text-center font-weight-bold">{{ amend.summary['Fabric'].imp_qty }}</td>
                                                                                                 <td class="text-right font-weight-bold">{{ amend.summary['Fabric'].imp_value }}</td>
-                                                                                            </tr>
+                                                                                            </tr> -->
                                                                                         </template>
 
                                                                                     </tbody>
@@ -279,13 +280,13 @@
                                                                                                     <td class="text-center">{{ uom.imp_qty }}</td>
                                                                                                     <td class="text-right">{{ uom.imp_value }}</td>
                                                                                                 </tr>
-                                                                                                <tr :key="i+'_'+'2'">
+                                                                                                <!-- <tr :key="i+'_'+'2'">
                                                                                                     <td colspan="2" class="font-weight-bold">Total</td>
                                                                                                     <td class="font-weight-bold text-center">{{ item.garments_qty }}</td>
                                                                                                     <td class="font-weight-bold text-center">{{ item.imp_qty }}</td>
                                                                                                     <td class="font-weight-bold text-right">{{ item.imp_value }}</td>
                                                                                                 </tr>
-                                                                                                <tr :key="i+'_'+'3'"><td colspan="5" style="height:20px;"></td></tr>
+                                                                                                <tr :key="i+'_'+'3'"><td colspan="5" style="height:20px;"></td></tr> -->
                                                                                             </template>
 
                                                                                         </template>
@@ -395,6 +396,7 @@
                             </div>
                         </div>
                         <!-- End :: UD Amend -->
+
                     </div>
                 </div>
 
@@ -713,7 +715,23 @@
         this.fields.summary   = JSON.parse(this.item.summary);
         this.fields.amends    = this.item.amends;
         this.slectFileNo();
-        this.amend_pi_foc();
+        this.fields.pi_items = [];
+        this.fields.foc_items = [];
+        if(Object.values(this.fields.amends).length > 0)
+        {
+            Object.values(this.fields.amends).forEach(amend => {
+                if(Object.values(amend.pi_items).length > 0){
+                    Object.values(amend.pi_items).forEach(pi => {
+                        this.fields.pi_items.push(pi);
+                    });
+                }
+                if(Object.values(amend.foc_items).length > 0){
+                    Object.values(amend.foc_items).forEach(foc => {
+                        this.fields.foc_items.push(foc);
+                    });
+                }
+            });
+        }
     },
     computed: {
       piList() {
@@ -797,6 +815,7 @@
                         });
                     }
                 });
+                this.ud_summary();
             }
         },
 
@@ -847,7 +866,7 @@
                 this.foc_all_check = false;
                 this.searchValue = "";
                 axios
-                .post("/commercial/import/ud/get_child_foc_info" ,{foc_id:this.fields.foc_id,amend_id:this.fields.amends[this.amend_index].id})
+                .post("/commercial/import/ud/get_child_foc_info" ,{foc_id:this.foc_id,amend_id:this.fields.amends[this.amend_index].id})
                     .then((response) => {
                         this.foc_data = response.data.foc_child_info;
                         this.checkFocAll();
@@ -874,7 +893,7 @@
                 this.pi_search_loading = true;
                 this.searchValue = "";
                 axios
-                    .post("/commercial/import/ud/get_pi_info", {file_id:this.fields.file_id,lc:this.fields.lc,amend_id:this.fields.amends[this.amend_index].id})
+                    .post("/commercial/import/ud/get_pi_info", {file_id:this.fields.file_id,lc:this.lc_id,amend_id:this.fields.amends[this.amend_index].id})
                     .then((response) => {
                         this.pi_search_loading = false;
                         this.piData = Object.values(response.data.pi_data);
@@ -907,22 +926,29 @@
         },
 
         saveUd() {
-            try {
-            this.save_btn_loading = true;
-            axios
-                .post("/commercial/import/ud", this.fields)
-
-                .then((response) => {
-                $.notify(response.data.message, response.data.type);
-                this.save_btn_loading = false;
-                if (response.data.type === "success") {
-                    this.$emit('hideCreateUdModal')
-                    window.location.href = "/commercial/import/ud";
+            if(!this.fields.ud_no)
+            {
+                $.notify('Please Enter UD No.!','error');
+            }else if(!this.fields.ud_date)
+            {
+                $.notify('Please Enter UD Date!','error');
+            }else{
+                try {
+                    this.save_btn_loading = true;
+                    axios
+                    .put("/commercial/import/ud/update", this.fields)
+                    .then((response) => {
+                        $.notify(response.data.message, response.data.type);
+                        this.save_btn_loading = false;
+                        if (response.data.type === "success") {
+                        this.$emit('hideCreateUdModal')
+                        window.location.href = "/commercial/import/ud";
+                        }
+                    });
+                } catch (e) {
+                    $.notify(response.data.message, response.data.type);
+                    console.log(e);
                 }
-            });
-            } catch (e) {
-            $.notify(response.data.message, response.data.type);
-            console.log(e);
             }
         },
 

@@ -20,25 +20,32 @@ use App\Models\Commercial\ExportChildPOInfo;
 use App\Exports\Commercial\ExportInvoiceExport;
 use App\Models\Commercial\ExportChildPOSizeGroup;
 use App\Http\Requests\Commercial\ExportEntryRequest;
+use App\Http\Resources\Commercial\ExportEntryResources;
+use App\Exports\Commercial\ExportEntryExcel;
+
 
 class ExportEntryController extends Controller
 {
     use FileUpload;
     public function index()
     {
-        $data['export'] = DB::table('mbmcomm.export_master as e')
-            ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-            ->leftJoin('cm_file as f', 's.file_no_id', '=', 'f.id')
-            ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
-            ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
-            ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
-            ->select('e.*', 's.lc_contract_no as elc_no', 's.contract_issue_date as elc_date', 'f.file_no', 'f.id as file_id', 'b.id as bank_id', 'b.bank_name', 'bb.bank_name as buyer_bank_name'
-                , 'byr.b_id', 'byr.b_name')
-            ->orderByDesc('e.id')
-            ->get();
+        // $data['export'] = DB::table('mbmcomm.export_master as e')
+        //     ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+        //     ->leftJoin('cm_file as f', 's.file_no_id', '=', 'f.id')
+        //     ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
+        //     ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+        //     ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
+        //     ->select('e.*', 's.lc_contract_no as elc_no', 's.contract_issue_date as elc_date', 'f.file_no', 'f.id as file_id', 'b.id as bank_id', 'b.bank_name', 'bb.bank_name as buyer_bank_name'
+        //         , 'byr.b_id', 'byr.b_name')
+        //     ->orderByDesc('e.id')
+        //     ->get();
+        $data['export'] =[];
 
         $data['banks'] = DB::table('bank')->select('id', 'bank_name')->get();
         $data['units'] = DB::table("hr_unit")->get();
+        $data['buyer'] = DB::table("mr_buyer")->get();
+        $data['file'] = DB::table("cm_file")->get();
+       
         $data['incoterms'] = DB::table("mbmcomm.setup_inco_term")->select('id', 'name')->get();
         $ports = DB::table('mr_port')->select('id','port_name as name')->where('cnt_id',18)->get();
         $epzs = DB::table('mbmcomm.cm_epz')->select('id','name')->get();
@@ -2621,6 +2628,153 @@ class ExportEntryController extends Controller
 
         return response()->json($export);
 
+    }
+
+    public function entryExportList(Request $request)
+    {
+        $exportRequestInfo = json_decode(request()->get('q'));
+        $columns = $exportRequestInfo->columns;
+        $filter = $exportRequestInfo->filter;
+
+        $data = DB::table('mbmcomm.export_master as e')
+        ->select('e.*', 's.lc_contract_no as elc_no', 's.contract_issue_date as elc_date', 'f.file_no', 'f.id as file_id', 'b.id as bank_id', 'b.bank_name', 'bb.bank_name as buyer_bank_name'
+            , 'byr.b_id', 'byr.b_name','c.cnt_name')
+        ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+        ->leftJoin('cm_file as f', 's.file_no_id', '=', 'f.id')
+        ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
+        ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+        ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
+        ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+        ->when($filter->file_no, function ($q) use ($filter) {
+            $q->where('f.file_no', $filter->file_no);
+        })
+        ->when($filter->invoice_no, function ($q) use ($filter) {
+            $q->where('invoice_no', $filter->invoice_no);
+        })
+        ->when($filter->exp_no, function ($q) use ($filter) {
+            $q->where('exp_no', $filter->exp_no);
+        })
+        ->when($filter->elc_no, function ($q) use ($filter) {
+            $q->where('s.lc_contract_no', $filter->elc_no);
+        })
+        ->when($filter->invoice_value, function ($q) use ($filter) {
+            $q->where('invoice_value', $filter->invoice_value);
+        })
+        ->when($filter->buyer_name, function ($q) use ($filter) {
+            $q->where('byr.b_name', $filter->buyer_name);
+        })
+        ->when( $filter->cnt_name, function ($q) use ($filter) {
+            $q->where('c.cnt_name', $filter->cnt_name);
+        })
+        ->when($filter->invoice_date_from && $filter->invoice_date_to, function($q) use ($filter){
+            $q->whereBetween('invoice_date',[$filter->invoice_date_from,$filter->invoice_date_to]);
+        })
+        ->when($filter->exp_date_from && $filter->exp_date_to, function($q) use ($filter){
+            $q->whereBetween('exp_date',[$filter->exp_date_from,$filter->exp_date_to]);
+        })
+        ->when($filter->bank_name, function ($q) use ($filter) {
+            $q->where('b.bank_name', $filter->bank_name);
+        })
+        ->when($filter->search, function ($q) use ($filter) {
+            $q->where('b.bank_name', 'like', "%{$filter->search}%")
+                ->orWhere('byr.b_name', 'like', "%{$filter->search}%")
+                ->orWhere('invoice_value', 'like', "%{$filter->search}%")
+                ->orWhere('s.contract_issue_date', 'like', "%{$filter->search}%")
+                ->orWhere('s.lc_contract_no', 'like', "%{$filter->search}%")
+                ->orWhere('exp_date', 'like', "%{$filter->search}%")
+                ->orWhere('exp_no', 'like', "%{$filter->search}%")
+                ->orWhere('invoice_date', 'like', "%{$filter->search}%")
+                ->orWhere('invoice_no', 'like', "%{$filter->search}%")
+                ->orWhere('f.file_no', 'like', "%{$filter->search}%");
+        })
+        ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+            $q->orderBy($filter->orderBy, $filter->orderDir);
+        })
+        ->get();
+
+        if($request['type'] == 'csv')
+        {
+         return Excel::download(new ExportEntryExcel($data, $columns), 'export-entry-list.csv');
+        }
+        if($request['type'] == 'excel')
+        {
+            return Excel::download(new ExportEntryExcel($data, $columns), 'export-entry-list.xlsx');
+        }
+        if($request['type'] == 'pdf')
+        {
+            $pdf = PDF::loadView('commercial.export.export_data.export_entry_list_pdf', compact('data', 'columns'));
+            return $pdf->download('export_entry.pdf');
+        }
+        if($request['type'] == 'print')
+        {
+            return view('commercial.export.export_data.export_entry_list_print', compact('data', 'columns'));
+        }
+
+    }
+
+    public function listDataGet(Request $request)
+    { 
+       
+        $data = DB::table('mbmcomm.export_master as e')
+        ->select('e.*', 's.lc_contract_no as elc_no', 's.contract_issue_date as elc_date', 'f.file_no', 'f.id as file_id', 'b.id as bank_id', 'b.bank_name', 'bb.bank_name as buyer_bank_name'
+            , 'byr.b_id', 'byr.b_name','c.cnt_name')
+        ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+        ->leftJoin('cm_file as f', 's.file_no_id', '=', 'f.id')
+        ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
+        ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+        ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
+        ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+        ->when($request->filled('file_no'), function ($q) use ($request) {
+            $q->where('f.file_no', $request->file_no);
+        })
+        ->when($request->filled('invoice_no'), function ($q) use ($request) {
+            $q->where('invoice_no', $request->invoice_no);
+        })
+        ->when($request->filled('cnt_name'), function ($q) use ($request) {
+            $q->where('c.cnt_name', $request->cnt_name);
+        })
+        ->when($request->filled('invoice_date_from') && $request->filled('invoice_date_to'), function($q) use ($request){
+            $q->whereBetween('invoice_date',[$request->invoice_date_from,$request->invoice_date_to]);
+        })
+        ->when($request->filled('exp_date_from') && $request->filled('exp_date_to'), function($q) use ($request){
+            $q->whereBetween('exp_date',[$request->exp_date_from,$request->exp_date_to]);
+        })
+        ->when($request->filled('exp_no'), function ($q) use ($request) {
+            $q->where('exp_no', $request->exp_no);
+        })
+        ->when($request->filled('elc_no'), function ($q) use ($request) {
+            $q->where('s.lc_contract_no', $request->elc_no);
+        })
+        ->when($request->filled('invoice_value'), function ($q) use ($request) {
+            $q->where('invoice_value', $request->invoice_value);
+        })
+        ->when($request->filled('buyer_name'), function ($q) use ($request) {
+            $q->where('byr.b_name', $request->buyer_name);
+        })
+        ->when($request->filled('bank_name'), function ($q) use ($request) {
+            $q->where('b.bank_name', $request->bank_name);
+        })
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where('b.bank_name', 'like', "%{$request->search}%")
+                ->orWhere('byr.b_name', 'like', "%{$request->search}%")
+                ->orWhere('invoice_value', 'like', "%{$request->search}%")
+                ->orWhere('s.contract_issue_date', 'like', "%{$request->search}%")
+                ->orWhere('s.lc_contract_no', 'like', "%{$request->search}%")
+                ->orWhere('exp_date', 'like', "%{$request->search}%")
+                ->orWhere('exp_no', 'like', "%{$request->search}%")
+                ->orWhere('invoice_date', 'like', "%{$request->search}%")
+                ->orWhere('invoice_no', 'like', "%{$request->search}%")
+                ->orWhere('c.cnt_name', 'like', "%{$request->search}%")
+                ->orWhere('f.file_no', 'like', "%{$request->search}%");
+        })
+        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
+            $q->orderBy($request->orderBy, $request->orderDir);
+        });
+
+        $data = $data->paginate($request->get('per_page'));
+        
+        return new ExportEntryResources($data, []);
+     
     }
 
 

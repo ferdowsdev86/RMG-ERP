@@ -156869,7 +156869,8 @@ var render = function render() {
           return file.id;
         },
         id: "file_no",
-        placeholder: "Type to search File No. ..."
+        placeholder: "Type to search File No. ...",
+        disabled: _vm.modalType == "Edit" ? true : false
       },
       model: {
         value: sc_d.file_id,

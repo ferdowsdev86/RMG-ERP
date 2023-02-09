@@ -318,7 +318,7 @@
                                                 <div class="form-group has-required has-float-label">
                                                     <v-select v-model="sc_d.file_id" :filterable="false"
                                                         :options="files" label="file_no" :reduce="file => file.id"
-                                                        id="file_no" placeholder="Type to search File No. ...">
+                                                        id="file_no" placeholder="Type to search File No. ..." :disabled="modalType == 'Edit' ? true : false">
                                                         <template slot="no-options">
                                                             Type to search File No. ...
                                                         </template>

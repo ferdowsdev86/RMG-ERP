@@ -267,7 +267,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     //export-entry datatable
     Route::get('list-data-get', 'ExportEntry\ExportEntryController@listDataGet');
     Route::get('list-data-report', 'ExportEntry\ExportEntryController@entryExportList');
-    
+
     });
 
     // Route::resource('export-document', 'ExportDocument\ExportDocumentController');
@@ -302,8 +302,8 @@ UD Routes
 Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Import\UD'], function () {
     Route::resource('/', 'UDController');
     Route::get('edit/{id}', 'UDController@edit');
-    // Route::post('foc_store', 'UDController@focStore');
-    // Route::post('get_pi_info', 'UDController@piInfo');
+
+    Route::post('get_pi_info', 'UDController@piInfo');
     Route::post('get_ud_summary', 'UDController@get_ud_summary');
     // Route::post('get_pi_info_amend', 'UDController@piInfoForAmend');
     Route::post('get_foc_info', 'UDController@focInfo');
@@ -318,7 +318,8 @@ Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Imp
     // // Route::post('amendment','UDController@amendmentStore');
 
 });
-
+Route::post('commercial/import/ud-update', 'Commercial\Import\UD\UDController@update');
+Route::get('commercial/import/ud-view/{id}', 'Commercial\Import\UD\UDController@show');
 //----------------------------------UD Routes End---------------------------------------------
 
 //.........

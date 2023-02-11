@@ -104,7 +104,7 @@
                                         <div class="tab-content no-border">
                                             <div id="tab_fabric" class="tab-pane in active">
                                                 <div class="col-md-12">
-                                                    <table class="table table-bordered table-striped c-table table-sm" cellpadding="0" cellspacing="0" border="0">
+                                                    <table class="table table-bordered c-table table-sm" cellpadding="0" cellspacing="0" border="0">
                                                         <thead>
                                                             <th class="text-center">Item</th>
                                                             <th class="text-center">UOM</th>
@@ -192,7 +192,7 @@
                                         <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
                                             <li v-for="(item, k) in fields.amends" :key="k" class="nav-item" style="position:relative;margin-right: 20px;">
                                                 <a @click="amend_index = k" data-toggle="tab" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true"
-                                                    :href="'#tab_' + item.amend_no" :class="k === 0 ? 'active' : ''">
+                                                    :href="'#tab_' + item.amend_no" :class="k === amend_index ? 'active' : ''">
                                                     <i class="green ace-icon fa fa-list bigger-120"></i>
                                                     Amend:
                                                     <span style="font-weight: 600;">{{ item.amend_no }}</span>
@@ -208,7 +208,7 @@
                                     <div class="col-md-12">
                                         <div class="tabbable">
                                             <div class="tab-content no-border">
-                                                <div v-for="(amend, k) in fields.amends" :key="k" :id="'tab_' + amend.amend_no" class="tab-pane" :class="k === 0 ? ' in active' : ''">
+                                                <div v-for="(amend, k) in fields.amends" :key="k" :id="'tab_' + amend.amend_no" class="tab-pane" :class="k === amend_index ? ' in active' : ''">
                                                     <div class="panel-body p-0">
                                                         <div class="row">
                                                             <div class="col form-horizontal">
@@ -225,7 +225,7 @@
                                                                     <div class="tab-content no-border">
                                                                         <div :id="`tab_fabric_${amend.amend_no}`" class="tab-pane in active">
                                                                             <div class="col-md-12">
-                                                                                <table class="table table-bordered table-striped c-table table-sm" cellpadding="0" cellspacing="0" border="0">
+                                                                                <table class="table table-bordered c-table table-sm" cellpadding="0" cellspacing="0" border="0">
                                                                                     <thead>
                                                                                         <th class="text-center">Item</th>
                                                                                         <th class="text-center">UOM</th>
@@ -772,7 +772,7 @@
             {
                 amend = parseInt(this.fields.amends[this.fields.amends.length - 1].amend_no) + 1;
             }
-
+            this.amend_index = this.fields.amends.length;
             this.fields.amends.push({
                 id:"",
                 amend_no:amend,
@@ -785,6 +785,7 @@
         },
         removeAmend(index){
             this.fields.amends.splice(index, 1);
+            this.amend_index = 0;
             this.amend_pi_foc();
         },
         showBTBListModal(){
@@ -936,7 +937,7 @@
                 try {
                     this.save_btn_loading = true;
                     axios
-                    .put("/commercial/import/ud/update", this.fields)
+                    .post("/commercial/import/ud-update", this.fields)
                     .then((response) => {
                         $.notify(response.data.message, response.data.type);
                         this.save_btn_loading = false;

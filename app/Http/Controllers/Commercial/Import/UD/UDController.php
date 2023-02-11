@@ -83,10 +83,10 @@ class UDController extends Controller
                         $import_pi_ids = collect($request->pi_items)->where('pi_type','0')->pluck('import_pi_id')->unique()->all();
                         $import_manual_pi_ids = collect($request->pi_items)->where('pi_type','1')->pluck('import_pi_id')->unique()->all();
                         UdAmendPI::insert($ud_amend_pi);
-                        if(count($import_master_ids) > 0)
-                        {
-                            DB::table('mbmcomm.import_master')->whereIn('id',$import_master_ids)->update(['ud_status'=>'1']);
-                        }
+                        // if(count($import_master_ids) > 0)
+                        // {
+                        //     DB::table('mbmcomm.import_master')->whereIn('id',$import_master_ids)->update(['ud_status'=>'1']);
+                        // }
                         if(count($import_pi_ids) > 0)
                         {
                             DB::table('mbmcomm.import_child_item_details')->whereIn('id',$import_pi_ids)->update(['ud_status'=>'1']);
@@ -113,10 +113,10 @@ class UDController extends Controller
                         $import_foc_ids = collect($request->foc_items)->pluck('import_foc_id')->unique()->all();
                         $import_foc_booking_ids = collect($request->foc_items)->pluck('import_foc_booking_id')->unique()->all();
                         UdAmendFoc::insert($ud_amend_foc);
-                        if(count($import_foc_ids) > 0)
-                        {
-                            DB::table('mbmcomm.import_foc')->whereIn('id',$import_foc_ids)->update(['ud_status'=>'1']);
-                        }
+                        // if(count($import_foc_ids) > 0)
+                        // {
+                        //     DB::table('mbmcomm.import_foc')->whereIn('id',$import_foc_ids)->update(['ud_status'=>'1']);
+                        // }
                         if(count($import_foc_booking_ids) > 0)
                         {
                             DB::table('mbmcomm.import_foc_booking')->whereIn('id',$import_foc_booking_ids)->update(['ud_status'=>'1']);
@@ -140,7 +140,8 @@ class UDController extends Controller
 
     public function show($id)
     {
-        //
+        $data = $this->ud_data($id);
+        return view('commercial.import.ud.view', compact('data'));
     }
 
     public function edit($id)
@@ -182,9 +183,9 @@ class UDController extends Controller
                 'amend_no' => $q->amend_no,
                 'summary' => json_decode($q->summary),
                 'pi_items' => isset($ud_amend_pi[$q->id]) ? $ud_amend_pi[$q->id] : [],
-                'lc_id' => isset($ud_amend_pi[$q->id]) ? collect($ud_amend_pi[$q->id])->pluck('btb_master_id')->unique()->all() : [],
+                'lc_id' => isset($ud_amend_pi[$q->id]) ? collect($ud_amend_pi[$q->id])->pluck('btb_master_id')->unique()->values()->all() : [],
                 'foc_items' => isset($ud_amend_foc[$q->id]) ? $ud_amend_foc[$q->id] : [],
-                'foc_id' => isset($ud_amend_foc[$q->id]) ? collect($ud_amend_foc[$q->id])->pluck('import_foc_id')->unique()->all() : [],
+                'foc_id' => isset($ud_amend_foc[$q->id]) ? collect($ud_amend_foc[$q->id])->pluck('import_foc_id')->unique()->values()->all() : [],
             ];
         })->values();
 
@@ -193,9 +194,9 @@ class UDController extends Controller
     }
 
 
-    public function update(Request $request, $id)
+    public function update(Request $request)
     {
-        dd($id,$request->all());
+
         $validator = Validator::make($request->all(), [
             'ud_no' => 'required',
             'ud_date' => 'required',
@@ -218,6 +219,131 @@ class UDController extends Controller
             {
                 $data['message'] = "This UD Number already exist!";
                 return response()->json($data);
+            }
+            $ud_master = UdMaster::with(['amends','amend_pi','amend_foc'])->findOrFail($request->id);
+            if($ud_master)
+            {
+                $ud_master->update(collect($request->all())->only(['ud_no','ud_date','remarks'])
+                ->merge(['updated_by'=>auth()->user()->id,'summary'=>json_encode($request->summary)])->all());
+
+                DB::table('cm_sales_contract')->whereIn('id',collect($request->sales_contracts)->pluck('sc_id')->unique()->all())->update(['ud_id'=>$ud_master->id]);
+
+                //Start :: Remove and Update Status Old Data
+                $remove_amend_ids = collect($request->amends)->count() > 0 ? array_diff(collect($ud_master->amends)->pluck('id')->all(),collect($request->amends)->pluck('id')->all()) : [];
+                $remove_amend_pi_ids = collect($ud_master->pi_items)->count() > 0 ? array_diff(collect($ud_master->amend_pi)->pluck('id')->all(),collect($ud_master->pi_items)->pluck('id')->all()) : [];
+                $remove_amend_foc_ids = collect($ud_master->foc_items)->count() > 0 ? array_diff(collect($ud_master->amend_foc)->pluck('id')->all(),collect($ud_master->foc_items)->pluck('id')->all()) : [];
+
+                $amend_pi_ids = collect($ud_master->amend_pi)->whereIn('id',$remove_amend_pi_ids);
+                // $pre_import_master_ids = collect($amend_pi_ids)->pluck('import_master_id')->unique()->all();
+                $pre_import_pi_ids = collect($amend_pi_ids)->where('pi_type','0')->pluck('import_pi_id')->unique()->all();
+                $pre_import_manual_pi_ids = collect($amend_pi_ids)->where('pi_type','1')->pluck('import_pi_id')->unique()->all();
+
+                $amend_foc_ids = collect($ud_master->amend_foc)->whereIn('id',$remove_amend_foc_ids);
+                // $pre_import_foc_ids = collect($amend_foc_ids)->pluck('import_foc_id')->unique()->all();
+                $pre_import_foc_booking_ids = collect($amend_foc_ids)->pluck('import_foc_booking_id')->unique()->all();
+
+                if(count($pre_import_pi_ids) > 0)
+                {
+                    DB::table('mbmcomm.import_child_item_details')->whereIn('id',$pre_import_pi_ids)->update(['ud_status'=>'0']);
+                }
+                if(count($pre_import_manual_pi_ids) > 0)
+                {
+                    DB::table('mbmcomm.import_child_manual_pi')->whereIn('id',$pre_import_manual_pi_ids)->update(['ud_status'=>'0']);
+                }
+                if(count($pre_import_foc_booking_ids) > 0)
+                {
+                    DB::table('mbmcomm.import_foc_booking')->whereIn('id',$pre_import_foc_booking_ids)->update(['ud_status'=>'0']);
+                }
+                if(count($remove_amend_foc_ids) > 0)
+                {
+                    UdAmendFoc::whereIn('id',$remove_amend_foc_ids)->delete();
+                }
+                if(count($remove_amend_pi_ids) > 0)
+                {
+                    UdAmendPI::whereIn('id',$remove_amend_pi_ids)->delete();
+                }
+                if(count($remove_amend_ids) > 0)
+                {
+                    UdAmend::whereIn('id',$remove_amend_ids)->delete();
+                }
+                //End :: Remove and Update Status Old Data
+
+                //Start :: Insert Or Update New Data
+                if ($request->has('amends')) {
+                    foreach ($request->amends as $amend) {
+                        $ud_amend = UdAmend::updateOrCreate(['id'=>$amend['id']],['ud_master_id'=>$ud_master->id,'amend_no'=>$amend['amend_no'],'summary' => json_encode($amend['summary'])]);
+
+                        if(count($amend['pi_items']) > 0)
+                        {
+                            foreach ($amend['pi_items'] as $value) {
+
+                                if(isset($value['id'])){
+                                    UdAmendPI::findOrFail($value['id'])->update(
+                                        collect($value)->only(['sales_contract_id','btb_master_id','import_master_id',
+                                        'import_pi_id','cm_pi_master_id','cm_pi_details_id','order_id',
+                                        'mr_cat_item_mcat_id','mr_cat_item_id','imp_uom_id','garments_qty',
+                                        'consumption','imp_qty','imp_value','pi_type'])
+                                        ->merge(['ud_master_id'=>$ud_master->id,'ud_amend_id'=>$ud_amend->id,
+                                        'updated_at'=>date('Y-m-d H:i:s')])->all()
+                                    );
+                                }else{
+                                    UdAmendPI::create(
+                                        collect($value)->only(['sales_contract_id','btb_master_id','import_master_id',
+                                        'import_pi_id','cm_pi_master_id','cm_pi_details_id','order_id',
+                                        'mr_cat_item_mcat_id','mr_cat_item_id','imp_uom_id','garments_qty',
+                                        'consumption','imp_qty','imp_value','pi_type'])
+                                        ->merge(['ud_master_id'=>$ud_master->id,'ud_amend_id'=>$ud_amend->id,
+                                        'created_at'=>date('Y-m-d H:i:s')])->all()
+                                    );
+                                }
+                            }
+
+                            $import_pi_ids = collect($amend['pi_items'])->where('pi_type','0')->pluck('import_pi_id')->unique()->all();
+                            $import_manual_pi_ids = collect($amend['pi_items'])->where('pi_type','1')->pluck('import_pi_id')->unique()->all();
+                            if(count($import_pi_ids) > 0)
+                            {
+                                DB::table('mbmcomm.import_child_item_details')->whereIn('id',$import_pi_ids)->update(['ud_status'=>'1']);
+                            }
+                            if(count($import_manual_pi_ids) > 0)
+                            {
+                                DB::table('mbmcomm.import_child_manual_pi')->whereIn('id',$import_manual_pi_ids)->update(['ud_status'=>'1']);
+                            }
+                        }
+
+                        if(count($amend['foc_items']) > 0)
+                        {
+                            foreach ($amend['foc_items'] as $value) {
+                                if(isset($value['id'])){
+                                    UdAmendFoc::findOrFail($value['id'])->update(
+                                        collect($value)->only(['sales_contract_id','import_foc_id',
+                                        'import_foc_booking_id','order_id','mr_cat_item_id','mr_cat_item_mcat_id',
+                                        'uom_name','garments_qty','consumption', 'imp_qty','booking_unit_price', 'imp_value'])
+                                        ->merge(['ud_master_id'=>$ud_master->id,'ud_amend_id'=>$ud_amend->id,'updated_at'=>date('Y-m-d H:i:s')])->all()
+                                    );
+                                }else{
+                                    UdAmendFoc::create(
+                                        collect($value)->only(['sales_contract_id','import_foc_id',
+                                        'import_foc_booking_id','order_id','mr_cat_item_id','mr_cat_item_mcat_id',
+                                        'uom_name','garments_qty','consumption', 'imp_qty','booking_unit_price', 'imp_value'])
+                                        ->merge(['ud_master_id'=>$ud_master->id,'ud_amend_id'=>$ud_amend->id,'created_at'=>date('Y-m-d H:i:s')])->all()
+                                    );
+                                }
+                            }
+                            $import_foc_booking_ids = collect($amend['foc_items'])->pluck('import_foc_booking_id')->unique()->all();
+                            if(count($import_foc_booking_ids) > 0)
+                            {
+                                DB::table('mbmcomm.import_foc_booking')->whereIn('id',$import_foc_booking_ids)->update(['ud_status'=>'1']);
+                            }
+                        }
+                    }
+                }
+                //End :: Insert Or Update New Data
+
+                $this->logFileWrite("Ud Updated", $ud_master->id);
+                $data['type'] = 'success';
+                $data['message'] = 'Data Has Been Updated Successfully';
+            }else{
+                $data['message'] = 'Failed To Update!';
             }
             DB::commit();
         } catch (\Exception $e) {
@@ -496,7 +622,7 @@ class UDController extends Controller
                 }
 
             }
-            $data['foc_child_info'] =  $foc_child_info;
+            $data['foc_child_info'] =  collect($foc_child_info)->whereNotNull('import_foc_booking_id')->filter()->values();
 
             $data['type'] = 'success';
             return $data;

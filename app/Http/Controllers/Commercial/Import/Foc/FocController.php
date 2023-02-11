@@ -54,6 +54,13 @@ class FocController extends Controller
             $q->port_name = $q->port_name . '-' . $q->country->cnt_name;
             return $q;
         });
+
+        $data['files'] = DB::table('cm_file')
+            ->select('id', 'file_no',)
+            ->where('status', 1)
+            ->whereNull('close_date')
+            ->orderBy('file_no', 'asc')
+            ->get();
         return view('commercial/import/foc/index', compact('data'));
     }
 
@@ -77,12 +84,40 @@ class FocController extends Controller
 
         return response()->json($files);
     }
-    public function edit_file_wise_sales_contract_list(int $file_id, int $foc_id)
+    public function booking_list(string $search_text)
     {
-        $data = json_decode($this->file_wise_sales_contract_list($file_id)->getContent());
-        $salseContractId = collect($data->sc_list)->first()->id ?? null;
-        $booking_list = $this->get_booking_list($salseContractId)['value'] ?? null;
+        $booking = DB::table('mr_booking')
+            ->select('id', 'mr_booking_id')
+            ->where('mr_booking_id', "LIKE", "%{$search_text}%")
+            ->where('tracking_status', 1)
+            ->orderBy('mr_booking_id', 'asc')
+            ->get();
+        return response()->json($booking);
+    }
+    public function edit_file_wise_sales_contract_list(int $booking_id, int $foc_id)
+    {
+        // $data = json_decode($this->file_wise_sales_contract_list($booking_id)->getContent());
+        // $salseContractId = collect($data->sc_list)->first()->id ?? null;
 
+        $booking_data = $this->get_booking_list($booking_id) ?? null;
+        $booking_list = $this->get_booking_list($booking_id)['value'] ?? null;
+
+        $import_foc_data = DB::table('mbmcomm.import_foc')->where('id', $foc_id)->first();
+        $contract_ids = explode(',', $import_foc_data->sales_contract_id);
+        $file_ids = explode(',', $import_foc_data->file_id);
+        $sales_contract_wise_file = DB::table('cm_sales_contract')
+            ->whereIn('id', $contract_ids)
+            ->select('id as sales_contract_id',  'lc_contract_no as contract_no')
+            ->distinct()
+            ->get();
+        $data["sales_contract_wise_file"] = [];
+        foreach ($contract_ids as $c_key => $c_id) {
+            $data["sales_contract_wise_file"][] = [
+                'sales_contract_id' => $c_id,
+                'file_id' => $file_ids[$c_key] ?? null,
+                'contract_no' => $sales_contract_wise_file->where('sales_contract_id', $c_id)->first()->contract_no ?? null,
+            ];
+        }
         $import_foc_booking = DB::table('mbmcomm.import_foc_booking')->where('import_foc_id', $foc_id)->get();
         $import_foc_booking_details = DB::table('mbmcomm.import_foc_booking_details')->where('import_foc_id', $foc_id)->get();
         $import_foc_booking_size_details = DB::table('mbmcomm.import_foc_booking_size_details')->where('import_foc_id', $foc_id)->get();
@@ -124,7 +159,17 @@ class FocController extends Controller
             }
             return $q;
         });
-        $data->booking_list = $booking_list;
+        $data['files'] = DB::table('cm_file')
+            ->select('id', 'file_no',)
+            ->whereIn('id', $file_ids)
+            ->orderBy('file_no', 'asc')
+            ->get();
+        $data['type'] = 'success';
+        $data['booking_list'] = $booking_list;
+        $data['booking'] = DB::table('mr_booking')
+            ->select('id', 'mr_booking_id')
+            ->where('id', $booking_id)
+            ->get();
 
         return response()->json($data);
     }
@@ -153,10 +198,26 @@ class FocController extends Controller
                 $data['type'] = 'error';
                 return $data;
             }
-            $collection = collect($request->validated())->merge(['created_by' => auth()->user()->id, 'created_at' => date('Y-m-d H:i:s')])->all();
+            $sales_contract_ids = '';
+            $file_ids = '';
+            if (isset($request->validated()['sales_contract_wise_file'])) {
+                $numItems = count($request->validated()['sales_contract_wise_file']);
+                $i = 0;
+                foreach ($request->validated()['sales_contract_wise_file'] as $value) {
+                    $sales_contract_ids .= $value['sales_contract_id'] ?? '';
+                    $file_ids .= $value['file_id'] ?? '';
+                    if (++$i != $numItems) {
+                        $sales_contract_ids .=  ',';
+                        $file_ids .= ', ';
+                    }
+                }
+            }
+
+            $collection = collect($request->validated())->merge(['created_by' => auth()->user()->id, 'created_at' => date('Y-m-d H:i:s'), 'sales_contract_id' => $sales_contract_ids, 'file_id' => $file_ids])->all();
             if ($collection['item_id'] == "3") {
                 $collection['item_id'] = "1,2";
             }
+            unset($collection['sales_contract_wise_file']);
             $import_foc = ImportFoc::create($collection);
             if ($import_foc) {
 
@@ -293,10 +354,26 @@ class FocController extends Controller
                 $data['type'] = 'error';
                 return $data;
             }
-            $collection = collect($request->validated())->merge(['updated_by' => auth()->user()->id, 'updated_at' => date('Y-m-d H:i:s')])->all();
+            $sales_contract_ids = '';
+            $file_ids = '';
+            if (isset($request->validated()['sales_contract_wise_file'])) {
+                $numItems = count($request->validated()['sales_contract_wise_file']);
+                $i = 0;
+                foreach ($request->validated()['sales_contract_wise_file'] as $value) {
+                    $sales_contract_ids .= $value['sales_contract_id'] ?? '';
+                    $file_ids .= $value['file_id'] ?? '';
+                    if (++$i != $numItems) {
+                        $sales_contract_ids .=  ',';
+                        $file_ids .= ', ';
+                    }
+                }
+            }
+
+            $collection = collect($request->validated())->merge(['updated_by' => auth()->user()->id, 'updated_at' => date('Y-m-d H:i:s'), 'sales_contract_id' => $sales_contract_ids, 'file_id' => $file_ids])->all();
             if ($collection['item_id'] == "3") {
                 $collection['item_id'] = "1,2";
             }
+            unset($collection['sales_contract_wise_file']);
             $import_foc = ImportFoc::findOrFail($request->id)->update($collection);
             if ($import_foc) {
                 $import_foc_booking_ids = DB::table('mbmcomm.import_foc_booking')->where('import_foc_id', $request->id)->pluck('id');
@@ -781,22 +858,20 @@ class FocController extends Controller
     //     return response()->json($import_foc);
     // }
 
-    public function get_booking_list($salseContractId)
+    public function get_booking_list($booking_id)
     {
         try {
-            $orderIds = DB::table('cm_sales_contract_order')->where('cm_sales_contract_id', $salseContractId)->pluck('mr_order_entry_order_id');
-
             $mr_booking = DB::table('mr_booking as a')
                 ->leftJoin('mr_cat_item as b', 'a.mr_cat_item_id', 'b.id')
                 ->leftJoin('mr_material_color as c', 'a.mr_material_color_id', 'c.clr_id')
                 ->leftJoin('mr_article as d', 'a.art_id', 'd.id')
                 ->leftJoin('mr_order_entry as e', 'a.order_id', 'e.order_id')
-                ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.item_name', 'c.clr_name', 'd.composition', 'd.construction', DB::raw('@import_qty := null AS import_qty'))
-                ->whereIn('a.order_id', $orderIds)
-                // ->where('e.order_type', 2)
+                ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.item_name', 'c.clr_name', 'd.composition', 'd.construction', 'e.order_code as order_no', DB::raw('@import_qty := null AS import_qty'))
+                ->where('a.id', $booking_id)
                 ->where('a.tracking_status', 1)
                 ->get();
             $bookingIds = $mr_booking->pluck('id');
+            $orderIds = $mr_booking->pluck('order_id');
 
             $mr_booking_details = DB::table('mr_booking_details as a')
                 ->leftJoin('mr_material_color as b', 'a.crl_id', 'b.clr_id')
@@ -837,6 +912,13 @@ class FocController extends Controller
                 return $p;
             })->filter()->values();
 
+            $data['sales_contract_wise_file'] = DB::table('cm_sales_contract_order as a')
+                ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', 'b.id')
+                ->whereIn('a.mr_order_entry_order_id', $orderIds)
+                ->where('b.buyer_status', 1)
+                ->select('a.cm_sales_contract_id as sales_contract_id', 'b.file_no_id as file_id', 'b.lc_contract_no as contract_no')
+                ->distinct()
+                ->get();
 
             $data['type'] = 'success';
             $data['value'] = $mr_booking;

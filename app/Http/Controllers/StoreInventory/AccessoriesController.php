@@ -748,7 +748,8 @@ class AccessoriesController extends Controller
 
                                 StStocks::where('order_id',$input['inspection_data']['order_id'])
                                 ->where('item_id',$input['inspection_data']['mr_cat_item_id'])
-                                ->where('size_id',$q->size_id)
+//                                ->where('size_id',$q->size_id)
+                                ->where('size_id',$accesories_detail_info[$i]->size_id)
                                 ->update(
                                     [
 

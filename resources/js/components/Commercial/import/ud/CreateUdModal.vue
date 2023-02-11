@@ -597,11 +597,10 @@ export default {
     };
   },
 
-  props: ["item", "detailsInfo", 'gmt_qty'],
+  props: ["item"],
 
   mounted() {
     this.filesUd = this.item;
-    this.UdData = this.item;
   },
 
   created() { },

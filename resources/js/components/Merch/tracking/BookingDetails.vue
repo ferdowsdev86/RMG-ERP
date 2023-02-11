@@ -356,8 +356,11 @@
                                                             </p>
                                                         </td>
 
-                                                        <td class="text-right"> {{ item.qty }}</td>
-
+                                                        <td class="text-right">
+                                                            <input type="number" step="any" v-model="item.qty"
+                                                                class="form-control cursor-pointer"
+                                                                @input="changeGarmentQty(k, orderDeta.poSize, orderDeta.orderBom.garments_qty, orderDeta)">
+                                                        </td>
                                                         <td class="table-warning" :class="item.consumption_status">
                                                             <input type="number" step="any"
                                                                 v-model="item.booking_consumption"

@@ -42341,11 +42341,26 @@ __webpack_require__.r(__webpack_exports__);
       modalType: "Add",
       modalTitle: "",
       fields: {
-        operation_name: ""
+        operation_name: "",
+        operation_type: ""
       },
       fieldsEdit: {
-        operation_name: ""
+        operation_name: "",
+        operation_type: ""
       },
+      processCategory: [{
+        key: 1,
+        value: "VERY CRITICAL"
+      }, {
+        key: 2,
+        value: "CRITICAL"
+      }, {
+        key: 3,
+        value: "SEMI CRITICAL"
+      }, {
+        key: 4,
+        value: "BASIC"
+      }],
       search: "",
       headers: [{
         text: "SL",
@@ -42358,6 +42373,13 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "Operation Name",
         value: "operation_name",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Operation Type",
+        value: "operation_type",
         align: "center",
         //   width: "20%",
         filterable: true,
@@ -42435,7 +42457,8 @@ __webpack_require__.r(__webpack_exports__);
     },
     addOperation: function addOperation() {
       this.fields = {
-        operation_name: ""
+        operation_name: "",
+        operation_type: ""
       }, this.modalType = "Add";
       this.modalTitle = "Add Operation";
       this.dialog = true;
@@ -42444,6 +42467,7 @@ __webpack_require__.r(__webpack_exports__);
       this.dialogDelete = true;
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.operation_name = data.operation_name;
+      this.fieldsEdit.operation_type = data.operation_type;
       this.fieldsEdit.index = k;
     },
     deleteConfirm: function deleteConfirm() {
@@ -42464,6 +42488,7 @@ __webpack_require__.r(__webpack_exports__);
     editOperation: function editOperation(data, k) {
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.operation_name = data.operation_name;
+      this.fieldsEdit.operation_type = parseInt(data.operation_type);
       this.fieldsEdit.index = k;
       this.modalType = "Update";
       this.modalTitle = "Edit Operation";
@@ -42478,8 +42503,10 @@ __webpack_require__.r(__webpack_exports__);
             var k = _this2.fieldsEdit.index;
             console.log(_this2.filteredData[k]);
             _this2.filteredData[k].operation_name = response.data.value.operation_name;
+            _this2.filteredData[k].operation_type = response.data.value.operation_type;
             _this2.fieldsEdit = {
-              operation_name: ""
+              operation_name: "",
+              operation_type: ""
             };
           }
           _this2.dialog = false;
@@ -42495,7 +42522,8 @@ __webpack_require__.r(__webpack_exports__);
         if (response.data.status === true) {
           _this3.getDataLoad();
           _this3.fields = {
-            operation_name: ""
+            operation_name: "",
+            operation_type: ""
           };
           _this3.dialog = false;
         }
@@ -189476,6 +189504,12 @@ var render = function render() {
           staticClass: "fa fa-trash"
         })])];
       }
+    }, {
+      key: "item.operation_type",
+      fn: function fn(_ref3) {
+        var item = _ref3.item;
+        return [item.operation_type == 1 ? [_vm._v("\n                                        VERY CRITICAL\n                                       ")] : _vm._e(), _vm._v(" "), item.operation_type == 2 ? [_vm._v("\n                                        CRITICAL\n                                       ")] : _vm._e(), _vm._v(" "), item.operation_type == 3 ? [_vm._v("\n                                        SEMI CRITICAL\n                                       ")] : _vm._e(), _vm._v(" "), item.operation_type == 4 ? [_vm._v("\n                                        BASIC\n                                       ")] : _vm._e()];
+      }
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _c("v-dialog", {
     attrs: {
@@ -189563,7 +189597,7 @@ var render = function render() {
   }, [_vm.modalType == "Add" ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-12"
+    staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -189596,10 +189630,35 @@ var render = function render() {
     attrs: {
       "for": "operation_name"
     }
-  }, [_vm._v("Operation Name")])])])]) : _vm._e(), _vm._v(" "), _vm.modalType == "Update" ? _c("div", {
+  }, [_vm._v("Operation Name")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      id: "process_category",
+      options: _vm.processCategory,
+      label: "value",
+      reduce: function reduce(category) {
+        return category.key;
+      },
+      placeholder: "Choose Category ..."
+    },
+    model: {
+      value: _vm.fields.operation_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "operation_type", $$v);
+      },
+      expression: "fields.operation_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "process_category"
+    }
+  }, [_vm._v("Operation Type")])], 1)])]) : _vm._e(), _vm._v(" "), _vm.modalType == "Update" ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-12"
+    staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -189632,7 +189691,32 @@ var render = function render() {
     attrs: {
       "for": "operation_name"
     }
-  }, [_vm._v("Operation Name")])])])]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Operation Name")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      id: "process_category",
+      options: _vm.processCategory,
+      label: "value",
+      reduce: function reduce(category) {
+        return category.key;
+      },
+      placeholder: "Choose Category ..."
+    },
+    model: {
+      value: _vm.fieldsEdit.operation_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fieldsEdit, "operation_type", $$v);
+      },
+      expression: "fieldsEdit.operation_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "process_category"
+    }
+  }, [_vm._v("Operation Type")])], 1)])]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",
@@ -264595,7 +264679,7 @@ __webpack_require__.r(__webpack_exports__);
 var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("div", [_c("h3", [this.value === "1" ? _c("span", {
+  return _c("div", [_c("h4", [this.value === "1" ? _c("span", {
     staticClass: "badge badge-success"
   }, [_vm._v("Pass")]) : this.value === "2" ? _c("span", {
     staticClass: "badge badge-danger"

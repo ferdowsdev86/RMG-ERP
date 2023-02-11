@@ -383,7 +383,7 @@
                                         </div>
                                         <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
                                              <div class="form-group has-float-label">
-                                                <v-select v-model="fields.proposed_grade_id" :options="proposedDesignations" label="hr_designation_name"
+                                                <v-select v-model="fields.proposed_grade_id" :options="designations" label="hr_designation_name"
                                                     :reduce="designation=>designation.hr_designation_id" id="hr_designation_id" placeholder="Type to search grade ...">
                                                 <template slot="no-options">
                                                 Type to search grade ...
@@ -459,7 +459,7 @@
                                                     <td class="text-center">{{ skill.average_cycle }}</td>
                                                     <td class="text-center">{{ skill.efficiency_level }}%</td>
                                                     <td class="text-center">
-                                                        <input type="text" :id="`earn_point_${i}`" class="form-control text-center" v-model="skill.earn_point" readonly>
+                                                        <input type="text" :id="`earn_point_${i}`" class="form-control" v-model="skill.earn_point">
                                                     </td>
                                                     <td class="text-center">
                                                         <input type="text" :id="`remarks_${i}`" class="form-control" v-model="skill.remarks">
@@ -492,8 +492,7 @@
                                                     </td>
                                                     <td colspan="7" class="text-right">Average</td>
                                                     <td class="text-center">{{ fields.average_efficiency }}%</td>
-                                                    <td class="text-center">{{ fields.total_earn_point }}</td>
-                                                    <td colspan="2"></td>
+                                                    <td colspan="3"></td>
                                                 </tr>
                                                 <tr v-show="!fields.skills.length">
                                                     <td
@@ -558,7 +557,6 @@ data() {
         machines:[],
         operations:[],
         designations:[],
-        proposedDesignations:[],
         employees:[],
         hr_units:[],
         viewData:{},
@@ -581,7 +579,6 @@ data() {
             proposed_grade_id:'',
             proposed_gross_salary:'',
             average_efficiency:'',
-            total_earn_point:'',
             skills:[{
                 machine_id:'',
                 operation_id:'',
@@ -597,11 +594,6 @@ data() {
                 remarks:'',
             }]
         },
-        getPointData:{
-            skills:'',
-            employee_type:'',
-            },
-
         errors:{}
     };
 },
@@ -615,7 +607,6 @@ created() {
     this.machines = this.attributes.machines;
     this.operations = this.attributes.operations;
     this.designations = this.attributes.hr_designation;
-    this.proposedDesignations = this.attributes.hr_designation;
     this.hr_units = this.attributes.hr_units;
 
     this.getData();
@@ -743,7 +734,6 @@ methods: {
             proposed_grade_id:'',
             proposed_gross_salary:'',
             average_efficiency:'',
-            total_earn_point:'',
             skills:[{
                 machine_id:'',
                 operation_id:'',
@@ -759,10 +749,6 @@ methods: {
                 remarks:'',
             }]
         };
-        this.getPointData={
-            skills:'',
-            employee_type:'',
-            },
         this.modalType = 'Add';
         this.entryModal = true;
         this.modalTitle = '';
@@ -789,7 +775,6 @@ methods: {
     removeRow(index) {
         if (this.fields.skills.length > 1) {
             this.fields.skills.splice(index, 1);
-            this.calculateTotalAvgCycle();
         }
     },
     calculateAvgCycleTime(skill)
@@ -801,68 +786,22 @@ methods: {
         let cycle5 = skill.cycle5 ? parseInt(skill.cycle5) : 0;
         skill.average_cycle = parseInt((cycle1+cycle2+cycle3+cycle4+cycle5)/5);
         this.calculateEfficiencyLevel(skill);
-       
-
+        this.calculateTotalAvgCycle();
     },
     calculateEfficiencyLevel(skill)
     {
         let smv = skill.assemble ? parseFloat(skill.assemble) : 0;
         let average_cycle = skill.average_cycle ? parseInt(skill.average_cycle) : 0;
         skill.efficiency_level = average_cycle > 0 ? parseInt(((smv*60)/average_cycle)*100) : 0;
-
-        this.getPointData.skills = skill;
-        this.getPointData.employee_type = this.fields.employee_type;
-         
-
-        axios.post("/skill-matrix/get-point", this.getPointData)
-            .then((res) => {
-                if (res.data.type === 'success') 
-                {
-                skill.earn_point = parseInt(res.data.value);
-                this.calculateTotalAvgCycle();
-               
-                } else {
-                    this.errors = res.data.errors;
-                }
-            })
-            .catch((err) => {
-                console.log(err);
-            });
-
-        
+        this.calculateTotalAvgCycle();
     },
     calculateTotalAvgCycle()
     {
         let average_efficiency = 0;
-        let total_earn_point = 0;
         Object.values(this.fields.skills).forEach((skill) => {
             average_efficiency += skill.efficiency_level ? parseInt(skill.efficiency_level) : 0;
-            total_earn_point += skill.earn_point ? parseInt(skill.earn_point) : 0;
         });
         this.fields.average_efficiency = parseInt(average_efficiency/parseInt(this.fields.skills.length));
-        this.fields.total_earn_point = parseInt(total_earn_point);
-     if(total_earn_point > 50)
-     {
-            axios.post("/skill-matrix/get-final-result", this.fields)
-            .then((res) => {
-                if (res.data.type === 'success') 
-                {
-                this.fields.proposed_gross_salary = res.data.salary;
-                this.proposedDesignations = res.data.designation;
-               
-                } else {
-                    this.errors = res.data.errors;
-                }
-            })
-            .catch((err) => {
-                console.log(err);
-            });
-       
-        }
-        else{
-            this.fields.proposed_gross_salary = 0;
-            this.proposedDesignations = this.attributes.hr_designation;
-        }
     },
     total_machine()
     {
@@ -966,7 +905,6 @@ methods: {
             proposed_grade_id:'',
             proposed_gross_salary:'',
             average_efficiency:'',
-            total_earn_point:'',
             employee_type:false,
             skills:[]
         };
@@ -989,8 +927,7 @@ methods: {
                         this.fields.noop=master.noop;
                         this.fields.line_no=master.line_no;
                        
-                        this.fields.average_efficiency = master.average_efficiency;
-                        this.fields.total_earn_point = master.total_earn_point;
+                        this.fields.average_efficiency=master.average_efficiency;
                         if(this.fields.employee_id)
                         {
                             this.fields.total_experience=master.emp_adv_info_work_exp;

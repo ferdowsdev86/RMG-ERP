@@ -44589,7 +44589,6 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       machines: [],
       operations: [],
       designations: [],
-      proposedDesignations: [],
       employees: [],
       hr_units: [],
       viewData: {},
@@ -44612,7 +44611,6 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         proposed_grade_id: '',
         proposed_gross_salary: '',
         average_efficiency: '',
-        total_earn_point: '',
         skills: [{
           machine_id: '',
           operation_id: '',
@@ -44628,10 +44626,6 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
           remarks: ''
         }]
       },
-      getPointData: {
-        skills: '',
-        employee_type: ''
-      },
       errors: {}
     };
   },
@@ -44642,7 +44636,6 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
     this.machines = this.attributes.machines;
     this.operations = this.attributes.operations;
     this.designations = this.attributes.hr_designation;
-    this.proposedDesignations = this.attributes.hr_designation;
     this.hr_units = this.attributes.hr_units;
     this.getData();
   },
@@ -44755,7 +44748,6 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         proposed_grade_id: '',
         proposed_gross_salary: '',
         average_efficiency: '',
-        total_earn_point: '',
         skills: [{
           machine_id: '',
           operation_id: '',
@@ -44771,10 +44763,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
           remarks: ''
         }]
       };
-      this.getPointData = {
-        skills: '',
-        employee_type: ''
-      }, this.modalType = 'Add';
+      this.modalType = 'Add';
       this.entryModal = true;
       this.modalTitle = '';
       this.errors = {};
@@ -44799,7 +44788,6 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
     removeRow: function removeRow(index) {
       if (this.fields.skills.length > 1) {
         this.fields.skills.splice(index, 1);
-        this.calculateTotalAvgCycle();
       }
     },
     calculateAvgCycleTime: function calculateAvgCycleTime(skill) {
@@ -44810,54 +44798,20 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       var cycle5 = skill.cycle5 ? parseInt(skill.cycle5) : 0;
       skill.average_cycle = parseInt((cycle1 + cycle2 + cycle3 + cycle4 + cycle5) / 5);
       this.calculateEfficiencyLevel(skill);
+      this.calculateTotalAvgCycle();
     },
     calculateEfficiencyLevel: function calculateEfficiencyLevel(skill) {
-      var _this4 = this;
-
       var smv = skill.assemble ? parseFloat(skill.assemble) : 0;
       var average_cycle = skill.average_cycle ? parseInt(skill.average_cycle) : 0;
       skill.efficiency_level = average_cycle > 0 ? parseInt(smv * 60 / average_cycle * 100) : 0;
-      this.getPointData.skills = skill;
-      this.getPointData.employee_type = this.fields.employee_type;
-      axios.post("/skill-matrix/get-point", this.getPointData).then(function (res) {
-        if (res.data.type === 'success') {
-          skill.earn_point = parseInt(res.data.value);
-
-          _this4.calculateTotalAvgCycle();
-        } else {
-          _this4.errors = res.data.errors;
-        }
-      })["catch"](function (err) {
-        console.log(err);
-      });
+      this.calculateTotalAvgCycle();
     },
     calculateTotalAvgCycle: function calculateTotalAvgCycle() {
-      var _this5 = this;
-
       var average_efficiency = 0;
-      var total_earn_point = 0;
       Object.values(this.fields.skills).forEach(function (skill) {
         average_efficiency += skill.efficiency_level ? parseInt(skill.efficiency_level) : 0;
-        total_earn_point += skill.earn_point ? parseInt(skill.earn_point) : 0;
       });
       this.fields.average_efficiency = parseInt(average_efficiency / parseInt(this.fields.skills.length));
-      this.fields.total_earn_point = parseInt(total_earn_point);
-
-      if (total_earn_point > 50) {
-        axios.post("/skill-matrix/get-final-result", this.fields).then(function (res) {
-          if (res.data.type === 'success') {
-            _this5.fields.proposed_gross_salary = res.data.salary;
-            _this5.proposedDesignations = res.data.designation;
-          } else {
-            _this5.errors = res.data.errors;
-          }
-        })["catch"](function (err) {
-          console.log(err);
-        });
-      } else {
-        this.fields.proposed_gross_salary = 0;
-        this.proposedDesignations = this.attributes.hr_designation;
-      }
     },
     total_machine: function total_machine() {
       var machine_id = [];
@@ -44890,7 +44844,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       this.fields.proposed_gross_salary = parseFloat(gross_salary);
     },
     save: function save() {
-      var _this6 = this;
+      var _this4 = this;
 
       if (this.fields.skills.length > 0) {
         if (!this.fields.employee_id) {
@@ -44909,13 +44863,13 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
           axios.post("/skill-matrix", this.fields).then(function (res) {
             if (res.data.type === 'success') {
               $.notify(res.data.message, res.data.type);
-              _this6.entryModal = false;
-              _this6.employees = [];
-              _this6.fields.employee_type = false;
+              _this4.entryModal = false;
+              _this4.employees = [];
+              _this4.fields.employee_type = false;
 
-              _this6.getData();
+              _this4.getData();
             } else {
-              _this6.errors = res.data.errors;
+              _this4.errors = res.data.errors;
             }
           })["catch"](function (err) {
             console.log(err);
@@ -44926,7 +44880,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       }
     },
     edit: function edit(item, index) {
-      var _this7 = this;
+      var _this5 = this;
 
       this.errors = {};
       this.editIndex = index;
@@ -44950,7 +44904,6 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         proposed_grade_id: '',
         proposed_gross_salary: '',
         average_efficiency: '',
-        total_earn_point: '',
         employee_type: false,
         skills: []
       };
@@ -44960,35 +44913,34 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
           if (response.data.type == 'success') {
             var master = response.data.master;
             var details = response.data.details;
-            _this7.fields.id = master.id;
-            _this7.fields.as_name = master.as_name;
-            _this7.fields.contact = master.contact;
-            _this7.fields.employee_id = master.employee_id;
-            _this7.fields.designation = master.hr_designation_name;
-            _this7.fields.doj = master.as_doj;
-            _this7.fields.last_update_date = master.last_update_date;
-            _this7.fields.noom = master.noom;
-            _this7.fields.noop = master.noop;
-            _this7.fields.line_no = master.line_no;
-            _this7.fields.average_efficiency = master.average_efficiency;
-            _this7.fields.total_earn_point = master.total_earn_point;
+            _this5.fields.id = master.id;
+            _this5.fields.as_name = master.as_name;
+            _this5.fields.contact = master.contact;
+            _this5.fields.employee_id = master.employee_id;
+            _this5.fields.designation = master.hr_designation_name;
+            _this5.fields.doj = master.as_doj;
+            _this5.fields.last_update_date = master.last_update_date;
+            _this5.fields.noom = master.noom;
+            _this5.fields.noop = master.noop;
+            _this5.fields.line_no = master.line_no;
+            _this5.fields.average_efficiency = master.average_efficiency;
 
-            if (_this7.fields.employee_id) {
-              _this7.fields.total_experience = master.emp_adv_info_work_exp;
-              _this7.fields.present_salary = master.ben_current_salary;
-              _this7.fields.proposed_increment = master.proposed_increment;
-              _this7.fields.proposed_grade_id = master.proposed_grade_id;
-              _this7.fields.proposed_gross_salary = master.proposed_gross_salary;
+            if (_this5.fields.employee_id) {
+              _this5.fields.total_experience = master.emp_adv_info_work_exp;
+              _this5.fields.present_salary = master.ben_current_salary;
+              _this5.fields.proposed_increment = master.proposed_increment;
+              _this5.fields.proposed_grade_id = master.proposed_grade_id;
+              _this5.fields.proposed_gross_salary = master.proposed_gross_salary;
             } else {
-              _this7.fields.employee_type = true;
-              _this7.fields.hr_section_name = master.hr_section_name;
-              _this7.fields.hr_subsec_name = master.hr_subsec_name;
+              _this5.fields.employee_type = true;
+              _this5.fields.hr_section_name = master.hr_section_name;
+              _this5.fields.hr_subsec_name = master.hr_subsec_name;
             }
 
-            _this7.fields.skills = details;
-            _this7.modalType = 'Edit';
-            _this7.entryModal = true;
-            _this7.modalTitle = "Edit ".concat(_this7.fields.as_name, " Skill Matrix");
+            _this5.fields.skills = details;
+            _this5.modalType = 'Edit';
+            _this5.entryModal = true;
+            _this5.modalTitle = "Edit ".concat(_this5.fields.as_name, " Skill Matrix");
           } else {
             $.notify(response.data.message, response.data.type);
           }
@@ -44998,7 +44950,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       }
     },
     update: function update() {
-      var _this8 = this;
+      var _this6 = this;
 
       if (this.fields.skills.length > 0) {
         if (!this.fields.last_update_date) {
@@ -45012,12 +44964,12 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         } else {
           axios.put("/skill-matrix/" + this.fields.id, this.fields).then(function (res) {
             if (res.data.type == 'success') {
-              _this8.getData();
+              _this6.getData();
 
-              _this8.entryModal = false;
-              _this8.fields.employee_type = false;
+              _this6.entryModal = false;
+              _this6.fields.employee_type = false;
             } else {
-              _this8.errors = res.data.errors;
+              _this6.errors = res.data.errors;
             }
 
             $.notify(res.data.message, res.data.type);
@@ -45030,14 +44982,14 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       }
     },
     view: function view(item) {
-      var _this9 = this;
+      var _this7 = this;
 
       this.viewData = {};
 
       try {
         axios.get("/skill-matrix/".concat(item.id)).then(function (response) {
-          _this9.viewData = response.data;
-          _this9.viewModal = true;
+          _this7.viewData = response.data;
+          _this7.viewModal = true;
         });
       } catch (e) {
         console.log(e);
@@ -197304,7 +197256,7 @@ var render = function render() {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
-      options: _vm.proposedDesignations,
+      options: _vm.designations,
       label: "hr_designation_name",
       reduce: function reduce(designation) {
         return designation.hr_designation_id;
@@ -197604,11 +197556,10 @@ var render = function render() {
         value: skill.earn_point,
         expression: "skill.earn_point"
       }],
-      staticClass: "form-control text-center",
+      staticClass: "form-control",
       attrs: {
         type: "text",
-        id: "earn_point_".concat(i),
-        readonly: ""
+        id: "earn_point_".concat(i)
       },
       domProps: {
         value: skill.earn_point
@@ -197698,10 +197649,8 @@ var render = function render() {
   }, [_vm._v("Average")]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }, [_vm._v(_vm._s(_vm.fields.average_efficiency) + "%")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v(_vm._s(_vm.fields.total_earn_point))]), _vm._v(" "), _c("td", {
     attrs: {
-      colspan: "2"
+      colspan: "3"
     }
   })]), _vm._v(" "), _c("tr", {
     directives: [{

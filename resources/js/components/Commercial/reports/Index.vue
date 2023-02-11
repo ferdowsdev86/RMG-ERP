@@ -44,6 +44,7 @@
                                         v-if="
                                             fields.report_type ===
                                             'dad_transaction' || fields.report_type === 'import_vat_return'
+                                            || fields.report_type === 'import_monitoring'
                                         "
                                         v-model="fields.file_no"
                                         multiple
@@ -190,6 +191,7 @@
                                         v-if="
                                             fields.report_type ===
                                             'dad_transaction' || fields.report_type === 'import_vat_return'
+                                            || fields.report_type === 'import_monitoring'
                                         "
                                         v-model="fields.bank"
                                         :options="attributes.erp_banks"
@@ -882,6 +884,7 @@ export default {
                     key: "Budgeting And Forecasting",
                     value: "budgeting_and_forcasting",
                 },
+                { key: "Import Monitoring", value: "import_monitoring" },
                 {
                     key: "Import Bill Due Monitoring",
                     value: "import_bill_due_monitoring",
@@ -907,6 +910,7 @@ export default {
 
                 { key: "DAD Transaction", value: "dad_transaction" },
                 { key: "Import VAT Return", value: "import_vat_return" },
+
                 {
                     key: "LCAF",
                     value: "lcaf",
@@ -1518,6 +1522,10 @@ export default {
                         { sl: 19, name: "hs_code" },
                     ];
                 this.fields.columns = this.availableColumn;
+            }
+            if(this.fields.report_type ==='import_monitoring')
+            {
+                this.columnSection = false;
             }
         },
         setFromDate() {

@@ -50,7 +50,7 @@
                         </div>
                         <div class="col-2">
                             <div class="form-group">
-                                <button type="button" class="btn btn-primary btn-sm" style="width: 100%; border-radius: 5px"
+                                <button type="button" class="btn btn-success btn-sm" style="width: 100%; border-radius: 5px"
                                 @click="fields.file_id ? pi_dialog = true : pi_dialog = false">
                                 <i class="fa fa-plus" aria-hidden="true"></i>PI
                                 </button>
@@ -58,7 +58,7 @@
                         </div>
                         <div class="col-2">
                             <div class="form-group">
-                                <button type="button" class="btn btn-primary btn-sm" style="width: 100%; border-radius: 5px"
+                                <button type="button" class="btn btn-success btn-sm" style="width: 100%; border-radius: 5px"
                                 @click="fields.file_id ? foc_dialog = true : foc_dialog = false">
                                 <i class="fa fa-plus" aria-hidden="true"></i>FOC
                                 </button>
@@ -136,13 +136,13 @@
                                                             <td class="text-right">{{ uom.imp_value }}</td>
                                                         </tr>
                                                     </template>
-                                                    <tr>
+                                                    <!-- <tr>
                                                         <td colspan="2" class="font-weight-bold">Total</td>
                                                         <td class="text-center font-weight-bold">{{ fields.summary['Fabric'].garments_qty }}</td>
                                                         <td class="text-center font-weight-bold">{{ fields.summary['Fabric'].consumption }}</td>
                                                         <td class="text-center font-weight-bold">{{ fields.summary['Fabric'].imp_qty }}</td>
                                                         <td class="text-right font-weight-bold">{{ fields.summary['Fabric'].imp_value }}</td>
-                                                    </tr>
+                                                    </tr> -->
                                                 </template>
 
                                             </tbody>
@@ -170,13 +170,13 @@
                                                             <td class="text-center">{{ uom.imp_qty }}</td>
                                                             <td class="text-right">{{ uom.imp_value }}</td>
                                                         </tr>
-                                                        <tr :key="i+'_'+'2'">
+                                                        <!-- <tr :key="i+'_'+'2'">
                                                             <td colspan="2" class="font-weight-bold">Total</td>
                                                             <td class="font-weight-bold text-center">{{ item.garments_qty }}</td>
                                                             <td class="font-weight-bold text-center">{{ item.imp_qty }}</td>
                                                             <td class="font-weight-bold text-right">{{ item.imp_value }}</td>
                                                         </tr>
-                                                        <tr :key="i+'_'+'3'"><td colspan="5" style="height:20px;"></td></tr>
+                                                        <tr :key="i+'_'+'3'"><td colspan="5" style="height:20px;"></td></tr> -->
                                                     </template>
 
                                                 </template>
@@ -198,7 +198,7 @@
                     <div class="row">
                         <div class="col-md-6"><h6>Pi Info</h6></div>
                         <div class="col-md-6 text-right">
-                            <button type="button" class="btn btn-sm btn-primary"  v-if="Object.values(piData).length > 0" @click="pi_select_dialog = true"><i class="fa fa-th-list"></i></button>
+                            <button type="button" class="btn btn-sm btn-success"  v-if="Object.values(piData).length > 0" @click="pi_select_dialog = true"><i class="fa fa-th-list"></i></button>
                         </div>
                     </div>
                 </div>
@@ -248,7 +248,7 @@
                 <div class="row">
                         <div class="col-md-6"><h6>FOC Info</h6></div>
                         <div class="col-md-6 text-right">
-                            <button type="button" class="btn btn-sm btn-primary"  v-if="Object.values(foc_data).length > 0" @click="foc_select_dialog = true"><i class="fa fa-th-list"></i></button>
+                            <button type="button" class="btn btn-sm btn-success"  v-if="Object.values(foc_data).length > 0" @click="foc_select_dialog = true"><i class="fa fa-th-list"></i></button>
                         </div>
                     </div>
               </div>
@@ -597,11 +597,10 @@ export default {
     };
   },
 
-  props: ["item", "detailsInfo", 'gmt_qty'],
+  props: ["item"],
 
   mounted() {
     this.filesUd = this.item;
-    this.UdData = this.item;
   },
 
   created() { },
@@ -812,23 +811,32 @@ export default {
       this.fields.garment_qty = totalGermentQty;
     },
     saveUd() {
-      try {
-        this.save_btn_loading = true;
-        axios
-          .post("/commercial/import/ud", this.fields)
+        if(!this.fields.ud_no)
+        {
+            $.notify('Please Enter UD No.!','error');
+        }else if(!this.fields.ud_date)
+        {
+            $.notify('Please Enter UD Date!','error');
+        }else{
+            try {
+                this.save_btn_loading = true;
+                axios
+                .post("/commercial/import/ud", this.fields)
 
-          .then((response) => {
-            $.notify(response.data.message, response.data.type);
-            this.save_btn_loading = false;
-            if (response.data.type === "success") {
-              this.$emit('hideCreateUdModal')
-              window.location.href = "/commercial/import/ud";
+                .then((response) => {
+                    $.notify(response.data.message, response.data.type);
+                    this.save_btn_loading = false;
+                    if (response.data.type === "success") {
+                    this.$emit('hideCreateUdModal')
+                    window.location.href = "/commercial/import/ud";
+                    }
+                });
+            } catch (e) {
+                $.notify(response.data.message, response.data.type);
+                console.log(e);
             }
-        });
-      } catch (e) {
-        $.notify(response.data.message, response.data.type);
-        console.log(e);
-      }
+        }
+
     },
     calculatePiInformation() {
       let garment_qty = 0;

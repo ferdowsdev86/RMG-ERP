@@ -32,6 +32,9 @@ class ReportBuilderExport implements FromView, WithHeadingRow
                 if (isset($fields['input']['monitoring_type']) && $fields['input']['monitoring_type'] !== ''){
                     return view('commercial.reports.consignment_monitoring_report', $fields);
                 }
+            }else if($fields['input']['report_type'] == 'import_monitoring'){
+                // dd($fields);
+                return view('commercial.reports.import_monitoring_excel',$fields);
             }else{
                 return view('commercial.reports.builder-excel',$fields);
             }

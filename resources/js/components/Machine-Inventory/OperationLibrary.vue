@@ -27,6 +27,22 @@
                                             <a class="btn btn-xs btn-info text-white" @click="editOperation(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                             <a class="btn btn-xs btn-danger text-white" @click="deleteOperation(item, tableData.indexOf(item))"><i class="fa fa-trash"></i></a>
                                         </template>
+                                        <template v-slot:item.operation_type="{ item }">
+                                           <template v-if="item.operation_type==1">
+                                            VERY CRITICAL
+                                           </template>
+                                           <template v-if="item.operation_type==2">
+                                            CRITICAL
+                                           </template>
+                                           <template v-if="item.operation_type==3">
+                                            SEMI CRITICAL
+                                           </template>
+                                           <template v-if="item.operation_type==4">
+                                            BASIC
+                                           </template>
+                                           
+                                        </template>
+                                       
                                     </v-data-table>
                                 </div>
                                 <!-- </v-card> -->
@@ -64,21 +80,32 @@
                                 <div class="container">
                                     <div class="row" v-if="modalType == 'Add'">
                                        
-                                        <div class="col-12">
+                                        <div class="col-6">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="operation_name" v-model="fields.operation_name" placeholder="Operation Name" autocomplete="off" />
                                                 <label for="operation_name">Operation Name</label>
                                             </div>
                                         </div>
+                                        <div class="col-6">
+                                        <div class="form-group m-0 has-float-label select-search-group">
+                                        <v-select v-model="fields.operation_type" id="process_category" :options="processCategory" label="value" :reduce="(category) => category.key" placeholder="Choose Category ..."></v-select>
+                                        <label for="process_category">Operation Type</label>
+                                        </div>
+                                        </div>
                                     </div>
                                     <div class="row" v-if="modalType == 'Update'">
-                                      
-                                        <div class="col-12">
+                                        <div class="col-6">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="operation_name" v-model="fieldsEdit.operation_name" placeholder="Operation Name" autocomplete="off" />
                                                 <label for="operation_name">Operation Name</label>
                                             </div>
-                                        </div>                    
+                                        </div>  
+                                        <div class="col-6">
+                                        <div class="form-group m-0 has-float-label select-search-group">
+                                        <v-select v-model="fieldsEdit.operation_type" id="process_category" :options="processCategory" label="value" :reduce="(category) => category.key" placeholder="Choose Category ..."></v-select>
+                                        <label for="process_category">Operation Type</label>
+                                        </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -108,11 +135,20 @@
                 modalTitle: "",
                 fields: {
                     operation_name: "",
+                    operation_type:""
                 },
                 fieldsEdit: {
                     operation_name: "",
+                    operation_type:""
                   
                 },
+
+                processCategory: [
+                    { key: 1, value: "VERY CRITICAL" },
+                    { key: 2, value: "CRITICAL" },
+                    { key: 3, value: "SEMI CRITICAL" },
+                    { key: 4, value: "BASIC" },
+                ],
 
                 search: "",
                 headers: [
@@ -134,6 +170,15 @@
                         divider: true,
                     },
                     {
+                        text: "Operation Type",
+                        value: "operation_type",
+                        align: "center",
+                        //   width: "20%",
+                        filterable: true,
+                        divider: true,
+                    },
+                    
+                    {
                         text: "Actions",
                         value: "actions",
                         //   width: "25%",
@@ -146,6 +191,7 @@
                 unitList: [],
                 errors: {},
             };
+            
         },
         props: ["attributes"],
         created() {
@@ -209,6 +255,7 @@
             addOperation() {
                 (this.fields = {
                     operation_name: "",
+                    operation_type:""
                 }),
                     (this.modalType = "Add");
                 this.modalTitle = `Add Operation`;
@@ -218,6 +265,7 @@
                 this.dialogDelete = true;
                 this.fieldsEdit.id = data.id;
                 this.fieldsEdit.operation_name = data.operation_name;
+                this.fieldsEdit.operation_type = data.operation_type;
                 this.fieldsEdit.index = k;
             },
             deleteConfirm() {
@@ -236,11 +284,10 @@
                 }
             },
 
-          
-
             editOperation(data, k) {
                 this.fieldsEdit.id = data.id;
                 this.fieldsEdit.operation_name = data.operation_name;
+                this.fieldsEdit.operation_type = parseInt(data.operation_type);
                 this.fieldsEdit.index = k;
                 this.modalType = "Update";
                 this.modalTitle = `Edit Operation`;
@@ -255,10 +302,11 @@
                             var k = this.fieldsEdit.index;
                             console.log(this.filteredData[k]);
                             this.filteredData[k].operation_name = response.data.value.operation_name;
-                            
+                            this.filteredData[k].operation_type = response.data.value.operation_type;
 
                             this.fieldsEdit = {
                                 operation_name: "",
+                                operation_type:""
                             };
                         }
                         this.dialog = false;
@@ -275,6 +323,7 @@
                         this.getDataLoad();
                         this.fields = {
                             operation_name: "",
+                            operation_type:""
                         };
 
                         this.dialog = false;

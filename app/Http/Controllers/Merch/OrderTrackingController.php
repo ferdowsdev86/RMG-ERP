@@ -1001,7 +1001,7 @@ class OrderTrackingController extends Controller
                             $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');
                             $totalBookingConsumption =  collect($bd_data->orderPo)->sum('booking_consumption') ?? 0;
                             $bd_data->total_book_max_req_qty =  collect($bd_data->orderPo)->sum('booking_max_qty');
-
+                            $count_po_size = collect($bd_data->orderPo)->count();
                             if ($bd->depends_on == 2) {
                                 $total_book_req_qty =  collect($bd_data)['poSize']->sum('booking_qty') ?? 0;
                                 $bd_data->total_book_unit_price = collect($bd_data)['poSize']->avg('booking_unit_price') ?? 0;
@@ -1012,8 +1012,9 @@ class OrderTrackingController extends Controller
                                 $totalVariPrice = collect($bd_data)['poSize']->sum('variation_unit_price') ?? 0; //sum
                                 $totalBookingTotalP = collect($bd_data)['poSize']->sum('total_booking_price') ?? 0; //sum
                                 $bd_data->total_book_max_req_qty = collect($bd_data)['poSize']->sum('booking_max_qty') ?? 0;
+                                $count_po_size = collect($bd_data->poSize)->count();
                             }
-                            $bd_data->total_book_consum =  $totalBookingConsumption > 0 ? number_format((float)($totalBookingConsumption / collect($bd_data->orderPo)->count()), 4, '.', '') : 0.0000;
+                            $bd_data->total_book_consum =  $totalBookingConsumption > 0 ? number_format((float)($totalBookingConsumption / $count_po_size), 4, '.', '') : 0.0000;
                             $bd_data->total_price_varia =  $totalVariPrice > 0 ? number_format((float)($totalVariPrice / collect($bd_data->orderPo)->count()), 4, '.', '') : 0.0000;
                             $bd_data->total_book_price =  $totalBookingTotalP > 0 ? number_format((float)($totalBookingTotalP / collect($bd_data->orderPo)->count()), 4, '.', '') : 0.0000;
 
@@ -3363,6 +3364,7 @@ class OrderTrackingController extends Controller
         // dd($details->orderDetails, $sample, $sample_size_qty);
         $data['poSize'] = $poSize;
         $data['sample_id'] = $details->sample_id ?? null;
+
         return response()->json($data);
     }
 

@@ -30,7 +30,7 @@ class OperationListController extends Controller
 
     public function list(Request $request)
     { 
-        $query = OperationList::select('id','operation_name','created_by','updated_by','created_at','updated_at');
+        $query = OperationList::select('id','operation_name','operation_type','created_by','updated_by','created_at','updated_at');
         return $this->commService->sortPaginate($query, $request);
     }
 
@@ -76,6 +76,7 @@ class OperationListController extends Controller
          try {
                  $operationLibrary = new OperationList();
                  $operationLibrary->operation_name = $request->operation_name;
+                 $operationLibrary->operation_type = $request->operation_type;
                  $operationLibrary->created_by = auth()->user()->id;
                  $operationLibrary->save();
  

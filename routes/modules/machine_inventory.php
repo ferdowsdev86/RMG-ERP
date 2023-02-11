@@ -14,3 +14,6 @@ Route::get('ie/reports/builder-data', 'Ie\Reports\ReportBuilderController@report
 
 Route::resource('operation-library', 'MachineInventory\OperationListController');
 Route::get('operation-library-list', 'MachineInventory\OperationListController@list');
+
+Route::post('skill-matrix/get-point', 'MachineInventory\SkillMatrixController@get_point');
+Route::post('skill-matrix/get-final-result', 'MachineInventory\SkillMatrixController@get_final_result');

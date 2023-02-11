@@ -33,4 +33,9 @@ class OperationList extends Model
             $model->updated_by = auth()->user()->id;
         });
     }
+
+    public function process_efficiency_point()
+    {
+        return $this->hasMany(ProcessEfficiencyPoint::class,'operation_type','operation_type');
+    }
 }

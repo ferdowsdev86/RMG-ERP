@@ -10,6 +10,7 @@ use App\Services\Common\CommonService;
 use App\Models\MachineInventory\SkillMatrixDetail;
 use App\Models\MachineInventory\SkillMatrixMaster;
 use App\Http\Resources\MachineInventory\SkillMatrixResource;
+use App\Models\MachineInventory\OperationList;
 
 class SkillMatrixController extends Controller
 {
@@ -213,14 +214,14 @@ class SkillMatrixController extends Controller
             {
                 $flag = DB::table('mbm_ie.skill_matrix_master')->where('temp_id',$request->employee_id)->whereMonth('last_update_date',date('m'))->exists();
                 $collection = collect($request->all())->only(['noom','noop','line_no','last_update_date',
-                'average_efficiency'])
+                'average_efficiency','total_earn_point'])
                 ->merge(['temp_id'=>$request->employee_id,'created_by'=>auth()->user()->id])
                 ->all();
             }else{
 
                 $flag = DB::table('mbm_ie.skill_matrix_master')->where('employee_id',$request->employee_id)->whereMonth('last_update_date',date('m'))->exists();
                 $collection = collect($request->all())->only(['employee_id','noom','noop','line_no','last_update_date',
-                'average_efficiency','proposed_increment','proposed_grade_id','proposed_gross_salary'])
+                'average_efficiency','proposed_increment','proposed_grade_id','proposed_gross_salary','total_earn_point'])
                 ->merge(['created_by'=>auth()->user()->id])
                 ->all();
             }
@@ -310,12 +311,12 @@ class SkillMatrixController extends Controller
             if($request->employee_type == false)
             {
                 $collection = collect($request->all())->only(['noom','noop','line_no','last_update_date',
-                'average_efficiency','proposed_increment','proposed_grade_id','proposed_gross_salary'])
+                'average_efficiency','proposed_increment','proposed_grade_id','proposed_gross_salary','total_earn_point'])
                 ->merge(['updated_by'=>auth()->user()->id])
                 ->all();
             }else{
                 $collection = collect($request->all())->only(['noom','noop','line_no','last_update_date',
-                'average_efficiency'])
+                'average_efficiency','total_earn_point'])
                 ->merge(['updated_by'=>auth()->user()->id])
                 ->all();
             }
@@ -430,7 +431,7 @@ class SkillMatrixController extends Controller
                     ->leftJoin('hr_designation as pd','sm.proposed_grade_id','d.hr_designation_id')
                     ->leftJoin('hr_as_adv_info as a','sm.employee_id','a.emp_adv_info_as_id')
                     ->leftJoin('hr_benefits as b','h.associate_id','b.ben_as_id')
-                    ->select('sm.id','sm.employee_id', 'sm.temp_id', 'sm.average_efficiency', 'sm.noom', 'sm.noop', 'sm.line_no',
+                    ->select('sm.id','sm.employee_id', 'sm.temp_id', 'sm.average_efficiency','sm.total_earn_point','sm.noom', 'sm.noop', 'sm.line_no',
                      DB::raw('DATE_FORMAT(sm.last_update_date,"%d-%b-%Y") as last_update_date'),
                     'sm.proposed_increment', 'sm.proposed_gross_salary',
                     'h.associate_id','h.as_name','d.hr_designation_name','pd.hr_designation_name as proposed_designation',
@@ -462,6 +463,63 @@ class SkillMatrixController extends Controller
 
         return response()->json($data);
     }
+
+    public function get_point(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+         
+            $point = DB::table('mbm_ie.operation_list as op')
+            ->leftJoin('mbm_ie.process_efficiency_point as pep','op.operation_type','pep.operation_type')
+             ->where('op.id',$request->skills['operation_id'])
+             ->Where('pep.from_avg', '<=', $request->skills['efficiency_level'])
+             ->Where('pep.to_avg', '>=', $request->skills['efficiency_level'])
+            ->first();
+           if($request->employee_type == false){
+            $data['value'] = $point->existing_operator_score ?? 0;
+            }
+            if($request->employee_type == true)
+            {
+            $data['value'] = $point->new_operator_score ?? 0;
+            }
+           
+           
+           $data['type'] = 'success';
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+    
+    public function get_final_result(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            
+            $point = DB::table('mbm_ie.grade_point_salary as gps')
+            ->where('gps.point_range',$request->total_earn_point)
+            ->first();
+           
+            $data['salary'] = $point->salary_range ?? 0;
+            $data['designation'] = DB::table('hr_designation')
+                                ->select('hr_designation_id','hr_designation_name')
+                                ->where('hr_designation_grade', $point->grade_point)
+                                ->get();
+                              
+           
+           $data['type'] = 'success';
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
 
 
 }

@@ -72,28 +72,17 @@ class UDController extends Controller
                 {
                     $ud_amend_pi = [];
                     foreach ($request->pi_items as $value) {
-                        $ud_amend_pi[] = collect($value)->only(['sales_contract_id','btb_master_id','import_master_id',
-                        'import_pi_id','cm_pi_master_id','cm_pi_details_id','order_id',
+                        $ud_amend_pi[] = collect($value)->only(['sales_contract_id','btb_master_id','cm_pi_master_id','cm_pi_details_id','order_id',
                         'mr_cat_item_mcat_id','mr_cat_item_id','imp_uom_id','garments_qty',
                         'consumption','imp_qty','imp_value','pi_type'])->merge(['ud_master_id'=>$ud_master->id,'ud_amend_id'=>$ud_amend->id,'created_at'=>date('Y-m-d H:i:s')])->all();
                     }
                     if(count($ud_amend_pi) > 0)
                     {
-                        $import_master_ids = collect($request->pi_items)->pluck('import_master_id')->unique()->all();
-                        $import_pi_ids = collect($request->pi_items)->where('pi_type','0')->pluck('import_pi_id')->unique()->all();
-                        $import_manual_pi_ids = collect($request->pi_items)->where('pi_type','1')->pluck('import_pi_id')->unique()->all();
+                        $cm_pi_details_ids = collect($request->pi_items)->pluck('cm_pi_details_id')->unique()->all();
                         UdAmendPI::insert($ud_amend_pi);
-                        // if(count($import_master_ids) > 0)
-                        // {
-                        //     DB::table('mbmcomm.import_master')->whereIn('id',$import_master_ids)->update(['ud_status'=>'1']);
-                        // }
-                        if(count($import_pi_ids) > 0)
+                        if(count($cm_pi_details_ids) > 0)
                         {
-                            DB::table('mbmcomm.import_child_item_details')->whereIn('id',$import_pi_ids)->update(['ud_status'=>'1']);
-                        }
-                        if(count($import_manual_pi_ids) > 0)
-                        {
-                            DB::table('mbmcomm.import_child_manual_pi')->whereIn('id',$import_manual_pi_ids)->update(['ud_status'=>'1']);
+                            DB::table('cm_pi_details')->whereIn('id',$cm_pi_details_ids)->update(['ud_status'=>'1']);
                         }
                     }
                 }
@@ -160,11 +149,11 @@ class UDController extends Controller
 
         $ud_amend_pi = collect(DB::table('mbmcomm.ud_amend_pi as uap')
         ->leftJoin('mbmcomm.btb_master as btb','uap.btb_master_id','btb.id')
-        ->leftJoin('mbmcomm.import_master as imp','uap.import_master_id','imp.id')
         ->leftJoin('cm_pi_master as pi','uap.cm_pi_master_id','pi.id')
+        ->leftJoin('mr_supplier AS sup', 'pi.mr_supplier_sup_id', 'sup.sup_id')
         ->leftJoin('mr_cat_item AS i', 'uap.mr_cat_item_id', 'i.id')
         ->leftJoin('uom AS um', 'uap.imp_uom_id', 'um.id')
-        ->select('uap.*','btb.lc_number','imp.transp_doc_no1 as bl_no',
+        ->select('uap.*','btb.lc_number','sup.sup_name',
         'um.measurement_short_name as uom_name','pi.pi_no','i.item_name',DB::raw("CASE WHEN uap.mr_cat_item_mcat_id = '1' THEN 'Fabric'
          ELSE 'Accessories' END AS category"))
         ->where('uap.ud_master_id',$id)
@@ -235,8 +224,8 @@ class UDController extends Controller
 
                 $amend_pi_ids = collect($ud_master->amend_pi)->whereIn('id',$remove_amend_pi_ids);
                 // $pre_import_master_ids = collect($amend_pi_ids)->pluck('import_master_id')->unique()->all();
-                $pre_import_pi_ids = collect($amend_pi_ids)->where('pi_type','0')->pluck('import_pi_id')->unique()->all();
-                $pre_import_manual_pi_ids = collect($amend_pi_ids)->where('pi_type','1')->pluck('import_pi_id')->unique()->all();
+                $pre_import_pi_ids = collect($amend_pi_ids)->pluck('cm_pi_details_id')->unique()->all();
+                // $pre_import_manual_pi_ids = collect($amend_pi_ids)->where('pi_type','1')->pluck('import_pi_id')->unique()->all();
 
                 $amend_foc_ids = collect($ud_master->amend_foc)->whereIn('id',$remove_amend_foc_ids);
                 // $pre_import_foc_ids = collect($amend_foc_ids)->pluck('import_foc_id')->unique()->all();
@@ -244,12 +233,12 @@ class UDController extends Controller
 
                 if(count($pre_import_pi_ids) > 0)
                 {
-                    DB::table('mbmcomm.import_child_item_details')->whereIn('id',$pre_import_pi_ids)->update(['ud_status'=>'0']);
+                    DB::table('cm_pi_details')->whereIn('id',$pre_import_pi_ids)->update(['ud_status'=>'0']);
                 }
-                if(count($pre_import_manual_pi_ids) > 0)
-                {
-                    DB::table('mbmcomm.import_child_manual_pi')->whereIn('id',$pre_import_manual_pi_ids)->update(['ud_status'=>'0']);
-                }
+                // if(count($pre_import_manual_pi_ids) > 0)
+                // {
+                //     DB::table('mbmcomm.import_child_manual_pi')->whereIn('id',$pre_import_manual_pi_ids)->update(['ud_status'=>'0']);
+                // }
                 if(count($pre_import_foc_booking_ids) > 0)
                 {
                     DB::table('mbmcomm.import_foc_booking')->whereIn('id',$pre_import_foc_booking_ids)->update(['ud_status'=>'0']);
@@ -279,8 +268,8 @@ class UDController extends Controller
 
                                 if(isset($value['id'])){
                                     UdAmendPI::findOrFail($value['id'])->update(
-                                        collect($value)->only(['sales_contract_id','btb_master_id','import_master_id',
-                                        'import_pi_id','cm_pi_master_id','cm_pi_details_id','order_id',
+                                        collect($value)->only(['sales_contract_id','btb_master_id',
+                                        'cm_pi_master_id','cm_pi_details_id','order_id',
                                         'mr_cat_item_mcat_id','mr_cat_item_id','imp_uom_id','garments_qty',
                                         'consumption','imp_qty','imp_value','pi_type'])
                                         ->merge(['ud_master_id'=>$ud_master->id,'ud_amend_id'=>$ud_amend->id,
@@ -288,8 +277,8 @@ class UDController extends Controller
                                     );
                                 }else{
                                     UdAmendPI::create(
-                                        collect($value)->only(['sales_contract_id','btb_master_id','import_master_id',
-                                        'import_pi_id','cm_pi_master_id','cm_pi_details_id','order_id',
+                                        collect($value)->only(['sales_contract_id','btb_master_id',
+                                        'cm_pi_master_id','cm_pi_details_id','order_id',
                                         'mr_cat_item_mcat_id','mr_cat_item_id','imp_uom_id','garments_qty',
                                         'consumption','imp_qty','imp_value','pi_type'])
                                         ->merge(['ud_master_id'=>$ud_master->id,'ud_amend_id'=>$ud_amend->id,
@@ -298,16 +287,16 @@ class UDController extends Controller
                                 }
                             }
 
-                            $import_pi_ids = collect($amend['pi_items'])->where('pi_type','0')->pluck('import_pi_id')->unique()->all();
-                            $import_manual_pi_ids = collect($amend['pi_items'])->where('pi_type','1')->pluck('import_pi_id')->unique()->all();
+                            $import_pi_ids = collect($amend['pi_items'])->pluck('cm_pi_details_id')->unique()->all();
+                            // $import_manual_pi_ids = collect($amend['pi_items'])->where('pi_type','1')->pluck('import_pi_id')->unique()->all();
                             if(count($import_pi_ids) > 0)
                             {
-                                DB::table('mbmcomm.import_child_item_details')->whereIn('id',$import_pi_ids)->update(['ud_status'=>'1']);
+                                DB::table('cm_pi_details')->whereIn('id',$import_pi_ids)->update(['ud_status'=>'1']);
                             }
-                            if(count($import_manual_pi_ids) > 0)
-                            {
-                                DB::table('mbmcomm.import_child_manual_pi')->whereIn('id',$import_manual_pi_ids)->update(['ud_status'=>'1']);
-                            }
+                            // if(count($import_manual_pi_ids) > 0)
+                            // {
+                            //     DB::table('mbmcomm.import_child_manual_pi')->whereIn('id',$import_manual_pi_ids)->update(['ud_status'=>'1']);
+                            // }
                         }
 
                         if(count($amend['foc_items']) > 0)
@@ -416,68 +405,29 @@ class UDController extends Controller
 
             $pi_data = collect([]);
 
-            $consignment_system_pi = DB::table('mbmcomm.import_child_item_details as mpi')
-            ->leftJoin('mbmcomm.import_master as im','mpi.import_id','im.id')
-            ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
-            ->leftJoin('cm_pi_details as cpi', 'mpi.cm_pi_details_id', 'cpi.id')
-            ->leftJoin('cm_pi_master as pi', 'mpi.cm_pi_master_id', 'pi.id')
+            $pi_data = DB::table('cm_pi_details as mpi')
+            ->leftJoin('cm_pi_master as pi', 'mpi.pi_id', 'pi.id')
+            ->leftJoin('mbmcomm.btb_child_pi as cpi', 'pi.id', 'cpi.cm_pi_master_id')
+            ->leftJoin('mbmcomm.btb_master as btb','cpi.btb_master_id','btb.id')
             ->leftJoin('uom AS um', 'mpi.uom', 'um.id')
             ->leftJoin('mr_cat_item AS i', 'mpi.mr_cat_item_id', 'i.id')
-            ->where([['im.pi_type','0'],['mpi.ud_status','0']])
-            ->whereIn('im.btb_master_id',$btb_master_ids)
-            ->orderBy('im.btb_master_id','asc')
-            // ->orderBy('pi.pi_no ','asc')
-            ->select('im.id as import_master_id','im.btb_master_id','im.transp_doc_no1 as bl_no',
-            'im.pi_type','btb.lc_number','mpi.id as import_pi_id','mpi.cm_pi_master_id',
-            'mpi.mr_cat_item_id','mpi.qty as imp_qty',
-            'mpi.uom as imp_uom_id','mpi.cm_pi_details_id',
-            'mpi.order_id','mpi.mr_cat_item_mcat_id','cpi.consumption',
-            DB::raw("(SELECT SUM(garment_qty) FROM mbmcomm.import_child_pi WHERE import_child_item_details_id = mpi.id) AS garments_qty"),
-            DB::raw("(SELECT REPLACE(FORMAT(SUM(imp_value), 2), ',', '') FROM mbmcomm.import_child_pi WHERE import_child_item_details_id = mpi.id) AS imp_value"),
+            ->leftJoin('mr_supplier AS sup', 'mpi.mr_supplier_sup_id', 'sup.sup_id')
+            ->where('mpi.ud_status','0')
+            ->whereIn('cpi.btb_master_id',$btb_master_ids)
+            ->select('cpi.btb_master_id','btb.lc_number','cpi.cm_pi_master_id','mpi.id as cm_pi_details_id',
+            'mpi.mr_cat_item_id','mpi.pi_qty as imp_qty',
+            'mpi.uom as imp_uom_id','sup.sup_name',
+            'mpi.order_id','mpi.mr_cat_item_mcat_id','mpi.consumption','mpi.garments_qty',
+            DB::raw("REPLACE(FORMAT(mpi.pi_value, 2), ',', '') AS imp_value"),
             'um.measurement_short_name as uom_name','pi.pi_no','i.item_name',DB::raw("CASE WHEN mpi.mr_cat_item_mcat_id = '1' THEN 'Fabric'
              ELSE 'Accessories' END AS category"),DB::raw('true as checked'))
+             ->orderBy('cpi.btb_master_id','asc')
             ->get();
-            $consignment_system_pi = collect($consignment_system_pi)->map(function($q) use ($sales_contact_info){
+
+            $pi_data = collect($pi_data)->map(function($q) use ($sales_contact_info){
                 $q->sales_contract_id = isset($sales_contact_info[$q->order_id]) ? $sales_contact_info[$q->order_id]->cm_sales_contract_id : "";
                 return $q;
             });
-
-            $pi_data = $pi_data->merge($consignment_system_pi);
-
-            $consignment_manual_pi = DB::table('mbmcomm.import_child_manual_pi as mpi')
-            ->leftJoin('cm_pi_details', function($q) {
-                $q->on('cm_pi_details.pi_id', 'mpi.pi_id')
-                    ->on('cm_pi_details.mr_cat_item_id','mpi.item_id');
-            })
-            ->leftJoin('mbmcomm.import_master as im','mpi.import_id','im.id')
-            ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
-            ->leftJoin('cm_pi_master as pi', 'mpi.pi_id', 'pi.id')
-            ->leftJoin('uom AS um', 'mpi.imp_uom', 'um.id')
-            ->leftJoin('mr_cat_item AS i', 'mpi.item_id', 'i.id')
-            ->where([['im.pi_type','1'],['mpi.ud_status','0']])
-            ->whereIn('im.btb_master_id',$btb_master_ids)
-            ->orderBy('im.btb_master_id','asc')
-            // ->orderBy('cm_pi_details.mr_cat_item_mcat_id','asc')
-            ->select('im.id as import_master_id','im.btb_master_id','im.transp_doc_no1 as bl_no','im.pi_type','btb.lc_number',
-            'mpi.id as import_pi_id','mpi.pi_id as cm_pi_master_id','mpi.item_id as mr_cat_item_id','mpi.imp_qty',
-            'mpi.imp_uom as imp_uom_id','mpi.imp_value','cm_pi_details.id as cm_pi_details_id','cm_pi_details.consumption as consumption',
-            'cm_pi_details.order_id','cm_pi_details.mr_cat_item_mcat_id','cm_pi_details.garments_qty',
-            'um.measurement_short_name as uom_name','pi.pi_no','i.item_name',DB::raw('null as category'),DB::raw('true as checked'))
-            ->get();
-            $consignment_manual_pi = collect($consignment_manual_pi)->map(function($q) use ($sales_contact_info){
-                if(!empty($q->order_id))
-                {
-                    $q->sales_contract_id = isset($sales_contact_info[$q->order_id]) ? $sales_contact_info[$q->order_id]->cm_sales_contract_id : "";
-                    $q->consumption = $q->consumption ? $q->consumption :  ($q->garments_qty > 0 ? ($q->imp_qty /  $q->garments_qty) : 0);
-                    $q->category = $q->mr_cat_item_mcat_id == 1 ? 'Fabric' : 'Accessories';
-                    return $q;
-                }
-                return null;
-            })->filter()->values();
-
-
-
-            $pi_data = $pi_data->merge($consignment_manual_pi)->sortBy('btb_master_id');
 
             if($request->has('amend_id'))
             {
@@ -485,11 +435,11 @@ class UDController extends Controller
                 {
                     $ud_amend_pi = DB::table('mbmcomm.ud_amend_pi as uap')
                     ->leftJoin('mbmcomm.btb_master as btb','uap.btb_master_id','btb.id')
-                    ->leftJoin('mbmcomm.import_master as imp','uap.import_master_id','imp.id')
                     ->leftJoin('cm_pi_master as pi','uap.cm_pi_master_id','pi.id')
+                    ->leftJoin('mr_supplier AS sup', 'pi.mr_supplier_sup_id', 'sup.sup_id')
                     ->leftJoin('mr_cat_item AS i', 'uap.mr_cat_item_id', 'i.id')
                     ->leftJoin('uom AS um', 'uap.imp_uom_id', 'um.id')
-                    ->select('uap.*','btb.lc_number','imp.transp_doc_no1 as bl_no',
+                    ->select('uap.*','btb.lc_number','sup.sup_name',
                     'um.measurement_short_name as uom_name','pi.pi_no','i.item_name',
                     DB::raw("CASE WHEN uap.mr_cat_item_mcat_id = '1' THEN 'Fabric'
                     ELSE 'Accessories' END AS category"))
@@ -498,6 +448,7 @@ class UDController extends Controller
                     $pi_data = $pi_data->merge($ud_amend_pi)->sortBy('btb_master_id');
                 }
             }
+        
             if(collect($pi_data)->count() > 0)
             {
                 $data['type'] = 'success';

@@ -403,8 +403,8 @@
                                                 <label class="custom-control-label" :for="'item-check-pi'"></label>
                                             </div>
                                         </th>
-                                        <th style="vertical-align: middle" class="sticky-head text-center">BTB L/C No.</th>
-                                        <th style="vertical-align: middle" class="sticky-head text-center">BL No.</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center">ILC No.</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center">Supplier</th>
                                         <th style="vertical-align: middle" class="sticky-head text-center">PI No</th>
                                         <th style="vertical-align: middle" class="sticky-head text-center">Category</th>
                                         <th style="vertical-align: middle" class="sticky-head text-center">Item</th>
@@ -424,7 +424,7 @@
                                                 </div>
                                             </td>
                                             <td>{{ item.lc_number }}</td>
-                                            <td>{{ item.bl_no }}</td>
+                                            <td>{{ item.sup_name }}</td>
                                             <td>{{ item.pi_no }}</td>
                                             <td class="text-center">{{ item.category }}</td>
                                             <td>{{ item.item_name }}</td>
@@ -611,7 +611,6 @@ export default {
                 resultArray = resultArray.filter((item) => {
                     return (
                         item.pi_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-                        item.bl_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
                         item.lc_number?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
                         item.item_name?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
                         item.category?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||

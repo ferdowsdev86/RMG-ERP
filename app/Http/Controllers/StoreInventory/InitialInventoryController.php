@@ -408,7 +408,7 @@ class InitialInventoryController extends Controller
             // dd($items);
             $size_data = DB::table('mbmcomm.import_child_pi as zd')
                 ->leftJoin('mr_material_color as c', 'zd.clr_id', 'c.clr_id')
-                ->leftJoin('mbm_store_inventory.st_accessories_details as acc', 'zd.id', 'acc.import_child_pi_id')
+                /*->leftJoin('mbm_store_inventory.st_accessories_details as acc', 'zd.id', 'acc.import_child_pi_id')*/
                 ->leftJoin('mr_supplier_shades as s', 'zd.shade_id', 's.id')
                 ->leftJoin('mr_thread_brand as b', 'zd.brand', 'b.id')
                 ->leftJoin('mr_tex_count as tx', 'zd.tex_id', 'tx.id')
@@ -416,14 +416,17 @@ class InitialInventoryController extends Controller
                 ->leftJoin('mr_product_size as si', 'zd.mr_product_size_id', 'si.id')
                 ->leftJoin('uom', 'zd.uom', 'uom.id')
                 ->whereIn('zd.import_child_item_details_id', collect($items)->pluck('import_child_details_id')->all())
-                ->select('zd.*', 'uom.measurement_short_name as uom_name',
+                ->select(
+                    'zd.*',
+                    'uom.measurement_short_name as uom_name',
                     'c.clr_name',
                     't.tape_color',
                     's.shade_name',
                     'tx.tex_name',
                     'tx.length',
-                    'acc.receive_qty',
-                    'si.mr_product_pallete_name as size_name')
+//                    'acc.receive_qty',
+                    'si.mr_product_pallete_name as size_name'
+                )
                 ->get();
             // dd(collect($size_data)->where('import_child_item_details_id',83));
             foreach ($items as $item) {
@@ -534,7 +537,7 @@ class InitialInventoryController extends Controller
                     if ($item->depends_on == 2) {
 
                         $newSizeDetails = collect($size_data)->where('import_child_item_details_id', $item->import_child_details_id)->map(function ($s) {
-                            $s->receive_qty = $s->receive_qty ? $s->receive_qty : $s->pi_qty;
+                            $s->receive_qty = optional($s)->receive_qty ? optional($s)->receive_qty : $s->pi_qty;
                             return $s;
                         });
 

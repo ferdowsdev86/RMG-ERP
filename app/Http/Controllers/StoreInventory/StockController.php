@@ -22,9 +22,13 @@ class StockController extends Controller
         $uom = uom_by_id();
         $item = item_by_id();
 
-      $getSotck = StoreInventoryStocks::select('item_id', 'order_id', DB::raw("SUM(qty) as qty"))->orderBy('id', 'desc')->groupBy('order_id', 'item_id')->get();
+      $getSotck = StoreInventoryStocks::select('item_id', 'order_id', DB::raw("SUM(qty) as qty"), 'item_type')->orderBy('id', 'desc')->groupBy('order_id', 'item_id')->get();
+      $getStockInventory = StInventory::query()->where('inspection_type', 'Fabric')->get();
 
-        $getSotck = collect($getSotck)->map(function($q)use($uom,$item){
+        $getSotck = collect($getSotck)->map(function($q)use($uom,$item, $getStockInventory){
+
+            $q->total_roll = $getStockInventory->where('item_id', $q->item_id)->where('order_id', $q->order_id)->count();
+            $q->item_type = $q->item_type;
             $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
             $q->item_name = $item[$q->item_id]->item_name??'';
 
@@ -44,7 +48,6 @@ class StockController extends Controller
         });
        // dd($getSotck);
         $stock_data['regular'] = $getSotck;
-
 
         return view("store_inventory.stock.list", compact("stock_data"));
     }

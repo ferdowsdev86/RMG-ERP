@@ -28255,33 +28255,21 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           isVisible: true,
           orderable: true
         }, {
-          title: 'ILC No',
+          title: 'LC No',
           type: 'text',
           key: 'lc_number',
           isVisible: true,
           orderable: true
         }, {
-          title: 'Type',
+          title: 'Supplier',
           type: 'text',
-          key: 'lc_status',
+          key: 'sup_name',
           isVisible: true,
           orderable: true
         }, {
-          title: 'Ship Mode',
+          title: 'pkg',
           type: 'text',
-          key: 'shipping_mode_name',
-          isVisible: true,
-          orderable: true
-        }, {
-          title: 'S. G. Invoice No',
-          type: 'text',
-          key: 'imp_code',
-          isVisible: true,
-          orderable: true
-        }, {
-          title: 'Invoice No',
-          type: 'text',
-          key: 'inv_no',
+          key: 'package',
           isVisible: true,
           orderable: true
         }, {
@@ -28291,21 +28279,39 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           isVisible: true,
           orderable: true
         }, {
-          title: 'House BL',
-          type: 'text',
-          key: 'transp_doc_no2',
-          isVisible: true,
-          orderable: true
-        }, {
           title: 'BL Date',
           type: 'text',
           key: 'transp_doc_date',
           isVisible: true,
           orderable: true
         }, {
-          title: 'pkg',
+          title: 'House BL',
           type: 'text',
-          key: 'package',
+          key: 'transp_doc_no2',
+          isVisible: true,
+          orderable: true
+        }, {
+          title: 'Invoice No',
+          type: 'text',
+          key: 'inv_no',
+          isVisible: true,
+          orderable: true
+        }, {
+          title: 'Ship Mode',
+          type: 'text',
+          key: 'shipping_mode_name',
+          isVisible: true,
+          orderable: true
+        }, {
+          title: 'Type',
+          type: 'text',
+          key: 'lc_status',
+          isVisible: true,
+          orderable: true
+        }, {
+          title: 'S. G. Invoice No',
+          type: 'text',
+          key: 'imp_code',
           isVisible: true,
           orderable: true
         }, {
@@ -28324,12 +28330,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           title: 'Delivery Date',
           type: 'text',
           key: 'delivery',
-          isVisible: true,
-          orderable: true
-        }, {
-          title: 'Supplier',
-          type: 'text',
-          key: 'sup_name',
           isVisible: true,
           orderable: true
         }, {
@@ -34268,34 +34268,34 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
             name: "master_bl"
           }, {
             sl: 10,
-            name: "house_bl"
+            name: "bl_date"
           }, {
             sl: 11,
-            name: "fcl"
+            name: "house_bl"
           }, {
             sl: 12,
-            name: "cmb"
+            name: "fcl"
           }, {
             sl: 13,
-            name: "fdr_vessel_name"
+            name: "cmb"
           }, {
             sl: 14,
-            name: "package"
+            name: "fdr_vessel_name"
           }, {
             sl: 15,
-            name: "document_dispatch"
+            name: "package"
           }, {
             sl: 16,
-            name: "eta"
+            name: "document_dispatch"
           }, {
             sl: 17,
-            name: "outer"
+            name: "eta"
           }, {
             sl: 18,
-            name: "vsl_berth"
+            name: "outer"
           }, {
             sl: 19,
-            name: "bl_date"
+            name: "vsl_berth"
           }, {
             sl: 20,
             name: "container_unshift_date"
@@ -34344,34 +34344,34 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
             name: "master_bl"
           }, {
             sl: 10,
-            name: "house_bl"
+            name: "bl_date"
           }, {
             sl: 11,
-            name: "fcl"
+            name: "house_bl"
           }, {
             sl: 12,
-            name: "cmb"
+            name: "fcl"
           }, {
             sl: 13,
-            name: "fdr_vessel_name"
+            name: "cmb"
           }, {
             sl: 14,
-            name: "package"
+            name: "fdr_vessel_name"
           }, {
             sl: 15,
-            name: "document_dispatch"
+            name: "package"
           }, {
             sl: 16,
-            name: "eta"
+            name: "document_dispatch"
           }, {
             sl: 17,
-            name: "outer"
+            name: "eta"
           }, {
             sl: 18,
-            name: "vsl_berth"
+            name: "outer"
           }, {
             sl: 19,
-            name: "bl_date"
+            name: "vsl_berth"
           }, {
             sl: 20,
             name: "container_unshift_date"
@@ -34532,34 +34532,34 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
             name: "master_bl"
           }, {
             sl: 10,
-            name: "house_bl"
+            name: "bl_date"
           }, {
             sl: 11,
-            name: "fcl"
+            name: "house_bl"
           }, {
             sl: 12,
-            name: "cmb"
+            name: "fcl"
           }, {
             sl: 13,
-            name: "fdr_vessel_name"
+            name: "cmb"
           }, {
             sl: 14,
-            name: "package"
+            name: "fdr_vessel_name"
           }, {
             sl: 15,
-            name: "document_dispatch"
+            name: "package"
           }, {
             sl: 16,
-            name: "eta"
+            name: "document_dispatch"
           }, {
             sl: 17,
-            name: "outer"
+            name: "eta"
           }, {
             sl: 18,
-            name: "vsl_berth"
+            name: "outer"
           }, {
             sl: 19,
-            name: "bl_date"
+            name: "vsl_berth"
           }, {
             sl: 20,
             name: "container_unshift_date"
@@ -34608,34 +34608,34 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
             name: "master_bl"
           }, {
             sl: 10,
-            name: "house_bl"
+            name: "bl_date"
           }, {
             sl: 11,
-            name: "fcl"
+            name: "house_bl"
           }, {
             sl: 12,
-            name: "cmb"
+            name: "fcl"
           }, {
             sl: 13,
-            name: "fdr_vessel_name"
+            name: "cmb"
           }, {
             sl: 14,
-            name: "package"
+            name: "fdr_vessel_name"
           }, {
             sl: 15,
-            name: "document_dispatch"
+            name: "package"
           }, {
             sl: 16,
-            name: "eta"
+            name: "document_dispatch"
           }, {
             sl: 17,
-            name: "outer"
+            name: "eta"
           }, {
             sl: 18,
-            name: "vsl_berth"
+            name: "outer"
           }, {
             sl: 19,
-            name: "bl_date"
+            name: "vsl_berth"
           }, {
             sl: 20,
             name: "container_unshift_date"
@@ -149967,7 +149967,8 @@ var render = function render() {
   }, [_c("thead", [_c("tr", _vm._l(_vm.options.columns, function (column, index) {
     return column.isVisible ? _c("th", {
       key: index,
-      staticClass: "text-center table-title"
+      staticClass: "text-center table-title",
+      "class": column.type !== "sl" && column.type !== "action" && column.key !== "control_bank_sub_date" ? "col_width_170" : column.key === "control_bank_sub_date" ? "col_width_210" : ""
     }, [_vm._v("\n                                                " + _vm._s(column.title) + "\n\n                                                "), column.orderable ? [_vm.options.request.orderDir === "asc" && _vm.options.request.orderBy === column.key ? _c("span", {
       staticClass: "pull-right cursor-pointer",
       on: {
@@ -317298,7 +317299,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.consignment-delivery-date[data-v-2b535012] {\r\n    background-color: #ceebee!important;\n}\n.table-title[data-v-2b535012] {\r\n    background-color: #089bab;\r\n    color: #ffffff\n}\n.per_page[data-v-2b535012] {\r\n    border: 1px solid #089bab;\n}\n.has-search[data-v-2b535012] {\r\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-2b535012] {\r\n    position: absolute;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 2.375rem;\r\n    height: 2.375rem;\r\n    line-height: 2.2rem;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-2b535012] {\r\n    position: relative;\r\n    /*z-index: 2;*/\r\n    display: block;\r\n    width: 27.375rem;\r\n    height: 0;\r\n    text-align: center;\r\n    pointer-events: none;\r\n    color: #aaa;\n}\n.search-input[data-v-2b535012] {\r\n    border-radius: 20px !important;\r\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-2b535012]:hover {\r\n    background-color: #089bab !important;\r\n    color: #ffffff !important;\n}\n.scroll[data-v-2b535012] {\r\n    height: 140px;\r\n    width: 100%;\r\n    overflow-y: auto;\n}\n.scroll[data-v-2b535012]:active::-webkit-scrollbar-thumb,\r\n.scroll[data-v-2b535012]:focus::-webkit-scrollbar-thumb,\r\n.scroll[data-v-2b535012]:hover::-webkit-scrollbar-thumb {\r\n    visibility: visible;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar-thumb {\r\n    background-color: darkgrey;\r\n    visibility: hidden;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar {\r\n    width: 4px;\r\n    height: 4px;\n}\n.row-pagination[data-v-2b535012] {\r\n    margin-top: 0px\n}\n.dropdown-button-menu[data-v-2b535012]{\r\n    left: -60px !important;\n}\r\n\r\n\r\n/*Scrollable and fixed column table*/\n.table-container[data-v-2b535012] {\r\n    width: 100%;\r\n    height: 550px;\r\n    overflow: scroll;\n}\ntable th[data-v-2b535012],\r\ntable td[data-v-2b535012] {\r\n    white-space: nowrap;\n}\ntable tr th[data-v-2b535012]:last-child{\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 11;\r\n    background: #089bab;\n}\ntable td[data-v-2b535012]:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\ntable tr th[data-v-2b535012] {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 10;\r\n    background: #089bab;\n}\r\n", ""]);
+exports.push([module.i, "\n.consignment-delivery-date[data-v-2b535012] {\n    background-color: #ceebee!important;\n}\n.table-title[data-v-2b535012] {\n    background-color: #089bab;\n    color: #ffffff\n}\n.per_page[data-v-2b535012] {\n    border: 1px solid #089bab;\n}\n.has-search[data-v-2b535012] {\n    margin-bottom: -5px !important;\n}\n.has-search .form-control-feedback[data-v-2b535012] {\n    position: absolute;\n    /*z-index: 2;*/\n    display: block;\n    width: 2.375rem;\n    height: 2.375rem;\n    line-height: 2.2rem;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.has-search .form-control-clear[data-v-2b535012] {\n    position: relative;\n    /*z-index: 2;*/\n    display: block;\n    width: 27.375rem;\n    height: 0;\n    text-align: center;\n    pointer-events: none;\n    color: #aaa;\n}\n.search-input[data-v-2b535012] {\n    border-radius: 20px !important;\n    padding-left: 30px !important;\n}\n#per-page-dropdown[data-v-2b535012]:hover {\n    background-color: #089bab !important;\n    color: #ffffff !important;\n}\n.scroll[data-v-2b535012] {\n    height: 140px;\n    width: 100%;\n    overflow-y: auto;\n}\n.scroll[data-v-2b535012]:active::-webkit-scrollbar-thumb,\n.scroll[data-v-2b535012]:focus::-webkit-scrollbar-thumb,\n.scroll[data-v-2b535012]:hover::-webkit-scrollbar-thumb {\n    visibility: visible;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar-thumb {\n    background-color: darkgrey;\n    visibility: hidden;\n}\n.scroll[data-v-2b535012]::-webkit-scrollbar {\n    width: 4px;\n    height: 4px;\n}\n.row-pagination[data-v-2b535012] {\n    margin-top: 0px\n}\n.dropdown-button-menu[data-v-2b535012]{\n    left: -60px !important;\n}\n\n\n/*Scrollable and fixed column table*/\n.table-container[data-v-2b535012] {\n    width: 100%;\n    height: 550px;\n    overflow: scroll;\n}\ntable th[data-v-2b535012],\ntable td[data-v-2b535012] {\n    white-space: nowrap;\n}\ntable tr th[data-v-2b535012]:last-child{\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 11;\n    background: #089bab;\n}\ntable td[data-v-2b535012]:last-child {\n    position: sticky;\n    width: 10px !important;\n    right: 0;\n    z-index: 10;\n    background: #fff;\n}\ntable tr th[data-v-2b535012] {\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    background: #089bab;\n}\n.col_width_170[data-v-2b535012]{\n    min-width: 170px !important;\n}\n.col_width_210[data-v-2b535012]{\n    min-width: 210px !important;\n}\n", ""]);
 
 // exports
 
@@ -318001,7 +318002,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-50209348] {\r\n    min-width: 45px;\n}\n.sidepanel[data-v-50209348] {\r\n    width: auto;\r\n    position: absolute;\r\n    z-index: 1;\r\n    height: auto;\r\n    top: 0;\r\n    left: 0;\r\n    display: inline-block;\n}\n.form-control[data-v-50209348] {\r\n    height: 28px;\n}\n.custom-control[data-v-50209348] {\r\n    padding-top: 4px;\n}\n.report-top-section[data-v-50209348] {\r\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-50209348] {\r\n    z-index: 0;\n}\n.z-index-1[data-v-50209348] {\r\n    z-index: 1;\n}\n.z-index-2[data-v-50209348] {\r\n    z-index: 2;\n}\n.z-index-3[data-v-50209348] {\r\n    z-index: 3;\n}\n.column_section_content[data-v-50209348] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-50209348] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-50209348] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 10px;\n}\n.form-group.required label[data-v-50209348]::after {\r\n    content: \"*\";\r\n    color: red;\n}\r\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-50209348] {\n    min-width: 45px;\n}\n.sidepanel[data-v-50209348] {\n    width: auto;\n    position: absolute;\n    z-index: 1;\n    height: auto;\n    top: 0;\n    left: 0;\n    display: inline-block;\n}\n.form-control[data-v-50209348] {\n    height: 28px;\n}\n.custom-control[data-v-50209348] {\n    padding-top: 4px;\n}\n.report-top-section[data-v-50209348] {\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-50209348] {\n    z-index: 0;\n}\n.z-index-1[data-v-50209348] {\n    z-index: 1;\n}\n.z-index-2[data-v-50209348] {\n    z-index: 2;\n}\n.z-index-3[data-v-50209348] {\n    z-index: 3;\n}\n.column_section_content[data-v-50209348] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-50209348] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-50209348] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 10px;\n}\n.form-group.required label[data-v-50209348]::after {\n    content: \"*\";\n    color: red;\n}\n", ""]);
 
 // exports
 

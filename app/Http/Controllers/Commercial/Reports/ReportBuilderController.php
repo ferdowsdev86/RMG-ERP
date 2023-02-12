@@ -1045,7 +1045,7 @@ class ReportBuilderController extends Controller
                     'goods_unshift_date' => $import_data->goods_unstaff_date,
                     'age' => $age,
                     'noting' => $import_data->noting,
-                    'assesment' => $import_data->assesment,
+                    'assesment' => $import_data->assessment,
                     'examine' => $import_data->examine,
                     'delivery_date' => $import_data->delivery
                 ];
@@ -1104,7 +1104,7 @@ class ReportBuilderController extends Controller
                     'goods_unshift_date' => $import_data->goods_unstaff_date,
                     'age' => $age,
                     'noting' => $import_data->noting,
-                    'assesment' => $import_data->assesment,
+                    'assesment' => $import_data->assessment,
                     'examine' => $import_data->examine,
                     'delivery_date' => $import_data->delivery
                 ];

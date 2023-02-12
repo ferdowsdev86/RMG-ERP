@@ -4254,13 +4254,13 @@
         bottom: 100%;
         color: #fff;
         display: block;
-        left: 0;
+        left: -65px;
         margin-bottom: 5px;
         opacity: 0;
         padding: 5px;
         pointer-events: none;
         position: absolute;
-        width: 100%;
+        width: 250px;
         transform: translateY(10px);
         transition: all 0.25s ease-out;
         -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);

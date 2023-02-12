@@ -45,6 +45,9 @@ class ReportBuilderController extends Controller
         $oracleDB = oracle_db();
         $data['oracle_files']  = $oracleDB->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
         $data['banks'] = $oracleDB->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
+        $data['buyers'] = buyer_by_id();
+        $data['suppliers'] = supplier_by_id();
+
         // dd(collect($oracleDB->table('v_fno_bnk')->pluck('bnk','fno'))->all());
         // dd(DB::connection("oracle_radio")->select(DB::raw("SELECT a.*,b.color_name,a.qty FROM ORDER_COLOR a,color_info b
         // where a.auto_code=b.auto_code and a.color_code=B.COLOR_CODE")));
@@ -216,6 +219,19 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             }elseif ($input['report_type'] == 'import_vat_return') {
                 $data = $this->import_vat_return_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            }elseif ($input['report_type'] == 'import_monitoring') {
+                $data = $this->import_monitoring_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
@@ -1165,6 +1181,118 @@ class ReportBuilderController extends Controller
 
     }
 
+    public function import_monitoring_report($input)
+    {
+
+        // $from_date = $to_date = '';
+        // if(isset($input['from_date']) && !empty($input['from_date']))
+        // {
+        //     $from_date = $input['from_date'];
+        // }
+        // if(isset($input['to_date']) && !empty($input['to_date']))
+        // {
+        //     $to_date = $input['to_date'];
+        // }
+        $btb_master = DB::table('mbmcomm.btb_master as btb')
+        ->leftJoin('bank as bnk','btb.bank_id','bnk.id')
+        ->leftJoin('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
+        ->leftJoin('cm_file as f','btb.file_id','f.id')
+        ->when(isset($input['file_no']) && !empty($input['file_no']),function($q) use ($input){
+            $q->whereIn('btb.file_id',$input['file_no']);
+        })
+        ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
+            $q->whereIn('btb.bank_id',$input['bank']);
+        })
+        ->when(isset($input['erp_suppliers']) && !empty($input['erp_suppliers']),function($q) use ($input){
+            $q->whereIn('btb.mr_supplier_id',$input['erp_suppliers']);
+        })
+        ->when(isset($input['ilc_id']) && !empty($input['ilc_id']),function($q) use ($input){
+            $q->whereIn('btb.id',$input['ilc_id']);
+        })
+        ->select('btb.id','f.file_no','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value',
+        'sup.sup_name as supplier_name','bnk.short_code as bank',
+        DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
+        WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
+        DB::raw("(SELECT b.b_shortname FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id WHERE s.file_no_id = btb.file_id LIMIT 1) as buyer"),
+        DB::raw("(SELECT s.mr_buyer_b_id FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id WHERE s.file_no_id = btb.file_id LIMIT 1) as buyer_id")
+        )
+        ->orderBy('btb.id','asc')
+        ->get();
+
+        $imports = DB::table('mbmcomm.import_master as im')
+        ->leftJoin('mbmcomm.cm_bank_acceptance_imp as acc','im.id','acc.cm_imp_data_entry_id')
+        ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
+        ->leftJoin('bank as bnk','btb.bank_id','bnk.id')
+        ->leftJoin('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
+        ->leftJoin('cm_file as f','btb.file_id','f.id')
+        ->leftJoin('mbmcomm.setup_shipping_mode as sm','im.ship_mode_id','sm.id')
+        ->leftJoin('mbmcomm.bill_of_entries as be','im.id','be.import_master_id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name as sc','im.ship_company_id','sc.id')
+        ->select('f.file_no','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','im.btb_master_id','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value','acc.acceptance_date',
+        'sm.shipping_mode_name as ship_mode','sup.sup_name as supplier_name','im.inv_no as invoice_no','im.inv_date as invoice_date',
+        'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','sc.ship_company_name as company','be.entry_no as ben',
+        'be.entry_date as bed','be.hs_code','im.assessment as assesment_date','bnk.short_code as bank',
+        DB::raw("CASE WHEN acc.acceptance_date THEN im.pkg_value ELSE 0 END AS accpt_value"),
+        DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
+        WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
+        DB::raw("(SELECT b.b_shortname FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id WHERE s.file_no_id = btb.file_id LIMIT 1) as buyer"))
+        ->whereNotNull('im.assessment')
+        ->when(isset($input['file_no']) && !empty($input['file_no']),function($q) use ($input){
+            $q->whereIn('btb.file_id',$input['file_no']);
+        })
+        ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
+            $q->whereIn('btb.bank_id',$input['bank']);
+        })
+        ->when(isset($input['erp_suppliers']) && !empty($input['erp_suppliers']),function($q) use ($input){
+            $q->whereIn('btb.mr_supplier_id',$input['erp_suppliers']);
+        })
+        ->when(isset($input['ilc_id']) && !empty($input['ilc_id']),function($q) use ($input){
+            $q->whereIn('btb.id',$input['ilc_id']);
+        })
+        ->orderBy('im.id')
+        ->get();
+
+        $imports = collect($imports)->groupBy('btb_master_id')->map(function($q){
+            return (object)[
+                'consignment_value'  => number_format(collect($q)->sum('value'),2,'.',''),
+                'fabric_qty'  => collect($q)->sum('fabric_qty'),
+                'acceptance_value'  => number_format(collect($q)->sum('accpt_value'),2,'.',''),
+                'consignments' => $q,
+                'rowspan' => collect($q)->count()
+            ];
+        });
+        $btb_master = collect($btb_master)->map(function($q) use ($imports){
+            $import = isset($imports[$q->id]) ? $imports[$q->id] : [];
+            if(collect($import)->count() > 0)
+            {
+                
+                $q->consignment_value = $import->consignment_value;
+                $q->fabric_qty = $import->fabric_qty;
+                $q->acceptance_value = $import->acceptance_value;
+                $q->consignments = $import->consignments;
+                $q->rowspan = $import->rowspan;
+            }else{
+                $q->consignment_value = 0;
+                $q->fabric_qty = 0;
+                $q->acceptance_value = 0;
+                $q->consignments = [];
+                $q->rowspan = 0;
+            }
+            return $q;
+        });
+        
+        if(isset($input['erp_buyers']) && !empty($input['erp_buyers'])){
+            $btb_master = collect($btb_master)->whereIn('buyer_id',$input['erp_buyers']);
+        }
+
+        if(isset($input['item']) && !empty($input['item'])){
+            $btb_master = collect($btb_master)->where('item',$input['item']);
+        }
+
+        return  $btb_master;
+
+    }
+
     public function fund_position_summary($input)
     {
         $oracleDB = oracle_db();
@@ -1318,7 +1446,7 @@ class ReportBuilderController extends Controller
             $file->net_position = (int) round($net_position/1000);
 
             // dd($file);
-            if(isset($input['unit'])){ // 1 1 1
+            if(isset($input['unit'])){
                 if(collect($input['unit'])->contains($file->unit_name))
                 {
                     $elcFiles[] = $file;

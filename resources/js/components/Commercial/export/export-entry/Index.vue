@@ -1931,7 +1931,7 @@
                                     <small class="text-danger">You can only upload
                                         <strong style="font-size: 10px">docx, doc, pdf, xlsx, csv, jpeg,
                                             jpg or png</strong>
-                                        type file and size must <= 5 MB.</small>
+                                        type file and size must &lt;= 5 MB.</small>
                                             <small v-if="errors.file_type"
                                                 class="text-danger">{{ errors.file_type[0] }}</small>
                                 </div>
@@ -2333,7 +2333,6 @@ export default {
 
     created() {
         this.tableData = this.attributes.export;
-        console.log(this.tableData);
         this.banks = this.attributes.banks;
         this.units = this.attributes.units;
         this.hs_codes = this.attributes.hs_codes;
@@ -2693,7 +2692,7 @@ export default {
                 )
                 .then((response) => {
                     if (response.data.lc_list.length) {
-                        this.fields.invoice_no = response.data.invoice_no;
+                        // this.fields.invoice_no = response.data.invoice_no;
                         this.fields.invoice_date = response.data.invoice_date;
                         this.fields.exp_date = response.data.exp_date;
                         this.lc_list = response.data.lc_list;
@@ -2798,7 +2797,7 @@ export default {
                 )
                 .then((response) => {
                     if (response.data.lc_list.length) {
-                        this.fields.invoice_no = response.data.invoice_no;
+                        // this.fields.invoice_no = response.data.invoice_no;
                         this.fields.invoice_date = response.data.invoice_date;
                         this.fields.exp_date = response.data.exp_date;
                         this.lc_list = response.data.lc_list;
@@ -3130,6 +3129,7 @@ export default {
         },
         showPOList(lc) {
             this.searchValue = "";
+            this.fields.invoice_no = lc.invoice_no;
             this.fields.elc_id = lc.elc_id;
             this.fields.elc_no = lc.elc_no;
             this.fields.elc_date = lc.elc_date;

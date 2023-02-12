@@ -2638,8 +2638,10 @@
                     </div>
                 </div>
             </div>
+            <!-- End :: DAD Transaction Report -->
 
-            <!-- End :: Certificate Of Origin Report -->
+           
+
             <!-- Start :: B255E -->
             <div v-else-if="fields.report_type === 'B255E'">
                 <B255E-report

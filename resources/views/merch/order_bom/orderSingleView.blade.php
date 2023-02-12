@@ -657,7 +657,7 @@
                                                         <th>Consumption</th>
                                                         <th>Extra (%)</th>
                                                         <th>Total Consumption</th>
-                                                        <th>Germent Qty</th>
+                                                        <th>Garments Qty</th>
                                                         <th>Required Qty</th>
                                                     </tr>
                                                 </thead>

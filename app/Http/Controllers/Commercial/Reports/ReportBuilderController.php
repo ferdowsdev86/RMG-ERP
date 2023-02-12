@@ -1048,7 +1048,7 @@ class ReportBuilderController extends Controller
                     'goods_unshift_date' => $import_data->goods_unstaff_date,
                     'age' => $age,
                     'noting' => $import_data->noting,
-                    'assesment' => $import_data->assesment,
+                    'assesment' => $import_data->assessment,
                     'examine' => $import_data->examine,
                     'delivery_date' => $import_data->delivery
                 ];
@@ -1107,7 +1107,7 @@ class ReportBuilderController extends Controller
                     'goods_unshift_date' => $import_data->goods_unstaff_date,
                     'age' => $age,
                     'noting' => $import_data->noting,
-                    'assesment' => $import_data->assesment,
+                    'assesment' => $import_data->assessment,
                     'examine' => $import_data->examine,
                     'delivery_date' => $import_data->delivery
                 ];
@@ -1236,7 +1236,6 @@ class ReportBuilderController extends Controller
         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
         WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
         DB::raw("(SELECT b.b_shortname FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id WHERE s.file_no_id = btb.file_id LIMIT 1) as buyer"))
-        ->whereNotNull('im.assessment')
         ->when(isset($input['file_no']) && !empty($input['file_no']),function($q) use ($input){
             $q->whereIn('btb.file_id',$input['file_no']);
         })
@@ -1265,7 +1264,7 @@ class ReportBuilderController extends Controller
             $import = isset($imports[$q->id]) ? $imports[$q->id] : [];
             if(collect($import)->count() > 0)
             {
-                
+
                 $q->consignment_value = $import->consignment_value;
                 $q->fabric_qty = $import->fabric_qty;
                 $q->acceptance_value = $import->acceptance_value;
@@ -1280,7 +1279,7 @@ class ReportBuilderController extends Controller
             }
             return $q;
         });
-        
+
         if(isset($input['erp_buyers']) && !empty($input['erp_buyers'])){
             $btb_master = collect($btb_master)->whereIn('buyer_id',$input['erp_buyers']);
         }

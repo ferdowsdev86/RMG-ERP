@@ -44589,14 +44589,17 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       machines: [],
       operations: [],
       designations: [],
+      proposedDesignations: [],
       employees: [],
       hr_units: [],
       viewData: {},
       loader: false,
+      loader2: false,
       fields: {
         employee_id: '',
         hr_unit_short_name: '',
         designation: '',
+        new_emp_designation_id: '',
         hr_section_name: '',
         hr_subsec_name: '',
         employee_type: false,
@@ -44607,10 +44610,12 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         noop: '',
         line_no: '',
         present_salary: '',
+        new_employee_salary: '',
         proposed_increment: '',
         proposed_grade_id: '',
         proposed_gross_salary: '',
         average_efficiency: '',
+        total_earn_point: '',
         skills: [{
           machine_id: '',
           operation_id: '',
@@ -44626,6 +44631,10 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
           remarks: ''
         }]
       },
+      getPointData: {
+        skills: '',
+        employee_type: ''
+      },
       errors: {}
     };
   },
@@ -44636,7 +44645,10 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
     this.machines = this.attributes.machines;
     this.operations = this.attributes.operations;
     this.designations = this.attributes.hr_designation;
+    this.proposedDesignations = this.attributes.hr_designation;
     this.hr_units = this.attributes.hr_units;
+    this.point = this.attributes.point; //console.log(this.point);
+
     this.getData();
   },
   computed: {},
@@ -44734,6 +44746,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         employee_id: '',
         hr_unit_short_name: '',
         designation: '',
+        new_emp_designation_id: '',
         hr_section_name: '',
         hr_subsec_name: '',
         employee_type: false,
@@ -44744,10 +44757,12 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         noop: '',
         line_no: '',
         present_salary: '',
+        new_employee_salary: '',
         proposed_increment: '',
         proposed_grade_id: '',
         proposed_gross_salary: '',
         average_efficiency: '',
+        total_earn_point: '',
         skills: [{
           machine_id: '',
           operation_id: '',
@@ -44763,7 +44778,10 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
           remarks: ''
         }]
       };
-      this.modalType = 'Add';
+      this.getPointData = {
+        skills: '',
+        employee_type: ''
+      }, this.modalType = 'Add';
       this.entryModal = true;
       this.modalTitle = '';
       this.errors = {};
@@ -44788,6 +44806,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
     removeRow: function removeRow(index) {
       if (this.fields.skills.length > 1) {
         this.fields.skills.splice(index, 1);
+        this.calculateTotalAvgCycle();
       }
     },
     calculateAvgCycleTime: function calculateAvgCycleTime(skill) {
@@ -44798,20 +44817,65 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       var cycle5 = skill.cycle5 ? parseInt(skill.cycle5) : 0;
       skill.average_cycle = parseInt((cycle1 + cycle2 + cycle3 + cycle4 + cycle5) / 5);
       this.calculateEfficiencyLevel(skill);
-      this.calculateTotalAvgCycle();
     },
     calculateEfficiencyLevel: function calculateEfficiencyLevel(skill) {
       var smv = skill.assemble ? parseFloat(skill.assemble) : 0;
       var average_cycle = skill.average_cycle ? parseInt(skill.average_cycle) : 0;
       skill.efficiency_level = average_cycle > 0 ? parseInt(smv * 60 / average_cycle * 100) : 0;
+      this.getPointData.skills = skill;
+      this.getPointData.employee_type = this.fields.employee_type;
+      var resultArray = Object.values(this.point).filter(function (item) {
+        if (item.op_id == skill.operation_id && item.from_avg <= skill.efficiency_level && item.to_avg >= skill.efficiency_level) {
+          return item;
+        }
+      });
+
+      if (this.fields.employee_type == false) {
+        skill.earn_point = resultArray[0] ? resultArray[0].existing_operator_score : 0;
+      }
+
+      if (this.fields.employee_type == true) {
+        skill.earn_point = resultArray[0] ? resultArray[0].new_operator_score : 0;
+      }
+
       this.calculateTotalAvgCycle();
     },
     calculateTotalAvgCycle: function calculateTotalAvgCycle() {
+      var _this4 = this;
+
       var average_efficiency = 0;
+      var total_earn_point = 0;
       Object.values(this.fields.skills).forEach(function (skill) {
         average_efficiency += skill.efficiency_level ? parseInt(skill.efficiency_level) : 0;
+        total_earn_point += skill.earn_point ? parseInt(skill.earn_point) : 0;
       });
       this.fields.average_efficiency = parseInt(average_efficiency / parseInt(this.fields.skills.length));
+      this.fields.total_earn_point = parseInt(total_earn_point);
+
+      if (total_earn_point > 50) {
+        axios.post("/skill-matrix/get-final-result", this.fields).then(function (res) {
+          if (res.data.type === 'success') {
+            _this4.proposedDesignations = res.data.designation;
+
+            if (_this4.fields.employee_type == false) {
+              _this4.fields.proposed_grade_id = null;
+              _this4.fields.proposed_gross_salary = res.data.salary;
+            }
+
+            if (_this4.fields.employee_type == true) {
+              _this4.fields.proposed_grade_id = null;
+              _this4.fields.new_employee_salary = res.data.salary;
+            }
+          }
+        })["catch"](function (err) {
+          console.log(err);
+        });
+      } else {
+        this.fields.proposed_grade_id = null;
+        this.proposedDesignations = this.attributes.hr_designation;
+        this.fields.proposed_gross_salary = 0;
+        this.fields.new_employee_salary = 0;
+      }
     },
     total_machine: function total_machine() {
       var machine_id = [];
@@ -44826,7 +44890,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
 
       this.fields.noom = noom.length;
     },
-    total_operation: function total_operation() {
+    total_operation: function total_operation(data) {
       var operation_id = [];
       var skills = this.fields.skills;
       Object.values(this.fields.skills).forEach(function (skill) {
@@ -44838,13 +44902,14 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       var noop = _toConsumableArray(new Set(operation_id));
 
       this.fields.noop = noop.length;
+      this.calculateEfficiencyLevel(data);
     },
     calculateGrossSalary: function calculateGrossSalary() {
       var gross_salary = (this.fields.present_salary ? parseFloat(this.fields.present_salary) : 0) + (this.fields.proposed_increment ? parseFloat(this.fields.proposed_increment) : 0);
       this.fields.proposed_gross_salary = parseFloat(gross_salary);
     },
     save: function save() {
-      var _this4 = this;
+      var _this5 = this;
 
       if (this.fields.skills.length > 0) {
         if (!this.fields.employee_id) {
@@ -44863,13 +44928,13 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
           axios.post("/skill-matrix", this.fields).then(function (res) {
             if (res.data.type === 'success') {
               $.notify(res.data.message, res.data.type);
-              _this4.entryModal = false;
-              _this4.employees = [];
-              _this4.fields.employee_type = false;
+              _this5.entryModal = false;
+              _this5.employees = [];
+              _this5.fields.employee_type = false;
 
-              _this4.getData();
+              _this5.getData();
             } else {
-              _this4.errors = res.data.errors;
+              _this5.errors = res.data.errors;
             }
           })["catch"](function (err) {
             console.log(err);
@@ -44880,7 +44945,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       }
     },
     edit: function edit(item, index) {
-      var _this5 = this;
+      var _this6 = this;
 
       this.errors = {};
       this.editIndex = index;
@@ -44891,6 +44956,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         employee_id: '',
         hr_unit_short_name: '',
         designation: '',
+        new_emp_designation_id: '',
         hr_section_name: '',
         hr_subsec_name: '',
         doj: '',
@@ -44900,10 +44966,12 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         noop: '',
         line_no: '',
         present_salary: '',
+        new_employee_salary: '',
         proposed_increment: '',
         proposed_grade_id: '',
         proposed_gross_salary: '',
         average_efficiency: '',
+        total_earn_point: '',
         employee_type: false,
         skills: []
       };
@@ -44913,34 +44981,38 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
           if (response.data.type == 'success') {
             var master = response.data.master;
             var details = response.data.details;
-            _this5.fields.id = master.id;
-            _this5.fields.as_name = master.as_name;
-            _this5.fields.contact = master.contact;
-            _this5.fields.employee_id = master.employee_id;
-            _this5.fields.designation = master.hr_designation_name;
-            _this5.fields.doj = master.as_doj;
-            _this5.fields.last_update_date = master.last_update_date;
-            _this5.fields.noom = master.noom;
-            _this5.fields.noop = master.noop;
-            _this5.fields.line_no = master.line_no;
-            _this5.fields.average_efficiency = master.average_efficiency;
+            _this6.fields.id = master.id;
+            _this6.fields.as_name = master.as_name;
+            _this6.fields.contact = master.contact;
+            _this6.fields.employee_id = master.employee_id;
+            _this6.fields.designation = master.hr_designation_name;
+            _this6.fields.new_emp_designation_id = master.new_emp_designation_id;
+            _this6.fields.new_employee_salary = master.new_employee_salary;
+            _this6.fields.doj = master.as_doj;
+            _this6.fields.last_update_date = master.last_update_date;
+            _this6.fields.noom = master.noom;
+            _this6.fields.noop = master.noop;
+            _this6.fields.line_no = master.line_no;
+            _this6.fields.average_efficiency = master.average_efficiency;
+            _this6.fields.total_earn_point = master.total_earn_point;
 
-            if (_this5.fields.employee_id) {
-              _this5.fields.total_experience = master.emp_adv_info_work_exp;
-              _this5.fields.present_salary = master.ben_current_salary;
-              _this5.fields.proposed_increment = master.proposed_increment;
-              _this5.fields.proposed_grade_id = master.proposed_grade_id;
-              _this5.fields.proposed_gross_salary = master.proposed_gross_salary;
+            if (_this6.fields.employee_id) {
+              _this6.fields.total_experience = master.emp_adv_info_work_exp;
+              _this6.fields.present_salary = master.ben_current_salary;
+              _this6.fields.proposed_increment = master.proposed_increment;
+              _this6.fields.proposed_grade_id = master.proposed_grade_id;
+              _this6.fields.proposed_gross_salary = master.proposed_gross_salary;
             } else {
-              _this5.fields.employee_type = true;
-              _this5.fields.hr_section_name = master.hr_section_name;
-              _this5.fields.hr_subsec_name = master.hr_subsec_name;
+              _this6.fields.employee_type = true;
+              _this6.fields.hr_section_name = master.hr_section_name;
+              _this6.fields.hr_subsec_name = master.hr_subsec_name;
             }
 
-            _this5.fields.skills = details;
-            _this5.modalType = 'Edit';
-            _this5.entryModal = true;
-            _this5.modalTitle = "Edit ".concat(_this5.fields.as_name, " Skill Matrix");
+            _this6.fields.skills = details; //this.calculateTotalAvgCycle();
+
+            _this6.modalType = 'Edit';
+            _this6.entryModal = true;
+            _this6.modalTitle = "Edit ".concat(_this6.fields.as_name, " Skill Matrix");
           } else {
             $.notify(response.data.message, response.data.type);
           }
@@ -44950,7 +45022,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       }
     },
     update: function update() {
-      var _this6 = this;
+      var _this7 = this;
 
       if (this.fields.skills.length > 0) {
         if (!this.fields.last_update_date) {
@@ -44964,12 +45036,12 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         } else {
           axios.put("/skill-matrix/" + this.fields.id, this.fields).then(function (res) {
             if (res.data.type == 'success') {
-              _this6.getData();
+              _this7.getData();
 
-              _this6.entryModal = false;
-              _this6.fields.employee_type = false;
+              _this7.entryModal = false;
+              _this7.fields.employee_type = false;
             } else {
-              _this6.errors = res.data.errors;
+              _this7.errors = res.data.errors;
             }
 
             $.notify(res.data.message, res.data.type);
@@ -44982,14 +45054,14 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       }
     },
     view: function view(item) {
-      var _this7 = this;
+      var _this8 = this;
 
       this.viewData = {};
 
       try {
         axios.get("/skill-matrix/".concat(item.id)).then(function (response) {
-          _this7.viewData = response.data;
-          _this7.viewModal = true;
+          _this8.viewData = response.data;
+          _this8.viewModal = true;
         });
       } catch (e) {
         console.log(e);
@@ -44997,6 +45069,8 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
     },
     toggleCheckbox: function toggleCheckbox() {
       this.fields.employee_type = !this.fields.employee_type;
+      this.proposedDesignations = this.attributes.hr_designation;
+      this.calculateTotalAvgCycle();
     },
     closeModal: function closeModal() {
       this.entryModal = false;
@@ -196889,40 +196963,7 @@ var render = function render() {
     }
   }, [_vm._v("Unit")]), _vm._v(" "), _vm.errors.hr_unit_short_name ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.hr_unit_short_name[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.designation,
-      expression: "fields.designation"
-    }],
-    staticClass: "form-control bg-white",
-    attrs: {
-      type: "text",
-      id: "designation",
-      readonly: ""
-    },
-    domProps: {
-      value: _vm.fields.designation
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.fields, "designation", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "designation"
-    }
-  }, [_vm._v("Designation")]), _vm._v(" "), _vm.errors.designation ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.designation[0]))]) : _vm._e()])]), _vm._v(" "), this.fields.employee_type ? _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.hr_unit_short_name[0]))]) : _vm._e()])]), _vm._v(" "), this.fields.employee_type ? _c("div", {
     staticClass: "col-md-2 p-1"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -196988,7 +197029,69 @@ var render = function render() {
     }
   }, [_vm._v("Sub Section")]), _vm._v(" "), _vm.errors.hr_subsec_name ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.hr_subsec_name[0]))]) : _vm._e()])]) : _vm._e(), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.hr_subsec_name[0]))]) : _vm._e()])]) : _vm._e(), _vm._v(" "), this.fields.employee_type ? _c("div", {
+    staticClass: "col-md-2 p-1"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.proposedDesignations,
+      label: "hr_designation_name",
+      reduce: function reduce(designation) {
+        return designation.hr_designation_id;
+      },
+      id: "new_emp_designation_id",
+      placeholder: "Type to search grade ..."
+    },
+    model: {
+      value: _vm.fields.new_emp_designation_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "new_emp_designation_id", $$v);
+      },
+      expression: "fields.new_emp_designation_id"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                            Type to search grade ...\n                                            ")])], 2), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "new_emp_designation_id"
+    }
+  }, [_vm._v("Designation")]), _vm._v(" "), _vm.errors.new_emp_designation_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.new_emp_designation_id[0]))]) : _vm._e()], 1)]) : _vm._e(), _vm._v(" "), !this.fields.employee_type ? _c("div", {
+    staticClass: "col-md-2 p-1"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.designation,
+      expression: "fields.designation"
+    }],
+    staticClass: "form-control bg-white",
+    attrs: {
+      type: "text",
+      id: "designation",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.designation
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "designation", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "designation"
+    }
+  }, [_vm._v("Designation")]), _vm._v(" "), _vm.errors.designation ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.designation[0]))]) : _vm._e()])]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 p-1"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -197217,7 +197320,40 @@ var render = function render() {
     }
   }, [_vm._v("Present Salary")]), _vm._v(" "), _vm.errors.present_salary ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.present_salary[0]))]) : _vm._e()])]) : _vm._e(), _vm._v(" "), !this.fields.employee_type ? _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.present_salary[0]))]) : _vm._e()])]) : _vm._e(), _vm._v(" "), this.fields.employee_type ? _c("div", {
+    staticClass: "col-md-2 p-1"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.new_employee_salary,
+      expression: "fields.new_employee_salary"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "new_employee_salary",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.new_employee_salary
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "new_employee_salary", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "present_salary"
+    }
+  }, [_vm._v("Salary")]), _vm._v(" "), _vm.errors.new_employee_salary ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.new_employee_salary[0]))]) : _vm._e()])]) : _vm._e(), _vm._v(" "), !this.fields.employee_type ? _c("div", {
     staticClass: "col-md-2 p-1"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -197256,7 +197392,7 @@ var render = function render() {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
-      options: _vm.designations,
+      options: _vm.proposedDesignations,
       label: "hr_designation_name",
       reduce: function reduce(designation) {
         return designation.hr_designation_id;
@@ -197290,7 +197426,7 @@ var render = function render() {
       value: _vm.fields.proposed_gross_salary,
       expression: "fields.proposed_gross_salary"
     }],
-    staticClass: "form-control bg-white",
+    staticClass: "form-control",
     attrs: {
       type: "text",
       id: "proposed_gross_salary",
@@ -197312,11 +197448,13 @@ var render = function render() {
     }
   }, [_vm._v("Proposed Gross Salary")]), _vm._v(" "), _vm.errors.proposed_gross_salary ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.proposed_gross_salary[0]))]) : _vm._e()])]) : _vm._e()]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.proposed_gross_salary[0]))]) : _vm._e()])]) : _vm._e()]), _vm._v(" "), _vm.loader2 ? _c("div", {
+    staticClass: "row"
+  }, [_vm._m(5)]) : _c("div", {
     staticClass: "row"
   }, [_c("table", {
     staticClass: "table table-bordered"
-  }, [_c("tbody", [_vm._m(5), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm._l(_vm.fields.skills, function (skill, i) {
+  }, [_c("tbody", [_vm._m(6), _vm._v(" "), _vm._m(7), _vm._v(" "), _vm._l(_vm.fields.skills, function (skill, i) {
     return _c("tr", {
       directives: [{
         name: "show",
@@ -197371,7 +197509,7 @@ var render = function render() {
       },
       on: {
         input: function input($event) {
-          return _vm.total_operation();
+          return _vm.total_operation(skill);
         }
       },
       model: {
@@ -197399,14 +197537,13 @@ var render = function render() {
         value: skill.assemble
       },
       on: {
-        keyup: function keyup($event) {
-          return _vm.calculateEfficiencyLevel(skill);
-        },
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
 
           _vm.$set(skill, "assemble", $event.target.value);
-        }
+        }, function ($event) {
+          return _vm.calculateEfficiencyLevel(skill);
+        }]
       }
     })]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -197426,14 +197563,13 @@ var render = function render() {
         value: skill.cycle1
       },
       on: {
-        keyup: function keyup($event) {
-          return _vm.calculateAvgCycleTime(skill);
-        },
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
 
           _vm.$set(skill, "cycle1", $event.target.value);
-        }
+        }, function ($event) {
+          return _vm.calculateAvgCycleTime(skill);
+        }]
       }
     })]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -197453,14 +197589,13 @@ var render = function render() {
         value: skill.cycle2
       },
       on: {
-        keyup: function keyup($event) {
-          return _vm.calculateAvgCycleTime(skill);
-        },
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
 
           _vm.$set(skill, "cycle2", $event.target.value);
-        }
+        }, function ($event) {
+          return _vm.calculateAvgCycleTime(skill);
+        }]
       }
     })]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -197480,14 +197615,13 @@ var render = function render() {
         value: skill.cycle3
       },
       on: {
-        keyup: function keyup($event) {
-          return _vm.calculateAvgCycleTime(skill);
-        },
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
 
           _vm.$set(skill, "cycle3", $event.target.value);
-        }
+        }, function ($event) {
+          return _vm.calculateAvgCycleTime(skill);
+        }]
       }
     })]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -197507,14 +197641,13 @@ var render = function render() {
         value: skill.cycle4
       },
       on: {
-        keyup: function keyup($event) {
-          return _vm.calculateAvgCycleTime(skill);
-        },
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
 
           _vm.$set(skill, "cycle4", $event.target.value);
-        }
+        }, function ($event) {
+          return _vm.calculateAvgCycleTime(skill);
+        }]
       }
     })]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -197534,14 +197667,13 @@ var render = function render() {
         value: skill.cycle5
       },
       on: {
-        keyup: function keyup($event) {
-          return _vm.calculateAvgCycleTime(skill);
-        },
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
 
           _vm.$set(skill, "cycle5", $event.target.value);
-        }
+        }, function ($event) {
+          return _vm.calculateAvgCycleTime(skill);
+        }]
       }
     })]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -197556,10 +197688,11 @@ var render = function render() {
         value: skill.earn_point,
         expression: "skill.earn_point"
       }],
-      staticClass: "form-control",
+      staticClass: "form-control text-center",
       attrs: {
         type: "text",
-        id: "earn_point_".concat(i)
+        id: "earn_point_".concat(i),
+        readonly: ""
       },
       domProps: {
         value: skill.earn_point
@@ -197649,8 +197782,10 @@ var render = function render() {
   }, [_vm._v("Average")]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }, [_vm._v(_vm._s(_vm.fields.average_efficiency) + "%")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center"
+  }, [_vm._v(_vm._s(_vm.fields.total_earn_point))]), _vm._v(" "), _c("td", {
     attrs: {
-      colspan: "3"
+      colspan: "2"
     }
   })]), _vm._v(" "), _c("tr", {
     directives: [{
@@ -197822,6 +197957,49 @@ var staticRenderFns = [function () {
       "aria-hidden": "true"
     }
   }, [_vm._v("×")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body pt-5"
+  }, [_c("div", {
+    staticClass: "pageload report-section-fixed"
+  }, [_c("div", {
+    staticClass: "animationLoading"
+  }, [_c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  })])])])])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -198013,7 +198191,7 @@ var render = function render() {
     attrs: {
       width: "100%"
     }
-  }, [_c("tbody", [_c("tr", [_c("td", [_c("b", [_vm._v("Name: ")]), _vm._v(_vm._s(_vm.item.as_name))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Last Update: ")]), _vm._v(_vm._s(_vm.item.last_update_date))])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("ID: ")]), _vm._v(_vm._s(_vm.item.employee_id))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Designation: ")]), _vm._v(_vm._s(_vm.item.hr_designation_name))])]), _vm._v(" "), !_vm.item.employee_id ? _c("tr", [_c("td", [_c("b", [_vm._v("Section: ")]), _vm._v(_vm._s(_vm.item.hr_section_name))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Sub Section: ")]), _vm._v(_vm._s(_vm.item.hr_subsec_name))])]) : _vm._e(), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("No. Of Operating M/C: ")]), _vm._v(_vm._s(_vm.item.noom))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("No. Of Operation: ")]), _vm._v(_vm._s(_vm.item.noop))])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("Joining Date: ")]), _vm._v(_vm._s(_vm.item.as_doj))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Line No.: ")]), _vm._v(_vm._s(_vm.item.line_no))])]), _vm._v(" "), _vm.item.employee_id ? _c("tr", [_c("td", [_c("b", [_vm._v("Present Salary: ")]), _vm._v(_vm._s(_vm.item.ben_current_salary))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Proposed Increment: ")]), _vm._v(_vm._s(_vm.item.proposed_increment))])]) : _vm._e(), _vm._v(" "), _vm.item.employee_id ? _c("tr", [_c("td", [_c("b", [_vm._v("Total Year Of Experience: ")]), _vm._v(_vm._s(_vm.item.emp_adv_info_work_exp))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Proposed Grade: ")]), _vm._v(_vm._s(_vm.item.proposed_designation))])]) : _vm._e(), _vm._v(" "), _vm.item.employee_id ? _c("tr", [_c("td", [_c("b", [_vm._v("Proposed Gross Salary: ")]), _vm._v(_vm._s(_vm.item.proposed_gross_salary))]), _vm._v(" "), _c("td")]) : _vm._e()])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  }, [_c("tbody", [_c("tr", [_c("td", [_c("b", [_vm._v("Name: ")]), _vm._v(_vm._s(_vm.item.as_name))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Last Update: ")]), _vm._v(_vm._s(_vm.item.last_update_date))])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("ID: ")]), _vm._v(_vm._s(_vm.item.employee_id))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Designation: ")]), _vm._v(_vm._s(_vm.item.hr_designation_name))])]), _vm._v(" "), !_vm.item.employee_id ? _c("tr", [_c("td", [_c("b", [_vm._v("Section: ")]), _vm._v(_vm._s(_vm.item.hr_section_name))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Sub Section: ")]), _vm._v(_vm._s(_vm.item.hr_subsec_name))])]) : _vm._e(), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("No. Of Operating M/C: ")]), _vm._v(_vm._s(_vm.item.noom))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("No. Of Operation: ")]), _vm._v(_vm._s(_vm.item.noop))])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("Joining Date: ")]), _vm._v(_vm._s(_vm.item.as_doj))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Line No.: ")]), _vm._v(_vm._s(_vm.item.line_no))])]), _vm._v(" "), _vm.item.employee_id ? _c("tr", [_c("td", [_c("b", [_vm._v("Present Salary: ")]), _vm._v(_vm._s(_vm.item.ben_current_salary))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Proposed Increment: ")]), _vm._v(_vm._s(_vm.item.proposed_increment))])]) : _vm._e(), _vm._v(" "), _vm.item.employee_id ? _c("tr", [_c("td", [_c("b", [_vm._v("Total Year Of Experience: ")]), _vm._v(_vm._s(_vm.item.emp_adv_info_work_exp))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Proposed Grade: ")]), _vm._v(_vm._s(_vm.item.proposed_designation))])]) : _vm._e(), _vm._v(" "), _vm.item.employee_id ? _c("tr", [_c("td", [_c("b", [_vm._v("Proposed Gross Salary: ")]), _vm._v(_vm._s(_vm.item.proposed_gross_salary))]), _vm._v(" "), _c("td")]) : _vm._e(), _vm._v(" "), !_vm.item.employee_id ? _c("tr", [_c("td", [_c("b", [_vm._v("Designation: ")]), _vm._v(_vm._s(_vm.item.new_designation))]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Salary: ")]), _vm._v(_vm._s(_vm.item.new_employee_salary))])]) : _vm._e()])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered",
     attrs: {
       width: "100%"
@@ -198081,10 +198259,10 @@ var render = function render() {
       "text-align": "center"
     }
   }, [_vm._v(_vm._s(_vm.item.average_efficiency) + "%")]), _vm._v(" "), _c("td", {
-    attrs: {
-      colspan: "2"
+    staticStyle: {
+      "text-align": "center"
     }
-  })])], 2)])])])])])]);
+  }, [_vm._v(_vm._s(_vm.item.total_earn_point))]), _vm._v(" "), _c("td")])], 2)])])])])])]);
 };
 
 var staticRenderFns = [function () {

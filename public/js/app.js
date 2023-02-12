@@ -127192,6 +127192,8 @@ var render = function render() {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Unit")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
+  }, [_vm._v("Buyer Contract")]), _vm._v(" "), _c("th", {
+    staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Order No")]), _vm._v(" "), _c("th", {
@@ -127312,6 +127314,8 @@ var render = function render() {
     })]), _vm._v(" "), _c("td", {
       staticClass: "text-left"
     }, [_vm._v(_vm._s(item.unit))]), _vm._v(" "), _c("td", {
+      staticClass: "text-left"
+    }, [_vm._v(_vm._s(item.buyer_contract ? item.buyer_contract : ""))]), _vm._v(" "), _c("td", {
       staticClass: "text-left"
     }, [_vm._v(_vm._s(item.style))]), _vm._v(" "), _c("td", {
       staticClass: "text-left"

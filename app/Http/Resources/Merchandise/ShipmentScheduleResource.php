@@ -51,6 +51,7 @@ class ShipmentScheduleResource extends JsonResource
             'ship_mode' => $this->ship_mode,
             'season_code' => $this->season_code,
             'inco_term' => $this->inco_term,
+            'buyer_contract' => $this->buyer_contract,
             'comments' => $this->comments,
             'request_status' => $this->request_status,
             'po_id' => $this->po_id,

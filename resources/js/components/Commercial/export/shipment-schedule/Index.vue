@@ -315,7 +315,7 @@
                                                     :value="item.po_id" @change='individualCheck()'>
                                             </td>
                                             <td class="text-left">{{ item.unit }}</td>
-                                            <td class="text-left">{{ item.buyer_contract?item.buyer_contract:'' }}</td>
+                                            <td class="text-left">{{ item.buyer_contract }}</td>
                                             <td class="text-left">{{ item.style }}</td>
                                             <td class="text-left">{{ item.order_no }}</td>
                                             <td class="text-center">{{ item.buyer }}</td>

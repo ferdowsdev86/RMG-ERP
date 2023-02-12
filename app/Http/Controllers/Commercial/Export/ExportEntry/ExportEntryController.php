@@ -263,10 +263,17 @@ class ExportEntryController extends Controller
                 'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', DB::raw('(IFNULL(po.po_qty,0) - IFNULL(po.export_qty,0)) AS po_qty'),
                 'byr.b_id as buyer_id', 'byr.b_name as buyer_name', 'sc.id as elc_id', 'sc.lc_contract_no as elc_no', 'sc.contract_issue_date as elc_date'
                 , 'ord.order_id', 'ord.order_code', 'b.bank_name', 'po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
-                'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','st.stl_no','m.clr_name'
+                'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','st.stl_no','m.clr_name','o.cm_sales_contract_amend_id'
             )
-            ->distinct()
+            ->orderBy('po.po_id')
+            ->orderByDesc('o.cm_sales_contract_amend_id')
             ->get();
+        if(collect($elc_po_list)->count() > 0)
+        {
+            $elc_po_list = collect($elc_po_list)->groupBy('po_id')->map(function($q){
+                return collect($q)->first();
+            });
+        }
 
         $exp_po_sizes = [];
         $po_ids = collect($export_po_list)->pluck('po_id')->all();
@@ -1402,13 +1409,19 @@ class ExportEntryController extends Controller
                     'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', DB::raw('(IFNULL(po.po_qty,0) - IFNULL(po.export_qty,0)) AS po_qty'),
                     'byr.b_id as buyer_id', 'byr.b_name as buyer_name', 'sc.id as elc_id', 'sc.lc_contract_no as elc_no', 'sc.contract_issue_date as elc_date'
                     , 'ord.order_id', 'ord.order_code', 'b.bank_name', 'bb.bank_name as buyer_bank_name', 'po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
-                    'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','st.stl_no','m.clr_name'
+                    'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','st.stl_no','m.clr_name','o.cm_sales_contract_amend_id'
                 )
-                ->distinct()
+                ->orderBy('po.po_id')
+                ->orderByDesc('o.cm_sales_contract_amend_id')
                 ->get();
 
             // dd(collect($file_data)->groupBy('order_id'));
-
+            if(collect($file_data)->count() > 0)
+            {
+                $file_data = collect($file_data)->groupBy('po_id')->map(function($q){
+                    return collect($q)->first();
+                });
+            }
             $data->invoice_no = date('ymHs') . rand(11, 99);
             $data->invoice_date = date('Y-m-d');
             $data->exp_date = date('Y-m-d');
@@ -1572,7 +1585,6 @@ class ExportEntryController extends Controller
     {
         $file_data = DB::table('mr_purchase_order as po')
             ->join('cm_sales_contract_order as o', 'po.mr_order_entry_order_id', '=', 'o.mr_order_entry_order_id')
-
             ->join('mr_order_entry as ord', 'po.mr_order_entry_order_id', '=', 'ord.order_id')
             ->join('mr_style as st', 'ord.mr_style_stl_id', '=', 'st.stl_id')
             ->leftJoin('mr_material_color as m','po.clr_id','=','m.clr_id')
@@ -1589,11 +1601,19 @@ class ExportEntryController extends Controller
                 'f.file_no','u.hr_unit_short_name as unit_name','po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', DB::raw('(IFNULL(po.po_qty,0) - IFNULL(po.export_qty,0)) AS po_qty'),
                 'byr.b_id as buyer_id', 'byr.b_name as buyer_name', 'sc.id as elc_id', 'sc.lc_contract_no as elc_no', 'sc.contract_issue_date as elc_date'
                 , 'ord.order_id', 'ord.order_code', 'b.bank_name', 'bb.bank_name as buyer_bank_name', 'po.carton_qty', 'po.carton_size', 'po.cbm',
-                 'po.gross_weight', 'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','st.stl_no','m.clr_name'
+                 'po.gross_weight', 'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','st.stl_no','m.clr_name','o.cm_sales_contract_amend_id'
             )
-            ->distinct()
+            ->orderBy('po.po_id')
+            ->orderByDesc('o.cm_sales_contract_amend_id')
             ->get();
-        // dd(collect($file_data)->groupBy('order_id'));
+        if(collect($file_data)->count() > 0)
+        {
+            $file_data = collect($file_data)->groupBy('po_id')->map(function($q){
+                return collect($q)->first();
+            });
+        }
+
+
         $data = new stdClass;
         $data->invoice_no = date('ymHs') . rand(11, 99);
         $data->invoice_date = date('Y-m-d');

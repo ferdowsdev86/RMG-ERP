@@ -127386,7 +127386,7 @@ var render = function render() {
       staticClass: "text-left"
     }, [_vm._v(_vm._s(item.unit))]), _vm._v(" "), _c("td", {
       staticClass: "text-left"
-    }, [_vm._v(_vm._s(item.buyer_contract ? item.buyer_contract : ""))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(item.buyer_contract))]), _vm._v(" "), _c("td", {
       staticClass: "text-left"
     }, [_vm._v(_vm._s(item.style))]), _vm._v(" "), _c("td", {
       staticClass: "text-left"

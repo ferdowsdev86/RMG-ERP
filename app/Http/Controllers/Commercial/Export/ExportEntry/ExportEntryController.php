@@ -447,7 +447,8 @@ class ExportEntryController extends Controller
                 $po->n_n_weight = $export_po_details ? $export_po_details->net_net_weight : ($p ? $p->net_net_weight : '');
                 $po->ffc_code = '';
                 $po->fob_date = $p->fob_date;
-                $po->upx = number_format($p->upx + ($p->additional_cost ?? 0),4,'.','');
+                $po->upx = $p->upx;
+                // $po->upx = number_format($p->upx + ($p->additional_cost ?? 0),4,'.','');
                 $po->upx_uom = 'Pcs';
                 $po->po_qty = number_format($p->po_qty, 2, '.', '');
                 $po->order_uom = 'Pcs';
@@ -1516,7 +1517,8 @@ class ExportEntryController extends Controller
                         $po->n_n_weight = $export_po_details ? $export_po_details->net_net_weight : ($p ? $p->net_net_weight : '');
                         $po->ffc_code = '';
                         $po->fob_date = $p->fob_date;
-                        $po->upx = number_format($p->upx + ($p->additional_cost ?? 0),4,'.','');
+                        $po->upx = $p->upx;
+                        // $po->upx = number_format($p->upx + ($p->additional_cost ?? 0),4,'.','');
                         $po->upx_uom = 'Pcs';
                         $po->po_qty = number_format($p->po_qty, 2, '.', '');
                         $po->order_uom = 'Pcs';
@@ -1709,7 +1711,8 @@ class ExportEntryController extends Controller
                     $po->n_n_weight = $export_po_details ? $export_po_details->net_net_weight : ($p ? $p->net_net_weight : '');
                     $po->ffc_code = '';
                     $po->fob_date = $p->fob_date;
-                    $po->upx = number_format($p->upx + ($p->additional_cost ?? 0),4,'.','');
+                    $po->upx = $p->upx;
+                    // $po->upx = number_format($p->upx + ($p->additional_cost ?? 0),4,'.','');
                     $po->upx_uom = 'Pcs';
                     $po->po_qty = number_format($p->po_qty, 2, '.', '');
                     $po->order_uom = 'Pcs';

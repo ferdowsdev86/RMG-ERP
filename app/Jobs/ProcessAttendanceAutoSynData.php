@@ -20,10 +20,16 @@ class ProcessAttendanceAutoSynData implements ShouldQueue
      */
     public $timeout=500;
     public $tries = 2;
-    public $rowData;
-    public function __construct($rowData)
+    public $att;
+    public $searchColumn;
+    public $unit;
+    public $addHour;
+    public function __construct($att, $searchColumn, $unit, $addHour)
     {
-        $this->rowData = $rowData;
+        $this->att = $att;
+        $this->searchColumn = $searchColumn;
+        $this->unit = $unit;
+        $this->addHour = $addHour;
     }
 
     /**
@@ -34,10 +40,20 @@ class ProcessAttendanceAutoSynData implements ShouldQueue
     public function handle(AttendacneSynRepository $attSyn)
     {
         try {
-            $attSyn->attAutoSynProcess($this->rowData);
+            $attSyn->autoAttDataProcess($this->att, $this->searchColumn, $this->unit, $this->addHour);
             return 'success';
         } catch (\Exception $e) {
             return 'error';
         }
     }
+
+    // public function handle(AttendacneSynRepository $attSyn)
+    // {
+    //     try {
+    //         $attSyn->attAutoSynProcess($this->rowData);
+    //         return 'success';
+    //     } catch (\Exception $e) {
+    //         return 'error';
+    //     }
+    // }
 }

@@ -83,7 +83,7 @@
 		                                    	<td> 
 		                                    		{{ fab.size }}
 		                                    		<br>
-		                                    		{{ fab.color.text }}
+		                                    		{{ fab.color !==null?fab.color.text:'' }}
 		                                    	</td>
 		                                    	<td> {{ fab.unit_consumption }} </td>
 		                                    	<td> {{ fab.unit_of_measurement !==null?fab.unit_of_measurement.measurement_name:'' }} </td>
@@ -135,7 +135,7 @@
 		                                    	<td> 
 		                                    		{{ trims.size }}
 		                                    		<br>
-		                                    		{{ trims.color.text }}
+		                                    		{{ trims.color !==null?trims.color.text:'' }}
 		                                    	</td>
 		                                    	<td> {{ trims.unit_consumption }} </td>
 		                                    	<td> {{ trims.unit_of_measurement !==null?trims.unit_of_measurement.measurement_name:'' }} </td>
@@ -374,14 +374,14 @@
 		                    			</div>
 		                    			<div class="col">
 		                    				<div class="form-group has-float-label">
-		                    					<v-select v-model="newItem.color" :options="data.getColor" label="text" placeholder="Choose..." >
+		                    					<v-select v-model="newItem.color" :options="data.getColor" label="text" placeholder="Choose..." id="item-color">
 			                                        <template slot="option.id" slot-scope="option">
 			                                          <div style="display: flex; align-items: baseline">
 			                                            <p>{{ option.text }}</p>
 			                                          </div>
 			                                        </template>
 			                                    </v-select>
-		                    					<label for="clr_id"> {{ categtoryType.category === '1'?'Color':'Shade' }}</label>
+		                    					<label for="item-color"> {{ categtoryType.category === '1'?'Color':'Shade' }}</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label" v-if="newItem.item_name === 'Zipper'">
 		                    					<input type="text" class="form-control" v-model="newItem.garment_size">
@@ -589,14 +589,14 @@
 		                    			</div>
 		                    			<div class="col">
 		                    				<div class="form-group has-float-label">
-		                    					<v-select v-model="upItem.color" :options="data.getColor" label="text" placeholder="Choose..." :disabled="upItem.booking_status=='0' ? false : true">
+		                    					<v-select v-model="upItem.color" :options="data.getColor" label="text" placeholder="Choose..." :disabled="upItem.booking_status=='0' ? false : true" id="update-item-color">
 			                                        <template slot="option.id" slot-scope="option">
 			                                          <div style="display: flex; align-items: baseline">
 			                                            <p>{{ option.text }}</p>
 			                                          </div>
 			                                        </template>
 			                                    </v-select>
-		                    					<label for="clr_id"> {{ categtoryType.category === '1'?'Color':'Shade' }}</label>
+		                    					<label for="update-item-color"> {{ categtoryType.category === '1'?'Color':'Shade' }}</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label" v-if="upItem.item_name === 'Zipper'">
 		                    					<input type="text" class="form-control" v-model="upItem.garment_size" :readonly="upItem.booking_status=='0' ? false : true">
@@ -1120,6 +1120,13 @@
 	        		flag = 1;
 	        	}
 
+	        	if(this.categtoryType.name === 'fabric' && this.newItem.depends_on === '0'){
+	        		if(this.newItem.color === null || typeof this.newItem.color.text === 'undefined'){
+	        			$("#item-color").notify('Please Choose Color!', 'error');
+	        			flag = 1;
+	        		}
+	        	}
+
 	        	if(flag === 0){
 	        		if(this.categtoryType.name === 'fabric'){
 	        			this.fields.fabric_bom.push(this.newItem);
@@ -1151,6 +1158,14 @@
 	        	if(this.upItem.garments_qty === '' || parseFloat(this.upItem.garments_qty) <= 0){
 	        		$("#update-garment-qty").notify('Garments Qty is grater than 0', 'error');
 	        		flag = 1;
+	        	}
+	        	console.log(this.categtoryType.name)
+	        	console.log(this.upItem)
+	        	if(this.categtoryType.name === 'fabric' && this.upItem.depends_on === '0'){
+	        		if(this.upItem.color === null || typeof this.upItem.color.text === 'undefined' || this.upItem.color.text === ''){
+	        			$("#update-item-color").notify('Please Choose Color!', 'error');
+	        			flag = 1;
+	        		}
 	        	}
 
 	        	if(flag === 0){

@@ -418,7 +418,7 @@ class OrderService
         $getPiInfo = $this->getPiInfo($id);
         $getBookInfo = $this->getBookingInfo($id);
         $getConsignInfo = $this->getConsignmentInfo($id);
-        dd($getBookInfo);
+        dd($getConsignInfo);
         $getOrderCosting = collect($getOrderCosting)->map(function ($q) use ($items,$getSupplier,$getUom,$getArticle,$getColor) {
             $supplier = [];
             if ($q->mr_supplier_sup_id != null) {
@@ -520,30 +520,30 @@ class OrderService
         return $data;
     }
 
-    public function getPiInfo($id)
-    {
-        $data["getPi"] = DB::table("cm_pi_details as b")
-            ->select('b.id', "b.mr_order_bom_costing_booking_id as bom_id","b.mr_cat_item_id","b.order_id","b.pi_qty","b.booking_id","b.pi_id")
-            ->where("b.order_id", $id)
-            ->orderBy("b.id", "desc")
-            ->get()
-            ->keyBy("bom_id");
+    // public function getPiInfo($id)
+    // {
+    //     $data["getPi"] = DB::table("cm_pi_details as b")
+    //         ->select('b.id', "b.mr_order_bom_costing_booking_id as bom_id","b.mr_cat_item_id","b.order_id","b.pi_qty","b.booking_id","b.pi_id")
+    //         ->where("b.order_id", $id)
+    //         ->orderBy("b.id", "desc")
+    //         ->get()
+    //         ->keyBy("bom_id");
 
-        $piDetailsId = collect($data["getPi"])->pluck('id');
+    //     $piDetailsId = collect($data["getPi"])->pluck('id');
 
-        $data["getPiDetails"] = DB::table("cm_pi_size_details as b")
-            ->select("b.cm_pi_details_id","b.garment_qty","b.po_id","b.clr_id","b.size_id","b.shade_id","b.tex_id","b.pi_unit_consumption", 'b.pi_price', 'b.pi_qty', 'b.pi_value', 'b.country_id', 'b.carton_type_id')
-            ->whereIn("b.cm_pi_details_id", $piDetailsId)
-            ->get()
-            ->keyBy("cm_pi_details_id");
+    //     $data["getPiDetails"] = DB::table("cm_pi_size_details as b")
+    //         ->select("b.cm_pi_details_id","b.garment_qty","b.po_id","b.clr_id","b.size_id","b.shade_id","b.tex_id","b.pi_unit_consumption", 'b.pi_price', 'b.pi_qty', 'b.pi_value', 'b.country_id', 'b.carton_type_id')
+    //         ->whereIn("b.cm_pi_details_id", $piDetailsId)
+    //         ->get()
+    //         ->keyBy("cm_pi_details_id");
 
-        $data["getPiZipper"] = DB::table("cm_pi_zipper_details as b")
-            ->select("b.cm_pi_details_id","b.qty as garment_qty","b.po_id","b.clr_id", 'b.tape_id', 'b.size_name',"b.size_length","b.pi_unit_consumption", 'b.pi_price', 'b.pi_qty', 'b.pi_value')
-            ->whereIn("b.cm_pi_details_id", $piDetailsId)
-            ->get()
-            ->keyBy("cm_pi_details_id");
-        return $data;
-    }
+    //     $data["getPiZipper"] = DB::table("cm_pi_zipper_details as b")
+    //         ->select("b.cm_pi_details_id","b.qty as garment_qty","b.po_id","b.clr_id", 'b.tape_id', 'b.size_name',"b.size_length","b.pi_unit_consumption", 'b.pi_price', 'b.pi_qty', 'b.pi_value')
+    //         ->whereIn("b.cm_pi_details_id", $piDetailsId)
+    //         ->get()
+    //         ->keyBy("cm_pi_details_id");
+    //     return $data;
+    // }
 
     public function getConsignmentInfo($id)
     {

@@ -2710,30 +2710,30 @@ class ChalanController extends Controller
             $import_master->lca_no = $btb_child ? $btb_child->lca_no : "";
             $import_master->last_ship_date = $btb_child ? date('d-M-y', strtotime($btb_child->last_ship_date)) : "";
             $import_master->pkg_value = number_format($import_master->pkg_value, 2, '.', ',');
-            if (!$import_child_pi->isEmpty()) {
-                $pi_details_id = collect($import_child_pi)->pluck('cm_pi_details_id')->unique()->all();
-                $ud_list = DB::table('mbmcomm.ud_child as uc')
-                    ->leftJoin('mbmcomm.ud_master as um', 'uc.ud_id', '=', 'um.id')
-                    ->leftJoin('mbmcomm.ud_amend as ua', 'uc.ud_amend_id', '=', 'ua.id')
-                    ->select('um.ud_no', DB::raw('DATE_FORMAT(um.ud_date,"%d-%b-%y") as ud_date'), 'ua.amend_no')
-                    ->where('uc.btb_master_id', $import_master->btb_master_id)
-                    ->whereIn('uc.pi_details_id', $pi_details_id)
-                    ->orderBy('um.ud_date', 'asc')
-                    ->get();
-                if (!$ud_list->isEmpty()) {
-                    $import_master->ud_list = collect($ud_list)->groupBy('ud_no')->map(function ($q) {
-                        $ud = (object)[];
-                        $ud->amend_no = $q->first()->amend_no;
-                        $ud->ud_no = $q->first()->ud_no;
-                        $ud->ud_date = $q->first()->ud_date;
-                        return $ud;
-                    })->values()->unique()->all();
-                } else {
-                    $import_master->ud_list = [];
-                }
-            } else {
+            // if (!$import_child_pi->isEmpty()) {
+            //     $pi_details_id = collect($import_child_pi)->pluck('cm_pi_details_id')->unique()->all();
+            //     $ud_list = DB::table('mbmcomm.ud_amend_pi as uc')
+            //         ->leftJoin('mbmcomm.ud_master as um', 'uc.ud_master_id', '=', 'um.id')
+            //         ->leftJoin('mbmcomm.ud_amend as ua', 'uc.ud_amend_id', '=', 'ua.id')
+            //         ->select('um.ud_no', DB::raw('DATE_FORMAT(um.ud_date,"%d-%b-%y") as ud_date'), 'ua.amend_no')
+            //         ->where('uc.btb_master_id', $import_master->btb_master_id)
+            //         ->whereIn('uc.pi_details_id', $pi_details_id)
+            //         ->orderBy('um.ud_date', 'asc')
+            //         ->get();
+            //     if (!$ud_list->isEmpty()) {
+            //         $import_master->ud_list = collect($ud_list)->groupBy('ud_no')->map(function ($q) {
+            //             $ud = (object)[];
+            //             $ud->amend_no = $q->first()->amend_no;
+            //             $ud->ud_no = $q->first()->ud_no;
+            //             $ud->ud_date = $q->first()->ud_date;
+            //             return $ud;
+            //         })->values()->unique()->all();
+            //     } else {
+            //         $import_master->ud_list = [];
+            //     }
+            // } else {
                 $import_master->ud_list = [];
-            }
+            // }
 
             $sales_contract = collect($import_child_pi)->pluck('lc_contract_no', 'contract_issue_date')->unique()->all();
 

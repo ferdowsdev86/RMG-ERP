@@ -57,6 +57,17 @@
                                         </div>
                                     </div>
                                 </div>
+                                <!-- <div class="col-md-3 pt-4">
+                                    <div class="form-group has-float-label has-required select-search-group capitalize">
+                                        <v-select
+                                            v-model="search_params.exfactory_type"
+                                            :options="exfactory_type"
+                                            label="value"
+                                            placeholder="Choose type...">
+                                        </v-select>
+                                        <label for="report_type">Ex-factory Type </label>
+                                    </div>
+                                </div> -->
                                 <div class="col-md-12 pt-4">
                                     <div class="form-group has-required has-float-label select-search-group">
                                         <v-select
@@ -527,6 +538,10 @@ export default {
                 {'key':5,'value':'D8 with pack and hold'},
                 {'key':6,'value':'Carton Info Not OK'},
             ],
+            exfactory_type: [
+                {'key':1,'value':'PO'},
+                {'key':2,'value':'Order'},
+            ],
             tableData:[],
             showAttributes: {
                 unit: { show: false },
@@ -545,6 +560,7 @@ export default {
                 from_date: "",
                 to_date: "",
                 report_type: 2,
+                exfactory_type: 'PO',
                 reason: ''
             },
             po_id:[],

@@ -273,8 +273,8 @@
                                                                     <table class="table table-bordered table-striped c-table table-sm" cellpadding="0"
                                                                             cellspacing="0" border="0">
                                                                             <thead>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BTB L/C No.</th>
-                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BL No.</th>
+                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">ILC No.</th>
+                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Supplier</th>
                                                                                 <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI No</th>
                                                                                 <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Category</th>
                                                                                 <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
@@ -288,7 +288,7 @@
                                                                                 <template v-if="Object.values(amend.pi_items).length > 0">
                                                                                     <tr v-for="(item, k) in amend.pi_items" :key="k">
                                                                                         <td>{{ item.lc_number }}</td>
-                                                                                        <td>{{ item.bl_no }}</td>
+                                                                                        <td>{{ item.sup_name }}</td>
                                                                                         <td>{{ item.pi_no }}</td>
                                                                                         <td class="text-center">{{ item.category }}</td>
                                                                                         <td>{{ item.item_name }}</td>

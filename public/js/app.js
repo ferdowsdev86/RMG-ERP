@@ -49968,6 +49968,12 @@ __webpack_require__.r(__webpack_exports__);
         $("#garment-qty").notify('Garments Qty is grater than 0', 'error');
         flag = 1;
       }
+      if (this.categtoryType.name === 'fabric' && this.newItem.depends_on === '0') {
+        if (this.newItem.color === null || typeof this.newItem.color.text === 'undefined') {
+          $("#item-color").notify('Please Choose Color!', 'error');
+          flag = 1;
+        }
+      }
       if (flag === 0) {
         if (this.categtoryType.name === 'fabric') {
           this.fields.fabric_bom.push(this.newItem);
@@ -49999,6 +50005,14 @@ __webpack_require__.r(__webpack_exports__);
       if (this.upItem.garments_qty === '' || parseFloat(this.upItem.garments_qty) <= 0) {
         $("#update-garment-qty").notify('Garments Qty is grater than 0', 'error');
         flag = 1;
+      }
+      console.log(this.categtoryType.name);
+      console.log(this.upItem);
+      if (this.categtoryType.name === 'fabric' && this.upItem.depends_on === '0') {
+        if (this.upItem.color === null || typeof this.upItem.color.text === 'undefined' || this.upItem.color.text === '') {
+          $("#update-item-color").notify('Please Choose Color!', 'error');
+          flag = 1;
+        }
       }
       if (flag === 0) {
         var cat = this.categtoryType.bom;
@@ -69452,6 +69466,13 @@ __webpack_require__.r(__webpack_exports__);
         'key': 6,
         'value': 'Carton Info Not OK'
       }],
+      exfactory_type: [{
+        'key': 1,
+        'value': 'PO'
+      }, {
+        'key': 2,
+        'value': 'Order'
+      }],
       tableData: [],
       showAttributes: {
         unit: {
@@ -69473,6 +69494,7 @@ __webpack_require__.r(__webpack_exports__);
         from_date: "",
         to_date: "",
         report_type: 2,
+        exfactory_type: 'PO',
         reason: ''
       },
       po_id: [],
@@ -207883,7 +207905,7 @@ var render = function render() {
       domProps: {
         innerHTML: _vm._s(_vm.dependsOn(fab))
       }
-    }), _vm._v(" "), _c("td", [_vm._v(" \n\t\t                                    \t\t" + _vm._s(fab.supplier !== null ? fab.supplier.text : "") + "\n\t\t                                    \t\t"), _c("br"), _vm._v("\n\t\t                                    \t\t" + _vm._s(fab.article !== null ? fab.article.text : "") + "\n\t\t                                    \t")]), _vm._v(" "), _c("td", [_vm._v(" \n\t\t                                    \t\t" + _vm._s(fab.size) + "\n\t\t                                    \t\t"), _c("br"), _vm._v("\n\t\t                                    \t\t" + _vm._s(fab.color.text) + "\n\t\t                                    \t")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(fab.unit_consumption) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(fab.unit_of_measurement !== null ? fab.unit_of_measurement.measurement_name : "") + " ")]), _vm._v(" "), _c("td", [_c("input", {
+    }), _vm._v(" "), _c("td", [_vm._v(" \n\t\t                                    \t\t" + _vm._s(fab.supplier !== null ? fab.supplier.text : "") + "\n\t\t                                    \t\t"), _c("br"), _vm._v("\n\t\t                                    \t\t" + _vm._s(fab.article !== null ? fab.article.text : "") + "\n\t\t                                    \t")]), _vm._v(" "), _c("td", [_vm._v(" \n\t\t                                    \t\t" + _vm._s(fab.size) + "\n\t\t                                    \t\t"), _c("br"), _vm._v("\n\t\t                                    \t\t" + _vm._s(fab.color !== null ? fab.color.text : "") + "\n\t\t                                    \t")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(fab.unit_consumption) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(fab.unit_of_measurement !== null ? fab.unit_of_measurement.measurement_name : "") + " ")]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -208021,7 +208043,7 @@ var render = function render() {
       domProps: {
         innerHTML: _vm._s(_vm.dependsOn(trims))
       }
-    }), _vm._v(" "), _c("td", [_vm._v(" \n\t\t                                    \t\t" + _vm._s(trims.supplier !== null ? trims.supplier.text : "") + "\n\t\t                                    \t\t"), _c("br"), _vm._v("\n\t\t                                    \t\t" + _vm._s(trims.article !== null ? trims.article.text : "") + "\n\t\t                                    \t")]), _vm._v(" "), _c("td", [_vm._v(" \n\t\t                                    \t\t" + _vm._s(trims.size) + "\n\t\t                                    \t\t"), _c("br"), _vm._v("\n\t\t                                    \t\t" + _vm._s(trims.color.text) + "\n\t\t                                    \t")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(trims.unit_consumption) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(trims.unit_of_measurement !== null ? trims.unit_of_measurement.measurement_name : "") + " ")]), _vm._v(" "), _c("td", [_c("input", {
+    }), _vm._v(" "), _c("td", [_vm._v(" \n\t\t                                    \t\t" + _vm._s(trims.supplier !== null ? trims.supplier.text : "") + "\n\t\t                                    \t\t"), _c("br"), _vm._v("\n\t\t                                    \t\t" + _vm._s(trims.article !== null ? trims.article.text : "") + "\n\t\t                                    \t")]), _vm._v(" "), _c("td", [_vm._v(" \n\t\t                                    \t\t" + _vm._s(trims.size) + "\n\t\t                                    \t\t"), _c("br"), _vm._v("\n\t\t                                    \t\t" + _vm._s(trims.color !== null ? trims.color.text : "") + "\n\t\t                                    \t")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(trims.unit_consumption) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(trims.unit_of_measurement !== null ? trims.unit_of_measurement.measurement_name : "") + " ")]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -208652,7 +208674,8 @@ var render = function render() {
     attrs: {
       options: _vm.data.getColor,
       label: "text",
-      placeholder: "Choose..."
+      placeholder: "Choose...",
+      id: "item-color"
     },
     scopedSlots: _vm._u([{
       key: "option.id",
@@ -208674,7 +208697,7 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "clr_id"
+      "for": "item-color"
     }
   }, [_vm._v(" " + _vm._s(_vm.categtoryType.category === "1" ? "Color" : "Shade"))])], 1), _vm._v(" "), _vm.newItem.item_name === "Zipper" ? _c("div", {
     staticClass: "form-group has-float-label"
@@ -209493,7 +209516,8 @@ var render = function render() {
       options: _vm.data.getColor,
       label: "text",
       placeholder: "Choose...",
-      disabled: _vm.upItem.booking_status == "0" ? false : true
+      disabled: _vm.upItem.booking_status == "0" ? false : true,
+      id: "update-item-color"
     },
     scopedSlots: _vm._u([{
       key: "option.id",
@@ -209515,7 +209539,7 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "clr_id"
+      "for": "update-item-color"
     }
   }, [_vm._v(" " + _vm._s(_vm.categtoryType.category === "1" ? "Color" : "Shade"))])], 1), _vm._v(" "), _vm.upItem.item_name === "Zipper" ? _c("div", {
     staticClass: "form-group has-float-label"
@@ -244640,7 +244664,8 @@ var render = function render() {
     attrs: {
       options: _vm.params.getColor,
       label: "text",
-      placeholder: "Choose..."
+      placeholder: "Choose...",
+      id: "item-color"
     },
     scopedSlots: _vm._u([{
       key: "option.id",
@@ -244662,7 +244687,7 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "clr_id"
+      "for": "item-color"
     }
   }, [_vm._v(" " + _vm._s(_vm.categtoryType.category === "1" ? "Color" : "Shade"))])], 1), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"

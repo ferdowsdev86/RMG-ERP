@@ -191,7 +191,7 @@
                                         v-if="
                                             fields.report_type ===
                                             'dad_transaction' || fields.report_type === 'import_vat_return'
-                                            || fields.report_type === 'import_monitoring'
+
                                         "
                                         v-model="fields.bank"
                                         :options="attributes.erp_banks"
@@ -199,15 +199,16 @@
                                         :reduce="(bank) => bank.id"
                                         placeholder="Choose Banks..."
                                     ></v-select>
-                                    <!-- <v-select
-                                        v-else-if="fields.report_type ===
-                                            'btb_certificate'"
-                                        v-model="fields.bank"
+
+                                    <v-select
+                                        v-else-if="fields.report_type === 'import_monitoring'
+                                        "
+                                        v-model="fields.bank" multiple
                                         :options="attributes.erp_banks"
                                         label="bank_name"
                                         :reduce="(bank) => bank.id"
                                         placeholder="Choose Banks..."
-                                    ></v-select> -->
+                                    ></v-select>
 
                                     <v-select
                                         v-else
@@ -326,6 +327,42 @@
                                     placeholder="Choose Unit..."
                                 ></v-select>
                                 <label for="unit"> Unit </label>
+                            </div>
+                            <div class="form-group has-float-label select-search-group"
+                                v-if="fields.report_type === 'import_monitoring'"
+                            >
+                                <v-select
+                                    v-model="fields.erp_buyers" multiple
+                                    :options="Object.values(attributes.buyers)"
+                                    label="b_shortname"
+                                    :reduce="(b) => b.b_id"
+                                    placeholder="Choose Buyer..."
+                                ></v-select>
+                                <label for="buyer"> Buyer </label>
+                            </div>
+                            <div class="form-group has-float-label select-search-group"
+                                v-if="fields.report_type === 'import_monitoring'"
+                            >
+                                <v-select
+                                    v-model="fields.erp_suppliers" multiple
+                                    :options="Object.values(attributes.suppliers)"
+                                    label="sup_name"
+                                    :reduce="(sup) => sup.sup_id"
+                                    placeholder="Choose Supplier..."
+                                ></v-select>
+                                <label for="supplier"> Supplier </label>
+                            </div>
+                            <div class="form-group has-float-label select-search-group"
+                                v-if="fields.report_type === 'import_monitoring'"
+                            >
+                                <v-select
+                                    v-model="fields.item"
+                                    :options="Object.values(items)"
+                                    label="key"
+                                    :reduce="(item) => item.value"
+                                    placeholder="Choose Item..."
+                                ></v-select>
+                                <label for="item"> Item </label>
                             </div>
                             <div
                                 class="form-group has-float-label select-search-group"
@@ -455,7 +492,7 @@
                                     fields.report_type !== 'ldc' &&
                                     fields.report_type !== 'btb_certificate' &&
                                 fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type != 'fund_position_summary' &&
-                                fields.report_type !== 'consignment_import_monitoring'
+                                fields.report_type !== 'consignment_import_monitoring' && fields.report_type !== 'import_monitoring'
                                 "
                             >
                                 <div class="col">
@@ -826,9 +863,12 @@ export default {
             btb: [],
             dialog:false,
             filter_lc_no: "",
+            items:[{key:'Fabric',value:'FAB'},{key:'Accessories',value:'ACC'},{key:'Fabric & Accessories',value:'FAB & ACC'}],
             fields: {
                 report_type: "import_bill_due_monitoring",
                 file_no: [],
+                erp_suppliers:[],
+                erp_buyers:[],
                 supplier: [],
                 bank: [],
                 unit: [],
@@ -843,6 +883,7 @@ export default {
                 from_month_year: "",
                 to_month_year: "",
                 date_type: "year",
+                item:"",
                 columns: [
                     { sl: 1, name: "file_no" },
                     { sl: 2, name: "import_l_c_number" },
@@ -1525,7 +1566,20 @@ export default {
             }
             if(this.fields.report_type ==='import_monitoring')
             {
-                this.columnSection = false;
+                this.availableColumn = [
+                        { sl: 1, name: "ilc_number" },
+                        { sl: 2, name: "buyer" },
+                        { sl: 3, name: "bank" },
+                        { sl: 4, name: "file_no" },
+                        { sl: 5, name: "supplier_name" },
+                        { sl: 6, name: "item" },
+                        { sl: 7, name: "item" },
+                        { sl: 8, name: "lc_value" },
+                        { sl: 9, name: "fabric_qty" },
+                        { sl: 10, name: "consignment_value" },
+                        { sl: 11, name: "acceptance_value" },
+                    ];
+                this.fields.columns = this.availableColumn;
             }
         },
         setFromDate() {

@@ -27,6 +27,18 @@ class OrderService
         DB::beginTransaction();
         try {
             $input = $request->all();
+            // check item 
+            if(isset($request->fabric_bom)){
+                foreach ($request->fabric_bom as $key => $value) {
+                    if($value['depends_on'] == '0'){
+                        if(!isset($value['color']['text']) || $value['color']['text'] == ''){
+                            $data['type'] = 'error';
+                            $data['message'] = 'Item Name - '.$value['item_name'].' - Color not found, Color is mandatory unless item dependent on none!';
+                            return $data;
+                        }
+                    }
+                }
+            }
             $order = OrderEntry::findOrFail($input['order_id']);
             // dd($input);
             // costing create or update

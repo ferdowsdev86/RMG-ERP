@@ -2333,7 +2333,6 @@ export default {
 
     created() {
         this.tableData = this.attributes.export;
-        console.log(this.tableData);
         this.banks = this.attributes.banks;
         this.units = this.attributes.units;
         this.hs_codes = this.attributes.hs_codes;

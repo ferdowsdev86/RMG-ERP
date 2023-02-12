@@ -352,14 +352,14 @@
 		                    			</div>
 		                    			<div class="col">
 		                    				<div class="form-group has-float-label">
-		                    					<v-select v-model="newItem.color" :options="params.getColor" label="text" placeholder="Choose..." >
+		                    					<v-select v-model="newItem.color" :options="params.getColor" label="text" placeholder="Choose..." id="item-color">
 			                                        <template slot="option.id" slot-scope="option">
 			                                          <div style="display: flex; align-items: baseline">
 			                                            <p>{{ option.text }}</p>
 			                                          </div>
 			                                        </template>
 			                                    </v-select>
-		                    					<label for="clr_id"> {{ categtoryType.category === '1'?'Color':'Shade' }}</label>
+		                    					<label for="item-color"> {{ categtoryType.category === '1'?'Color':'Shade' }}</label>
 		                    				</div>
 		                    				<div class="form-group has-float-label">
 		                    					<input type="text" class="form-control" v-model="newItem.size">

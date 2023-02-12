@@ -8,7 +8,6 @@
                         <tr>
                             <td colspan="5" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4><b>Import Monitoring</b></h4> </td>
                         </tr>
-                        @if(isset($data['date']))<tr><td colspan="5" style="margin:4px 10px; font-weight: bold; text-align: center; ">Date: {{ $data['date'] }}</td></tr>@endif
                     </table>
 
                 </div>
@@ -27,14 +26,14 @@
                         <td style="text-align:center;"><b>Consignment Value</b></td>
                         <td style="text-align:center;"><b>Bank Accpt. Value</b></td>
                     </tr>
-                    @if (count($data['imports']) > 0)
-                        @foreach ($data['imports'] as $value)
+                    @if (count($data) > 0)
+                        @foreach ($data as $value)
                             <tr>
-                                <td>{{ $value->lc_number }}</td>
+                                <td>{{ $value->ilc_number }}</td>
                                 <td style="text-align:center;">{{ $value->buyer }}</td>
                                 <td style="text-align:center;">{{ $value->bank }}</td>
                                 <td style="text-align:center;">{{ $value->file_no }}</td>
-                                <td>{{ $value->supplier }}</td>
+                                <td>{{ $value->supplier_name }}</td>
                                 <td style="text-align:center;">{{ $value->item }}</td>
                                 <td style="text-align:right;">$ {{ number_format($value->lc_value,2,'.','') }}</td>
                                 <td style="text-align:center;">{{ $value->fabric_qty }}</td>

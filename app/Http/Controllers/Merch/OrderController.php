@@ -2122,15 +2122,14 @@ class OrderController extends Controller
             $getOrcOrder = DB::connection('oracle')
                     ->table('mbm_order')
                     ->whereNotNull('erp_id')
-                    // ->whereNotIn('erp_id',collect($getOrder)->pluck('stl_id')->all())
                     ->whereNull('fno')
                     ->get()
                     ->keyBy('erp_id');
-            
+            // dd($getOrcOrder);
             // dd(collect($getOrcOrder)->pluck('erp_id')->all());
             $d = [];
 
-            /*$sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+            $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
                 ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
                 ->orderBy('a.amend_no', 'desc')
                 ->get();
@@ -2153,7 +2152,7 @@ class OrderController extends Controller
                     $p = $q->first();
                     $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
                     return $p;
-                });*/
+                });
 
             // dd($getOrder[0], $sales_contact_info);
             $ins = 0;
@@ -2198,12 +2197,17 @@ class OrderController extends Controller
                     }*/
                 }elseif(isset($getOrcOrder[$order->ERP_ID])){
                     $orderId = $order->ERP_ID;
-                    /*if(isset($sales_contact_info[$orderId]) && $sales_contact_info[$orderId]->file_no != ''){
-                        $d[] = $order->ERP_ID.'-'.$sales_contact_info[$orderId]->file_no;
+                    if(isset($sales_contact_info[$orderId]) && $sales_contact_info[$orderId]->file_no != ''){
+                        // $d[] = $order->ERP_ID.'-'.$sales_contact_info[$orderId]->file_no;
+                        if($sales_contact_info[$orderId]->file_no != 'DEMOFOC'){
+                            $d[] = DB::connection('oracle')
+                            ->table('mbm_order')
+                            ->where('ERP_ID',$order->ERP_ID)->update(['fno'=>$sales_contact_info[$orderId]->file_no]);
+                        }
                         // $d[] = DB::connection('oracle')
                         //     ->table('mbm_order')
                         //     ->where('ERP_ID',$order->ERP_ID)->update(['fno'=>$sales_contact_info[$orderId]->file_no]);
-                    }*/
+                    }
 
                 }
             }

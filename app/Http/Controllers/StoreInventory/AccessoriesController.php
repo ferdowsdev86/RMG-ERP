@@ -228,6 +228,10 @@ class AccessoriesController extends Controller
                 ->first();
 
             if($item_id == 26){
+                /*
+                 * Zipper Section start
+                 *
+                 * */
 
                 $prev_stock_qty = 0;
 
@@ -339,6 +343,11 @@ class AccessoriesController extends Controller
                 $data["warehouse_name"] = $ware_house_list[$data["warehouse_id"]];
                 $data["bin_id"] = $input['bin_id'];
                 $data["bin_name"] =  $bin_list[$input['bin_id']];
+
+                /*
+                 * Zipper Section End
+                 *
+                 * */
 
             }else if($item_id == 167){
 
@@ -726,6 +735,7 @@ class AccessoriesController extends Controller
                                     'qty' => $accesories_detail_info[$i]->receive_qty,
                                     'stock_qty' => $prev_stock_qty,
                                     'remaining_qty' => $accesories_detail_info[$i]->receive_qty,
+                                    'size_id' => $accesories_detail_info[$i]->size_id,
                                     'inspection_type' => 'Accessories',
                                     'created_by' => auth()->user()->id
                                 ]
@@ -738,7 +748,8 @@ class AccessoriesController extends Controller
 
                                 StStocks::where('order_id',$input['inspection_data']['order_id'])
                                 ->where('item_id',$input['inspection_data']['mr_cat_item_id'])
-                                ->where('size_id',$q->size_id)
+//                                ->where('size_id',$q->size_id)
+                                ->where('size_id',$accesories_detail_info[$i]->size_id)
                                 ->update(
                                     [
 

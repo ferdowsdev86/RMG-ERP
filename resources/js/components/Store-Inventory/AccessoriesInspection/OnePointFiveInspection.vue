@@ -27,7 +27,7 @@
                                 <label for="buyer">Accessories Code</label>
                             </div>
                         </div>
-                        
+
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label">
                                 <input
@@ -75,7 +75,7 @@
                                 </button>
                             </div>
                         </div>
-                    
+
                     </div>
                 </div>
             </div>
@@ -192,11 +192,11 @@
                                 </template>
                             </tbody>
                         </table>
-                    </div> 
+                    </div>
                 </div>
                 <div class="row">
                     <div class="col-md-12">
-                        <pagination v-if="pagination.last_page > 1" :pagination="pagination" :offset="5" 
+                        <pagination v-if="pagination.last_page > 1" :pagination="pagination" :offset="5"
                         @paginate="getData()"
                         />
                     </div>
@@ -249,7 +249,7 @@
                                                     <tr>
                                                         <td style="height:40px;verticle-align:top;border-top: 1px solid white;border-left: 1px solid white;border-right: 1px solid white;text-align:center;" colspan="4">
                                                         <b style="font-size:16px;">{{ fields.hr_unit_short_name }}</b>
-                                                        
+
                                                         </td>
                                                     </tr>
                                                     <tr>
@@ -287,7 +287,7 @@
                                                         <td>{{ fields.stl_no }}</td>
                                                         <td><b>Checked Qty</b></td>
                                                         <td>{{ fields.checked_qty }}</td>
-                                                        
+
                                                     </tr>
                                                     <tr>
                                                         <td><b>Description</b></td>
@@ -307,13 +307,13 @@
                                                         </td>
                                                         <td class="text-right">
                                                             <div class="w-100" style="display: flex;justify-content: end;">
-                                                                <div><b>Fail</b></div> 
+                                                                <div><b>Fail</b></div>
                                                                 <div style="width:40px;height:25px;border:1px solid #dee2e6;margin-left:10px;"
                                                              :class="parseInt(fields.inspection_result) !== 1 ? fields.inspection_result_bg : ''"></div>
                                                             </div>
                                                         </td>
                                                     </tr>
-                                                    
+
                                                 </tbody>
                                             </table>
 
@@ -385,7 +385,7 @@
                                                         </td>
                                                         <td class="text-right">
                                                             <div class="w-100" style="display: flex;justify-content: end;">
-                                                                <div><b>Fail</b></div> 
+                                                                <div><b>Fail</b></div>
                                                                 <div style="width:40px;height:25px;border:1px solid #dee2e6;margin-left:10px;"
                                                              :class="parseInt(fields.metal_detect_result) !== 1 ? fields.metal_detect_result_bg : ''"></div>
                                                             </div>
@@ -478,10 +478,10 @@
                                                             <img  :src="url+viewData.hr_unit_logo" alt="Checkmark" style="width:70px;float:left;">
                                                         </td>
                                                         <td  width="60%" style="text-align:center;">
-                                                            
+
                                                             <b style="font-size:16px;">{{ viewData.hr_unit_short_name }}</b><br>
                                                             <b style="font-size:12px;">Accessories Inspection Report</b>
-                                                        
+
                                                         </td>
                                                         <td width="20%"></td>
                                                     </tr>
@@ -524,7 +524,7 @@
                                                         <td>{{ viewData.stl_no }}</td>
                                                         <td><b>Checked Qty</b></td>
                                                         <td>{{ viewData.checked_qty }}</td>
-                                                        
+
                                                     </tr>
                                                     <tr>
                                                         <td><b>Description</b></td>
@@ -546,14 +546,14 @@
                                                         </td>
                                                         <td class="text-right">
                                                             <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
-                                                                <div><b>Fail</b></div> 
+                                                                <div><b>Fail</b></div>
                                                                 <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;align-items:center;">
                                                                 <img v-if="parseInt(viewData.inspection_result) == 2" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
                                                              </div>
                                                             </div>
                                                         </td>
                                                     </tr>
-                                                    
+
                                                 </tbody>
                                             </table>
                                             <br>
@@ -607,7 +607,7 @@
                                                         <td><b>Metal Detection Scan</b></td>
                                                         <td class="text-right">
                                                             <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
-                                                                <div><b>Pass</b> </div> 
+                                                                <div><b>Pass</b> </div>
                                                                 <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;align-items:center;" >
                                                                     <img v-if="parseInt(viewData.metal_detect_result) == 1" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
                                                                 </div>
@@ -615,7 +615,7 @@
                                                         </td>
                                                         <td class="text-right">
                                                             <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
-                                                                <div><b>Fail</b></div> 
+                                                                <div><b>Fail</b></div>
                                                                 <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;align-items:center;">
                                                                     <img v-if="parseInt(viewData.metal_detect_result) == 2" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
                                                                 </div>
@@ -754,7 +754,7 @@ export default {
                         this.urldata = "/store_inventory/inspection/aql-one-point-five-inspection-table-data?limit="+limit+"&"+ query+'&excel=download';
                         this.pagination = {};
                     }
-                    
+
                     this.loader = false;
 
                 })
@@ -832,7 +832,7 @@ export default {
                     console.log(e);
                 });
             }
-            
+
 
         },
         save(){
@@ -898,7 +898,7 @@ export default {
                 check_point.major = '';
                 check_point.minor = '';
             }
-            
+
             this.calculate_critical_point();
             this.calculate_major_point();
             this.calculate_minor_point();
@@ -914,7 +914,7 @@ export default {
                     total_critical_pt += acc.critical ? parseInt(acc.critical) : 0;
                     total_checked++;
                 }
-                
+
             });
             this.fields.total_critical_pt = total_checked > 0 ? total_critical_pt : '';
             this.calculate_total_point();
@@ -984,14 +984,14 @@ export default {
                         this.fields.metal_detect_result_bg = 'bg-success';
                     }
                 }
-                
+
             }else{
                 this.fields.inspection_result = 0;
                 this.fields.inspection_result_bg = '';
                 this.fields.metal_detect_result = 0;
                 this.fields.metal_detect_result_bg = '';
             }
-            
+
         },
 
         onSearchInvoice(search, loading) {
@@ -1103,8 +1103,8 @@ export default {
 .right-modal-width-100{
     width:83% !important;
 }
-@media screen 
-  and (max-width: 1080px)  { 
+@media screen
+  and (max-width: 1080px)  {
     .right-modal-width-100{
         width:100% !important;
     }

@@ -5,11 +5,13 @@ use App\Helpers\EmployeeHelper;
 use App\Jobs\ProcessAttendanceAutoSynData;
 use App\Jobs\ProcessAttendanceFile;
 use App\Jobs\ProcessAttendanceHistory;
+use App\Jobs\ProcessEmployeeAbsent;
 use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\Employee;
 use App\Models\Hr\AttendanceUndeclared;
 use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\YearlyHolyDay;
+use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Hr\OvertimeRepository;
 use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
@@ -29,9 +31,91 @@ class AttendacneSynRepository
 
     public function deviceToDataSyn()
     {
+        $this->zkoTechDataSyn();
         $this->hoDataSyn();
         $this->factoryDataSyn();
         
+    }
+
+    public function zkoTechDataSyn()
+    {
+        try {
+            $attsynTime = DB::table('hr_attsyn_setup')->select('mbm_syn_time', 'cew_syn_time')->first();
+            $mbmSynTime = collect($attsynTime)->pluck('mbm_syn_time')->first()??'';
+            $cewSynTime = collect($attsynTime)->pluck('cew_syn_time')->first()??'';
+            $this->zkoSynTimeProcess($mbmSynTime, 'mbmface', 'mbm_syn_time', 1);
+            $this->zkoSynTimeProcess($cewSynTime, 'cewface', 'cew_syn_time', 8);
+            return 'success';
+        } catch (\Exception $e) {
+            
+            DB::table('error')->insert(['msg' => 'Att setup issue - '.$e->getMessage()]);
+        }
+        
+    }
+
+    public function zkoSynTimeProcess($getlastSynTime, $connection, $timeColumn, $unit)
+    {
+        try {
+            $query = DB::connection($connection)
+                ->table('iclock_transaction')
+                ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id', 'upload_time As entry_at')
+                ->where('status', 0);
+                if($getlastSynTime != ''){
+                    $query->where('upload_time', '>=', $getlastSynTime);
+                }
+            $getData = $query->groupBy('emp_code', DB::raw("DATE_FORMAT(punch_time, '%Y-%m-%d %H:%i')"))->distinct()->orderBy('upload_time', 'asc')->limit(20)->get();
+            // dd($getData);
+            if(count($getData) > 0){
+                $lastIndex = $getData[count($getData)-1];
+                $lastSynTime = '';
+                $chunk = collect($getData)->chunk(5);
+                // dd($chunk);
+                $flag = 0;
+                foreach ($chunk as $key => $n) { 
+                    $data = $n;
+                    $queueAtt = (new ProcessAttendanceAutoSynData($data, 'associate_id', $unit, 0))
+                        ->onQueue('attautosyn')
+                        ->delay(Carbon::now()->addSeconds(2));
+                        dispatch($queueAtt);
+                    if($flag == 0){
+                        $lastArray = collect($n)->last();
+                        $lastSynTime = $lastArray->entry_at??'';
+                    }else{
+                        $flag = 1;
+                    }
+                }
+                if($flag == 0){
+                    foreach ($getData as $key => $da) {
+                        DB::connection($connection)
+                        ->table('iclock_transaction')
+                        ->where('id', $da->id)
+                        ->update(['status' => 1]);
+                    }
+                }
+                
+                if($lastSynTime != ''){
+                    $lastSynTime = date('Y-m-d H:i:s', strtotime($lastSynTime));
+                    DB::table('hr_attsyn_setup')->update([$timeColumn => $lastSynTime]);
+                    // if($getlastSynTime != ''){
+                    //     DB::table('hr_attsyn_setup')->update([$timeColumn => $lastSynTime]);
+                    // }else{
+                    //     DB::table('hr_attsyn_setup')->insert([$timeColumn => $lastSynTime]);
+                    // }
+                }
+                if(count($getData) > 0 && $unit == '8'){
+                    if((date('H:i') >= '08:18' && date('H:i') <= '08:20') || (date('H:i') == '09:30' &&  date('H:i') <= '09:32')){
+                        $tableName = get_att_table($unit);
+                        $absentDate = date('Y-m-d', strtotime($lastSynTime));
+                        $queue = (new ProcessEmployeeAbsent($tableName, $absentDate, $unit))
+                        ->delay(Carbon::now()->addSeconds(2));
+                        dispatch($queue);
+                    } 
+                }
+            }
+            return 'success';
+        } catch (\Exception $e) {
+            DB::table('error')->insert(['msg' => 'Att syn from '.$timeColumn.' device - '.$getlastSynTime.' - '.$e->getMessage()]);
+        }
     }
 
     public function hoDataSyn()
@@ -40,23 +124,26 @@ class AttendacneSynRepository
             $getlastSynTime = DB::table('hr_attsyn_setup')->pluck('ho_syn_time')->first()??'';
             $query = DB::connection('hoface')
                 ->table('iclock_transaction')
-                ->select('punch_time', 'terminal_id as devid', 'emp_code', 'upload_time As entry_at');
+                ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id', 'upload_time As entry_at');
                 if($getlastSynTime != ''){
                     $query->where('upload_time', '>=', $getlastSynTime);
                 }
-            $getData = $query->groupBy('emp_code', DB::raw("DATE_FORMAT(punch_time, '%Y-%m-%d %H:%i')"))->distinct()->orderBy('upload_time', 'asc')->limit(50)->get();
+            $getData = $query->groupBy('emp_code', DB::raw("DATE_FORMAT(punch_time, '%Y-%m-%d %H:%i')"))->distinct()->orderBy('upload_time', 'asc')->limit(10)->get();
             // dd($getData);
             if(count($getData) > 0){
                 $lastIndex = $getData[count($getData)-1];
                 $lastSynTime = '';
                 // $lastSynTime = $lastIndex->entry_at;
-                $chunk = collect($getData)->chunk(10);
+                $chunk = collect($getData)->chunk(5);
 
                 $flag = 0;
                 foreach ($chunk as $key => $n) { 
                     $data = $n;
-                    $s = $this->hoAttDataProcess($data);
-                    if($s == 'success' && $flag == 0){
+                    $queueAtt = (new ProcessAttendanceAutoSynData($data, 'as_rfid_code', 12, 0))
+                        ->onQueue('attautosyn')
+                        ->delay(Carbon::now()->addSeconds(2));
+                        dispatch($queueAtt);
+                    if($flag == 0){
                         $lastArray = collect($n)->last();
                         $lastSynTime = $lastArray->entry_at??'';
                     }else{
@@ -66,13 +153,13 @@ class AttendacneSynRepository
                 
                 if($lastSynTime != ''){
                     $lastSynTime = date('Y-m-d H:i:s', strtotime($lastSynTime));
-                    if($getlastSynTime != ''){
-                        DB::table('hr_attsyn_setup')->update(['ho_syn_time' => $lastSynTime]);
-                    }else{
-                        DB::table('hr_attsyn_setup')->insert(['ho_syn_time' => $lastSynTime]);
-                    }
+                    DB::table('hr_attsyn_setup')->update(['ho_syn_time' => $lastSynTime]);
+                    // if($getlastSynTime != ''){
+                    //     DB::table('hr_attsyn_setup')->update(['ho_syn_time' => $lastSynTime]);
+                    // }else{
+                    //     DB::table('hr_attsyn_setup')->insert(['ho_syn_time' => $lastSynTime]);
+                    // }
                 }
-
             }
             return 'success';
         } catch (\Exception $e) {
@@ -82,25 +169,80 @@ class AttendacneSynRepository
         
     }
 
-    public function hoAttDataProcess($att)
+    public function factoryDataSyn()
+    {
+        try {
+            $getlastSynTime = DB::table('hr_attsyn_setup')->pluck('syn_time')->first()??'';
+            $query = DB::connection('biostar')
+                ->table('punchlog')
+                ->select('devdt as punch_time', 'devid', 'user_id', 'createdAt As entry_at')
+                ->whereIn('bsevtc', [4867]);
+                if($getlastSynTime != ''){
+                    $query->where('createdAt', '>=', $getlastSynTime);
+                }
+            $getData = $query->groupBy('user_id', DB::raw("DATE_FORMAT(devdt, '%Y-%m-%d %H')"))->distinct()->orderBy('createdAt', 'asc')->limit(10)->get();
+            
+            if(count($getData) > 0){
+                $lastIndex = $getData[count($getData)-1];
+                $lastSynTime = '';
+                // $lastSynTime = $lastIndex->entry_at;
+                $chunk = collect($getData)->chunk(5);
+
+                $flag = 0;
+                foreach ($chunk as $key => $n) { 
+                    // $data= json_decode( json_encode($n), true);
+                    $data= $n;
+                    // $s = $this->attDataProcess($data);
+                    $queueAtt = (new ProcessAttendanceAutoSynData($data, 'associate_id', 1, 6))
+                        ->onQueue('attautosyn')
+                        ->delay(Carbon::now()->addSeconds(2));
+                        dispatch($queueAtt);
+                    if($flag == 0){
+                        $lastArray = collect($n)->last();
+                        $lastSynTime = $lastArray->entry_at??'';
+                    }else{
+                        $flag = 1;
+                    }
+                }
+                
+                if($lastSynTime != ''){
+                    DB::table('hr_attsyn_setup')->update(['syn_time' => $lastSynTime]);
+                    // if($getlastSynTime != ''){
+                    //     DB::table('hr_attsyn_setup')->update(['syn_time' => $lastSynTime]);
+                    // }else{
+                    //     DB::table('hr_attsyn_setup')->insert(['syn_time' => $lastSynTime]);
+                    // }
+                }
+            }
+            return 'success';
+        } catch (\Exception $e) {
+            DB::table('error')->insert(['msg' => 'Att syn from device Supreme - '.$getlastSynTime.' - '.$e->getMessage()]);
+        }
+        
+    }
+
+    public function autoAttDataProcess($att, $searchColumn, $unit, $addHour)
     {
         $totalRow = count($att) - 1;
         $rowData = [];
-        $unit = 12; // device id place unit
-        $empIds = collect($att)->unique('emp_code')->pluck('emp_code')->all();
+        $empIds = collect($att)->unique('user_id')->pluck('user_id')->all();
         // dd($empIds);
         $getEmployees = Employee::
             select('as_id', 'associate_id', 'as_unit_id', 'as_status', 'shift_roaster_status', 'as_ot', 'as_designation_id', 'as_rfid_code')
-            ->whereIn('as_rfid_code', $empIds)
+            ->whereIn($searchColumn, $empIds)
             ->where('as_status', '!=', 0)
             ->get()
-            ->keyBy('as_rfid_code');
+            ->keyBy($searchColumn);
         try {
 
             foreach ($att as $key => $value) {
-                $userId = $value->emp_code;
+                $userId = $value->user_id;
                 if(strlen($userId)>1){
-                    $checktime = date('Y-m-d H:i:s', strtotime($value->punch_time));
+                    if((int)$addHour > 0){
+                        $checktime = Carbon::createFromFormat('Y-m-d H:i:s', $value->punch_time)->addHours(6); // check time means punch time 
+                    }else{
+                        $checktime = date('Y-m-d H:i:s', strtotime($value->punch_time));
+                    }
                     $as_info = $getEmployees[$userId]??'';
                     
                     if($as_info !='' && $checktime != null && $as_info->as_status == 1){
@@ -116,58 +258,9 @@ class AttendacneSynRepository
             return 'success';
         } catch (\Exception $e) {
             return $e->getMessage();
-            DB::table('error')->insert(['msg' => 'Att syn HO in-house - '.$e->getMessage()]);
+            DB::table('error')->insert(['msg' => 'Att syn unit - '.$unit.' - '.$e->getMessage()]);
             return 'error';
         }
-    }
-
-    public function factoryDataSyn()
-    {
-        try {
-            $getlastSynTime = DB::table('hr_attsyn_setup')->pluck('syn_time')->first()??'';
-            $query = DB::connection('biostar')
-                ->table('punchlog')
-                ->select('devdt', 'devid', 'user_id', 'createdAt As entry_at')
-                ->whereIn('bsevtc', [4867]);
-                if($getlastSynTime != ''){
-                    $query->where('createdAt', '>=', $getlastSynTime);
-                }
-            $getData = $query->groupBy('user_id', DB::raw("DATE_FORMAT(devdt, '%Y-%m-%d %H')"))->distinct()->orderBy('createdAt', 'asc')->limit(50)->get();
-            
-            if(count($getData) > 0){
-                $lastIndex = $getData[count($getData)-1];
-                $lastSynTime = '';
-                // $lastSynTime = $lastIndex->entry_at;
-                $chunk = collect($getData)->chunk(50);
-
-                $flag = 0;
-                foreach ($chunk as $key => $n) { 
-                    // $data= json_decode( json_encode($n), true);
-                    $data= $n;
-                    $s = $this->attDataProcess($data);
-                    if($s == 'success' && $flag == 0){
-                        $lastArray = collect($n)->last();
-                        $lastSynTime = $lastArray->entry_at??'';
-                    }else{
-                        $flag = 1;
-                    }
-                }
-                
-                if($lastSynTime != ''){
-                    if($getlastSynTime != ''){
-                        DB::table('hr_attsyn_setup')->update(['syn_time' => $lastSynTime]);
-                    }else{
-                        DB::table('hr_attsyn_setup')->insert(['syn_time' => $lastSynTime]);
-                    }
-                }
-
-            }
-            return 'success';
-        } catch (\Exception $e) {
-            
-            DB::table('error')->insert(['msg' => 'Att syn from device - '.$getlastSynTime.' - '.$e->getMessage()]);
-        }
-        
     }
 
     public function attDataProcess($att)
@@ -188,7 +281,7 @@ class AttendacneSynRepository
 
             foreach ($att as $key => $value) {
                 $userId = $value->user_id;
-                $checktime = Carbon::createFromFormat('Y-m-d H:i:s', $value->devdt)->addHours(6); // check time means punch time 
+                $checktime = Carbon::createFromFormat('Y-m-d H:i:s', $value->punch_time)->addHours(6); // check time means punch time 
                 if(strlen($userId)>0){
                     $as_info = $getEmployees[$userId]??'';
                     $attHis = [];

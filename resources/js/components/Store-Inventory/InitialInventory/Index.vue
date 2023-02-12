@@ -197,6 +197,9 @@
                                                     <thead>
                                                         <tr class="sticky-top" style="background: aliceblue;">
                                                             <th scope="col" class="text-center">
+                                                                PI NO
+                                                            </th>
+                                                            <th scope="col" class="text-center">
                                                                 Item
                                                             </th>
                                                             <th scope="col" class="text-center">
@@ -237,7 +240,8 @@
                                                         </tr> -->
                                                         <!-- <template v-if="parseInt(fields.pi_data.length) > 0"> -->
                                                                 <tr v-for="(item, j) in fields.pi_data" :key="j">
-                                                                    <td>{{ item.item_name }}</td>
+                                                                    <td class="text-center">{{ item.pi_no }}</td>
+                                                                    <td class="text-center">{{ item.item_name }}</td>
                                                                     <td class="text-center"> {{ item.clr_name }}</td>
                                                                     <td class="text-center"> {{ item.qty }}</td>
                                                                     <td :class="item.act_qty ? 'table-warning' : 'table-danger'"  v-if="parseInt(fields.mr_cat_id) === 1">
@@ -363,7 +367,8 @@ export default {
                 },
                 {
                     text: "Invoice No",
-                    value: "imp_code",
+                    value: "inv_no",
+                    // value: "imp_code",
                     align: "center",
                     // width: "20%",
                     filterable: true,

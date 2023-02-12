@@ -165,8 +165,9 @@ class InitialInventoryController extends Controller
             $pi_data = collect(DB::table('mbmcomm.import_child_item_details as icd')
                     ->leftJoin('mr_cat_item as i', 'icd.mr_cat_item_id', 'i.id')
                     ->leftJoin('mr_material_color as c', 'icd.clr_id', 'c.clr_id')
+                    ->leftJoin('cm_pi_master as cm_pi', 'icd.cm_pi_master_id', 'cm_pi.id')
                     ->where('icd.import_id', $gate_in_data->import_master_id)
-                    ->select('icd.*', 'i.item_name', 'c.clr_name')
+                    ->select('icd.*', 'i.item_name', 'c.clr_name', 'cm_pi.pi_no')
                     ->get())->map(function ($q) use ($gate_in_data, $gate_in_details) {
                 $receive_data = collect($gate_in_details)->where('import_master_id', $gate_in_data->import_master_id)
                     ->where('import_child_details_id', $q->id);
@@ -450,7 +451,7 @@ class InitialInventoryController extends Controller
                                     $shade->shade_name = collect($sd)->first()->shade_name;
                                     $shade->remarks = collect($sd)->first()->stl_description;
                                     $shade->texes = collect($sd)->map(function ($t) {
-                                        $t->receive_qty = $t->receive_qty ? $t->receive_qty : $t->pi_qty;
+                                        $t->receive_qty = optional($t)->receive_qty ? optional($t)->receive_qty : $t->pi_qty;
                                         return $t;
                                     });
                                     $shade->rowSpan = count($shade->texes);
@@ -478,7 +479,7 @@ class InitialInventoryController extends Controller
                                     $shade->shade_name = collect($sd)->first()->shade_name;
                                     $shade->remarks = collect($sd)->first()->stl_description;
                                     $shade->texes = collect($sd)->map(function ($t) {
-                                        $t->receive_qty = $t->receive_qty ? $t->receive_qty : $t->pi_qty;
+                                        $t->receive_qty = optional($t)->receive_qty ? optional($t)->receive_qty : $t->pi_qty;
                                         return $t;
                                     });
                                     $shade->rowSpan = count($shade->texes);
@@ -519,7 +520,7 @@ class InitialInventoryController extends Controller
                                     }
 
                                     $s->mr_product_size_name = count($sizes) > 0 ? rtrim(implode(', ', $sizes), ',') : '';
-                                    $s->receive_qty = $s->receive_qty ? $s->receive_qty : $s->pi_qty;
+                                    $s->receive_qty = optional($s)->receive_qty ? optional($s)->receive_qty : $s->pi_qty;
                                     return $s;
                                 });
                                 $tape->rowSpan = count($t);

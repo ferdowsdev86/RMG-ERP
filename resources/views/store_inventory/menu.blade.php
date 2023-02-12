@@ -1,8 +1,8 @@
 @php $user = auth()->user();
- $segment1 = request()->segment(1); 
- $segment2 = request()->segment(2); 
- $segment3 = request()->segment(3); 
- $segment4 = request()->segment(4); 
+ $segment1 = request()->segment(1);
+ $segment2 = request()->segment(2);
+ $segment3 = request()->segment(3);
+ $segment4 = request()->segment(4);
  @endphp
 
 <nav class="iq-sidebar-menu">
@@ -55,14 +55,14 @@
                 @if($user->can('Manage Store Issue'))
                 <li class="@if($segment3 == 'issue-pending') active @endif"><a href="{{ url('store_inventory/store-issue-pending') }}"><i class="las la-folder-plus"></i>Pending</a></li>
                 @endif
-                
+
                 @if($user->can('Store Issue List'))
                 <li class="@if($segment3 == 'store-issue-list') active @endif"><a href="{{ url('store_inventory/store-issue') }}"><i class="las la-folder-plus"></i> List</a></li>
                 @endif
             </ul>
         </li>
         @endif
-    
+
         @if ($user->can(['Store Inventory Gate In']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'gate_in' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/gate_in') }}" class="iq-waves-effect">
@@ -99,7 +99,7 @@
                 <li class="@if($segment3 == 'fabric-inspection') active @endif">
                     <a href="{{ url('store_inventory/inspection/fabric-inspection') }}"><i class="lab la-leanpub"></i>Fabric Inspection</a>
                 </li>
-                @endif 
+                @endif
                 @if($user->can('Store Inventory Four Point Inspection'))
                 <li class="@if($segment3 == 'four-point-inspection') active @endif">
                     <a href="{{ url('store_inventory/inspection/four-point-inspection') }}"><i class="lab la-leanpub"></i>Four Point Inspection</a>
@@ -120,7 +120,7 @@
                     <a href="{{ url('store_inventory/inspection/fabric-defect-instruction-point') }}"><i class="lab la-leanpub"></i>Fabric Defect Instruction Point</a>
                 </li>
                 @endif
-               
+
                   @if($user->can('Fabric Inspection Subsidiary'))
                 <li class="@if($segment3 == 'fabric-inspection-subsidiary') active @endif">
                     <a href="{{ url('store_inventory/inspection/fabric-inspection-subsidiary') }}"><i class="lab la-leanpub"></i>Fabric Inspection Report (Subsidiary)</a>
@@ -134,8 +134,8 @@
                 @endif
             </ul>
         </li>
-        @endif 
-    
+        @endif
+
         @if (auth()->user()->canany(['Store Final Inventory']))
         <li class="@if($segment2 == 'final_inventory') active @endif">
             <a href="#final_inventory" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-truck-loading"></i><span>Final Inventory</span><i class="las la-angle-right iq-arrow-right"></i></a>
@@ -144,19 +144,19 @@
                 <li class="@if($segment3 == 'fabric') active @endif">
                     <a href="{{ url('/store_inventory/final_inventory/fabric') }}"><i class="las la-boxes"></i> Fabric Inventory</a>
                 </li>
-                @endif 
+                @endif
                 @if($user->can('Accessories Inventory'))
                 <li class="@if($segment3 == 'accessories') active @endif">
                     <a href="{{ url('/store_inventory/final_inventory/accessories') }}"><i class="las la-boxes"></i> Accessories Inventory</a>
                 </li>
                 @endif
-              
+
             </ul>
         </li>
-        @endif 
+        @endif
 
-     
-         @if (auth()->user()->canany(['Warehouse Inventory']))
+
+         {{--@if (auth()->user()->canany(['Warehouse Inventory']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'warehouse_inventory' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/warehouse_inventory') }}" class="iq-waves-effect">
                 <i class="fa fa-cube"></i>
@@ -165,7 +165,7 @@
                 </span>
             </a>
         </li>
-        @endif 
+        @endif--}}
 
         @if (auth()->user()->canany(['Store Inventory Stock']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'stock' ? 'active' : '' }}">
@@ -176,7 +176,7 @@
                 </span>
             </a>
         </li>
-        @endif 
+        @endif
 
         @if (auth()->user()->canany(['Store Inventory Setup']) || $user->hasRole('Super Admin'))
         <li class="menu-level @if ($segment2 == 'setup') active @endif">
@@ -190,7 +190,7 @@
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'warehouse') active @endif">
                     <a href="{{ url('store_inventory/setup/warehouse') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Warehouse</a>
                 </li>
-                @endif 
+                @endif
                 @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Bin']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'bin') active @endif">
                     <a href="{{ url('store_inventory/setup/bin') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Bin</a>

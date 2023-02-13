@@ -265,6 +265,12 @@
                                     <label for="rfid_requirement"> RFID Requirement </label>
                                 </div>
                             </div>
+                            <div class="col pr-0">
+                                <div class="form-group has-float-label mb-0">
+                                    <input type="text" name="buyer_contract" id="buyer_contract" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->buyer_contract }}" placeholder="Enter Buyer Contract">
+                                    <label for="buyer_contract"> Buyer Contract </label>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">

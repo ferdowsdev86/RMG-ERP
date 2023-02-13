@@ -800,6 +800,22 @@
                             <td style="font-size:10px;text-align:right;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;text-transform:uppercase;border:1px solid black;border-left:1px solid white;border-right:1px solid white;"><b>DATE</b></td>
                             <td colspan="2" style="font-size:10px;text-align:right;border-bottom:0px;border-right:0px;border-left:0px;padding: 0 5px;border:1px solid black;border-left:1px solid white;"><b>: </b>{{ $export->contract_issue_date }}</td>
                         </tr>
+                        @if ($export->mr_buyer_b_id == 44)
+                        <tr>
+                            <td colspan="4" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;border:1px solid black;">
+                                <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;text-transform:uppercase;">NEGOTIATING BANK:</b></p>
+                                <p style="font-size:10px;margin:0;"> {{  strtoupper($export->negotiating_bank) }}</p>
+                                <p style="font-size:10px;margin:0;">{{ strtoupper($export->lc_bank_branch_address) }}</p>
+                                <p style="font-size:10px;margin:0;"> {{ strtoupper($export->lc_bank_branch_name) }}</p>
+
+                            </td>
+                            <td colspan="5" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;border:1px solid black;">
+                                <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;text-transform:uppercase;">ULTIMATE CONSIGNEE / BUYER:</b></p>
+                                <p style="font-size:10px;margin:0;"> <b>JC PENNEY PURCHASING LLC <br> 6501 LEGACY DRIVE.<br>PLANO, TX, U.S.A. 75024-3698</b></p>
+
+                            </td>
+                        </tr>
+                        @else
                         <tr>
                             <td colspan="4" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;border:1px solid black;">
                                 <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;text-transform:uppercase;">NEGOTIATING BANK:</b></p>
@@ -816,6 +832,8 @@
 
                             </td>
                         </tr>
+                        @endif
+
 
 
                         @if ($export->mr_buyer_b_id == 47)
@@ -833,7 +851,19 @@
                                 </p>
                             </td>
                         </tr>
-
+                        @elseif ($export->mr_buyer_b_id == 44)
+                        <tr>
+                            <td colspan="4" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;border:1px solid black;">
+                                <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">FOR ACCOUNT AND RISK OF:</b></p>
+                                <p style="font-size:10px;margin:0;">GREAT SYNERGY LIMITED <br>UNIT D, 8/F, MORRISON PLAZA, 9 <br>MORRISON HILL ROAD, WANCHAI, HONG KONG</p>
+                            </td>
+                            <td colspan="5" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;padding: 5px;border:1px solid black;">
+                                <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">NOTIFY PARTY:</b></p>
+                                <p style="font-size:10px;margin:0;">
+                                    {!! str_replace('&','&amp;' ,$export->np_address) !!}
+                                </p>
+                            </td>
+                        </tr>
                         @else
                             @if(!$export->delivery_address && count($export->notify_party_contacts) == 0)
                                 <tr>
@@ -948,7 +978,11 @@
                             <td colspan="3" style="font-size:10px;text-align:left;border:1px solid black;"><b>Feeder VSL : {{ $export->feeder_vessel }} {{$export->feeder_voyage_no}}</b></td>
                             <td colspan="2" style="font-size:10px;text-align:left;border:1px solid black;"><b>Sailing On/Or About : {{ $export->vessel_sail }}</b></td>
                         </tr>
-
+                        @if ($export->mr_buyer_b_id == 44)
+                        <tr>
+                            <td colspan="9" style="font-size:10px;text-align:left;border:1px solid black;"><b>Payment : T.T PAYMENT</b></td>
+                        </tr>
+                        @endif
 
                         <tr>
                             <td style="font-size:10px;text-align:center;border:1px solid black;"><b>PO NO.</b></td>

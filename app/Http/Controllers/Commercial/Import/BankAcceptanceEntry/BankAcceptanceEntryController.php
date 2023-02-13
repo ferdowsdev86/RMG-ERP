@@ -17,16 +17,26 @@ class BankAcceptanceEntryController extends Controller
 {
     public function index(){
         try {
-            $data['bank_acceptance'] = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
-            ->select('acc.*','im.transp_doc_no1 as bl_no','im.transp_doc_date','f.file_no','b.bank_name',
-            's.sup_name','btb.lc_number',DB::raw("(REPLACE(FORMAT(IFNULL(im.pkg_value,0), 2), ',', '')) AS value"))
-            ->join('mbmcomm.import_master as im','acc.cm_imp_data_entry_id','=','im.id')
-            ->join('mbmcomm.btb_master as btb','im.btb_master_id','=','btb.id')
+            $imports = collect(DB::table('mbmcomm.import_master')->whereNotNull('cm_bank_acpt_id')->get())->groupBy('cm_bank_acpt_id')->map(function($q){
+                return implode(', ',collect($q)->pluck('transp_doc_no1')->all());
+            });
+            $data['bank_acceptance'] = collect(DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
+            ->select('acc.*','f.file_no','b.bank_name',
+            's.sup_name','btb.lc_number',DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
+            // ->join('mbmcomm.import_master as im','acc.cm_imp_data_entry_id','=','im.id')
+            ->join('mbmcomm.btb_master as btb','acc.btb_master_id','=','btb.id')
             ->join('bank as b','btb.bank_id','=','b.id')
             ->join('cm_file as f','btb.file_id','=','f.id')
             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
             ->whereNull('acc.deleted_at')
-            ->get();
+            ->orderByDesc('acc.id')
+            ->get())->map(function($q) use ($imports){
+                $q->bl_no = isset($imports[$q->id]) ? $imports[$q->id]  : "";
+                return $q;
+            });
+
+
+
             $data['currencyList']= Currency::get();
 
             return view('commercial/import/bank-acceptance-entry/index', compact('data'));
@@ -41,37 +51,30 @@ class BankAcceptanceEntryController extends Controller
         $data['status'] = false;
         DB::beginTransaction();
         try {
-            // dd($request->validated(),$request->all());
-            $bank_acceptance_entry = [];
-            if(!empty($request->invoice_list) && count($request->invoice_list) > 0)
-            {
-                foreach ($request->invoice_list as $import) {
 
-                    $bank_acceptance_entry[] = CmBankAcceptanceImp::create(collect($request->validated())->merge([
-                        'cm_imp_data_entry_id'=>$import['id'],
-                        'created_by' => auth()->user()->id,
-                        'created_at' => date('Y-m-d H:i:s')
-                    ])->all())->id;
+            $bank_acceptance = CmBankAcceptanceImp::create(collect($request->validated())->merge([
+                'code' => date('ymdhis'),
+                'created_by' => auth()->user()->id,
+                'created_at' => date('Y-m-d H:i:s')
+            ])->all());
 
-                    DB::table('mbmcomm.import_master')->where('id',$import['id'])->update(['bank_acceptance_status'=>1]);
-                }
-            }
+            DB::table('mbmcomm.import_master')->whereIn('id',collect($request->invoice_list)->pluck('id')->all())
+            ->update(['cm_bank_acpt_id'=> $bank_acceptance->id,'bank_acceptance_status'=>1]);
 
-            if(count($bank_acceptance_entry))
+            if($bank_acceptance)
             {
 
                 $data['value'] = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
-                ->select('acc.*','transp_doc_no1 as bl_no','im.transp_doc_date','f.file_no','b.bank_name',
-                's.sup_name','btb.lc_number',DB::raw("(REPLACE(FORMAT(IFNULL(im.pkg_value,0), 2), ',', '')) AS value"))
-                ->join('mbmcomm.import_master as im','acc.cm_imp_data_entry_id','=','im.id')
-                ->join('mbmcomm.btb_master as btb','im.btb_master_id','=','btb.id')
+                ->select('acc.*','f.file_no','b.bank_name',
+                's.sup_name','btb.lc_number',DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
+                // ->join('mbmcomm.import_master as im','acc.cm_imp_data_entry_id','=','im.id')
+                ->join('mbmcomm.btb_master as btb','acc.btb_master_id','=','btb.id')
                 ->join('bank as b','btb.bank_id','=','b.id')
                 ->join('cm_file as f','btb.file_id','=','f.id')
                 ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
                 ->whereNull('acc.deleted_at')
-                ->whereIn('acc.id',$bank_acceptance_entry)
+                ->where('acc.id',$bank_acceptance->id)
                 ->get();
-
                 $data['status'] = true;
                 $data['message'] = 'Data Has Been Saved';
             }else{

@@ -30,13 +30,19 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <td class="text-center">{{ item.file_no }}</td>
-                                        <td class="text-center">{{ item.lc_number }}</td>
-                                        <td class="text-center">{{ item.bank_name }}</td>
-                                        <td class="text-center">{{ item.sup_name }}</td>
-                                        <td class="text-center">{{ item.bl_no }}</td>
-                                        <td class="text-center">{{ item.transp_doc_date }}</td>
-                                        <td class="text-right">{{ parseFloat(item.value).toFixed(2) }}</td>
+                                        <tr v-for="(imp,i) in item.imports" :key="i">
+                                            <td class="text-center">{{ item.file_no }}</td>
+                                            <td class="text-center">{{ item.lc_number }}</td>
+                                            <td class="text-center">{{ item.bank_name }}</td>
+                                            <td class="text-center">{{ item.sup_name }}</td>
+                                            <td class="text-center">{{ imp.bl_no }}</td>
+                                            <td class="text-center">{{ imp.bl_date }}</td>
+                                            <td class="text-right">{{ imp.value }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-right" colspan="6"><b>Total</b></td>
+                                            <td class="text-right"><b>{{ item.value }}</b></td>
+                                        </tr>
                                     </tbody>
                                  </table>
                             </div>

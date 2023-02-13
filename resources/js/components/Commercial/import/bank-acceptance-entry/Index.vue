@@ -1190,6 +1190,14 @@ export default {
 
 
                 {
+                    text: "Code",
+                    value: "code",
+                    align: "left",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "Bank",
                     value: "bank_name",
                     align: "left",

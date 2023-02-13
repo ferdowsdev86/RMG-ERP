@@ -1468,14 +1468,14 @@ class ExportEntryController extends Controller
                     $unit_name = collect($q)->first()->unit_name;
                     $file_no = collect($q)->first()->file_no;
                     $invoice = DB::table('mbmcomm.export_master')->where('invoice_no','like',"%{$unit_name}%")->orderByDesc('id')->first();
-                    $invoice_no = $unit_name.'-'.$file_no.'-'.substr(date('Y'),2,3).'0001';
+                    $invoice_no = $unit_name.'-'.substr($file_no,2,4).'-'.substr(date('Y'),2,3).'0001';
                     if($invoice)
                     {
                         $year = substr(explode('-',$invoice->invoice_no)[2],0,2);
 
                         if((int) $year == (int) substr(date('Y'),2,3))
                         {
-                            $invoice_no = $unit_name.'-'.$file_no.'-'.(explode('-',$invoice->invoice_no)[2]+1);
+                            $invoice_no = $unit_name.'-'.substr($file_no,2,4).'-'.(explode('-',$invoice->invoice_no)[2]+1);
                         }
                     }
                     $lc = new stdClass;
@@ -1662,14 +1662,14 @@ class ExportEntryController extends Controller
                 $unit_name = collect($q)->first()->unit_name;
                 $file_no = collect($q)->first()->file_no;
                 $invoice = DB::table('mbmcomm.export_master')->where('invoice_no','like',"%{$unit_name}%")->orderByDesc('id')->first();
-                $invoice_no = $unit_name.'-'.$file_no.'-'.substr(date('Y'),2,3).'0001';
+                $invoice_no = $unit_name.'-'.substr($file_no,2,4).'-'.substr(date('Y'),2,3).'0001';
                 if($invoice)
                 {
                     $year = substr(explode('-',$invoice->invoice_no)[2],0,2);
 
                     if((int) $year == (int) substr(date('Y'),2,3))
                     {
-                        $invoice_no = $unit_name.'-'.$file_no.'-'.(explode('-',$invoice->invoice_no)[2]+1);
+                        $invoice_no = $unit_name.'-'.substr($file_no,2,4).'-'.(explode('-',$invoice->invoice_no)[2]+1);
                     }
                 }
 

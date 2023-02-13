@@ -144,6 +144,18 @@
 								<input type="hidden" name="stl_order_type" value="B">
 								<input type="hidden" value="{{ $styleSizeGroupFound }}" id="styleSizeGroupFound">
 								<div class="row">
+                                    <div class="col-sm-4">
+                                        <div
+                                            class="form-group has-float-label has-required select-search-group">
+                                            <select name="order_type" id="ord-type" class="form-control"
+                                                required onchange="checkOrderType()">
+                                                <option value="1" selected>Bulk</option>
+                                                <option value="2">Sample</option>
+                                                <option value="3">Combined</option>
+                                            </select>
+                                            <label for="ord-type"> Order Type </label>
+                                        </div>
+                                    </div>
 									<div class="col-sm-4">
 										<div class="form-group has-required has-float-label select-search-group">
 											{{-- <input type="text" class="form-control" id="unit"
@@ -163,7 +175,21 @@
 											<label for="buyer"> Buyer Name </label>
 										</div>
 									</div>
-									<div class="col-sm-4">
+                                    <div class="col-sm-4 sales_contract d-none">
+                                        <div class="form-group has-float-label has-required select-search-group">
+													<select name="sales_contract" id="sales_contract" class="form-control">
+                                                        <option value="">Select Please</option>
+                                                        @if (!$sales_contracts->isEmpty())
+                                                            @foreach ($sales_contracts as $sc)
+                                                            <option value="{{$sc->id}}">{{$sc->lc_contract_no}}</option>
+                                                            @endforeach
+                                                        @endif
+
+													</select>
+													<label for="sales_contract">Sales Contract</label>
+												</div>
+                                    </div>
+                                    <div class="col-sm-4">
 										<div class="form-group has-required has-float-label select-search-group">
 											<input type="text" class="form-control" id="product-type"
 												placeholder="Product Type Name"
@@ -173,8 +199,6 @@
 
 										</div>
 									</div>
-								</div>
-								<div class="row">
 									<div class="col-sm-4">
 										<div class="form-group has-required has-float-label select-search-group">
 											<input type="text" class="form-control" id="season"
@@ -192,7 +216,8 @@
 											<label for="brand"> Brand </label>
 										</div>
 									</div>
-									<div class="col-sm-4">
+
+                                    <div class="col-sm-4">
 										<div class="form-group  has-float-label select-search-group">
 											<input type="text" class="form-control" id="style-reference-2"
 												placeholder="Style Reference 2"
@@ -201,58 +226,52 @@
 											<label for="style-reference-2"> Style Reference 2 </label>
 										</div>
 									</div>
-								</div>
-								<div class="row">
-									<div class="col-sm-4">
-										<div class="form-group has-required has-float-label">
+									<div class="col-sm-4 reserve">
+										<div class="form-group  has-float-label">
 
 											<input type="month" class="form-control" id="res_month"
-												name="res_year_month" placeholder=" Month-Year" required="required"
+												name="res_year_month" placeholder=" Month-Year"
 												value="{{ $yearMonth }}" autocomplete="off"
 												data-style-id="{{$style->stl_id}}" />
 											<label for="res-year-month"> Reservation Year-Month </label>
 										</div>
 
 									</div>
-									<div class="col-sm-4">
-										<div class="form-group has-required has-float-label">
+									<div class="col-sm-4 reserve">
+										<div class="form-group has-float-label res-quantity-label">
 											{{-- <input type="number" id="res-quantity" name="res_quantity"
 												placeholder="Enter Quantity" class="form-control sah_cal"
 												autocomplete="off" value="{{ $reservation->resbalance??0 }}"
 												onClick="this.select()" required min="0" /> --}}
 											<input type="number" id="res-quantity" name="res_quantity"
 												placeholder="Enter Quantity" class="form-control sah_cal"
-												autocomplete="off" value="0" onClick="this.select()" required min="0" />
+												autocomplete="off" value="0" onClick="this.select()" min="0" />
 											{{-- {{ $attr }} --}}
 											<label for="res-quantity"> Reservation Quantity </label>
 										</div>
 									</div>
-									<div class="col-sm-4">
+									<div class="col-sm-4 reserve">
 										<div class="row">
 											<div class="col">
-												<div class="form-group has-required has-float-label">
+												<div class="form-group has-float-label">
 													<input type="number" id="res-smv" name="res_sewing_smv"
 														placeholder="Enter Sewing SMV " class="form-control sah_cal"
-														autocomplete="off" step="any" onClick="this.select()" required
+														autocomplete="off" step="any" onClick="this.select()"
 														min="0" />
 													<label for="res-smv"> Reservation SMV </label>
 												</div>
 											</div>
 											<div class="col">
-												<div class="form-group has-required has-float-label">
+												<div class="form-group has-float-label">
 													<input type="number" id="sah" name="res_sah" placeholder="Enter SAH"
-														class="form-control" autocomplete="off" step="any" required
+														class="form-control" autocomplete="off" step="any"
 														readonly min="0" />
 													<label for="sah"> SAH </label>
 												</div>
 											</div>
 										</div>
 									</div>
-
-								</div>
-
-								<div class="row">
-									<div class="col-sm-4">
+                                    <div class="col-sm-4">
 										<div class="form-group  has-float-label select-search-group">
 											<input type="text" name="order_ref_no" class="form-control"
 												id="reference-no" placeholder="Order Reference No" value=""
@@ -268,6 +287,8 @@
 											<label for="order-qty"> Order Quantity </label>
 										</div>
 									</div>
+
+
 									{{-- <div class="col-sm-4">
 										<div class="form-group has-required has-float-label">
 											<input type="month" class="form-control" id="month" name="order_year_month"
@@ -287,24 +308,11 @@
 													<label for="stl-smv"> Style SMV </label>
 												</div>
 											</div>
-											<div class="col">
-												<div
-													class="form-group has-float-label has-required select-search-group">
-													<select name="order_type" id="ord-type" class="form-control"
-														required onchange="checkOrderType()">
-														<option value="1" selected>Bulk</option>
-														<option value="2">Sample</option>
-														<option value="3">Combined</option>
-													</select>
-													<label for="ord-type"> Order Type </label>
-												</div>
-											</div>
+
 
 										</div>
 									</div>
 
-								</div>
-								<div class="row">
 									<div class="col-sm-4">
 										<div class="form-group has-required has-float-label">
 											<input type="month" class="form-control" id="month" name="order_year_month"
@@ -337,6 +345,7 @@
 											</button>
 										</div>
 									</div>
+
 									<div class="col">
 										<div class="form-group">
 											<button class="btn btn-outline-success pull-right" type="button"
@@ -446,7 +455,7 @@
 			$.notify('Delivery date must be greater than to pcd date','error');
 		}else{
 			var curStep = jQuery(this).closest("#orderForm"),
-			curInputs = curStep.find("input[type='text'], input[type='number'],input[type='hidden'],input[type='date'], input[type='month'],input[type='checkbox'],input[type='radio'],textarea,select"),
+			curInputs = curStep.find("input[type='text'],input[type='date'], input[type='month'],input[type='checkbox'],input[type='radio'],textarea,select"),
 			isValid = true;
 
 			$(".form-group").removeClass("has-error");
@@ -464,17 +473,19 @@
 			}
 
 			// check reservation order qty
-			if(($("#buyer_id").val()!='140') && (parseInt($("#order-qty").val()) > parseInt($("#res-quantity").val()))  ){
-				$("#res-quantity").notify('Order quantity not longer reservation quantity', 'error');
-				return false;
-			}
+            if($('#ord-type').val() !='2' ){
+                if(($("#buyer_id").val()!='140') && (parseInt($("#order-qty").val()) > parseInt($("#res-quantity").val()))  ){
+                    $("#res-quantity").notify('Order quantity not longer reservation quantity', 'error');
+                    return false;
+                }
+            }
 
 			$("#app-loader").show();
 			if (isValid){
 				$.ajax({
 					type: 'POST',
 					url: '{{ url("merch/orders") }}',
-					data: curInputs.serialize(), // serializes the form's elements.
+					data: $('#orderForm').serialize(), // serializes the form's elements.
 					success: function(response)
 					{
 					$("#app-loader").hide();
@@ -665,7 +676,7 @@
 								error: function() {
 									console.log('failed...');
 								}
-							});							
+							});
 						}
                     }
 
@@ -681,6 +692,10 @@
 
 	function checkOrderType(){
 		if($('#ord-type').val()=='2'){
+            $(".sales_contract").removeClass('d-none');
+            $(".reserve").addClass('d-none');
+            $(".reserve .form-group").addClass('has-required');
+            $(".res-quantity-label").removeClass('has-required');
 			$("#size_section").show();
 			if($('#styleSizeGroupFound').val()=='not_found'){
 				var buyer = $("#buyer_id").val();
@@ -714,6 +729,10 @@
 			}
 		}else{
 			$("#size_section").hide();
+            $(".sales_contract").val('');
+            $(".sales_contract").addClass('d-none');
+            $(".reserve").removeClass('d-none');
+            $(".res-quantity-label").addClass('has-required');
 		}
 	}
 

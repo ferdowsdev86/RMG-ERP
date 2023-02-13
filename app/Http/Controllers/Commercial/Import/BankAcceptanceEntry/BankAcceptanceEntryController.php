@@ -17,9 +17,14 @@ class BankAcceptanceEntryController extends Controller
 {
     public function index(){
         try {
-            $imports = collect(DB::table('mbmcomm.import_master')->whereNotNull('cm_bank_acpt_id')->get())->groupBy('cm_bank_acpt_id')->map(function($q){
-                return implode(', ',collect($q)->pluck('transp_doc_no1')->all());
-            });
+
+            $imports = collect(DB::table('mbmcomm.import_master as im')
+            ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
+            ->leftJoin('cm_file as f','btb.file_id','f.id')
+            ->select('im.id','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','f.file_no',
+            DB::raw("(REPLACE(FORMAT(IFNULL(im.pkg_value,0), 2), ',', '')) AS value"),'im.cm_bank_acpt_id')
+            ->whereNotNull('im.cm_bank_acpt_id')
+            ->get())->groupBy('cm_bank_acpt_id');
             $data['bank_acceptance'] = collect(DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
             ->select('acc.*','f.file_no','b.bank_name',
             's.sup_name','btb.lc_number',DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
@@ -31,7 +36,9 @@ class BankAcceptanceEntryController extends Controller
             ->whereNull('acc.deleted_at')
             ->orderByDesc('acc.id')
             ->get())->map(function($q) use ($imports){
-                $q->bl_no = isset($imports[$q->id]) ? $imports[$q->id]  : "";
+                $imports = isset($imports[$q->id]) ? $imports[$q->id]  : "";
+                $q->bl_no = collect($imports)->count() > 0 ? implode(', ',collect($imports)->pluck('bl_no')->all()) : "";
+                $q->imports = $imports;
                 return $q;
             });
 
@@ -88,12 +95,14 @@ class BankAcceptanceEntryController extends Controller
         return response()->json($data);
     }
 
+
+
     public function update(BankAcceptanceUpdateRequest $request,$id)
     {
         $data['status'] = false;
         DB::beginTransaction();
         try {
-            // dd($request->all());
+
             $bank_acceptance = CmBankAcceptanceImp::findOrFail($request->id);
             if($bank_acceptance){
                 $bank_acceptance->update(collect($request->validated())->merge(['updated_by'=>auth()->user()->id])->all());

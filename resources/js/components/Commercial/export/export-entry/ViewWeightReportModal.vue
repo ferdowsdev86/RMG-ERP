@@ -23,6 +23,18 @@
                                 >
                                     <i class="las la-print"></i>
                                 </button>
+                                 <button
+                                    type="button"
+                                    class="btn btn-sm btn-info hidden-print"
+                                    @click="$emit('showAllReport',item.id)"
+                                    data-toggle="tooltip"
+                                    data-placement="top"
+                                    title=""
+                                    data-original-title="Print Report"
+                                    style="font-size: 14px"
+                                >
+                                    Show All Report
+                                </button>
                                <!-- <a @click="excelDownloadReport()"
                                     target="_blank"
                                     class="btn btn-sm btn-info hidden-print"
@@ -184,7 +196,7 @@
                                             <td style="text-align:center;">{{heading.cbm}} CBM</td>
                                         </tr>
 
-                                        <tr :key="i+'_'+3">
+                                        <tr :key="i+'_3'">
                                             <td :colspan="item.total_column+2" style="text-align:center;"><b>Total</b></td>
                                             <td style="text-align:center;"><b>{{pdata.qty}} Pcs</b></td>
                                             <td style="text-align:center;"><b>{{pdata.carton}} Ctn</b></td>

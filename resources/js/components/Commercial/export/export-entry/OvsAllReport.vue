@@ -17,8 +17,6 @@
                             <div class="panel-body">
                                 <div class="row" id="printOvsAllReport">
                                     <div class="col">
-                                        <div class="row"></div>
-
                                         <div class="row fixed-a4-height" style="page-break-after: always;">
                                             <div class="col">
                                                 <h3 class="text-center"><b>{{item.hr_unit_name }}</b></h3>
@@ -760,5 +758,18 @@
     }
     .download-table th {
         color: white !important;
+    }
+    .custom-table {
+    margin:0 !important;
+    color: black !important;
+}
+    .custom-table{
+        border: 0px !important;
+    }
+    .custom-table th, .custom-table td{
+        border: 1px solid black;
+    }
+    .c-table td{
+        white-space:nowrap;
     }
 </style>

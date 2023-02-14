@@ -7,10 +7,10 @@
                     <table style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1">
 
                         <tr>
-                            <td colspan="34" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;font-weight:bold;">Shipment Schedule</h4> </td>
+                            <td colspan="35" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;font-weight:bold;">Shipment Schedule</h4> </td>
                         </tr>
                         <tr>
-                            <td style="text-align: left;" colspan="7"><b>Unit: {{ $data['unit'] }}</b></td>
+                            <td style="text-align: left;" colspan="8"><b>Unit: {{ $data['unit'] }}</b></td>
                             <td style="text-align: center;" colspan="7"><b>Total PO Qty: {{ $data['total_po_qty'] }}</b></td>
                             <td style="text-align: center;" colspan="6"><b>Total CM: {{ $data['total_cm'] > 0 ? number_format($data['total_cm'],4,'.','') : '0' }}</b></td>
                             <td style="text-align: center;" colspan="7"><b>Total Wash: {{ $data['total_wash'] > 0 ? number_format($data['total_wash'],4,'.','') : '0' }}</b></td>
@@ -28,6 +28,7 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Month</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Buyer</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Brand</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Buyer Contract</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Style</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Sales&nbsp;Contract</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">File&nbsp;Number</th>
@@ -70,6 +71,7 @@
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->order_month}}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->buyer }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->brand }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->buyer_contract }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->style }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->lc_contract_no }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->file_no }}</td>

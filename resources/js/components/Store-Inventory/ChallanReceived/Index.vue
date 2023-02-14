@@ -46,7 +46,8 @@ export default {
                     {
                         title: 'Invoice No',
                         type: 'text',
-                        key: 'imp_code',
+                        key: 'inv_no',
+                        /*key: 'imp_code',*/
                         isVisible: true,
                         orderable:true
                     },

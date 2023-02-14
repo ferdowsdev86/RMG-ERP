@@ -165,24 +165,14 @@
                                                             <td :rowspan="item.import_master.sales_contract_list.length" v-if="parseInt(i) == 0" colspan="2"></td>
                                                             <td :rowspan="item.import_master.sales_contract_list.length" v-if="parseInt(i) == 0">1 set</td>
                                                         </tr>
-                                                        <template v-if="item.import_master.ud_list.length">
-                                                            <tr v-for="(ud,i) in item.import_master.ud_list" :key="i">
-                                                                <td :rowspan="item.import_master.ud_list.length" v-if="parseInt(i) == 0">9.</td>
-                                                                <td colspan="2">U/D No. {{ ud.ud_no }}</td>
-                                                                <td style="text-align:left;">Dt. {{ ud.ud_date }}</td>
-                                                                <td :rowspan="item.import_master.ud_list.length" v-if="parseInt(i) == 0" colspan="2">{{ ud.amend_no }}</td>
-                                                                <td :rowspan="item.import_master.ud_list.length" v-if="parseInt(i) == 0">1 set</td>
-                                                            </tr>
-                                                        </template>
-                                                        <template v-else>
-                                                            <tr>
-                                                                <td>9.</td>
-                                                                <td colspan="2">U/D No. </td>
-                                                                <td style="text-align:left;">Dt. </td>
-                                                                <td colspan="2"></td>
-                                                                <td >1 set</td>
-                                                            </tr>
-                                                        </template>
+                                                        <tr>
+                                                            <td>9.</td>
+                                                            <td colspan="2">U/D No. {{ item.import_master.ud_no }}</td>
+                                                            <td style="text-align:left;">Dt. {{ item.import_master.ud_date }}</td>
+                                                            <td colspan="2"></td>
+                                                            <td>1 set</td>
+                                                        </tr>
+
 
                                                         <tr>
                                                             <td>10.</td>

@@ -60123,28 +60123,76 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "color_qty"
         }, {
           sl: 11,
-          name: "final_inspection_date"
+          name: "order_delivery_date"
         }, {
           sl: 12,
-          name: "po_ex_fty"
+          name: "final_inspection_date"
         }, {
           sl: 13,
-          name: "tod"
+          name: "po_ex_fty"
         }, {
           sl: 14,
-          name: "cm"
+          name: "tod"
         }, {
           sl: 15,
-          name: "wash"
+          name: "cm"
         }, {
           sl: 16,
-          name: "wash_type"
+          name: "wsh"
         }, {
           sl: 17,
-          name: "fob"
+          name: "wash_type"
         }, {
           sl: 18,
+          name: "fob"
+        }, {
+          sl: 19,
           name: "smv"
+        }, {
+          sl: 20,
+          name: "month"
+        }, {
+          sl: 21,
+          name: "year"
+        }, {
+          sl: 22,
+          name: "dc_code_plant"
+        }, {
+          sl: 23,
+          name: "sup_name"
+        }, {
+          sl: 24,
+          name: "article"
+        }, {
+          sl: 25,
+          name: "cnt_name"
+        }, {
+          sl: 26,
+          name: "season_code"
+        }, {
+          sl: 27,
+          name: "rfid_requirement"
+        }, {
+          sl: 28,
+          name: "lc_contract_no"
+        }, {
+          sl: 29,
+          name: "file_no"
+        }, {
+          sl: 30,
+          name: "ship_mode"
+        }, {
+          sl: 31,
+          name: "inco_term"
+        }, {
+          sl: 32,
+          name: "vendor_code"
+        }, {
+          sl: 33,
+          name: "ex_fty_date"
+        }, {
+          sl: 34,
+          name: "created_by"
         }];
         this.availableColumn = [{
           sl: 1,
@@ -60178,25 +60226,76 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "color_qty"
         }, {
           sl: 11,
-          name: "final_inspection_date"
+          name: "order_delivery_date"
         }, {
           sl: 12,
-          name: "po_ex_fty"
+          name: "final_inspection_date"
         }, {
           sl: 13,
-          name: "tod"
+          name: "po_ex_fty"
         }, {
           sl: 14,
-          name: "cm"
+          name: "tod"
         }, {
           sl: 15,
-          name: "wsh"
+          name: "cm"
         }, {
           sl: 16,
-          name: "fob"
+          name: "wsh"
         }, {
           sl: 17,
+          name: "wash_type"
+        }, {
+          sl: 18,
+          name: "fob"
+        }, {
+          sl: 19,
           name: "smv"
+        }, {
+          sl: 20,
+          name: "month"
+        }, {
+          sl: 21,
+          name: "year"
+        }, {
+          sl: 22,
+          name: "dc_code_plant"
+        }, {
+          sl: 23,
+          name: "sup_name"
+        }, {
+          sl: 24,
+          name: "article"
+        }, {
+          sl: 25,
+          name: "cnt_name"
+        }, {
+          sl: 26,
+          name: "season_code"
+        }, {
+          sl: 27,
+          name: "rfid_requirement"
+        }, {
+          sl: 28,
+          name: "lc_contract_no"
+        }, {
+          sl: 29,
+          name: "file_no"
+        }, {
+          sl: 30,
+          name: "ship_mode"
+        }, {
+          sl: 31,
+          name: "inco_term"
+        }, {
+          sl: 32,
+          name: "vendor_code"
+        }, {
+          sl: 33,
+          name: "ex_fty_date"
+        }, {
+          sl: 34,
+          name: "created_by"
         }];
       } else if (this.fields.report_type === "po_cutting_sheet") {
         this.styleSection = true;

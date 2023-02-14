@@ -889,7 +889,7 @@
                                     </td>
                                     <td  colspan="5" style="font-size:10px;border:1px solid black;">
                                         @foreach ($export->notify_party_contacts as $key => $party)
-                                        <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ strtoupper('Also Notify Party') }} {{ $key+1 }}:</b></p>
+                                        <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ strtoupper('Also Notify Party') }} {{ collect($export->notify_party_contacts)->count() > 1 ? $key+1 : '' }}:</b></p>
                                         <p style="font-size:10px;margin:0;margin-bottom:5px;">
                                             {!! str_replace('&','&amp;' ,$party->address) !!}
                                         </p>

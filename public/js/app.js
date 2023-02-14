@@ -119774,7 +119774,7 @@ var render = function render() {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.item.hr_unit_address))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(0), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject c-table"
-  }, [_c("tbody", [_c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("INV NO. " + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("L/C NO. " + _vm._s(_vm.item.lc_contract_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.contract_issue_date))])])]), _vm._v(" "), _c("tr", [_vm._m(1), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(_vm.item.total_invoice_qty) + " PCS")])])]), _vm._v(" "), _c("tr", [_vm._m(2), _vm._v(" "), _c("td", [_c("b", [_vm._v("$" + _vm._s(_vm.item.total_invoice_value))])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+  }, [_c("tbody", [_c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("INV NO. " + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("L/C NO. " + _vm._s(_vm.item.elc_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.elc_date))])])]), _vm._v(" "), _c("tr", [_vm._m(1), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(_vm.item.total_invoice_qty) + " PCS")])])]), _vm._v(" "), _c("tr", [_vm._m(2), _vm._v(" "), _c("td", [_c("b", [_vm._v("$" + _vm._s(_vm.item.total_invoice_value))])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
     staticClass: "row mt-5"
   }, [_c("div", {
     staticClass: "col text-center"
@@ -119798,11 +119798,11 @@ var render = function render() {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.item.hr_unit_address))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject c-table"
-  }, [_c("tbody", [_c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("INV NO. " + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("L/C NO. " + _vm._s(_vm.item.lc_contract_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.contract_issue_date))])])]), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
+  }, [_c("tbody", [_c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("INV NO. " + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("L/C NO. " + _vm._s(_vm.item.elc_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.elc_date))])])]), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
     return _c("tr", {
       key: i
     }, [i == 0 ? _c("td", [_c("b", [_vm._v("STLYE NO.")])]) : _c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(po))])])]);
-  }), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(_vm.item.total_invoice_qty) + " PCS")])])]), _vm._v(" "), _c("tr", [_vm._m(6), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(_vm.item.decleration_data.rex_no))])])])], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_c("b", [_vm._v("\n                                                    THIS IS TO CERTIFY THAT REX REG. NO. " + _vm._s(_vm.item.decleration_data.rex_no) + " DATED " + _vm._s(_vm.item.decleration_data.rex_date) + " FOR THE ITEM OF\n                                                    " + _vm._s(Object.values(_vm.item.po_garment_description).toString()) + ", CAT-" + _vm._s(_vm.item.cat_no.toString()) + " HAS BEEN ISSUED BY THE COMPETENT AUTHORITY IN BANGLADESH AND IT COMPLYES WITH THE ORIGIN\n                                                    REQUIREMENTS SPECIFIED FORTHOSE GOODS IN THE GSP CERTIFICATE FOR GOODS EXPORTED TO ITALY\n                                                ")])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(7)])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(_vm.item.total_invoice_qty) + " PCS")])])]), _vm._v(" "), _c("tr", [_vm._m(6), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(_vm.item.decleration_data.rex_no))])])])], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_c("b", [_vm._v("\n                                                    THIS IS TO CERTIFY THAT REX REG. NO. " + _vm._s(_vm.item.decleration_data.rex_no) + " DATED " + _vm._s(_vm.item.decleration_data.rex_date) + " FOR THE ITEM OF\n                                                    " + _vm._s(Object.values(_vm.item.po_garment_description).toString()) + ", CAT-" + _vm._s(_vm.item.cat_no.toString()) + " HAS BEEN ISSUED BY THE COMPETENT AUTHORITY IN BANGLADESH AND IT COMPLYES WITH THE ORIGIN\n                                                    REQUIREMENTS SPECIFIED FOR THOSE GOODS IN THE GSP CERTIFICATE FOR GOODS EXPORTED TO ITALY\n                                                ")])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(7)])]), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height",
     staticStyle: {
       "page-break-after": "always"
@@ -119815,7 +119815,7 @@ var render = function render() {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.item.hr_unit_address))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(8), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject c-table"
-  }, [_c("tbody", [_c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("INV NO. " + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("L/C NO. " + _vm._s(_vm.item.lc_contract_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.contract_issue_date))])])]), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
+  }, [_c("tbody", [_c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("INV NO. " + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("L/C NO. " + _vm._s(_vm.item.elc_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.elc_date))])])]), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
     return _c("tr", {
       key: i
     }, [i == 0 ? _c("td", [_c("b", [_vm._v("STLYE NO.")])]) : _c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(po))])])]);
@@ -119827,7 +119827,7 @@ var render = function render() {
     staticStyle: {
       "text-transform": "uppercase"
     }
-  }, [_vm._v("\n                                                    WE ARE CONFIRMING THAT THE FOLLOWING SHIPPING DOCUMENTS HAVE BEEN SUBMIITED TO OVS " + _vm._s(_vm.item.destination) + " SOURCING LTD. " + _vm._s(_vm.item.supplier_info) + ".\n                                                ")])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(11)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                    WE ARE CONFIRMING THAT THE FOLLOWING SHIPPING DOCUMENTS HAVE BEEN SUBMIITED TO OVS HONG KONG SOURCING LTD. " + _vm._s(_vm.item.supplier_info) + ".\n                                                ")])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(11)])]), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height",
     staticStyle: {
       "page-break-after": "always"
@@ -119840,7 +119840,7 @@ var render = function render() {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.item.hr_unit_address))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject c-table"
-  }, [_c("tbody", [_c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("INV NO." + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("L/C NO. " + _vm._s(_vm.item.lc_contract_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.contract_issue_date))])])]), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
+  }, [_c("tbody", [_c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("INV NO." + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("L/C NO. " + _vm._s(_vm.item.elc_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.elc_date))])])]), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
     return _c("tr", {
       key: i
     }, [i == 0 ? _c("td", [_c("b", [_vm._v("STLYE NO.")])]) : _c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(po))])])]);
@@ -119865,7 +119865,7 @@ var render = function render() {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.item.hr_unit_address))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(14), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject c-table"
-  }, [_c("tbody", [_c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("INV NO. " + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("L/C NO. " + _vm._s(_vm.item.lc_contract_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.contract_issue_date))])])]), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
+  }, [_c("tbody", [_c("tr", [_c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("INV NO. " + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("L/C NO. " + _vm._s(_vm.item.elc_no))])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DATE: " + _vm._s(_vm.item.elc_date))])])]), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
     return _c("tr", {
       key: i
     }, [i == 0 ? _c("td", [_c("b", [_vm._v("STLYE NO.")])]) : _c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(po))])])]);
@@ -119877,7 +119877,7 @@ var render = function render() {
     staticStyle: {
       "text-transform": "uppercase"
     }
-  }, [_vm._v("\n                                                    WE DECLARE THAT WE HAVE PRODUCED IN BANGLADESH THE ABOVE MENTIONED ITEM MARKED IN REX REG. NO." + _vm._s(_vm.item.decleration_data.rex_no) + " DATED " + _vm._s(_vm.item.decleration_data.rex_date) + " USING THE FABRIC\n                                                    PRODUCED IN BANGLADESH AT FACTORY " + _vm._s(_vm.item.supplier_info) + " AFORESAID EXPORT L/C NO. " + _vm._s(_vm.item.lc_contract_no) + ". DATE: " + _vm._s(_vm.item.invoice_date) + "\n                                                ")])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                    WE DECLARE THAT WE HAVE PRODUCED IN BANGLADESH THE ABOVE MENTIONED ITEM MARKED IN REX REG. NO." + _vm._s(_vm.item.decleration_data.rex_no) + " DATED " + _vm._s(_vm.item.decleration_data.rex_date) + " USING THE FABRIC\n                                                    PRODUCED IN BANGLADESH AT FACTORY " + _vm._s(_vm.item.supplier_info) + " AFORESAID EXPORT L/C NO. " + _vm._s(_vm.item.elc_no) + ". DATE: " + _vm._s(_vm.item.elc_date) + "\n                                                ")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height",
     staticStyle: {
       "page-break-after": "always"
@@ -119890,7 +119890,7 @@ var render = function render() {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.item.hr_unit_address))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(16), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject"
-  }, [_c("tbody", [_c("tr", [_vm._m(17), _vm._v(" "), _c("td", [_vm._v(":  "), _c("b", [_vm._v(_vm._s(_vm.item.invoice_no))])])]), _vm._v(" "), _c("tr", [_vm._m(18), _vm._v(" "), _c("td", [_vm._v(":  "), _c("b", [_vm._v(_vm._s(_vm.item.lc_contract_no))])])]), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
+  }, [_c("tbody", [_c("tr", [_vm._m(17), _vm._v(" "), _c("td", [_vm._v(":  "), _c("b", [_vm._v(_vm._s(_vm.item.invoice_no))])])]), _vm._v(" "), _c("tr", [_vm._m(18), _vm._v(" "), _c("td", [_vm._v(":  "), _c("b", [_vm._v(_vm._s(_vm.item.elc_no))])])]), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
     return _c("tr", {
       key: i
     }, [i == 0 ? _c("td", [_c("b", [_vm._v(" STLYE NO.")])]) : _c("td"), _vm._v(" "), i == 0 ? _c("td", [_vm._v(":  "), _c("b", [_vm._v(_vm._s(po))])]) : _c("td", [_vm._v("   "), _c("b", [_vm._v(_vm._s(po))])])]);
@@ -119913,7 +119913,7 @@ var render = function render() {
     domProps: {
       innerHTML: _vm._s(_vm.item.np_address)
     }
-  }), _vm._v(" "), _vm._m(24), _vm._v(" "), _vm._m(25), _vm._v(" "), _vm._m(26), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We would like to hereby confirm that our products named as L/C No - "), _c("b", [_vm._v(_vm._s(_vm.item.lc_contract_no))]), _vm._v(" DT: "), _c("b", [_vm._v(_vm._s(_vm.dateFormat2(_vm.item.contract_issue_date)))]), _vm._v(" and INVOLCE No.\n                                                "), _c("b", [_vm._v(_vm._s(_vm.item.invoice_no))]), _vm._v(" in all their elements have been produced in compliance with the restrictions our "), _c("b", [_vm._v('"CHEMICAL SAFETY REQUIREDMENTS"')])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We also confirm that you will be entitled to check our products, by any method, at every stage of the production cycle")]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(27), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("You will be entitled to obtain from us Test Reports issued by the official appointed institutes.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We will be responsible for any problem caused by the use of products in case they contain dangerous substances over the defined limits")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }), _vm._v(" "), _vm._m(24), _vm._v(" "), _vm._m(25), _vm._v(" "), _vm._m(26), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We would like to hereby confirm that our products named as L/C No - "), _c("b", [_vm._v(_vm._s(_vm.item.elc_no))]), _vm._v(" DT: "), _c("b", [_vm._v(_vm._s(_vm.dateFormat2(_vm.item.elc_date)))]), _vm._v(" and INVOLCE No.\n                                                "), _c("b", [_vm._v(_vm._s(_vm.item.invoice_no))]), _vm._v(" in all their elements have been produced in compliance with the restrictions our "), _c("b", [_vm._v('"CHEMICAL SAFETY REQUIREDMENTS"')])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We also confirm that you will be entitled to check our products, by any method, at every stage of the production cycle")]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(27), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("You will be entitled to obtain from us Test Reports issued by the official appointed institutes.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We will be responsible for any problem caused by the use of products in case they contain dangerous substances over the defined limits")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-decoration": "underline",
       width: "200px !important"
@@ -120260,7 +120260,7 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("p", [_c("b", [_vm._v("\n                                                    WE'D LIKE TO HEREBY DECLARE THAT WE ARE NOT ADDING ANY ANTI-MOLD BAGS (DIMETHYL-FUMARATE,SILICA GEL OR OTHER SIMILAR SUBSTANCES) TO THE GOODS WE ARE PRODUCING AND SHIPPING TO OVIESSE\n                                                    SPA AND/OR UPIM\n                                                ")])]);
+  return _c("p", [_c("b", [_vm._v("\n                                                    WE'D LIKE TO HEREBY DECLARE THAT WE ARE NOT ADDING ANY ANTI-MOLD BAGS (DIMETHYL-FUMARATE,SILICA GEL OR OTHER SIMILAR SUBSTANCES) TO THE GOODS WE ARE PRODUCING AND SHIPPING TO OVS\n                                                    SPA AND/OR UPIM\n                                                ")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -122148,7 +122148,7 @@ var render = function render() {
         "text-decoration-thickness": "1.2px",
         margin: "0"
       }
-    }, [_vm._v("Also Notify Party " + _vm._s(i + 1) + ":")])]), _vm._v(" "), _c("p", {
+    }, [_vm._v("Also Notify Party " + _vm._s(Object.values(_vm.item.notify_party_contacts).length > 1 ? i + 1 : "") + ":")])]), _vm._v(" "), _c("p", {
       key: i + "2",
       staticStyle: {
         margin: "0",
@@ -124814,17 +124814,7 @@ var render = function render() {
     attrs: {
       width: "25%"
     }
-  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_c("td", {
-    staticStyle: {
-      "text-align": "left",
-      "border-bottom": "0px",
-      "border-right": "0px",
-      padding: "0 5px"
-    },
-    attrs: {
-      width: "25%"
-    }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.lc_contract_type === "Contract" ? "Contract No." : "L/C No."))])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.invoice_date))])])]), _vm._v(" "), _c("tr", [_vm._m(4), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "left",
       "border-bottom": "0px",
@@ -124834,7 +124824,7 @@ var render = function render() {
     attrs: {
       width: "25%"
     }
-  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.lc_contract_no))])])]), _vm._v(" "), _c("tr", [_vm._m(4), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.elc_no))])])]), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "left",
       "border-bottom": "0px",
@@ -124844,7 +124834,7 @@ var render = function render() {
     attrs: {
       width: "25%"
     }
-  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.contract_issue_date))])])]), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.elc_date))])])]), _vm._v(" "), _c("tr", [_vm._m(6), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "left",
       "border-bottom": "0px",
@@ -124854,7 +124844,7 @@ var render = function render() {
     attrs: {
       width: "25%"
     }
-  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.exp_no))])])]), _vm._v(" "), _c("tr", [_vm._m(6), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.exp_no))])])]), _vm._v(" "), _c("tr", [_vm._m(7), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "left",
       "border-bottom": "0px",
@@ -124864,7 +124854,7 @@ var render = function render() {
     attrs: {
       width: "25%"
     }
-  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.exp_date))])])]), _vm._v(" "), _c("tr", [_vm._m(7), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.exp_date))])])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "left",
       "border-bottom": "0px",
@@ -124874,7 +124864,7 @@ var render = function render() {
     attrs: {
       width: "25%"
     }
-  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.shipping_bill_no))])])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.shipping_bill_no))])])]), _vm._v(" "), _c("tr", [_vm._m(9), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "left",
       "border-bottom": "0px",
@@ -124884,7 +124874,7 @@ var render = function render() {
     attrs: {
       width: "25%"
     }
-  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.shipping_bill_date))])])]), _vm._v(" "), _c("tr", [_vm._m(9), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.shipping_bill_date))])])]), _vm._v(" "), _c("tr", [_vm._m(10), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "left",
       "border-bottom": "0px",
@@ -124895,7 +124885,7 @@ var render = function render() {
     attrs: {
       width: "25%"
     }
-  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.port_of_loading) + ", Bangladesh")])])]), _vm._v(" "), _c("tr", [_vm._m(10), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.port_of_loading) + ", Bangladesh")])])]), _vm._v(" "), _c("tr", [_vm._m(11), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "left",
       "border-bottom": "0px",
@@ -124917,7 +124907,7 @@ var render = function render() {
       colspan: "2",
       width: "50%"
     }
-  }, [_vm._m(11), _vm._v(" "), _c("p", {
+  }, [_vm._m(12), _vm._v(" "), _c("p", {
     staticStyle: {
       margin: "0"
     },
@@ -124932,14 +124922,14 @@ var render = function render() {
   }, [_c("tbody", [_vm._l(_vm.item.packing_data, function (pdata, i) {
     return [i === 0 ? [_c("tr", {
       key: i
-    }, [_vm._m(12, true), _vm._v(" "), _vm._m(13, true), _vm._v(" "), _c("td", {
+    }, [_vm._m(13, true), _vm._v(" "), _vm._m(14, true), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-align": "center"
       },
       attrs: {
         colspan: _vm.item.total_column
       }
-    }, [_c("b", [_vm._v("SIZE")])]), _vm._v(" "), _vm._m(14, true), _vm._v(" "), _vm._m(15, true), _vm._v(" "), _vm._m(16, true), _vm._v(" "), _vm._m(17, true), _vm._v(" "), _vm._m(18, true)]), _vm._v(" "), _c("tr", {
+    }, [_c("b", [_vm._v("SIZE")])]), _vm._v(" "), _vm._m(15, true), _vm._v(" "), _vm._m(16, true), _vm._v(" "), _vm._m(17, true), _vm._v(" "), _vm._m(18, true), _vm._v(" "), _vm._m(19, true)]), _vm._v(" "), _c("tr", {
       key: i + _vm._ + "2"
     }, [_vm._l(pdata.sizes, function (size, j) {
       return _c("td", {
@@ -125076,7 +125066,7 @@ var render = function render() {
     attrs: {
       width: "100%"
     }
-  }, [_c("tbody", [_c("tr", [_vm._m(19), _vm._v(" "), _vm._m(20), _vm._v(" "), _c("td", {
+  }, [_c("tbody", [_c("tr", [_vm._m(20), _vm._v(" "), _vm._m(21), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "right"
     },
@@ -125087,7 +125077,7 @@ var render = function render() {
     attrs: {
       width: "78%"
     }
-  })]), _vm._v(" "), _c("tr", [_vm._m(21), _vm._v(" "), _vm._m(22), _vm._v(" "), _c("td", {
+  })]), _vm._v(" "), _c("tr", [_vm._m(22), _vm._v(" "), _vm._m(23), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "right"
     },
@@ -125098,7 +125088,7 @@ var render = function render() {
     attrs: {
       width: "78%"
     }
-  })]), _vm._v(" "), _c("tr", [_vm._m(23), _vm._v(" "), _vm._m(24), _vm._v(" "), _c("td", {
+  })]), _vm._v(" "), _c("tr", [_vm._m(24), _vm._v(" "), _vm._m(25), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "right"
     },
@@ -125109,7 +125099,7 @@ var render = function render() {
     attrs: {
       width: "78%"
     }
-  })]), _vm._v(" "), _c("tr", [_vm._m(25), _vm._v(" "), _vm._m(26), _vm._v(" "), _c("td", {
+  })]), _vm._v(" "), _c("tr", [_vm._m(26), _vm._v(" "), _vm._m(27), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "right"
     },
@@ -125120,7 +125110,7 @@ var render = function render() {
     attrs: {
       width: "78%"
     }
-  })]), _vm._v(" "), _c("tr", [_vm._m(27), _vm._v(" "), _vm._m(28), _vm._v(" "), _c("td", {
+  })]), _vm._v(" "), _c("tr", [_vm._m(28), _vm._v(" "), _vm._m(29), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "right"
     },
@@ -125190,6 +125180,21 @@ var staticRenderFns = [function () {
       width: "25%"
     }
   }, [_c("b", [_vm._v("Date")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticStyle: {
+      "text-align": "left",
+      "border-bottom": "0px",
+      "border-right": "0px",
+      padding: "0 5px"
+    },
+    attrs: {
+      width: "25%"
+    }
+  }, [_c("b", [_vm._v("LC Number")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

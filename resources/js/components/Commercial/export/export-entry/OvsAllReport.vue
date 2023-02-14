@@ -38,8 +38,8 @@
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td><b>L/C NO. {{item.lc_contract_no}}</b></td>
-                                                            <td><b>DATE: {{item.contract_issue_date}}</b></td>
+                                                            <td><b>L/C NO. {{item.elc_no}}</b></td>
+                                                            <td><b>DATE: {{item.elc_date}}</b></td>
                                                         </tr>
                                                         <tr>
                                                             <td><b>QTY</b></td>
@@ -89,8 +89,8 @@
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td><b>L/C NO. {{item.lc_contract_no}}</b></td>
-                                                            <td><b>DATE: {{item.contract_issue_date}}</b></td>
+                                                            <td><b>L/C NO. {{item.elc_no}}</b></td>
+                                                            <td><b>DATE: {{item.elc_date}}</b></td>
                                                         </tr>
 
                                                         <tr v-for="(po,i) in item.po_list" :key="i">
@@ -115,7 +115,7 @@
                                                     <b>
                                                         THIS IS TO CERTIFY THAT REX REG. NO. {{item.decleration_data.rex_no}} DATED {{item.decleration_data.rex_date}} FOR THE ITEM OF
                                                         {{Object.values(item.po_garment_description).toString()}}, CAT-{{item.cat_no.toString()}} HAS BEEN ISSUED BY THE COMPETENT AUTHORITY IN BANGLADESH AND IT COMPLYES WITH THE ORIGIN
-                                                        REQUIREMENTS SPECIFIED FORTHOSE GOODS IN THE GSP CERTIFICATE FOR GOODS EXPORTED TO ITALY
+                                                        REQUIREMENTS SPECIFIED FOR THOSE GOODS IN THE GSP CERTIFICATE FOR GOODS EXPORTED TO ITALY
                                                     </b>
                                                 </p>
                                                 <br />
@@ -143,8 +143,8 @@
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td><b>L/C NO. {{item.lc_contract_no}}</b></td>
-                                                            <td><b>DATE: {{item.contract_issue_date}}</b></td>
+                                                            <td><b>L/C NO. {{item.elc_no}}</b></td>
+                                                            <td><b>DATE: {{item.elc_date}}</b></td>
                                                         </tr>
                                                         <tr v-for="(po,i) in item.po_list" :key="i">
                                                             <td v-if="(i==0)"><b>STLYE NO.</b></td>
@@ -166,7 +166,7 @@
                                                 <br />
                                                 <p style="text-transform: uppercase;">
                                                     <b style="text-transform: uppercase;">
-                                                        WE ARE CONFIRMING THAT THE FOLLOWING SHIPPING DOCUMENTS HAVE BEEN SUBMIITED TO OVS {{item.destination}} SOURCING LTD. {{item.supplier_info}}.
+                                                        WE ARE CONFIRMING THAT THE FOLLOWING SHIPPING DOCUMENTS HAVE BEEN SUBMIITED TO OVS HONG KONG SOURCING LTD. {{item.supplier_info}}.
                                                     </b>
                                                 </p>
                                                 <br />
@@ -207,8 +207,8 @@
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td><b>L/C NO. {{item.lc_contract_no}}</b></td>
-                                                            <td><b>DATE: {{item.contract_issue_date}}</b></td>
+                                                            <td><b>L/C NO. {{item.elc_no}}</b></td>
+                                                            <td><b>DATE: {{item.elc_date}}</b></td>
                                                         </tr>
                                                         <tr v-for="(po,i) in item.po_list" :key="i">
                                                             <td v-if="(i==0)"><b>STLYE NO.</b></td>
@@ -252,8 +252,8 @@
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td><b>L/C NO. {{item.lc_contract_no}}</b></td>
-                                                            <td><b>DATE: {{item.contract_issue_date}}</b></td>
+                                                            <td><b>L/C NO. {{item.elc_no}}</b></td>
+                                                            <td><b>DATE: {{item.elc_date}}</b></td>
                                                         </tr>
                                                         <tr v-for="(po,i) in item.po_list" :key="i">
                                                             <td v-if="(i==0)"><b>STLYE NO.</b></td>
@@ -271,7 +271,7 @@
                                                 <p style="text-transform: uppercase;">
                                                     <b style="text-transform: uppercase;">
                                                         WE DECLARE THAT WE HAVE PRODUCED IN BANGLADESH THE ABOVE MENTIONED ITEM MARKED IN REX REG. NO.{{item.decleration_data.rex_no}} DATED {{item.decleration_data.rex_date}} USING THE FABRIC
-                                                        PRODUCED IN BANGLADESH AT FACTORY {{item.supplier_info}} AFORESAID EXPORT L/C NO. {{item.lc_contract_no}}. DATE: {{item.invoice_date}}
+                                                        PRODUCED IN BANGLADESH AT FACTORY {{item.supplier_info}} AFORESAID EXPORT L/C NO. {{item.elc_no}}. DATE: {{item.elc_date}}
                                                     </b>
                                                 </p>
                                             </div>
@@ -295,7 +295,7 @@
                                                         </tr>
                                                         <tr>
                                                             <td><b>L/C NO.</b></td>
-                                                            <td>:&nbsp;&nbsp;<b>{{item.lc_contract_no}}</b></td>
+                                                            <td>:&nbsp;&nbsp;<b>{{item.elc_no}}</b></td>
                                                         </tr>
                                                         <tr v-for="(po,i) in item.po_list" :key="i">
                                                             <td v-if="(i==0)"><b> STLYE NO.</b></td>
@@ -464,7 +464,7 @@
                                                 <p class="text-center"><b>For textile, apparel, accessories and footwear</b></p>
                                                 <br />
                                                 <p>
-                                                    We would like to hereby confirm that our products named as L/C No - <b>{{item.lc_contract_no}}</b> DT: <b>{{dateFormat2(item.contract_issue_date)}}</b> and INVOLCE No.
+                                                    We would like to hereby confirm that our products named as L/C No - <b>{{item.elc_no}}</b> DT: <b>{{dateFormat2(item.elc_date)}}</b> and INVOLCE No.
                                                     <b>{{item.invoice_no}}</b> in all their elements have been produced in compliance with the restrictions our <b>"CHEMICAL SAFETY REQUIREDMENTS"</b>
                                                 </p>
                                                 <br />
@@ -511,7 +511,7 @@
                                                 <br />
                                                 <p>
                                                     <b>
-                                                        WE'D LIKE TO HEREBY DECLARE THAT WE ARE NOT ADDING ANY ANTI-MOLD BAGS (DIMETHYL-FUMARATE,SILICA GEL OR OTHER SIMILAR SUBSTANCES) TO THE GOODS WE ARE PRODUCING AND SHIPPING TO OVIESSE
+                                                        WE'D LIKE TO HEREBY DECLARE THAT WE ARE NOT ADDING ANY ANTI-MOLD BAGS (DIMETHYL-FUMARATE,SILICA GEL OR OTHER SIMILAR SUBSTANCES) TO THE GOODS WE ARE PRODUCING AND SHIPPING TO OVS
                                                         SPA AND/OR UPIM
                                                     </b>
                                                 </p>

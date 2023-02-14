@@ -36,6 +36,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::group(['prefix' => 'initial_inventory'], function () {
         Route::resource('/', InitialInventoryController::class);
+        Route::get('/export-csv', 'InitialInventoryController@exportCsv');
+        Route::get('/export-excel', 'InitialInventoryController@exportExcel');
+        Route::get('/pdf', 'InitialInventoryController@pdf');
+        Route::get('/print', 'InitialInventoryController@printInitialInventory');
         Route::get('/list', 'InitialInventoryController@list');
         Route::get('/get_pi_info/{id}/{gate_id}', 'InitialInventoryController@get_pi_info');
         Route::get('/get_roll_info/{gate_id}', 'InitialInventoryController@get_roll_info');

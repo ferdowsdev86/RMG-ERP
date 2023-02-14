@@ -401,10 +401,10 @@ class OrderService
 
     public function bomGenerate($ordId)
     {
-        $orderInfo = OrderEntry::getOrderIdWiseOrderInfo($ordId, ['order_id', 'order_code', 'unit_id', 'mr_buyer_b_id', 'mr_style_stl_id', 'order_qty', 'order_delivery_date']);
-        $styleInfo = Style::getStyleIdWiseStyleInfo($orderInfo->mr_style_stl_id, ['stl_no']);
-        $orderCostingInfo = $this->ordItemWiseInfo($ordId);
-        return $orderCostingInfo;
+        $data['order'] = OrderEntry::getOrderIdWiseOrderInfo($ordId, ['order_id', 'order_code', 'unit_id', 'mr_buyer_b_id', 'mr_style_stl_id', 'order_qty', 'order_delivery_date']);
+        $data['style'] = Style::getStyleIdWiseStyleInfo($data['order']->mr_style_stl_id, ['stl_no', 'stl_img_link']);
+        $data['bom_info'] = $this->ordItemWiseInfo($ordId);
+        return $data;
     }
 
     public function ordItemWiseInfo($id)
@@ -418,7 +418,7 @@ class OrderService
         $getPiInfo = $this->getPiInfo($id);
         $getBookInfo = $this->getBookingInfo($id);
         $getConsignInfo = $this->getConsignmentInfo($id);
-        dd($getConsignInfo);
+        // dd($getConsignInfo);
         $getOrderCosting = collect($getOrderCosting)->map(function ($q) use ($items,$getSupplier,$getUom,$getArticle,$getColor) {
             $supplier = [];
             if ($q->mr_supplier_sup_id != null) {
@@ -458,6 +458,9 @@ class OrderService
             $q->required_qty = number_format((float)$q->unit_consumption * ($q->garments_qty ? $q->garments_qty : 0), 4, '.', '');
             $q->total = number_format((float)($q->unit_consumption * $q->precost_unit_price), 4, '.', '');
             $q->total_value = number_format((float)$q->precost_unit_price * $q->required_qty, 4, '.', '');
+            if($q->item_name == 'Zipper' || $q->item_name == 'Hidden Zipper' || $q->item_name == 'Drawcord'){
+                $q->book_info = $q;
+            }
             return $q;
         });
 
@@ -547,32 +550,32 @@ class OrderService
 
     public function getConsignmentInfo($id)
     {
-        $data["getPi"] = DB::table("import_child_item_details as b")
-            ->select('b.id', "b.cm_pi_details_id as pi_details_id","b.mr_cat_item_id","b.order_id","b.pi_qty","b.pi_id")
+        $data["getConsignment"] = DB::table("mbmcomm.import_child_item_details as b")
+            ->select('b.id', "b.cm_pi_details_id as pi_details_id","b.mr_cat_item_id","b.order_id","b.pi_qty","b.cm_pi_master_id as pi_id")
             ->where("b.order_id", $id)
             ->orderBy("b.id", "desc")
             ->get()
             ->keyBy("pi_details_id");
 
-        $data["getPiDetails"] = DB::table("import_child_pi as b")
+        $data["getConsiDetails"] = DB::table("mbmcomm.import_child_pi as b")
             ->select("b.import_child_item_details_id as item_details_id","b.garment_qty","b.clr_id","b.mr_product_size_id as size_id","b.shade_id","b.tex_id", 'b.pi_qty', 'b.pi_value', 'b.country_id')
             ->where("b.order_id", $id)
             ->get()
-            ->keyBy("cm_pi_details_id");
+            ->keyBy("item_details_id");
 
         return $data;
     }
 
     public function getStoreReceiveInfo($id)
     {
-        $data["getPi"] = DB::table("import_child_item_details as b")
-            ->select('b.id', "b.cm_pi_details_id as pi_details_id","b.mr_cat_item_id","b.order_id","b.pi_qty","b.pi_id")
+        $data["getPi"] = DB::table("mbmcomm.import_child_item_details as b")
+            ->select('b.id', "b.cm_pi_details_id as pi_details_id","b.mr_cat_item_id","b.order_id","b.pi_qty","b.cm_pi_master_id as pi_id")
             ->where("b.order_id", $id)
             ->orderBy("b.id", "desc")
             ->get()
             ->keyBy("pi_details_id");
 
-        $data["getPiDetails"] = DB::table("import_child_pi as b")
+        $data["getPiDetails"] = DB::table("mbmcomm.import_child_pi as b")
             ->select("b.import_child_item_details_id as item_details_id","b.garment_qty","b.clr_id","b.mr_product_size_id as size_id","b.shade_id","b.tex_id", 'b.pi_qty', 'b.pi_value', 'b.country_id')
             ->where("b.order_id", $id)
             ->get()

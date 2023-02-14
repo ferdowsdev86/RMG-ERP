@@ -35,8 +35,12 @@ class ExportEntryController extends Controller
             ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
             ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
             ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
-            ->select('e.*', 's.lc_contract_no as elc_no', 's.contract_issue_date as elc_date', 'f.file_no', 'f.id as file_id', 'b.id as bank_id', 'b.bank_name', 'bb.bank_name as buyer_bank_name'
-                , 'byr.b_id', 'byr.b_name')
+            ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+            ->select('e.*', DB::raw("CASE WHEN s.mr_buyer_b_id='51' THEN e.elc_no ELSE s.lc_contract_no END AS elc_no"),
+            DB::raw("CASE WHEN s.mr_buyer_b_id='51' THEN e.elc_date ELSE s.contract_issue_date END AS elc_date"),
+            // 's.lc_contract_no as elc_no', 's.contract_issue_date as elc_date',
+            'f.file_no', 'f.id as file_id', 'b.id as bank_id', 'b.bank_name', 'bb.bank_name as buyer_bank_name'
+                , 'byr.b_id', 'byr.b_name','c.cnt_name')
             ->orderByDesc('e.id')
             ->get();
         // $data['export'] =[];
@@ -100,7 +104,7 @@ class ExportEntryController extends Controller
                     "invoice_no", "invoice_date", "exp_no", "exp_date", "ship_mode_id", "port_of_loading", "inco_term_id", "country_id",
                     "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount",
                     "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address", "country_dccode_id",
-                    "warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge"
+                    "warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge","elc_no","elc_date"
                 ])->merge([
                     'cm_sales_contract_id' => $request->elc_id,
                     'buyer_address_id' => $buyer_address ? $buyer_address->id : '',
@@ -194,8 +198,10 @@ class ExportEntryController extends Controller
                         ->join('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
                         ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
                         ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
-                        ->select('e.*', 's.lc_contract_no as elc_no', 's.contract_issue_date as elc_date', 'f.file_no', 'f.id as file_id', 'b.id as bank_id', 'b.bank_name', 'bb.bank_name as buyer_bank_name'
-                            , 'byr.b_id', 'byr.b_name')
+                        ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+                        ->select('e.*', DB::raw("CASE WHEN s.mr_buyer_b_id='51' THEN e.elc_no ELSE s.lc_contract_no END AS elc_no"),
+                        DB::raw("CASE WHEN s.mr_buyer_b_id='51' THEN e.elc_date ELSE s.contract_issue_date END AS elc_date"), 'f.file_no', 'f.id as file_id', 'b.id as bank_id', 'b.bank_name', 'bb.bank_name as buyer_bank_name'
+                            , 'byr.b_id', 'byr.b_name','c.cnt_name')
                         ->where('e.id', $export->id)
                         ->first();
 
@@ -216,6 +222,7 @@ class ExportEntryController extends Controller
 
     public function edit(int $id)
     {
+        ini_set('max_execution_time', 120);
         $data = new stdClass;
 
         $export_invoice = DB::table('mbmcomm.export_master as e')
@@ -503,18 +510,17 @@ class ExportEntryController extends Controller
 
         DB::beginTransaction();
         try {
-            // dd($request->all());
+
             if (DB::table('mbmcomm.export_master')->where('invoice_no', $request->invoice_no)->where('id', '<>', $request->id)->exists()) {
                 $data['message'] = 'This Invoice number is already exist!';
             } else {
                 $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id', $request->buyer_id)->first();
                 $collection = collect($request->all())->only([
-                    "exp_no", "exp_date", "ship_mode_id", "inco_term_id", "country_id", "port_of_loading",
+                   "invoice_date", "exp_no", "exp_date", "ship_mode_id", "inco_term_id", "country_id", "port_of_loading",
                     "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount",
                     "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address",
-                    "country_dccode_id","warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge"
+                    "country_dccode_id","warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge","elc_no","elc_date"
                 ])->merge([
-
                     'buyer_address_id' => $buyer_address ? $buyer_address->id : '',
                     'notify_party_contact_id' => rtrim(implode(',', $request->notify_party_contact_id), ','),
                     'updated_by' => auth()->user()->id,
@@ -676,8 +682,11 @@ class ExportEntryController extends Controller
                         ->join('cm_file as f', 's.file_no_id', '=', 'f.id')
                         ->join('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
                         ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
-                        ->select('e.*', 's.lc_contract_no as elc_no', 's.contract_issue_date as elc_date', 'f.file_no', 'f.id as file_id', 'b.id as bank_id', 'b.bank_name'
-                            , 'byr.b_id', 'byr.b_name')
+                        ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
+                        ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+                        ->select('e.*', DB::raw("CASE WHEN s.mr_buyer_b_id='51' THEN e.elc_no ELSE s.lc_contract_no END AS elc_no"),
+                        DB::raw("CASE WHEN s.mr_buyer_b_id='51' THEN e.elc_date ELSE s.contract_issue_date END AS elc_date"), 'f.file_no', 'f.id as file_id', 'b.id as bank_id', 'b.bank_name'
+                            , 'byr.b_id', 'byr.b_name','c.cnt_name')
                         ->where('e.id', $id)
                         ->first();
                     $data['status'] = true;

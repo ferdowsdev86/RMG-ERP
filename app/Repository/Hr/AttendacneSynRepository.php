@@ -180,7 +180,7 @@ class AttendacneSynRepository
                 if($getlastSynTime != ''){
                     $query->where('createdAt', '>=', $getlastSynTime);
                 }
-            $getData = $query->groupBy('user_id', DB::raw("DATE_FORMAT(devdt, '%Y-%m-%d %H')"))->distinct()->orderBy('createdAt', 'asc')->limit(10)->get();
+            $getData = $query->groupBy('user_id', DB::raw("DATE_FORMAT(devdt, '%Y-%m-%d %H')"))->distinct()->orderBy('createdAt', 'asc')->limit(50)->get();
             
             if(count($getData) > 0){
                 $lastIndex = $getData[count($getData)-1];

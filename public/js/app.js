@@ -122148,7 +122148,7 @@ var render = function render() {
         "text-decoration-thickness": "1.2px",
         margin: "0"
       }
-    }, [_vm._v("Also Notify Party " + _vm._s(i + 1) + ":")])]), _vm._v(" "), _c("p", {
+    }, [_vm._v("Also Notify Party " + _vm._s(Object.values(_vm.item.notify_party_contacts).length > 1 ? i + 1 : "") + ":")])]), _vm._v(" "), _c("p", {
       key: i + "2",
       staticStyle: {
         margin: "0",

@@ -729,7 +729,7 @@
                                                 </td>
                                                  <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <template v-for="(party,i) in item.notify_party_contacts">
-                                                        <p :key="i+'1'" style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Also Notify Party {{ i+1 }}:</b></p>
+                                                        <p :key="i+'1'" style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Also Notify Party {{ Object.values(item.notify_party_contacts).length > 1 ? i+1 : '' }}:</b></p>
                                                         <p style="margin:0;margin-bottom:5px;" :key="i+'2'">
                                                             <!-- <b>{{ party.name }}</b><br> -->
                                                             <!-- <b>{{ party.contact_no }}</b><br> -->

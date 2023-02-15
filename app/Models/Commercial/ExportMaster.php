@@ -51,6 +51,7 @@ class ExportMaster extends Model
     ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
     ->leftJoin('mbmcomm.cm_warehouse_address as wa', 'a.warehouse_address_id', '=', 'wa.id')
     ->leftJoin('mbmcomm.cm_shipping_documents as sd', 'a.cm_shipping_documents_id', '=', 'sd.id')
+    ->leftJoin('mbmcomm.cm_export_delivery_address as ed', 'a.delivery_address_id', '=', 'ed.id')
     ->select(
         'a.id',
         'a.staffing_date',
@@ -60,7 +61,7 @@ class ExportMaster extends Model
         'lbb.branch_name as lc_bank_branch_name', 'lbb.address as lc_bank_branch_address',
         'a.shipping_bill_no',
         'a.port_of_loading',
-        'a.delivery_address',
+        'ed.delivery_address',
         DB::raw('DATE_FORMAT(a.shipping_bill_date,"%d-%m-%Y") as shipping_bill_date'),
         'a.item',
         'a.fabric_description',

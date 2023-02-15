@@ -20567,6 +20567,9 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ovsAllReport",
+  mounted: function mounted() {
+    this.image_src = window.location.origin + this.item.unit.hr_unit_logo;
+  },
   data: function data() {
     return {
       image_src: "",
@@ -119901,7 +119904,7 @@ var render = function render() {
     return _c("tr", {
       key: i
     }, [i == 0 ? _c("td", [_c("b", [_vm._v("STLYE NO.")])]) : _c("td"), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(po))])])]);
-  }), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(_vm.item.total_invoice_qty) + " PCS")])])]), _vm._v(" "), _c("tr", [_vm._m(6), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(_vm.item.decleration_data.rex_no))])])])], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_c("b", [_vm._v("\n                                                    THIS IS TO CERTIFY THAT REX REG. NO. " + _vm._s(_vm.item.decleration_data.rex_no) + " DATED " + _vm._s(_vm.item.decleration_data.rex_date) + " FOR THE ITEM OF\n                                                    " + _vm._s(Object.values(_vm.item.po_garment_description).toString()) + ", CAT-" + _vm._s(_vm.item.cat_no.toString()) + " HAS BEEN ISSUED BY THE COMPETENT AUTHORITY IN BANGLADESH AND IT COMPLYES WITH THE ORIGIN\n                                                    REQUIREMENTS SPECIFIED FOR THOSE GOODS IN THE GSP CERTIFICATE FOR GOODS EXPORTED TO ITALY\n                                                ")])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(7)])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(_vm.item.total_invoice_qty) + " PCS")])])]), _vm._v(" "), _c("tr", [_vm._m(6), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(_vm.item.decleration_data.rex_no))])])])], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_c("b", [_vm._v("\n                                                        THIS IS TO CERTIFY THAT REX REG. NO. " + _vm._s(_vm.item.decleration_data.rex_no) + " DATED " + _vm._s(_vm.item.decleration_data.rex_date) + " FOR THE ITEM OF\n                                                        " + _vm._s(Object.values(_vm.item.po_garment_description).toString()) + ", CAT-" + _vm._s(_vm.item.cat_no.toString()) + " HAS BEEN ISSUED BY THE COMPETENT AUTHORITY IN BANGLADESH AND IT COMPLYES WITH THE ORIGIN\n                                                        REQUIREMENTS SPECIFIED FOR THOSE GOODS IN THE GSP CERTIFICATE FOR GOODS EXPORTED TO ITALY\n                                                    ")])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(7)])]), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height",
     staticStyle: {
       "page-break-after": "always"
@@ -119926,7 +119929,7 @@ var render = function render() {
     staticStyle: {
       "text-transform": "uppercase"
     }
-  }, [_vm._v("\n                                                    WE ARE CONFIRMING THAT THE FOLLOWING SHIPPING DOCUMENTS HAVE BEEN SUBMIITED TO OVS HONG KONG SOURCING LTD. " + _vm._s(_vm.item.supplier_info) + ".\n                                                ")])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(11)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        WE ARE CONFIRMING THAT THE FOLLOWING SHIPPING DOCUMENTS HAVE BEEN SUBMIITED TO OVS HONG KONG SOURCING LTD. " + _vm._s(_vm.item.supplier_info) + ".\n                                                    ")])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(11)])]), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height",
     staticStyle: {
       "page-break-after": "always"
@@ -119951,7 +119954,7 @@ var render = function render() {
     staticStyle: {
       "text-transform": "uppercase"
     }
-  }, [_vm._v("\n                                                    WE DO DCLARE THAT ITEM CARDING AS ABOVE REX REG. NO. " + _vm._s(_vm.item.decleration_data.rex_no) + " DATED " + _vm._s(_vm.item.decleration_data.rex_date) + " MARKED IN INVOICE, WE HAVE PRODUCE IN BANGLADESH BRING\n                                                    THE YARN FROM " + _vm._s(_vm.item.supplier_info) + ".\n                                                ")])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        WE DO DCLARE THAT ITEM CARDING AS ABOVE REX REG. NO. " + _vm._s(_vm.item.decleration_data.rex_no) + " DATED " + _vm._s(_vm.item.decleration_data.rex_date) + " MARKED IN INVOICE, WE HAVE PRODUCE IN BANGLADESH BRING\n                                                        THE YARN FROM " + _vm._s(_vm.item.supplier_info) + ".\n                                                    ")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height",
     staticStyle: {
       "page-break-after": "always"
@@ -119976,7 +119979,7 @@ var render = function render() {
     staticStyle: {
       "text-transform": "uppercase"
     }
-  }, [_vm._v("\n                                                    WE DECLARE THAT WE HAVE PRODUCED IN BANGLADESH THE ABOVE MENTIONED ITEM MARKED IN REX REG. NO." + _vm._s(_vm.item.decleration_data.rex_no) + " DATED " + _vm._s(_vm.item.decleration_data.rex_date) + " USING THE FABRIC\n                                                    PRODUCED IN BANGLADESH AT FACTORY " + _vm._s(_vm.item.supplier_info) + " AFORESAID EXPORT L/C NO. " + _vm._s(_vm.item.elc_no) + ". DATE: " + _vm._s(_vm.item.elc_date) + "\n                                                ")])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        WE DECLARE THAT WE HAVE PRODUCED IN BANGLADESH THE ABOVE MENTIONED ITEM MARKED IN REX REG. NO." + _vm._s(_vm.item.decleration_data.rex_no) + " DATED " + _vm._s(_vm.item.decleration_data.rex_date) + " USING THE FABRIC\n                                                        PRODUCED IN BANGLADESH AT FACTORY " + _vm._s(_vm.item.supplier_info) + " AFORESAID EXPORT L/C NO. " + _vm._s(_vm.item.elc_no) + ". DATE: " + _vm._s(_vm.item.elc_date) + "\n                                                    ")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height",
     staticStyle: {
       "page-break-after": "always"
@@ -120012,7 +120015,7 @@ var render = function render() {
     domProps: {
       innerHTML: _vm._s(_vm.item.np_address)
     }
-  }), _vm._v(" "), _vm._m(24), _vm._v(" "), _vm._m(25), _vm._v(" "), _vm._m(26), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We would like to hereby confirm that our products named as L/C No - "), _c("b", [_vm._v(_vm._s(_vm.item.elc_no))]), _vm._v(" DT: "), _c("b", [_vm._v(_vm._s(_vm.dateFormat2(_vm.item.elc_date)))]), _vm._v(" and INVOLCE No.\n                                                "), _c("b", [_vm._v(_vm._s(_vm.item.invoice_no))]), _vm._v(" in all their elements have been produced in compliance with the restrictions our "), _c("b", [_vm._v('"CHEMICAL SAFETY REQUIREDMENTS"')])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We also confirm that you will be entitled to check our products, by any method, at every stage of the production cycle")]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(27), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("You will be entitled to obtain from us Test Reports issued by the official appointed institutes.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We will be responsible for any problem caused by the use of products in case they contain dangerous substances over the defined limits")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }), _vm._v(" "), _vm._m(24), _vm._v(" "), _vm._m(25), _vm._v(" "), _vm._m(26), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                    We would like to hereby confirm that our products named as L/C No - "), _c("b", [_vm._v(_vm._s(_vm.item.elc_no))]), _vm._v(" DT: "), _c("b", [_vm._v(_vm._s(_vm.dateFormat2(_vm.item.elc_date)))]), _vm._v(" and INVOLCE No.\n                                                    "), _c("b", [_vm._v(_vm._s(_vm.item.invoice_no))]), _vm._v(" in all their elements have been produced in compliance with the restrictions our "), _c("b", [_vm._v('"CHEMICAL SAFETY REQUIREDMENTS"')])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We also confirm that you will be entitled to check our products, by any method, at every stage of the production cycle")]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(27), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("You will be entitled to obtain from us Test Reports issued by the official appointed institutes.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We will be responsible for any problem caused by the use of products in case they contain dangerous substances over the defined limits")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-decoration": "underline",
       width: "200px !important"
@@ -120025,7 +120028,10 @@ var render = function render() {
       alt: "No Image"
     }
   }), _vm._v(" "), _vm._m(29)])]), _vm._v(" "), _c("div", {
-    staticClass: "row fixed-a4-height"
+    staticClass: "row fixed-a4-height",
+    staticStyle: {
+      "page-break-after": "always"
+    }
   }, [_c("div", {
     staticClass: "col"
   }, [_c("h3", {
@@ -120049,12 +120055,116 @@ var render = function render() {
       alt: "No Image"
     }
   })])])])]), _vm._v(" "), _c("div", {
-    staticClass: "row fixed-a4-height hidden-print"
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", [_c("img", {
+    staticStyle: {
+      "max-height": "90px"
+    },
+    attrs: {
+      src: _vm.image_src + _vm.item.hr_unit_logo,
+      alt: "Image Not Found"
+    }
+  })])])]), _vm._v(" "), _c("div", {
+    staticClass: "row fixed-a4-height"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_vm._m(35), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless subject"
+  }, [_c("tbody", [_vm._m(36), _vm._v(" "), _vm._m(37), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "14px !important"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("Product description: " + _vm._s(Object.values(_vm.item.po_garment_description).toString()))])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "14px !important"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("Fabrication: " + _vm._s(_vm.item.po_fabric_description.toString()))])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "14px !important"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("L/C No: " + _vm._s(_vm.item.elc_no) + "   Date: " + _vm._s(_vm.item.elc_date))])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "14px !important"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("Inv No: " + _vm._s(_vm.item.invoice_no) + "   Date: " + _vm._s(_vm.item.invoice_date))])]), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
+    return _c("tr", {
+      key: i
+    }, [i == 0 ? _c("td", {
+      staticStyle: {
+        "font-size": "14px !important"
+      },
+      attrs: {
+        colspan: "2"
+      }
+    }, [_vm._v("Style No: " + _vm._s(po))]) : _c("td")]);
+  }), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "14px !important"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("Quantity: " + _vm._s(_vm.item.packing_carton) + " Ctns,  " + _vm._s(_vm.item.total_invoice_qty) + " PCS")])])], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-size": "14px !important"
+    }
+  }, [_vm._v("Which this declaration relates to, is made with a 100% of organic content.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-size": "14px !important"
+    }
+  }, [_vm._v("This declaration is made on the basis of the transaction certificates collected from our yarn/fabric supplier.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-size": "14px !important"
+    }
+  }, [_vm._v("Place and date of issue: " + _vm._s(_vm.item.hr_unit_name))]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-size": "14px !important"
+    }
+  }, [_vm._v("Date: " + _vm._s(_vm.currentDate()))]), _vm._v(" "), _c("img", {
+    attrs: {
+      src: _vm.image_src + "/assets/commercial/images/signature/ovs-s.jpeg",
+      width: "280",
+      height: "90",
+      alt: "No Image"
+    }
+  }), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-decoration": "overline",
+      "padding-top": "5px !important",
+      width: "200px !important"
+    }
+  }, [_vm._v("Signed by or for the manufacturer")])])]), _vm._v(" "), _c("div", {
+    staticClass: "content-footer-part"
+  }, [_c("div", {
+    staticClass: "row bb-2",
+    staticStyle: {
+      "font-style": "italic"
+    }
+  }, [_c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item.hr_unit_name) + "\n                                                ")])]), _vm._v(" "), _c("div", {
+    staticClass: "row footer-address-section"
+  }, [_c("div", {
+    staticClass: "col br-2"
+  }, [_c("p", [_vm._v("\n                                                        Factory:" + _vm._s(_vm.item.hr_unit_address) + "\n                                                    ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                        " + _vm._s(_vm.item.hr_unit_telephone) + "\n                                                    ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                        Email:mbmcomm@mbmdhaka.com\n                                                    ")])]), _vm._v(" "), _vm._m(38)])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+    staticClass: "row fixed-a4-height hidden-print mt-5"
   }, [_c("div", {
     staticClass: "col-12"
   }, [_c("table", {
     staticClass: "table table-striped table-bordered table-head download-table table-sm"
-  }, [_vm._m(35), _vm._v(" "), _c("tbody", [parseInt(_vm.item.packing_files_length) === 0 ? [_vm._m(36)] : _vm._l(_vm.item.packing_files, function (file, i) {
+  }, [_vm._m(39), _vm._v(" "), _c("tbody", [parseInt(_vm.item.packing_files_length) === 0 ? [_vm._m(40)] : _vm._l(_vm.item.packing_files, function (file, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -120083,7 +120193,7 @@ var render = function render() {
     })])])]);
   })], 2)]), _vm._v(" "), _c("table", {
     staticClass: "table table-striped table-bordered table-head download-table table-sm mt-2"
-  }, [_vm._m(37), _vm._v(" "), _c("tbody", [_vm.item.loding_advice_file == null ? [_vm._m(38)] : [_c("tr", [_c("td", {
+  }, [_vm._m(41), _vm._v(" "), _c("tbody", [_vm.item.loding_advice_file == null ? [_vm._m(42)] : [_c("tr", [_c("td", {
     staticClass: "text-center"
   }, [_vm._v("Loding Advice")]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
@@ -120156,7 +120266,7 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("p", [_c("b", [_vm._v('\n                                                    THIS IS TO CERTIFY THAT WE HAVE MANUFACTURE THE ABOVE ITEM AT OUR FACTORY AND HAVE BEEN USED "AZO FREE" DYESTUFFY DURING DYEING OF YERN AND CONFIRM THAT ALL THE GOODS TO BE DELIVERED\n                                                    AGAINST THE ABOVE MENTIONED L/C\n                                                ')])]);
+  return _c("p", [_c("b", [_vm._v('\n                                                        THIS IS TO CERTIFY THAT WE HAVE MANUFACTURE THE ABOVE ITEM AT OUR FACTORY AND HAVE BEEN USED "AZO FREE" DYESTUFFY DURING DYEING OF YERN AND CONFIRM THAT ALL THE GOODS TO BE DELIVERED\n                                                        AGAINST THE ABOVE MENTIONED L/C\n                                                    ')])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -120206,7 +120316,7 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("p", [_c("b", [_vm._v("\n                                                    1.COMMERCIAL INVOICE "), _c("br"), _vm._v("\n                                                    2.PACKING LIST "), _c("br"), _vm._v("\n                                                    3.LOADING LIST "), _c("br"), _vm._v("\n                                                    4.BILL OF LADING"), _c("br"), _vm._v("\n                                                    5.PRODUCER CERTIFICATE"), _c("br"), _vm._v("\n                                                    6.BENEFICIARY'S STATEMENT"), _c("br"), _vm._v("\n                                                    7.BENEFICIARY'S CERTIFICATE "), _c("br"), _vm._v("\n                                                    8.AZO FREE CERTIFICATE"), _c("br"), _vm._v("\n                                                    9.WEIGHT/MEASURMENT LIST"), _c("br"), _vm._v("\n                                                    10.INSPECTION CERTIFICATE"), _c("br")])]);
+  return _c("p", [_c("b", [_vm._v("\n                                                        1.COMMERCIAL INVOICE "), _c("br"), _vm._v("\n                                                        2.PACKING LIST "), _c("br"), _vm._v("\n                                                        3.LOADING LIST "), _c("br"), _vm._v("\n                                                        4.BILL OF LADING"), _c("br"), _vm._v("\n                                                        5.PRODUCER CERTIFICATE"), _c("br"), _vm._v("\n                                                        6.BENEFICIARY'S STATEMENT"), _c("br"), _vm._v("\n                                                        7.BENEFICIARY'S CERTIFICATE "), _c("br"), _vm._v("\n                                                        8.AZO FREE CERTIFICATE"), _c("br"), _vm._v("\n                                                        9.WEIGHT/MEASURMENT LIST"), _c("br"), _vm._v("\n                                                        10.INSPECTION CERTIFICATE"), _c("br")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -120276,7 +120386,7 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("p", [_c("b", [_vm._v("\n                                                    THIS IS TO CERTIFY THAT WE HAVE PRODUCED THE ABOVE MENTIONED GOODS/ITEMS/ARTICALE IN OUR OWN FACTORY ESTABLISHED IN BANGLADESH BY USING BANGLADESH ORIGIN FABRICS/YARN UNDER THE ABOVE\n                                                    MENTION L/C. THE FINISED GOOD ARE BANGLADESH ORIGIN\n                                                ")])]);
+  return _c("p", [_c("b", [_vm._v("\n                                                        THIS IS TO CERTIFY THAT WE HAVE PRODUCED THE ABOVE MENTIONED GOODS/ITEMS/ARTICALE IN OUR OWN FACTORY ESTABLISHED IN BANGLADESH BY USING BANGLADESH ORIGIN FABRICS/YARN UNDER THE ABOVE\n                                                        MENTION L/C. THE FINISED GOOD ARE BANGLADESH ORIGIN\n                                                    ")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -120307,7 +120417,7 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("p", [_vm._v("\n                                                You will be entitled to cancel your order or to sent back the already delivered goods in case there was some evidence that the goods contain the chemical substances over the allowed limit\n                                                foreseen by our "), _c("b", [_vm._v('"CHEMICAL SAFETY REQUIREDMENTS".')])]);
+  return _c("p", [_vm._v("\n                                                    You will be entitled to cancel your order or to sent back the already delivered goods in case there was some evidence that the goods contain the chemical substances over the allowed limit\n                                                    foreseen by our "), _c("b", [_vm._v('"CHEMICAL SAFETY REQUIREDMENTS".')])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -120359,7 +120469,48 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("p", [_c("b", [_vm._v("\n                                                    WE'D LIKE TO HEREBY DECLARE THAT WE ARE NOT ADDING ANY ANTI-MOLD BAGS (DIMETHYL-FUMARATE,SILICA GEL OR OTHER SIMILAR SUBSTANCES) TO THE GOODS WE ARE PRODUCING AND SHIPPING TO OVS\n                                                    SPA AND/OR UPIM\n                                                ")])]);
+  return _c("p", [_c("b", [_vm._v("\n                                                        WE'D LIKE TO HEREBY DECLARE THAT WE ARE NOT ADDING ANY ANTI-MOLD BAGS (DIMETHYL-FUMARATE,SILICA GEL OR OTHER SIMILAR SUBSTANCES) TO THE GOODS WE ARE PRODUCING AND SHIPPING TO OVS\n                                                        SPA AND/OR UPIM\n                                                    ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("h4", {
+    staticClass: "text-center",
+    staticStyle: {
+      "text-decoration": "underline"
+    }
+  }, [_c("b", [_vm._v("Declaration about organic cotton content")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "14px !important"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("We, Cutting Edge Industries Ltd. 1612, Dakhin Salna, Salna Bazar, Gazipur Sadar, Gazipur‐ 1702, Bangladesh.")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "14px !important"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("\n                                                                Declare under our sole responsibility that the product: \n                                                            ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "col"
+  }, [_c("p", [_vm._v("\n                                                        Corporate Office: Plot:\n                                                        # 1358, Road # 50\n                                                        (old),9 (new)\n                                                    ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                        Avenue # 11, Mirpur\n                                                        DOHS,Dhaka, PABX:\n                                                        +8809611 411 411\n                                                    ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                        Email:info@mbmdhaka.com\n                                                    ")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

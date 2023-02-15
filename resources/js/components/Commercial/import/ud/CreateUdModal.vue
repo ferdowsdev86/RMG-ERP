@@ -209,7 +209,7 @@
                                     cellspacing="0" border="0">
                                     <thead>
                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BTB L/C No.</th>
-                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BL No.</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Supplier</th>
                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI No</th>
                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Category</th>
                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
@@ -223,7 +223,7 @@
                                         <template v-if="Object.values(fields.pi_items).length > 0">
                                             <tr v-for="(item, k) in fields.pi_items" :key="k">
                                                 <td>{{ item.lc_number }}</td>
-                                                <td>{{ item.bl_no }}</td>
+                                                <td>{{ item.sup_name }}</td>
                                                 <td>{{ item.pi_no }}</td>
                                                 <td class="text-center">{{ item.category }}</td>
                                                 <td>{{ item.item_name }}</td>
@@ -427,8 +427,18 @@
                                             <td>{{ item.sup_name }}</td>
                                             <td>{{ item.pi_no }}</td>
                                             <td class="text-center">{{ item.category }}</td>
-                                            <td>{{ item.item_name }}</td>
-                                            <td>{{ item.uom_name }}</td>
+                                            <td>
+                                                <v-select v-model="item.mr_cat_item_id" :options="cat_items" label="item_name" style="width:200px;"
+                                                :reduce="(cat_item) => cat_item.id" @input="setItemName(item)" placeholder="Select Item">
+
+                                                </v-select>
+                                            </td>
+                                            <td>
+                                                <v-select v-model="item.imp_uom_id" :options="uoms" label="measurement_short_name" style="width:100px;"
+                                                :reduce="(uom) => uom.id"  @input="setUOMName(item)"  placeholder="Select UOM">
+
+                                                </v-select>
+                                            </td>
                                             <td><input type="text" v-model="item.garments_qty" :id="`garments_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
                                             <td><input type="text" v-model="item.consumption" :id="`consumption_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
                                             <td><input type="text" v-model="item.imp_qty" :id="`imp_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
@@ -571,8 +581,8 @@ export default {
             ud_no: '',
             ud_date: '',
             remarks: '',
-            lc: '',
-            foc_id: null,
+            lc: [],
+            foc_id: [],
             pi_items: [],
             summary:[],
             foc_items: [],
@@ -597,7 +607,7 @@ export default {
     };
   },
 
-  props: ["item"],
+  props: ["item","cat_items","uoms"],
 
   mounted() {
     this.filesUd = this.item;
@@ -758,6 +768,25 @@ export default {
       }
     },
     slectFileNo() {
+        this.fields.lc= [];
+        this.fields.foc_id= [];
+        this.fields.pi_items= [];
+        this.fields.summary=[];
+        this.fields.foc_items= [];
+        this.fields.sales_contracts=[];
+        this.fields.total_contract_value=0;
+        this.pi_all_check= false;
+        this.foc_all_check= false;
+        this.piData= [];
+        this.foc_data= [];
+        this.btbMaster= [];
+        this.invoiceNo= [];
+        this.btb_master_id= [];
+        this.checkedItems= [];
+        this.consumption_total_pi= 0;
+        this.pi_total= 0;
+        this.consumption_total_foc= 0;
+        this.foc_total= 0;
       if (this.fields.file_id) {
 
         axios.get(`/commercial/import/ud/filter/${this.fields.file_id}`)
@@ -913,6 +942,22 @@ export default {
         }else {
             this.foc_all_check = false;
         }
+    },
+    setItemName(item)
+    {
+        item.item_name =  this.cat_items.filter((cat_item) => {
+                    return (
+                        parseInt(cat_item.id) == parseInt(item.mr_cat_item_id)
+                    );
+                })[0].item_name;
+    },
+    setUOMName(item)
+    {
+        item.uom_name =  this.uoms.filter((uom) => {
+                    return (
+                        parseInt(uom.id) == parseInt(item.imp_uom_id)
+                    );
+                })[0].measurement_short_name;
     },
 
   },

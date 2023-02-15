@@ -20,7 +20,7 @@
             </ul><!-- /.breadcrumb -->
         </div>
         @include('inc/message')
-        <ud-amend :item="{{ json_encode($data) }}" />
+        <ud-amend :item="{{ json_encode($data) }}" :cat_items="{{ json_encode($items) }}" :uoms="{{ json_encode($uoms) }}" />
 
     </div>
 </div>

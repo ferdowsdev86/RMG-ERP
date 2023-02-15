@@ -434,6 +434,7 @@
                 this.fields.ware_house_id = data.ware_house_id;
                 this.fields.bin_id = data.bin_id;
                 this.fields.gate_in_id = data.gate_in_id;
+                this.fields.gate_in_details_id = data.gate_in_details_id;
                 this.fields.style_id = data.mr_style_stl_id;
                 this.fields.buyer_id = data.mr_buyer_b_id;
                 this.fields.sup_id = data.mr_supplier_id;

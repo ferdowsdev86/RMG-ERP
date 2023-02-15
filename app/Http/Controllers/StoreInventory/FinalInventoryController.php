@@ -27,7 +27,7 @@ class FinalInventoryController extends Controller
         $data['buyer_list'] = buyer_by_id();
         $data['sup_list'] = supplier_by_id();
         $data['color_list'] = material_color_by_id();
-        
+
         return view('store_inventory.final_inventory',compact('data'));
     }
 
@@ -49,10 +49,9 @@ class FinalInventoryController extends Controller
      */
     public function store(Request $request)
     {
-        
         $input = $request->all();
         $data['type'] = 'error';
-        // dd($input);
+//         dd($input);
          $validator = Validator::make($request->all(), [
              "ware_house_id" => "required",
              "bin_id" => "required",
@@ -65,11 +64,11 @@ class FinalInventoryController extends Controller
              return $data;
          }
 
-         
+
 
          DB::beginTransaction();
          try {
-            
+
             $current_st_inventory = StInventory::where('item_inspection_id',$input['item_inspection_id'])
             ->where('inspection_type','Fabric')
             ->first();
@@ -79,14 +78,14 @@ class FinalInventoryController extends Controller
                 ->where('item_id',$input['item_id'])
                 ->where('clr_id',$input['clr_id'])
                 ->first();
-            
+
             if($current_stock_data != null){
                 $prev_stock_qty = $current_stock_data['qty'];
-            } 
+            }
 
             $order_info = DB::table('mr_order_entry')->where('order_id',$input['order_id'])->first();
             $garment_qty = $order_info->order_qty;
-                
+
             $pi_details_info = DB::table('cm_pi_details')->where('id',$input['cm_pi_details_id'])->first();
             $pi_consumption= isset($pi_details_info->consumption) ? $pi_details_info->consumption : 0;
             // dd($current_st_inventory);
@@ -113,6 +112,7 @@ class FinalInventoryController extends Controller
                         'ware_house_id' => $input['ware_house_id'],
                         'bin_id' => $input['bin_id'],
                         'gate_in_id' => $input['gate_in_id'],
+                        'gate_in_details_id' => $input['gate_in_details_id'],
                         'clr_id' => $input['clr_id'],
                         'sup_id' => $input['sup_id'],
                         'style_id' => $input['style_id'],
@@ -128,12 +128,12 @@ class FinalInventoryController extends Controller
                         'created_by' => auth()->user()->id
                     ]
                 );
-                
+
                 $lastId = $storeData->id;
 
-            
+
                 if($current_stock_data != null){
-                   
+
                     $current_stock_qty = $current_stock_data['qty'];
                     $updated_stock_qty = $current_stock_qty + $input['roll_act_yds'];
 
@@ -142,14 +142,14 @@ class FinalInventoryController extends Controller
                     ->where('clr_id',$input['clr_id'])
                     ->update(
                         [
-                            
+
                             'qty' => $updated_stock_qty,
                             'updated_by' => auth()->user()->id
                         ]
                     );
 
                 }else{
-                   
+
                     StStocks::create(
                         [
                             'order_id' => $input['order_id'],
@@ -191,8 +191,8 @@ class FinalInventoryController extends Controller
             //         'remaining_qty' => $input['roll_act_yds']
             //     ]
             // );
-            
-            
+
+
             // $lastId = DB::getPdo()->lastInsertId();
 
              $data['lastId'] = $lastId;
@@ -220,13 +220,13 @@ class FinalInventoryController extends Controller
              $data["value"] = DB::table('mbm_store_inventory.st_inventory')
              ->where('id',$lastId)->first();
 
-            
+
             $ware_house_list = DB::table('mbm_store_inventory.st_warehouse')->get()->pluck('name','id');
             $bin_list = DB::table('mbm_store_inventory.st_bin')->get()->pluck('name','id');
-            
+
             $ware_house_id = $data["value"]->ware_house_id;
             $bin_id = $data["value"]->bin_id;
-                
+
             $data["value"]->ware_house_name = isset($ware_house_list[$ware_house_id]) ? $ware_house_list[$ware_house_id] : '';
             $data["value"]->bin_name =  isset($bin_list[$bin_id]) ? $bin_list[$bin_id] : '';
             // dd($data["value"]);
@@ -329,6 +329,7 @@ class FinalInventoryController extends Controller
             'mbm_store_inventory.st_inspection_fabric.*',
             'mbm_store_inventory.gate_in_details.gate_in_id',
             'mbm_store_inventory.gate_in_details.clr_id',
+            'mbm_store_inventory.gate_in_details.id as gate_in_details_id',
             'mbm_store_inventory.gate_in_details.cm_pi_details_id',
             'mbm_store_inventory.gate_in_details.pi_uom_id',
             'mbm_store_inventory.gate_in_details.order_id',

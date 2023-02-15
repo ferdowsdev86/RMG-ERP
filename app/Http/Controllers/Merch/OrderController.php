@@ -7,6 +7,7 @@ use App\Models\Merch\BomCosting;
 use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\MrCommonApproval;
 use App\Models\Merch\MrOrderBooking;
+use App\Models\Merch\MrOrderSizeQty;
 use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\OperationCost;
 use App\Models\Merch\OrderBomCostingBooking;
@@ -20,21 +21,24 @@ use App\Models\Merch\StyleSizeGroup;
 use App\Models\Merch\TnaLibrary;
 use App\Notifications\Merch\OrderUnitApprovalNotification;
 use App\Notifications\Merch\PlannerNotification;
-use Illuminate\Support\Str;
+use App\Services\Merch\OrderService;
 use App\User;
 use DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+use PDF;
 use Response;
 use Yajra\DataTables\DataTables;
-use PDF;
-use App\Models\Merch\MrOrderSizeQty;
 
 class OrderController extends Controller
 {
-    public function __construct()
+    protected $orderService;
+
+    public function __construct(OrderService $orderService)
     {
         ini_set("zlib.output_compression", 1);
+        $this->orderService = $orderService;
     }
     /**
      * Display a listing of the resource.
@@ -81,6 +85,7 @@ class OrderController extends Controller
                 "stl_product_name",
                 "stl_smv",
             ]);
+
             $season = season_by_id();
             $productType = product_type_by_id();
             $brand = brand_by_id();
@@ -89,6 +94,9 @@ class OrderController extends Controller
                 ->pluck("hr_unit_name", "hr_unit_id")
                 ->toArray();
             $buyerList = buyer_by_id();
+
+            $sales_contracts = DB::table('cm_sales_contract')->select('id','lc_contract_no')->where('mr_buyer_b_id',$style->mr_buyer_b_id)->get();
+
             // $reservation = Reservation::getReservationForOrder((array) $style);
             // dd($request->stl_id);
             // if ($reservation != null) {
@@ -128,7 +136,8 @@ class OrderController extends Controller
                     "unitList",
                     "buyerList",
                     "styleSizeGroup",
-                    "styleSizeGroupFound"
+                    "styleSizeGroupFound",
+                    "sales_contracts"
                 )
             );
         }
@@ -144,6 +153,7 @@ class OrderController extends Controller
      */
     public function store(Request $request)
     {
+
         $input = $request->all();
         $data["type"] = "error";
         $data["stl_size_group"] = "";
@@ -157,25 +167,29 @@ class OrderController extends Controller
             $input["b_id"] = $input["mr_buyer_b_id"];
         }
         // $input["mr_buyer_b_id"] = $input["b_id"];
-        
+
         DB::beginTransaction();
         try {
+
+
             $resYearMonth = explode("-", $input["res_year_month"]);
             $input["res_month"] = $resYearMonth[1];
             $input["res_year"] = $resYearMonth[0];
             $order = OrderEntry::getResIdWiseOrder($input["res_id"]);
             $orderQty = $order->sum ?? 0;
-            $input["res_quantity"] = $input["res_quantity"] + $orderQty;
-            // check reservation exists
-            $getRes = Reservation::checkReservationExists($input);
-            // dd($input);
-            if ($getRes == true) {
-                $up = Reservation::findOrFail($input["res_id"]);
-                $up->update($input);
-            } else {
-                // create reservation
+            if ($input['order_type'] != '2') {
+                $input["res_quantity"] = $input["res_quantity"] + $orderQty;
+                // check reservation exists
+                $getRes = Reservation::checkReservationExists($input);
+                // dd($input);
+                if ($getRes == true) {
+                    $up = Reservation::findOrFail($input["res_id"]);
+                    $up->update($input);
+                } else {
+                    // create reservation
 
-                $input["res_id"] = Reservation::create($input)->id;
+                    $input["res_id"] = Reservation::create($input)->id;
+                }
             }
             // check & create order base on mr_style_stl_id
             if (
@@ -197,11 +211,13 @@ class OrderController extends Controller
                 }
             }
             // check order qty > reservation qty
-            if ($input["mr_buyer_b_id"] != '140' && $input["order_qty"] > $input["res_quantity"]) {
-                DB::rollback();
-                $data["message"] =
-                    "Order quantity can't be larger then Reservation Quantity!";
-                return response()->json($data);
+            if ($input['order_type'] != '2') {
+                if ($input["mr_buyer_b_id"] != '140' && $input["order_qty"] > $input["res_quantity"]) {
+                    DB::rollback();
+                    $data["message"] =
+                        "Order quantity can't be larger then Reservation Quantity!";
+                    return response()->json($data);
+                }
             }
             $ordYearMonth = explode("-", $input["order_year_month"]);
             $input["order_month"] = $ordYearMonth[1];
@@ -224,7 +240,8 @@ class OrderController extends Controller
             }
             $style = Style::find($input["mr_style_stl_id"]);
             $input["mr_team_id"] = $style->mr_team_id ?? null;
-            $orderId = OrderEntry::create($input)->order_id;
+            $order = OrderEntry::create($input);
+            $orderId = $order->order_id;
 
             $tna_libraries = TnaLibrary::whereBetween("id", [2, 11])->get();
             $order_tna_actions = [];
@@ -311,6 +328,40 @@ class OrderController extends Controller
                 }
                 if(!empty($mr_order_size_qty)){
                     DB::table('mr_order_size_qty')->insert($mr_order_size_qty);
+                }
+                if(!empty($input['sales_contract'])){
+                    $sales_contact_amend = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$input['sales_contract'])->orderByDesc('amend_no')->first();
+
+                    if($sales_contact_amend)
+                    {
+                        // $contract_qty = $sales_contact_amend->contract_qty + $input['order_qty'];
+                        // DB::table('cm_sales_contract_amend')->where('id',$sales_contact_amend->id)->update(['contract_qty'=>$contract_qty]);
+                        DB::table('cm_sales_contract_order')->insert([
+                            'cm_sales_contract_id'=>$input['sales_contract'],
+                            'mr_order_entry_order_id' => $orderId,
+                            'order_qty' => $input['order_qty'],
+                            'stl_no' => $style->stl_no,
+                            'order_no' => $order->order_code,
+                            'order_fob' => 0,
+                            'additional_cost' =>0,
+                            'contract_fob' => 0,
+                            'contract_value' => 0,
+                            'cm_sales_contract_amend_id' => $sales_contact_amend->id,
+                            'destination' => '',
+                            'stl_id' => $input['mr_style_stl_id'],
+                            'fabric_article_id' => '',
+                            'fabric_art_name' => '',
+                            'fabric_supplier_id' => '',
+                            'fabric_supplier' => '',
+                            'order_exfactory_date' => '',
+                            'po_info' => '',
+                            'stl_garment_description' => '',
+                            'order_type'=> 2,
+                        ]);
+
+                        // dd($sales_contact_amend,DB::table('cm_sales_contract_amend')->where('id',$sales_contact_amend->id)->first());
+                    }
+
                 }
             }
             $data['message'] = "Order Entry Successfully.";
@@ -2122,15 +2173,14 @@ class OrderController extends Controller
             $getOrcOrder = DB::connection('oracle')
                     ->table('mbm_order')
                     ->whereNotNull('erp_id')
-                    // ->whereNotIn('erp_id',collect($getOrder)->pluck('stl_id')->all())
                     ->whereNull('fno')
                     ->get()
                     ->keyBy('erp_id');
-            
+            // dd($getOrcOrder);
             // dd(collect($getOrcOrder)->pluck('erp_id')->all());
             $d = [];
 
-            /*$sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+            $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
                 ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
                 ->orderBy('a.amend_no', 'desc')
                 ->get();
@@ -2153,7 +2203,7 @@ class OrderController extends Controller
                     $p = $q->first();
                     $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
                     return $p;
-                });*/
+                });
 
             // dd($getOrder[0], $sales_contact_info);
             $ins = 0;
@@ -2198,12 +2248,17 @@ class OrderController extends Controller
                     }*/
                 }elseif(isset($getOrcOrder[$order->ERP_ID])){
                     $orderId = $order->ERP_ID;
-                    /*if(isset($sales_contact_info[$orderId]) && $sales_contact_info[$orderId]->file_no != ''){
-                        $d[] = $order->ERP_ID.'-'.$sales_contact_info[$orderId]->file_no;
+                    if(isset($sales_contact_info[$orderId]) && $sales_contact_info[$orderId]->file_no != ''){
+                        // $d[] = $order->ERP_ID.'-'.$sales_contact_info[$orderId]->file_no;
+                        if($sales_contact_info[$orderId]->file_no != 'DEMOFOC'){
+                            $d[] = DB::connection('oracle')
+                            ->table('mbm_order')
+                            ->where('ERP_ID',$order->ERP_ID)->update(['fno'=>$sales_contact_info[$orderId]->file_no]);
+                        }
                         // $d[] = DB::connection('oracle')
                         //     ->table('mbm_order')
                         //     ->where('ERP_ID',$order->ERP_ID)->update(['fno'=>$sales_contact_info[$orderId]->file_no]);
-                    }*/
+                    }
 
                 }
             }
@@ -2213,6 +2268,20 @@ class OrderController extends Controller
             dd($e->getMessage());
             DB::table('error')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
             return 'error';
+        }
+    }
+
+    public function bomView($id, $view_type)
+    {
+        try {
+            $data = $this->orderService->bomGenerate($id);
+            // dd($data);
+            return view("merch.order.bom_view", $data);
+        } catch (\Exception $e) {
+            return $e->getMessage();
+            $data["type"] = "error";
+            $data["message"] = $e->getMessage();
+            return "error";
         }
     }
 }

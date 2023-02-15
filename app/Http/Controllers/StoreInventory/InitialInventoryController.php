@@ -165,8 +165,9 @@ class InitialInventoryController extends Controller
             $pi_data = collect(DB::table('mbmcomm.import_child_item_details as icd')
                     ->leftJoin('mr_cat_item as i', 'icd.mr_cat_item_id', 'i.id')
                     ->leftJoin('mr_material_color as c', 'icd.clr_id', 'c.clr_id')
+                    ->leftJoin('cm_pi_master as cm_pi', 'icd.cm_pi_master_id', 'cm_pi.id')
                     ->where('icd.import_id', $gate_in_data->import_master_id)
-                    ->select('icd.*', 'i.item_name', 'c.clr_name')
+                    ->select('icd.*', 'i.item_name', 'c.clr_name', 'cm_pi.pi_no')
                     ->get())->map(function ($q) use ($gate_in_data, $gate_in_details) {
                 $receive_data = collect($gate_in_details)->where('import_master_id', $gate_in_data->import_master_id)
                     ->where('import_child_details_id', $q->id);
@@ -408,7 +409,7 @@ class InitialInventoryController extends Controller
             // dd($items);
             $size_data = DB::table('mbmcomm.import_child_pi as zd')
                 ->leftJoin('mr_material_color as c', 'zd.clr_id', 'c.clr_id')
-                ->leftJoin('mbm_store_inventory.st_accessories_details as acc', 'zd.id', 'acc.import_child_pi_id')
+                /*->leftJoin('mbm_store_inventory.st_accessories_details as acc', 'zd.id', 'acc.import_child_pi_id')*/
                 ->leftJoin('mr_supplier_shades as s', 'zd.shade_id', 's.id')
                 ->leftJoin('mr_thread_brand as b', 'zd.brand', 'b.id')
                 ->leftJoin('mr_tex_count as tx', 'zd.tex_id', 'tx.id')
@@ -416,14 +417,17 @@ class InitialInventoryController extends Controller
                 ->leftJoin('mr_product_size as si', 'zd.mr_product_size_id', 'si.id')
                 ->leftJoin('uom', 'zd.uom', 'uom.id')
                 ->whereIn('zd.import_child_item_details_id', collect($items)->pluck('import_child_details_id')->all())
-                ->select('zd.*', 'uom.measurement_short_name as uom_name',
+                ->select(
+                    'zd.*',
+                    'uom.measurement_short_name as uom_name',
                     'c.clr_name',
                     't.tape_color',
                     's.shade_name',
                     'tx.tex_name',
                     'tx.length',
-                    'acc.receive_qty',
-                    'si.mr_product_pallete_name as size_name')
+//                    'acc.receive_qty',
+                    'si.mr_product_pallete_name as size_name'
+                )
                 ->get();
             // dd(collect($size_data)->where('import_child_item_details_id',83));
             foreach ($items as $item) {
@@ -447,7 +451,7 @@ class InitialInventoryController extends Controller
                                     $shade->shade_name = collect($sd)->first()->shade_name;
                                     $shade->remarks = collect($sd)->first()->stl_description;
                                     $shade->texes = collect($sd)->map(function ($t) {
-                                        $t->receive_qty = $t->receive_qty ? $t->receive_qty : $t->pi_qty;
+                                        $t->receive_qty = optional($t)->receive_qty ? optional($t)->receive_qty : $t->pi_qty;
                                         return $t;
                                     });
                                     $shade->rowSpan = count($shade->texes);
@@ -475,7 +479,7 @@ class InitialInventoryController extends Controller
                                     $shade->shade_name = collect($sd)->first()->shade_name;
                                     $shade->remarks = collect($sd)->first()->stl_description;
                                     $shade->texes = collect($sd)->map(function ($t) {
-                                        $t->receive_qty = $t->receive_qty ? $t->receive_qty : $t->pi_qty;
+                                        $t->receive_qty = optional($t)->receive_qty ? optional($t)->receive_qty : $t->pi_qty;
                                         return $t;
                                     });
                                     $shade->rowSpan = count($shade->texes);
@@ -516,7 +520,7 @@ class InitialInventoryController extends Controller
                                     }
 
                                     $s->mr_product_size_name = count($sizes) > 0 ? rtrim(implode(', ', $sizes), ',') : '';
-                                    $s->receive_qty = $s->receive_qty ? $s->receive_qty : $s->pi_qty;
+                                    $s->receive_qty = optional($s)->receive_qty ? optional($s)->receive_qty : $s->pi_qty;
                                     return $s;
                                 });
                                 $tape->rowSpan = count($t);
@@ -534,7 +538,7 @@ class InitialInventoryController extends Controller
                     if ($item->depends_on == 2) {
 
                         $newSizeDetails = collect($size_data)->where('import_child_item_details_id', $item->import_child_details_id)->map(function ($s) {
-                            $s->receive_qty = $s->receive_qty ? $s->receive_qty : $s->pi_qty;
+                            $s->receive_qty = optional($s)->receive_qty ? optional($s)->receive_qty : $s->pi_qty;
                             return $s;
                         });
 

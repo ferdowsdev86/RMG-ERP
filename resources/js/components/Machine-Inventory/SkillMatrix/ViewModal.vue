@@ -71,6 +71,10 @@
                                         <td><b>Proposed Gross Salary: </b>{{ item.proposed_gross_salary }}</td>
                                         <td></td>
                                     </tr>
+                                    <tr v-if="!item.employee_id">
+                                        <td><b>Designation: </b>{{ item.new_designation }}</td>
+                                        <td><b>Salary: </b>{{ item.new_employee_salary}}</td>
+                                    </tr>
                                 </tbody>
                             </table>
                             <br>
@@ -112,7 +116,8 @@
                                     <tr>
                                         <td colspan="9" style="text-align:right;"><b>Average</b></td>
                                         <td style="text-align:center;">{{ item.average_efficiency }}%</td>
-                                        <td colspan="2"></td>
+                                        <td style="text-align:center;">{{ item.total_earn_point}}</td>
+                                        <td ></td>
                                     </tr>
                                 </tbody>
                             </table>

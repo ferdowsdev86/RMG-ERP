@@ -1063,24 +1063,24 @@ class ExportEntryController extends Controller
         ->select('a.*','s.mr_product_pallete_name as size','l.headline')
         ->whereIn('a.pack_list_id',collect($packing_list)->pluck('id')->all())
         ->get();
-
+        $pack_sizes = collect([]);
         if(!$packing_sizes->isEmpty())
         {
-            $packing_sizes = collect($packing_sizes)->groupBy('po_id');
+            $pack_sizes = collect($packing_sizes)->groupBy('po_id');
 
         }
 
         if(!$packing_list->isEmpty())
         {
-            $packing_data  = collect($packing_list)->groupBy('po_no')->map(function($p) use ($packing_sizes){
+            $packing_data  = collect($packing_list)->groupBy('po_no')->map(function($p) use ($packing_sizes,$pack_sizes){
                 $packing_list = (object)[];
 
-                $psize = isset($packing_sizes[collect($p)->first()->po_id]) ? $packing_sizes[collect($p)->first()->po_id] : [];
+                $psize = isset($pack_sizes[collect($p)->first()->po_id]) ? $pack_sizes[collect($p)->first()->po_id] : [];
 
                 $sizes = count($psize) > 0 ? collect($psize)->pluck('size')->unique()->all() : [];
                 $packing_list->sizes = $sizes;
                 $packing_list->sizes_count = count($sizes);
-                $heading = collect($p)->sortBy('headline_sorting')->groupBy('headline')->map(function($h) use ($psize,$sizes){
+                $heading = collect($p)->sortBy('headline_sorting')->groupBy('headline')->map(function($h) use ($psize,$sizes,$packing_sizes){
                     $headline = (object)[];
                     $headline->title = collect($h)->first()->headline;
                     $headline->carton = collect($h)->sum('total_carton');
@@ -1091,7 +1091,7 @@ class ExportEntryController extends Controller
                     $headline->sizes = [];
                     foreach($sizes as $size)
                     {
-                        $psize_qty = collect($psize)->where('headline',collect($h)->first()->headline)->where('size',$size)->sum('qty');
+                        $psize_qty = collect($packing_sizes)->where('headline',collect($h)->first()->headline)->where('size',$size)->sum('qty');
                         $headline->sizes[] = [
                             'size' => $size,
                             'qty'  => $psize_qty
@@ -1114,6 +1114,7 @@ class ExportEntryController extends Controller
                 $packing_list->cbm = number_format(collect($p)->sum('cbm'),2,'.','');
                 return $packing_list;
             })->values();
+            // dd($packing_data);
             $export->packing_data = $packing_data;
             $export->packing_data_length = count($packing_data);
             $export->total_column = collect($packing_data)->max('total_column');

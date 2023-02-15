@@ -161,12 +161,12 @@
         <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style="height: 100px;font-size:9px;border:1px solid black;  background:#fff;text-transform: uppercase;">
-                {!!$export['export']->notify_party->first()->address ??''!!}
+                {!!str_replace("&","&amp;",$export['export']->notify_party->first()->address) ??''!!}
             </td>
             <td colspan="6" rowspan="1"
                 style="border:1px solid black;  font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
                 @foreach ($export['export']->also_notify_party as $key => $notify )
-                {{$key+1}}. {!!$notify->address??''!!}
+                {{$key+1}}. {!!str_replace("&","&amp;",$notify->address) ??''!!}
                 @endforeach
             </td>
 

@@ -515,24 +515,34 @@
                                   </thead>
                                   <tbody>
                                       <template v-if="Object.values(piList).length > 0">
-                                          <tr v-for="(item, k) in piList" :key="k">
-                                              <td class="text-center">
-                                                  <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                      <input type="checkbox" class="custom-control-input" :id="'item-check-' + (k+1)" v-model="item.checked" @change="selectedPIItem()" />
-                                                      <label class="custom-control-label" :for="'item-check-' + (k+1)"></label>
-                                                  </div>
-                                              </td>
-                                              <td>{{ item.lc_number }}</td>
-                                              <td>{{ item.sup_name }}</td>
-                                              <td>{{ item.pi_no }}</td>
-                                              <td class="text-center">{{ item.category }}</td>
-                                              <td>{{ item.item_name }}</td>
-                                              <td>{{ item.uom_name }}</td>
-                                              <td><input type="text" v-model="item.garments_qty" :id="`garments_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
-                                              <td><input type="text" v-model="item.consumption" :id="`consumption_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
-                                              <td><input type="text" v-model="item.imp_qty" :id="`imp_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
-                                              <td><input type="text" v-model="item.imp_value" :id="`imp_value_${k+1}`" class="form-control bg-white text-right" style="width:80px;margin:0 auto;"/></td>
-                                          </tr>
+                                            <tr v-for="(item, k) in piList" :key="k">
+                                                <td class="text-center">
+                                                    <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                        <input type="checkbox" class="custom-control-input" :id="'item-check-' + (k+1)" v-model="item.checked" @change="selectedPIItem()" />
+                                                        <label class="custom-control-label" :for="'item-check-' + (k+1)"></label>
+                                                    </div>
+                                                </td>
+                                                <td>{{ item.lc_number }}</td>
+                                                <td>{{ item.sup_name }}</td>
+                                                <td>{{ item.pi_no }}</td>
+                                                <td class="text-center">{{ item.category }}</td>
+                                                <td>
+                                                        <v-select v-model="item.mr_cat_item_id" :options="cat_items" label="item_name" style="width:200px;"
+                                                        :reduce="(cat_item) => cat_item.id" @input="setItemName(item)" placeholder="Select Item">
+
+                                                        </v-select>
+                                                    </td>
+                                                    <td>
+                                                        <v-select v-model="item.imp_uom_id" :options="uoms" label="measurement_short_name" style="width:100px;"
+                                                        :reduce="(uom) => uom.id"  @input="setUOMName(item)"  placeholder="Select UOM">
+
+                                                        </v-select>
+                                                    </td>
+                                                <td><input type="text" v-model="item.garments_qty" :id="`garments_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                                <td><input type="text" v-model="item.consumption" :id="`consumption_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                                <td><input type="text" v-model="item.imp_qty" :id="`imp_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
+                                                <td><input type="text" v-model="item.imp_value" :id="`imp_value_${k+1}`" class="form-control bg-white text-right" style="width:80px;margin:0 auto;"/></td>
+                                            </tr>
                                       </template>
                                       <template v-else>
                                           <tr><td colspan="11" class="text-center text-danger">No Data Found</td></tr>
@@ -699,7 +709,7 @@
         };
     },
 
-    props: ["item"],
+    props: ["item","cat_items","uoms"],
 
     mounted() {
 
@@ -1054,7 +1064,22 @@
                 this.foc_all_check = false;
             }
         },
-
+        setItemName(item)
+        {
+            item.item_name =  this.cat_items.filter((cat_item) => {
+                return (
+                    parseInt(cat_item.id) == parseInt(item.mr_cat_item_id)
+                );
+            })[0].item_name;
+        },
+        setUOMName(item)
+        {
+            item.uom_name =  this.uoms.filter((uom) => {
+                return (
+                    parseInt(uom.id) == parseInt(item.imp_uom_id)
+                );
+            })[0].measurement_short_name;
+        },
     },
 
 

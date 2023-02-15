@@ -96,7 +96,7 @@
                                                             class="text-info fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">Weight List Report</span>
                                                     </a>
-                                                    <a v-if="item.b_id=='51'" type="button"
+                                                    <!-- <a v-if="item.b_id=='51'" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             ovsAllReport(
@@ -104,7 +104,7 @@
                                                             )
                                                         "><i class="text-warning fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">OVS ALL REPORT</span>
-                                                    </a>
+                                                    </a> -->
                                                     <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="

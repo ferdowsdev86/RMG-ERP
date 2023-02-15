@@ -381,7 +381,7 @@
 
                                     <div class="form-group has-float-label select-search-group">
                                         
-                                        {{ Form::select('color_id[]', $color, null,[
+                                        {{ Form::select('color_id[]', $color, 152,[
                                             'id' => 'color_id',
                                             'class' => 'form-control col-xs-12 ',
                                              'multiple'
@@ -474,8 +474,7 @@
                                 <div class="row" id="multi-image-div" style="padding:0;">
                                     <div class="col-sm-3 multi-image">
                                         <label class="slide_upload mb-0" for="file_image_0">
-                                            <img id="imagepreview_0" src='{{ asset('
-                                                /assets/files/style/placeholder.png') }}'>
+                                            <img id="imagepreview_0" src='{{ asset("/assets/files/style/placeholder.png") }}'>
                                         </label>
                                         <input type="file" class="multi-image-input" id="file_image_0"
                                             name="style_img_n" onchange="readURL(this,this.id)" style="display:none">
@@ -756,1052 +755,1052 @@
 @push('js')
 <script type="text/javascript">
     var url = "{{ url('/') }}";
-            //autocomplete placement script
-            var smvOperation = @json($operationWiseSmv);
+    //autocomplete placement script
+    var smvOperation = @json($operationWiseSmv);
 
-            $(document).on('focus', '.autocomplete_pla', function() {
-                var type = $(this).data('type');
-                if (type == 'season') autoTypeNo = 0;
+    $(document).on('focus', '.autocomplete_pla', function() {
+        var type = $(this).data('type');
+        if (type == 'season') autoTypeNo = 0;
 
-                $(this).autocomplete({
-                    source: function(request, response) {
-                        $.ajax({
-                            url: "{{ url('merch/setup/season_input') }}",
-                            method: 'GET',
-                            data: {
-                                name_startsWith: request.term,
-                                type: type,
-                                b_id: $("#b_id").val()
-                            },
-                            success: function(data) {
-                                response($.map(data, function(item) {
-                                    var code = item.split("|");
-                                    return {
-                                        label: code[autoTypeNo],
-                                        value: code[autoTypeNo],
-                                        data: item
-                                    }
-                                }));
-                            }
-                        });
+        $(this).autocomplete({
+            source: function(request, response) {
+                $.ajax({
+                    url: "{{ url('merch/setup/season_input') }}",
+                    method: 'GET',
+                    data: {
+                        name_startsWith: request.term,
+                        type: type,
+                        b_id: $("#b_id").val()
                     },
-                    autoFocus: true,
-                    minLength: 0,
-                    select: function(event, ui) {
-                        var names = ui.item.data.split("|");
-                        $(this).val(names[0]);
+                    success: function(data) {
+                        response($.map(data, function(item) {
+                            var code = item.split("|");
+                            return {
+                                label: code[autoTypeNo],
+                                value: code[autoTypeNo],
+                                data: item
+                            }
+                        }));
                     }
                 });
+            },
+            autoFocus: true,
+            minLength: 0,
+            select: function(event, ui) {
+                var names = ui.item.data.split("|");
+                $(this).val(names[0]);
+            }
+        });
 
+    });
+
+    $(document).on('change','#b_id',function(){
+        let buyers = [];
+        buyers.push(document.getElementById('b_id').value);
+
+        $.ajax({
+            url: "{{ url('merch/setup/user_wise_team_list') }}",
+            type: 'post',
+            data: {
+                buyers: buyers
+            },
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            dataType: 'json',
+            success: function(data) {
+                let html = '<option value="">Select Please</option>';
+                $.each(data,function(key,value){
+                    html += `<option value="${key}">${value}</option>`;
+                });
+                $('#mr_team_id').empty().html(html);
+            },
+            error: function() {
+                console.log('failed...');
+            }
+        });
+    });
+
+
+    // var selected_sizes = new Array();
+    $(document).ready(function() {
+
+        $('#washTypeModalId').on('click', function() {
+            var checkedWashList = [];
+            $('input.washType').each(function(i, v) {
+                if ($(this).val()) {
+                    checkedWashList[i] = $(this).val();
+                }
             });
+            $.ajax({
+                url: "{{ url('merch/style/fetchwashgroup') }}",
+                type: 'post',
+                data: {
+                    checkedWash: checkedWashList
+                },
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                dataType: 'json',
+                success: function(data) {
+                    $('#washTypeModalBody').html(data);
+                    $('#washTypeSelectModal').modal({
+                        keyboard:false,
+                        backdrop:'static'
+                    });
+                },
+                error: function() {
+                    alert('failed...');
+                }
+            });
+        });
 
-            $(document).on('change','#b_id',function(){
-                let buyers = [];
-                buyers.push(document.getElementById('b_id').value);
 
+        var loaded = false;
+        $('#sizeGroupModalId').on('click', function() {
+            var buyer = $("#b_id").val();
+            setTimeout(function() {
+                $('input[name="prdsz_id[]"]').each(function() {
+                    var selectedgrp = $(this).val();
+                    $('input[name="sizeGroups[]"]').each(function() {
+                        if (selectedgrp == $(this).val()) {
+                            $(this).prop("checked", true);
+                        }
+                    });
+                });
+            }, 1000);
+
+            if (buyer == "") {
+                $(this).notify("Please select Buyer first!", 'error');
+            } else {
+                var prd_type_id = $("#prd_type_id").val();
+                if (prd_type_id == "") {
+                    $(this).notify("Please select Product Type first!", 'error');
+                } else {
+                    $(".preview-small").addClass('right-modal-width');
+                    $('#right_modal_item').modal('show');
+                    $('#modal-title-right').html('Size Group');
+                    $("#content-result").html(loaderContent);
+                    $.ajax({
+                        url: "{{ url('merch/style/fetchsizegroup') }}" + "/" + buyer + "/" +
+                            prd_type_id,
+                        type: 'get',
+                        dataType: 'json',
+                        success: function(data) {
+                            $('#content-result').html(data);
+                        },
+                        error: function() {
+                            alert('failed...');
+                        }
+                    });
+                }
+            }
+        });
+
+        // ajax load operation data on operation modal click
+        var loadedop = false;
+        $('#operationModalId').on('click', function() {
+            setTimeout(function() {
+                $('input[name="opr_id[]"]').each(function() {
+                    var selectedopr = $(this).val();
+                    $('input[name="operations[]"]').each(function() {
+                        if (selectedopr == $(this).val()) {
+                            $(this).prop("checked", true);
+                        }
+                    });
+                });
+            }, 1000);
+            //if(loadedop) return;
+            $.ajax({
+                url: "{{ url('merch/style/fetchoperations') }}",
+                type: 'get',
+                dataType: 'json',
+                success: function(data) {
+                    $('#operationModalBody').html(data);
+                },
+                error: function() {
+                    alert('failed...');
+                }
+            });
+            loadedop = true;
+        });
+
+        $('#specialMachineModalId').on('click', function() {
+
+            //if(loadedop) return;
+            $.ajax({
+                url: "{{ url('merch/style/fetchspecialmechines') }}",
+                type: 'get',
+                dataType: 'json',
+                success: function(data) {
+                    $('#specialMachineModalBody').html(data);
+                },
+                error: function() {
+                    alert('failed...');
+                }
+            });
+            loadedop = true;
+            setTimeout(function() {
+                $('input[name="machine_id[]"]').each(function() {
+                    var selectedmachine = $(this).val();
+                    $('input[name="sp_machine_id[]"]').each(function() {
+                        if (selectedmachine == $(this).val()) {
+                            $(this).prop("checked", true);
+                        }
+                    });
+                });
+            }, 1000);
+        });
+        // Size Group Add through ajax
+        $('#new_size_group').on('show.bs.modal', function(e) {
+            var modal = $(this);
+            var button = $(e.relatedTarget);
+            var buyer = $("#b_id").val();
+
+            if (buyer == "") {
+                alert('Please Select The buyer first!!');
+            }
+
+            $("#newSizeFrm").on("submit", function(e) {
+
+                e.preventDefault();
+                var buyer = $("#b_id").val();
+                var brand = $("#brand").val();
+                var product_type = $("#product_type").val();
+                var gender = $("#gender").val();
+                var sg_name = $("#sg_name").val();
+
+                var that = $(this);
+
+                var psize_array = new Array();
+                $('input[name="psize[]"]').each(function() {
+                    psize_array.push($(this).val());
+                });
+                var sino_array = new Array();
+                $('input[name="sino[]"]').each(function() {
+                    sino_array.push($(this).val());
+                });
+
+                // Size Group insert url
                 $.ajax({
-                    url: "{{ url('merch/setup/user_wise_team_list') }}",
+                    url: "{{ url('merch/setup/productsizestore') }}",
                     type: 'post',
                     data: {
-                        buyers: buyers
+                        buyer: buyer,
+                        brand: brand,
+                        product_type: product_type,
+                        gender: gender,
+                        sg_name: sg_name,
+                        psize: psize_array,
+                        sino: sino_array
+
                     },
                     headers: {
                         'X-CSRF-TOKEN': '{{ csrf_token() }}'
                     },
-                    dataType: 'json',
                     success: function(data) {
-                        let html = '<option value="">Select Please</option>';
-                        $.each(data,function(key,value){
-                            html += `<option value="${key}">${value}</option>`;
+                        modal.find(".message").html(
+                            "<div class='alert alert-success'>Size Group Successfully saved</div>"
+                        );
+
+                        // Ajax call for Sizegroup list if Successfulily saved
+                        $.ajax({
+                            url: "{{ url('merch/style/sizegroup') }}",
+                            type: 'get',
+                            data: {
+                                buyer: buyer
+                            },
+                            success: function(data) {
+                                button.parent().prev().find(".prdsz_id")
+                                    .html(data);
+                                modal.modal('hide');
+                                that.unbind('submit');
+                            },
+                            error: function() {
+                                alert('failed...');
+                            }
                         });
-                        $('#mr_team_id').empty().html(html);
                     },
                     error: function() {
-                        console.log('failed...');
+                        alert('failed...');
                     }
                 });
             });
+        });
+
+        // Load Size Group Modal Data on Buyer Select
 
 
-            // var selected_sizes = new Array();
-            $(document).ready(function() {
+        var b_id = $('#b_id :selected').val();
 
-                $('#washTypeModalId').on('click', function() {
-                    var checkedWashList = [];
-                    $('input.washType').each(function(i, v) {
-                        if ($(this).val()) {
-                            checkedWashList[i] = $(this).val();
-                        }
-                    });
-                    $.ajax({
-                        url: "{{ url('merch/style/fetchwashgroup') }}",
-                        type: 'post',
-                        data: {
-                            checkedWash: checkedWashList
-                        },
-                        headers: {
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                        },
-                        dataType: 'json',
-                        success: function(data) {
-                            $('#washTypeModalBody').html(data);
-                            $('#washTypeSelectModal').modal({
-                                keyboard:false,
-                                backdrop:'static'
-                            });
-                        },
-                        error: function() {
-                            alert('failed...');
-                        }
-                    });
-                });
+        if (b_id != '') {
+            // Action Element list
+            $.ajax({
+                url: "{{ url('merch/style/get_sz_grp_modal_data') }}",
+                type: 'get',
+                data: {
+                    b_id: b_id
+                },
+                success: function(data) {
+                    $("#show_selected_operations").html(data.opData);
+                },
+                error: function() {}
+            });
+            $("#new_session_btn_id").show();
+        } else {
+            // $("#addListToModal").html("<span>No Size group, Please Select Buyer</span>");
+            $("#new_session_btn_id").hide();
+            $('#se_id')
+                .empty()
+                .append('<option value="" selected="selected">Please Select Season</option>');
+            $("#show_selected_size_group").html("");
+        }
+        $("#b_id").on("change", function() {
 
+            $("#addListToModal").html("<span>No Size group, Please Select Buyer</span>");
+            $("#show_selected_size_group").html("");
 
-                var loaded = false;
-                $('#sizeGroupModalId').on('click', function() {
-                    var buyer = $("#b_id").val();
-                    setTimeout(function() {
-                        $('input[name="prdsz_id[]"]').each(function() {
-                            var selectedgrp = $(this).val();
-                            $('input[name="sizeGroups[]"]').each(function() {
-                                if (selectedgrp == $(this).val()) {
-                                    $(this).prop("checked", true);
-                                }
-                            });
-                        });
-                    }, 1000);
-
-                    if (buyer == "") {
-                        $(this).notify("Please select Buyer first!", 'error');
-                    } else {
-                        var prd_type_id = $("#prd_type_id").val();
-                        if (prd_type_id == "") {
-                            $(this).notify("Please select Product Type first!", 'error');
-                        } else {
-                            $(".preview-small").addClass('right-modal-width');
-                            $('#right_modal_item').modal('show');
-                            $('#modal-title-right').html('Size Group');
-                            $("#content-result").html(loaderContent);
-                            $.ajax({
-                                url: "{{ url('merch/style/fetchsizegroup') }}" + "/" + buyer + "/" +
-                                    prd_type_id,
-                                type: 'get',
-                                dataType: 'json',
-                                success: function(data) {
-                                    $('#content-result').html(data);
-                                },
-                                error: function() {
-                                    alert('failed...');
-                                }
-                            });
-                        }
-                    }
-                });
-
-                // ajax load operation data on operation modal click
-                var loadedop = false;
-                $('#operationModalId').on('click', function() {
-                    setTimeout(function() {
-                        $('input[name="opr_id[]"]').each(function() {
-                            var selectedopr = $(this).val();
-                            $('input[name="operations[]"]').each(function() {
-                                if (selectedopr == $(this).val()) {
-                                    $(this).prop("checked", true);
-                                }
-                            });
-                        });
-                    }, 1000);
-                    //if(loadedop) return;
-                    $.ajax({
-                        url: "{{ url('merch/style/fetchoperations') }}",
-                        type: 'get',
-                        dataType: 'json',
-                        success: function(data) {
-                            $('#operationModalBody').html(data);
-                        },
-                        error: function() {
-                            alert('failed...');
-                        }
-                    });
-                    loadedop = true;
-                });
-
-                $('#specialMachineModalId').on('click', function() {
-
-                    //if(loadedop) return;
-                    $.ajax({
-                        url: "{{ url('merch/style/fetchspecialmechines') }}",
-                        type: 'get',
-                        dataType: 'json',
-                        success: function(data) {
-                            $('#specialMachineModalBody').html(data);
-                        },
-                        error: function() {
-                            alert('failed...');
-                        }
-                    });
-                    loadedop = true;
-                    setTimeout(function() {
-                        $('input[name="machine_id[]"]').each(function() {
-                            var selectedmachine = $(this).val();
-                            $('input[name="sp_machine_id[]"]').each(function() {
-                                if (selectedmachine == $(this).val()) {
-                                    $(this).prop("checked", true);
-                                }
-                            });
-                        });
-                    }, 1000);
-                });
-                // Size Group Add through ajax
-                $('#new_size_group').on('show.bs.modal', function(e) {
-                    var modal = $(this);
-                    var button = $(e.relatedTarget);
-                    var buyer = $("#b_id").val();
-
-                    if (buyer == "") {
-                        alert('Please Select The buyer first!!');
-                    }
-
-                    $("#newSizeFrm").on("submit", function(e) {
-
-                        e.preventDefault();
-                        var buyer = $("#b_id").val();
-                        var brand = $("#brand").val();
-                        var product_type = $("#product_type").val();
-                        var gender = $("#gender").val();
-                        var sg_name = $("#sg_name").val();
-
-                        var that = $(this);
-
-                        var psize_array = new Array();
-                        $('input[name="psize[]"]').each(function() {
-                            psize_array.push($(this).val());
-                        });
-                        var sino_array = new Array();
-                        $('input[name="sino[]"]').each(function() {
-                            sino_array.push($(this).val());
-                        });
-
-                        // Size Group insert url
-                        $.ajax({
-                            url: "{{ url('merch/setup/productsizestore') }}",
-                            type: 'post',
-                            data: {
-                                buyer: buyer,
-                                brand: brand,
-                                product_type: product_type,
-                                gender: gender,
-                                sg_name: sg_name,
-                                psize: psize_array,
-                                sino: sino_array
-
-                            },
-                            headers: {
-                                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                            },
-                            success: function(data) {
-                                modal.find(".message").html(
-                                    "<div class='alert alert-success'>Size Group Successfully saved</div>"
-                                );
-
-                                // Ajax call for Sizegroup list if Successfulily saved
-                                $.ajax({
-                                    url: "{{ url('merch/style/sizegroup') }}",
-                                    type: 'get',
-                                    data: {
-                                        buyer: buyer
-                                    },
-                                    success: function(data) {
-                                        button.parent().prev().find(".prdsz_id")
-                                            .html(data);
-                                        modal.modal('hide');
-                                        that.unbind('submit');
-                                    },
-                                    error: function() {
-                                        alert('failed...');
-                                    }
-                                });
-                            },
-                            error: function() {
-                                alert('failed...');
-                            }
-                        });
-                    });
-                });
-
-                // Load Size Group Modal Data on Buyer Select
-
-
-                var b_id = $('#b_id :selected').val();
-
-                if (b_id != '') {
-                    // Action Element list
-                    $.ajax({
-                        url: "{{ url('merch/style/get_sz_grp_modal_data') }}",
-                        type: 'get',
-                        data: {
-                            b_id: b_id
-                        },
-                        success: function(data) {
-                            $("#show_selected_operations").html(data.opData);
-                        },
-                        error: function() {}
-                    });
-                    $("#new_session_btn_id").show();
-                } else {
-                    // $("#addListToModal").html("<span>No Size group, Please Select Buyer</span>");
-                    $("#new_session_btn_id").hide();
-                    $('#se_id')
-                        .empty()
-                        .append('<option value="" selected="selected">Please Select Season</option>');
-                    $("#show_selected_size_group").html("");
-                }
-                $("#b_id").on("change", function() {
-
-                    $("#addListToModal").html("<span>No Size group, Please Select Buyer</span>");
-                    $("#show_selected_size_group").html("");
-
-                    var b_id = $(this).val();
-                    if (b_id != '') {
-                        // Action Element list
-                        $.ajax({
-                            url: "{{ url('merch/style/get_sz_grp_modal_data') }}",
-                            type: 'get',
-                            data: {
-                                b_id: b_id
-                            },
-                            success: function(data) {
-                                // console.log(data);
-                                $("#show_selected_operations").html(data.opData);
-                            },
-                            error: function() {
-                                // $("#addListToModal").html("<span>No Size group, Please Select Buyer</span>");
-                            }
-                        });
-                        $("#new_session_btn_id").show();
-                    } else {
+            var b_id = $(this).val();
+            if (b_id != '') {
+                // Action Element list
+                $.ajax({
+                    url: "{{ url('merch/style/get_sz_grp_modal_data') }}",
+                    type: 'get',
+                    data: {
+                        b_id: b_id
+                    },
+                    success: function(data) {
+                        // console.log(data);
+                        $("#show_selected_operations").html(data.opData);
+                    },
+                    error: function() {
                         // $("#addListToModal").html("<span>No Size group, Please Select Buyer</span>");
-                        $("#new_session_btn_id").hide();
-                        $('#se_id')
-                            .empty()
-                            .append('<option value="" selected="selected">Please Select Buyer</option>');
-                        $("#show_selected_size_group").html("");
                     }
                 });
+                $("#new_session_btn_id").show();
+            } else {
+                // $("#addListToModal").html("<span>No Size group, Please Select Buyer</span>");
+                $("#new_session_btn_id").hide();
+                $('#se_id')
+                    .empty()
+                    .append('<option value="" selected="selected">Please Select Buyer</option>');
+                $("#show_selected_size_group").html("");
+            }
+        });
 
-                $("#b_id").on("change", function() {
+        $("#b_id").on("change", function() {
 
-                    var b_id = $(this).val();
-                    if (b_id != '') {
-                        // Action Element list
-                        $.ajax({
-                            url: "{{ url('merch/style/get_brands_data') }}",
-                            type: 'get',
-                            data: {
-                                b_id: b_id
-                            },
-                            success: function(data) {
-                                $("#mr_brand_br_id").empty();
-                                $("#mr_brand_br_id").append(
-                                    '<option value="">Select Brand</option>');
-                                $.each(JSON.parse(data), function(key, value) {
-                                    $("#mr_brand_br_id").append($('<option></option>').attr(
-                                        "value", key).text(value));
-                                });
-                            },
-                            error: function() {}
+            var b_id = $(this).val();
+            if (b_id != '') {
+                // Action Element list
+                $.ajax({
+                    url: "{{ url('merch/style/get_brands_data') }}",
+                    type: 'get',
+                    data: {
+                        b_id: b_id
+                    },
+                    success: function(data) {
+                        $("#mr_brand_br_id").empty();
+                        $("#mr_brand_br_id").append(
+                            '<option value="">Select Brand</option>');
+                        $.each(JSON.parse(data), function(key, value) {
+                            $("#mr_brand_br_id").append($('<option></option>').attr(
+                                "value", key).text(value));
                         });
-                    } else {
-
-                    }
+                    },
+                    error: function() {}
                 });
+            } else {
 
-                /// buyer agent select
-                $("#b_id").on("change", function() {
+            }
+        });
 
-                    var b_id = $(this).val();
-                    // console.log(b_id)
-                    if (b_id != '') {
-                        // Action Element list
-                        $.ajax({
-                            url: "{{ url('merch/style/get_buyerAgent') }}",
-                            type: 'get',
-                            data: {
-                                b_id: b_id
-                            },
+        /// buyer agent select
+        $("#b_id").on("change", function() {
 
-                            success: function(data) {
-                                $("#agent_id").empty();
-                                $("#agent_id").append('<option value="">Select Agents</option>');
-                                $.each(JSON.parse(data), function(key, value) {
-                                    $("#agent_id").append($('<option></option>').attr(
-                                        "value", key).text(value));
-                                });
-                            },
-                            error: function() {}
+            var b_id = $(this).val();
+            // console.log(b_id)
+            if (b_id != '') {
+                // Action Element list
+                $.ajax({
+                    url: "{{ url('merch/style/get_buyerAgent') }}",
+                    type: 'get',
+                    data: {
+                        b_id: b_id
+                    },
+
+                    success: function(data) {
+                        $("#agent_id").empty();
+                        $("#agent_id").append('<option value="">Select Agents</option>');
+                        $.each(JSON.parse(data), function(key, value) {
+                            $("#agent_id").append($('<option></option>').attr(
+                                "value", key).text(value));
                         });
-                    } else {
-
-                    }
+                    },
+                    error: function() {}
                 });
+            } else {
 
-                //buyer id and product id send
+            }
+        });
 
-                $("#b_id").on("change", function() {
+        //buyer id and product id send
 
-                    var b_id = $(this).val();
-                    $("#size-group-buyer").attr('href', url + '/merch/setup/productsize?buyer=' + b_id +
-                        '&&p_type=');
+        $("#b_id").on("change", function() {
 
-                    $("#prd_type_id").on("change", function() {
+            var b_id = $(this).val();
+            $("#size-group-buyer").attr('href', url + '/merch/setup/productsize?buyer=' + b_id +
+                '&&p_type=');
 
-                        var p_id = $(this).val();
+            $("#prd_type_id").on("change", function() {
 
-                        $("#size-group-buyer").attr('href', url + '/merch/setup/productsize?buyer=' +
-                            b_id + '&&p_type=' + p_id);
-                    });
+                var p_id = $(this).val();
 
-                });
+                $("#size-group-buyer").attr('href', url + '/merch/setup/productsize?buyer=' +
+                    b_id + '&&p_type=' + p_id);
+            });
 
-                //only product id send
+        });
 
-                $("#prd_type_id").on("change", function() {
+        //only product id send
 
-                    var p_id = $(this).val();
+        $("#prd_type_id").on("change", function() {
 
-                    $("#size-group-buyer").attr('href', url + '/merch/setup/productsize?buyer=&&p_type=' +
-                        p_id);
-                });
+            var p_id = $(this).val();
 
-                //Show Selected Wash Type from Modal
+            $("#size-group-buyer").attr('href', url + '/merch/setup/productsize?buyer=&&p_type=' +
+                p_id);
+        });
 
-                var sgmodal = $("#right_modal_item");
-                $("body").on("click", "#sizeGroupModalDone", function(e) {
-                    var selectedData = "";
-                    var selected_sizes = new Array();
-                    var selected_size_names = new Array();
-                    $('#right_modal_item').modal('hide');
-                    //-------- modal actions ------------------
-                    sgmodal.find('.modal-body input[type=radio]').each(function(i, v) {
-                        if ($(this).prop("checked") == true) {
+        //Show Selected Wash Type from Modal
 
-                            selected_sizes.push($(this).val());
-                            selected_size_names.push($(this).next().text());
-                        }
-                        console.log(selected_sizes);
-                    });
-                    if (selected_sizes.length > 0) {
-                        $.ajax({
-                            url: "{{ url('merch/style/get_sz_grp_details') }}",
-                            type: 'get',
-                            data: {
-                                selected_sizes: selected_sizes,
-                                names: selected_size_names
-                            },
-                            success: function(data) {
-                                //console.log('ok7');
-                                $("#show_selected_size_group").empty();
-                                $("#show_selected_size_group").html(data);
-                            }
-                        });
-                    } else {
-                        $("#show_selected_size_group").empty();
-                    }
-                    sgmodal.modal('hide');
-                });
+        var sgmodal = $("#right_modal_item");
+        $("body").on("click", "#sizeGroupModalDone", function(e) {
+            var selectedData = "";
+            var selected_sizes = new Array();
+            var selected_size_names = new Array();
+            $('#right_modal_item').modal('hide');
+            //-------- modal actions ------------------
+            sgmodal.find('.modal-body input[type=radio]').each(function(i, v) {
+                if ($(this).prop("checked") == true) {
 
-                //Show Selected Wash Type from Modal
-
-                var wmodal = $("#washTypeSelectModal");
-                $("body").on("click", "#washTypeSelectModalDone", function(e) {
-                    var data = "";
-                    var tr_end = 0;
-                    //-------- modal actions ------------------
-                    data += '<table class="table table-bordered" style="margin-bottom:0px;">';
-
-                    data += '<tbody>';
-                    wmodal.find('.modal-body input[type=checkbox]').each(function(i, v) {
-                        if ($(this).prop("checked") == true) {
-                            if ((i / 10) % 1 === 0) {
-                                data += '<tr>';
-                                tr_end = i + 9;
-                            }
-                            data += '<td style="border-bottom: 1px solid lightgray;">' + $(this).next()
-                                .text() + '</td>';
-                            data += '<input type="hidden" name="wash[]" class="washType" value="' + $(
-                                this).val() + '"></input>';
-                            if (tr_end == 10) {
-                                data += '</tr>';
-                            }
-                        }
-                    });
-                    data += '</tbody>';
-                    data += '</table>';
-                    var numberOfCheckedWash = $('#washTypeSelectModal .modal-body input[type=checkbox]:checked').length
-                    if(numberOfCheckedWash > 0){
-                        wmodal.modal('hide');
-                        $("#show_selected_wash_type").html(data);
-                    }else{
-                        $.notify('Please Select At Least one wash type', 'error')
-                    }
-                    
-                });
-
-                // Show Selected Operations from Modal
-                var modal = $("#operationModal");
-                $("body").on("click", "#operationModalDone", function(e) {
-                    var data = "";
-                    data += '<div class="row " style="padding-left: 15px;" >';
-                    modal.find('.modal-body input[type=checkbox]').each(function(i, v) {
-
-                        if ($(this).prop("checked") == true) {
-                            if ($(this).data('name').toLowerCase() == 'wash') {
-                                console.log('')
-                                $(".wash").removeClass('d-none');                             
-                                $("#washTypeModalId").click();                                                               
-                            }else{
-                                $(".wash").addClass('d-none');
-                                $("#show_selected_wash_type").html('');
-                            }      
-                            data +=
-                                '<div class="col-sm-2 text-center pr-2 pl-0"><div class="opr-item"><img style="width:45px;" src="' +
-                                $(this).data('img-src') + '"><br><span>' + $(this).data('name') +
-                                '</span></div>';
-                            data += '<input type="hidden" name="opr_id[]" value="' + $(this).val() +
-                                '">';
-                            data += '<input type="hidden" name="opr_type[]" value="' + $(this).data(
-                                'content-type') + '"></div>';
-                        }
-                    });
-                    data += '</div>';
-                    modal.modal('hide');
-                    $("#show_selected_operations").html(data);
-
-                });
-
-                // show smv field selected operation wise
-                $("body").on("click", "#operationModalDone", function(e) {
-                    var checkboxLength = $('.modal-body input:checkbox:checked').length;
-                    // console.log(checkboxLength);
-                    var data = "";
-                    data += '<div class="row " style="padding-left: 15px;" >';
-                    modal.find('.modal-body input:checkbox:checked').each(function(i, v) {
-                        var name = $(this).data('name');
-                        var id = $(this).val();
-
-                        if ($(this).prop("checked") == true && smvOperation.includes(id)) {
-                            if(name !== 'Wash'){
-                                data +=
-                                '<div class="col text-center pr-2 pl-0"><div class="form-group has-float-label"><input type="text" id="opsmv_' +
-                                $(this).val() +
-                                '" name="operation_smv[]" placeholder="SMV" class=" form-control smv-calculate" autocomplete="off"  />';
-                                data += '<label for="opsmv_' + $(this).val() + '"> ' + $(this).data(
-                                    'name') + ' </label>';
-                                data += '<input type="hidden" name="smv_opr_id[]" value="' + $(this).val() +
-                                    '">';
-                                data += '</div></div>';
-                            }
-                        }
-                    });
-                    data += '</div>';
-                    $("#operationWiseSmvField").html(data);
-                });
-                //calculate final smv
-                $(document).on("change", ".smv-calculate", function() {
-                    var sum = 0;
-                    $(".smv-calculate").each(function() {
-                        sum += +$(this).val();
-                    });
-                    $("#total_smv").val(sum);
-                    // console.log(sum);
-                });
-
-
-                //Show Selected Machine from Modal
-                var smodal = $("#specialMachineModal");
-                $("body").on("click", "#specialMachineModalDone", function(e) {
-                    var data = "";
-                    var tr_end = 0;
-                    data += '<div class="row " style="padding-left: 15px;" >';
-                    smodal.find('.modal-body input[type=checkbox]').each(function(i, v) {
-
-                        if ($(this).prop("checked") == true) {
-                            data +=
-                                '<div class="col-sm-2 text-center pr-2 pl-0"><div class="opr-item"><img style="width:45px;" src="' +
-                                $(this).data('img-src') + '"><br><span>' + $(this).data('name') +
-                                '</span></div>';
-                            data += '<input type="hidden" name="machine_id[]" value="' + $(this).val() +
-                                '">';
-                            data += '<input type="hidden" name="opr_type[]" value="' + $(this).data(
-                                'content-type') + '"></div>';
-                        }
-                    });
-                    data += '</div>';
-                    smodal.modal('hide');
-                    $("#show_selected_machines").html(data);
-                });
-
-                //Add More  buyer modal
-                var data_b = $("#contactPersonData").html();
-                $('body').on('click', '.AddBtn_bu', function() {
-                    $("#contactPersonData").append(data_b);
-                });
-
-                $('body').on('click', '.RemoveBtn_bu', function() {
-                    $(this).parent().parent().parent().remove();
-                });
-
-
-                var basedon = $("#b_id");
-                var action_element = $("#sample-checkbox");
-                var action_season = $("#se_id");
-                var action_size = $("#prdsz_id");
-
-                if ($("#b_id").val()) {
-                    $.ajax({
-                        url: "{{ url('merch/style/sample_season') }}",
-                        type: 'get',
-                        dateType: 'JSON',
-                        data: {
-                            b_id: $("#b_id").val()
-                        },
-                        success: function(response) {
-                            action_element.html(response.samplelist);
-                            action_season.html(response.selist);
-                            action_size.html(response.sizelist);
-                        },
-                        error: function() {
-                            alert('failed...');
-                        }
-                    })
+                    selected_sizes.push($(this).val());
+                    selected_size_names.push($(this).next().text());
                 }
-                basedon.on("change", function() {
-
-                    // Sample  list
-                    $.ajax({
-                        url: "{{ url('merch/style/sample_season') }}",
-                        type: 'get',
-                        dateType: 'JSON',
-                        data: {
-                            b_id: $(this).val()
-                        },
-                        success: function(data) {
-                            action_element.html(data.samplelist);
-                            action_season.html(data.selist);
-                            action_size.html(data.sizelist);
-                        },
-                        error: function() {
-                            alert('failed...');
-                        }
-                    });
-
+                console.log(selected_sizes);
+            });
+            if (selected_sizes.length > 0) {
+                $.ajax({
+                    url: "{{ url('merch/style/get_sz_grp_details') }}",
+                    type: 'get',
+                    data: {
+                        selected_sizes: selected_sizes,
+                        names: selected_size_names
+                    },
+                    success: function(data) {
+                        //console.log('ok7');
+                        $("#show_selected_size_group").empty();
+                        $("#show_selected_size_group").html(data);
+                    }
                 });
+            } else {
+                $("#show_selected_size_group").empty();
+            }
+            sgmodal.modal('hide');
+        });
 
-                //Add More size group in form
-                var data_s = $("#size-add").html();
-                $('body').on('click', '.AddBtn_size_s', function() {
-                    $("#size-add").append(data_s);
-                });
+        //Show Selected Wash Type from Modal
 
-                $('body').on('click', '.RemoveBtn_size_s', function() {
-                    $(this).parent().parent().parent().remove();
-                });
+        var wmodal = $("#washTypeSelectModal");
+        $("body").on("click", "#washTypeSelectModalDone", function(e) {
+            var data = "";
+            var tr_end = 0;
+            //-------- modal actions ------------------
+            data += '<table class="table table-bordered" style="margin-bottom:0px;">';
 
-                //Add More size group in modal
-                var data = $('.AddBtn_size').parent().parent().parent().parent().html();
-                $('body').on('click', '.AddBtn_size', function() {
-                    $('.addRemove').append("<div>" + data + "</div>");
-                });
+            data += '<tbody>';
+            wmodal.find('.modal-body input[type=checkbox]').each(function(i, v) {
+                if ($(this).prop("checked") == true) {
+                    if ((i / 10) % 1 === 0) {
+                        data += '<tr>';
+                        tr_end = i + 9;
+                    }
+                    data += '<td style="border-bottom: 1px solid lightgray;">' + $(this).next()
+                        .text() + '</td>';
+                    data += '<input type="hidden" name="wash[]" class="washType" value="' + $(
+                        this).val() + '"></input>';
+                    if (tr_end == 10) {
+                        data += '</tr>';
+                    }
+                }
+            });
+            data += '</tbody>';
+            data += '</table>';
+            var numberOfCheckedWash = $('#washTypeSelectModal .modal-body input[type=checkbox]:checked').length
+            if(numberOfCheckedWash > 0){
+                wmodal.modal('hide');
+                $("#show_selected_wash_type").html(data);
+            }else{
+                $.notify('Please Select At Least one wash type', 'error')
+            }
+            
+        });
 
-                $('body').on('click', '.RemoveBtn_size', function() {
-                    $(this).parent().parent().parent().parent().remove();
-                });
-                //Add More wash in form
-                var data_w = $("#wash-add").html();
-                $('body').on('click', '.AddBtn_wash', function() {
-                    $("#wash-add").append(data_w);
-                });
+        // Show Selected Operations from Modal
+        var modal = $("#operationModal");
+        $("body").on("click", "#operationModalDone", function(e) {
+            var data = "";
+            data += '<div class="row " style="padding-left: 15px;" >';
+            modal.find('.modal-body input[type=checkbox]').each(function(i, v) {
 
-                $('body').on('click', '.RemoveBtn_wash', function() {
-                    $(this).parent().parent().parent().remove();
-                });
+                if ($(this).prop("checked") == true) {
+                    if ($(this).data('name').toLowerCase() == 'wash') {
+                        console.log('')
+                        $(".wash").removeClass('d-none');                             
+                        $("#washTypeModalId").click();                                                               
+                    }else{
+                        $(".wash").addClass('d-none');
+                        $("#show_selected_wash_type").html('');
+                    }      
+                    data +=
+                        '<div class="col-sm-2 text-center pr-2 pl-0"><div class="opr-item"><img style="width:45px;" src="' +
+                        $(this).data('img-src') + '"><br><span>' + $(this).data('name') +
+                        '</span></div>';
+                    data += '<input type="hidden" name="opr_id[]" value="' + $(this).val() +
+                        '">';
+                    data += '<input type="hidden" name="opr_type[]" value="' + $(this).data(
+                        'content-type') + '"></div>';
+                }
+            });
+            data += '</div>';
+            modal.modal('hide');
+            $("#show_selected_operations").html(data);
 
-                // Product Type  Add through ajax
+        });
 
-                $('#new_product').on('show.bs.modal', function(e) {
-                    var modal = $(this);
-                    var button = $(e.relatedTarget);
+        // show smv field selected operation wise
+        $("body").on("click", "#operationModalDone", function(e) {
+            var checkboxLength = $('.modal-body input:checkbox:checked').length;
+            // console.log(checkboxLength);
+            var data = "";
+            data += '<div class="row " style="padding-left: 15px;" >';
+            modal.find('.modal-body input:checkbox:checked').each(function(i, v) {
+                var name = $(this).data('name');
+                var id = $(this).val();
 
-                    $("#newProdTypeFrm").on("submit", function(e) {
-                        e.preventDefault();
-                        var prod_name = $("#prd_type_name").val();
-                        var that = $(this);
+                if ($(this).prop("checked") == true && smvOperation.includes(id)) {
+                    if(name !== 'Wash'){
+                        data +=
+                        '<div class="col text-center pr-2 pl-0"><div class="form-group has-float-label"><input type="text" id="opsmv_' +
+                        $(this).val() +
+                        '" name="operation_smv[]" placeholder="SMV" class=" form-control smv-calculate" autocomplete="off"  />';
+                        data += '<label for="opsmv_' + $(this).val() + '"> ' + $(this).data(
+                            'name') + ' </label>';
+                        data += '<input type="hidden" name="smv_opr_id[]" value="' + $(this).val() +
+                            '">';
+                        data += '</div></div>';
+                    }
+                }
+            });
+            data += '</div>';
+            $("#operationWiseSmvField").html(data);
+        });
+        //calculate final smv
+        $(document).on("change", ".smv-calculate", function() {
+            var sum = 0;
+            $(".smv-calculate").each(function() {
+                sum += +$(this).val();
+            });
+            $("#total_smv").val(sum);
+            // console.log(sum);
+        });
 
-                        // Product insert url
+
+        //Show Selected Machine from Modal
+        var smodal = $("#specialMachineModal");
+        $("body").on("click", "#specialMachineModalDone", function(e) {
+            var data = "";
+            var tr_end = 0;
+            data += '<div class="row " style="padding-left: 15px;" >';
+            smodal.find('.modal-body input[type=checkbox]').each(function(i, v) {
+
+                if ($(this).prop("checked") == true) {
+                    data +=
+                        '<div class="col-sm-2 text-center pr-2 pl-0"><div class="opr-item"><img style="width:45px;" src="' +
+                        $(this).data('img-src') + '"><br><span>' + $(this).data('name') +
+                        '</span></div>';
+                    data += '<input type="hidden" name="machine_id[]" value="' + $(this).val() +
+                        '">';
+                    data += '<input type="hidden" name="opr_type[]" value="' + $(this).data(
+                        'content-type') + '"></div>';
+                }
+            });
+            data += '</div>';
+            smodal.modal('hide');
+            $("#show_selected_machines").html(data);
+        });
+
+        //Add More  buyer modal
+        var data_b = $("#contactPersonData").html();
+        $('body').on('click', '.AddBtn_bu', function() {
+            $("#contactPersonData").append(data_b);
+        });
+
+        $('body').on('click', '.RemoveBtn_bu', function() {
+            $(this).parent().parent().parent().remove();
+        });
+
+
+        var basedon = $("#b_id");
+        var action_element = $("#sample-checkbox");
+        var action_season = $("#se_id");
+        var action_size = $("#prdsz_id");
+
+        if ($("#b_id").val()) {
+            $.ajax({
+                url: "{{ url('merch/style/sample_season') }}",
+                type: 'get',
+                dateType: 'JSON',
+                data: {
+                    b_id: $("#b_id").val()
+                },
+                success: function(response) {
+                    action_element.html(response.samplelist);
+                    action_season.html(response.selist);
+                    action_size.html(response.sizelist);
+                },
+                error: function() {
+                    alert('failed...');
+                }
+            })
+        }
+        basedon.on("change", function() {
+
+            // Sample  list
+            $.ajax({
+                url: "{{ url('merch/style/sample_season') }}",
+                type: 'get',
+                dateType: 'JSON',
+                data: {
+                    b_id: $(this).val()
+                },
+                success: function(data) {
+                    action_element.html(data.samplelist);
+                    action_season.html(data.selist);
+                    action_size.html(data.sizelist);
+                },
+                error: function() {
+                    alert('failed...');
+                }
+            });
+
+        });
+
+        //Add More size group in form
+        var data_s = $("#size-add").html();
+        $('body').on('click', '.AddBtn_size_s', function() {
+            $("#size-add").append(data_s);
+        });
+
+        $('body').on('click', '.RemoveBtn_size_s', function() {
+            $(this).parent().parent().parent().remove();
+        });
+
+        //Add More size group in modal
+        var data = $('.AddBtn_size').parent().parent().parent().parent().html();
+        $('body').on('click', '.AddBtn_size', function() {
+            $('.addRemove').append("<div>" + data + "</div>");
+        });
+
+        $('body').on('click', '.RemoveBtn_size', function() {
+            $(this).parent().parent().parent().parent().remove();
+        });
+        //Add More wash in form
+        var data_w = $("#wash-add").html();
+        $('body').on('click', '.AddBtn_wash', function() {
+            $("#wash-add").append(data_w);
+        });
+
+        $('body').on('click', '.RemoveBtn_wash', function() {
+            $(this).parent().parent().parent().remove();
+        });
+
+        // Product Type  Add through ajax
+
+        $('#new_product').on('show.bs.modal', function(e) {
+            var modal = $(this);
+            var button = $(e.relatedTarget);
+
+            $("#newProdTypeFrm").on("submit", function(e) {
+                e.preventDefault();
+                var prod_name = $("#prd_type_name").val();
+                var that = $(this);
+
+                // Product insert url
+                $.ajax({
+                    url: "{{ url('merch/setup/product_type_store') }}",
+                    type: 'post',
+                    data: {
+                        prd_type_name: prod_name,
+                    },
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    success: function(data) {
+                        modal.find(".message").html(
+                            "<div class='alert alert-success'>Wash Successfully saved</div>"
+                        );
+
+                        // Ajax call for product list if Successfulily saved
                         $.ajax({
-                            url: "{{ url('merch/setup/product_type_store') }}",
-                            type: 'post',
-                            data: {
-                                prd_type_name: prod_name,
-                            },
-                            headers: {
-                                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                            },
+                            url: "{{ url('merch/style/product') }}",
+                            type: 'get',
+                            data: {},
                             success: function(data) {
-                                modal.find(".message").html(
-                                    "<div class='alert alert-success'>Wash Successfully saved</div>"
-                                );
-
-                                // Ajax call for product list if Successfulily saved
-                                $.ajax({
-                                    url: "{{ url('merch/style/product') }}",
-                                    type: 'get',
-                                    data: {},
-                                    success: function(data) {
-                                        button.parent().prev().find(
-                                            "#prd_type_id").html(data);
-                                        modal.modal('hide');
-                                        that.unbind('submit');
-                                    },
-                                    error: function() {
-                                        alert('failed...');
-                                    }
-                                });
-                            },
-                            error: function() {
-                                alert('failed...');
-                            }
-                        });
-                    });
-                });
-
-                //new garments type
-                $('#new_garments_type').on('show.bs.modal', function(e) {
-                    var modal = $(this);
-                    var button = $(e.relatedTarget);
-                    var prd_id = $('#prd_type_id').val();
-                    $('#modal_prd_type_id').val(prd_id).trigger('change');
-
-                    $("#newGmTypeFrm").on("submit", function(e) {
-                        e.preventDefault();
-                        var prod_name = $("#prd_type_name").val();
-                        var that = $(this);
-
-                        // Product insert url
-                        $.ajax({
-                            url: "{{ url('merch/setup/garments_type_store') }}",
-                            type: 'post',
-                            data: {
-                                prd_type_id: $('#modal_prd_type_id').val(),
-                                gmt_name: $('#gmt_name').val(),
-                                gmt_remarks: $('#gmt_remarks').val(),
-                            },
-                            headers: {
-                                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                            },
-                            success: function(data) {
-
-                                toastr.success(' ', 'Saved Successfully.');
-                                $('#gmt_name').val('');
+                                button.parent().prev().find(
+                                    "#prd_type_id").html(data);
                                 modal.modal('hide');
-
-                                // Ajax call for product list if Successfulily saved
-                                $.ajax({
-                                    url: "{{ url('merch/style/sample_garments') }}",
-                                    type: 'get',
-                                    data: {
-                                        prd_id: $('#prd_type_id').val()
-                                    },
-                                    success: function(data) {
-                                        // console.log(data);
-                                        $('#gmt_id').html(data.gmlist);
-                                        $('#gmt_id').val(data.lastGm).trigger(
-                                            'change');
-                                        that.unbind('submit');
-                                    },
-                                    error: function() {
-                                        alert('failed...');
-                                    }
-                                });
+                                that.unbind('submit');
                             },
                             error: function() {
                                 alert('failed...');
                             }
                         });
-                    });
+                    },
+                    error: function() {
+                        alert('failed...');
+                    }
                 });
+            });
+        });
 
-                // Season Add through ajax
-                $('#new_season').on('show.bs.modal', function(e) {
-                    var modal = $(this);
-                    var button = $(e.relatedTarget);
+        //new garments type
+        $('#new_garments_type').on('show.bs.modal', function(e) {
+            var modal = $(this);
+            var button = $(e.relatedTarget);
+            var prd_id = $('#prd_type_id').val();
+            $('#modal_prd_type_id').val(prd_id).trigger('change');
 
-                    $("#newSeasonFrm").on("submit", function(e) {
-                        e.preventDefault();
-                        var action_place = $("#se_id");
-                        var buyr = $("#b_id").val();
-                        var se_name = $("#se_name").val();
-                        var se_mm_start = $("#se_mm_start").val();
-                        var se_mm_end = $("#se_mm_end").val();
+            $("#newGmTypeFrm").on("submit", function(e) {
+                e.preventDefault();
+                var prod_name = $("#prd_type_name").val();
+                var that = $(this);
 
-                        var that = $(this);
+                // Product insert url
+                $.ajax({
+                    url: "{{ url('merch/setup/garments_type_store') }}",
+                    type: 'post',
+                    data: {
+                        prd_type_id: $('#modal_prd_type_id').val(),
+                        gmt_name: $('#gmt_name').val(),
+                        gmt_remarks: $('#gmt_remarks').val(),
+                    },
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    success: function(data) {
 
-                        // Product insert url
+                        toastr.success(' ', 'Saved Successfully.');
+                        $('#gmt_name').val('');
+                        modal.modal('hide');
+
+                        // Ajax call for product list if Successfulily saved
                         $.ajax({
-                            url: "{{ url('merch/setup/season_store') }}",
-                            type: 'post',
+                            url: "{{ url('merch/style/sample_garments') }}",
+                            type: 'get',
                             data: {
-                                se_name: se_name,
-                                b_id: buyr,
-                                se_mm_start: se_mm_start,
-                                se_mm_end: se_mm_end
-                            },
-                            headers: {
-                                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                prd_id: $('#prd_type_id').val()
                             },
                             success: function(data) {
                                 // console.log(data);
-                                modal.find(".message").html(
-                                    "<div class='alert alert-success'>Session Successfully saved</div>"
-                                );
-
-                                // Ajax call for product list if Successfulily saved
-                                $.ajax({
-                                    url: "{{ url('merch/style/season') }}",
-                                    type: 'get',
-                                    data: {
-                                        b_id: buyr
-                                    },
-                                    success: function(data) {
-                                        console.log(data);
-                                        button.parent().prev().find("#se_id")
-                                            .html(data);
-                                        modal.modal('hide');
-                                        that.unbind('submit');
-                                    },
-                                    error: function() {
-                                        alert('failed...');
-                                    }
-                                });
+                                $('#gmt_id').html(data.gmlist);
+                                $('#gmt_id').val(data.lastGm).trigger(
+                                    'change');
+                                that.unbind('submit');
                             },
                             error: function() {
                                 alert('failed...');
                             }
                         });
-                    });
+                    },
+                    error: function() {
+                        alert('failed...');
+                    }
                 });
+            });
+        });
 
-                // Wash Type  Add through ajax
+        // Season Add through ajax
+        $('#new_season').on('show.bs.modal', function(e) {
+            var modal = $(this);
+            var button = $(e.relatedTarget);
 
-                $('#newWashModal').on('show.bs.modal', function(e) {
-                    var modal = $(this);
-                    var button = $(e.relatedTarget);
-                    $("#newWashFrm").on("submit", function(e) {
-                        e.preventDefault();
-                        var wash_name = $("#wash_name").val();
-                        var wash_rate = $("#wash_rate").val();
-                        var that = $(this);
+            $("#newSeasonFrm").on("submit", function(e) {
+                e.preventDefault();
+                var action_place = $("#se_id");
+                var buyr = $("#b_id").val();
+                var se_name = $("#se_name").val();
+                var se_mm_start = $("#se_mm_start").val();
+                var se_mm_end = $("#se_mm_end").val();
 
-                        // Wash insert url
+                var that = $(this);
+
+                // Product insert url
+                $.ajax({
+                    url: "{{ url('merch/setup/season_store') }}",
+                    type: 'post',
+                    data: {
+                        se_name: se_name,
+                        b_id: buyr,
+                        se_mm_start: se_mm_start,
+                        se_mm_end: se_mm_end
+                    },
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    success: function(data) {
+                        // console.log(data);
+                        modal.find(".message").html(
+                            "<div class='alert alert-success'>Session Successfully saved</div>"
+                        );
+
+                        // Ajax call for product list if Successfulily saved
                         $.ajax({
-                            url: "{{ url('merch/setup/wash_type') }}",
-                            type: 'post',
+                            url: "{{ url('merch/style/season') }}",
+                            type: 'get',
                             data: {
-                                wash_name: wash_name,
-                                wash_rate: wash_rate
-                            },
-                            headers: {
-                                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                            },
-                            success: function(data) {
-                                modal.find(".message").html(
-                                    "<div class='alert alert-success'>Wash Successfully saved</div>"
-                                );
-
-                                // Ajax call for wash list if Successfulily saved
-                                $.ajax({
-                                    url: "{{ url('merch/style/wash') }}",
-                                    type: 'get',
-                                    data: {},
-                                    success: function(data) {
-                                        // button.parent().prev().find("#washStoreDiv").html(data);
-                                        $("#washStoreDiv").html(data);
-                                        modal.modal('hide');
-                                        that.unbind('submit');
-                                    },
-                                    error: function() {
-                                        alert('failed...');
-                                    }
-                                });
-                            },
-                            error: function() {
-                                alert('failed...');
-                            }
-                        });
-                    });
-                });
-
-
-
-                // Buyer Add through ajax
-                $('#new_buyer').on('show.bs.modal', function(e) {
-                    var modal = $(this);
-                    var button = $(e.relatedTarget);
-                    $("#newBuyerFrm").on("submit", function(e) {
-
-                        e.preventDefault();
-                        var march_buyer_name = $("#march_buyer_name").val();
-                        var march_buyer_short_name = $("#march_buyer_short_name").val();
-                        var country = $("#country").val();
-                        var march_buyer_address = $("#march_buyer_address").val();
-
-                        var that = $(this);
-
-                        var march_buyer_contact = new Array();
-                        $('textarea[name="march_buyer_contact[]"]').each(function() {
-                            march_buyer_contact.push($(this).val());
-                        });
-
-                        // Buyer insert url
-                        $.ajax({
-                            url: "{{ url('merch/setup/buyerinfostore') }}",
-                            type: 'post',
-                            data: {
-                                march_buyer_name: march_buyer_name,
-                                march_buyer_short_name: march_buyer_short_name,
-                                country: country,
-                                march_buyer_address: march_buyer_address,
-                                march_buyer_contact: march_buyer_contact
-
-                            },
-                            headers: {
-                                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                b_id: buyr
                             },
                             success: function(data) {
                                 console.log(data);
-                                modal.find(".message").html(
-                                    "<div class='alert alert-success'>Buyer Successfully saved</div>"
-                                );
-
-                                // Ajax call for Buyer list if Successfulily saved
-                                $.ajax({
-                                    url: "{{ url('merch/style/buyerlist') }}",
-                                    type: 'get',
-                                    data: {},
-                                    success: function(data) {
-                                        button.parent().prev().find("#b_id")
-                                            .html(data);
-                                        modal.modal('hide');
-                                        that.unbind('submit');
-                                    },
-                                    error: function() {
-                                        alert('failed...');
-                                    }
-                                });
+                                button.parent().prev().find("#se_id")
+                                    .html(data);
+                                modal.modal('hide');
+                                that.unbind('submit');
                             },
                             error: function() {
                                 alert('failed...');
                             }
                         });
-                    });
-                });
-
-                //product type on change garment type change
-
-                $('#prd_type_id').on("change", function() {
-
-                    // Sample  list
-                    $.ajax({
-                        url: "{{ url('merch/style/sample_garments') }}",
-                        type: 'get',
-                        dateType: 'JSON',
-                        data: {
-                            prd_id: $(this).val()
-                        },
-                        success: function(data) {
-                            $('#gmt_id').html(data.gmlist);
-                        },
-                        error: function() {
-                            alert('failed...');
-                        }
-                    });
-
-                    if ($('#prd_type_id').val() != '') {
-                        $('#new_garments_type_btn_id').show();
-                        var p_id = $(this).val();
-
-                        $("#new_garments_type_btn_id").attr('href', url + '/merch/setup/garments_type?p_type=' +
-                            p_id);
-                    } else {
-                        $('#new_garments_type_btn_id').hide();
+                    },
+                    error: function() {
+                        alert('failed...');
                     }
-
                 });
             });
+        });
 
-            // Image preview
-            var loadFile = function(event) {
-                var output = document.getElementById('imagepreview');
-                output.src = URL.createObjectURL(event.target.files[0]);
-            };
+        // Wash Type  Add through ajax
 
-            $(document).ready(function() {
-                $('#stl_no').blur(function() {
-                    //
-                    var stl = $('#stl_no').val();
-                    var _token = $('input[name="_token"]').val();
+        $('#newWashModal').on('show.bs.modal', function(e) {
+            var modal = $(this);
+            var button = $(e.relatedTarget);
+            $("#newWashFrm").on("submit", function(e) {
+                e.preventDefault();
+                var wash_name = $("#wash_name").val();
+                var wash_rate = $("#wash_rate").val();
+                var that = $(this);
 
-                    if (stl != '' && stl != null) {
+                // Wash insert url
+                $.ajax({
+                    url: "{{ url('merch/setup/wash_type') }}",
+                    type: 'post',
+                    data: {
+                        wash_name: wash_name,
+                        wash_rate: wash_rate
+                    },
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    success: function(data) {
+                        modal.find(".message").html(
+                            "<div class='alert alert-success'>Wash Successfully saved</div>"
+                        );
+
+                        // Ajax call for wash list if Successfulily saved
                         $.ajax({
-                            url: "{{ URL::to('/merch/style/check-style-no') }}",
-                            method: "POST",
-                            data: {
-                                stl_no: stl,
-                                _token: _token
+                            url: "{{ url('merch/style/wash') }}",
+                            type: 'get',
+                            data: {},
+                            success: function(data) {
+                                // button.parent().prev().find("#washStoreDiv").html(data);
+                                $("#washStoreDiv").html(data);
+                                modal.modal('hide');
+                                that.unbind('submit');
                             },
-                            success: function(result) {
-                                console.log(result);
-                                if (result === 'no') {
-                                    $('#error_stl_no').html(
-                                        '<label class="control-label status-label" for="inputSuccess">Style number available</label>'
-                                    );
-                                    $('#style-form').removeClass('has-error');
-                                    $('#style-form').addClass('has-success');
-                                } else {
-                                    $('#error_stl_no').html(
-                                        '<label class="control-label status-label" for="inputError">Style number not available</label>'
-                                    );
-                                    $('#style-form').removeClass('has-success');
-                                    $('#style-form').addClass('has-error');
-                                }
-
+                            error: function() {
+                                alert('failed...');
                             }
                         });
+                    },
+                    error: function() {
+                        alert('failed...');
                     }
                 });
+            });
+        });
 
-                $('#stl_no').keyup(function() {
-                    //
-                    var Max_Length = 30;
-                    var length = $("#stl_no").val().length;
-                    if (length != '' && length != null) {
 
-                        if (length > Max_Length) {
-                            $('#error_stl_max_character').html(
-                                '<label style="color:red;" class="control-label status-label" for="inputError">The max length of <b>' +
-                                Max_Length + '</b> characters is reached</label>');
-                            $('#style-form').removeClass('has-success');
-                            $('#style-form').addClass('has-error');
-                        } else {
-                            $('#error_stl_max_character').html('');
+
+        // Buyer Add through ajax
+        $('#new_buyer').on('show.bs.modal', function(e) {
+            var modal = $(this);
+            var button = $(e.relatedTarget);
+            $("#newBuyerFrm").on("submit", function(e) {
+
+                e.preventDefault();
+                var march_buyer_name = $("#march_buyer_name").val();
+                var march_buyer_short_name = $("#march_buyer_short_name").val();
+                var country = $("#country").val();
+                var march_buyer_address = $("#march_buyer_address").val();
+
+                var that = $(this);
+
+                var march_buyer_contact = new Array();
+                $('textarea[name="march_buyer_contact[]"]').each(function() {
+                    march_buyer_contact.push($(this).val());
+                });
+
+                // Buyer insert url
+                $.ajax({
+                    url: "{{ url('merch/setup/buyerinfostore') }}",
+                    type: 'post',
+                    data: {
+                        march_buyer_name: march_buyer_name,
+                        march_buyer_short_name: march_buyer_short_name,
+                        country: country,
+                        march_buyer_address: march_buyer_address,
+                        march_buyer_contact: march_buyer_contact
+
+                    },
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    success: function(data) {
+                        console.log(data);
+                        modal.find(".message").html(
+                            "<div class='alert alert-success'>Buyer Successfully saved</div>"
+                        );
+
+                        // Ajax call for Buyer list if Successfulily saved
+                        $.ajax({
+                            url: "{{ url('merch/style/buyerlist') }}",
+                            type: 'get',
+                            data: {},
+                            success: function(data) {
+                                button.parent().prev().find("#b_id")
+                                    .html(data);
+                                modal.modal('hide');
+                                that.unbind('submit');
+                            },
+                            error: function() {
+                                alert('failed...');
+                            }
+                        });
+                    },
+                    error: function() {
+                        alert('failed...');
+                    }
+                });
+            });
+        });
+
+        //product type on change garment type change
+
+        $('#prd_type_id').on("change", function() {
+
+            // Sample  list
+            $.ajax({
+                url: "{{ url('merch/style/sample_garments') }}",
+                type: 'get',
+                dateType: 'JSON',
+                data: {
+                    prd_id: $(this).val()
+                },
+                success: function(data) {
+                    $('#gmt_id').html(data.gmlist);
+                },
+                error: function() {
+                    alert('failed...');
+                }
+            });
+
+            if ($('#prd_type_id').val() != '') {
+                $('#new_garments_type_btn_id').show();
+                var p_id = $(this).val();
+
+                $("#new_garments_type_btn_id").attr('href', url + '/merch/setup/garments_type?p_type=' +
+                    p_id);
+            } else {
+                $('#new_garments_type_btn_id').hide();
+            }
+
+        });
+    });
+
+    // Image preview
+    var loadFile = function(event) {
+        var output = document.getElementById('imagepreview');
+        output.src = URL.createObjectURL(event.target.files[0]);
+    };
+
+    $(document).ready(function() {
+        $('#stl_no').blur(function() {
+            //
+            var stl = $('#stl_no').val();
+            var _token = $('input[name="_token"]').val();
+
+            if (stl != '' && stl != null) {
+                $.ajax({
+                    url: "{{ URL::to('/merch/style/check-style-no') }}",
+                    method: "POST",
+                    data: {
+                        stl_no: stl,
+                        _token: _token
+                    },
+                    success: function(result) {
+                        console.log(result);
+                        if (result === 'no') {
+                            $('#error_stl_no').html(
+                                '<label class="control-label status-label" for="inputSuccess">Style number available</label>'
+                            );
                             $('#style-form').removeClass('has-error');
                             $('#style-form').addClass('has-success');
+                        } else {
+                            $('#error_stl_no').html(
+                                '<label class="control-label status-label" for="inputError">Style number not available</label>'
+                            );
+                            $('#style-form').removeClass('has-success');
+                            $('#style-form').addClass('has-error');
                         }
+
                     }
-
                 });
+            }
+        });
 
-            });
+        $('#stl_no').keyup(function() {
+            //
+            var Max_Length = 30;
+            var length = $("#stl_no").val().length;
+            if (length != '' && length != null) {
+
+                if (length > Max_Length) {
+                    $('#error_stl_max_character').html(
+                        '<label style="color:red;" class="control-label status-label" for="inputError">The max length of <b>' +
+                        Max_Length + '</b> characters is reached</label>');
+                    $('#style-form').removeClass('has-success');
+                    $('#style-form').addClass('has-error');
+                } else {
+                    $('#error_stl_max_character').html('');
+                    $('#style-form').removeClass('has-error');
+                    $('#style-form').addClass('has-success');
+                }
+            }
+
+        });
+
+    });
 </script>
 
 <script type="text/javascript">
@@ -1821,36 +1820,36 @@
                 }
             }
 
-            function readURL(input, image_load_id) {
-                var target_image = '#' + $('#' + image_load_id).prev().children().attr('id');
-                var filePath = input.files[0].name;
-                var fileExtension = ['jpeg', 'jpg', 'png'];
-                if ($.inArray(filePath.split('.').pop().toLowerCase(), fileExtension) == -1) {
-                    alert("Only '.jpeg','.jpg', '.png' formats are allowed.");
-                } else {
-                    if (input.files && input.files[0]) {
-                        var reader = new FileReader();
+        function readURL(input, image_load_id) {
+            var target_image = '#' + $('#' + image_load_id).prev().children().attr('id');
+            var filePath = input.files[0].name;
+            var fileExtension = ['jpeg', 'jpg', 'png'];
+            if ($.inArray(filePath.split('.').pop().toLowerCase(), fileExtension) == -1) {
+                alert("Only '.jpeg','.jpg', '.png' formats are allowed.");
+            } else {
+                if (input.files && input.files[0]) {
+                    var reader = new FileReader();
 
-                        reader.onload = function(e) {
-                            $(target_image).attr('src', e.target.result);
-                        }
-                        //console.log(image_load_id);
-                        reader.readAsDataURL(input.files[0]);
-                        appendImageInput(image_load_id); //append new image div
+                    reader.onload = function(e) {
+                        $(target_image).attr('src', e.target.result);
                     }
+                    //console.log(image_load_id);
+                    reader.readAsDataURL(input.files[0]);
+                    appendImageInput(image_load_id); //append new image div
                 }
-
             }
 
-            // $('#form-action').on('submit', function(e) {
+        }
 
-            //     var sizeGroup = $('input[name="prdsz_id[]"]').val();
-            //     if (sizeGroup === undefined) {
-            //         $.notify('Please Select Size Group', 'error');
-            //         return false;
-            //     }
-            //     return true;
-            // });
+        // $('#form-action').on('submit', function(e) {
+
+        //     var sizeGroup = $('input[name="prdsz_id[]"]').val();
+        //     if (sizeGroup === undefined) {
+        //         $.notify('Please Select Size Group', 'error');
+        //         return false;
+        //     }
+        //     return true;
+        // });
 </script>
 @endpush
 @endsection

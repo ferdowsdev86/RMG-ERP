@@ -74,7 +74,7 @@ class StyleService
             }
 
             DB::commit();
-
+            $data['stl_id'] = $stlId;
             $data['message'] = "Style Successfully Created";
             return $data;
         } catch (\Exception $e) {

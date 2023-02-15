@@ -79,7 +79,6 @@ class StyleCostingController extends Controller
                 ->where('status', 1)
                 ->get();
             $data['getThreadBrand'] = MrThreadBrand::orderBy('id', 'desc')->pluck('name')->toArray();
-
             return view('merch.style_costing.create', compact('data', 'input'));
         } catch (\Exception $e) {
             $bug = $e->getMessage();

@@ -26,6 +26,12 @@
                 </a>
                
                 <a href="{{ url('merch/style/style_list')}}" class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-list"></i> Style List </a> &nbsp;
+                @php
+                    $stlId = $data['id'];
+                @endphp
+                @if($data['style']->costing_status == 1)
+                <a href='{{ url("merch/orders/create?stl_id=$stlId") }}' class="btn btn-outline-success btn-sm"> <i class="fa fa-cart-plus"></i> Create Order </a> &nbsp;
+                @endif
               </li>
             </ul><!-- /.breadcrumb -->
             

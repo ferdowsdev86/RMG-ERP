@@ -94,6 +94,7 @@ class OrderTrackingController extends Controller
                     'total_booking_qty' => $total_booking_qty,
                     'total_booking_value' => $total_booking_value,
                     'zipper_uom' => $request->zipper_uom ? $request->zipper_uom : '',
+                    'tracking_status' => 1,
                     'created_by' => auth()->user()->id,
                     'created_at' => date('Y-m-d H:i:s')
                 ]);
@@ -2235,6 +2236,7 @@ class OrderTrackingController extends Controller
                     'mr_team_id' => null,
                     'remarks' => $request->remarks,
                     'total_booking_qty' => $total_booking_qty,
+                    'tracking_status' => 1,
                     'created_by' => auth()->user()->id,
                 ]);
 
@@ -2318,6 +2320,7 @@ class OrderTrackingController extends Controller
                     'mr_team_id' => null,
                     'remarks' => $request->remarks,
                     'total_booking_qty' => $total_booking_qty,
+                    'tracking_status' => 1,
                     'updated_by' => auth()->user()->id,
                 ]);
             }
@@ -2429,7 +2432,7 @@ class OrderTrackingController extends Controller
                             $bookingRefId = $bookingdetail['booking_ref_id'];
                             DB::table('mr_booking_masters')
                                 ->where('mr_booking_id', $bookingdetail['booking_ref_id'])
-                                ->update(['booking_ref_id' => $bookingID]);
+                                ->update(['booking_ref_id' => $bookingID, 'tracking_status' => 1]);
 
                             $refDate = DB::table('mr_booking_masters')
                                 ->select('ref_date')
@@ -2519,6 +2522,7 @@ class OrderTrackingController extends Controller
                     'total_booking_value' => $total_booking_value,
                     'created_by' => auth()->user()->id,
                     'ref_date' => $refDate,
+                    'tracking_status' => 1,
                     'booking_ref_id' => $bookingRefId,
                 ]);
             $result['type'] = 'success';
@@ -2559,6 +2563,7 @@ class OrderTrackingController extends Controller
                     'remarks' => $request->booking_master['remarks'],
                     'total_booking_qty' => $total_booking_qty,
                     'total_booking_value' => $total_booking_value,
+                    'tracking_status' => 1,
                     'updated_by' => auth()->user()->id,
                 ]);
             }
@@ -2731,6 +2736,7 @@ class OrderTrackingController extends Controller
                     'total_booking_qty' => $total_booking_qty,
                     'total_booking_value' => $total_booking_value,
                     'zipper_uom' => $request->zipper_uom ? $request->zipper_uom : '',
+                    'tracking_status' => 1,
                     'updated_by' => auth()->user()->id,
                 ]);
             }

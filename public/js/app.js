@@ -20567,6 +20567,9 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ovsAllReport",
+  mounted: function mounted() {
+    this.image_src = window.location.origin + this.item.unit.hr_unit_logo;
+  },
   data: function data() {
     return {
       image_src: "",
@@ -60178,28 +60181,76 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "color_qty"
         }, {
           sl: 11,
-          name: "final_inspection_date"
+          name: "order_delivery_date"
         }, {
           sl: 12,
-          name: "po_ex_fty"
+          name: "final_inspection_date"
         }, {
           sl: 13,
-          name: "tod"
+          name: "po_ex_fty"
         }, {
           sl: 14,
-          name: "cm"
+          name: "tod"
         }, {
           sl: 15,
-          name: "wash"
+          name: "cm"
         }, {
           sl: 16,
-          name: "wash_type"
+          name: "wsh"
         }, {
           sl: 17,
-          name: "fob"
+          name: "wash_type"
         }, {
           sl: 18,
+          name: "fob"
+        }, {
+          sl: 19,
           name: "smv"
+        }, {
+          sl: 20,
+          name: "month"
+        }, {
+          sl: 21,
+          name: "year"
+        }, {
+          sl: 22,
+          name: "dc_code_plant"
+        }, {
+          sl: 23,
+          name: "sup_name"
+        }, {
+          sl: 24,
+          name: "article"
+        }, {
+          sl: 25,
+          name: "cnt_name"
+        }, {
+          sl: 26,
+          name: "season_code"
+        }, {
+          sl: 27,
+          name: "rfid_requirement"
+        }, {
+          sl: 28,
+          name: "lc_contract_no"
+        }, {
+          sl: 29,
+          name: "file_no"
+        }, {
+          sl: 30,
+          name: "ship_mode"
+        }, {
+          sl: 31,
+          name: "inco_term"
+        }, {
+          sl: 32,
+          name: "vendor_code"
+        }, {
+          sl: 33,
+          name: "ex_fty_date"
+        }, {
+          sl: 34,
+          name: "created_by"
         }];
         this.availableColumn = [{
           sl: 1,
@@ -60233,25 +60284,76 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "color_qty"
         }, {
           sl: 11,
-          name: "final_inspection_date"
+          name: "order_delivery_date"
         }, {
           sl: 12,
-          name: "po_ex_fty"
+          name: "final_inspection_date"
         }, {
           sl: 13,
-          name: "tod"
+          name: "po_ex_fty"
         }, {
           sl: 14,
-          name: "cm"
+          name: "tod"
         }, {
           sl: 15,
-          name: "wsh"
+          name: "cm"
         }, {
           sl: 16,
-          name: "fob"
+          name: "wsh"
         }, {
           sl: 17,
+          name: "wash_type"
+        }, {
+          sl: 18,
+          name: "fob"
+        }, {
+          sl: 19,
           name: "smv"
+        }, {
+          sl: 20,
+          name: "month"
+        }, {
+          sl: 21,
+          name: "year"
+        }, {
+          sl: 22,
+          name: "dc_code_plant"
+        }, {
+          sl: 23,
+          name: "sup_name"
+        }, {
+          sl: 24,
+          name: "article"
+        }, {
+          sl: 25,
+          name: "cnt_name"
+        }, {
+          sl: 26,
+          name: "season_code"
+        }, {
+          sl: 27,
+          name: "rfid_requirement"
+        }, {
+          sl: 28,
+          name: "lc_contract_no"
+        }, {
+          sl: 29,
+          name: "file_no"
+        }, {
+          sl: 30,
+          name: "ship_mode"
+        }, {
+          sl: 31,
+          name: "inco_term"
+        }, {
+          sl: 32,
+          name: "vendor_code"
+        }, {
+          sl: 33,
+          name: "ex_fty_date"
+        }, {
+          sl: 34,
+          name: "created_by"
         }];
       } else if (this.fields.report_type === "po_cutting_sheet") {
         this.styleSection = true;
@@ -119968,7 +120070,10 @@ var render = function render() {
       alt: "No Image"
     }
   }), _vm._v(" "), _vm._m(29)])]), _vm._v(" "), _c("div", {
-    staticClass: "row fixed-a4-height"
+    staticClass: "row fixed-a4-height",
+    staticStyle: {
+      "page-break-after": "always"
+    }
   }, [_c("div", {
     staticClass: "col"
   }, [_c("h3", {
@@ -119992,24 +120097,119 @@ var render = function render() {
       alt: "No Image"
     }
   })])])])]), _vm._v(" "), _c("div", {
-    staticClass: "row fixed-a4-height"
+    staticClass: "row"
   }, [_c("div", {
-    staticClass: "col text-center"
-  }, [_c("img", {
+    staticClass: "col"
+  }, [_c("div", [_c("img", {
     staticStyle: {
-      height: "800px"
+      "max-height": "90px"
     },
     attrs: {
-      src: _vm.image_src + "/assets/commercial/images/OVS-CHEMICAL-REPORT.jpg",
-      alt: "Chemical Report"
+      src: _vm.image_src + _vm.item.hr_unit_logo,
+      alt: "Image Not Found"
     }
-  })])]), _vm._v(" "), _c("div", {
-    staticClass: "row fixed-a4-height hidden-print"
+  })])])]), _vm._v(" "), _c("div", {
+    staticClass: "row fixed-a4-height"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_vm._m(35), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless subject"
+  }, [_c("tbody", [_vm._m(36), _vm._v(" "), _vm._m(37), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "14px !important"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("Product description: " + _vm._s(Object.values(_vm.item.po_garment_description).toString()))])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "14px !important"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("Fabrication: " + _vm._s(_vm.item.po_fabric_description.toString()))])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "14px !important"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("L/C No: " + _vm._s(_vm.item.elc_no) + "   Date: " + _vm._s(_vm.item.elc_date))])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "14px !important"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("Inv No: " + _vm._s(_vm.item.invoice_no) + "   Date: " + _vm._s(_vm.item.invoice_date))])]), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
+    return _c("tr", {
+      key: i
+    }, [i == 0 ? _c("td", {
+      staticStyle: {
+        "font-size": "14px !important"
+      },
+      attrs: {
+        colspan: "2"
+      }
+    }, [_vm._v("Style No: " + _vm._s(po))]) : _c("td", {
+      staticStyle: {
+        "font-size": "14px !important"
+      },
+      attrs: {
+        colspan: "2"
+      }
+    }, [_vm._v("               " + _vm._s(po))])]);
+  }), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "14px !important"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("Quantity: " + _vm._s(_vm.item.packing_carton) + " Ctns,  " + _vm._s(_vm.item.total_invoice_qty) + " PCS")])])], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-size": "14px !important"
+    }
+  }, [_vm._v("Which this declaration relates to, is made with a 100% of organic content.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-size": "14px !important"
+    }
+  }, [_vm._v("This declaration is made on the basis of the transaction certificates collected from our yarn/fabric supplier.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-size": "14px !important"
+    }
+  }, [_vm._v("Place and date of issue: " + _vm._s(_vm.item.hr_unit_name))]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-size": "14px !important"
+    }
+  }, [_vm._v("Date: " + _vm._s(_vm.currentDate()))]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "padding-top": "5px !important",
+      "margin-top": "100px",
+      "font-size": "14px !important"
+    }
+  }, [_vm._v("Signed by or for the manufacturer")])])]), _vm._v(" "), _c("div", {
+    staticClass: "content-footer-part"
+  }, [_c("div", {
+    staticClass: "row bb-2",
+    staticStyle: {
+      "font-style": "italic"
+    }
+  }, [_c("p", [_vm._v("\n                                                " + _vm._s(_vm.item.hr_unit_name) + "\n                                            ")])]), _vm._v(" "), _c("div", {
+    staticClass: "row footer-address-section"
+  }, [_c("div", {
+    staticClass: "col br-2"
+  }, [_c("p", [_vm._v("\n                                                    Factory:" + _vm._s(_vm.item.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(38)])]), _vm._v(" "), _c("div", {
+    staticClass: "row fixed-a4-height hidden-print",
+    staticStyle: {
+      "margin-top": "100px"
+    }
   }, [_c("div", {
     staticClass: "col-12"
   }, [_c("table", {
     staticClass: "table table-striped table-bordered table-head download-table table-sm"
-  }, [_vm._m(35), _vm._v(" "), _c("tbody", [parseInt(_vm.item.packing_files_length) === 0 ? [_vm._m(36)] : _vm._l(_vm.item.packing_files, function (file, i) {
+  }, [_vm._m(39), _vm._v(" "), _c("tbody", [parseInt(_vm.item.packing_files_length) === 0 ? [_vm._m(40)] : _vm._l(_vm.item.packing_files, function (file, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -120038,7 +120238,7 @@ var render = function render() {
     })])])]);
   })], 2)]), _vm._v(" "), _c("table", {
     staticClass: "table table-striped table-bordered table-head download-table table-sm mt-2"
-  }, [_vm._m(37), _vm._v(" "), _c("tbody", [_vm.item.loding_advice_file == null ? [_vm._m(38)] : [_c("tr", [_c("td", {
+  }, [_vm._m(41), _vm._v(" "), _c("tbody", [_vm.item.loding_advice_file == null ? [_vm._m(42)] : [_c("tr", [_c("td", {
     staticClass: "text-center"
   }, [_vm._v("Loding Advice")]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
@@ -120315,6 +120515,47 @@ var staticRenderFns = [function () {
       _c = _vm._self._c;
 
   return _c("p", [_c("b", [_vm._v("\n                                                    WE'D LIKE TO HEREBY DECLARE THAT WE ARE NOT ADDING ANY ANTI-MOLD BAGS (DIMETHYL-FUMARATE,SILICA GEL OR OTHER SIMILAR SUBSTANCES) TO THE GOODS WE ARE PRODUCING AND SHIPPING TO OVS\n                                                    SPA AND/OR UPIM\n                                                ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("h4", {
+    staticClass: "text-center",
+    staticStyle: {
+      "text-decoration": "underline"
+    }
+  }, [_c("b", [_vm._v("Declaration about organic cotton content")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "14px !important"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("We, Cutting Edge Industries Ltd. 1612, Dakhin Salna, Salna Bazar, Gazipur Sadar, Gazipur‐ 1702, Bangladesh.")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "14px !important"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("\n                                                            Declare under our sole responsibility that the product:\n                                                        ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "col"
+  }, [_c("p", [_vm._v("\n                                                    Corporate Office: Plot:\n                                                    # 1358, Road # 50\n                                                    (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur\n                                                    DOHS,Dhaka, PABX:\n                                                    +8809611 411 411\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

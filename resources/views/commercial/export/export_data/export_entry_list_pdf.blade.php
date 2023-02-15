@@ -7,49 +7,33 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <style>
         body{
-            font-family: Poppins, sans-serif;
-            font-weight: 500;
+            font-family: "Roboto", sans-serif;
             margin: 0;
             padding:0;
         }
-        .empty-cell {
-            border: 1px solid white !important;
-            background: white;
-            padding: 5px;
-        }
-        .text-center{text-align: center;}
-        .text-left{text-align: left;}
-        .text-right{text-align: right;}
-        .text-justify{text-align: justify;}
-        .table-bordered {
-            border: 1px solid #dee2e6;
-        }
-        table {
+        table{
+            /*border-collapse: collapse;*/
             border-collapse: collapse;
+            width: 100%;
         }
-        .table-bordered thead th, .table-bordered thead td {
-            border-bottom-width: 2px;
-
+        table th {
+            white-space: nowrap;
         }
-        .table-bordered thead th {
-            border-bottom: 2px solid #dee2e6;
+        table th, table td{
+            border: 0.5px solid #b7b6b6;
+            padding: 2px;
+            text-align: center;
         }
-        .table-bordered th, .table-bordered td {
-            border: 1px solid #dee2e6;
-        }
-        .table-bordered td {
-            padding: 3px 10px;
-        }
-
     </style>
 </head>
 <body>
-<table class="table table-bordered" style="margin:0;padding:0;">
+
+<table id="customers" class="table table-bordered" style="font-size: 7px;">
     <thead>
     <tr>
         @foreach($columns as $key => $column)
             @if($column->isVisible == true)
-                <th style="background-color: #ededed;text-align: center">{{ $column->title }}</th>
+                <td>{{ $column->title }}</td>
             @endif
         @endforeach
     </tr>
@@ -60,9 +44,9 @@
             @foreach($columns as $column)
                 @if($column->isVisible == true)
                     @if($column->type != 'sl')
-                        <td style="text-align: center;font-size: 11px;font-family:'Arial Narrow' !important;">{{ $exportData->{$column->key} ?? '' }}</td>
+                        <td>{{ $exportData->{$column->key} ?? '' }}</td>
                     @else
-                        <td style="text-align: center;font-size: 11px;font-family:'Arial Narrow' !important;">{{ ($key+1) }}</td>
+                        <td>{{ ($key+1) }}</td>
                     @endif
                 @endif
             @endforeach
@@ -70,5 +54,8 @@
     @endforeach
     </tbody>
 </table>
+
+
 </body>
 </html>
+

@@ -21,6 +21,7 @@ class ShippingController extends Controller
             ->join('cm_file as f', 's.file_no_id', '=', 'f.id')
             ->join('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
             ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+            ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
             ->orderBy('e.id', 'DESC')
             ->select(
                 'e.*',
@@ -30,7 +31,7 @@ class ShippingController extends Controller
                 'b.id as bank_id',
                 'b.bank_name',
                 'byr.b_id',
-                'byr.b_name'
+                'byr.b_name','c.cnt_name'
             )
             ->get();
         return view('commercial.export.shipping.index', compact('data'));

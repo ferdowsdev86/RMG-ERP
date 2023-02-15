@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreatePtSewingDailyLineTargetDetailsTable extends Migration
+class CreateDailyProductionsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,14 +13,19 @@ class CreatePtSewingDailyLineTargetDetailsTable extends Migration
      */
     public function up()
     {
-        Schema::create('pt_sewing_daily_line_target_details', function (Blueprint $table) {
+        Schema::create('daily_productions', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('pt_daily_line_target_id');
             $table->unsignedBigInteger('stl_id');
             $table->unsignedBigInteger('order_id');
             $table->unsignedBigInteger('po_id');
             $table->unsignedBigInteger('clr_id');
-            $table->integer('achieve_qty')->default(0);
+            $table->integer('clr_qty')->default(0);
+            $table->integer('prod_qty')->default(0);
+            $table->string('type');
+            $table->string('status');
+            $table->string('washing_status')->nullable();
+            $table->unsignedBigInteger('created_by');
             $table->timestamps();
         });
     }
@@ -32,6 +37,6 @@ class CreatePtSewingDailyLineTargetDetailsTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('pt_sewing_daily_line_target_details');
+        Schema::dropIfExists('daily_productions');
     }
 }

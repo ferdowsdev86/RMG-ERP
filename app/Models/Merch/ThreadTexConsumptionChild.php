@@ -14,7 +14,14 @@ class ThreadTexConsumptionChild extends Model
     protected $primaryKey = 'id';
     protected $guarded = [];
 
+    protected $appends = array('thread_brand_id');
+
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    public function getThreadBrandIdAttribute()
+    {
+        return (int)$this->brand_id;
+    }
 }

@@ -168,8 +168,8 @@
                                                     <tr>
                                                         <th scope="col">SL.</th>
 
-                                                        <th scope="col" style="width: 30%">Tex</th>
-                                                        <th scope="col" style="width: 30%">Brand</th>
+                                                        <th scope="col" style="width: 45%">Tex</th>
+                                                        <th scope="col" style="width: 15%">Brand</th>
                                                         <th scope="col">Consumption</th>
                                                         <th scope="col" style="width: 50px">
                                                             <a class="btn btn-xs btn-outline-success"
@@ -270,8 +270,8 @@
                                                     <tr>
                                                         <th scope="col">SL.</th>
 
-                                                        <th scope="col" style="width: 30%">Tex</th>
-                                                        <th scope="col" style="width: 30%">Brand</th>
+                                                        <th scope="col" style="width: 45%">Tex</th>
+                                                        <th scope="col" style="width: 15%">Brand</th>
                                                         <th scope="col">Consumption</th>
                                                         <th scope="col" style="width: 50px">
                                                             <a class="btn btn-xs btn-outline-success"

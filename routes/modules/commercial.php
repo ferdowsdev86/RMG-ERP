@@ -104,8 +104,9 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
         Route::post('update', 'FocController@update');
         Route::get('show/{id}', 'FocController@show');
         Route::get('file-list/{search_text}', 'FocController@file_list');
+        Route::get('booking-list/{search_text}', 'FocController@booking_list');
         Route::get('file/{file_id}/sales-contract-list', 'FocController@file_wise_sales_contract_list');
-        Route::get('edit/file/{file_id}/{foc_id}/sales-contract-list', 'FocController@edit_file_wise_sales_contract_list');
+        Route::get('edit/file/{booking_id}/{foc_id}/sales-contract-list', 'FocController@edit_file_wise_sales_contract_list');
         Route::get('certificate/{id}', 'FocController@foc_certificate');
         Route::get('ud-certificate/{id}', 'FocController@foc_ud_certificate');
         Route::get('bgmea_certificate/{id}', 'FocController@foc_bgmea_certificate');
@@ -263,6 +264,10 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('anti-mold-bags-statement/{id}', 'ExportEntry\ExportEntryController@anti_mold_bags_statement');
         Route::get('statement-of-acceptance/{id}', 'ExportEntry\ExportEntryController@statement_of_acceptance');
 
+    //export-entry datatable
+    Route::get('list-data-get', 'ExportEntry\ExportEntryController@listDataGet');
+    Route::get('list-data-report', 'ExportEntry\ExportEntryController@entryExportList');
+
     });
 
     // Route::resource('export-document', 'ExportDocument\ExportDocumentController');
@@ -296,24 +301,25 @@ UD Routes
 ------------------------------------------------------------------------------------------*/
 Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Import\UD'], function () {
     Route::resource('/', 'UDController');
-    // Route::get('get_pi_info/{file_id}', 'UDController@piInfo');
-    Route::post('foc_store', 'UDController@focStore');
+    Route::get('edit/{id}', 'UDController@edit');
+
     Route::post('get_pi_info', 'UDController@piInfo');
     Route::post('get_ud_summary', 'UDController@get_ud_summary');
-    Route::post('get_pi_info_amend', 'UDController@piInfoForAmend');
+    // Route::post('get_pi_info_amend', 'UDController@piInfoForAmend');
     Route::post('get_foc_info', 'UDController@focInfo');
-    Route::get('get_child_foc_info/{id}', 'UDController@focChildInfo');
+    Route::post('get_child_foc_info', 'UDController@focChildInfo');
     Route::get('filter/{id}', 'UDController@filterLc');
-    Route::get('amendment/{id}', 'UDController@amendmentForm');
-    Route::get('amendment/view/{id}', 'UDController@udView');
-    Route::get('amendment/amendment_view/{id}', 'UDController@amendmentView');
-    Route::get('amendment/foc_view/{id}', 'UDController@focView');
-    Route::post('amendment', 'UDController@amendmentStore');
-    Route::get('amendment/delete/{id}', 'UDController@destroy');
-    // Route::post('amendment','UDController@amendmentStore');
+    // Route::get('amendment/{id}', 'UDController@amendmentForm');
+    // Route::get('amendment/view/{id}', 'UDController@udView');
+    // Route::get('amendment/amendment_view/{id}', 'UDController@amendmentView');
+    // Route::get('amendment/foc_view/{id}', 'UDController@focView');
+    // Route::post('amendment', 'UDController@amendmentStore');
+    // Route::get('amendment/delete/{id}', 'UDController@destroy');
+    // // Route::post('amendment','UDController@amendmentStore');
 
 });
-
+Route::post('commercial/import/ud-update', 'Commercial\Import\UD\UDController@update');
+Route::get('commercial/import/ud-view/{id}', 'Commercial\Import\UD\UDController@show');
 //----------------------------------UD Routes End---------------------------------------------
 
 //.........

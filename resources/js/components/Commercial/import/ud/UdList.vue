@@ -57,22 +57,22 @@
                                                     style=" position: absolute;  will-change: transform; top: -15px; left: 0px; transform: translate3d( -150px, -52px, 0px  ); ">
                                                     <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        :href="'/commercial/import/ud/amendment/view/' + item.id">
+                                                        :href="'/commercial/import/ud-view/' + item.id">
                                                         <i class="ace-icon fa fa-eye bigger-120"></i>
                                                         <span class="text-black">View</span>
                                                     </a>
                                                     <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        :href="'/commercial/import/ud/amendment/' + item.id">
+                                                        :href="'/commercial/import/ud/edit/' + item.id">
                                                         <i class="ace-icon fa fa-pencil bigger-120"></i>
                                                         <span class="text-black">Edit</span>
                                                     </a>
-                                                    <a class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    <!-- <a class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         :href="'/commercial/import/ud/amendment/delete/' + item.id"><i
                                                             class="
                                                         fa fa-trash text-danger"></i>
                                                         <span class="text-black">Delete</span>
-                                                    </a>
+                                                    </a> -->
                                                 </div>
                                             </div>
                                         </template>
@@ -86,20 +86,10 @@
             </div>
         </div>
         <!--Add Ud Modal Start -->
-        <CreateUdModal v-if="CreateUdModal" :item="data.file_no" :detailsInfo="checkedPiItems" :gmt_qty="garment_qty"
+        <CreateUdModal v-if="CreateUdModal" :item="data.file_no" :cat_items="data.items" :uoms="data.uoms"
             @hideCreateUdModal="CreateUdModal = false" @getBtbId="searchPI" />
-        <CreateUdAmendModal v-if="CreateUdAmendModal" @hideCreateUdAmendModal="CreateUdAmendModal = false"
-            :amendUdData="amendUdData" />
-        <!--Add Ud Modal End -->
 
         <!--Add Ud Amend Modal Start -->
-
-        <!--Amend Ud Modal End -->
-
-        <!--Pi Info Start -->
-        <PiItemInfoModal v-if="PiItemInfoModal" @hidePiInfoModal="PiItemInfoModal = false" :piInfo="piData"
-            @sendPiItems="setPiItems" @totalGmtQty="sendGmtQty" />
-        <!-- Pi Info Modal End-->
 
     </div>
 </template>
@@ -107,15 +97,10 @@
 <script>
 
 import CreateUdModal from './CreateUdModal';
-import CreateUdAmendModal from './CreateUdAmendModal';
-import PiItemInfoModal from './PiItemInfoModal';
-
 export default {
     name: "UdList",
     components: {
         CreateUdModal,
-        CreateUdAmendModal,
-        PiItemInfoModal
     },
     data() {
         return {
@@ -218,46 +203,6 @@ export default {
 
         },
 
-
-        searchPI(btb_master_id) {
-            this.PiItemInfoModal = true;
-            axios({
-                url: '/commercial/import/ud/get_pi_info',
-                method: 'post',
-                data: btb_master_id
-            })
-                .then((response) => {
-                    this.piData = response.data.pi_data;
-                })
-                .catch((error) => {
-                    console.log(error);
-                    this.errors = true;
-                });
-
-
-        },
-
-
-        setPiItems(piItem) {
-            this.checkedPiItems = piItem;
-        },
-        sendGmtQty(gmtQty) {
-            this.garment_qty = gmtQty;
-        },
-        amendUd(item_id) {
-
-            axios.get(`/commercial/import/ud/amendment/${item_id}`)
-                .then((response) => {
-                    // this.CreateUdAmendModal = true;
-                    // this.amendUdData = response.data;
-                    // console.log(response.data);
-                })
-                .catch((error) => {
-                    console.log(error);
-                    this.errors = true;
-                });
-
-        }
     },
 
 };

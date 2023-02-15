@@ -51,6 +51,7 @@ class WarehouseInventoryController extends Controller
             ->leftJoin("mr_supplier as s", "gi.mr_supplier_id", "s.sup_id")
             ->leftJoin("mr_style as st", "gi.mr_style_stl_id", "st.stl_id")
             ->leftJoin("uom as u", "gi.pkg_uom_id", "u.id")
+            ->groupBy('sti.item_id')
             ->select(
                 "gi.*",
                 "st.stl_no",
@@ -60,7 +61,8 @@ class WarehouseInventoryController extends Controller
                 "w.name as warehouse_name",
                 "b.name as bin_name",
                 "u.measurement_short_name",
-                "m.qty",
+                /*"m.qty",*/
+                DB::raw('sum(sti.qty) as qty'),
                 "m.act_qty"
             )
             ->when($request->filled('search'), function ($q) use ($request){

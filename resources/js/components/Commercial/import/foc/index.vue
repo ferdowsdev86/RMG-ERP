@@ -284,48 +284,57 @@
                             </div>
                             <div class="col-md-12 p-0" v-else>
                                 <div class="row pt-4">
-                                    <div class="col-md-2 p-1" v-if="modalType == 'Add'">
+                                    <div class="col-2 p-1">
                                         <div class="form-group has-required has-float-label">
-                                            <v-select v-model="fields.file_id" :filterable="false" @input="getFileData"
-                                                :options="files" label="file_no" :reduce="file => file.id"
-                                                @search="onSearch" id="file_no"
-                                                placeholder="Type to search File No. ...">
-                                                <template slot="no-options">
-                                                    Type to search File No. ...
-                                                </template>
-                                            </v-select>
-                                            <label for="file_no">File No.</label>
-                                            <small v-if="errors.file_id" class="text-danger">{{
-                                                errors.file_id[0]
-                                            }}</small>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2 p-1" v-else>
-                                        <div class="form-group has-required has-float-label">
-                                            <input type="text" v-model="fields.file_no" class="form-control"
-                                                id="file_no" readonly>
-                                            <label for="file_no">File No.</label>
-                                            <small v-if="errors.file_id" class="text-danger">{{
-                                                errors.file_id[0]
-                                            }}</small>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2 p-1">
-                                        <div class="form-group has-required has-float-label">
-                                            <v-select id="sales_contract_id" class="select-data"
-                                                v-model="fields.sales_contract_id" @input="get_booking_list"
-                                                :options="sc_list" label="lc_contract_no" :reduce="(sc) => sc.id"
-                                                placeholder="Choose Salse Contact #..."
+                                            <v-select id="booking_id" class="select-data" @search="onSearchBooking"
+                                                v-model="fields.booking_id" @input="get_booking_list"
+                                                :options="bookings" label="mr_booking_id" :reduce="(bk) => bk.id"
+                                                placeholder="Choose Tracking #..."
                                                 :disabled="modalType == 'Edit' ? true : false"></v-select>
 
-                                            <label for="sales_contract_id">
-                                                Salse Contact
+                                            <label for="booking_id">
+                                                Tracking No
                                             </label>
-                                            <small v-if="errors.sales_contract_id" class="text-danger">{{
-                                                errors.sales_contract_id[0]
+                                            <small v-if="errors.booking_id" class="text-danger">{{
+                                                errors.booking_id[0]
                                             }}</small>
                                         </div>
                                     </div>
+                                    <div class="col-10" v-if="fields.sales_contract_wise_file.length">
+                                        <div class="row" v-for="(sc_d, sc_i) in fields.sales_contract_wise_file">
+                                            <div class="col-2 p-1">
+                                                <div class="form-group has-float-label">
+                                                    <input type="text" class="form-control" id="sales_contract"
+                                                        v-model="sc_d.contract_no" readonly>
+                                                    <label for="sales_contract">Salse Contact</label>
+                                                    <small
+                                                        v-if="errors[`sales_contract_wise_file.${sc_i}.sales_contract_id`]"
+                                                        class="text-danger">{{
+                                                            errors[`sales_contract_wise_file.${sc_i}.sales_contract_id`][0]
+                                                        }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 p-1">
+                                                <div class="form-group has-required has-float-label">
+                                                    <v-select v-model="sc_d.file_id" :filterable="false"
+                                                        :options="files" label="file_no" :reduce="file => file.id"
+                                                        id="file_no" placeholder="Type to search File No. ..." :disabled="modalType == 'Edit' ? true : false">
+                                                        <template slot="no-options">
+                                                            Type to search File No. ...
+                                                        </template>
+                                                    </v-select>
+                                                    <label for="file_no">File No.</label>
+                                                    <small v-if="errors[`sales_contract_wise_file.${sc_i}.file_id`]"
+                                                        class="text-danger">{{
+                                                            errors[`sales_contract_wise_file.${sc_i}.file_id`][0]
+                                                        }}</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <hr class="py-1">
+                                <div class="row">
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-required has-float-label">
                                             <input type="text" class="form-control" id="invoice_no"
@@ -768,17 +777,17 @@
                                 </div>
                             </div>
                         </div>
-                        <div v-if="fields.sales_contract_id">
+                        <div v-if="fields.booking_id">
                             <button @click="booking_dialog = true; filter_booking_id = '';" type="button"
                                 class="btn btn-info btn-sm" data-toggle="tooltip" data-placement="top"
-                                title="Booking List"><i class="fa fa-list" aria-hidden="true"></i></button>
+                                title="tracking List"><i class="fa fa-list" aria-hidden="true"></i></button>
                         </div>
                         <div class="w-100 mt-1 table-responsive" style="height: 385px;margin-bottom: 60px;"
-                            v-if="fields.sales_contract_id">
+                            v-if="fields.booking_id">
                             <table class="table table-sm table-bordered table-hover" style="display: table">
                                 <thead>
                                     <tr class="sticky-top" style="background: aliceblue">
-                                        <th scope="col">Booking NO</th>
+                                        <th scope="col">Order NO</th>
                                         <th scope="col">Item</th>
                                         <th scope="col">Color</th>
                                         <th scope="col">Tape Color</th>
@@ -808,7 +817,7 @@
                                             <tr v-if="bk_d.depends_on == 0 && bk_d.checked == true">
 
                                                 <td>
-                                                    {{ bk_d.mr_booking_id }}
+                                                    {{ bk_d.order_no }}
                                                 </td>
                                                 <td>
                                                     {{ bk_d.item_name }}
@@ -849,7 +858,7 @@
                                                 <template v-for="(fab_d, fab_i) in bk_d.fab_detail">
                                                     <tr v-if="fab_d.checked">
                                                         <td>
-                                                            {{ bk_d.mr_booking_id }}
+                                                            {{ bk_d.order_no }}
                                                         </td>
                                                         <td>
                                                             {{ bk_d.item_name }}
@@ -898,7 +907,7 @@
                                                 <template v-for="(zip_d, zip_i) in bk_d.zip_detail">
                                                     <tr v-if="zip_d.checked">
                                                         <td>
-                                                            {{ bk_d.mr_booking_id }}
+                                                            {{ bk_d.order_no }}
                                                         </td>
                                                         <td>
                                                             {{ bk_d.item_name }}
@@ -972,18 +981,18 @@
         <!-- End :: FOC Modal -->
 
         <!-- start addBooking modal -->
-        <v-dialog v-model="booking_dialog" v-if="fields.sales_contract_id" persistent max-width="1200px"
+        <v-dialog v-model="booking_dialog" v-if="fields.booking_id" persistent max-width="1200px"
             style="z-index: 1111;">
             <v-card>
                 <v-card-title class="modal-card-title">
                     <div class="d-flex justify-content-between"
                         style=" align-items: center; padding-bottom: 5px; width: 100%; ">
                         <div>
-                            <h6>Booking List</h6>
+                            <h6>Tracking List</h6>
                         </div>
                         <div>
                             <input v-model="filter_booking_id" type="text" name="filter" id="filter_booking_id"
-                                class="form-control" autocomplete="off" placeholder="Filter Booking No" />
+                                class="form-control" autocomplete="off" placeholder="Filter Order No" />
                         </div>
                     </div>
                 </v-card-title>
@@ -998,7 +1007,7 @@
                                             <input v-if="filter_booking_id.trim().length == 0" type="checkbox"
                                                 v-model="fields.all_checked" @change="all_checked" />
                                         </th>
-                                        <th scope="col">Booking NO</th>
+                                        <th scope="col">Order NO</th>
                                         <th scope="col">Item</th>
                                         <th scope="col">Color</th>
                                         <th scope="col">Tape Color</th>
@@ -1031,7 +1040,7 @@
                                                     @change="calculateOtherNullInfo(bk_d)" />
                                             </td>
                                             <td>
-                                                {{ bk_d.mr_booking_id }}
+                                                {{ bk_d.order_no }}
                                             </td>
                                             <td>
                                                 {{ bk_d.item_name }}
@@ -1082,7 +1091,7 @@
                                                         @change="calculateFabInfo(bk_d)" />
                                                 </td>
                                                 <td>
-                                                    {{ bk_d.mr_booking_id }}
+                                                    {{ bk_d.order_no }}
                                                 </td>
                                                 <td>
                                                     {{ bk_d.item_name }}
@@ -1140,7 +1149,7 @@
                                                         @change="calculateZipInfo(bk_d)" />
                                                 </td>
                                                 <td>
-                                                    {{ bk_d.mr_booking_id }}
+                                                    {{ bk_d.order_no }}
                                                 </td>
                                                 <td>
                                                     {{ bk_d.item_name }}
@@ -1274,6 +1283,7 @@ export default {
             focDocsCertificateData: {},
             focBGMEACertificateData: {},
             udCertificateData: {},
+            bookings: [],
             files: [],
             shipping_modes: [],
             sc_list: [],
@@ -1411,6 +1421,7 @@ export default {
     mounted() { },
     created() {
         this.tableData = this.data.foc_list;
+        this.files = this.data.files;
         this.units = this.data.units;
         this.items = this.data.items;
         this.currencies = this.data.currencies;
@@ -1446,7 +1457,7 @@ export default {
             let filteredBooking = this.fields.booking_data;
             if (this.filter_booking_id && this.filter_booking_id.lenght != 0) {
                 filteredBooking = filteredBooking.filter((value) => {
-                    return value.mr_booking_id.search(this.filter_booking_id.trim()) != -1;
+                    return value.order_no.search(this.filter_booking_id.trim()) != -1;
                 });
             }
 
@@ -1460,12 +1471,12 @@ export default {
                 ?.toLowerCase()
                 .includes(this.filterIlcNbrInput.toLowerCase());
         },
-        onSearch(search, loading) {
+        onSearchBooking(search, loading) {
             if (search.length) {
                 loading(true);
-                axios.get(`/commercial/import/foc/file-list/${search}`)
+                axios.get(`/commercial/import/foc/booking-list/${search}`)
                     .then(response => {
-                        this.files = response.data;
+                        this.bookings = response.data;
                     })
                     .catch(error => {
                         console.log(error)
@@ -1475,9 +1486,11 @@ export default {
                         loading(false);
                     })
             }
+
         },
         getFileData() {
             this.fields.booking_data = [];
+            this.fields.sales_contract_wise_file = [];
             this.fields.sales_contract_id = null;
             this.sc_list = [];
             this.order_list = [];
@@ -1511,10 +1524,9 @@ export default {
             this.isCheckAll = false;
             this.searchValue = "";
             this.fields = {
-                file_id: '',
                 invoice_no: '',
                 invoice_date: '',
-                sales_contract_id: '',
+                booking_id: '',
                 ship_mode_id: '',
                 item_id: '',
                 unit_id: '',
@@ -1557,6 +1569,7 @@ export default {
                 // goods_unstaff_date:'',
                 po_list: [],
                 booking_data: [],
+                sales_contract_wise_file: [],
                 all_checked: false,
             };
             this.modalType = 'Add';
@@ -1574,6 +1587,7 @@ export default {
                         $.notify(res.data.message, res.data.type);
                         this.focEntryModal = false;
                     } else {
+                        console.log(res.data.errors, 'error');
                         this.errors = res.data.errors;
                     }
                 })
@@ -1587,12 +1601,11 @@ export default {
             this.errors = {};
             this.editIndex = index;
             this.fields = {
+                booking_id: item.booking_id,
                 id: item.id,
-                file_id: item.file_id,
                 file_no: item.file_no,
                 invoice_no: item.invoice_no,
                 invoice_date: item.invoice_date,
-                sales_contract_id: item.sales_contract_id,
                 ship_mode_id: item.ship_mode_id,
                 item_id: item.item_id == '1,2' ? '3' : item.item_id,
                 unit_id: item.unit_id,
@@ -1635,16 +1648,20 @@ export default {
                 // goods_unstaff_date:item.goods_unstaff_date,
                 po_list: [],
                 booking_data: [],
+                sales_contract_wise_file: [],
                 all_checked: false,
             };
             this.filter_booking_id = "";
 
 
-            axios.get(`/commercial/import/foc/edit/file/${this.fields.file_id}/${item.id}/sales-contract-list`)
+            axios.get(`/commercial/import/foc/edit/file/${this.fields.booking_id}/${item.id}/sales-contract-list`)
                 .then(response => {
-                    if (response.data.sc_list.length > 0) {
-                        this.sc_list = response.data.sc_list;
+                    if (response.data.type == 'success') {
+                        this.bookings = Object.values(response.data.booking);
+                        this.files = Object.values(response.data.files);
+
                         this.fields.booking_data = Object.values(response.data.booking_list);
+                        this.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
                     } else {
                         $.notify('No Sales Contract Data Found', 'error');
                     }
@@ -1905,12 +1922,15 @@ export default {
         // },
         get_booking_list() {
             this.fields.booking_data = [];
-            if (this.fields.sales_contract_id) {
+            this.fields.sales_contract_wise_file = [];
+            this.fields.all_checked = false;
+            if (this.fields.booking_id) {
                 axios
-                    .get("/commercial/import/foc/get_booking_list/" + this.fields.sales_contract_id)
+                    .get("/commercial/import/foc/get_booking_list/" + this.fields.booking_id)
                     .then((response) => {
                         if (response.data.type == 'success') {
                             this.fields.booking_data = Object.values(response.data.value);
+                            this.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
                             this.booking_dialog = true;
                         }
                     });

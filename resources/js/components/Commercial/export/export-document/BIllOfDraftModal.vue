@@ -150,7 +150,10 @@
                                         </td>
                                       </tr>
                                       <tr>
-                                        <td>CONT NO:</td>
+                                        <td>
+                                          <span v-if="item.b_id == '51'">LC NO:</span>
+                                          <span v-else>CONT NO:</span>
+                                        </td>
                                         <td>
                                           &nbsp;&nbsp;&nbsp;{{
                                             item.lc_contract_no
@@ -158,7 +161,10 @@
                                         </td>
                                       </tr>
                                       <tr>
-                                        <td>CONT DATE:</td>
+                                        <td>
+                                          <span v-if="item.b_id == '51'">LC DATE:</span>
+                                          <span v-else>CONT DATE:</span>
+                                        </td>
                                         <td>
                                           &nbsp;&nbsp;&nbsp;{{ item.contract_issue_date | moment("DD-MM-YYYY") }}
                                         </td>

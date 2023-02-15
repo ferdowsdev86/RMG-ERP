@@ -106,6 +106,8 @@ class ShipmentScheduleController extends Controller
                 'a.season_code as season_code',
                 'a.vendor_code as vendor_code',
                 'a.ship_mode as ship_mode',
+                'a.rfid_requirement',
+                'a.buyer_contract',
                 'a.inco_term as inco_term',
                 'a.po_ex_fty as final_inspection_date',
                 DB::raw('DATE_ADD(a.po_ex_fty, INTERVAL 1 DAY) as tod'),

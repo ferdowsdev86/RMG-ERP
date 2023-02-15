@@ -74,7 +74,7 @@ class StyleService
             }
 
             DB::commit();
-
+            $data['stl_id'] = $stlId;
             $data['message'] = "Style Successfully Created";
             return $data;
         } catch (\Exception $e) {
@@ -440,6 +440,19 @@ class StyleService
         DB::beginTransaction();
         try {
             $input = $request->all();
+            // check item 
+            if(isset($request->fabric_bom)){
+                foreach ($request->fabric_bom as $key => $value) {
+                    if($value['depends_on'] == '0'){
+                        if(!isset($value['color']['text']) || $value['color']['text'] == ''){
+                            $data['type'] = 'error';
+                            $data['message'] = 'Item Name - '.$value['item_name'].' - Color not found, Color is mandatory unless item dependent on none!';
+                            return $data;
+                        }
+                    }
+                }
+            }
+            
             // style costing replace
             if (isset($request->load_ref_id) && $request->stl_id != $request->load_ref_id) {
                 // style costing remove previous info
@@ -826,6 +839,7 @@ class StyleService
     {
         try {
             $brand = brand_by_id();
+            $garmentType = garment_type_by_id();
             $style = DB::table('mr_style as a')
                 ->select('a.stl_id as ERP_ID', 'a.stl_no as BYR_STYLE', 'a.prd_type_id as PRODUCT_ID', 'a.gender as GENDER', 'a.mr_brand_br_id as BRAND', DB::raw("CASE WHEN b.b_shortname = 'LEVIS' THEN 'LVI'
                             WHEN b.b_shortname = 'H&M' THEN 'HNM'
@@ -834,7 +848,7 @@ class StyleService
                             WHEN b.b_shortname = 'SANMAR' THEN 'SMR'
                             WHEN b.b_shortname = 'JAAGO' THEN 'JGO'
                             WHEN b.b_shortname = 'Arav' THEN 'ArF'
-                             ELSE b.b_shortname END AS BYR"), 'a.stl_description as STL_DSC', 'a.stl_smv as SMV', 'd.se_name as SESS', 'a.created_at as INPUTDT','a.local_agent as AGENT_ID','u.cm as CM')
+                             ELSE b.b_shortname END AS BYR"), 'a.stl_description as STL_DSC', 'a.stl_smv as SMV', 'd.se_name as SESS', 'a.created_at as INPUTDT','a.local_agent as AGENT_ID','u.cm as CM', 'a.gmt_id AS GARMENT_TYPE')
                 ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
                 ->join('mr_season as d', 'a.mr_season_se_id', '=', 'd.se_id')
                 ->leftjoin('mr_stl_bom_other_costing as u','u.mr_style_stl_id', '=','a.stl_id')
@@ -863,6 +877,7 @@ class StyleService
             if($style->BRAND != ''){
                 $style->BRAND = $brand[$style->BRAND]->br_name??'';
             }
+            $style->GARMENT_TYPE = $garmentType[$style->GARMENT_TYPE]->gmt_name??'';
             // dd($sewOpr, $style);
             $style = (array)$style;
             // dd($style);
@@ -909,6 +924,7 @@ class StyleService
     public function styleOrcMultiStore()
     {
         try {
+            $garmentType = garment_type_by_id();
             $stlId = [];
             $getStyle = DB::table('mr_style as a')
                 ->select('a.stl_id as ERP_ID', 'a.stl_no as BYR_STYLE', 'a.prd_type_id as PRODUCT_ID', 'a.gender as GENDER', 'a.mr_brand_br_id as BRAND', DB::raw("CASE WHEN b.b_shortname = 'LEVIS' THEN 'LVI'
@@ -918,7 +934,7 @@ class StyleService
                             WHEN b.b_shortname = 'SANMAR' THEN 'SMR'
                             WHEN b.b_shortname = 'JAAGO' THEN 'JGO'
                             WHEN b.b_shortname = 'Arav' THEN 'ArF'
-                             ELSE b.b_shortname END AS BYR"), 'a.stl_description as STL_DSC', 'a.stl_smv as SMV', 'd.se_name as SESS', 'a.created_at as INPUTDT','a.local_agent as AGENT_ID','u.wash_cm as WSH', 'us.cm as CM')
+                             ELSE b.b_shortname END AS BYR"), 'a.stl_description as STL_DSC', 'a.stl_smv as SMV', 'd.se_name as SESS', 'a.created_at as INPUTDT','a.local_agent as AGENT_ID','u.wash_cm as WSH', 'us.cm as CM', 'a.gmt_id AS GARMENT_TYPE')
                 ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
                 ->join('mr_season as d', 'a.mr_season_se_id', '=', 'd.se_id')
                 ->leftjoin('v_style_other_cost as u','u.mr_style_stl_id', '=','a.stl_id')
@@ -926,7 +942,7 @@ class StyleService
                 // ->whereIn('a.stl_id', $stlId)
                 // ->where('a.costing_status', 1)
                 // ->whereNull('us.cm')
-                ->where('us.cm', '>', 0)
+                //->where('us.cm', '>', 0)
                 ->orderBy('a.stl_id','asc')
                 ->get();
             // dd($getStyle);
@@ -947,7 +963,7 @@ class StyleService
             $oracleStyle = $oracleDB
                 ->table('style_information')
                 ->whereNotNull('erp_id')
-                ->whereNull('cm')
+                ->whereNull('garment_type')
                 ->get()
                 ->keyBy('erp_id');
             // dd($oracleStyle);
@@ -967,7 +983,9 @@ class StyleService
                     if($style->BRAND != ''){
                         $style->BRAND = $brand[$style->BRAND]->br_name??'';
                     }
+                    $style->GARMENT_TYPE = $garmentType[$style->GARMENT_TYPE]->gmt_name??'';
                     if(!isset($oracleStyle[$style->ERP_ID])){
+                        
                         /*$style->AUTO_CODE = $this->getAutoCodeFromOracle();
                         
                         $style = (array)$style;
@@ -985,7 +1003,7 @@ class StyleService
                         // $oracleDB->table('style_information')
                         //     ->where(['ERP_ID' => $style['ERP_ID']])
                         //     ->update([
-                        //         'CM' => $style['CM']
+                        //         'GARMENT_TYPE' => $style['GARMENT_TYPE']
                         //     ]);
                         /*$sewOpr = $stlOpr[$style['ERP_ID']]??'';
                         if($sewOpr != ''){

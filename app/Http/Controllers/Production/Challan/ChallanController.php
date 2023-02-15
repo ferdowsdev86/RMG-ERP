@@ -63,6 +63,7 @@ class ChallanController extends Controller
 
             $data['unit'] = unit_by_id();
             $data['buyer'] = buyer_by_id();
+            $data['country'] = country_by_id();
             $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
             $data['uomList'] = DB::table('uom')->get();
             $data['challan_no'] = $new_chalan_no;
@@ -121,6 +122,7 @@ class ChallanController extends Controller
                         'uom_id' => $order['uom'] ?? null,
                         'invoice' => $order['invoice'] ?? null,
                         'remarks' => $order['rmks'] ?? null,
+                        'po_delivery_country' => $order['po_delivery_country'] ?? null,
                     ];
                 }
                 if (count($pr_challan_child) != 0) {
@@ -175,6 +177,7 @@ class ChallanController extends Controller
             $data['challan_id'] = $id;
             $data['unit'] = unit_by_id();
             $data['buyer'] = buyer_by_id();
+            $data['country'] = country_by_id();
             $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
             $data['uomList'] = DB::table('uom')->get();
 
@@ -201,7 +204,8 @@ class ChallanController extends Controller
                     $q->stl_description = $po_order->stl_description ?? null;
                     $q->clr_name = $po_order->clr_name ?? null;
                     $q->po_qty = $po_order->po_qty ?? null;
-                    $q->cnt_name = $po_order->cnt_name ?? null;
+                    // $q->cnt_name = $po_order->cnt_name ?? null;
+                    $q->cnt_name = $data['country'][$q->po_delivery_country]->cnt_name ?? null;
                     return $q;
                 });
                 // foreach ($data['child_data'] as $child) {
@@ -247,6 +251,7 @@ class ChallanController extends Controller
             $data['challan_id'] = $id;
             $data['unit'] = unit_by_id();
             $data['buyer'] = buyer_by_id();
+            $data['country'] = country_by_id();
             $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
             $data['uomList'] = DB::table('uom')->get();
 
@@ -340,6 +345,7 @@ class ChallanController extends Controller
                                 'uom_id' => $challan_info['uom_id'] ?? null,
                                 'invoice' => $challan_info['invoice'] ?? null,
                                 'remarks' => $challan_info['remarks'] ?? null,
+                                'po_delivery_country' => $challan_info['po_delivery_country'] ?? null,
                             ]
                         );
                 }

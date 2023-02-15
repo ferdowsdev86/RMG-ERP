@@ -94,6 +94,7 @@ class OrderTrackingController extends Controller
                     'total_booking_qty' => $total_booking_qty,
                     'total_booking_value' => $total_booking_value,
                     'zipper_uom' => $request->zipper_uom ? $request->zipper_uom : '',
+                    'tracking_status' => 1,
                     'created_by' => auth()->user()->id,
                     'created_at' => date('Y-m-d H:i:s')
                 ]);
@@ -1001,7 +1002,7 @@ class OrderTrackingController extends Controller
                             $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');
                             $totalBookingConsumption =  collect($bd_data->orderPo)->sum('booking_consumption') ?? 0;
                             $bd_data->total_book_max_req_qty =  collect($bd_data->orderPo)->sum('booking_max_qty');
-
+                            $count_po_size = collect($bd_data->orderPo)->count();
                             if ($bd->depends_on == 2) {
                                 $total_book_req_qty =  collect($bd_data)['poSize']->sum('booking_qty') ?? 0;
                                 $bd_data->total_book_unit_price = collect($bd_data)['poSize']->avg('booking_unit_price') ?? 0;
@@ -1012,8 +1013,9 @@ class OrderTrackingController extends Controller
                                 $totalVariPrice = collect($bd_data)['poSize']->sum('variation_unit_price') ?? 0; //sum
                                 $totalBookingTotalP = collect($bd_data)['poSize']->sum('total_booking_price') ?? 0; //sum
                                 $bd_data->total_book_max_req_qty = collect($bd_data)['poSize']->sum('booking_max_qty') ?? 0;
+                                $count_po_size = collect($bd_data->poSize)->count();
                             }
-                            $bd_data->total_book_consum =  $totalBookingConsumption > 0 ? number_format((float)($totalBookingConsumption / collect($bd_data->orderPo)->count()), 4, '.', '') : 0.0000;
+                            $bd_data->total_book_consum =  $totalBookingConsumption > 0 ? number_format((float)($totalBookingConsumption / $count_po_size), 4, '.', '') : 0.0000;
                             $bd_data->total_price_varia =  $totalVariPrice > 0 ? number_format((float)($totalVariPrice / collect($bd_data->orderPo)->count()), 4, '.', '') : 0.0000;
                             $bd_data->total_book_price =  $totalBookingTotalP > 0 ? number_format((float)($totalBookingTotalP / collect($bd_data->orderPo)->count()), 4, '.', '') : 0.0000;
 
@@ -2234,6 +2236,7 @@ class OrderTrackingController extends Controller
                     'mr_team_id' => null,
                     'remarks' => $request->remarks,
                     'total_booking_qty' => $total_booking_qty,
+                    'tracking_status' => 1,
                     'created_by' => auth()->user()->id,
                 ]);
 
@@ -2317,6 +2320,7 @@ class OrderTrackingController extends Controller
                     'mr_team_id' => null,
                     'remarks' => $request->remarks,
                     'total_booking_qty' => $total_booking_qty,
+                    'tracking_status' => 1,
                     'updated_by' => auth()->user()->id,
                 ]);
             }
@@ -2428,7 +2432,7 @@ class OrderTrackingController extends Controller
                             $bookingRefId = $bookingdetail['booking_ref_id'];
                             DB::table('mr_booking_masters')
                                 ->where('mr_booking_id', $bookingdetail['booking_ref_id'])
-                                ->update(['booking_ref_id' => $bookingID]);
+                                ->update(['booking_ref_id' => $bookingID, 'tracking_status' => 1]);
 
                             $refDate = DB::table('mr_booking_masters')
                                 ->select('ref_date')
@@ -2518,6 +2522,7 @@ class OrderTrackingController extends Controller
                     'total_booking_value' => $total_booking_value,
                     'created_by' => auth()->user()->id,
                     'ref_date' => $refDate,
+                    'tracking_status' => 1,
                     'booking_ref_id' => $bookingRefId,
                 ]);
             $result['type'] = 'success';
@@ -2558,6 +2563,7 @@ class OrderTrackingController extends Controller
                     'remarks' => $request->booking_master['remarks'],
                     'total_booking_qty' => $total_booking_qty,
                     'total_booking_value' => $total_booking_value,
+                    'tracking_status' => 1,
                     'updated_by' => auth()->user()->id,
                 ]);
             }
@@ -2730,6 +2736,7 @@ class OrderTrackingController extends Controller
                     'total_booking_qty' => $total_booking_qty,
                     'total_booking_value' => $total_booking_value,
                     'zipper_uom' => $request->zipper_uom ? $request->zipper_uom : '',
+                    'tracking_status' => 1,
                     'updated_by' => auth()->user()->id,
                 ]);
             }
@@ -3363,6 +3370,7 @@ class OrderTrackingController extends Controller
         // dd($details->orderDetails, $sample, $sample_size_qty);
         $data['poSize'] = $poSize;
         $data['sample_id'] = $details->sample_id ?? null;
+
         return response()->json($data);
     }
 

@@ -45,7 +45,10 @@ class ReportBuilderController extends Controller
         $oracleDB = oracle_db();
         $data['oracle_files']  = $oracleDB->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
         $data['banks'] = $oracleDB->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
-        // dd($oracleDB->table('order_po_info as po')->where('po.flx1','N')->get());
+        $data['buyers'] = buyer_by_id();
+        $data['suppliers'] = supplier_by_id();
+
+        // dd(collect($oracleDB->table('v_fno_bnk')->pluck('bnk','fno'))->all());
         // dd(DB::connection("oracle_radio")->select(DB::raw("SELECT a.*,b.color_name,a.qty FROM ORDER_COLOR a,color_info b
         // where a.auto_code=b.auto_code and a.color_code=B.COLOR_CODE")));
         return view('commercial.reports.index', compact('data'));
@@ -203,6 +206,32 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             }  elseif ($input['report_type'] == 'dad_transaction') {
                 $data = $this->dad_transaction_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            }elseif ($input['report_type'] == 'import_vat_return') {
+                $data = $this->import_vat_return_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            }elseif ($input['report_type'] == 'import_monitoring') {
+                $data = $this->import_monitoring_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
@@ -1019,7 +1048,7 @@ class ReportBuilderController extends Controller
                     'goods_unshift_date' => $import_data->goods_unstaff_date,
                     'age' => $age,
                     'noting' => $import_data->noting,
-                    'assesment' => $import_data->assesment,
+                    'assesment' => $import_data->assessment,
                     'examine' => $import_data->examine,
                     'delivery_date' => $import_data->delivery
                 ];
@@ -1078,7 +1107,7 @@ class ReportBuilderController extends Controller
                     'goods_unshift_date' => $import_data->goods_unstaff_date,
                     'age' => $age,
                     'noting' => $import_data->noting,
-                    'assesment' => $import_data->assesment,
+                    'assesment' => $import_data->assessment,
                     'examine' => $import_data->examine,
                     'delivery_date' => $import_data->delivery
                 ];
@@ -1088,6 +1117,180 @@ class ReportBuilderController extends Controller
         return $data['report_data'];
     }
 
+    public function import_vat_return_report($input)
+    {
+        $data = collect([]);
+        $from_date = $to_date = '';
+        if(isset($input['from_date']) && !empty($input['from_date']))
+        {
+            $from_date = $input['from_date'];
+        }
+        if(isset($input['to_date']) && !empty($input['to_date']))
+        {
+            $to_date = $input['to_date'];
+        }
+        $consignments = DB::table('mbmcomm.import_master as im')
+        ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
+        ->leftJoin('bank as bnk','btb.bank_id','bnk.id')
+        ->leftJoin('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
+        ->leftJoin('cm_file as f','btb.file_id','f.id')
+        ->leftJoin('mbmcomm.setup_shipping_mode as sm','im.ship_mode_id','sm.id')
+        ->leftJoin('mbmcomm.bill_of_entries as be','im.id','be.import_master_id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name as sc','im.ship_company_id','sc.id')
+        ->select('f.file_no','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','btb.lc_number as ilc_number',
+        'sm.shipping_mode_name as ship_mode','sup.sup_name as supplier_name','im.inv_no as invoice_no','im.inv_date as invoice_date',
+        'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','sc.ship_company_name as company','be.entry_no as ben',
+        'be.entry_date as bed','be.hs_code','im.assessment as assesment_date','bnk.short_code as bank',DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
+        WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
+        DB::raw("(SELECT b.b_shortname FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id WHERE s.file_no_id = btb.file_id LIMIT 1) as buyer"))
+        ->whereNotNull('im.assessment')
+        ->when(isset($input['file_no']) && !empty($input['file_no']),function($q) use ($input){
+            $q->whereIn('btb.file_id',$input['file_no']);
+        })
+        ->when(!empty($from_date) && !empty($to_date),function($q) use ($from_date,$to_date){
+            $q->whereBetween('im.assessment',[$from_date,$to_date]);
+        })
+        ->orderBy('im.assessment')
+        ->get();
+
+        $focs = DB::table('mbmcomm.import_foc as imf')
+        ->leftJoin('cm_file as f','imf.file_id','f.id')
+        ->leftJoin('cm_sales_contract as s','imf.sales_contract_id','s.id')
+        ->leftJoin('mbmcomm.setup_shipping_mode as sm','imf.ship_mode_id','sm.id')
+        ->leftJoin('mr_supplier as sup','imf.supplier_sup_id','sup.sup_id')
+        ->select('f.file_no','imf.bl_no','imf.bl_date',DB::raw("'FOC' as ilc_number"),
+        'sm.shipping_mode_name as ship_mode','sup.sup_name as supplier_name','imf.invoice_no','imf.invoice_date',
+        'imf.package as pkg','imf.value','imf.quantity as fabric_qty',DB::raw("'-' as company"),DB::raw("'-' as ben"),
+        DB::raw("'-' as bed"),DB::raw("'-' as hs_code"),'imf.assesment_date',DB::raw("'-' as bank"),DB::raw("CASE WHEN imf.item_id = '2' THEN 'ACC'
+        WHEN imf.item_id = '1' THEN 'FAB' ELSE 'FAB & ACC' END AS item"),DB::raw("(SELECT b.b_shortname FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id WHERE s.file_no_id = imf.file_id LIMIT 1) as buyer"))
+        ->whereNotNull('imf.assesment_date')
+        ->when(isset($input['file_no']) && !empty($input['file_no']),function($q) use ($input){
+            $q->whereIn('imf.file_id',$input['file_no']);
+        })
+        ->when(!empty($from_date) && !empty($to_date),function($q) use ($from_date,$to_date){
+            $q->whereBetween('imf.assesment_date',[$from_date,$to_date]);
+        })
+        ->orderBy('imf.assesment_date')
+        ->get();
+        $data = $data->merge($consignments);
+        $data = $data->merge($focs);
+
+        return collect($data)->sortBy(function($col) {
+            return $col->assesment_date;
+        })->values();
+
+    }
+
+    public function import_monitoring_report($input)
+    {
+
+        // $from_date = $to_date = '';
+        // if(isset($input['from_date']) && !empty($input['from_date']))
+        // {
+        //     $from_date = $input['from_date'];
+        // }
+        // if(isset($input['to_date']) && !empty($input['to_date']))
+        // {
+        //     $to_date = $input['to_date'];
+        // }
+        $btb_master = DB::table('mbmcomm.btb_master as btb')
+        ->leftJoin('bank as bnk','btb.bank_id','bnk.id')
+        ->leftJoin('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
+        ->leftJoin('cm_file as f','btb.file_id','f.id')
+        ->when(isset($input['file_no']) && !empty($input['file_no']),function($q) use ($input){
+            $q->whereIn('btb.file_id',$input['file_no']);
+        })
+        ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
+            $q->whereIn('btb.bank_id',$input['bank']);
+        })
+        ->when(isset($input['erp_suppliers']) && !empty($input['erp_suppliers']),function($q) use ($input){
+            $q->whereIn('btb.mr_supplier_id',$input['erp_suppliers']);
+        })
+        ->when(isset($input['ilc_id']) && !empty($input['ilc_id']),function($q) use ($input){
+            $q->whereIn('btb.id',$input['ilc_id']);
+        })
+        ->select('btb.id','f.file_no','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value',
+        'sup.sup_name as supplier_name','bnk.short_code as bank',
+        DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
+        WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
+        DB::raw("(SELECT b.b_shortname FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id WHERE s.file_no_id = btb.file_id LIMIT 1) as buyer"),
+        DB::raw("(SELECT s.mr_buyer_b_id FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id WHERE s.file_no_id = btb.file_id LIMIT 1) as buyer_id")
+        )
+        ->orderBy('btb.id','asc')
+        ->get();
+
+        $imports = DB::table('mbmcomm.import_master as im')
+        ->leftJoin('mbmcomm.cm_bank_acceptance_imp as acc','im.id','acc.cm_imp_data_entry_id')
+        ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
+        ->leftJoin('bank as bnk','btb.bank_id','bnk.id')
+        ->leftJoin('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
+        ->leftJoin('cm_file as f','btb.file_id','f.id')
+        ->leftJoin('mbmcomm.setup_shipping_mode as sm','im.ship_mode_id','sm.id')
+        ->leftJoin('mbmcomm.bill_of_entries as be','im.id','be.import_master_id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name as sc','im.ship_company_id','sc.id')
+        ->select('f.file_no','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','im.btb_master_id','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value','acc.acceptance_date',
+        'sm.shipping_mode_name as ship_mode','sup.sup_name as supplier_name','im.inv_no as invoice_no','im.inv_date as invoice_date',
+        'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','sc.ship_company_name as company','be.entry_no as ben',
+        'be.entry_date as bed','be.hs_code','im.assessment as assesment_date','bnk.short_code as bank',
+        DB::raw("CASE WHEN acc.acceptance_date THEN im.pkg_value ELSE 0 END AS accpt_value"),
+        DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
+        WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
+        DB::raw("(SELECT b.b_shortname FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id WHERE s.file_no_id = btb.file_id LIMIT 1) as buyer"))
+        ->when(isset($input['file_no']) && !empty($input['file_no']),function($q) use ($input){
+            $q->whereIn('btb.file_id',$input['file_no']);
+        })
+        ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
+            $q->whereIn('btb.bank_id',$input['bank']);
+        })
+        ->when(isset($input['erp_suppliers']) && !empty($input['erp_suppliers']),function($q) use ($input){
+            $q->whereIn('btb.mr_supplier_id',$input['erp_suppliers']);
+        })
+        ->when(isset($input['ilc_id']) && !empty($input['ilc_id']),function($q) use ($input){
+            $q->whereIn('btb.id',$input['ilc_id']);
+        })
+        ->orderBy('im.id')
+        ->get();
+
+        $imports = collect($imports)->groupBy('btb_master_id')->map(function($q){
+            return (object)[
+                'consignment_value'  => number_format(collect($q)->sum('value'),2,'.',''),
+                'fabric_qty'  => collect($q)->sum('fabric_qty'),
+                'acceptance_value'  => number_format(collect($q)->sum('accpt_value'),2,'.',''),
+                'consignments' => $q,
+                'rowspan' => collect($q)->count()
+            ];
+        });
+        $btb_master = collect($btb_master)->map(function($q) use ($imports){
+            $import = isset($imports[$q->id]) ? $imports[$q->id] : [];
+            if(collect($import)->count() > 0)
+            {
+
+                $q->consignment_value = $import->consignment_value;
+                $q->fabric_qty = $import->fabric_qty;
+                $q->acceptance_value = $import->acceptance_value;
+                $q->consignments = $import->consignments;
+                $q->rowspan = $import->rowspan;
+            }else{
+                $q->consignment_value = 0;
+                $q->fabric_qty = 0;
+                $q->acceptance_value = 0;
+                $q->consignments = [];
+                $q->rowspan = 0;
+            }
+            return $q;
+        });
+
+        if(isset($input['erp_buyers']) && !empty($input['erp_buyers'])){
+            $btb_master = collect($btb_master)->whereIn('buyer_id',$input['erp_buyers']);
+        }
+
+        if(isset($input['item']) && !empty($input['item'])){
+            $btb_master = collect($btb_master)->where('item',$input['item']);
+        }
+
+        return  $btb_master;
+
+    }
 
     public function fund_position_summary($input)
     {
@@ -1242,7 +1445,7 @@ class ReportBuilderController extends Controller
             $file->net_position = (int) round($net_position/1000);
 
             // dd($file);
-            if(isset($input['unit'])){ // 1 1 1
+            if(isset($input['unit'])){
                 if(collect($input['unit'])->contains($file->unit_name))
                 {
                     $elcFiles[] = $file;
@@ -1846,26 +2049,16 @@ class ReportBuilderController extends Controller
             $buyers = buyer_by_id();
             $from_start_date = '2022-10-01';
             $oracleDB = oracle_db();
-            // dd(json_encode(DB::connection("oracle_radio")->table('EXPORT123')
-            // ->leftJoin('EXPORT01B', function($q) {
-            //     $q->on('EXPORT01B.fno', 'EXPORT123.fno')
-            //     ->on('EXPORT01B.invno','EXPORT123.invno' )
-            //     ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
-            // })
-            // ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-            // ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
-            // 'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
-            // DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
-            // DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
-            // DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_dt"),
-            // DB::raw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_fty_date"),
-            // DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
-            // 'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
-            // )
-            // ->whereNotIn('EXPORT123.byr',['DBN','JCP'])
-            // ->whereNotNull('EXPORT123.vsl_sail')
-            // ->whereNull('EXPORT123.rdt')
-            // ->whereRaw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') < ?",[$start_date])
+
+            // dd(json_encode($oracleDB->table('order_po_info as po')
+            // ->select('po.*','o.gdd AS order_delivery_date','o.fno','o.erp_id','b.ageing','o.byr',
+            // DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
+            // DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
+            // ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
+            // ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
+            // ->whereRaw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
+            // ->where('po.qty','<>',0)
+            // ->whereNull('po.flx1')
             // ->get()));
             $bf_data = BudgetForcastingDetail::where([['start_date',$from_date],['end_date',$to_date]])->first();
 
@@ -1890,34 +2083,42 @@ class ReportBuilderController extends Controller
                 ->get();
             }
 
+            if(auth()->user()->canany(['B&F Report PO Details'])){
+                $received_po = $oracleDB->table('EXPORT123')
+                ->leftJoin('EXPORT01B', function($q) {
+                    $q->on('EXPORT01B.fno', 'EXPORT123.fno')
+                      ->on('EXPORT01B.invno','EXPORT123.invno' )
+                      ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
+                })
+                ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+                ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.ram AS value','EXPORT123.bsd','EXPORT123.rdt',
+               'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno','EXPORT01B.po_code',
+                DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
+                DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+                DB::raw("to_char(EXPORT123.rdt,'yyyy-mm-dd') AS expected_dt"),
+                DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
+                'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
+                )
+                ->whereNotNull('EXPORT123.vsl_sail')
+                ->whereNotNull('EXPORT123.rdt')
+                // ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
+                ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') <= ?",[$to_date])
+                ->get();
+            }else{
+                $received_po = [];
+            }
 
-            $received_po = $oracleDB->table('EXPORT123')
-            ->leftJoin('EXPORT01B', function($q) {
-                $q->on('EXPORT01B.fno', 'EXPORT123.fno')
-                  ->on('EXPORT01B.invno','EXPORT123.invno' )
-                  ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
-            })
-            ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-            ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.ram AS value','EXPORT123.bsd','EXPORT123.rdt',
-           'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno','EXPORT01B.po_code',
-            DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
-            DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
-            DB::raw("to_char(EXPORT123.rdt,'yyyy-mm-dd') AS expected_dt"),
-            DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
-            'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
-            )
-            ->whereNotNull('EXPORT123.vsl_sail')
-            ->whereNotNull('EXPORT123.rdt')
-            // ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
-            ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') <= ?",[$to_date])
-            ->get();
-        
+
 
             if($bf_data)
             {
 
                 $transit = json_decode($bf_data->transit);
-                $transit_po = json_decode($bf_data->transit_po);
+                if(auth()->user()->canany(['B&F Report PO Details'])){
+                    $transit_po = json_decode($bf_data->transit_po);
+                }else{
+                    $transit_po = [];
+                }
             }else{
                 $transit = $oracleDB->table('EXPORT123')
                 ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
@@ -1933,27 +2134,30 @@ class ReportBuilderController extends Controller
                 ->whereNull('EXPORT123.rdt')
                 ->whereRaw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
                 ->get();
-
-                $transit_po = $oracleDB->table('EXPORT123')
-                ->leftJoin('EXPORT01B', function($q) {
-                    $q->on('EXPORT01B.fno', 'EXPORT123.fno')
-                    ->on('EXPORT01B.invno','EXPORT123.invno' )
-                    ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
-                })
-                ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-                ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
-                'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
-                DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
-                DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
-                DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_dt"),
-                DB::raw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_fty_date"),
-                DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
-                'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
-                )
-                ->whereNotNull('EXPORT123.vsl_sail')
-                ->whereNull('EXPORT123.rdt')
-                ->whereRaw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
-                ->get();
+                if(auth()->user()->canany(['B&F Report PO Details'])){
+                    $transit_po = $oracleDB->table('EXPORT123')
+                    ->leftJoin('EXPORT01B', function($q) {
+                        $q->on('EXPORT01B.fno', 'EXPORT123.fno')
+                        ->on('EXPORT01B.invno','EXPORT123.invno' )
+                        ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
+                    })
+                    ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+                    ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
+                    'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
+                    DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
+                    DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+                    DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_dt"),
+                    DB::raw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_fty_date"),
+                    DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
+                    'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
+                    )
+                    ->whereNotNull('EXPORT123.vsl_sail')
+                    ->whereNull('EXPORT123.rdt')
+                    ->whereRaw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
+                    ->get();
+                }else{
+                    $transit_po = [];
+                }
             }
 
 
@@ -1968,7 +2172,11 @@ class ReportBuilderController extends Controller
                 if($bf_data)
                 {
                     $transit_two = json_decode($bf_data->transit_two);
-                    $transit_two_po = json_decode($bf_data->transit_two_po);
+                    if(auth()->user()->canany(['B&F Report PO Details'])){
+                        $transit_two_po = json_decode($bf_data->transit_two_po);
+                    }else{
+                        $transit_two_po = [];
+                    }
                 }else{
                     $transit_two = $oracleDB->table('EXPORT123')
                     ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
@@ -1985,27 +2193,31 @@ class ReportBuilderController extends Controller
                     ->whereNull('EXPORT123.rdt')
                     ->whereRaw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') < ?",[$start_date])
                     ->get();
-                    $transit_two_po = $oracleDB->table('EXPORT123')
-                    ->leftJoin('EXPORT01B', function($q) {
-                        $q->on('EXPORT01B.fno', 'EXPORT123.fno')
-                        ->on('EXPORT01B.invno','EXPORT123.invno' )
-                        ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
-                    })
-                    ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-                    ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
-                    'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
-                    DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
-                    DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
-                    DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_dt"),
-                    DB::raw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_fty_date"),
-                    DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
-                    'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
-                    )
-                    ->whereNotIn('EXPORT123.byr',['DBN','JCP'])
-                    ->whereNotNull('EXPORT123.vsl_sail')
-                    ->whereNull('EXPORT123.rdt')
-                    ->whereRaw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') < ?",[$start_date])
-                    ->get();
+                    if(auth()->user()->canany(['B&F Report PO Details'])){
+                        $transit_two_po = $oracleDB->table('EXPORT123')
+                        ->leftJoin('EXPORT01B', function($q) {
+                            $q->on('EXPORT01B.fno', 'EXPORT123.fno')
+                            ->on('EXPORT01B.invno','EXPORT123.invno' )
+                            ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
+                        })
+                        ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+                        ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
+                        'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
+                        DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
+                        DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+                        DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_dt"),
+                        DB::raw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_fty_date"),
+                        DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
+                        'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
+                        )
+                        ->whereNotIn('EXPORT123.byr',['DBN','JCP'])
+                        ->whereNotNull('EXPORT123.vsl_sail')
+                        ->whereNull('EXPORT123.rdt')
+                        ->whereRaw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') < ?",[$start_date])
+                        ->get();
+                    }else{
+                        $transit_two_po = [];
+                    }
                 }
 
                 $transit_two_data = $transit_two;
@@ -2015,7 +2227,11 @@ class ReportBuilderController extends Controller
             if($bf_data)
             {
                 $expected = json_decode($bf_data->expected);
-                $expected_po = json_decode($bf_data->expected_po);
+                if(auth()->user()->canany(['B&F Report PO Details'])){
+                    $expected_po = json_decode($bf_data->expected_po);
+                }else{
+                    $expected_po = [];
+                }
             }else{
                 $expected = $oracleDB->table('EXPORT123')
                 ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
@@ -2032,27 +2248,31 @@ class ReportBuilderController extends Controller
                 ->whereNull('EXPORT123.vsl_sail')
                 ->whereRaw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
                 ->get();
-                $expected_po = $oracleDB->table('EXPORT123')
-                ->leftJoin('EXPORT01B', function($q) {
-                    $q->on('EXPORT01B.fno', 'EXPORT123.fno')
-                    ->on('EXPORT01B.invno','EXPORT123.invno' )
-                    ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
-                })
-                ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-                ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
-                'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
-                DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
-                DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
-                DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
-                DB::raw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_dt"),
-                DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
-                'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
-                )
-                ->whereNotNull('EXPORT123.ex_fty')
-                ->whereNotNull('EXPORT123.invdt')
-                ->whereNull('EXPORT123.vsl_sail')
-                ->whereRaw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
-                ->get();
+                if(auth()->user()->canany(['B&F Report PO Details'])){
+                    $expected_po = $oracleDB->table('EXPORT123')
+                    ->leftJoin('EXPORT01B', function($q) {
+                        $q->on('EXPORT01B.fno', 'EXPORT123.fno')
+                        ->on('EXPORT01B.invno','EXPORT123.invno' )
+                        ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
+                    })
+                    ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+                    ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
+                    'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
+                    DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
+                    DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+                    DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
+                    DB::raw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_dt"),
+                    DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
+                    'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
+                    )
+                    ->whereNotNull('EXPORT123.ex_fty')
+                    ->whereNotNull('EXPORT123.invdt')
+                    ->whereNull('EXPORT123.vsl_sail')
+                    ->whereRaw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
+                    ->get();
+                }else{
+                    $expected_po = [];
+                }
             }
 
             $oracle_po_orders = collect($received)->merge($transit);
@@ -2063,7 +2283,7 @@ class ReportBuilderController extends Controller
                 $merchandise_po = json_decode($bf_data->merchandise_po);
             }else{
                 $merchandise_po = $oracleDB->table('order_po_info as po')
-                ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing','o.byr',
+                ->select('po.*','o.gdd AS order_delivery_date','o.fno','o.erp_id','b.ageing','o.byr',
                 DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
                 DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
                 ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
@@ -2073,7 +2293,7 @@ class ReportBuilderController extends Controller
                 ->whereNull('po.flx1')
                 ->get();
             }
-            // dd(json_decode($bf_data->received));
+
             $comm_po = collect($oracleDB->select(DB::raw("
             SELECT * FROM (
                 SELECT A.PO_CODE
@@ -2103,13 +2323,14 @@ class ReportBuilderController extends Controller
                 'TEN' => 'TOPTEN',
                 'SMR' => 'SANMAR'
             ];
-
-            $merch_po = collect($merchandise_po)->map(function($q) use ($mr_order_entries,$buyers,$oracle_buyer){
+            $file_banks = collect($oracleDB->table('v_fno_bnk')->pluck('bnk','fno'))->all();
+            $merch_po = collect($merchandise_po)->map(function($q) use ($mr_order_entries,$buyers,$oracle_buyer,$file_banks){
                 $q->erp_po = $q->po_nbr;
                 $q->order_fob = $q->erp_id ?  (isset($mr_order_entries[$q->erp_id]) ? $mr_order_entries[$q->erp_id]->agent_fob : 0) : 0;
                 $q->po_value = $q->qty * $q->order_fob;
                 $q->po_qty = $q->qty;
                 $q->exp_date = $q->expected_date;
+                $q->bnk = !empty($q->fno) ? (isset($file_banks[$q->fno]) ? $file_banks[$q->fno] : '') : '';
                 if($q->erp_id)
                 {
                     $buyer_id = isset($mr_order_entries[$q->erp_id]) ? $mr_order_entries[$q->erp_id]->mr_buyer_b_id : "";
@@ -2119,7 +2340,7 @@ class ReportBuilderController extends Controller
                 }
                 return $q;
             });
-            // dd(collect($merch_po)->where('erp_po','4500302877'));
+
             $mbm_order = $oracleDB->table('mbm_order as o')
             ->select('o.*','b.ageing',DB::raw("to_char(o.gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as exp_date"))
             ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
@@ -2133,11 +2354,14 @@ class ReportBuilderController extends Controller
                 return collect($q)->first();
             });
             $exp_orders = collect(OrderEntry::whereDoesntHave('po_list')->with('bom_costing')
-            ->whereIn('order_id',collect($mbm_order)->pluck('erp_id')->all())->get())->map(function($q) use ($orders,$buyers){
+            ->whereIn('order_id',collect($mbm_order)->pluck('erp_id')->all())->get())->map(function($q) use ($orders,$buyers,$file_banks){
                 $order_qty = isset($orders[$q->order_id]) ? $orders[$q->order_id]->qty : 0;
+                $fno = isset($orders[$q->order_id]) ? $orders[$q->order_id]->fno : '';
                 return (object)[
                     'order_code' => $q->order_code,
                     'order_qty' => isset($orders[$q->order_id]) ? $orders[$q->order_id]->qty : 0,
+                    'fno' => $fno,
+                    'bnk' => $fno ? (isset($file_banks[$fno]) ? $file_banks[$fno] : '') : '',
                     'order_fob' => $q->bom_costing->agent_fob,
                     'order_value' => number_format($order_qty * $q->bom_costing->agent_fob,2,'.',''),
                     'order_delivery_date' => isset($orders[$q->order_id]) ? date('Y-m-d',strtotime($orders[$q->order_id]->gdd)) : '',
@@ -2227,7 +2451,7 @@ class ReportBuilderController extends Controller
                     $po_list = collect($expected_po)->where('fno_invno_invdt',$q->fno_invno_invdt);
                     $q->po_list = $po_list;
                     $q->po_value = $po_list->count() > 0 ? $po_list->sum('po_value') : 0;
-                   $q->inv_val_diff =  $q->po_value - $q->value;
+                    $q->inv_val_diff =  $q->po_value - $q->value;
                     return $q;
                 })->values();
 
@@ -2262,7 +2486,7 @@ class ReportBuilderController extends Controller
                 $order_stage_orders = collect($exp_orders)->whereBetween('exp_date',[$from_date,$to_date])->values();
                 // $orders = $orders->merge($order_stage_orders);
             }
-            // dd($orders);
+
 
             // $result['data'] = $orders;
             $result['total_value'] = number_format($total_amount,2,'.',',');
@@ -2363,7 +2587,12 @@ class ReportBuilderController extends Controller
                 'total' =>  number_format(
                     (collect($received)->sum('value') + collect($transit)->sum('value')
                 + collect($expected)->sum('value') +
-               collect($po_stage_orders)->sum('order_value') + collect($order_stage_orders)->sum('order_value')),2,'.',',')
+               collect($po_stage_orders)->sum('order_value') + collect($order_stage_orders)->sum('order_value')),2,'.',','),
+               'bank_receive_stage_data' => $bank_advise_stage_orders,
+               'not_received_stage_data' => $not_received_stage_orders,
+               'transit_stage_data' => $expected,
+               'po_stage_data' => $po_stage_orders,
+               'order_stage_data' => $order_stage_orders,
             ];
 
         }catch(\Throwable $e)

@@ -75,7 +75,8 @@ class SalesContractController extends Controller
                 "st.stl_year",
                 "mb.br_name",
                 "b.agent_fob",
-                "m.created_by"
+                "m.created_by",
+                "m.order_type"
             )
             ->leftJoin(
                 "mr_order_bom_other_costing AS b",
@@ -141,6 +142,15 @@ class SalesContractController extends Controller
             ? $users[$q->created_by]
             : "";
 
+            if($q->order_type == 1){
+                $order_type = 'Bulk';
+            }else if($q->order_type == 2){
+                $order_type = 'FOC';
+            }else if ($q->order_type ==3){
+                $order_type = 'Combine';
+            }
+            $q->order_type_text = $order_type;
+            
             return $q;
         });
 
@@ -201,7 +211,8 @@ class SalesContractController extends Controller
                     "st.stl_year",
                     "mb.br_name",
                     "b.agent_fob",
-                    "m.created_by"
+                    "m.created_by",
+                    "m.order_type"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -252,7 +263,8 @@ class SalesContractController extends Controller
                     "st.stl_year",
                     "mb.br_name",
                     "b.agent_fob",
-                    "m.created_by"
+                    "m.created_by",
+                    "m.order_type"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -352,6 +364,16 @@ class SalesContractController extends Controller
                 $q->creator_name = isset($users[$q->created_by])
                 ? $users[$q->created_by]
                 : "";
+
+                if($q->order_type == 1){
+                    $order_type = 'Bulk';
+                }else if($q->order_type == 2){
+                    $order_type = 'FOC';
+                }else if ($q->order_type ==3){
+                    $order_type = 'Combine';
+                }
+                $q->order_type_text = $order_type;
+
                 return $q;
             });
             $list = view(
@@ -372,7 +394,8 @@ class SalesContractController extends Controller
                     "st.stl_year",
                     "mb.br_name",
                     "b.agent_fob",
-                    "m.created_by"
+                    "m.created_by",
+                    "m.order_type"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -424,7 +447,8 @@ class SalesContractController extends Controller
                     "st.stl_year",
                     "mb.br_name",
                     "b.agent_fob",
-                    "m.created_by"
+                    "m.created_by",
+                    "m.order_type"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -516,6 +540,15 @@ class SalesContractController extends Controller
                 ? $users[$q->created_by]
                 : "";
 
+                if($q->order_type == 1){
+                    $order_type = 'Bulk';
+                }else if($q->order_type == 2){
+                    $order_type = 'FOC';
+                }else if ($q->order_type ==3){
+                    $order_type = 'Combine';
+                }
+                $q->order_type_text = $order_type;
+
                 return $q;
             });
 
@@ -548,7 +581,8 @@ class SalesContractController extends Controller
                 "st.stl_year",
                 "mb.br_name",
                 "b.agent_fob",
-                "m.created_by"
+                "m.created_by",
+                "m.order_type"
             )
             ->leftJoin(
                 "mr_order_bom_other_costing AS b",
@@ -620,6 +654,15 @@ class SalesContractController extends Controller
             ? $users[$q->created_by]
             : "";
 
+            if($q->order_type == 1){
+                $order_type = 'Bulk';
+            }else if($q->order_type == 2){
+                $order_type = 'FOC';
+            }else if ($q->order_type ==3){
+                $order_type = 'Combine';
+            }
+            $q->order_type_text = $order_type;
+
             return $q;
         });
 
@@ -679,7 +722,8 @@ class SalesContractController extends Controller
                     "st.stl_year",
                     "mb.br_name",
                     "b.agent_fob",
-                    "m.created_by"
+                    "m.created_by",
+                    "m.order_type"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -738,7 +782,8 @@ class SalesContractController extends Controller
                     "st.stl_year",
                     "mb.br_name",
                     "b.agent_fob",
-                    "m.created_by"
+                    "m.created_by",
+                    "m.order_type"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -838,6 +883,16 @@ class SalesContractController extends Controller
                 $q->creator_name = isset($users[$q->created_by])
                 ? $users[$q->created_by]
                 : "";
+
+                if($q->order_type == 1){
+                    $order_type = 'Bulk';
+                }else if($q->order_type == 2){
+                    $order_type = 'FOC';
+                }else if ($q->order_type ==3){
+                    $order_type = 'Combine';
+                }
+                $q->order_type_text = $order_type;
+
                 return $q;
             });
 
@@ -859,7 +914,8 @@ class SalesContractController extends Controller
                     "st.stl_year",
                     "mb.br_name",
                     "b.agent_fob",
-                    "m.created_by"
+                    "m.created_by",
+                    "m.order_type"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -913,7 +969,8 @@ class SalesContractController extends Controller
                     "st.stl_year",
                     "mb.br_name",
                     "b.agent_fob",
-                    "m.created_by"
+                    "m.created_by",
+                    "m.order_type"
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -1005,6 +1062,15 @@ class SalesContractController extends Controller
                 ? $users[$q->created_by]
                 : "";
 
+                if($q->order_type == 1){
+                    $order_type = 'Bulk';
+                }else if($q->order_type == 2){
+                    $order_type = 'FOC';
+                }else if ($q->order_type ==3){
+                    $order_type = 'Combine';
+                }
+                $q->order_type_text = $order_type;
+
                 return $q;
             });
 
@@ -1020,7 +1086,7 @@ class SalesContractController extends Controller
     # Sales Store
     public function salesStore(Request $request)
     {
-        // dd($request->all());
+
         $validator = Validator::make($request->all(), [
             "buyer" => "required|max:11",
             "unit" => "required|max:11",
@@ -1180,6 +1246,8 @@ class SalesContractController extends Controller
                                             ? $request->order_value[$i]
                                             : 0,
                                     "cm_sales_contract_amend_id" => $last_id,
+                                    "order_type" => $request->orderType[$i],
+                                    
                                 ]);
                             } else {
                                 SalesContractOrder::insert([
@@ -1216,6 +1284,7 @@ class SalesContractController extends Controller
                                             ? $request->order_value[$i]
                                             : 0,
                                     "cm_sales_contract_amend_id" => $last_id,
+                                    "order_type" => $request->orderType[$i],
                                 ]);
                             }
 
@@ -1719,14 +1788,35 @@ class SalesContractController extends Controller
             ->get()
             ->groupBy("cm_sales_contract_amend_id");
 
-
         $valeus["subject_id"] = $id;
         $valeus["subject_type"] = "sales_contract";
         $fileName = MrFile::files($valeus);
+        $sales_order = collect($sales_order)->map(function ($q) {
+            
+            $q = collect($q)->map(function($p){
+                if($p->order_type == 1){
+                    $order_type = 'Bulk';
+                }else if($p->order_type == 2){
+                    $order_type = 'FOC';
+                }else if ($p->order_type ==3){
+                    $order_type = 'Combine';
+                }else{
+                    $order_type = '';
+                }
+
+                $p->order_type_text = $order_type;
+                
+                return $p;
+            });
+
+            return $q;
+            
+        });
         $amendData = collect($amend)->map(function ($q, $k) use ($sales_order) {
             $q->details = $sales_order[$q->id] ?? [];
             return $q;
         });
+
 
         return view(
             "merch.salescontract.salescontract_amend",
@@ -1751,7 +1841,7 @@ class SalesContractController extends Controller
     //amendment store
     public function amendmentStore(Request $request)
     {
-        // dd($request->all());
+
         $validator = Validator::make($request->all(), [
             "total_contract_qty" => "required|max:45",
             "total_contract_value" => "required|max:45",
@@ -1870,6 +1960,7 @@ class SalesContractController extends Controller
                                                 ? $request->order_value[$i]
                                                 : 0,
                                         "cm_sales_contract_amend_id" => $last_id,
+                                        "order_type" => $request->orderType[$i],
                                     ]);
                                 } else {
                                     SalesContractOrder::insert([
@@ -1907,6 +1998,7 @@ class SalesContractController extends Controller
                                                 ? $request->order_value[$i]
                                                 : 0,
                                         "cm_sales_contract_amend_id" => $last_id,
+                                        "order_type" => $request->orderType[$i],
                                     ]);
                                 }
 
@@ -2131,6 +2223,7 @@ class SalesContractController extends Controller
                                                         : 0,
                                                 "cm_sales_contract_amend_id" =>
                                                     $request->amendment_id,
+                                                "order_type" => $request->orderType[$i],
                                             ]
                                         );
                                     } else {
@@ -2199,6 +2292,7 @@ class SalesContractController extends Controller
                                                         ],
                                                 "cm_sales_contract_amend_id" =>
                                                     $request->amendment_id,
+                                                "order_type" => $request->orderType[$i],
                                             ]
                                         );
                                     }
@@ -2969,8 +3063,8 @@ class SalesContractController extends Controller
                 ->pluck("po_ex_fty")
                 ->values()->toArray();
                 
-            $latest_date_of_shipment = date("d-M-y",strTotime(max($order_delivery_date)));
-            $expiry_date_of_shipment = date("d-M-y",strTotime(min($order_delivery_date)));
+            $latest_date_of_shipment = date("d-M-y",strTotime(min($order_delivery_date)));
+            $expiry_date_of_shipment = date("d-M-y",strTotime(max($order_delivery_date)));
 
             $sales_order = collect($sales_order)->map(function($q)
             {

@@ -638,7 +638,7 @@
                                         <br>
 
                                         <div class="widget-body" id="" style="border-radius:0; width: 100%;">
-                                            <table class="custom-font-table table table-bordered">
+                                            <table class="custom-font-table table table-bordered table-responsive">
                                                 <thead>
                                                     <tr>
                                                         <th>Main Category</th>
@@ -657,7 +657,7 @@
                                                         <th>Consumption</th>
                                                         <th>Extra (%)</th>
                                                         <th>Total Consumption</th>
-                                                        <th>Germent Qty</th>
+                                                        <th>Garments Qty</th>
                                                         <th>Required Qty</th>
                                                     </tr>
                                                 </thead>

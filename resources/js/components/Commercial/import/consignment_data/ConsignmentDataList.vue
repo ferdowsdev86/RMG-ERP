@@ -7,7 +7,7 @@
                 <div>
                     <div class="row">
                         <div class="col-md-12 px-1">
-                            <a class="btn btn-primary btn-sm float-right" :href="`entry`" >
+                            <a class="btn btn-primary btn-sm float-right" :href="`entry`" style="position: absolute; right: 10px; top: -60px;" >
                                 <i class="las la-plus-circle"></i> Add New
                             </a>
                         </div>
@@ -266,6 +266,9 @@
                                             <th class="text-center table-title"
                                                 v-for="(column, index) in options.columns"
                                                 v-if="column.isVisible"
+                                                :class="column.type !== 'sl' && column.type !== 'action' && column.key !== 'control_bank_sub_date'
+                                                ? 'col_width_170'
+                                                : (column.key === 'control_bank_sub_date' ? 'col_width_210' : '')"
                                                 :key="index">
                                                 {{ column.title }}
 
@@ -1011,37 +1014,23 @@ export default {
                         orderable:true
                     },
                     {
-                        title: 'ILC No',
+                        title: 'LC No',
                         type: 'text',
                         key: 'lc_number',
                         isVisible: true,
                         orderable:true
                     },
                     {
-                        title: 'Type',
+                        title: 'Supplier',
                         type: 'text',
-                        key: 'lc_status',
+                        key: 'sup_name',
                         isVisible: true,
                         orderable:true,
                     },
                     {
-                        title: 'Ship Mode',
+                        title: 'pkg',
                         type: 'text',
-                        key: 'shipping_mode_name',
-                        isVisible: true,
-                        orderable:true,
-                    },
-                    {
-                        title: 'S. G. Invoice No',
-                        type: 'text',
-                        key: 'imp_code',
-                        isVisible: true,
-                        orderable:true,
-                    },
-                    {
-                        title: 'Invoice No',
-                        type: 'text',
-                        key: 'inv_no',
+                        key: 'package',
                         isVisible: true,
                         orderable:true,
                     },
@@ -1053,13 +1042,6 @@ export default {
                         orderable:true,
                     },
                     {
-                        title: 'House BL',
-                        type: 'text',
-                        key: 'transp_doc_no2',
-                        isVisible: true,
-                        orderable:true,
-                    },
-                    {
                         title: 'BL Date',
                         type: 'text',
                         key: 'transp_doc_date',
@@ -1067,12 +1049,41 @@ export default {
                         orderable:true,
                     },
                     {
-                        title: 'pkg',
+                        title: 'House BL',
                         type: 'text',
-                        key: 'package',
+                        key: 'transp_doc_no2',
                         isVisible: true,
                         orderable:true,
                     },
+                    {
+                        title: 'Invoice No',
+                        type: 'text',
+                        key: 'inv_no',
+                        isVisible: true,
+                        orderable:true,
+                    },
+                    {
+                        title: 'Ship Mode',
+                        type: 'text',
+                        key: 'shipping_mode_name',
+                        isVisible: true,
+                        orderable:true,
+                    },
+                    {
+                        title: 'Type',
+                        type: 'text',
+                        key: 'lc_status',
+                        isVisible: true,
+                        orderable:true,
+                    },
+                    {
+                        title: 'S. G. Invoice No',
+                        type: 'text',
+                        key: 'imp_code',
+                        isVisible: true,
+                        orderable:true,
+                    },
+
                     {
                         title: 'Value',
                         type: 'text',
@@ -1091,13 +1102,6 @@ export default {
                         title: 'Delivery Date',
                         type: 'text',
                         key: 'delivery',
-                        isVisible: true,
-                        orderable:true,
-                    },
-                    {
-                        title: 'Supplier',
-                        type: 'text',
-                        key: 'sup_name',
                         isVisible: true,
                         orderable:true,
                     },
@@ -1498,7 +1502,7 @@ export default {
 </script>
 <style scoped>
 .consignment-delivery-date {
-    background-color: #ceebee;
+    background-color: #ceebee!important;
 }
 .table-title {
     background-color: #089bab;
@@ -1610,5 +1614,11 @@ table tr th {
     top: 0;
     z-index: 10;
     background: #089bab;
+}
+.col_width_170{
+    min-width: 170px !important;
+}
+.col_width_210{
+    min-width: 210px !important;
 }
 </style>

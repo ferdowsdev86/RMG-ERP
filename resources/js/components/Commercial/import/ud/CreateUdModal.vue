@@ -50,7 +50,7 @@
                         </div>
                         <div class="col-2">
                             <div class="form-group">
-                                <button type="button" class="btn btn-primary btn-sm" style="width: 100%; border-radius: 5px"
+                                <button type="button" class="btn btn-success btn-sm" style="width: 100%; border-radius: 5px"
                                 @click="fields.file_id ? pi_dialog = true : pi_dialog = false">
                                 <i class="fa fa-plus" aria-hidden="true"></i>PI
                                 </button>
@@ -58,7 +58,7 @@
                         </div>
                         <div class="col-2">
                             <div class="form-group">
-                                <button type="button" class="btn btn-primary btn-sm" style="width: 100%; border-radius: 5px"
+                                <button type="button" class="btn btn-success btn-sm" style="width: 100%; border-radius: 5px"
                                 @click="fields.file_id ? foc_dialog = true : foc_dialog = false">
                                 <i class="fa fa-plus" aria-hidden="true"></i>FOC
                                 </button>
@@ -136,13 +136,13 @@
                                                             <td class="text-right">{{ uom.imp_value }}</td>
                                                         </tr>
                                                     </template>
-                                                    <tr>
+                                                    <!-- <tr>
                                                         <td colspan="2" class="font-weight-bold">Total</td>
                                                         <td class="text-center font-weight-bold">{{ fields.summary['Fabric'].garments_qty }}</td>
                                                         <td class="text-center font-weight-bold">{{ fields.summary['Fabric'].consumption }}</td>
                                                         <td class="text-center font-weight-bold">{{ fields.summary['Fabric'].imp_qty }}</td>
                                                         <td class="text-right font-weight-bold">{{ fields.summary['Fabric'].imp_value }}</td>
-                                                    </tr>
+                                                    </tr> -->
                                                 </template>
 
                                             </tbody>
@@ -170,13 +170,13 @@
                                                             <td class="text-center">{{ uom.imp_qty }}</td>
                                                             <td class="text-right">{{ uom.imp_value }}</td>
                                                         </tr>
-                                                        <tr :key="i+'_'+'2'">
+                                                        <!-- <tr :key="i+'_'+'2'">
                                                             <td colspan="2" class="font-weight-bold">Total</td>
                                                             <td class="font-weight-bold text-center">{{ item.garments_qty }}</td>
                                                             <td class="font-weight-bold text-center">{{ item.imp_qty }}</td>
                                                             <td class="font-weight-bold text-right">{{ item.imp_value }}</td>
                                                         </tr>
-                                                        <tr :key="i+'_'+'3'"><td colspan="5" style="height:20px;"></td></tr>
+                                                        <tr :key="i+'_'+'3'"><td colspan="5" style="height:20px;"></td></tr> -->
                                                     </template>
 
                                                 </template>
@@ -198,7 +198,7 @@
                     <div class="row">
                         <div class="col-md-6"><h6>Pi Info</h6></div>
                         <div class="col-md-6 text-right">
-                            <button type="button" class="btn btn-sm btn-primary"  v-if="Object.values(piData).length > 0" @click="pi_select_dialog = true"><i class="fa fa-th-list"></i></button>
+                            <button type="button" class="btn btn-sm btn-success"  v-if="Object.values(piData).length > 0" @click="pi_select_dialog = true"><i class="fa fa-th-list"></i></button>
                         </div>
                     </div>
                 </div>
@@ -209,7 +209,7 @@
                                     cellspacing="0" border="0">
                                     <thead>
                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BTB L/C No.</th>
-                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BL No.</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Supplier</th>
                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI No</th>
                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Category</th>
                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
@@ -223,7 +223,7 @@
                                         <template v-if="Object.values(fields.pi_items).length > 0">
                                             <tr v-for="(item, k) in fields.pi_items" :key="k">
                                                 <td>{{ item.lc_number }}</td>
-                                                <td>{{ item.bl_no }}</td>
+                                                <td>{{ item.sup_name }}</td>
                                                 <td>{{ item.pi_no }}</td>
                                                 <td class="text-center">{{ item.category }}</td>
                                                 <td>{{ item.item_name }}</td>
@@ -248,7 +248,7 @@
                 <div class="row">
                         <div class="col-md-6"><h6>FOC Info</h6></div>
                         <div class="col-md-6 text-right">
-                            <button type="button" class="btn btn-sm btn-primary"  v-if="Object.values(foc_data).length > 0" @click="foc_select_dialog = true"><i class="fa fa-th-list"></i></button>
+                            <button type="button" class="btn btn-sm btn-success"  v-if="Object.values(foc_data).length > 0" @click="foc_select_dialog = true"><i class="fa fa-th-list"></i></button>
                         </div>
                     </div>
               </div>
@@ -403,8 +403,8 @@
                                                 <label class="custom-control-label" :for="'item-check-pi'"></label>
                                             </div>
                                         </th>
-                                        <th style="vertical-align: middle" class="sticky-head text-center">BTB L/C No.</th>
-                                        <th style="vertical-align: middle" class="sticky-head text-center">BL No.</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center">ILC No.</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center">Supplier</th>
                                         <th style="vertical-align: middle" class="sticky-head text-center">PI No</th>
                                         <th style="vertical-align: middle" class="sticky-head text-center">Category</th>
                                         <th style="vertical-align: middle" class="sticky-head text-center">Item</th>
@@ -424,11 +424,21 @@
                                                 </div>
                                             </td>
                                             <td>{{ item.lc_number }}</td>
-                                            <td>{{ item.bl_no }}</td>
+                                            <td>{{ item.sup_name }}</td>
                                             <td>{{ item.pi_no }}</td>
                                             <td class="text-center">{{ item.category }}</td>
-                                            <td>{{ item.item_name }}</td>
-                                            <td>{{ item.uom_name }}</td>
+                                            <td>
+                                                <v-select v-model="item.mr_cat_item_id" :options="cat_items" label="item_name" style="width:200px;"
+                                                :reduce="(cat_item) => cat_item.id" @input="setItemName(item)" placeholder="Select Item">
+
+                                                </v-select>
+                                            </td>
+                                            <td>
+                                                <v-select v-model="item.imp_uom_id" :options="uoms" label="measurement_short_name" style="width:100px;"
+                                                :reduce="(uom) => uom.id"  @input="setUOMName(item)"  placeholder="Select UOM">
+
+                                                </v-select>
+                                            </td>
                                             <td><input type="text" v-model="item.garments_qty" :id="`garments_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
                                             <td><input type="text" v-model="item.consumption" :id="`consumption_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
                                             <td><input type="text" v-model="item.imp_qty" :id="`imp_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
@@ -571,8 +581,8 @@ export default {
             ud_no: '',
             ud_date: '',
             remarks: '',
-            lc: '',
-            foc_id: null,
+            lc: [],
+            foc_id: [],
             pi_items: [],
             summary:[],
             foc_items: [],
@@ -597,11 +607,10 @@ export default {
     };
   },
 
-  props: ["item", "detailsInfo", 'gmt_qty'],
+  props: ["item","cat_items","uoms"],
 
   mounted() {
     this.filesUd = this.item;
-    this.UdData = this.item;
   },
 
   created() { },
@@ -612,7 +621,6 @@ export default {
                 resultArray = resultArray.filter((item) => {
                     return (
                         item.pi_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-                        item.bl_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
                         item.lc_number?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
                         item.item_name?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
                         item.category?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
@@ -719,7 +727,7 @@ export default {
         this.foc_all_check = false;
         this.searchValue = "";
         axios
-          .get("/commercial/import/ud/get_child_foc_info/" + this.fields.foc_id)
+          .post("/commercial/import/ud/get_child_foc_info" ,{foc_id:this.fields.foc_id})
           .then((response) => {
             this.foc_data = response.data.foc_child_info;
             this.checkFocAll();
@@ -760,6 +768,25 @@ export default {
       }
     },
     slectFileNo() {
+        this.fields.lc= [];
+        this.fields.foc_id= [];
+        this.fields.pi_items= [];
+        this.fields.summary=[];
+        this.fields.foc_items= [];
+        this.fields.sales_contracts=[];
+        this.fields.total_contract_value=0;
+        this.pi_all_check= false;
+        this.foc_all_check= false;
+        this.piData= [];
+        this.foc_data= [];
+        this.btbMaster= [];
+        this.invoiceNo= [];
+        this.btb_master_id= [];
+        this.checkedItems= [];
+        this.consumption_total_pi= 0;
+        this.pi_total= 0;
+        this.consumption_total_foc= 0;
+        this.foc_total= 0;
       if (this.fields.file_id) {
 
         axios.get(`/commercial/import/ud/filter/${this.fields.file_id}`)
@@ -812,23 +839,32 @@ export default {
       this.fields.garment_qty = totalGermentQty;
     },
     saveUd() {
-      try {
-        this.save_btn_loading = true;
-        axios
-          .post("/commercial/import/ud", this.fields)
+        if(!this.fields.ud_no)
+        {
+            $.notify('Please Enter UD No.!','error');
+        }else if(!this.fields.ud_date)
+        {
+            $.notify('Please Enter UD Date!','error');
+        }else{
+            try {
+                this.save_btn_loading = true;
+                axios
+                .post("/commercial/import/ud", this.fields)
 
-          .then((response) => {
-            $.notify(response.data.message, response.data.type);
-            this.save_btn_loading = false;
-            if (response.data.type === "success") {
-              this.$emit('hideCreateUdModal')
-              window.location.href = "/commercial/import/ud";
+                .then((response) => {
+                    $.notify(response.data.message, response.data.type);
+                    this.save_btn_loading = false;
+                    if (response.data.type === "success") {
+                    this.$emit('hideCreateUdModal')
+                    window.location.href = "/commercial/import/ud";
+                    }
+                });
+            } catch (e) {
+                $.notify(response.data.message, response.data.type);
+                console.log(e);
             }
-        });
-      } catch (e) {
-        $.notify(response.data.message, response.data.type);
-        console.log(e);
-      }
+        }
+
     },
     calculatePiInformation() {
       let garment_qty = 0;
@@ -906,6 +942,22 @@ export default {
         }else {
             this.foc_all_check = false;
         }
+    },
+    setItemName(item)
+    {
+        item.item_name =  this.cat_items.filter((cat_item) => {
+                    return (
+                        parseInt(cat_item.id) == parseInt(item.mr_cat_item_id)
+                    );
+                })[0].item_name;
+    },
+    setUOMName(item)
+    {
+        item.uom_name =  this.uoms.filter((uom) => {
+                    return (
+                        parseInt(uom.id) == parseInt(item.imp_uom_id)
+                    );
+                })[0].measurement_short_name;
     },
 
   },

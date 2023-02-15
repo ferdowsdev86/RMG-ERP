@@ -217,7 +217,7 @@
                                                 class="form-group has-required has-float-label"
                                             >
                                                 <v-select
-                                                    v-model="fields.btb_id"
+                                                    v-model="fields.btb_master_id"
                                                     :filterable="false"
                                                     @input="setLCData"
                                                     :options="lcList"
@@ -236,10 +236,10 @@
                                                     >ILC Number</label
                                                 >
                                                 <small
-                                                    v-if="errors.btb_id"
+                                                    v-if="errors.btb_master_id"
                                                     class="text-danger"
                                                     >{{
-                                                        errors.btb_id[0]
+                                                        errors.btb_master_id[0]
                                                     }}</small
                                                 >
                                             </div>
@@ -321,7 +321,7 @@
                                                             }}
                                                         </td>
                                                         <td class="text-right">
-                                                            {{ bill.value }}
+                                                            $ {{ bill.value }}
                                                         </td>
                                                         <td class="text-center">
                                                              <button type="button" data-toggle="tooltip"
@@ -349,13 +349,16 @@
                                                     </tr>
                                                 </template>
                                                 <tr v-show="invoice_list.length > 0">
-                                                    <td colspan="6">
+                                                    <td>
                                                         <button  type="button"
                                                             class="btn btn-sm btn-success"
                                                             title="Show PO List" @click="invoiceModal = true">
                                                             <i class="fa fa-list"></i>
                                                         </button>
                                                     </td>
+                                                    <td class="text-right" colspan="3"><b>Total</b></td>
+                                                    <td class="text-right"><b>$ {{ fields.value }}</b></td>
+                                                    <td></td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -1184,6 +1187,16 @@ export default {
                     divider: true,
                     class: "custom-header",
                 },
+
+
+                {
+                    text: "Code",
+                    value: "code",
+                    align: "left",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
                 {
                     text: "Bank",
                     value: "bank_name",
@@ -1219,24 +1232,8 @@ export default {
                 {
                     text: "B/L No.",
                     value: "bl_no",
-                    align: "center",
+                    align: "left",
                     // width: "60px",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "B/L Date",
-                    value: "transp_doc_date",
-                    align: "center",
-                    // width: "60px",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Value",
-                    value: "value",
-                    align: "right",
-                    // width: "25%",
                     filterable: true,
                     divider: true,
                 },
@@ -1249,14 +1246,7 @@ export default {
                     filterable: true,
                     divider: true,
                 },
-                {
-                    text: "Negotitation Date",
-                    value: "negotiation_date",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
+
                 {
                     text: "Due Date",
                     value: "due_date",
@@ -1273,7 +1263,14 @@ export default {
                     filterable: true,
                     divider: true,
                 },
-
+                {
+                    text: "Value",
+                    value: "value",
+                    align: "right",
+                    // width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
                 {
                     text: "Actions",
                     value: "actions",
@@ -1355,17 +1352,18 @@ export default {
         },
 
         addItem() {
-            (this.modalType = "Add"),
-                (this.modalTitle = "Bank Acceptance Entry Form"),
-                (this.disabled = true);
+            this.modalType = "Add",
+            this.modalTitle = "Bank Acceptance Entry Form",
+            this.disabled = true;
             this.lcList = [];
             this.invoice_list = [];
+            this.checkedInvoice = [];
             this.errors = {};
             this.viewData = [];
             this.editData = [];
             this.editIndex = "";
             this.fields = {
-                btb_id: "",
+                btb_master_id: "",
                 bill_ex_rec_date: "",
                 acceptance_date: "",
                 negotiation_date: "",
@@ -1383,7 +1381,8 @@ export default {
                 libor_rate: "",
                 mix_period: "",
                 bill_ex_drawn_by: "",
-                invoice_list:[]
+                invoice_list:[],
+                value:0
             };
             this.bankAcceptanceModal = true;
         },
@@ -1493,30 +1492,31 @@ export default {
             this.fields.invoice_list = [];
             this.fields.bank = "";
             this.invoice_list = [];
+            this.checkedInvoice = [];
             this.fields.bank = "";
             this.fields.days = "";
             this.fields.mix_period = "";
             if (this.lcList.length) {
-                if (this.fields.btb_id) {
+                if (this.fields.btb_master_id) {
 
                     this.fields.bank = this.lcList.filter(
                         (item) =>
                             parseInt(item.id) ===
-                            parseInt(this.fields.btb_id)
+                            parseInt(this.fields.btb_master_id)
                     )[0].bank_name;
                     this.fields.days = this.lcList.filter(
                         (item) =>
                             parseInt(item.id) ===
-                            parseInt(this.fields.btb_id)
+                            parseInt(this.fields.btb_master_id)
                     )[0].lc_period;
                     this.fields.mix_period = this.lcList.filter(
                         (item) =>
                             parseInt(item.id) ===
-                            parseInt(this.fields.btb_id)
+                            parseInt(this.fields.btb_master_id)
                     )[0].supplier_period;
 
                     axios
-                    .get(`/commercial/import/search-lc-invoice-list/${this.fields.btb_id}`)
+                    .get(`/commercial/import/search-lc-invoice-list/${this.fields.btb_master_id}`)
                     .then((response) => {
                         this.invoice_list = response.data;
                         if(this.invoice_list.length > 0)
@@ -1537,7 +1537,6 @@ export default {
         {
             if(this.fields.acceptance_date && this.fields.days)
             {
-                console.log(moment(this.fields.acceptance_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD'));
                 this.fields.due_date = moment(this.fields.acceptance_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD');
                 this.supplierDueDate();
             }else{
@@ -1547,9 +1546,10 @@ export default {
         },
         supplierDueDate()
         {
-            if(this.fields.due_date && this.fields.mix_period)
+            if(this.fields.due_date)
             {
-                this.fields.supplier_due_date = moment(this.fields.due_date).subtract(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
+                this.fields.supplier_due_date = moment(this.fields.acceptance_date).add(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
+                // this.fields.supplier_due_date = moment(this.fields.due_date).subtract(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
             }
         },
         checkAll(){
@@ -1574,15 +1574,18 @@ export default {
         {
             if (this.checkedInvoice.length > 0) {
                 this.fields.invoice_list = [];
+                this.fields.value = 0;
+                let value = 0;
                 Object.values(this.checkedInvoice).forEach((item) => {
                     console.log(item);
                     let invoice = this.invoice_list.filter((bill) => {
                         console.log(bill,item);
                         return parseInt(bill.id) == parseInt(item);
                     })[0];
-                    console.log(invoice);
+                    value += parseFloat(invoice.value);
                     this.fields.invoice_list.push(invoice);
                 });
+                this.fields.value = value.toFixed(2);
                 this.invoiceModal = false;
             } else {
                 this.fields.invoice_list = [];

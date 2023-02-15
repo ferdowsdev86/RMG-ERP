@@ -43,7 +43,8 @@
                                     <v-select
                                         v-if="
                                             fields.report_type ===
-                                            'dad_transaction'
+                                            'dad_transaction' || fields.report_type === 'import_vat_return'
+                                            || fields.report_type === 'import_monitoring'
                                         "
                                         v-model="fields.file_no"
                                         multiple
@@ -167,7 +168,8 @@
                                     'manufacturers_decleration' &&
                                 fields.report_type !== 'ldc' &&
                                 fields.report_type !== 'btb_certificate' &&
-                                fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting'
+                                fields.report_type !== 'Shipping_Guarantee_Submission' &&
+                                fields.report_type !== 'budgeting_and_forcasting' && fields.report_type !== 'import_vat_return'
                             "
                         >
                             <div class="col-sm-3">
@@ -188,7 +190,8 @@
                                     <v-select
                                         v-if="
                                             fields.report_type ===
-                                            'dad_transaction'
+                                            'dad_transaction' || fields.report_type === 'import_vat_return'
+
                                         "
                                         v-model="fields.bank"
                                         :options="attributes.erp_banks"
@@ -196,15 +199,16 @@
                                         :reduce="(bank) => bank.id"
                                         placeholder="Choose Banks..."
                                     ></v-select>
-                                    <!-- <v-select
-                                        v-else-if="fields.report_type ===
-                                            'btb_certificate'"
-                                        v-model="fields.bank"
+
+                                    <v-select
+                                        v-else-if="fields.report_type === 'import_monitoring'
+                                        "
+                                        v-model="fields.bank" multiple
                                         :options="attributes.erp_banks"
                                         label="bank_name"
                                         :reduce="(bank) => bank.id"
                                         placeholder="Choose Banks..."
-                                    ></v-select> -->
+                                    ></v-select>
 
                                     <v-select
                                         v-else
@@ -323,6 +327,42 @@
                                     placeholder="Choose Unit..."
                                 ></v-select>
                                 <label for="unit"> Unit </label>
+                            </div>
+                            <div class="form-group has-float-label select-search-group"
+                                v-if="fields.report_type === 'import_monitoring'"
+                            >
+                                <v-select
+                                    v-model="fields.erp_buyers" multiple
+                                    :options="Object.values(attributes.buyers)"
+                                    label="b_shortname"
+                                    :reduce="(b) => b.b_id"
+                                    placeholder="Choose Buyer..."
+                                ></v-select>
+                                <label for="buyer"> Buyer </label>
+                            </div>
+                            <div class="form-group has-float-label select-search-group"
+                                v-if="fields.report_type === 'import_monitoring'"
+                            >
+                                <v-select
+                                    v-model="fields.erp_suppliers" multiple
+                                    :options="Object.values(attributes.suppliers)"
+                                    label="sup_name"
+                                    :reduce="(sup) => sup.sup_id"
+                                    placeholder="Choose Supplier..."
+                                ></v-select>
+                                <label for="supplier"> Supplier </label>
+                            </div>
+                            <div class="form-group has-float-label select-search-group"
+                                v-if="fields.report_type === 'import_monitoring'"
+                            >
+                                <v-select
+                                    v-model="fields.item"
+                                    :options="Object.values(items)"
+                                    label="key"
+                                    :reduce="(item) => item.value"
+                                    placeholder="Choose Item..."
+                                ></v-select>
+                                <label for="item"> Item </label>
                             </div>
                             <div
                                 class="form-group has-float-label select-search-group"
@@ -452,7 +492,7 @@
                                     fields.report_type !== 'ldc' &&
                                     fields.report_type !== 'btb_certificate' &&
                                 fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type != 'fund_position_summary' &&
-                                fields.report_type !== 'consignment_import_monitoring'
+                                fields.report_type !== 'consignment_import_monitoring' && fields.report_type !== 'import_monitoring'
                                 "
                             >
                                 <div class="col">
@@ -823,9 +863,12 @@ export default {
             btb: [],
             dialog:false,
             filter_lc_no: "",
+            items:[{key:'Fabric',value:'FAB'},{key:'Accessories',value:'ACC'},{key:'Fabric & Accessories',value:'FAB & ACC'}],
             fields: {
                 report_type: "import_bill_due_monitoring",
                 file_no: [],
+                erp_suppliers:[],
+                erp_buyers:[],
                 supplier: [],
                 bank: [],
                 unit: [],
@@ -840,6 +883,7 @@ export default {
                 from_month_year: "",
                 to_month_year: "",
                 date_type: "year",
+                item:"",
                 columns: [
                     { sl: 1, name: "file_no" },
                     { sl: 2, name: "import_l_c_number" },
@@ -878,9 +922,10 @@ export default {
             reportWiseColumn: [],
             getType: [
                 {
-                    key: "Budgeting And Forcasting",
+                    key: "Budgeting And Forecasting",
                     value: "budgeting_and_forcasting",
                 },
+                { key: "Import Monitoring", value: "import_monitoring" },
                 {
                     key: "Import Bill Due Monitoring",
                     value: "import_bill_due_monitoring",
@@ -905,6 +950,8 @@ export default {
                 },
 
                 { key: "DAD Transaction", value: "dad_transaction" },
+                { key: "Import VAT Return", value: "import_vat_return" },
+
                 {
                     key: "LCAF",
                     value: "lcaf",
@@ -1348,16 +1395,16 @@ export default {
                         { sl: 7, name: "consignment_value" },
                         { sl: 8, name: "container" },
                         { sl: 9, name: "master_bl" },
-                        { sl: 10, name: "house_bl" },
-                        { sl: 11, name: "fcl" },
-                        { sl: 12, name: "cmb" },
-                        { sl: 13, name: "fdr_vessel_name" },
-                        { sl: 14, name: "package" },
-                        { sl: 15, name: "document_dispatch" },
-                        { sl: 16, name: "eta" },
-                        { sl: 17, name: "outer" },
-                        { sl: 18, name: "vsl_berth" },
-                        { sl: 19, name: "bl_date" },
+                        { sl: 10, name: "bl_date" },
+                        { sl: 11, name: "house_bl" },
+                        { sl: 12, name: "fcl" },
+                        { sl: 13, name: "cmb" },
+                        { sl: 14, name: "fdr_vessel_name" },
+                        { sl: 15, name: "package" },
+                        { sl: 16, name: "document_dispatch" },
+                        { sl: 17, name: "eta" },
+                        { sl: 18, name: "outer" },
+                        { sl: 19, name: "vsl_berth" },
                         { sl: 20, name: "container_unshift_date" },
                         { sl: 21, name: "goods_unshift_date" },
                         { sl: 22, name: "age" },
@@ -1376,16 +1423,16 @@ export default {
                         { sl: 7, name: "consignment_value" },
                         { sl: 8, name: "container" },
                         { sl: 9, name: "master_bl" },
-                        { sl: 10, name: "house_bl" },
-                        { sl: 11, name: "fcl" },
-                        { sl: 12, name: "cmb" },
-                        { sl: 13, name: "fdr_vessel_name" },
-                        { sl: 14, name: "package" },
-                        { sl: 15, name: "document_dispatch" },
-                        { sl: 16, name: "eta" },
-                        { sl: 17, name: "outer" },
-                        { sl: 18, name: "vsl_berth" },
-                        { sl: 19, name: "bl_date" },
+                        { sl: 10, name: "bl_date" },
+                        { sl: 11, name: "house_bl" },
+                        { sl: 12, name: "fcl" },
+                        { sl: 13, name: "cmb" },
+                        { sl: 14, name: "fdr_vessel_name" },
+                        { sl: 15, name: "package" },
+                        { sl: 16, name: "document_dispatch" },
+                        { sl: 17, name: "eta" },
+                        { sl: 18, name: "outer" },
+                        { sl: 19, name: "vsl_berth" },
                         { sl: 20, name: "container_unshift_date" },
                         { sl: 21, name: "goods_unshift_date" },
                         { sl: 22, name: "age" },
@@ -1445,16 +1492,16 @@ export default {
                         { sl: 7, name: "consignment_value" },
                         { sl: 8, name: "container" },
                         { sl: 9, name: "master_bl" },
-                        { sl: 10, name: "house_bl" },
-                        { sl: 11, name: "fcl" },
-                        { sl: 12, name: "cmb" },
-                        { sl: 13, name: "fdr_vessel_name" },
-                        { sl: 14, name: "package" },
-                        { sl: 15, name: "document_dispatch" },
-                        { sl: 16, name: "eta" },
-                        { sl: 17, name: "outer" },
-                        { sl: 18, name: "vsl_berth" },
-                        { sl: 19, name: "bl_date" },
+                        { sl: 10, name: "bl_date" },
+                        { sl: 11, name: "house_bl" },
+                        { sl: 12, name: "fcl" },
+                        { sl: 13, name: "cmb" },
+                        { sl: 14, name: "fdr_vessel_name" },
+                        { sl: 15, name: "package" },
+                        { sl: 16, name: "document_dispatch" },
+                        { sl: 17, name: "eta" },
+                        { sl: 18, name: "outer" },
+                        { sl: 19, name: "vsl_berth" },
                         { sl: 20, name: "container_unshift_date" },
                         { sl: 21, name: "goods_unshift_date" },
                         { sl: 22, name: "age" },
@@ -1472,16 +1519,16 @@ export default {
                         { sl: 7, name: "consignment_value" },
                         { sl: 8, name: "container" },
                         { sl: 9, name: "master_bl" },
-                        { sl: 10, name: "house_bl" },
-                        { sl: 11, name: "fcl" },
-                        { sl: 12, name: "cmb" },
-                        { sl: 13, name: "fdr_vessel_name" },
-                        { sl: 14, name: "package" },
-                        { sl: 15, name: "document_dispatch" },
-                        { sl: 16, name: "eta" },
-                        { sl: 17, name: "outer" },
-                        { sl: 18, name: "vsl_berth" },
-                        { sl: 19, name: "bl_date" },
+                        { sl: 10, name: "bl_date" },
+                        { sl: 11, name: "house_bl" },
+                        { sl: 12, name: "fcl" },
+                        { sl: 13, name: "cmb" },
+                        { sl: 14, name: "fdr_vessel_name" },
+                        { sl: 15, name: "package" },
+                        { sl: 16, name: "document_dispatch" },
+                        { sl: 17, name: "eta" },
+                        { sl: 18, name: "outer" },
+                        { sl: 19, name: "vsl_berth" },
                         { sl: 20, name: "container_unshift_date" },
                         { sl: 21, name: "goods_unshift_date" },
                         { sl: 22, name: "age" },
@@ -1491,6 +1538,48 @@ export default {
                         { sl: 26, name: "delivery_date" },
                     ];
                 }
+            }
+            if(this.fields.report_type ==='import_vat_return')
+            {
+                this.availableColumn = [
+                        { sl: 1, name: "file_no" },
+                        { sl: 2, name: "bl_no" },
+                        { sl: 3, name: "bl_date" },
+                        { sl: 4, name: "buyer" },
+                        { sl: 5, name: "ship_mode" },
+                        { sl: 6, name: "ilc_number" },
+                        { sl: 7, name: "item" },
+                        { sl: 8, name: "fabric_qty" },
+                        { sl: 9, name: "invoice_no" },
+                        { sl: 10, name: "invoice_date" },
+                        { sl: 11, name: "value" },
+                        { sl: 12, name: "supplier_name" },
+                        { sl: 13, name: "company" },
+                        { sl: 14, name: "bank" },
+                        { sl: 15, name: "pkg" },
+                        { sl: 16, name: "assesment_date" },
+                        { sl: 17, name: "ben" },
+                        { sl: 18, name: "bed" },
+                        { sl: 19, name: "hs_code" },
+                    ];
+                this.fields.columns = this.availableColumn;
+            }
+            if(this.fields.report_type ==='import_monitoring')
+            {
+                this.availableColumn = [
+                        { sl: 1, name: "ilc_number" },
+                        { sl: 2, name: "buyer" },
+                        { sl: 3, name: "bank" },
+                        { sl: 4, name: "file_no" },
+                        { sl: 5, name: "supplier_name" },
+                        { sl: 6, name: "item" },
+                        { sl: 7, name: "item" },
+                        { sl: 8, name: "lc_value" },
+                        { sl: 9, name: "fabric_qty" },
+                        { sl: 10, name: "consignment_value" },
+                        { sl: 11, name: "acceptance_value" },
+                    ];
+                this.fields.columns = this.availableColumn;
             }
         },
         setFromDate() {
@@ -1701,7 +1790,7 @@ export default {
         ) {
             this.fields.report_type = this.attributes.input.report_type;
             this.reportChange();
-            if(this.fields.report_type === 'budgeting_and_forcasting'){
+            if(this.fields.report_type === 'budgeting_and_forcasting' || this.fields.report_type === 'import_monitoring'){
                 this.fields.from_month_year = this.attributes.from_month_year;
                 this.fields.to_month_year = this.attributes.to_month_year;
                 this.filter();

@@ -57,6 +57,17 @@
                                         </div>
                                     </div>
                                 </div>
+                                <!-- <div class="col-md-3 pt-4">
+                                    <div class="form-group has-float-label has-required select-search-group capitalize">
+                                        <v-select
+                                            v-model="search_params.exfactory_type"
+                                            :options="exfactory_type"
+                                            label="value"
+                                            placeholder="Choose type...">
+                                        </v-select>
+                                        <label for="report_type">Ex-factory Type </label>
+                                    </div>
+                                </div> -->
                                 <div class="col-md-12 pt-4">
                                     <div class="form-group has-required has-float-label select-search-group">
                                         <v-select
@@ -436,7 +447,7 @@
                                             <td class="text-center">{{item.article}}</td>
                                             <td class="text-center">{{item.cnt_name}}</td>
                                             <td class="text-center">{{item.season_code }}</td>
-                                            <td class="text-center"></td>
+                                            <td class="text-center">{{ item.rfid_requirement }}</td>
                                             <td class="text-center">{{item.lc_contract_no}}</td>
                                             <td class="text-center">{{item.file_no}}</td>
                                             <td class="text-center">{{item.ship_mode }}</td>
@@ -527,6 +538,10 @@ export default {
                 {'key':5,'value':'D8 with pack and hold'},
                 {'key':6,'value':'Carton Info Not OK'},
             ],
+            exfactory_type: [
+                {'key':1,'value':'PO'},
+                {'key':2,'value':'Order'},
+            ],
             tableData:[],
             showAttributes: {
                 unit: { show: false },
@@ -545,6 +560,7 @@ export default {
                 from_date: "",
                 to_date: "",
                 report_type: 2,
+                exfactory_type: 'PO',
                 reason: ''
             },
             po_id:[],

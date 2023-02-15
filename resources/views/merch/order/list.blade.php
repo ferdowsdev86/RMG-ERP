@@ -282,7 +282,7 @@ $(document).on('click', '#itemBtn', function(event) {
       $("#app-loader").hide();
       return false;
     }
-    if(parseFloat(orderQty) > parseFloat(resQty)){
+    if(($('#buyer-id').val()!= '140') && parseFloat(orderQty) > parseFloat(resQty)){
       $("#order_qty").notify('Reservation balance '+resQty+' is less than order quantity', 'error');
       $("#app-loader").hide();
       return false;

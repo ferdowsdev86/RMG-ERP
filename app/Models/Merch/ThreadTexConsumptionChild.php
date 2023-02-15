@@ -24,4 +24,5 @@ class ThreadTexConsumptionChild extends Model
     {
         return (int)$this->brand_id;
     }
+
 }

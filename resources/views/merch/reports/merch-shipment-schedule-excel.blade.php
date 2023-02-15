@@ -89,7 +89,7 @@
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->article }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->cnt_name }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->season_code }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;"></td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->rfid_requirement }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->lc_contract_no }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->file_no }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->ship_mode }}</td>

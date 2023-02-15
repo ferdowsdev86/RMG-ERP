@@ -19,6 +19,7 @@ class OrderCostingController extends Controller
 
     public function __construct(OrderService $orderService)
     {
+        ini_set("zlib.output_compression", 1);
         $this->orderService = $orderService;
     }
     public function show(Request $request, $id)

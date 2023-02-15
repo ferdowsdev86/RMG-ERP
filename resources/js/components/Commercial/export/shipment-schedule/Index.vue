@@ -259,6 +259,7 @@
                                                     v-model="inputField.po_all_check" @change='poAllCheck()'>
                                             </th>
                                             <th class="capitalize cursor-pointer text-center">Unit</th>
+                                            <th class="capitalize cursor-pointer text-center">Buyer Contract</th>
                                             <th class="capitalize cursor-pointer text-center">Style</th>
                                             <th class="capitalize cursor-pointer text-center">Order&nbsp;No</th>
                                             <th class="capitalize cursor-pointer text-center">Buyer</th>
@@ -314,6 +315,7 @@
                                                     :value="item.po_id" @change='individualCheck()'>
                                             </td>
                                             <td class="text-left">{{ item.unit }}</td>
+                                            <td class="text-left">{{ item.buyer_contract }}</td>
                                             <td class="text-left">{{ item.style }}</td>
                                             <td class="text-left">{{ item.order_no }}</td>
                                             <td class="text-center">{{ item.buyer }}</td>

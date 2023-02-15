@@ -141,6 +141,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('orders', 'OrderController');
     Route::get('orders/unlock-order/{order_id}', 'OrderController@unlockOrder');
     Route::get('orders/costingView/{id}/{view_type}', 'OrderController@costingView');
+    Route::get('orders/bom-generate/{id}/{view_type}', 'OrderController@bomView');
     Route::post('orders/sizeGroupAdd', 'OrderController@sizeGroupAdd');
     Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
     Route::post('/orders-list-data', 'OrderController@list');

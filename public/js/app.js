@@ -121590,7 +121590,7 @@ var render = function render() {
       attrs: {
         href: "#"
       }
-    }, [_vm._v("\n                                                " + _vm._s(po.total_packing_qty) + "\n                                            ")])]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(po.po_qty - (po.total_packing_qty + po.previous_packing_qty)) + "\n                                        ")]), _vm._v(" "), po.lock_status == "1" ? _c("td", {
+    }, [_vm._v("\n                                                " + _vm._s(po.total_packing_qty) + "\n                                            ")])]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(po.total_packing_qty + po.previous_packing_qty - po.po_qty) + "\n                                        ")]), _vm._v(" "), po.lock_status == "1" ? _c("td", {
       staticClass: "text-center",
       attrs: {
         "data-toggle": "tooltip",
@@ -123025,7 +123025,7 @@ var render = function render() {
       attrs: {
         href: "#"
       }
-    }, [_vm._v("\n                                                " + _vm._s(po.total_packing_qty) + "\n                                            ")])]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(po.po_qty - po.total_packing_qty - po.pre_packing_qty) + "\n                                        ")])]);
+    }, [_vm._v("\n                                                " + _vm._s(po.total_packing_qty) + "\n                                            ")])]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(po.total_packing_qty + po.pre_packing_qty - po.po_qty) + "\n                                        ")])]);
   })], 2)])])])])]), _vm._v(" "), Object.keys(_vm.inputField.final_size_qty_and_carton_info).length != 0 ? _c("div", {
     staticClass: "row m-0"
   }, [_c("div", {

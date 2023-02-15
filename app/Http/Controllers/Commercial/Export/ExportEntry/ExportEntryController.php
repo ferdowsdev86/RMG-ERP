@@ -73,11 +73,17 @@ class ExportEntryController extends Controller
         $warehouse_addresses = !$warehouse_addresses->isEmpty() ? collect($warehouse_addresses)->groupBy('country_id')->all() : collect([]);
         $shipping_documents = DB::table('mbmcomm.cm_shipping_documents')->select('id', 'documents_address', 'country_id')->orderBy('country_id', 'asc')->get();
         $shipping_documents = !$shipping_documents->isEmpty() ? collect($shipping_documents)->groupBy('country_id')->all() : collect([]);
+
+        $delivery_address = DB::table('mbmcomm.cm_export_delivery_address')->select('id', 'country_id','port_id','delivery_address')->orderBy('country_id', 'asc')->orderBy('port_id','asc')->get();
+        $delivery_address = !$delivery_address->isEmpty() ? collect($delivery_address)->groupBy('port_id')->all() : collect([]);
         $data['countries'] = collect(DB::table('mr_country')
                 ->select('cnt_id', 'cnt_name')
                 ->orderBy('cnt_id', 'asc')
-                ->get())->map(function ($q) use ($ports, $country_dccodes,$warehouse_addresses,$shipping_documents) {
-            $q->ports = isset($ports[$q->cnt_id]) ? collect($ports[$q->cnt_id])->all() : [];
+                ->get())->map(function ($q) use ($ports, $country_dccodes,$warehouse_addresses,$shipping_documents,$delivery_address) {
+            $q->ports = isset($ports[$q->cnt_id]) ? collect($ports[$q->cnt_id])->map(function($p) use ($delivery_address){
+                $p->delivery_addresses =  isset($delivery_address[$p->id]) ? collect($delivery_address[$p->id])->all() : [];
+                return $p;
+            })->all() : [];
             $q->country_dccodes = isset($country_dccodes[$q->cnt_id]) ? collect($country_dccodes[$q->cnt_id])->all() : [];
             $q->warehouse_addresses = isset($warehouse_addresses[$q->cnt_id]) ? collect($warehouse_addresses[$q->cnt_id])->all() : [];
             $q->shipping_documents = isset($shipping_documents[$q->cnt_id]) ? collect($shipping_documents[$q->cnt_id])->all() : [];
@@ -103,7 +109,7 @@ class ExportEntryController extends Controller
                 $collection = collect($request->all())->only([
                     "invoice_no", "invoice_date", "exp_no", "exp_date", "ship_mode_id", "port_of_loading", "inco_term_id", "country_id",
                     "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount",
-                    "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address", "country_dccode_id",
+                    "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address_id", "country_dccode_id",
                     "warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge","elc_no","elc_date"
                 ])->merge([
                     'cm_sales_contract_id' => $request->elc_id,
@@ -518,7 +524,7 @@ class ExportEntryController extends Controller
                 $collection = collect($request->all())->only([
                    "invoice_date", "exp_no", "exp_date", "ship_mode_id", "inco_term_id", "country_id", "port_of_loading",
                     "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount",
-                    "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address",
+                    "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address_id",
                     "country_dccode_id","warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge","elc_no","elc_date"
                 ])->merge([
                     'buyer_address_id' => $buyer_address ? $buyer_address->id : '',

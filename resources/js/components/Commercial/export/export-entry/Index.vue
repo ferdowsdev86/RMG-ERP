@@ -68,27 +68,6 @@
                                                         "><i class="ace-icon fa fa-pencil bigger-120"></i>
                                                         <span class="text-black">Edit</span>
                                                     </a>
-                                                    <a type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="viewItem(item)"><i
-                                                            class="text-success fa fa-file-text bigger-120"></i>
-                                                        <span class="text-black">View</span>
-                                                    </a>
-                                                    <a v-if="parseInt(item.b_id) === 51" type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="viewWeightListReport(item)"><i
-                                                            class="text-info fa fa-file-text bigger-120"></i>
-                                                        <span class="text-black">Weight List Report</span>
-                                                    </a>
-                                                    <a type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="
-                                                            showUploadFileModal(
-                                                                item
-                                                            )
-                                                        "><i class="text-warning fa fa-upload bigger-120"></i>
-                                                        <span class="text-black">Upload File</span>
-                                                    </a>
                                                     <a v-if="
                                                             parseInt(
                                                                 item.status
@@ -105,95 +84,35 @@
                                                         "><i class="text-red fa fa-lock bigger-120"></i>
                                                         <span class="text-black">Lock</span>
                                                     </a>
-                                                    <!-- <a  v-if="item.b_id=='51'" type="button"
+                                                    <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="
-                                                            viewAZOFreeCertificate(
-                                                                item
-                                                            )
-                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
-                                                        <span class="text-black">AZO FREE CERTIFICATE</span>
+                                                        @click="viewItem(item)"><i
+                                                            class="text-success fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">View</span>
                                                     </a>
-                                                    <a v-if="item.b_id=='51'" type="button"
+                                                    <a v-if="parseInt(item.b_id) === 51" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="
-                                                            viewBeneficiarysStatement(
-                                                                item
-                                                            )
-                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
-                                                        <span class="text-black">BENEFICIARY'S STATEMENT</span>
+                                                        @click="viewWeightListReport(item)"><i
+                                                            class="text-info fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">Weight List Report</span>
                                                     </a>
-                                                    <a v-if="item.b_id=='51'" type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="
-                                                            viewBeneficiarysCertificateOne(
-                                                                item
-                                                            )
-                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
-                                                        <span class="text-black">BENEFICIARY'S CERTIFICATE ONE</span>
-                                                    </a>
-                                                    <a  v-if="item.b_id=='51'" type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="
-                                                            viewBeneficiarysCertificateTwo(
-                                                                item
-                                                            )
-                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
-                                                        <span class="text-black">BENEFICIARY'S CERTIFICATE TWO</span>
-                                                    </a>
-                                                    <a v-if="item.b_id=='51'" type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="
-                                                            viewBeneficiarysCertificateThree(
-                                                                item
-                                                            )
-                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
-                                                        <span class="text-black">BENEFICIARY'S CERTIFICATE THREE</span>
-                                                    </a>
-                                                    <a v-if="item.b_id=='51'" type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="
-                                                            viewProducerCertificate(
-                                                                item
-                                                            )
-                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
-                                                        <span class="text-black">PRODUCER CERTIFICATE</span>
-                                                    </a>
-                                                    <a v-if="item.b_id=='51'" type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="
-                                                            viewLodingAdvice(
-                                                                item
-                                                            )
-                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
-                                                        <span class="text-black">LODING ADVICE</span>
-                                                    </a>
-                                                    <a v-if="item.b_id=='51'" type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="
-                                                            viewAntiMoldBagsStatement(
-                                                                item
-                                                            )
-                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
-                                                        <span class="text-black">ANTI MOLD BAGS STATEMENT</span>
-                                                    </a>
-                                                    <a v-if="item.b_id=='51'" type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="
-                                                            viewStatementOfAcceptance(
-                                                                item
-                                                            )
-                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
-                                                        <span class="text-black">STATEMENT OF ACCEPTANCE</span>
-                                                    </a> -->
                                                     <a v-if="item.b_id=='51'" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             ovsAllReport(
-                                                                item
+                                                                item.id
                                                             )
                                                         "><i class="text-warning fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">OVS ALL REPORT</span>
+                                                    </a>
+                                                    <a type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            showUploadFileModal(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-upload bigger-120"></i>
+                                                        <span class="text-black">Upload File</span>
                                                     </a>
                                                     <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -437,7 +356,7 @@
                                                                             ? 'background: #e9ecef;cursor:pointer;'
                                                                             : ''
                                                                     " @click="lcDataModal = (modalType === 'Add' && lc_list.length) ? true : false" v-model="fields.elc_no"
-                                                                     autocomplete="off" readonly />
+                                                                     autocomplete="off" :readonly="parseInt(fields.buyer_id) === 51 ? false : true" />
                                                                 <label for="elc_no">ELC/Contract
                                                                     No.</label>
                                                                 <small v-if="
@@ -450,10 +369,10 @@
                                                         </div>
                                                         <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
                                                             <div class="form-group has-float-label">
-                                                                <input type="text" id="elc_date" class="form-control"
+                                                                <input :type="parseInt(fields.buyer_id) === 51 ? 'date' : 'text'" id="elc_date" class="form-control"
                                                                     v-model="
                                                                         fields.elc_date
-                                                                    " autocomplete="off" readonly />
+                                                                    " autocomplete="off"  :readonly="parseInt(fields.buyer_id) === 51 ? false : true" />
                                                                 <label for="elc_date">Elc/Contract
                                                                     Date</label>
                                                                 <small v-if="
@@ -2047,7 +1966,7 @@
         <ViewModal v-if="viewModal" :item="viewData"
         @hideModal="viewModal = false" />
 
-        <ViewWeightReportModal v-if="viewWeightReportModal" :item="weightReportData" @hideModal="viewWeightReportModal = false" />
+        <ViewWeightReportModal v-if="viewWeightReportModal" :item="weightReportData" @hideModal="viewWeightReportModal = false" @showAllReport="ovsReportShow" />
 
         <azoFreeCertificate v-if="azoFreeCertificateModal"
         :item="azoFreeCertificateData"
@@ -2233,7 +2152,7 @@ export default {
                     class: "font12",
                 },
                 {
-                    text: "ELC No.",
+                    text: "ELC/Contract No.",
                     value: "elc_no",
                     align: "left",
                     // width: "15%",
@@ -2242,7 +2161,7 @@ export default {
                     class: "font12",
                 },
                 {
-                    text: "ELC Date",
+                    text: "ELC/Contract Date",
                     value: "elc_date",
                     align: "center",
                     // width: "15%",
@@ -2262,6 +2181,16 @@ export default {
                 {
                     text: "Buyer",
                     value: "b_name",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    // class:"hidden-print"
+                    class: "font12",
+                },
+                {
+                    text: "Country",
+                    value: "cnt_name",
                     align: "center",
                     // width: "10%",
                     filterable: true,
@@ -2326,7 +2255,8 @@ export default {
             warehouse_addresses:[],
             po_size_group:{},
             po_index:"",
-            packing_data:{}
+            packing_data:{},
+            contacts:[]
         };
     },
     props: ["attributes"],
@@ -2530,17 +2460,20 @@ export default {
             this.ovsAllReportData = {};
             try {
                 axios
-                .get("/commercial/export/export-entry/loding-advice/" + item.id)
+                .get("/commercial/export/export-entry/loding-advice/" + item)
                     .then((response) => {
                         this.ovsAllReportData = response.data;
                         this.ovsAllReportModal = true;
-
+                        this.viewWeightReportModal = false;
                     });
             } catch (e) {
                 console.log(e);
             }
         },
-
+        ovsReportShow(id)
+        {
+            this.ovsAllReport(id);
+        },
         addItem() {
             this.files = [];
             this.lc_list = [];
@@ -2856,6 +2789,7 @@ export default {
             this.shipping_documents = [];
             this.checkedPO = [];
             this.parties = [];
+            this.contacts = [];
             this.checkedLC = data.cm_sales_contract_id;
             this.fields = {
                 id: data.id,
@@ -2902,6 +2836,21 @@ export default {
             this.setLoadingPorts();
             this.fields.port_of_loading = data.port_of_loading;
 
+            axios
+                .get(
+                    `/commercial/export/export-entry/notify-party-list/${this.fields.country_id}/${this.fields.buyer_id}`
+                )
+                .then((response) => {
+                    if (response.data.status === true) {
+                        this.parties = response.data.value;
+                        this.getNotifyPartyContacts();
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
+
             try {
                 axios
                     .get("/commercial/export/export-entry/edit/" + data.id)
@@ -2918,6 +2867,8 @@ export default {
             } catch (e) {
                 console.log(e);
             }
+
+
 
             if (
                 this.countries.filter(
@@ -2968,20 +2919,7 @@ export default {
                 })[0].warehouse_addresses;
             }
 
-            axios
-                .get(
-                    `/commercial/export/export-entry/notify-party-list/${this.fields.country_id}/${this.fields.buyer_id}`
-                )
-                .then((response) => {
-                    if (response.data.status === true) {
-                        this.parties = response.data.value;
-                        this.getNotifyPartyContacts();
-                    }
-                })
-                .catch((error) => {
-                    console.log(error);
-                    this.errors = true;
-                });
+
             this.fields.item = data.item;
             this.fields.fabric_description = data.fabric_description;
             this.fields.garment_description = data.garment_description;
@@ -3000,6 +2938,7 @@ export default {
                 .then((res) => {
                     if (res.data.status === true) {
                         var k = this.editIndex;
+                        this.filteredData[k].invoice_date = res.data.value.invoice_date;
                         this.filteredData[k].exp_no = res.data.value.exp_no;
                         this.filteredData[k].exp_date = res.data.value.exp_date;
                         this.filteredData[k].elc_no = res.data.value.elc_no;
@@ -3426,7 +3365,7 @@ export default {
         },
         getNotifyPartyContacts() {
             if (this.parties.length > 0) {
-                console.log(this.fields.notify_party_id, this.parties);
+                this.contacts = [];
                 if (
                     this.parties.filter(
                         (party) =>

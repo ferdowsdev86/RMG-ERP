@@ -17,8 +17,6 @@
                             <div class="panel-body">
                                 <div class="row" id="printOvsAllReport">
                                     <div class="col">
-                                        <div class="row"></div>
-
                                         <div class="row fixed-a4-height" style="page-break-after: always;">
                                             <div class="col">
                                                 <h3 class="text-center"><b>{{item.hr_unit_name }}</b></h3>
@@ -40,8 +38,8 @@
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td><b>L/C NO. {{item.lc_contract_no}}</b></td>
-                                                            <td><b>DATE: {{item.contract_issue_date}}</b></td>
+                                                            <td><b>L/C NO. {{item.elc_no}}</b></td>
+                                                            <td><b>DATE: {{item.elc_date}}</b></td>
                                                         </tr>
                                                         <tr>
                                                             <td><b>QTY</b></td>
@@ -91,8 +89,8 @@
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td><b>L/C NO. {{item.lc_contract_no}}</b></td>
-                                                            <td><b>DATE: {{item.contract_issue_date}}</b></td>
+                                                            <td><b>L/C NO. {{item.elc_no}}</b></td>
+                                                            <td><b>DATE: {{item.elc_date}}</b></td>
                                                         </tr>
 
                                                         <tr v-for="(po,i) in item.po_list" :key="i">
@@ -117,7 +115,7 @@
                                                     <b>
                                                         THIS IS TO CERTIFY THAT REX REG. NO. {{item.decleration_data.rex_no}} DATED {{item.decleration_data.rex_date}} FOR THE ITEM OF
                                                         {{Object.values(item.po_garment_description).toString()}}, CAT-{{item.cat_no.toString()}} HAS BEEN ISSUED BY THE COMPETENT AUTHORITY IN BANGLADESH AND IT COMPLYES WITH THE ORIGIN
-                                                        REQUIREMENTS SPECIFIED FORTHOSE GOODS IN THE GSP CERTIFICATE FOR GOODS EXPORTED TO ITALY
+                                                        REQUIREMENTS SPECIFIED FOR THOSE GOODS IN THE GSP CERTIFICATE FOR GOODS EXPORTED TO ITALY
                                                     </b>
                                                 </p>
                                                 <br />
@@ -145,8 +143,8 @@
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td><b>L/C NO. {{item.lc_contract_no}}</b></td>
-                                                            <td><b>DATE: {{item.contract_issue_date}}</b></td>
+                                                            <td><b>L/C NO. {{item.elc_no}}</b></td>
+                                                            <td><b>DATE: {{item.elc_date}}</b></td>
                                                         </tr>
                                                         <tr v-for="(po,i) in item.po_list" :key="i">
                                                             <td v-if="(i==0)"><b>STLYE NO.</b></td>
@@ -168,7 +166,7 @@
                                                 <br />
                                                 <p style="text-transform: uppercase;">
                                                     <b style="text-transform: uppercase;">
-                                                        WE ARE CONFIRMING THAT THE FOLLOWING SHIPPING DOCUMENTS HAVE BEEN SUBMIITED TO OVS {{item.destination}} SOURCING LTD. {{item.supplier_info}}.
+                                                        WE ARE CONFIRMING THAT THE FOLLOWING SHIPPING DOCUMENTS HAVE BEEN SUBMIITED TO OVS HONG KONG SOURCING LTD. {{item.supplier_info}}.
                                                     </b>
                                                 </p>
                                                 <br />
@@ -209,8 +207,8 @@
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td><b>L/C NO. {{item.lc_contract_no}}</b></td>
-                                                            <td><b>DATE: {{item.contract_issue_date}}</b></td>
+                                                            <td><b>L/C NO. {{item.elc_no}}</b></td>
+                                                            <td><b>DATE: {{item.elc_date}}</b></td>
                                                         </tr>
                                                         <tr v-for="(po,i) in item.po_list" :key="i">
                                                             <td v-if="(i==0)"><b>STLYE NO.</b></td>
@@ -254,8 +252,8 @@
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td><b>L/C NO. {{item.lc_contract_no}}</b></td>
-                                                            <td><b>DATE: {{item.contract_issue_date}}</b></td>
+                                                            <td><b>L/C NO. {{item.elc_no}}</b></td>
+                                                            <td><b>DATE: {{item.elc_date}}</b></td>
                                                         </tr>
                                                         <tr v-for="(po,i) in item.po_list" :key="i">
                                                             <td v-if="(i==0)"><b>STLYE NO.</b></td>
@@ -273,7 +271,7 @@
                                                 <p style="text-transform: uppercase;">
                                                     <b style="text-transform: uppercase;">
                                                         WE DECLARE THAT WE HAVE PRODUCED IN BANGLADESH THE ABOVE MENTIONED ITEM MARKED IN REX REG. NO.{{item.decleration_data.rex_no}} DATED {{item.decleration_data.rex_date}} USING THE FABRIC
-                                                        PRODUCED IN BANGLADESH AT FACTORY {{item.supplier_info}} AFORESAID EXPORT L/C NO. {{item.lc_contract_no}}. DATE: {{item.invoice_date}}
+                                                        PRODUCED IN BANGLADESH AT FACTORY {{item.supplier_info}} AFORESAID EXPORT L/C NO. {{item.elc_no}}. DATE: {{item.elc_date}}
                                                     </b>
                                                 </p>
                                             </div>
@@ -297,7 +295,7 @@
                                                         </tr>
                                                         <tr>
                                                             <td><b>L/C NO.</b></td>
-                                                            <td>:&nbsp;&nbsp;<b>{{item.lc_contract_no}}</b></td>
+                                                            <td>:&nbsp;&nbsp;<b>{{item.elc_no}}</b></td>
                                                         </tr>
                                                         <tr v-for="(po,i) in item.po_list" :key="i">
                                                             <td v-if="(i==0)"><b> STLYE NO.</b></td>
@@ -466,7 +464,7 @@
                                                 <p class="text-center"><b>For textile, apparel, accessories and footwear</b></p>
                                                 <br />
                                                 <p>
-                                                    We would like to hereby confirm that our products named as L/C No - <b>{{item.lc_contract_no}}</b> DT: <b>{{dateFormat2(item.contract_issue_date)}}</b> and INVOLCE No.
+                                                    We would like to hereby confirm that our products named as L/C No - <b>{{item.elc_no}}</b> DT: <b>{{dateFormat2(item.elc_date)}}</b> and INVOLCE No.
                                                     <b>{{item.invoice_no}}</b> in all their elements have been produced in compliance with the restrictions our <b>"CHEMICAL SAFETY REQUIREDMENTS"</b>
                                                 </p>
                                                 <br />
@@ -489,7 +487,9 @@
                                             </div>
                                         </div>
 
-                                        <div class="row fixed-a4-height">
+                          
+
+                                        <div class="row fixed-a4-height" style="page-break-after: always;">
                                             <div class="col">
                                                 <h3 class="text-center"><b>{{item.hr_unit_name }}</b></h3>
                                                 <p class="text-center"><b>{{item.hr_unit_address}}</b></p>
@@ -513,7 +513,7 @@
                                                 <br />
                                                 <p>
                                                     <b>
-                                                        WE'D LIKE TO HEREBY DECLARE THAT WE ARE NOT ADDING ANY ANTI-MOLD BAGS (DIMETHYL-FUMARATE,SILICA GEL OR OTHER SIMILAR SUBSTANCES) TO THE GOODS WE ARE PRODUCING AND SHIPPING TO OVIESSE
+                                                        WE'D LIKE TO HEREBY DECLARE THAT WE ARE NOT ADDING ANY ANTI-MOLD BAGS (DIMETHYL-FUMARATE,SILICA GEL OR OTHER SIMILAR SUBSTANCES) TO THE GOODS WE ARE PRODUCING AND SHIPPING TO OVS
                                                         SPA AND/OR UPIM
                                                     </b>
                                                 </p>
@@ -526,7 +526,126 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="row fixed-a4-height hidden-print">
+
+                                        <div class="row" >
+                                            <div class="col">
+                                                <div
+                                                    
+                                                >
+                                                    <img
+                                                        class=""
+                                                        :src="image_src+item.hr_unit_logo"
+                                                        alt="Image Not Found"
+                                                        style="max-height: 90px"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row fixed-a4-height">
+                                            <div class="col">
+                                            <h4 class="text-center" style="text-decoration: underline;"><b>Declaration about organic cotton content</b></h4>
+                                           <br>
+                                           <br>
+                                                <table class="table table-borderless subject">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td colspan="2" style="font-size: 14px !important;">We, Cutting Edge Industries Ltd. 1612, Dakhin Salna, Salna Bazar, Gazipur Sadar, Gazipur‐ 1702, Bangladesh.</td>
+                                                           
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="2" style="font-size: 14px !important;">
+                                                                Declare under our sole responsibility that the product: 
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="2" style="font-size: 14px !important;">Product description:&nbsp;{{Object.values(item.po_garment_description).toString()}}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="2" style="font-size: 14px !important;">Fabrication:&nbsp;{{item.po_fabric_description.toString()}}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="2" style="font-size: 14px !important;">L/C No:&nbsp;{{item.elc_no}}&nbsp;&nbsp;&nbsp;Date:&nbsp;{{item.elc_date}}</td>
+                                                            
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="2" style="font-size: 14px !important;">Inv No:&nbsp;{{item.invoice_no}}&nbsp;&nbsp;&nbsp;Date:&nbsp;{{item.invoice_date}}</td>
+                                                        </tr>
+                                                        <tr v-for="(po,i) in item.po_list" :key="i">
+                                                            <td v-if="(i==0)" colspan="2" style="font-size: 14px !important;">Style No:&nbsp;{{po}}</td>
+                                                            <td v-else></td>
+                                                           
+                                                        </tr>
+                                                        
+                                                        <tr>
+                                                            <td colspan="2" style="font-size: 14px !important;">Quantity:&nbsp;{{ item.packing_carton }} Ctns,&nbsp;&nbsp;{{item.total_invoice_qty}}&nbsp;PCS</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>  
+
+                                                <br />
+                                                <p style="font-size: 14px !important;">Which this declaration relates to, is made with a 100% of organic content.</p>
+                                                <br />
+                                                <p style="font-size: 14px !important;">This declaration is made on the basis of the transaction certificates collected from our yarn/fabric supplier.</p>
+                                                <br />
+                                                <p style="font-size: 14px !important;">Place and date of issue:&nbsp;{{ item.hr_unit_name }}</p>
+                                               
+                                                <p style="font-size: 14px !important;">Date:&nbsp;{{currentDate()}}</p>
+                                               
+                                                <img :src="image_src+'/assets/commercial/images/signature/ovs-s.jpeg'" width="280" height="90" alt="No Image" />
+                                                <p style="text-decoration: overline; padding-top: 5px !important; width: 200px !important;">Signed by or for the manufacturer</p>
+
+                                            </div>
+                                          
+                                        </div>
+
+                                        <div class="content-footer-part">
+                                            <div
+                                                class="row bb-2"
+                                                style="font-style: italic"
+                                            >
+                                                <p>
+                                                    {{ item.hr_unit_name }}
+                                                </p>
+                                            </div>
+                                            <div
+                                                class="row footer-address-section"
+                                            >
+                                                <div class="col br-2">
+                                                    <p>
+                                                        Factory:{{
+                                                            item.hr_unit_address
+                                                        }}
+                                                    </p>
+                                                    <p>
+                                                        {{
+                                                            item.hr_unit_telephone
+                                                        }}
+                                                    </p>
+                                                    <p>
+                                                        Email:mbmcomm@mbmdhaka.com
+                                                    </p>
+                                                </div>
+                                                <div class="col">
+                                                    <p>
+                                                        Corporate Office: Plot:
+                                                        # 1358, Road # 50
+                                                        (old),9 (new)
+                                                    </p>
+                                                    <p>
+                                                        Avenue # 11, Mirpur
+                                                        DOHS,Dhaka, PABX:
+                                                        +8809611 411 411
+                                                    </p>
+                                                    <p>
+                                                        Email:info@mbmdhaka.com
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+<br>
+<br>
+                                        <div class="row fixed-a4-height hidden-print mt-5">
                                             <div class="col-12">
                                                 <table class="table table-striped table-bordered table-head download-table table-sm">
                                                     <thead>
@@ -620,6 +739,9 @@
 <script>
     export default {
         name: "ovsAllReport",
+        mounted() {
+        this.image_src = window.location.origin + this.item.unit.hr_unit_logo;
+       },
         data() {
             return {
                 image_src: "",
@@ -760,5 +882,18 @@
     }
     .download-table th {
         color: white !important;
+    }
+    .custom-table {
+    margin:0 !important;
+    color: black !important;
+}
+    .custom-table{
+        border: 0px !important;
+    }
+    .custom-table th, .custom-table td{
+        border: 1px solid black;
+    }
+    .c-table td{
+        white-space:nowrap;
     }
 </style>

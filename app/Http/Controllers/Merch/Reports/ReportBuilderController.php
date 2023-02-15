@@ -1481,9 +1481,22 @@ class ReportBuilderController extends Controller
         // $oracleOrders = collect($oracleOrderList)->whereNotNull('erp_id')->pluck('order_no')->all();
         $erpOrderList = collect(DB::table('mr_purchase_order as a')
                 ->select(
+                    'a.inco_term as inco_term',
+                    'a.rfid_requirement', 
+                    'a.ship_mode as ship_mode',
+                    'a.vendor_code as vendor_code',
+                    'a.season_code as season_code',
+                    'a.country_address',
+                    'a.comments',
+                    'b.order_year as year',
+                    'a.carton_size',
+                    'a.carton_qty',
+                    'b.order_id',
+                    'a.request_status',
                     'e.hr_unit_short_name as unit',
                     'b.order_code as order_no',
-                    'd.b_name as buyer', 'b.mr_buyer_b_id as b_id',
+                    'd.b_name as buyer', 
+                    'b.mr_buyer_b_id as b_id',
                     'c.stl_no as buyer_style',
                     'a.po_no',
                     'cnt.cnt_name as country',
@@ -1493,14 +1506,27 @@ class ReportBuilderController extends Controller
                     'a.po_qty as color_qty',
                     'a.po_ex_fty as final_inspection_date',
                     DB::raw('DATE_ADD(a.po_ex_fty, INTERVAL 1 DAY) as tod'),
+                    DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
+                    DB::raw('(CASE 
+                    WHEN a.selling_fob < "0" THEN a.country_fob 
+                    ELSE a.selling_fob 
+                    END) as unit_price_po'),
+                    DB::raw('(CASE 
+                    WHEN d.b_id = "68" THEN a.others 
+                    ELSE "" 
+                    END) as dc_code_plant'),
                     // 'b.order_delivery_date as final_inspection_date',
                     // DB::raw('DATE_ADD(b.order_delivery_date, INTERVAL 1 DAY) as tod'),
                     'a.po_ex_fty',
+                    'a.carton_qty',
+                    'a.carton_size',
                     'a.mr_order_entry_order_id as order_id',
+                    'b.order_delivery_date as order_delivery_date',
                     'a.po_id',
                     'g.cm',
                     'g.buyer_fob as fob',
                     'c.stl_smv as smv',
+                    'a.created_by as created_by',
                     'wsh.unit_price as wsh', 'c.stl_id',
                     DB::raw("IFNULL(wsh.unit_price,'N/A') as wash"),
                     // DB::raw('null as wsh'),
@@ -1519,7 +1545,7 @@ class ReportBuilderController extends Controller
             WHEN b.order_month = "12" THEN "Dec"
             ELSE 0
             END) AS month'),
-                    DB::raw('substring(b.order_year,3,2) as year')
+                    // DB::raw('substring(b.order_year,3,2) as year')
                 )
                 ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
                 ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
@@ -1529,6 +1555,7 @@ class ReportBuilderController extends Controller
                 ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
                 ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
                 ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
+                ->leftJoin('users as u', 'a.sent_by', '=', 'u.id')
                 ->leftJoin('mr_order_operation_n_cost as wsh', function ($join) {
                     $join->on('b.order_id', '=', 'wsh.mr_order_entry_order_id')
                         ->where('wsh.mr_operation_opr_id', 9)
@@ -1558,8 +1585,65 @@ class ReportBuilderController extends Controller
                 ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
                     $q->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
                 })
+                //  ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
+                //     $q->whereBetween('b.order_delivery_date', [$from_date, $to_date]);
+                // })
                 ->orderByDesc('a.po_ex_fty')
                 ->get());
+
+
+                $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+                   ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+                   ->orderBy('a.amend_no', 'desc')
+                   ->get();
+                $sales_contact_amend = collect($sales_contact_amend)
+                   ->groupBy('cm_sales_contract_id', true)
+                   ->map(function($q){
+                       return $q->pluck('id')->first();
+                   });
+           
+                $file_info = DB::table('cm_file')->get()->pluck('file_no','id');
+           
+                 $sales_contact_info = DB::table('cm_sales_contract_order as a')
+                   ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
+                   ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
+                   ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+                   ->get();
+                $sales_contact_info = collect($sales_contact_info)
+                   ->groupBy('mr_order_entry_order_id', true)
+                   ->map(function($q) use($file_info){
+                       $p = $q->first();
+                       $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
+                       return $p;
+                   });	
+    
+                $users = DB::table('users')->pluck('name', 'id');
+    
+                $getBom = DB::table('mr_order_bom_costing_booking as mro')
+                    ->select('mro.order_id', 'ar.art_name','mrs.sup_name','mrc.cnt_name')
+                    ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
+                    ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
+                    ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
+                    ->where('mr_material_category_mcat_id',1)
+                    ->orderBy('mro.order_id', 'asc')
+                    ->distinct('mro.order_id')
+                    ->get();
+                $getBom = collect($getBom)->groupBy('order_id', true)->map(function($q){
+                    return $q->first();
+                });
+                $erpOrderList = collect($erpOrderList)->map(function ($q, $key)use($sales_contact_info, $getBom, $users) {
+
+                    $order_bom_costing_booking = $getBom[$q->order_id]??[];
+                    $q->article = $order_bom_costing_booking->art_name??'';
+                    $q->sup_name = $order_bom_costing_booking->sup_name??'';
+                    $q->cnt_name = $order_bom_costing_booking->cnt_name??'';
+                    $q->comments = $q->comments != null?$q->comments:'Price OK';
+                    $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
+                    $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
+                    $q->created_by = $users[$q->created_by]??'';
+                    return $q;
+                });
+
 
         $orderListData = $erpOrderList->merge($oracleOrderList)->map(function ($q) use ($wash_types, $input) {
             $q->wash_type = '';

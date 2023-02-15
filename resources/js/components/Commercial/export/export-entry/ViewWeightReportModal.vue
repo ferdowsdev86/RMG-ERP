@@ -105,12 +105,12 @@
                                         <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.invoice_date }}</b></td>
                                     </tr>
                                     <tr>
-                                        <td width="25%" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>{{ item.lc_contract_type === 'Contract' ?  'Contract No.':'L/C No.' }}</b></td>
-                                        <td width="25%" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.lc_contract_no }}</b></td>
+                                        <td width="25%" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>LC Number</b></td>
+                                        <td width="25%" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.elc_no }}</b></td>
                                     </tr>
                                     <tr>
                                         <td width="25%" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
-                                        <td width="25%" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.contract_issue_date }}</b></td>
+                                        <td width="25%" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.elc_date }}</b></td>
                                     </tr>
 
                                     <tr>

@@ -955,7 +955,8 @@ class StyleController extends Controller
             
             if ($data['type'] == 'success') {
                 toastr()->success($data['message']);
-                return redirect('merch/style/style_list');
+                $stlId = $data['stl_id'];
+                return redirect("merch/style-costing/$stlId");
             } else {
                 toastr()->error($data["message"]);
                 return back()->withInput();

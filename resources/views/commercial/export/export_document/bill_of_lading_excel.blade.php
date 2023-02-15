@@ -150,10 +150,8 @@
         <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style="height:100px;border:1px solid black; font-size:9px;border-right:1px solid black; background:#fff;text-align:left; vertical-align: middle !important;">
-                <p>{{ $export['export']->delivery_address??'' }}</p>
+                <p>{!!str_replace("&","&amp;",$export['export']->delivery_address) ??''!!}</p>
             </td>
-
-
         </tr>
         <tr valign="middle">
             <td colspan="4" rowspan="1"

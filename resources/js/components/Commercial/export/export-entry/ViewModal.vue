@@ -117,8 +117,7 @@
                                             <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">CORRESPONDING BANK:</b></p>
                                             <p style="margin:0;">
                                                 {{ item.lc_issue_bank }}<br>
-                                                {{ item.buyer_bank_branch_address }}<br>
-                                                {{ item.buyer_bank_branch_name }}
+                                                {{ item.buyer_bank_branch_address }}
                                             </p>
                                         </td>
                                     </tr>
@@ -256,8 +255,7 @@
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Advising Bank:</b></p>
                                             <p style="margin:0;">
                                                 {{ item.lc_issue_bank }}<br>
-                                                {{ item.buyer_bank_branch_address }}<br>
-                                                {{ item.buyer_bank_branch_name }}
+                                                {{ item.buyer_bank_branch_address }}
                                             </p>
                                         </td>
                                     </tr>
@@ -331,8 +329,7 @@
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">LC Issuing Bank:</b></p>
                                             <p style="margin:0;">
                                                 {{ item.lc_issue_bank }}<br>
-                                                {{ item.buyer_bank_branch_address }}<br v-if="item.buyer_bank_branch_address">
-                                                {{ item.buyer_bank_branch_name }}
+                                                {{ item.buyer_bank_branch_address }}
                                             </p>
                                         </td>
                                         <td rowspan="5" width="25%" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;">
@@ -357,8 +354,7 @@
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Beneficiary Bank:</b></p>
                                             <p style="margin:0;">
                                                 {{ item.negotiating_bank }}<br>
-                                                {{ item.lc_bank_branch_address }}<br v-if="item.lc_bank_branch_address">
-                                                {{ item.lc_bank_branch_name }}
+                                                {{ item.lc_bank_branch_address }}
                                             </p>
                                         </td>
                                    </tr>
@@ -643,8 +639,7 @@
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Negotiating Bank:</b></p>
                                             <p style="margin:0;">
                                                 <b>{{ item.negotiating_bank }}</b><br>
-                                                <b>{{ item.lc_bank_branch_address }}</b><br>
-                                                <b>{{ item.lc_bank_branch_name }}</b>
+                                                <b>{{ item.lc_bank_branch_address }}</b>
                                             </p>
                                         </td>
                                         <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%" v-if="parseInt(item.mr_buyer_b_id) === 44">
@@ -657,8 +652,7 @@
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ item.lc_contract_type === 'Contract' ?  'Contract':'L/C' }} Issuing Bank:</b></p>
                                             <p style="margin:0;">
                                                 <b>{{ item.lc_issue_bank }}</b><br>
-                                                <b>{{ item.buyer_bank_branch_address }}</b><br>
-                                                <b>{{ item.buyer_bank_branch_name }}</b>
+                                                <b>{{ item.buyer_bank_branch_address }}</b>
                                             </p>
                                         </td>
                                     </tr>

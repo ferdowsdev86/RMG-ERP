@@ -524,6 +524,11 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        <div class="row fixed-a4-height">
+                                            <div class="col text-center">
+                                                <img :src="image_src+'/assets/commercial/images/OVS-CHEMICAL-REPORT.jpg'" style="height:800px" alt="Chemical Report" />
+                                            </div>
+                                        </div>
                                         <div class="row fixed-a4-height hidden-print">
                                             <div class="col-12">
                                                 <table class="table table-striped table-bordered table-head download-table table-sm">
@@ -666,7 +671,9 @@
         methods: {
             currentDate() {
                 const current = new Date();
-                const date = `${current.getDate()}-${current.getMonth() + 1}-${current.getFullYear()}`;
+                let month = current.getMonth() + 1;
+                month =  month.length === 2 ? month : ('0'+month);
+                const date = `${current.getDate()}-${month}-${current.getFullYear()}`;
                 return date;
             },
 

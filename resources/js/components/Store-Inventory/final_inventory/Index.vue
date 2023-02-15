@@ -249,6 +249,13 @@
                         divider: true,
                     },
                     {
+                        text: "Challan No",
+                        value: "challan_no",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
                         text: "Ware house",
                         value: "ware_house_name",
                         align: "center",

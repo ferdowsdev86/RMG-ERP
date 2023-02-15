@@ -117,9 +117,7 @@
                                         </td>
                                         <td>
                                             {{
-                                                po.po_qty -
-                                                    (po.total_packing_qty +
-                                                        po.previous_packing_qty)
+                                            (po.total_packing_qty + po.previous_packing_qty) - po.po_qty
                                             }}
                                         </td>
                                         <td class="text-center" v-if="po.lock_status == '1'" data-toggle="tooltip"

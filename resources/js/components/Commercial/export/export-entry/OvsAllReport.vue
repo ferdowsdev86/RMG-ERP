@@ -487,7 +487,7 @@
                                             </div>
                                         </div>
 
-                          
+
 
                                         <div class="row fixed-a4-height" style="page-break-after: always;">
                                             <div class="col">
@@ -530,7 +530,7 @@
                                         <div class="row" >
                                             <div class="col">
                                                 <div
-                                                    
+
                                                 >
                                                     <img
                                                         class=""
@@ -551,11 +551,11 @@
                                                     <tbody>
                                                         <tr>
                                                             <td colspan="2" style="font-size: 14px !important;">We, Cutting Edge Industries Ltd. 1612, Dakhin Salna, Salna Bazar, Gazipur Sadar, Gazipur‐ 1702, Bangladesh.</td>
-                                                           
+
                                                         </tr>
                                                         <tr>
                                                             <td colspan="2" style="font-size: 14px !important;">
-                                                                Declare under our sole responsibility that the product: 
+                                                                Declare under our sole responsibility that the product:
                                                             </td>
                                                         </tr>
                                                         <tr>
@@ -566,22 +566,23 @@
                                                         </tr>
                                                         <tr>
                                                             <td colspan="2" style="font-size: 14px !important;">L/C No:&nbsp;{{item.elc_no}}&nbsp;&nbsp;&nbsp;Date:&nbsp;{{item.elc_date}}</td>
-                                                            
+
                                                         </tr>
                                                         <tr>
                                                             <td colspan="2" style="font-size: 14px !important;">Inv No:&nbsp;{{item.invoice_no}}&nbsp;&nbsp;&nbsp;Date:&nbsp;{{item.invoice_date}}</td>
                                                         </tr>
                                                         <tr v-for="(po,i) in item.po_list" :key="i">
                                                             <td v-if="(i==0)" colspan="2" style="font-size: 14px !important;">Style No:&nbsp;{{po}}</td>
-                                                            <td v-else></td>
-                                                           
+                                                            <td v-else colspan="2" style="font-size: 14px !important;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{po}}</td>
+
+
                                                         </tr>
-                                                        
+
                                                         <tr>
                                                             <td colspan="2" style="font-size: 14px !important;">Quantity:&nbsp;{{ item.packing_carton }} Ctns,&nbsp;&nbsp;{{item.total_invoice_qty}}&nbsp;PCS</td>
                                                         </tr>
                                                     </tbody>
-                                                </table>  
+                                                </table>
 
                                                 <br />
                                                 <p style="font-size: 14px !important;">Which this declaration relates to, is made with a 100% of organic content.</p>
@@ -589,14 +590,14 @@
                                                 <p style="font-size: 14px !important;">This declaration is made on the basis of the transaction certificates collected from our yarn/fabric supplier.</p>
                                                 <br />
                                                 <p style="font-size: 14px !important;">Place and date of issue:&nbsp;{{ item.hr_unit_name }}</p>
-                                               
+
                                                 <p style="font-size: 14px !important;">Date:&nbsp;{{currentDate()}}</p>
-                                               
-                                                <img :src="image_src+'/assets/commercial/images/signature/ovs-s.jpeg'" width="280" height="90" alt="No Image" />
-                                                <p style="text-decoration: overline; padding-top: 5px !important; width: 200px !important;">Signed by or for the manufacturer</p>
+
+                                                <!-- <img :src="image_src+'/assets/commercial/images/signature/ovs-s.jpeg'" width="280" height="90" alt="No Image" /> -->
+                                                <p style="padding-top: 5px !important;margin-top: 100px;font-size: 14px !important;">Signed by or for the manufacturer</p>
 
                                             </div>
-                                          
+
                                         </div>
 
                                         <div class="content-footer-part">
@@ -643,9 +644,8 @@
                                                 </div>
                                             </div>
                                         </div>
-<br>
-<br>
-                                        <div class="row fixed-a4-height hidden-print mt-5">
+
+                                        <div class="row fixed-a4-height hidden-print" style="margin-top: 100px;">
                                             <div class="col-12">
                                                 <table class="table table-striped table-bordered table-head download-table table-sm">
                                                     <thead>
@@ -790,7 +790,9 @@
         methods: {
             currentDate() {
                 const current = new Date();
-                const date = `${current.getDate()}-${current.getMonth() + 1}-${current.getFullYear()}`;
+                let month = current.getMonth() + 1;
+                month =  month.length === 2 ? month : ('0'+month);
+                const date = `${current.getDate()}-${month}-${current.getFullYear()}`;
                 return date;
             },
 

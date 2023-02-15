@@ -24,6 +24,8 @@ class UDController extends Controller
     {
         $data['ud_master'] = UdMaster::with(['file'])->orderBy('id', 'desc')->get();
         $data['file_no'] = CmFile::get();
+        $data['items'] = DB::table('mr_cat_item')->select('id','item_name')->get();
+        $data['uoms'] = DB::table('uom')->select('id','measurement_short_name')->get();
         return view('commercial.import.ud.list', compact('data'));
     }
 
@@ -129,6 +131,7 @@ class UDController extends Controller
 
     public function show($id)
     {
+
         $data = $this->ud_data($id);
         return view('commercial.import.ud.view', compact('data'));
     }
@@ -136,7 +139,9 @@ class UDController extends Controller
     public function edit($id)
     {
         $data = $this->ud_data($id);
-        return view('commercial.import.ud.amend', compact('data'));
+        $items = DB::table('mr_cat_item')->select('id','item_name')->get();
+        $uoms = DB::table('uom')->select('id','measurement_short_name')->get();
+        return view('commercial.import.ud.amend', compact('data','items','uoms'));
     }
 
     private function ud_data($id)
@@ -411,12 +416,12 @@ class UDController extends Controller
             ->leftJoin('mbmcomm.btb_master as btb','cpi.btb_master_id','btb.id')
             ->leftJoin('uom AS um', 'mpi.uom', 'um.id')
             ->leftJoin('mr_cat_item AS i', 'mpi.mr_cat_item_id', 'i.id')
-            ->leftJoin('mr_supplier AS sup', 'mpi.mr_supplier_sup_id', 'sup.sup_id')
+            ->leftJoin('mr_supplier AS sup', 'pi.mr_supplier_sup_id', 'sup.sup_id')
             ->where('mpi.ud_status','0')
             ->whereIn('cpi.btb_master_id',$btb_master_ids)
             ->select('cpi.btb_master_id','btb.lc_number','cpi.cm_pi_master_id','mpi.id as cm_pi_details_id',
             'mpi.mr_cat_item_id','mpi.pi_qty as imp_qty',
-            'mpi.uom as imp_uom_id','sup.sup_name',
+            'mpi.uom as imp_uom_id','sup.sup_name','mpi.mr_supplier_sup_id',
             'mpi.order_id','mpi.mr_cat_item_mcat_id','mpi.consumption','mpi.garments_qty',
             DB::raw("REPLACE(FORMAT(mpi.pi_value, 2), ',', '') AS imp_value"),
             'um.measurement_short_name as uom_name','pi.pi_no','i.item_name',DB::raw("CASE WHEN mpi.mr_cat_item_mcat_id = '1' THEN 'Fabric'
@@ -448,7 +453,7 @@ class UDController extends Controller
                     $pi_data = $pi_data->merge($ud_amend_pi)->sortBy('btb_master_id');
                 }
             }
-        
+
             if(collect($pi_data)->count() > 0)
             {
                 $data['type'] = 'success';

@@ -976,7 +976,7 @@ class ExportEntryController extends Controller
 
         }
         $export->po_info = $export_po;
-        $export->total_invoice_value_in_words = convert_number_to_words($export->total_invoice_value, $export->currency_name ? $export->currency_name : 'USD');
+        $export->total_invoice_value_in_words = convert_number_to_words($export->total_invoice_value, $export->currency_name ? $export->currency_name : 'USD').' ONLY';
         $export->carton_measurement = '';
         $carton_size = collect($export_po)
             ->pluck('carton_size')
@@ -991,7 +991,7 @@ class ExportEntryController extends Controller
             'subject_type' => 'export_master',
         ])->get())->map(function ($q) use ($extensions) {
             foreach ($extensions as $extension) {
-                if (strpos($q->file, $extension) !== false) {
+                if (strpos(strtolower($q->file), $extension) !== false) {
                     $q->extension = $extension;
                     if ($extension == '.pdf') {
                         $q->icon = '<i class="fa fa-file-pdf-o text-danger fa-3x"></i>';
@@ -1213,9 +1213,9 @@ class ExportEntryController extends Controller
 
 
         $exp_po = DB::table('mbmcomm.export_child_po_info as a')
-        ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
-        ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
-        ->join('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+        ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+        ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
+        ->leftJoin('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
         ->leftJoin('mr_material_color as m','d.clr_id','=','m.clr_id')
         ->select(
             'a.id', 'a.mr_purchase_order_id as po_id', 'd.po_no', 'b.order_code', 'c.stl_no','a.cat_no',
@@ -1226,18 +1226,20 @@ class ExportEntryController extends Controller
         ->where('a.export_master_id', $id)
         ->get();
 
-        $order_ids = collect($exp_po)->pluck('order_id')->all();
+        $order_ids = collect($exp_po)->pluck('order_id')->unique()->all();
+
 
         $suppliers = DB::table('cm_pi_details as pid')
-        ->join('mbmcomm.btb_child_pi as btb_pi','pid.pi_id','btb_pi.cm_pi_master_id')
-        ->join('mbmcomm.btb_master as btb','btb_pi.btb_master_id','btb.id')
-        ->join('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
+        ->leftJoin('mbmcomm.btb_child_pi as btb_pi','pid.pi_id','btb_pi.cm_pi_master_id')
+        ->leftJoin('mbmcomm.btb_master as btb','btb_pi.btb_master_id','btb.id')
+        ->leftJoin('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
         ->where('btb.mr_cat_id','LIKE',"%1%")
         ->whereIn('pid.order_id',$order_ids)
         ->select('s.sup_name','s.sup_id')
         ->groupBy('s.sup_id')
         ->distinct()
         ->get();
+
 
         $export->supplier_info = "";
 
@@ -1252,7 +1254,8 @@ class ExportEntryController extends Controller
                 return $q;
             });
 
-            $export->supplier_info .= rtrim(implode(', ',collect($supplierInfo)->pluck('supplier')->all()),',');
+            $export->supplier_info .= collect($supplierInfo)->count() > 0 ? collect($supplierInfo)->first()->supplier : "";
+            // $export->supplier_info .= rtrim(implode(', ',collect($supplierInfo)->pluck('supplier')->all()),',');
         }
 
         $export_child_po_ids = collect($exp_po)->pluck('id')->all();

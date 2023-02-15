@@ -96,6 +96,7 @@ class OrderController extends Controller
             $buyerList = buyer_by_id();
 
             $sales_contracts = DB::table('cm_sales_contract')->select('id','lc_contract_no')->where('mr_buyer_b_id',$style->mr_buyer_b_id)->get();
+            $contractId = collect($sales_contracts)->last()->id??'';
 
             // $reservation = Reservation::getReservationForOrder((array) $style);
             // dd($request->stl_id);
@@ -137,7 +138,8 @@ class OrderController extends Controller
                     "buyerList",
                     "styleSizeGroup",
                     "styleSizeGroupFound",
-                    "sales_contracts"
+                    "sales_contracts",
+                    'contractId'
                 )
             );
         }
@@ -170,7 +172,6 @@ class OrderController extends Controller
 
         DB::beginTransaction();
         try {
-
 
             $resYearMonth = explode("-", $input["res_year_month"]);
             $input["res_month"] = $resYearMonth[1];
@@ -364,10 +365,15 @@ class OrderController extends Controller
 
                 }
             }
+            
+            DB::commit();
             $data['message'] = "Order Entry Successfully.";
             $data['type'] = 'success';
-            $data['url'] = url("/merch/orders?view=$orderId");
-            DB::commit();
+            if ($input['order_type'] == '2') {
+                $data['url'] = url("/merch/order-tracking/create?order_id=$orderId&type=sample");
+            }else{
+                $data['url'] = url("/merch/orders?view=$orderId");
+            }
             return response()->json($data);
         } catch (\Exception $e) {
             DB::rollback();

@@ -86,7 +86,7 @@ class FocController extends Controller
     }
     public function booking_list(string $search_text)
     {
-        $booking = DB::table('mr_booking')
+        $booking = DB::table('mr_booking_masters')
             ->select('id', 'mr_booking_id')
             ->where('mr_booking_id', "LIKE", "%{$search_text}%")
             ->where('tracking_status', 1)
@@ -100,8 +100,7 @@ class FocController extends Controller
         // $salseContractId = collect($data->sc_list)->first()->id ?? null;
 
         $booking_data = $this->get_booking_list($booking_id) ?? null;
-        $booking_list = $this->get_booking_list($booking_id)['value'] ?? null;
-
+        $booking_list = $booking_data['value'] ?? null;
         $import_foc_data = DB::table('mbmcomm.import_foc')->where('id', $foc_id)->first();
         $contract_ids = explode(',', $import_foc_data->sales_contract_id);
         $file_ids = explode(',', $import_foc_data->file_id);
@@ -166,7 +165,7 @@ class FocController extends Controller
             ->get();
         $data['type'] = 'success';
         $data['booking_list'] = $booking_list;
-        $data['booking'] = DB::table('mr_booking')
+        $data['booking'] = DB::table('mr_booking_masters')
             ->select('id', 'mr_booking_id')
             ->where('id', $booking_id)
             ->get();
@@ -861,13 +860,14 @@ class FocController extends Controller
     public function get_booking_list($booking_id)
     {
         try {
+            $mr_booking_masters = DB::table('mr_booking_masters')->where('tracking_status', 1)->where('id', $booking_id)->first();
             $mr_booking = DB::table('mr_booking as a')
                 ->leftJoin('mr_cat_item as b', 'a.mr_cat_item_id', 'b.id')
                 ->leftJoin('mr_material_color as c', 'a.mr_material_color_id', 'c.clr_id')
                 ->leftJoin('mr_article as d', 'a.art_id', 'd.id')
                 ->leftJoin('mr_order_entry as e', 'a.order_id', 'e.order_id')
                 ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.item_name', 'c.clr_name', 'd.composition', 'd.construction', 'e.order_code as order_no', DB::raw('@import_qty := null AS import_qty'))
-                ->where('a.id', $booking_id)
+                ->where('a.mr_booking_id', $mr_booking_masters->mr_booking_id)
                 ->where('a.tracking_status', 1)
                 ->get();
             $bookingIds = $mr_booking->pluck('id');

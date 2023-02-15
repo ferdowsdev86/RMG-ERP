@@ -93,7 +93,12 @@
             </td>
             <td colspan="3" rowspan="1"
                 style="border-top:1px solid black; border-left:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
-                {{"CNT NO:"}}</td>
+                @if ($export['export']->b_id=='51')
+                {{"LC NO:"}}
+                @else
+                {{"CNT NO:"}}
+                @endif
+            </td>
             <td colspan="3" rowspan="1"
                 style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
                 {{$export['export']->lc_contract_no??null}}</td>
@@ -105,7 +110,12 @@
             </td>
             <td colspan="3" rowspan="1"
                 style="border-top:1px solid black; border-left:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
-                {{"CNT DATE:"}}</td>
+                @if ($export['export']->b_id=='51')
+                {{"LC DATE:"}}
+                @else
+                {{"CNT DATE:"}}
+                @endif
+            </td>
             <td colspan="3" rowspan="1"
                 style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
                 {{date('d-m-Y',strTotime($export['export']->contract_issue_date))??null}}</td>

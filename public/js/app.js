@@ -33329,6 +33329,16 @@ __webpack_require__.r(__webpack_exports__);
       item.uom_name = this.uoms.filter(function (uom) {
         return parseInt(uom.id) == parseInt(item.imp_uom_id);
       })[0].measurement_short_name;
+    },
+    setFocItemName: function setFocItemName(item) {
+      item.item_name = this.cat_items.filter(function (cat_item) {
+        return parseInt(cat_item.id) == parseInt(item.mr_cat_item_id);
+      })[0].item_name;
+    },
+    setFocUOMName: function setFocUOMName(item) {
+      item.uom_name = this.uoms.filter(function (uom) {
+        return parseInt(uom.id) == parseInt(item.uom_id);
+      })[0].measurement_short_name;
     }
   }
 });
@@ -33753,6 +33763,16 @@ __webpack_require__.r(__webpack_exports__);
     setUOMName: function setUOMName(item) {
       item.uom_name = this.uoms.filter(function (uom) {
         return parseInt(uom.id) == parseInt(item.imp_uom_id);
+      })[0].measurement_short_name;
+    },
+    setFocItemName: function setFocItemName(item) {
+      item.item_name = this.cat_items.filter(function (cat_item) {
+        return parseInt(cat_item.id) == parseInt(item.mr_cat_item_id);
+      })[0].item_name;
+    },
+    setFocUOMName: function setFocUOMName(item) {
+      item.uom_name = this.uoms.filter(function (uom) {
+        return parseInt(uom.id) == parseInt(item.uom_id);
       })[0].measurement_short_name;
     }
   }
@@ -169579,7 +169599,55 @@ var render = function render() {
       }
     })])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.invoice_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.category))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.uom_name))]), _vm._v(" "), _c("td", [_c("input", {
+    }, [_vm._v(_vm._s(item.category))]), _vm._v(" "), _c("td", [_c("v-select", {
+      staticStyle: {
+        width: "200px"
+      },
+      attrs: {
+        options: _vm.cat_items,
+        label: "item_name",
+        reduce: function reduce(cat_item) {
+          return cat_item.id;
+        },
+        placeholder: "Select Item"
+      },
+      on: {
+        input: function input($event) {
+          return _vm.setFocItemName(item);
+        }
+      },
+      model: {
+        value: item.mr_cat_item_id,
+        callback: function callback($$v) {
+          _vm.$set(item, "mr_cat_item_id", $$v);
+        },
+        expression: "item.mr_cat_item_id"
+      }
+    })], 1), _vm._v(" "), _c("td", [_c("v-select", {
+      staticStyle: {
+        width: "100px"
+      },
+      attrs: {
+        options: _vm.uoms,
+        label: "measurement_short_name",
+        reduce: function reduce(uom) {
+          return uom.id;
+        },
+        placeholder: "Select UOM"
+      },
+      on: {
+        input: function input($event) {
+          return _vm.setFocUOMName(item);
+        }
+      },
+      model: {
+        value: item.uom_id,
+        callback: function callback($$v) {
+          _vm.$set(item, "uom_id", $$v);
+        },
+        expression: "item.uom_id"
+      }
+    })], 1), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -170247,16 +170315,16 @@ var render = function render() {
       border: "0"
     }
   }, [_vm._m(3), _vm._v(" "), _c("tbody", [_vm.fields.summary["Fabric"] ? [_vm._l(_vm.fields.summary["Fabric"].cat_items, function (item, i) {
-    return _vm._l(item.item_uoms, function (uom, j) {
+    return [_vm._l(item.item_uoms, function (uom, j) {
       return _c("tr", {
         key: i + "_" + j
       }, [j === 0 ? _c("td", {
         attrs: {
           rowspan: item.rowspan
         }
-      }, [_vm._v(_vm._s(item.item_name))]) : _vm._e(), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(item.uom_name))]) : _vm._e(), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v(_vm._s(uom.uom_name))]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(uom.item_name))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v(_vm._s(uom.garments_qty))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
@@ -170265,7 +170333,22 @@ var render = function render() {
       }, [_vm._v(_vm._s(uom.imp_qty))]), _vm._v(" "), _c("td", {
         staticClass: "text-right"
       }, [_vm._v(_vm._s(uom.imp_value))])]);
-    });
+    }), _vm._v(" "), _c("tr", {
+      key: i + "_" + item.item_name
+    }, [_c("td", {
+      staticClass: "font-weight-bold",
+      attrs: {
+        colspan: "2"
+      }
+    }, [_vm._v("Total")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center font-weight-bold"
+    }, [_vm._v(_vm._s(item.garments_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center font-weight-bold"
+    }, [_vm._v(_vm._s(item.consumption))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center font-weight-bold"
+    }, [_vm._v(_vm._s(item.imp_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right font-weight-bold"
+    }, [_vm._v(_vm._s(item.imp_value))])])];
   })] : _vm._e()], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "tab-pane",
     attrs: {
@@ -170444,16 +170527,16 @@ var render = function render() {
         border: "0"
       }
     }, [_vm._m(6, true), _vm._v(" "), _c("tbody", [amend.summary["Fabric"] ? [_vm._l(amend.summary["Fabric"].cat_items, function (item, i) {
-      return _vm._l(item.item_uoms, function (uom, j) {
+      return [_vm._l(item.item_uoms, function (uom, j) {
         return _c("tr", {
           key: i + "_" + j
         }, [j === 0 ? _c("td", {
           attrs: {
             rowspan: item.rowspan
           }
-        }, [_vm._v(_vm._s(item.item_name))]) : _vm._e(), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(item.uom_name))]) : _vm._e(), _vm._v(" "), _c("td", {
           staticClass: "text-center"
-        }, [_vm._v(_vm._s(uom.uom_name))]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(uom.item_name))]), _vm._v(" "), _c("td", {
           staticClass: "text-center"
         }, [_vm._v(_vm._s(uom.garments_qty))]), _vm._v(" "), _c("td", {
           staticClass: "text-center"
@@ -170462,7 +170545,22 @@ var render = function render() {
         }, [_vm._v(_vm._s(uom.imp_qty))]), _vm._v(" "), _c("td", {
           staticClass: "text-right"
         }, [_vm._v(_vm._s(uom.imp_value))])]);
-      });
+      }), _vm._v(" "), _c("tr", {
+        key: i + "_" + item.item_name
+      }, [_c("td", {
+        staticClass: "font-weight-bold",
+        attrs: {
+          colspan: "2"
+        }
+      }, [_vm._v("Total")]), _vm._v(" "), _c("td", {
+        staticClass: "text-center font-weight-bold"
+      }, [_vm._v(_vm._s(item.garments_qty))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center font-weight-bold"
+      }, [_vm._v(_vm._s(item.consumption))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center font-weight-bold"
+      }, [_vm._v(_vm._s(item.imp_qty))]), _vm._v(" "), _c("td", {
+        staticClass: "text-right font-weight-bold"
+      }, [_vm._v(_vm._s(item.imp_value))])])];
     })] : _vm._e()], 2)])])]), _vm._v(" "), _c("div", {
       staticClass: "tab-pane",
       attrs: {
@@ -171439,7 +171537,55 @@ var render = function render() {
       }
     })])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.invoice_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.category))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.uom_name))]), _vm._v(" "), _c("td", [_c("input", {
+    }, [_vm._v(_vm._s(item.category))]), _vm._v(" "), _c("td", [_c("v-select", {
+      staticStyle: {
+        width: "200px"
+      },
+      attrs: {
+        options: _vm.cat_items,
+        label: "item_name",
+        reduce: function reduce(cat_item) {
+          return cat_item.id;
+        },
+        placeholder: "Select Item"
+      },
+      on: {
+        input: function input($event) {
+          return _vm.setFocItemName(item);
+        }
+      },
+      model: {
+        value: item.mr_cat_item_id,
+        callback: function callback($$v) {
+          _vm.$set(item, "mr_cat_item_id", $$v);
+        },
+        expression: "item.mr_cat_item_id"
+      }
+    })], 1), _vm._v(" "), _c("td", [_c("v-select", {
+      staticStyle: {
+        width: "100px"
+      },
+      attrs: {
+        options: _vm.uoms,
+        label: "measurement_short_name",
+        reduce: function reduce(uom) {
+          return uom.id;
+        },
+        placeholder: "Select UOM"
+      },
+      on: {
+        input: function input($event) {
+          return _vm.setFocUOMName(item);
+        }
+      },
+      model: {
+        value: item.uom_id,
+        callback: function callback($$v) {
+          _vm.$set(item, "uom_id", $$v);
+        },
+        expression: "item.uom_id"
+      }
+    })], 1), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -171639,9 +171785,9 @@ var staticRenderFns = [function () {
 
   return _c("thead", [_c("th", {
     staticClass: "text-center"
-  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
   }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Garment Qty")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
@@ -171678,9 +171824,9 @@ var staticRenderFns = [function () {
 
   return _c("thead", [_c("th", {
     staticClass: "text-center"
-  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
   }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Garment Qty")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
@@ -172128,9 +172274,9 @@ var render = function render() {
     }
   }, [_vm._v(" " + _vm._s(_vm.fields.ud_date))])])])])]), _vm._v(" "), _vm.fields.sales_contracts.length ? _c("div", {
     staticClass: "row"
-  }, [_c("table", {
+  }, [_vm._m(4), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered table-sm"
-  }, [_vm._m(4), _vm._v(" "), _c("tbody", [Object.values(_vm.fields.sales_contracts).length > 0 ? _vm._l(_vm.fields.sales_contracts, function (sc, i) {
+  }, [_vm._m(5), _vm._v(" "), _c("tbody", [Object.values(_vm.fields.sales_contracts).length > 0 ? _vm._l(_vm.fields.sales_contracts, function (sc, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -172142,20 +172288,36 @@ var render = function render() {
     }, [_vm._v(_vm._s(sc.sc_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
     }, [_vm._v("$ " + _vm._s(sc.sc_value))])]);
-  }) : [_vm._m(5)]], 2), _vm._v(" "), _c("tfoot", [_c("tr", [_c("th", {
+  }) : [_vm._m(6)]], 2), _vm._v(" "), _c("tfoot", [_c("tr", [_c("th", {
     staticClass: "font-weight-bold text-right",
     attrs: {
       colspan: "3"
     }
   }, [_vm._v("Total")]), _vm._v(" "), _c("th", {
     staticClass: "font-weight-bold text-right"
-  }, [_vm._v("$ " + _vm._s(_vm.fields.total_contract_value))])])])])]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("$ " + _vm._s(_vm.fields.total_contract_value))])])])])]) : _vm._e(), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_vm._m(7), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered table-sm mt-2"
+  }, [_vm._m(8), _vm._v(" "), _c("tbody", [Object.values(_vm.item.btb_lcs).length > 0 ? _vm._l(_vm.item.btb_lcs, function (lc, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(lc.lc_number))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v("$ " + _vm._s(lc.lc_value))])]);
+  }) : [_vm._m(9)]], 2), _vm._v(" "), _c("tfoot", [_c("tr", [_c("th", {
+    staticClass: "font-weight-bold text-right"
+  }, [_vm._v("Total")]), _vm._v(" "), _c("th", {
+    staticClass: "font-weight-bold text-right"
+  }, [_vm._v("$ " + _vm._s(_vm.item.btb_lc_value))])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "panel-body p-0"
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col form-horizontal"
-  }, [_vm._m(6), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }, [_vm._m(10), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "tabbable"
   }, [_c("div", {
     staticClass: "tab-content no-border"
@@ -172173,17 +172335,17 @@ var render = function render() {
       cellspacing: "0",
       border: "0"
     }
-  }, [_vm._m(7), _vm._v(" "), _c("tbody", [_vm.fields.summary["Fabric"] ? [_vm._l(_vm.fields.summary["Fabric"].cat_items, function (item, i) {
-    return _vm._l(item.item_uoms, function (uom, j) {
+  }, [_vm._m(11), _vm._v(" "), _c("tbody", [_vm.fields.summary["Fabric"] ? [_vm._l(_vm.fields.summary["Fabric"].cat_items, function (item, i) {
+    return [_vm._l(item.item_uoms, function (uom, j) {
       return _c("tr", {
         key: i + "_" + j
       }, [j === 0 ? _c("td", {
         attrs: {
           rowspan: item.rowspan
         }
-      }, [_vm._v(_vm._s(item.item_name))]) : _vm._e(), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(item.uom_name))]) : _vm._e(), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v(_vm._s(uom.uom_name))]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(uom.item_name))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v(_vm._s(uom.garments_qty))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
@@ -172192,7 +172354,22 @@ var render = function render() {
       }, [_vm._v(_vm._s(uom.imp_qty))]), _vm._v(" "), _c("td", {
         staticClass: "text-right"
       }, [_vm._v(_vm._s(uom.imp_value))])]);
-    });
+    }), _vm._v(" "), _c("tr", {
+      key: i + "_" + item.item_name
+    }, [_c("td", {
+      staticClass: "font-weight-bold",
+      attrs: {
+        colspan: "2"
+      }
+    }, [_vm._v("Total")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center font-weight-bold"
+    }, [_vm._v(_vm._s(item.garments_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center font-weight-bold"
+    }, [_vm._v(_vm._s(item.consumption))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center font-weight-bold"
+    }, [_vm._v(_vm._s(item.imp_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right font-weight-bold"
+    }, [_vm._v(_vm._s(item.imp_value))])])];
   })] : _vm._e()], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "tab-pane",
     attrs: {
@@ -172207,7 +172384,7 @@ var render = function render() {
       cellspacing: "0",
       border: "0"
     }
-  }, [_vm._m(8), _vm._v(" "), _c("tbody", [_vm.fields.summary["Accessories"] ? [_vm._l(_vm.fields.summary["Accessories"].cat_items, function (item, i) {
+  }, [_vm._m(12), _vm._v(" "), _c("tbody", [_vm.fields.summary["Accessories"] ? [_vm._l(_vm.fields.summary["Accessories"].cat_items, function (item, i) {
     return _vm._l(item.item_uoms, function (uom, j) {
       return _c("tr", {
         key: i + "_" + j
@@ -172229,7 +172406,7 @@ var render = function render() {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col form-horizontal"
-  }, [_vm._m(9), _vm._v(" "), _c("div", {
+  }, [_vm._m(13), _vm._v(" "), _c("div", {
     staticClass: "row mt-2"
   }, [_c("div", {
     staticClass: "col-md-12"
@@ -172335,17 +172512,17 @@ var render = function render() {
         cellspacing: "0",
         border: "0"
       }
-    }, [_vm._m(10, true), _vm._v(" "), _c("tbody", [amend.summary["Fabric"] ? [_vm._l(amend.summary["Fabric"].cat_items, function (item, i) {
-      return _vm._l(item.item_uoms, function (uom, j) {
+    }, [_vm._m(14, true), _vm._v(" "), _c("tbody", [amend.summary["Fabric"] ? [_vm._l(amend.summary["Fabric"].cat_items, function (item, i) {
+      return [_vm._l(item.item_uoms, function (uom, j) {
         return _c("tr", {
           key: i + "_" + j
         }, [j === 0 ? _c("td", {
           attrs: {
             rowspan: item.rowspan
           }
-        }, [_vm._v(_vm._s(item.item_name))]) : _vm._e(), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(item.uom_name))]) : _vm._e(), _vm._v(" "), _c("td", {
           staticClass: "text-center"
-        }, [_vm._v(_vm._s(uom.uom_name))]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(uom.item_name))]), _vm._v(" "), _c("td", {
           staticClass: "text-center"
         }, [_vm._v(_vm._s(uom.garments_qty))]), _vm._v(" "), _c("td", {
           staticClass: "text-center"
@@ -172354,7 +172531,22 @@ var render = function render() {
         }, [_vm._v(_vm._s(uom.imp_qty))]), _vm._v(" "), _c("td", {
           staticClass: "text-right"
         }, [_vm._v(_vm._s(uom.imp_value))])]);
-      });
+      }), _vm._v(" "), _c("tr", {
+        key: i + "_" + item.item_name
+      }, [_c("td", {
+        staticClass: "font-weight-bold",
+        attrs: {
+          colspan: "2"
+        }
+      }, [_vm._v("Total")]), _vm._v(" "), _c("td", {
+        staticClass: "text-center font-weight-bold"
+      }, [_vm._v(_vm._s(item.garments_qty))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center font-weight-bold"
+      }, [_vm._v(_vm._s(item.consumption))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center font-weight-bold"
+      }, [_vm._v(_vm._s(item.imp_qty))]), _vm._v(" "), _c("td", {
+        staticClass: "text-right font-weight-bold"
+      }, [_vm._v(_vm._s(item.imp_value))])])];
     })] : _vm._e()], 2)])])]), _vm._v(" "), _c("div", {
       staticClass: "tab-pane",
       attrs: {
@@ -172369,7 +172561,7 @@ var render = function render() {
         cellspacing: "0",
         border: "0"
       }
-    }, [_vm._m(11, true), _vm._v(" "), _c("tbody", [amend.summary["Accessories"] ? [_vm._l(amend.summary["Accessories"].cat_items, function (item, i) {
+    }, [_vm._m(15, true), _vm._v(" "), _c("tbody", [amend.summary["Accessories"] ? [_vm._l(amend.summary["Accessories"].cat_items, function (item, i) {
       return _vm._l(item.item_uoms, function (uom, j) {
         return _c("tr", {
           key: i + "_" + j
@@ -172389,7 +172581,7 @@ var render = function render() {
       });
     })] : _vm._e()], 2)])])])])])])])]), _vm._v(" "), _c("div", {
       staticClass: "panel"
-    }, [_vm._m(12, true), _vm._v(" "), _c("div", {
+    }, [_vm._m(16, true), _vm._v(" "), _c("div", {
       staticClass: "panel-body"
     }, [_c("div", {
       staticClass: "row"
@@ -172402,7 +172594,7 @@ var render = function render() {
         cellspacing: "0",
         border: "0"
       }
-    }, [_vm._m(13, true), _vm._v(" "), _c("tbody", [Object.values(amend.pi_items).length > 0 ? _vm._l(amend.pi_items, function (item, k) {
+    }, [_vm._m(17, true), _vm._v(" "), _c("tbody", [Object.values(amend.pi_items).length > 0 ? _vm._l(amend.pi_items, function (item, k) {
       return _c("tr", {
         key: k
       }, [_c("td", [_vm._v(_vm._s(item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.pi_no))]), _vm._v(" "), _c("td", {
@@ -172418,9 +172610,9 @@ var render = function render() {
       }, [_vm._v(_vm._s(item.imp_qty))]), _vm._v(" "), _c("td", {
         staticClass: "text-right"
       }, [_vm._v(_vm._s(item.imp_value))])]);
-    }) : [_vm._m(14, true)]], 2)])])])])]), _vm._v(" "), _c("div", {
+    }) : [_vm._m(18, true)]], 2)])])])])]), _vm._v(" "), _c("div", {
       staticClass: "panel"
-    }, [_vm._m(15, true), _vm._v(" "), _c("div", {
+    }, [_vm._m(19, true), _vm._v(" "), _c("div", {
       staticClass: "panel-body"
     }, [_c("div", {
       staticClass: "row"
@@ -172434,7 +172626,7 @@ var render = function render() {
         cellspacing: "0",
         border: "0"
       }
-    }, [_vm._m(16, true), _vm._v(" "), _c("tbody", [Object.values(amend.foc_items).length > 0 ? _vm._l(amend.foc_items, function (item, k) {
+    }, [_vm._m(20, true), _vm._v(" "), _c("tbody", [Object.values(amend.foc_items).length > 0 ? _vm._l(amend.foc_items, function (item, k) {
       return _c("tr", {
         key: k
       }, [_c("td", [_vm._v(_vm._s(item.invoice_no))]), _vm._v(" "), _c("td", {
@@ -172450,7 +172642,7 @@ var render = function render() {
       }, [_vm._v(_vm._s(item.imp_qty))]), _vm._v(" "), _c("td", {
         staticClass: "text-right"
       }, [_vm._v(_vm._s(item.imp_value))])]);
-    }) : [_vm._m(17, true)]], 2)])])])])])]);
+    }) : [_vm._m(21, true)]], 2)])])])])])]);
   }), 0)])])])])])])])])])]);
 };
 
@@ -172502,6 +172694,15 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
+  return _c("div", {
+    staticClass: "col px-0"
+  }, [_c("div", {
+    staticClass: "panel-heading"
+  }, [_c("h6", [_vm._v("Sales Contract List")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
   return _c("thead", [_c("th", {
     staticClass: "font-weight-bold text-center"
   }, [_vm._v("Unit")]), _vm._v(" "), _c("th", {
@@ -172519,6 +172720,34 @@ var staticRenderFns = [function () {
     staticClass: "text-center text-danger",
     attrs: {
       colspan: "4"
+    }
+  }, [_vm._v("No Data Found")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "col px-0"
+  }, [_c("div", {
+    staticClass: "panel-heading"
+  }, [_c("h6", [_vm._v("ILC List")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("thead", [_c("th", {
+    staticClass: "font-weight-bold text-center"
+  }, [_vm._v("ILC NO.")]), _vm._v(" "), _c("th", {
+    staticClass: "font-weight-bold text-center"
+  }, [_vm._v("Value")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticClass: "text-center text-danger",
+    attrs: {
+      colspan: "2"
     }
   }, [_vm._v("No Data Found")])]);
 }, function () {
@@ -172560,9 +172789,9 @@ var staticRenderFns = [function () {
 
   return _c("thead", [_c("th", {
     staticClass: "text-center"
-  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
   }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Garment Qty")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
@@ -172599,9 +172828,9 @@ var staticRenderFns = [function () {
 
   return _c("thead", [_c("th", {
     staticClass: "text-center"
-  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
   }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Garment Qty")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"

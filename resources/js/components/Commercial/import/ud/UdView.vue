@@ -22,6 +22,11 @@
                                     </table>
                                 </div>
                                 <div class="row" v-if="fields.sales_contracts.length">
+                                    <div class="col px-0">
+                                        <div class="panel-heading">
+                                            <h6>Sales Contract List</h6>
+                                        </div>
+                                    </div>
                                     <table class="table table-bordered table-sm">
                                         <thead>
                                             <th class="font-weight-bold text-center">Unit</th>
@@ -50,6 +55,37 @@
                                         </tfoot>
                                     </table>
                                 </div>
+
+                                <div class="row">
+                                    <div class="col px-0">
+                                        <div class="panel-heading">
+                                            <h6>ILC List</h6>
+                                        </div>
+                                    </div>
+                                    <table class="table table-bordered table-sm mt-2">
+                                        <thead>
+                                            <th class="font-weight-bold text-center">ILC NO.</th>
+                                            <th class="font-weight-bold text-center">Value</th>
+                                        </thead>
+                                        <tbody>
+                                            <template  v-if="Object.values(item.btb_lcs).length > 0">
+                                                <tr v-for="(lc,i) in item.btb_lcs" :key="i">
+                                                    <td class="text-center">{{ lc.lc_number }}</td>
+                                                    <td class="text-right">$ {{ lc.lc_value }}</td>
+                                                </tr>
+                                            </template>
+                                            <template  v-else>
+                                                <tr><td colspan="2" class="text-center text-danger">No Data Found</td></tr>
+                                            </template>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th class="font-weight-bold text-right">Total</th>
+                                                <th class="font-weight-bold text-right">$ {{ item.btb_lc_value }}</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
                             </div>
                         </div>
 
@@ -72,8 +108,9 @@
                                                 <div class="col-md-12">
                                                     <table class="table table-bordered c-table table-sm" cellpadding="0" cellspacing="0" border="0">
                                                         <thead>
-                                                            <th class="text-center">Item</th>
+
                                                             <th class="text-center">UOM</th>
+                                                            <th class="text-center">Item</th>
                                                             <th class="text-center">Garment Qty</th>
                                                             <th class="text-center">Consumption</th>
                                                             <th class="text-center">Total Qty</th>
@@ -83,21 +120,22 @@
                                                             <template v-if="fields.summary['Fabric']">
                                                                 <template v-for="(item,i) in fields.summary['Fabric'].cat_items">
                                                                     <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
-                                                                        <td v-if="j===0" :rowspan="item.rowspan">{{ item.item_name }}</td>
-                                                                        <td class="text-center">{{ uom.uom_name }}</td>
+                                                                        <td v-if="j===0" :rowspan="item.rowspan">{{ item.uom_name }}</td>
+                                                                        <td class="text-center">{{ uom.item_name }}</td>
                                                                         <td class="text-center">{{ uom.garments_qty }}</td>
                                                                         <td class="text-center">{{ uom.consumption }}</td>
                                                                         <td class="text-center">{{ uom.imp_qty }}</td>
                                                                         <td class="text-right">{{ uom.imp_value }}</td>
                                                                     </tr>
+                                                                    <tr :key="i+'_'+item.item_name">
+                                                                        <td colspan="2" class="font-weight-bold">Total</td>
+                                                                        <td class="text-center font-weight-bold">{{ item.garments_qty }}</td>
+                                                                        <td class="text-center font-weight-bold">{{ item.consumption }}</td>
+                                                                        <td class="text-center font-weight-bold">{{ item.imp_qty }}</td>
+                                                                        <td class="text-right font-weight-bold">{{ item.imp_value }}</td>
+                                                                    </tr>
                                                                 </template>
-                                                                <!-- <tr>
-                                                                    <td colspan="2" class="font-weight-bold">Total</td>
-                                                                    <td class="text-center font-weight-bold">{{ fields.summary['Fabric'].garments_qty }}</td>
-                                                                    <td class="text-center font-weight-bold">{{ fields.summary['Fabric'].consumption }}</td>
-                                                                    <td class="text-center font-weight-bold">{{ fields.summary['Fabric'].imp_qty }}</td>
-                                                                    <td class="text-right font-weight-bold">{{ fields.summary['Fabric'].imp_value }}</td>
-                                                                </tr> -->
+
                                                             </template>
 
                                                         </tbody>
@@ -190,8 +228,9 @@
                                                                             <div class="col-md-12">
                                                                                 <table class="table table-bordered c-table table-sm" cellpadding="0" cellspacing="0" border="0">
                                                                                     <thead>
-                                                                                        <th class="text-center">Item</th>
+
                                                                                         <th class="text-center">UOM</th>
+                                                                                        <th class="text-center">Item</th>
                                                                                         <th class="text-center">Garment Qty</th>
                                                                                         <th class="text-center">Consumption</th>
                                                                                         <th class="text-center">Total Qty</th>
@@ -201,21 +240,22 @@
                                                                                         <template v-if="amend.summary['Fabric']">
                                                                                             <template v-for="(item,i) in amend.summary['Fabric'].cat_items">
                                                                                                 <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
-                                                                                                    <td v-if="j===0" :rowspan="item.rowspan">{{ item.item_name }}</td>
-                                                                                                    <td class="text-center">{{ uom.uom_name }}</td>
+                                                                                                    <td v-if="j===0" :rowspan="item.rowspan">{{ item.uom_name }}</td>
+                                                                                                    <td class="text-center">{{ uom.item_name }}</td>
                                                                                                     <td class="text-center">{{ uom.garments_qty }}</td>
                                                                                                     <td class="text-center">{{ uom.consumption }}</td>
                                                                                                     <td class="text-center">{{ uom.imp_qty }}</td>
                                                                                                     <td class="text-right">{{ uom.imp_value }}</td>
                                                                                                 </tr>
+                                                                                                <tr :key="i+'_'+item.item_name">
+                                                                                                    <td colspan="2" class="font-weight-bold">Total</td>
+                                                                                                    <td class="text-center font-weight-bold">{{ item.garments_qty }}</td>
+                                                                                                    <td class="text-center font-weight-bold">{{ item.consumption }}</td>
+                                                                                                    <td class="text-center font-weight-bold">{{ item.imp_qty }}</td>
+                                                                                                    <td class="text-right font-weight-bold">{{ item.imp_value }}</td>
+                                                                                                </tr>
                                                                                             </template>
-                                                                                            <!-- <tr>
-                                                                                                <td colspan="2" class="font-weight-bold">Total</td>
-                                                                                                <td class="text-center font-weight-bold">{{ amend.summary['Fabric'].garments_qty }}</td>
-                                                                                                <td class="text-center font-weight-bold">{{ amend.summary['Fabric'].consumption }}</td>
-                                                                                                <td class="text-center font-weight-bold">{{ amend.summary['Fabric'].imp_qty }}</td>
-                                                                                                <td class="text-right font-weight-bold">{{ amend.summary['Fabric'].imp_value }}</td>
-                                                                                            </tr> -->
+
                                                                                         </template>
 
                                                                                     </tbody>

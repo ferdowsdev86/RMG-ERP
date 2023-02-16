@@ -223,7 +223,7 @@
                                                 'placeholder' =>
                                                     'Please                                                                                                                                                                            Select Garments Type',
                                                 'id' => 'gmt_id',
-                                                'class' => 'form-control'
+                                                'class' => 'form-control','disabled' => true
                                             ]) }}
                                             <label for="gmt_id"> Garments Type </label>
                                             @hasanyrole('Super Admin|Merch Admin')

@@ -479,4 +479,19 @@ table tr th {
     background: #089bab;
 }
 
+table tr th:last-child{
+    position: sticky;
+    width: 10px !important;
+    right: 0;
+    z-index: 11;
+    background: #089bab;
+}
+
+table td:last-child {
+    position: sticky;
+    width: 10px !important;
+    right: 0;
+    z-index: 10;
+    background: #fff;
+}
 </style>

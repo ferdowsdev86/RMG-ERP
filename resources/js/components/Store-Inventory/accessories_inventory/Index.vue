@@ -173,7 +173,7 @@
                         filterable: true,
                         divider: true,
                     },
-                    
+
 
                     {
                         text: "Item Name",
@@ -247,7 +247,7 @@
                 this.fields.acc_code = data.acc_code;
                 this.fields.sup_name = data.sup_name;
                 this.fields.inspection_data = data;
-              
+
                 this.getWarehouseInfo();
                 this.getBinInfo();
                 this.dialog = true;
@@ -317,7 +317,7 @@
                             this.tableData[k].bin_name = response.data.bin_name;
                             this.tableData[k].warehouse_id = response.data.warehouse_id;
                             this.tableData[k].bin_id = response.data.bin_id;
-                          
+
                             this.dialog = false;
                             this.search = "";
                             this.fields = {

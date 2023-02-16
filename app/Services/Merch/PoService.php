@@ -156,7 +156,7 @@ class PoService
             $summery['season_code'] = '';
             $summery['inco_term'] = '';
             $summery['ship_mode'] = '';
-            $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+            $getColor = collect(material_color_by_id())->where('status', 1)->pluck('clr_id', 'clr_name');
             $summery['selling_fob'] = 0;
             // basic info
             

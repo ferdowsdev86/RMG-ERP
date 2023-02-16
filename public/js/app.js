@@ -65262,7 +65262,8 @@ __webpack_require__.r(__webpack_exports__);
       comsumptionFlag: true,
       priceFlag: true,
       qtyFlag: true,
-      samples: []
+      samples: [],
+      tracking_no: ''
     };
   },
   props: ['getdata', 'summary', 'fields', 'suppliers'],
@@ -65336,16 +65337,16 @@ __webpack_require__.r(__webpack_exports__);
         }
       });
       itemSum.total_garments = garmentQty;
-      if (parseFloat(garmentQty) > parseFloat(req)) {
-        $.notify("The garment qty can't exceed the costing garment qty!", 'error');
-        this.garmentFlag = false;
-        items.garment_qty_status = 'table-danger';
+      /*if (parseFloat(garmentQty) > parseFloat(req)) {
+          $.notify("The garment qty can't exceed the costing garment qty!", 'error');
+          this.garmentFlag = false;
+          items.garment_qty_status = 'table-danger';
       } else {
-        this.garmentFlag = true;
-        $.each(items, function (index, val) {
-          val.garment_qty_status = 'table-warning';
-        });
-      }
+          this.garmentFlag = true;
+          $.each(items, function (index, val) {
+              val.garment_qty_status = 'table-warning';
+          });
+      }*/
       this.changeConsumption(key, items, req, itemSum);
     },
     changeConsumption: function changeConsumption(key, items, req, itemSum) {
@@ -65385,16 +65386,16 @@ __webpack_require__.r(__webpack_exports__);
       if (parseFloat(total) > 0) {
         itemSum.total_book_consum = parseFloat(parseFloat(total) / items.length).toFixed(4);
       }
-      if (parseFloat(itemSum.total_book_consum) > parseFloat(req)) {
-        $.notify("The booking consumption can't exceed the unit consumption!", 'error');
-        this.comsumptionFlag = false;
-        item.consumption_status = 'table-danger';
+      /*if (parseFloat(itemSum.total_book_consum) > parseFloat(req)) {
+          $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+          this.comsumptionFlag = false;
+          item.consumption_status = 'table-danger';
       } else {
-        this.comsumptionFlag = true;
-        $.each(items, function (index, val) {
-          val.consumption_status = 'table-warning';
-        });
-      }
+          this.comsumptionFlag = true;
+          $.each(items, function (index, val) {
+              val.consumption_status = 'table-warning';
+          });
+      }*/
       if (parseFloat(totalPrice) > 0) {
         itemSum.total_book_price = parseFloat(totalPrice / items.length).toFixed(4);
         itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price - itemSum.total_book_price).toFixed(4);
@@ -65431,16 +65432,17 @@ __webpack_require__.r(__webpack_exports__);
         itemSum.total_book_price = parseFloat(parseFloat(totalPrice) / items.length).toFixed(4);
         itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price - itemSum.total_book_price).toFixed(4);
       }
-      if (parseFloat(itemSum.total_book_price) > parseFloat(req)) {
-        $.notify("The booking price can't exceed the unit price!", 'error');
-        this.priceFlag = false;
-        item.price_status = 'table-danger';
+      /*if (parseFloat(itemSum.total_book_price) > parseFloat(req)) {
+          $.notify("The booking price can't exceed the unit price!", 'error');
+          this.priceFlag = false;
+          item.price_status = 'table-danger';
       } else {
-        this.priceFlag = true;
-        $.each(items, function (index, val) {
-          val.price_status = 'table-warning';
-        });
-      }
+          this.priceFlag = true;
+          $.each(items, function (index, val) {
+              val.price_status = 'table-warning';
+          });
+      }*/
+
       if (parseFloat(total) > 0) {
         itemSum.booking_unit_price = parseFloat(total / items.length).toFixed(4);
         itemSum.total_book_unit_price = itemSum.booking_unit_price;
@@ -65451,10 +65453,10 @@ __webpack_require__.r(__webpack_exports__);
     },
     changeQty: function changeQty(key, items, req, itemSum) {
       var item = items[key];
-      if (parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)) {
-        $.notify("The booking qty can't exceed the booking required qty!", 'error');
-        item.booking_qty = item.booking_max_qty;
-      }
+      /*if (parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)) {
+          $.notify("The booking qty can't exceed the booking required qty!", 'error');
+          item.booking_qty = item.booking_max_qty;
+      }*/
       item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
       var bookingQty = 0;
       $.each(items, function (index, val) {
@@ -65502,18 +65504,18 @@ __webpack_require__.r(__webpack_exports__);
       if (parseFloat(total) > 0) {
         itemSum.total_book_consum = parseFloat(parseFloat(total) / itemCount).toFixed(4);
       }
-      if (parseFloat(itemSum.total_book_consum) > parseFloat(req)) {
-        $.notify("The booking consumption can't exceed the unit consumption!", 'error');
-        this.comsumptionFlag = false;
-        item.consumption_status = 'table-danger';
+      /*if (parseFloat(itemSum.total_book_consum) > parseFloat(req)) {
+          $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+          this.comsumptionFlag = false;
+          item.consumption_status = 'table-danger';
       } else {
-        this.comsumptionFlag = true;
-        $.each(multiItems, function (i, mitem) {
-          $.each(mitem.poSize, function (index, val) {
-            val.consumption_status = 'table-warning';
+          this.comsumptionFlag = true;
+          $.each(multiItems, function (i, mitem) {
+              $.each(mitem.poSize, function (index, val) {
+                  val.consumption_status = 'table-warning';
+              });
           });
-        });
-      }
+      }*/
       if (parseFloat(totalPrice) > 0) {
         itemSum.total_book_price = parseFloat(totalPrice / itemCount).toFixed(4);
         itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price - itemSum.total_book_price).toFixed(4);
@@ -65554,18 +65556,19 @@ __webpack_require__.r(__webpack_exports__);
         itemSum.total_book_price = parseFloat(parseFloat(totalPrice) / itemCount).toFixed(4);
         itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price - itemSum.total_book_price).toFixed(4);
       }
-      if (parseFloat(itemSum.total_book_price) > parseFloat(req)) {
-        $.notify("The booking price can't exceed the unit price!", 'error');
-        this.priceFlag = false;
-        item.price_status = 'table-danger';
+      /*if (parseFloat(itemSum.total_book_price) > parseFloat(req)) {
+          $.notify("The booking price can't exceed the unit price!", 'error');
+          this.priceFlag = false;
+          item.price_status = 'table-danger';
       } else {
-        this.priceFlag = true;
-        $.each(multiItems, function (i, mitem) {
-          $.each(mitem.poSize, function (index, val) {
-            val.price_status = 'table-warning';
+          this.priceFlag = true;
+          $.each(multiItems, function (i, mitem) {
+              $.each(mitem.poSize, function (index, val) {
+                  val.price_status = 'table-warning';
+              });
           });
-        });
-      }
+      }*/
+
       if (parseFloat(total) > 0) {
         itemSum.booking_unit_price = parseFloat(total / itemCount).toFixed(4);
         itemSum.total_book_unit_price = itemSum.booking_unit_price;
@@ -65576,10 +65579,10 @@ __webpack_require__.r(__webpack_exports__);
     },
     changeMultiQty: function changeMultiQty(key, multiItems, items, req, itemSum) {
       var item = items[key];
-      if (parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)) {
-        $.notify("The booking qty can't exceed the booking required qty!", 'error');
-        item.booking_qty = item.booking_max_qty;
-      }
+      /*if (parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)) {
+          $.notify("The booking qty can't exceed the booking required qty!", 'error');
+          item.booking_qty = item.booking_max_qty;
+      }*/
       item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
       var bookingQty = 0;
       var bookingMaxQty = 0;
@@ -65610,10 +65613,11 @@ __webpack_require__.r(__webpack_exports__);
       item.total_booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
     },
     changeSinConsumption: function changeSinConsumption(item) {
-      if (parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)) {
-        $.notify("The booking consumption can't exceed the unit consumption!", 'error');
-        item.total_booking_consumption = item.unit_consumption;
-      }
+      /*if (parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)) {
+          $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+          item.total_booking_consumption = item.unit_consumption;
+      }*/
+
       if (item.uom === 'Gross') {
         item.total_booking_require_qty = parseFloat(item.total_booking_consumption * item.garments_qty / 144).toFixed(2);
       } else {
@@ -65623,22 +65627,24 @@ __webpack_require__.r(__webpack_exports__);
       this.changeSummary(item);
     },
     changeSinPrice: function changeSinPrice(item) {
-      if (parseFloat(item.booking_unit_price) > parseFloat(item.precost_unit_price)) {
-        $.notify("The booking price can't exceed the unit price!", 'error');
-        item.booking_unit_price = item.precost_unit_price;
-      }
+      /*if (parseFloat(item.booking_unit_price) > parseFloat(item.precost_unit_price)) {
+          $.notify("The booking price can't exceed the unit price!", 'error');
+          item.booking_unit_price = item.precost_unit_price;
+      }*/
+
       item.total_booking_price = parseFloat(item.total_booking_consumption * item.booking_unit_price).toFixed(4);
       item.total_price_variation = parseFloat(item.total_price - item.total_booking_price).toFixed(4);
       this.changeSummary(item);
     },
     changeSinQty: function changeSinQty(item) {
-      if (parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)) {
-        $.notify("The booking qty can't exceed the booking required qty!", 'error');
-        item.booking_qty = item.total_booking_require_qty;
-      }
+      /*if (parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)) {
+          $.notify("The booking qty can't exceed the booking required qty!", 'error');
+          item.booking_qty = item.total_booking_require_qty;
+      }*/
       this.changeSummary(item);
     },
     formSubmit: function formSubmit() {
+      var _this3 = this;
       var flag = 0;
       if (!this.comsumptionFlag) {
         $.notify("The booking consumption can't exceed the unit consumption!", 'error');
@@ -65665,7 +65671,8 @@ __webpack_require__.r(__webpack_exports__);
           // console.log(response.data)
           $.notify(response.data.message, response.data.type);
           if (response.data.type === 'success') {
-            window.location.href = response.data.url;
+            _this3.nextStepTracking(response.data.value);
+            // window.location.href = response.data.url;
           }
         })["catch"](function (error) {
           $('.app-loader').hide();
@@ -65675,13 +65682,13 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     onSearchSample: function onSearchSample(search) {
-      var _this3 = this;
+      var _this4 = this;
       // loading(true);
       axios.get(this.url + "/merch/get_sample_list?search_text=".concat(search)).then(function (response) {
-        _this3.samples = Object.values(response.data);
+        _this4.samples = Object.values(response.data);
       })["catch"](function (error) {
         console.log(error);
-        _this3.errors = true;
+        _this4.errors = true;
       })["finally"](function () {
         // loading(false);
       });
@@ -65711,6 +65718,11 @@ __webpack_require__.r(__webpack_exports__);
         });
       });
       // }
+    },
+    nextStepTracking: function nextStepTracking(trackingNo) {
+      // this.tracking_no = trackingNo;
+      this.$emit('modalTracking', trackingNo);
+      $("#addNewItemModal").modal('show');
     }
   },
   mounted: function mounted() {
@@ -66421,6 +66433,7 @@ __webpack_require__.r(__webpack_exports__);
       thread_brands: [],
       tapes: [],
       editIndex: '',
+      tracking_no: '',
       bookingGreigeFlag: false,
       bookingPoFlag: true,
       bookingCatFlag: false,
@@ -66443,7 +66456,22 @@ __webpack_require__.r(__webpack_exports__);
       return resultArray;
     }
   },
-  created: function created() {},
+  created: function created() {
+    var _this2 = this;
+    if (this.attributes.order_info !== '') {
+      this.fields.unit_id = parseInt(this.attributes.order_info.unit_id);
+      this.fields.buyer_id = this.attributes.order_info.mr_buyer_b_id;
+      this.fields.supplier_id = [this.attributes.order_info.fabric_sup];
+      // setTimeout(() => {
+      //     this.changeSupplier();
+      //     setTimeout(() => this.bookingFilter(), 500);
+      // }, 1000);
+      this.changeSupplier();
+      setTimeout(function () {
+        return _this2.bookingFilter();
+      }, 200);
+    }
+  },
   methods: {
     bookingFilter: function bookingFilter() {
       var flag = 0;
@@ -66469,7 +66497,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     filterBookSearch: function filterBookSearch() {
-      var _this2 = this;
+      var _this3 = this;
       this.selectedItems = [];
       this.itemLoading = true;
       axios.get(this.url + '/merch/order-tracking-get-item', {
@@ -66479,23 +66507,37 @@ __webpack_require__.r(__webpack_exports__);
         if (response.data.type === 'success') {
           if (response.data.getItems === '' || response.data.booking === null) {
             $.notify('No tracking Item found!', 'error');
-            _this2.chooseItem = '';
+            _this3.chooseItem = '';
           } else {
-            _this2.chooseItem = response.data.getItems;
+            _this3.chooseItem = response.data.getItems;
+            if (_this3.attributes.order_info !== '') {
+              // setTimeout(() => {
+              //     this.searchValue = this.attributes.order_info.order_code;
+              //     if(this.orderList.length > 0){
+              //         this.selectedItems.push(this.orderList[0]);
+              //         this.selectedOk();
+              //     }
+              // }, 1000); 
+              _this3.searchValue = _this3.attributes.order_info.order_code;
+              if (_this3.orderList.length > 0) {
+                _this3.selectedItems.push(_this3.orderList[0]);
+                _this3.selectedOk();
+              }
+            }
           }
         } else {
           $.notify(response.data.message, response.data.type);
         }
         setTimeout(function () {
-          return _this2.itemLoading = false;
-        }, 500);
+          return _this3.itemLoading = false;
+        }, 200);
       })["catch"](function (error) {
         console.log(error);
-        _this2.errors = true;
+        _this3.errors = true;
       });
     },
     selectedOk: function selectedOk() {
-      var _this3 = this;
+      var _this4 = this;
       if (this.selectedItems.length > 0) {
         $('.app-loader').show();
         var baseUrl = this.url + '/merch/selected-order-item-tracking';
@@ -66510,39 +66552,39 @@ __webpack_require__.r(__webpack_exports__);
           items: this.selectedItems
         }).then(function (response) {
           $('.app-loader').hide();
-          if (_this3.fields.booking_category == 'Greige') {
-            _this3.bookingGreigeFlag = true;
+          if (_this4.fields.booking_category == 'Greige') {
+            _this4.bookingGreigeFlag = true;
           } else {
-            _this3.bookingGreigeFlag = false;
+            _this4.bookingGreigeFlag = false;
           }
 
           // console.log(response.data)
           if (response.data.type === 'success') {
-            _this3.dataLoading = false;
-            _this3.getdata = response.data.value;
-            _this3.singleBom = {};
-            _this3.editIndex = '';
-            _this3.fields.description = '';
-            if (_this3.fields.booking_category == 'Greige') {
-              _this3.summary = response.data.summary;
+            _this4.dataLoading = false;
+            _this4.getdata = response.data.value;
+            _this4.singleBom = {};
+            _this4.editIndex = '';
+            _this4.fields.description = '';
+            if (_this4.fields.booking_category == 'Greige') {
+              _this4.summary = response.data.summary;
             } else {
-              _this3.summary = response.data.summary.item;
-              _this3.fields.shipment_date = _this3.attributes.date;
+              _this4.summary = response.data.summary.item;
+              _this4.fields.shipment_date = _this4.attributes.date;
               if (response.data.summary.item.item_name === 'Thread') {
-                _this3.editIndex = response.data.summary.item_key;
-                _this3.fields.description = response.data.summary.item_description;
-                _this3.shades = response.data.shades;
-                _this3.thread_brands = response.data.thread_brands;
-                _this3.singleBom = response.data.summary.item;
+                _this4.editIndex = response.data.summary.item_key;
+                _this4.fields.description = response.data.summary.item_description;
+                _this4.shades = response.data.shades;
+                _this4.thread_brands = response.data.thread_brands;
+                _this4.singleBom = response.data.summary.item;
               } else if (response.data.summary.item.item_name === 'Zipper' || response.data.summary.item.item_name === 'Hidden Zipper') {
-                _this3.editIndex = response.data.summary.item_key;
-                _this3.fields.description = response.data.summary.item_description;
-                _this3.tapes = response.data.tapes;
-                _this3.article_measurements = response.data.article_measurements;
-                _this3.singleBom = response.data.summary.item;
-                _this3.zipperOnLoadComponentCalcultation();
+                _this4.editIndex = response.data.summary.item_key;
+                _this4.fields.description = response.data.summary.item_description;
+                _this4.tapes = response.data.tapes;
+                _this4.article_measurements = response.data.article_measurements;
+                _this4.singleBom = response.data.summary.item;
+                _this4.zipperOnLoadComponentCalcultation();
               } else {
-                _this3.dataLoading = true;
+                _this4.dataLoading = true;
               }
             }
             $('.close').click();
@@ -66613,14 +66655,16 @@ __webpack_require__.r(__webpack_exports__);
       return parseFloat(qty * price).toFixed(4);
     },
     formSubmit: function formSubmit() {
+      var _this5 = this;
       $('.app-loader').show();
       this.fields.data = this.getdata;
       axios.post(this.url + '/merch/order-tracking', this.fields).then(function (response) {
         $('.app-loader').hide();
-        console.log(response.data);
+        // console.log(response.data)
         $.notify(response.data.message, response.data.type);
         if (response.data.type === 'success') {
-          window.location.href = response.data.url;
+          // window.location.href = response.data.url;
+          _this5.nextStepTracking(response.data.value);
         }
       })["catch"](function (error) {
         $('.app-loader').hide();
@@ -66629,6 +66673,7 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     submitFormData: function submitFormData(data) {
+      var _this6 = this;
       $('.app-loader').show();
       this.getdata[this.editIndex] = data;
       this.fields.data = this.getdata;
@@ -66636,12 +66681,14 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.remarks = data.remarks;
       this.fields.description = data.description;
       this.fields.zipper_uom = data.zipper_uom;
+      this.tracking_no = '';
       axios.post('/merch/order-tracking', this.fields).then(function (response) {
         $('.app-loader').hide();
         console.log(response.data);
         $.notify(response.data.message, response.data.type);
         if (response.data.type === 'success') {
-          window.location.href = response.data.url;
+          _this6.nextStepTracking(response.data.value);
+          // window.location.href = response.data.url;
         }
       })["catch"](function (error) {
         $('.app-loader').hide();
@@ -66658,7 +66705,6 @@ __webpack_require__.r(__webpack_exports__);
       this.editIndex = '';
       $('.close').click();
     },
-    //End :: Arman
     singleDetailChange: function singleDetailChange() {
       console.log('hi');
     },
@@ -66757,6 +66803,23 @@ __webpack_require__.r(__webpack_exports__);
       } else {
         this.bookingPoFlag = false;
       }
+    },
+    nextStepTracking: function nextStepTracking(trackingNo) {
+      this.tracking_no = trackingNo;
+      $("#addNewItemModal").modal('show');
+    },
+    sentCommercial: function sentCommercial() {
+      var _this7 = this;
+      axios.post('/merch/order-tracking-sent-commercial', {
+        tracking_no: this.tracking_no
+      }).then(function (response) {
+        if (response.data.type === 'success') {
+          window.location.href = _this7.url + '/merch/order_sample_tracking';
+        }
+        $.notify(response.data.message, response.data.type);
+      })["catch"](function (error) {
+        _this7.errors = true;
+      });
     }
   },
   mounted: function mounted() {
@@ -245749,7 +245812,7 @@ var render = function render() {
         value: _vm.selectedItems,
         expression: "selectedItems"
       }],
-      staticClass: "custom-control-input",
+      staticClass: "custom-control-input other-input-checkbox",
       attrs: {
         type: "checkbox",
         id: "item-" + item.id
@@ -245847,6 +245910,9 @@ var render = function render() {
       summary: _vm.summary,
       fields: _vm.fields,
       suppliers: _vm.attributes.supplier
+    },
+    on: {
+      modalTracking: _vm.nextStepTracking
     }
   }) : _vm._e()], 1)])])]), _vm._v(" "), _c("div", {
     staticClass: "modal fade apps-modal",
@@ -246443,7 +246509,61 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-check"
-  }), _vm._v(" OK   ")])])])])])])])])]);
+  }), _vm._v(" OK   ")])])])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal fade apps-modal apps-data-modal",
+    attrs: {
+      id: "addNewItemModal",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "appsModalLabel",
+      "aria-hidden": "true",
+      "data-backdrop": "static",
+      "data-keyboard": "false"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-dialog-centered",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content",
+    staticStyle: {
+      height: "auto",
+      width: "50%",
+      "border-radius": "10px",
+      "min-height": "150px",
+      border: "1px solid #ccc",
+      "box-shadow": "1px 1px 0px 0px #ccc"
+    }
+  }, [_c("div", {
+    staticClass: "content-area p-4"
+  }, [_c("h4", {
+    staticClass: "font-weight-bold text-center"
+  }, [_vm._v(" Tracking Crated successfully done! ")]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+    staticClass: "item_section"
+  }, [_c("h4", [_vm._v("Your Tracking ID #: " + _vm._s(_vm.tracking_no))]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("a", {
+    staticClass: "prev_btn btn btn-outline-danger",
+    attrs: {
+      href: _vm.url + "/merch/order_sample_tracking"
+    }
+  }, [_c("i", {
+    staticClass: "las la-times"
+  }), _vm._v(" Cancel ")])]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("a", {
+    staticClass: "btn btn-sm btn-outline-success pull-right",
+    on: {
+      click: function click($event) {
+        return _vm.sentCommercial();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-mail-bulk"
+  }), _vm._v(" Send To Commercial")])])])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,

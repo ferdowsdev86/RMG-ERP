@@ -5,6 +5,7 @@ namespace App\Services\ProductionTracking;
 use App\Models\Hr\Floor;
 use App\Models\Hr\Line;
 use App\Models\Merch\MaterialColor;
+use App\Models\Merch\Operation;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\PoSizeQty;
 use App\Models\Merch\ProductSize;
@@ -22,9 +23,8 @@ class DailyProductionListService extends BaseService
 {
     public $dailyProduction;
 
-    public function __construct(DailyLineTarget $dailyLineTarget, DailyProduction $dailyProduction)
+    public function __construct(DailyProduction $dailyProduction)
     {
-        $this->model = $dailyLineTarget;
         $this->dailyProduction = $dailyProduction;
     }
 
@@ -34,7 +34,7 @@ class DailyProductionListService extends BaseService
         $query = DailyProduction::query()->whereIn('hr_unit_id',explode(",",auth()->user()->unit_permissions))->with([
             'unit:hr_unit_id,hr_unit_short_name',
             'dailyLineTarget.floor:hr_floor_id,hr_floor_name',
-            'dailyLineTarget.line:hr_line_id,hr_line_name',
+            'dailyLineTarget.line:hr_line_id,hr_line_name','operationType:opr_id,opr_name',
             'style:stl_id,stl_no', 'order:order_id,order_code', 'purchaseOrder:po_id,po_no,po_qty', 'materialColor:clr_id,clr_name'
         ]);
 
@@ -62,6 +62,9 @@ class DailyProductionListService extends BaseService
             })->{$conditionType}('materialColor', function (Builder $builder) use ($searchKey, $filter) {
                 if (request()->filled('search')) $builder->where('clr_name', 'LIKE', "%{$searchKey}%");
                 if ($filter->color != "") $builder->where('clr_name', 'LIKE', "%{$filter->color}%");
+            })->{$conditionType}('operationType', function (Builder $builder) use ($searchKey, $filter) {
+                if (request()->filled('search')) $builder->where('opr_name', 'LIKE', "%{$searchKey}%");
+                if ($filter->operation_type != "") $builder->where('opr_name', 'LIKE', "%{$filter->operation_type}%");
             })->{$conditionType}('dailyLineTarget', function (Builder $builder) use ($searchKey, $filter) {
                 if (request()->filled('search')) $builder->where('production_date', $searchKey);
                 if ($filter->production_date != "") $builder->where('production_date', $filter->production_date);
@@ -69,11 +72,9 @@ class DailyProductionListService extends BaseService
             if (request()->filled('search')) {
                 $query = $query
                     ->orWhere('status', 'LIKE', "%{$searchKey}%")
-                    ->orWhere('prod_qty', $searchKey)
-                    ->orWhere('type', 'LIKE', "%{$searchKey}%");
+                    ->orWhere('prod_qty', $searchKey);
             }
             if ($filter->status) $query = $query->where('status', 'LIKE', "%{$filter->status}%");
-            if ($filter->type) $query = $query->where('type', 'LIKE', "%{$filter->type}%");
             if ($filter->prod_qty) $query = $query->where('prod_qty', $filter->prod_qty);
         }
 
@@ -134,15 +135,16 @@ class DailyProductionListService extends BaseService
         $dailyProductionReport = $this->parentQuery();
 
         return $dailyProductionReport->get()->map(function ($dailyProduction) {
+            $operation = Operation::query()->where('opr_id', $dailyProduction->mr_operation_type_id)->first();
             $totalProdQty = $this->dailyProduction->newQuery()->where([
                 'hr_unit_id' => $dailyProduction->hr_unit_id,
                 'stl_id' => $dailyProduction->stl_id,
                 'order_id' => $dailyProduction->order_id,
                 'po_id' => $dailyProduction->po_id,
                 'clr_id' => $dailyProduction->clr_id,
-                'type' => $dailyProduction->type,
+                'mr_operation_type_id' => $dailyProduction->mr_operation_type_id,
                 'status' => $dailyProduction->status,
-                'washing_status' => $dailyProduction->type == 'Washing' ? $dailyProduction->washing_status : null,
+                'washing_status' => $operation->opr_name == 'Wash' ? $dailyProduction->washing_status : null,
             ])->sum('prod_qty') ?? 0;
             $dailyProduction->totalProdQty = $totalProdQty;
             return $dailyProduction;
@@ -157,7 +159,7 @@ class DailyProductionListService extends BaseService
                                     ->map(function ($type) {
                                         return $type->groupBy('materialColor.clr_name')
                                             ->map(function ($type) {
-                                                return $type->groupBy('type');
+                                                return $type->groupBy('operationType.opr_name');
                                             });
                                     });
                             });

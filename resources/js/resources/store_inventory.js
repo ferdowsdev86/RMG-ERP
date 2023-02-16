@@ -48,3 +48,6 @@ Vue.component("gate-in-print-slip",require("../components/Store-Inventory/GateIn
 Vue.component("challan-receive-print-slip",require("../components/Store-Inventory/ChallanReceived/PrintSlipButton.vue").default);
 Vue.component("challan-receive-status",require("../components/Store-Inventory/ChallanReceived/ChallanReceiveStatus.vue").default);
 Vue.component("all-roll-slip-print",require("../components/Store-Inventory/InitialInventory/AllSlipPrint.vue").default);
+Vue.component("roll-action",require("../components/Store-Inventory/InitialInventory/RollAction.vue").default);
+Vue.component("gate-in-action",require("../components/Store-Inventory/InitialInventory/GateInAction.vue").default);
+Vue.component("final-inventory-action",require("../components/Store-Inventory/final_inventory/action.vue").default);

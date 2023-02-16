@@ -23,6 +23,7 @@ class ExportDocumentController extends Controller
             ->join('cm_file as f', 's.file_no_id', '=', 'f.id')
             ->join('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
             ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+            ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
             ->orderBy('e.id', 'DESC')
             ->select(
                 'e.*',
@@ -32,7 +33,7 @@ class ExportDocumentController extends Controller
                 'b.id as bank_id',
                 'b.bank_name',
                 'byr.b_id',
-                'byr.b_name'
+                'byr.b_name','c.cnt_name'
             )
             ->get();
 
@@ -214,6 +215,7 @@ class ExportDocumentController extends Controller
                 ->leftJoin('bank as m', 'b.lc_open_bank_id', '=', 'm.id')
                 ->leftJoin('bank_branch as n', 'b.lc_bank_branch_id', '=', 'n.id')
                 ->leftJoin('mbmcomm.cm_warehouse_address as o', 'a.warehouse_address_id', '=', 'o.id')
+                ->leftJoin('mbmcomm.cm_export_delivery_address as ed', 'a.delivery_address_id', '=', 'ed.id')
                 ->select(
                     'a.id',
                     'a.cm_sales_contract_id',
@@ -237,7 +239,7 @@ class ExportDocumentController extends Controller
                     'a.staffing_location',
                     'a.feeder_mode',
                     'a.vessel_sail',
-                    'a.delivery_address',
+                    'ed.delivery_address',
                     'a.bl_no',
                     'a.port_of_loading',
                     'a.forwarder_name',

@@ -184,6 +184,16 @@ export default {
                     class:"font12"
                 },
                 {
+                    text: "Country",
+                    value: "cnt_name",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    // class:"hidden-print"
+                    class:"font12"
+                },
+                {
                     text: "IC receive Dt.",
                     value: "lc_receive_date",
                     align: "center",

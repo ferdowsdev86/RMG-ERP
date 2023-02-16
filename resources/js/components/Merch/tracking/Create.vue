@@ -184,9 +184,9 @@
                                                         <td> {{ item.unit_consumption }}</td>
                                                         <td> {{ item.uom }}</td>
                                                         <!-- <td>
-                                                    {{ item.tex_count }} - <br>
-                                                    {{ item.size }}
-                                                </td> -->
+                                                            {{ item.tex_count }} - <br>
+                                                            {{ item.size }}
+                                                        </td> -->
                                                         <!-- <td> {{ item.currency }}</td> -->
                                                         <td> {{ item.precost_unit_price }}</td>
                                                         <td> {{ item.precost_req_qty }}</td>
@@ -217,7 +217,7 @@
                                                             <template v-else>
                                                                 <div
                                                                     class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                                    <input type="checkbox" class="custom-control-input"
+                                                                    <input type="checkbox" class="custom-control-input other-input-checkbox"
                                                                         :id="'item-' + item.id" v-model="selectedItems"
                                                                         :value="item">
                                                                     <label class="custom-control-label"
@@ -283,7 +283,7 @@
                     </div>
                     <div v-else>
                         <bookingDetails v-if="dataLoading" :getdata="getdata" :summary="summary" :fields="fields"
-                            :suppliers="attributes.supplier"></bookingDetails>
+                            :suppliers="attributes.supplier" @modalTracking="nextStepTracking"></bookingDetails>
                     </div>
                     <!-- <div v-else>
                         <div class="panel panel-info border-panel">
@@ -771,6 +771,32 @@
                 </div>
             </div>
         </div>
+        <!-- send commercial modal -->
+        <div class="modal fade apps-modal apps-data-modal" id="addNewItemModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto;width: 50%; border-radius: 10px;min-height: 150px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                    <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button> -->
+                    <div class="content-area p-4">
+                        <h4 class="font-weight-bold text-center"> Tracking Crated successfully done! </h4>
+                        <hr>
+                        <div class="item_section">
+                            <h4>Your Tracking ID #: {{ tracking_no }}</h4>
+                            <br>
+                            <div class="row">
+                                <div class="col">
+                                    <a class="prev_btn btn btn-outline-danger" :href="url+'/merch/order_sample_tracking'"><i class="las la-times"></i> Cancel </a>
+                                </div>
+                                <div class="col">
+                                    <a class="btn btn-sm btn-outline-success pull-right" @click="sentCommercial()"><i class="las la-mail-bulk"></i> Send To Commercial</a>
+                                </div>
+                                
+                            </div>
+                        </div> 
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 <script>
@@ -821,7 +847,7 @@ export default {
             thread_brands: [],
             tapes: [],
             editIndex: '',
-
+            tracking_no: '',
             bookingGreigeFlag: false,
             bookingPoFlag: true,
             bookingCatFlag: false,
@@ -874,7 +900,17 @@ export default {
         },
     },
     created() {
-
+        if(this.attributes.order_info !== ''){
+            this.fields.unit_id = parseInt(this.attributes.order_info.unit_id);
+            this.fields.buyer_id = (this.attributes.order_info.mr_buyer_b_id);
+            this.fields.supplier_id = [this.attributes.order_info.fabric_sup];
+            // setTimeout(() => {
+            //     this.changeSupplier();
+            //     setTimeout(() => this.bookingFilter(), 500);
+            // }, 1000);
+            this.changeSupplier();
+            setTimeout(() => this.bookingFilter(), 200);
+        }
     },
     methods: {
         bookingFilter() {
@@ -915,12 +951,26 @@ export default {
                             this.chooseItem = '';
                         } else {
                             this.chooseItem = response.data.getItems;
+                            if(this.attributes.order_info !== ''){
+                                // setTimeout(() => {
+                                //     this.searchValue = this.attributes.order_info.order_code;
+                                //     if(this.orderList.length > 0){
+                                //         this.selectedItems.push(this.orderList[0]);
+                                //         this.selectedOk();
+                                //     }
+                                // }, 1000); 
+                                this.searchValue = this.attributes.order_info.order_code;
+                                if(this.orderList.length > 0){
+                                    this.selectedItems.push(this.orderList[0]);
+                                    this.selectedOk();
+                                }
+                            }
                         }
                     } else {
                         $.notify(response.data.message, response.data.type);
                     }
 
-                    setTimeout(() => this.itemLoading = false, 500);
+                    setTimeout(() => this.itemLoading = false, 200);
 
                 })
                 .catch(error => {
@@ -1051,10 +1101,11 @@ export default {
             axios.post(this.url + '/merch/order-tracking', this.fields)
                 .then(response => {
                     $('.app-loader').hide();
-                    console.log(response.data)
+                    // console.log(response.data)
                     $.notify(response.data.message, response.data.type);
                     if (response.data.type === 'success') {
-                        window.location.href = response.data.url;
+                        // window.location.href = response.data.url;
+                        this.nextStepTracking(response.data.value);
                     }
                 })
                 .catch(error => {
@@ -1071,13 +1122,15 @@ export default {
             this.fields.remarks = data.remarks;
             this.fields.description = data.description;
             this.fields.zipper_uom = data.zipper_uom;
+            this.tracking_no = '';
             axios.post('/merch/order-tracking', this.fields)
                 .then(response => {
                     $('.app-loader').hide();
                     console.log(response.data)
                     $.notify(response.data.message, response.data.type);
                     if (response.data.type === 'success') {
-                        window.location.href = response.data.url;
+                        this.nextStepTracking(response.data.value);
+                        // window.location.href = response.data.url;
                     }
                 })
                 .catch(error => {
@@ -1097,7 +1150,7 @@ export default {
             this.editIndex = '';
             $('.close').click();
         },
-        //End :: Arman
+        
         singleDetailChange() {
             console.log('hi')
         },
@@ -1204,6 +1257,23 @@ export default {
             } else {
                 this.bookingPoFlag = false;
             }
+        },
+        nextStepTracking(trackingNo){
+            this.tracking_no = trackingNo;
+            $("#addNewItemModal").modal('show');
+
+        },
+        sentCommercial(){
+            axios.post('/merch/order-tracking-sent-commercial',{tracking_no:this.tracking_no}).then(response => {
+                if(response.data.type === 'success')
+                {
+                    window.location.href = this.url+'/merch/order_sample_tracking';
+                }
+                $.notify(response.data.message, response.data.type);
+            })
+            .catch(error => {
+                this.errors = true;
+            });   
         }
     },
     mounted() {

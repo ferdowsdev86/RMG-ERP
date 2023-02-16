@@ -1214,7 +1214,7 @@ class OrderBookingController extends Controller
         try {
             $getItems = $this->bookingPiService->filteredOrderItemsList($request);
             // $getItems = $this->bookingPiService->filteredOrderList($request);
-            $getItems = collect($getItems)->where('order_type', 1)->where('precost_req_qty', '>', 0);
+            $getItems = collect($getItems)->whereIn('order_type', [1,3])->where('precost_req_qty', '>', 0);
             //$data['getItems'] = collect($getItems)->sortBy('mr_material_category_mcat_id');
             $data['getItems'] = collect($getItems)->SortByDesc('order_delivery_date');
 
@@ -1303,7 +1303,7 @@ class OrderBookingController extends Controller
                 'item' => collect($bookItems)->values()->all(),
                 // 'item' => collect($bookItems)->first(),
                 // 'item_key'=> array_key_first(collect($bookItems)->all()),
-//                'item_description' => collect($bookItems)->first()->item_description
+               // 'item_description' => collect($bookItems)->first()->item_description
             ];
             $data['article_measurements'] = DB::table('mr_zipper_article_size')->get()->keyBy('mr_article_id');
 

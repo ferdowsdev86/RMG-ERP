@@ -115,6 +115,12 @@
                     </div>
                 </div>
                 <div class="modal-footer">
+                    <div class="form-group">
+                        <div class="custom-control custom-checkbox custom-control-inline">
+                            <input type="checkbox" class="custom-control-input" id="all_print" v-model="wantAllPrint">
+                            <label class="custom-control-label" for="all_print">I Want to print all barcode at a time.</label>
+                        </div>
+                    </div>
                     <a class="btn btn-danger btn-sm mr-2" data-toggle="tooltip" data-dismiss="modal" @click="$emit('hideModal')"><i class="las la-times"></i> Cancel </a>
                     <a class="btn btn-primary btn-sm" v-if="loading" disabled><i class="las la-save"></i> Save <i class="fa fa-spinner fa-spin fa-fw text-white"></i></a>
                     <a class="btn btn-primary btn-sm" v-else data-toggle="tooltip" data-dismiss="modal" @click="save"><i class="las la-save"></i> Save </a>
@@ -144,6 +150,7 @@ export default {
             allPrint: false,
             loading:false,
             slip_data: {},
+            wantAllPrint:false,
             inputField: {
                 clr_id: null,
                 shade: null,
@@ -180,7 +187,7 @@ export default {
             const index = inputs.indexOf(event.target);
             if(column == '4')
             {
-                if (roll.roll_no){
+                if (roll.roll_no && this.wantAllPrint === false){
                     this.printSlip(roll.roll_no);
                 }
             }

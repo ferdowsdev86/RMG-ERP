@@ -74692,7 +74692,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       lines: [],
       floors: [],
       attributes: {},
-      operation_types: ['Cutting', 'Sewing', 'Washing', 'Finishing'],
+      operation_types: [],
       fields: {
         pt_daily_line_target_id: "",
         unit_id: "",
@@ -74703,7 +74703,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         production_date: this.data.attributes.current_date,
         style_info_details: [{
           stl_id: "",
-          type: "",
+          mr_operation_type_id: "",
           status: "",
           order_id: "",
           po_id: "",
@@ -74826,6 +74826,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   created: function created() {
     this.hr_units = this.data.hr_units;
     this.mr_styles = this.data.mr_styles;
+    this.operation_types = this.data.operation_types;
     this.tableData = this.data.daily_line_targets;
   },
   watch: {
@@ -75221,8 +75222,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.fields.prod_qty = "";
       this.fields.style_info_details = [{
         stl_id: "",
-        type: "",
-        status: "",
+        mr_operation_type_id: "",
+        status: this.fields.style_info_details.length ? this.fields.style_info_details[0].status : 'In',
         order_id: "",
         po_id: "",
         clr_id: "",
@@ -75249,7 +75250,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         production_date: this.data.attributes.current_date,
         style_info_details: [{
           stl_id: "",
-          type: "",
+          mr_operation_type_id: "",
           status: "",
           order_id: "",
           po_id: "",
@@ -75270,8 +75271,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     addNewStyleDetails: function addNewStyleDetails() {
       this.fields.style_info_details.push({
         stl_id: "",
-        type: "",
-        status: "",
+        mr_operation_type_id: "",
+        status: this.fields.style_info_details.length ? this.fields.style_info_details[0].status : 'In',
         order_id: "",
         po_id: "",
         clr_id: "",
@@ -75342,7 +75343,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   } else {
                     _this12.fields.style_info_details = [{
                       stl_id: "",
-                      type: "",
+                      mr_operation_type_id: "",
                       status: status,
                       order_id: "",
                       po_id: "",
@@ -75378,6 +75379,17 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       return this.headers.find(function (header) {
         return header.text == text;
       }).checked;
+    },
+    checkIsWash: function checkIsWash(style_info) {
+      if (style_info.mr_operation_type_id) {
+        return this.operation_types.find(function (type) {
+          return type.opr_id == style_info.mr_operation_type_id;
+        }).opr_name === 'Wash';
+      } else return false;
+    },
+    setWashingType: function setWashingType(style_info, index) {
+      this.errors["style_info_details.".concat(index, ".mr_operation_type_id")] = [];
+      style_info.washing_status = style_info.status == 'In' ? 'Received' : 'Send';
     }
   }
 });
@@ -75485,7 +75497,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         checked: true
       }, {
         text: "Operation Type",
-        value: "type",
+        value: "operation_type.opr_name",
         align: "center",
         //   width: "25%",
         filterable: true,
@@ -75551,7 +75563,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         lines: "",
         production_date: "",
         status: "",
-        type: "",
+        operation_type: "",
         color: "",
         style: "",
         order: "",
@@ -268657,7 +268669,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-plus"
-  }), _vm._v(" Add New Sewing Daily Line Target\n                ")])])])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" Add New Sewing Daily Line Target\n                    ")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12 col-md-12"
@@ -268669,7 +268681,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                            Sewing Daily Line Target Setup\n                                            "), _c("div", {
+  }, [_vm._v("\n                                                Sewing Daily Line Target Setup\n                                                "), _c("div", {
     staticClass: "ml-3 dropdown"
   }, [_c("button", {
     staticClass: "btn btn-sm btn-outline-success dropdown-toggle",
@@ -268678,7 +268690,7 @@ var render = function render() {
       "data-toggle": "dropdown",
       "aria-expanded": "false"
     }
-  }, [_vm._v("\n                                                    Choose Table Columns\n                                                ")]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        Choose Table Columns\n                                                    ")]), _vm._v(" "), _c("div", {
     staticClass: "dropdown-menu"
   }, _vm._l(_vm.headers, function (header, index) {
     return _c("div", {
@@ -268723,7 +268735,7 @@ var render = function render() {
         role: "button",
         "for": "column-checkbox-".concat(index)
       }
-    }, [_vm._v("\n                                                            " + _vm._s(header.text) + "\n                                                        ")])]);
+    }, [_vm._v("\n                                                                " + _vm._s(header.text) + "\n                                                            ")])]);
   }), 0)]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
@@ -268944,7 +268956,7 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref2) {
         var item = _ref2.item;
-        return [_vm._v("\n                                                " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                            ")];
+        return [_vm._v("\n                                                    " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                                ")];
       }
     }, {
       key: "item.totalInQty",
@@ -268994,7 +269006,7 @@ var render = function render() {
           return _c("li", {
             key: orderIndex,
             staticClass: "text-left"
-          }, [_vm._v("\n                                                        " + _vm._s(orderInfo.order.order_code) + " →\n                                                        "), _c("small", [_vm._v(_vm._s(orderInfo.style.stl_no))])]);
+          }, [_vm._v("\n                                                            " + _vm._s(orderInfo.order.order_code) + " →\n                                                            "), _c("small", [_vm._v(_vm._s(orderInfo.style.stl_no))])]);
         }), 0)];
       }
     }, {
@@ -269005,7 +269017,7 @@ var render = function render() {
           return _c("li", {
             key: poIndex,
             staticClass: "text-left"
-          }, [_vm._v("\n                                                        " + _vm._s(poInfo.purchase_order.po_no) + " →\n                                                        "), _c("small", [_vm._v(_vm._s(poInfo.order.order_code))])]);
+          }, [_vm._v("\n                                                            " + _vm._s(poInfo.purchase_order.po_no) + " →\n                                                            "), _c("small", [_vm._v(_vm._s(poInfo.order.order_code))])]);
         }), 0)];
       }
     }, {
@@ -269016,7 +269028,7 @@ var render = function render() {
           return _c("li", {
             key: colorIndex,
             staticClass: "text-left"
-          }, [_vm._v("\n                                                        " + _vm._s(colorInfo.material_color.clr_name) + " →\n                                                        "), _c("small", [_vm._v(_vm._s(colorInfo.purchase_order.po_no))])]);
+          }, [_vm._v("\n                                                            " + _vm._s(colorInfo.material_color.clr_name) + " →\n                                                            "), _c("small", [_vm._v(_vm._s(colorInfo.purchase_order.po_no))])]);
         }), 0)];
       }
     }, {
@@ -269027,7 +269039,7 @@ var render = function render() {
           return _c("li", {
             key: prod_qty_Index,
             staticClass: "text-left"
-          }, [_vm._v("\n                                                        " + _vm._s(achieveQty.prod_qty) + " →\n                                                        "), _c("small", [_vm._v(_vm._s(achieveQty.material_color.clr_name))])]);
+          }, [_vm._v("\n                                                            " + _vm._s(achieveQty.prod_qty) + " →\n                                                            "), _c("small", [_vm._v(_vm._s(achieveQty.material_color.clr_name))])]);
         }), 0)];
       }
     }, {
@@ -269074,7 +269086,7 @@ var render = function render() {
     }
   }, [_c("v-card", [_c("v-card-title", {
     staticClass: "font-weight-bold text-center"
-  }, [_vm._v("Are you sure you want to delete\n                                    this target?\n                                ")]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+  }, [_vm._v("Are you sure you want to delete\n                                        this target?\n                                    ")]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
       text: ""
@@ -269144,7 +269156,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v("\n                                " + _vm._s(_vm.isTarget ? "".concat(_vm.isEditMode ? "Edit" : "Add", " Daily Line Target Setup") : "Add Production Style Information"))]), _vm._v(" "), _vm._m(1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                    " + _vm._s(_vm.isTarget ? "".concat(_vm.isEditMode ? "Edit" : "Add", " Daily Line Target Setup") : "Add Production Style Information"))]), _vm._v(" "), _vm._m(1)]), _vm._v(" "), _c("div", {
     staticClass: "modal-body"
   }, [_vm.itemLoading ? _c("div", {
     staticClass: "animationLoading"
@@ -269234,7 +269246,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                                        Type to search unit ...\n                                                    ")])], 2), _vm._v(" "), _vm._m(4), _vm._v(" "), _vm.errors.unit_id ? _c("small", {
+  }, [_vm._v("\n                                                            Type to search unit ...\n                                                        ")])], 2), _vm._v(" "), _vm._m(4), _vm._v(" "), _vm.errors.unit_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.unit_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -269263,7 +269275,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                                        Type to search unit floor ...\n                                                    ")])], 2), _vm._v(" "), _vm._m(5), _vm._v(" "), _vm.errors.floor_id ? _c("small", {
+  }, [_vm._v("\n                                                            Type to search unit floor ...\n                                                        ")])], 2), _vm._v(" "), _vm._m(5), _vm._v(" "), _vm.errors.floor_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.floor_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -269294,7 +269306,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                                        Type to search unit lines ...\n                                                    ")])], 2), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm.errors.line_id ? _c("small", {
+  }, [_vm._v("\n                                                            Type to search unit lines ...\n                                                        ")])], 2), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm.errors.line_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.line_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -269363,7 +269375,7 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.errors.target_qty[0]))]) : _vm._e()])])]) : _c("div", {}, [_vm._l(_vm.fields.style_info_details, function (style_info, index) {
     return _c("div", {
       key: index,
-      staticClass: "row mt-3"
+      staticClass: "row mt-3 border-bottom"
     }, [_c("div", {
       staticClass: "col-sm-12 col-md-11"
     }, [_c("div", {
@@ -269375,92 +269387,160 @@ var render = function render() {
     }, [_c("v-select", {
       attrs: {
         options: _vm.operation_types,
-        label: "stl_no",
+        label: "opr_name",
         reduce: function reduce(operation_type) {
-          return operation_type;
+          return operation_type.opr_id;
         },
-        id: "type",
+        id: "mr_operation_type_id",
         placeholder: "Type to search type ...",
         required: ""
       },
       on: {
         input: function input($event) {
-          _vm.errors["style_info_details.".concat(index, ".type")] = [];
+          return _vm.setWashingType(style_info, index);
         }
       },
       model: {
-        value: style_info.type,
+        value: style_info.mr_operation_type_id,
         callback: function callback($$v) {
-          _vm.$set(style_info, "type", $$v);
+          _vm.$set(style_info, "mr_operation_type_id", $$v);
         },
-        expression: "style_info.type"
+        expression: "style_info.mr_operation_type_id"
       }
     }, [_c("template", {
       slot: "no-options"
-    }, [_vm._v("\n                                                                    Type to search type ...\n                                                                ")])], 2), _vm._v(" "), _vm._m(9, true), _vm._v(" "), _vm.errors["style_info_details.".concat(index, ".type")] ? _c("small", {
+    }, [_vm._v("\n                                                                        Type to search type ...\n                                                                    ")])], 2), _vm._v(" "), _vm._m(9, true), _vm._v(" "), _vm.errors["style_info_details.".concat(index, ".mr_operation_type_id")] ? _c("small", {
       staticClass: "text-danger"
-    }, [_vm._v(_vm._s(_vm.errors["style_info_details.".concat(index, ".type")][0]))]) : _vm._e()], 1)]), _vm._v(" "), style_info.type == "Washing" ? _c("div", {
-      staticClass: "col-sm-12 col-md-6 px-1"
+    }, [_vm._v(_vm._s(_vm.errors["style_info_details.".concat(index, ".mr_operation_type_id")][0]))]) : _vm._e()], 1)]), _vm._v(" "), _vm.checkIsWash(style_info) ? _c("div", {
+      staticClass: "col-sm-12 col-md-6 my-auto"
     }, [_c("div", {
-      staticClass: "form-group m-0 has-float-label select-search-group"
-    }, [_c("v-select", {
-      attrs: {
-        options: ["Send", "Received"],
-        label: "order_code",
-        reduce: function reduce(status) {
-          return status;
-        },
-        placeholder: "Type to Status ...",
-        required: ""
-      },
-      on: {
-        input: function input($event) {
-          _vm.errors["style_info_details.".concat(index, ".status")] = [];
-        }
-      },
-      model: {
+      staticClass: "form-group d-flex my-auto"
+    }, [_c("label", [_vm._v("Washing Status : ")]), _vm._v(" "), _c("div", {
+      staticClass: "ml-3"
+    }, [_c("div", {
+      staticClass: "form-check form-check-inline"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
         value: style_info.washing_status,
-        callback: function callback($$v) {
-          _vm.$set(style_info, "washing_status", $$v);
-        },
         expression: "style_info.washing_status"
-      }
-    }, [_c("template", {
-      slot: "no-options"
-    }, [_vm._v("\n                                                                    Type to search Status ...\n                                                                ")])], 2), _vm._v(" "), _vm._m(10, true), _vm._v(" "), _vm.errors["style_info_details.".concat(index, ".washing_status")] ? _c("small", {
-      staticClass: "text-danger"
-    }, [_vm._v(_vm._s(_vm.errors["style_info_details.".concat(index, ".washing_status")][0]))]) : _vm._e()], 1)]) : _c("div", {
-      staticClass: "col-sm-12 col-md-6 px-1"
-    }, [_c("div", {
-      staticClass: "form-group m-0 has-float-label select-search-group"
-    }, [_c("v-select", {
+      }],
+      staticClass: "form-check-input",
+      staticStyle: {
+        "pointer-events": "none"
+      },
       attrs: {
-        options: ["In", "Out"],
-        label: "order_code",
-        reduce: function reduce(status) {
-          return status;
-        },
-        placeholder: "Type to Status ...",
-        required: "",
-        disabled: ""
+        type: "radio",
+        id: "Send",
+        value: "Send",
+        checked: ""
+      },
+      domProps: {
+        checked: _vm._q(style_info.washing_status, "Send")
       },
       on: {
-        input: function input($event) {
-          _vm.errors["style_info_details.".concat(index, ".status")] = [];
+        change: function change($event) {
+          return _vm.$set(style_info, "washing_status", "Send");
         }
-      },
-      model: {
-        value: style_info.status,
-        callback: function callback($$v) {
-          _vm.$set(style_info, "status", $$v);
-        },
-        expression: "style_info.status"
       }
-    }, [_c("template", {
-      slot: "no-options"
-    }, [_vm._v("\n                                                                    Type to search Status ...\n                                                                ")])], 2), _vm._v(" "), _vm._m(11, true), _vm._v(" "), _vm.errors["style_info_details.".concat(index, ".status")] ? _c("small", {
+    }), _vm._v(" "), _c("label", {
+      staticClass: "form-check-label"
+    }, [_vm._v("Send")])]), _vm._v(" "), _c("div", {
+      staticClass: "form-check form-check-inline"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: style_info.washing_status,
+        expression: "style_info.washing_status"
+      }],
+      staticClass: "form-check-input",
+      staticStyle: {
+        "pointer-events": "none"
+      },
+      attrs: {
+        type: "radio",
+        id: "Received",
+        value: "Received"
+      },
+      domProps: {
+        checked: _vm._q(style_info.washing_status, "Received")
+      },
+      on: {
+        change: function change($event) {
+          return _vm.$set(style_info, "washing_status", "Received");
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      staticClass: "form-check-label"
+    }, [_vm._v("Received")])])]), _vm._v(" "), _vm.errors["style_info_details.".concat(index, ".washing_status")] ? _c("small", {
       staticClass: "text-danger"
-    }, [_vm._v(_vm._s(_vm.errors["style_info_details.".concat(index, ".status")][0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+    }, [_vm._v(_vm._s(_vm.errors["style_info_details.".concat(index, ".washing_status")][0]))]) : _vm._e()])]) : _c("div", {
+      staticClass: "col-sm-12 col-md-6 my-auto"
+    }, [_c("div", {
+      staticClass: "form-group d-flex my-auto"
+    }, [_c("label", [_vm._v("Status : ")]), _vm._v(" "), _c("div", {
+      staticClass: "ml-3"
+    }, [_c("div", {
+      staticClass: "form-check form-check-inline"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: style_info.status,
+        expression: "style_info.status"
+      }],
+      staticClass: "form-check-input",
+      staticStyle: {
+        "pointer-events": "none"
+      },
+      attrs: {
+        type: "radio",
+        id: "In",
+        value: "In"
+      },
+      domProps: {
+        checked: _vm._q(style_info.status, "In")
+      },
+      on: {
+        change: function change($event) {
+          return _vm.$set(style_info, "status", "In");
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      staticClass: "form-check-label"
+    }, [_vm._v("In")])]), _vm._v(" "), _c("div", {
+      staticClass: "form-check form-check-inline"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: style_info.status,
+        expression: "style_info.status"
+      }],
+      staticClass: "form-check-input",
+      staticStyle: {
+        "pointer-events": "none"
+      },
+      attrs: {
+        type: "radio",
+        id: "Out",
+        value: "Out"
+      },
+      domProps: {
+        checked: _vm._q(style_info.status, "Out")
+      },
+      on: {
+        change: function change($event) {
+          return _vm.$set(style_info, "status", "Out");
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      staticClass: "form-check-label"
+    }, [_vm._v("Out")])])]), _vm._v(" "), _vm.errors["style_info_details.".concat(index, ".washing_status")] ? _c("small", {
+      staticClass: "text-danger"
+    }, [_vm._v(_vm._s(_vm.errors["style_info_details.".concat(index, ".washing_status")][0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
       staticClass: "col-sm-12 col-md-6 px-1"
     }, [_c("div", {
       staticClass: "form-group m-0 has-float-label select-search-group"
@@ -269489,7 +269569,7 @@ var render = function render() {
       }
     }, [_c("template", {
       slot: "no-options"
-    }, [_vm._v("\n                                                                    Type to search style ...\n                                                                ")])], 2), _vm._v(" "), _vm._m(12, true), _vm._v(" "), _vm.errors["style_info_details.".concat(index, ".stl_id")] ? _c("small", {
+    }, [_vm._v("\n                                                                        Type to search style ...\n                                                                    ")])], 2), _vm._v(" "), _vm._m(10, true), _vm._v(" "), _vm.errors["style_info_details.".concat(index, ".stl_id")] ? _c("small", {
       staticClass: "text-danger"
     }, [_vm._v(_vm._s(_vm.errors["style_info_details.".concat(index, ".stl_id")][0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
       staticClass: "col-sm-12 col-md-6 px-1"
@@ -269521,7 +269601,7 @@ var render = function render() {
       }
     }, [_c("template", {
       slot: "no-options"
-    }, [_vm._v("\n                                                                    Type to search order ...\n                                                                ")])], 2), _vm._v(" "), _vm._m(13, true), _vm._v(" "), _vm.errors["style_info_details.".concat(index, ".order_id")] ? _c("small", {
+    }, [_vm._v("\n                                                                        Type to search order ...\n                                                                    ")])], 2), _vm._v(" "), _vm._m(11, true), _vm._v(" "), _vm.errors["style_info_details.".concat(index, ".order_id")] ? _c("small", {
       staticClass: "text-danger"
     }, [_vm._v(_vm._s(_vm.errors["style_info_details.".concat(index, ".order_id")][0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
       staticClass: "col-sm-12 col-md-6 px-1"
@@ -269553,7 +269633,7 @@ var render = function render() {
       }
     }, [_c("template", {
       slot: "no-options"
-    }, [_vm._v("\n                                                                    Type to search po ...\n                                                                ")])], 2), _vm._v(" "), _vm._m(14, true), _vm._v(" "), _vm.errors["style_info_details.".concat(index, ".po_id")] ? _c("small", {
+    }, [_vm._v("\n                                                                        Type to search po ...\n                                                                    ")])], 2), _vm._v(" "), _vm._m(12, true), _vm._v(" "), _vm.errors["style_info_details.".concat(index, ".po_id")] ? _c("small", {
       staticClass: "text-danger"
     }, [_vm._v(_vm._s(_vm.errors["style_info_details.".concat(index, ".po_id")][0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
       staticClass: "col-sm-12 col-md-6 px-1"
@@ -269585,7 +269665,7 @@ var render = function render() {
       }
     }, [_c("template", {
       slot: "no-options"
-    }, [_vm._v("\n                                                                    Type to search color ...\n                                                                ")])], 2), _vm._v(" "), _vm._m(15, true), _vm._v(" "), _vm.errors["style_info_details.".concat(index, ".clr_id")] ? _c("small", {
+    }, [_vm._v("\n                                                                        Type to search color ...\n                                                                    ")])], 2), _vm._v(" "), _vm._m(13, true), _vm._v(" "), _vm.errors["style_info_details.".concat(index, ".clr_id")] ? _c("small", {
       staticClass: "text-danger"
     }, [_vm._v(_vm._s(_vm.errors["style_info_details.".concat(index, ".clr_id")][0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
       staticClass: "col-sm-12 col-md-6 px-1"
@@ -269653,7 +269733,7 @@ var render = function render() {
         title: "Total Production Quantity",
         "for": "totalProdQty-".concat(index)
       }
-    }, [_vm._v("Total\n                                                                Production Quantity")])])]), _vm._v(" "), _c("div", {
+    }, [_vm._v("Total\n                                                                    Production Quantity")])])]), _vm._v(" "), _c("div", {
       staticClass: "col-sm-12 col-md-6 px-1"
     }, [_c("div", {
       staticClass: "form-group m-0 has-float-label"
@@ -269707,7 +269787,7 @@ var render = function render() {
       attrs: {
         "for": "prod_qty-".concat(index)
       }
-    }, [_vm._v("Production Quantity\n                                                                "), _c("span", {
+    }, [_vm._v("Production Quantity\n                                                                    "), _c("span", {
       staticClass: "text-danger"
     }, [_vm._v("*")])]), _vm._v(" "), _vm.errors["style_info_details.".concat(index, ".prod_qty")] ? _c("small", {
       staticClass: "text-danger"
@@ -269737,25 +269817,25 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "fa fa-plus"
-    })]) : _vm._e()]), _vm._v(" "), _c("hr")]);
+    })]) : _vm._e()])]);
   }), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-11"
   }, [_c("div", {
     staticClass: "row"
-  }, [_vm._m(16), _vm._v(" "), _c("div", {
+  }, [_vm._m(14), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("h5", [_vm._v(_vm._s(_vm.totalQty))])])])])])], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
-  }, [_vm._m(17), _vm._v(" "), _c("button", {
+  }, [_vm._m(15), _vm._v(" "), _c("button", {
     staticClass: "btn btn-primary",
     attrs: {
       type: "submit"
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v("\n                                " + _vm._s(_vm.isEditMode ? "Update" : "Save") + "\n                            ")])])])])])])])]);
+  }), _vm._v("\n                                    " + _vm._s(_vm.isEditMode ? "Update" : "Save") + "\n                                ")])])])])])])])]);
 };
 
 var staticRenderFns = [function () {
@@ -269878,31 +269958,9 @@ var staticRenderFns = [function () {
 
   return _c("label", {
     attrs: {
-      "for": "stl_id"
+      "for": "mr_operation_type_id"
     }
   }, [_vm._v("Operation Type "), _c("span", {
-    staticClass: "text-danger"
-  }, [_vm._v("*")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("label", {
-    attrs: {
-      "for": "orders"
-    }
-  }, [_vm._v("Washing Status "), _c("span", {
-    staticClass: "text-danger"
-  }, [_vm._v("*")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("label", {
-    attrs: {
-      "for": "orders"
-    }
-  }, [_vm._v("Status "), _c("span", {
     staticClass: "text-danger"
   }, [_vm._v("*")])]);
 }, function () {
@@ -269969,7 +270027,7 @@ var staticRenderFns = [function () {
     }
   }, [_c("i", {
     staticClass: "fa fa-close"
-  }), _vm._v(" Close\n                            ")]);
+  }), _vm._v(" Close\n                                ")]);
 }];
 render._withStripped = true;
 
@@ -270310,8 +270368,8 @@ var render = function render() {
           directives: [{
             name: "model",
             rawName: "v-model",
-            value: _vm.filter.type,
-            expression: "filter.type"
+            value: _vm.filter.operation_type,
+            expression: "filter.operation_type"
           }],
           staticClass: "report_date form-control font-weight-bolder",
           attrs: {
@@ -270319,13 +270377,13 @@ var render = function render() {
             autocomplete: "off"
           },
           domProps: {
-            value: _vm.filter.type
+            value: _vm.filter.operation_type
           },
           on: {
             input: [function ($event) {
               if ($event.target.composing) return;
 
-              _vm.$set(_vm.filter, "type", $event.target.value);
+              _vm.$set(_vm.filter, "operation_type", $event.target.value);
             }, _vm.getDataLoad]
           }
         })]) : _vm._e(), _vm._v(" "), _vm.showHideColumn("Status") ? _c("th", {

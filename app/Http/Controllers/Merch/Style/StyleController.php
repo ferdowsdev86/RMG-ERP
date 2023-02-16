@@ -158,7 +158,7 @@ class StyleController extends Controller
             "prd_type_id"
         );
 
-        $garmentsType = collect(garment_type_by_id())->where('prd_id', $style->prd_type_id)->where('status', 1)->pluck(
+        $garmentsType = collect(garment_type_by_id())->where('prd_id', $style->prd_type_id)->pluck(
             "gmt_name",
             "gmt_id"
         );
@@ -950,9 +950,9 @@ class StyleController extends Controller
         }
 
         try {
-            
+
             $data = $this->styleService->styleStore($request);
-            
+
             if ($data['type'] == 'success') {
                 toastr()->success($data['message']);
                 $stlId = $data['stl_id'];
@@ -1139,7 +1139,7 @@ class StyleController extends Controller
                 <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\"><i class=\"las la-cog action-icon-group\"></i></a>";
                 $return .= "<div class=\"dropdown-menu text-center\">";
 
-                if (($styleEditFlag == 1 ||in_array($data->costing_status, [0, 3])) && $edit_style) 
+                if (($styleEditFlag == 1 ||in_array($data->costing_status, [0, 3])) && $edit_style)
                 {
                     $return .=
                         "<a href=" .
@@ -1264,14 +1264,14 @@ class StyleController extends Controller
                         $ordDisble .
                         '><i class="ace-icon fa fa-cart-plus icon-color-edit bigger-120"></i>  Place To Order</a>';
                  }
-                 if ($style_costing) 
+                 if ($style_costing)
                 {
                     $return .=
                         '<a href="' .
                         url("merch/style-costing/$data->stl_id") .
                         '" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-dollar-sign icon-action"></i> Style Costing</a>';
                  }
-                if ($style_bom_view) 
+                if ($style_bom_view)
                  {
                     $return .=
                         '<a href="' .
@@ -1309,7 +1309,7 @@ class StyleController extends Controller
                     $unlDisble = "";
                 }
                 if ($style_unlock) {
-                    
+
                     $return .=
                         '<a class="dropdown-item btn btn-md popover-text ' .
                         $unlClass .

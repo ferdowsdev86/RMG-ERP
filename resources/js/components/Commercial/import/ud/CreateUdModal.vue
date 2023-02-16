@@ -528,8 +528,18 @@
                                     </td>
                                     <td>{{ item.invoice_no }}</td>
                                     <td class="text-center">{{ item.category }}</td>
-                                    <td>{{ item.item_name }}</td>
-                                    <td>{{ item.uom_name }}</td>
+                                    <td>
+                                        <v-select v-model="item.mr_cat_item_id" :options="cat_items" label="item_name" style="width:200px;"
+                                        :reduce="(cat_item) => cat_item.id" @input="setFocItemName(item)" placeholder="Select Item">
+
+                                        </v-select>
+                                    </td>
+                                    <td>
+                                        <v-select v-model="item.uom_id" :options="uoms" label="measurement_short_name" style="width:100px;"
+                                        :reduce="(uom) => uom.id"  @input="setFocUOMName(item)"  placeholder="Select UOM">
+
+                                        </v-select>
+                                    </td>
                                     <td><input type="text" v-model="item.garments_qty" :id="`garments_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
                                     <td><input type="text" v-model="item.consumption" :id="`consumption_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
                                     <td><input type="text" v-model="item.imp_qty" :id="`imp_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
@@ -956,6 +966,22 @@ export default {
         item.uom_name =  this.uoms.filter((uom) => {
                     return (
                         parseInt(uom.id) == parseInt(item.imp_uom_id)
+                    );
+                })[0].measurement_short_name;
+    },
+    setFocItemName(item)
+    {
+        item.item_name =  this.cat_items.filter((cat_item) => {
+                    return (
+                        parseInt(cat_item.id) == parseInt(item.mr_cat_item_id)
+                    );
+                })[0].item_name;
+    },
+    setFocUOMName(item)
+    {
+        item.uom_name =  this.uoms.filter((uom) => {
+                    return (
+                        parseInt(uom.id) == parseInt(item.uom_id)
                     );
                 })[0].measurement_short_name;
     },

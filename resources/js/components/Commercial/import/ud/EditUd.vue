@@ -106,8 +106,9 @@
                                                 <div class="col-md-12">
                                                     <table class="table table-bordered c-table table-sm" cellpadding="0" cellspacing="0" border="0">
                                                         <thead>
-                                                            <th class="text-center">Item</th>
+
                                                             <th class="text-center">UOM</th>
+                                                            <th class="text-center">Item</th>
                                                             <th class="text-center">Garment Qty</th>
                                                             <th class="text-center">Consumption</th>
                                                             <th class="text-center">Total Qty</th>
@@ -117,21 +118,22 @@
                                                             <template v-if="fields.summary['Fabric']">
                                                                 <template v-for="(item,i) in fields.summary['Fabric'].cat_items">
                                                                     <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
-                                                                        <td v-if="j===0" :rowspan="item.rowspan">{{ item.item_name }}</td>
-                                                                        <td class="text-center">{{ uom.uom_name }}</td>
+                                                                        <td v-if="j===0" :rowspan="item.rowspan">{{ item.uom_name }}</td>
+                                                                        <td class="text-center">{{ uom.item_name }}</td>
                                                                         <td class="text-center">{{ uom.garments_qty }}</td>
                                                                         <td class="text-center">{{ uom.consumption }}</td>
                                                                         <td class="text-center">{{ uom.imp_qty }}</td>
                                                                         <td class="text-right">{{ uom.imp_value }}</td>
                                                                     </tr>
+                                                                    <tr :key="i+'_'+item.item_name">
+                                                                        <td colspan="2" class="font-weight-bold">Total</td>
+                                                                        <td class="text-center font-weight-bold">{{ item.garments_qty }}</td>
+                                                                        <td class="text-center font-weight-bold">{{ item.consumption }}</td>
+                                                                        <td class="text-center font-weight-bold">{{ item.imp_qty }}</td>
+                                                                        <td class="text-right font-weight-bold">{{ item.imp_value }}</td>
+                                                                    </tr>
                                                                 </template>
-                                                                <!-- <tr>
-                                                                    <td colspan="2" class="font-weight-bold">Total</td>
-                                                                    <td class="text-center font-weight-bold">{{ fields.summary['Fabric'].garments_qty }}</td>
-                                                                    <td class="text-center font-weight-bold">{{ fields.summary['Fabric'].consumption }}</td>
-                                                                    <td class="text-center font-weight-bold">{{ fields.summary['Fabric'].imp_qty }}</td>
-                                                                    <td class="text-right font-weight-bold">{{ fields.summary['Fabric'].imp_value }}</td>
-                                                                </tr> -->
+
                                                             </template>
 
                                                         </tbody>
@@ -227,8 +229,9 @@
                                                                             <div class="col-md-12">
                                                                                 <table class="table table-bordered c-table table-sm" cellpadding="0" cellspacing="0" border="0">
                                                                                     <thead>
-                                                                                        <th class="text-center">Item</th>
+
                                                                                         <th class="text-center">UOM</th>
+                                                                                        <th class="text-center">Item</th>
                                                                                         <th class="text-center">Garment Qty</th>
                                                                                         <th class="text-center">Consumption</th>
                                                                                         <th class="text-center">Total Qty</th>
@@ -238,21 +241,22 @@
                                                                                         <template v-if="amend.summary['Fabric']">
                                                                                             <template v-for="(item,i) in amend.summary['Fabric'].cat_items">
                                                                                                 <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
-                                                                                                    <td v-if="j===0" :rowspan="item.rowspan">{{ item.item_name }}</td>
-                                                                                                    <td class="text-center">{{ uom.uom_name }}</td>
+                                                                                                    <td v-if="j===0" :rowspan="item.rowspan">{{ item.uom_name }}</td>
+                                                                                                    <td class="text-center">{{ uom.item_name }}</td>
                                                                                                     <td class="text-center">{{ uom.garments_qty }}</td>
                                                                                                     <td class="text-center">{{ uom.consumption }}</td>
                                                                                                     <td class="text-center">{{ uom.imp_qty }}</td>
                                                                                                     <td class="text-right">{{ uom.imp_value }}</td>
                                                                                                 </tr>
+                                                                                                <tr :key="i+'_'+item.item_name">
+                                                                                                    <td colspan="2" class="font-weight-bold">Total</td>
+                                                                                                    <td class="text-center font-weight-bold">{{ item.garments_qty }}</td>
+                                                                                                    <td class="text-center font-weight-bold">{{ item.consumption }}</td>
+                                                                                                    <td class="text-center font-weight-bold">{{ item.imp_qty }}</td>
+                                                                                                    <td class="text-right font-weight-bold">{{ item.imp_value }}</td>
+                                                                                                </tr>
                                                                                             </template>
-                                                                                            <!-- <tr>
-                                                                                                <td colspan="2" class="font-weight-bold">Total</td>
-                                                                                                <td class="text-center font-weight-bold">{{ amend.summary['Fabric'].garments_qty }}</td>
-                                                                                                <td class="text-center font-weight-bold">{{ amend.summary['Fabric'].consumption }}</td>
-                                                                                                <td class="text-center font-weight-bold">{{ amend.summary['Fabric'].imp_qty }}</td>
-                                                                                                <td class="text-right font-weight-bold">{{ amend.summary['Fabric'].imp_value }}</td>
-                                                                                            </tr> -->
+
                                                                                         </template>
 
                                                                                     </tbody>
@@ -627,8 +631,18 @@
                                       </td>
                                       <td>{{ item.invoice_no }}</td>
                                       <td class="text-center">{{ item.category }}</td>
-                                      <td>{{ item.item_name }}</td>
-                                      <td>{{ item.uom_name }}</td>
+                                      <td>
+                                            <v-select v-model="item.mr_cat_item_id" :options="cat_items" label="item_name" style="width:200px;"
+                                            :reduce="(cat_item) => cat_item.id" @input="setFocItemName(item)" placeholder="Select Item">
+
+                                            </v-select>
+                                        </td>
+                                        <td>
+                                            <v-select v-model="item.uom_id" :options="uoms" label="measurement_short_name" style="width:100px;"
+                                            :reduce="(uom) => uom.id"  @input="setFocUOMName(item)"  placeholder="Select UOM">
+
+                                            </v-select>
+                                        </td>
                                       <td><input type="text" v-model="item.garments_qty" :id="`garments_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
                                       <td><input type="text" v-model="item.consumption" :id="`consumption_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
                                       <td><input type="text" v-model="item.imp_qty" :id="`imp_qty_${k+1}`" class="form-control bg-white text-center" style="width:80px;margin:0 auto;"/></td>
@@ -1079,6 +1093,22 @@
                     parseInt(uom.id) == parseInt(item.imp_uom_id)
                 );
             })[0].measurement_short_name;
+        },
+        setFocItemName(item)
+        {
+            item.item_name =  this.cat_items.filter((cat_item) => {
+                        return (
+                            parseInt(cat_item.id) == parseInt(item.mr_cat_item_id)
+                        );
+                    })[0].item_name;
+        },
+        setFocUOMName(item)
+        {
+            item.uom_name =  this.uoms.filter((uom) => {
+                        return (
+                            parseInt(uom.id) == parseInt(item.uom_id)
+                        );
+                    })[0].measurement_short_name;
         },
     },
 

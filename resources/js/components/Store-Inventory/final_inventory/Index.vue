@@ -2,79 +2,50 @@
     <div class="row">
         <div class="col-sm-12">
             <div class="panel panel-info">
+                <div class="col-12">
+                    <div class="row mb-2">
+                            <div class="col-sm-4 col-md-2">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <div class="form-group has-float-label">
+                                        <v-select v-model="options.filter.warehouse_id" :options="wareHouseInfo" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Warehouse"> </v-select>
+                                        <label for="sub_category">Ware House Name</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 col-md-2">
+                                <div class="form-group m-0 has-float-label select-search-group">
+                                    <div class="form-group has-float-label">
+                                        <div class="form-group has-float-label">
+                                            <v-select v-model="options.filter.bin_id" :options="binList" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Bin"> </v-select>
+                                            <label for="sub_category">Bin Name </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        <div class="col-sm-4 col-md-2">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <input class="form-control float-right" type="text" placeholder="Type to Factory Roll No..."
+                                       v-model.lazy="options.filter.factory_roll_no" />
+                                <label for="buyer">Factory Roll</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-md-2">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <input class="form-control float-right" type="text" placeholder="Type to Challan No..."
+                                       v-model.lazy="options.filter.challan_no" />
+                                <label for="buyer">Challan No</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-md-2">
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" class="custom-control-input" id="has_in_inventory" v-model="options.filter.inventory_check">
+                                <label class="custom-control-label" for="has_in_inventory">Has In Inventory</label>
+                            </div>
+                        </div>
+                </div>
+                    <app-datatable :options="options"/>
+                </div>
                 <v-app>
-                    <v-main>
-                        <!-- <v-container> -->
-                        <v-row>
-                            <v-col>
-                                <!-- <v-card> -->
-                                <div class="panel-heading">
-                                    <v-card-title class="custom-header">
-                                        Fabric Inventory List
-                                        <v-spacer></v-spacer>
-                                        <v-text-field autofocus class="search-modify" v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
-                                    </v-card-title>
-                                </div>
-                                <div class="panel-body">
-                                    <v-data-table :headers="headers" :items="tableData" :options.sync="options" :items-per-page="25" :search="search" :server-items-length="totalPages" :loading="loading" class="elevation-2">
-                                        <template #item.index="{ item }">
-                                            {{ tableData.indexOf(item) +1 }}
-                                        </template>
-                                        <template #item.clr_id="{ item }">
-                                            {{ item.clr_id }}
-                                        </template>
-
-                                        <template #item.actions="{ item }">
-                                            <!-- <div class="btn-group">
-                                                <a
-                                                    type="button"
-                                                    class="action-btn dropdown-toggle"
-                                                    data-toggle="dropdown"
-                                                    aria-haspopup="true"
-                                                    aria-expanded="false"
-                                                    title="Action"
-                                                >
-                                                    <i
-                                                        class="las la-cog action-icon-group"
-                                                    ></i>
-                                                </a>
-                                                <div class="dropdown-menu">
-
-                                                    <a
-                                                    @click="addFinalInventory(item, tableData.indexOf(item))"
-                                                    data-toggle="tooltip" data-placement="top" title="" data-original-title="Add To Final Inventory"
-                                                        class="dropdown-item btn btn-sm btn-secondary "
-                                                        ><i class="las la-plus-square text-yellow f-25"></i>
-                                                        <span class="text-black"
-                                                            > Add</span
-                                                        >
-                                                    </a>
-                                                    <a
-                                                    data-toggle="tooltip" data-placement="top" title="" data-original-title="Add To Final Inventory"
-                                                        type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        ><i
-                                                            class="ace-icon fa fa-eye bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >View</span
-                                                        >
-                                                    </a>
-
-
-                                                </div>
-                                            </div> -->
-                                            <a @click="addFinalInventory(item, tableData.indexOf(item))" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add To Final Inventory">
-                                                <i class="las la-plus-square text-yellow f-25"></i>
-                                            </a>
-                                        </template>
-                                    </v-data-table>
-                                </div>
-                                <!-- </v-card> -->
-                            </v-col>
-                        </v-row>
-                        <!-- </v-container> -->
-                    </v-main>
                     <!-- Inventory  modal -->
                     <v-row justify="center">
                         <v-dialog v-model="dialog" persistent max-width="700px">
@@ -202,7 +173,6 @@
                 url: window.location.origin,
                 loading: true,
                 totalPages: 0,
-                options: {},
                 search: "",
                 dialog: false,
                 fields: {
@@ -368,10 +338,150 @@
                 ],
                 tableData: [],
                 wareHouseList: [],
+                wareHouseInfo: [],
                 binList: [],
                 buyerList: [],
                 sup_list: [],
                 color_list: [],
+                options: {
+                    loader: false,
+                    title: 'Custom Datatable',
+                    responseData: [],
+                    columns: [
+                        {
+                            title: 'SL',
+                            type: 'sl',
+                            isVisible: false,
+                            orderable: false
+                        },
+                        {
+                            title: 'Factory Roll',
+                            type: 'text',
+                            key: 'roll_no',
+                            isVisible: true,
+                            orderable: true
+                        },
+                        {
+                            title: 'Challan No',
+                            type: 'text',
+                            key: 'challan_no',
+                            isVisible: true,
+                            orderable: true
+                        },
+                        {
+                            title: 'Ware house',
+                            type: 'text',
+                            key: 'ware_house_name',
+                            isVisible: true,
+                            orderable: false,
+                        },
+                        {
+                            title: 'Bin',
+                            type: 'text',
+                            key: 'bin_name',
+                            isVisible: true,
+                            orderable: false
+                        },
+                        {
+                            title: 'Color',
+                            type: 'text',
+                            key: 'color_name',
+                            isVisible: true,
+                            orderable: false
+                        },
+                        {
+                            title: 'Invoice Yds',
+                            type: 'text',
+                            key: 'inv_yds',
+                            isVisible: true,
+                            orderable: false
+                        },
+                        {
+                            title: 'LOT',
+                            type: 'text',
+                            key: 'lot_no',
+                            isVisible: true,
+                            orderable: false
+                        },
+                        {
+                            title: 'Actual Width',
+                            type: 'text',
+                            key: 'act_width',
+                            isVisible: true,
+                            orderable: false
+                        },
+                        {
+                            title: 'Before Wash Length',
+                            type: 'text',
+                            key: 'before_wash_length',
+                            isVisible: true,
+                            orderable: false
+                        },
+                        {
+                            title: 'Before Wash width',
+                            type: 'text',
+                            key: 'before_wash_width',
+                            isVisible: true,
+                            orderable: false
+                        },
+                        {
+                            title: 'Average Length',
+                            type: 'text',
+                            key: 'avg_length',
+                            isVisible: true,
+                            orderable: false
+                        },
+                        {
+                            title: 'Average width',
+                            type: 'text',
+                            key: 'avg_width',
+                            isVisible: true,
+                            orderable: false
+                        },
+                        {
+                            title: 'Shrinkage Length',
+                            type: 'text',
+                            key: 'shrinkage_length',
+                            isVisible: true,
+                            orderable: false
+                        },
+                        {
+                            title: 'Shrinkage Width',
+                            type: 'text',
+                            key: 'shrinkage_width',
+                            isVisible: true,
+                            orderable: false
+                        },
+                        {
+                            title: 'Action',
+                            type: 'action',
+                            key: 'action',
+                            isVisible: true,
+                            componentName: 'final-inventory-action'
+                        },
+                    ],
+                    meta: {},
+                    links: {},
+                    request: {
+                        per_page: 30,
+                        search: "",
+                        orderBy: "",
+                        orderDir: ""
+                    },
+                    exports: {
+                        csv: window.location.origin + '/store_inventory/final_inventory/export-csv',
+                        excel: window.location.origin + '/store_inventory/final_inventory/export-excel',
+                        pdf: window.location.origin + '/store_inventory/final_inventory/export-pdf',
+                        print: window.location.origin + '/store_inventory/final_inventory/export-print',
+                    },
+                    filter: {
+                        warehouse_id:'',
+                        bin_id:'',
+                        challan_no:'',
+                        factory_roll_no:'',
+                        inventory_check: false
+                    },
+                },
             };
         },
         props: ["data"],
@@ -381,7 +491,7 @@
             this.color_list = this.data.color_list;
         },
         watch: {
-            options: {
+            /*options: {
                 handler() {
                     this.getDataLoad();
                 },
@@ -389,13 +499,54 @@
             },
             search() {
                 this.getDataLoad();
+            },*/
+            'options.filter.warehouse_id': function (){
+                this.getFilterBinInfoIdWise()
+                this.getListData()
             },
+            'options.filter.bin_id': function (){
+                this.getListData()
+            },
+            'options.filter.factory_roll_no': function (){
+                this.getListData()
+            },
+            'options.filter.challan_no': function (){
+                this.getListData()
+            },
+            'options.filter.inventory_check': function (){
+                this.getListData()
+            }
         },
         computed: {
             //
         },
+        mounted() {
+            this.getListData();
+            this.getWareHouseFilterInfo()
+        },
         methods: {
-            getDataLoad() {
+            setOrderable(orderBy, orderDir) {
+                this.options.request.orderBy = orderBy;
+                this.options.request.orderDir = orderDir;
+                this.getListData()
+            },
+            async getListData(url) {
+                this.options.loader = true
+                this.options.responseData = [];
+                this.options.meta = {};
+                this.options.links = {};
+                await axios.get(url ?? this.url + "/store_inventory/final_inventory/fabric_final_inventory-roll", {params: Object.assign(this.options.request, this.options.filter)})
+                    .then(res => {
+                        this.options.responseData = res.data.data
+                        this.options.links = res.data.links
+                        this.options.meta = res.data.meta
+                        this.options.loader = false
+                    })
+                    .catch(err => {
+                        console.log(err)
+                    })
+            },
+            /*getDataLoad() {
                 this.loading = true;
                 let self = this;
                 const { sortBy, sortDesc, page, itemsPerPage } = this.options;
@@ -429,7 +580,7 @@
                         $.notify("Something wrong, please try again!", "error");
                         console.log(error);
                     });
-            },
+            },*/
             async addFinalInventory(data, k) {
 
                 console.log('1',data);
@@ -491,6 +642,22 @@
                         console.log(error);
                     });
             },
+            getFilterBinInfoIdWise() {
+                // console.log(this.fields.ware_house_id);
+                let wareHouseId = this.options.filter.warehouse_id;
+                if (wareHouseId){
+                    axios
+                        .get(this.url + "/store_inventory/final_inventory/fabric_get_bin_list_id_wise/" + wareHouseId)
+                        .then((response) => {
+                            this.binList = response.data;
+                            this.fields.bin_id = "";
+                        })
+                        .catch((error) => {
+                            $.notify("Something wrong, please try again!", "error");
+                            console.log(error);
+                        });
+                }
+            },
             getWareHouseInfoIdWise() {
                 // console.log(this.fields.ware_house_id);
                 let binId = this.fields.bin_id;
@@ -499,6 +666,17 @@
                     .then((response) => {
                         // console.log(response.data);
                         this.fields.ware_house_id = response.data.warehouse_id;
+                    })
+                    .catch((error) => {
+                        $.notify("Something wrong, please try again!", "error");
+                        console.log(error);
+                    });
+            },
+            async getWareHouseFilterInfo(){
+                await axios
+                    .get(this.url + "/store_inventory/final_inventory/fabric_get_ware_house_list")
+                    .then((response) => {
+                        this.wareHouseInfo = response.data;
                     })
                     .catch((error) => {
                         $.notify("Something wrong, please try again!", "error");
@@ -515,11 +693,11 @@
                         if (response.data.type === "success") {
                             var k = this.tableIndex;
 
-                            console.log(this.tableData[k])
-                            this.tableData[k].ware_house_name = response.data.value.ware_house_name;
-                            this.tableData[k].ware_house_id = response.data.value.ware_house_id;
-                            this.tableData[k].bin_name = response.data.value.bin_name;
-                            this.tableData[k].bin_id = response.data.value.bin_id;
+                            console.log(this.options.responseData[k])
+                            this.options.responseData[k].ware_house_name = response.data.value.ware_house_name;
+                            this.options.responseData[k].ware_house_id = response.data.value.ware_house_id;
+                            this.options.responseData[k].bin_name = response.data.value.bin_name;
+                            this.options.responseData[k].bin_id = response.data.value.bin_id;
                             this.dialog= false;
                             this.search= '';
                             this.fields = {

@@ -589,7 +589,7 @@
                                             <img v-if="parseInt(item.mr_buyer_b_id) === 47" style="height:50px;position:absolute;top:0;left:0;" :src="item.hr_unit_logo" alt="Logo" />
                                             <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:18px;">{{ item.hr_unit_name }}</h3>
                                             <span class="address" style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">{{ item.hr_unit_address }}</span>
-                                            <h5 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;text-decoration:underline;">COMMERCIAL INVOICE</h5>
+                                            <h5 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">COMMERCIAL INVOICE</h5>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -849,7 +849,10 @@
                                         <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Feeder VSL : {{ item.feeder_vessel }} {{ item.feeder_voyage_no }}</b></td>
                                         <td style="text-align:left;text-transform:uppercase;padding:5px;"><b>Sailing On/Or About : {{ item.vessel_sail }}</b></td>
                                     </tr>
-                                    <tr v-if="parseInt(item.mr_buyer_b_id) === 44"><td colspan="4" style="text-align:left;text-transform:uppercase;padding:5px;"><b>PAYMENT: T.T PAYMENT</b></td></tr>
+                                    <tr v-if="parseInt(item.mr_buyer_b_id) === 44">
+                                        <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;"><b>AS PER CONTRACT: {{ item.buyer_contract }}</b></td>
+                                        <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;"><b>PAYMENT: T.T PAYMENT</b></td>
+                                    </tr>
                                 </tbody>
                             </table>
                             <table class="table table-bordered custom-table" width="100%">
@@ -909,6 +912,7 @@
                                         <tr>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO No.</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) !== 47 "><b>{{ parseInt(item.mr_buyer_b_id) === 68 ? 'Material' : 'Style No.' }}</b></td>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) === 44 "><b>Lot No.</b></td>
                                             <td style="text-align:center;border-top:0px;text-transform:uppercase;width:200px;"><b>Description Of Goods</b></td>
                                             <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>{{ parseInt(item.mr_buyer_b_id) === 47 ? 'Fabrication' : 'Fabric Composition' }}</b></td>
                                             <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;" ><b>HS Code</b></td>
@@ -922,6 +926,7 @@
                                         <tr v-for="(po,i) in item.po_info" :key="i">
                                             <td style="text-align:center;" class="pt-6">{{ po.po_no }}</td>
                                             <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) !== 47 ">{{ parseInt(item.mr_buyer_b_id) === 68 ? po.pc9 : po.stl_no }}</td>
+                                            <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 44 ">{{ po.lot_no }}</td>
                                             <td style="text-align:left;width:200px;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.garment_description }}</td>
                                             <td style="text-align:left;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.fabric_description }}</td>
                                             <td style="text-align:center;" class="pt-6">{{ po.hs_code }}</td>
@@ -933,8 +938,9 @@
                                         </tr>
 
                                         <tr>
-
-                                            <td style="text-align:right;" :colspan="parseInt(item.mr_buyer_b_id) === 47 ? '4' : '5'"><b>TOTAL</b></td>
+                                            <td style="text-align:right;" v-if="parseInt(item.mr_buyer_b_id) === 47" colspan="4"><b>TOTAL</b></td>
+                                            <td style="text-align:right;" v-else-if="parseInt(item.mr_buyer_b_id) === 44" colspan="6"><b>TOTAL</b></td>
+                                            <td style="text-align:right;" v-else colspan="5"><b>TOTAL</b></td>
                                             <td style="text-align:center;"><b>{{ parseInt(item.total_ctn_qty) }}</b></td>
                                             <td style="text-align:center;"><b>{{ parseInt(item.total_invoice_qty) }}</b></td>
                                             <td style="text-align:center;" v-if="parseInt(item.mr_buyer_b_id) === 47"><b>{{ parseFloat(parseInt(item.total_invoice_qty)/12).toFixed(2) }}</b></td>
@@ -943,7 +949,7 @@
                                         </tr>
 
                                         <tr>
-                                            <td colspan="9" style="text-transform:uppercase;text-align:center;">
+                                            <td :colspan="parseInt(item.mr_buyer_b_id) === 44 ? '10' : '9'" style="text-transform:uppercase;text-align:center;">
                                                 <b>INVOICE VALUE IN WORDS: {{ item.total_invoice_value_in_words }}</b>
                                             </td>
                                         </tr>

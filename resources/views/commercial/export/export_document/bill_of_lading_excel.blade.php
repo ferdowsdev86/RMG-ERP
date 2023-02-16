@@ -93,7 +93,12 @@
             </td>
             <td colspan="3" rowspan="1"
                 style="border-top:1px solid black; border-left:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
-                {{"CNT NO:"}}</td>
+                @if ($export['export']->b_id=='51')
+                {{"LC NO:"}}
+                @else
+                {{"CNT NO:"}}
+                @endif
+            </td>
             <td colspan="3" rowspan="1"
                 style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
                 {{$export['export']->lc_contract_no??null}}</td>
@@ -105,7 +110,12 @@
             </td>
             <td colspan="3" rowspan="1"
                 style="border-top:1px solid black; border-left:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
-                {{"CNT DATE:"}}</td>
+                @if ($export['export']->b_id=='51')
+                {{"LC DATE:"}}
+                @else
+                {{"CNT DATE:"}}
+                @endif
+            </td>
             <td colspan="3" rowspan="1"
                 style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
                 {{date('d-m-Y',strTotime($export['export']->contract_issue_date))??null}}</td>
@@ -140,10 +150,8 @@
         <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style="height:100px;border:1px solid black; font-size:9px;border-right:1px solid black; background:#fff;text-align:left; vertical-align: middle !important;">
-                <p>{{ $export['export']->delivery_address??'' }}</p>
+                <p>{!!str_replace("&","&amp;",$export['export']->delivery_address) ??''!!}</p>
             </td>
-
-
         </tr>
         <tr valign="middle">
             <td colspan="4" rowspan="1"
@@ -151,7 +159,7 @@
                 NOTIFY PARTY:
             </td>
 
-
+z
             <td colspan="6" rowspan="1"
                 style=" font-weight: bold;border:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:center; text-transform: uppercase;">
                 ALSO NOTIFY PARTY:</td>

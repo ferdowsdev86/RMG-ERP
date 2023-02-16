@@ -795,6 +795,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('order-tracking', 'OrderTrackingController');
     Route::get('order-tracking-get-item', 'OrderTrackingController@getItem');
+    Route::post('order-tracking-sent-commercial', 'OrderTrackingController@sendComm');
     Route::post('selected-order-item-tracking', 'OrderTrackingController@seletedItem');
     Route::post('selected-order-group-item-tracking', 'OrderTrackingController@seletedGroupItem');
     Route::post('order-greige-tracking', 'OrderTrackingController@greigeStore');

@@ -1,9 +1,9 @@
 @php
-$user = auth()->user();
-$segment1 = request()->segment(1);
-$segment2 = request()->segment(2);
-$segment3 = request()->segment(3);
-$segment4 = request()->segment(4);
+    $user = auth()->user();
+    $segment1 = request()->segment(1);
+    $segment2 = request()->segment(2);
+    $segment3 = request()->segment(3);
+    $segment4 = request()->segment(4);
 
 @endphp
 
@@ -16,24 +16,28 @@ $segment4 = request()->segment(4);
         </li>
 
         @if($user->hasRole('Super Admin'))
-        <li class="{{ $segment1 == 'production-tracking' && !isset($segment2) ? 'active' : '' }}" title="Production Tracking Dashboard">
-            <a href="{{ route('production-tracking.dashboard') }}" class="iq-waves-effect">
-                <i class="las la-industry"></i><span>Production Trck. Dashboard</span>
-            </a>
-        </li>
+            <li class="{{ $segment1 == 'production-tracking' && !isset($segment2) ? 'active' : '' }}"
+                title="Production Tracking Dashboard">
+                <a href="{{ route('production-tracking.dashboard') }}" class="iq-waves-effect">
+                    <i class="las la-industry"></i><span>Production Trck. Dashboard</span>
+                </a>
+            </li>
         @endif
 
 
         @if($user->hasRole('Super Admin'))
-        <li class="{{ $segment2 == 'daily-line-target-setup' ? 'active' : '' }}">
-            <a href="{{ route('daily-line-target-setup.index') }}" class="iq-waves-effect">
-                <i class="las la-calendar-day"></i><span>Sewing Daily Line Target </span>
-            </a>
-        </li>
+            <li class="{{ $segment2 == 'daily-line-target-setup' ? 'active' : '' }}">
+                <a href="{{ route('daily-line-target-setup.index') }}" class="iq-waves-effect">
+                    <i class="las la-calendar-day"></i><span>Sewing Daily Line Target </span>
+                </a>
+            </li>
+            <li class="{{ $segment2 == 'daily-production-list' ? 'active' : '' }}">
+                <a href="{{ url('/production-tracking/daily-production-list') }}" class="iq-waves-effect">
+                    <i class="las la-calendar-day"></i><span>Daily Production List </span>
+                </a>
+            </li>
         @endif
     </ul>
-</nav>
-   </ul>
 </nav>
 
 

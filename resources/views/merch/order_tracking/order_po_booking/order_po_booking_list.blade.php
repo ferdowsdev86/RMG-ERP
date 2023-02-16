@@ -128,8 +128,8 @@
                                 <th>Items</th>
                                 <th>Buyer</th>
                                 <th>Supplier</th>
-                                <th>Booking Quantity</th>
-                                <th>Garment Quantity</th>
+                                <th>Book Qty</th>
+                                <!-- <th>Garment Qty</th> -->
                                 <th>Assort Date</th>
                                 <th>Delivery Date</th>
                                 <th>Action</th>
@@ -315,10 +315,10 @@
                     data: "booking_qty",
                     name: "booking_qty"
                 },
-                {
-                    data: "garment_qty",
-                    name: "garment_qty"
-                },
+                // {
+                //     data: "garment_qty",
+                //     name: "garment_qty"
+                // },
                 // { data: 'booking_date', name: 'booking_date' },
                 {
                     data: "ref_date",
@@ -403,7 +403,27 @@
         });
 
     }
-
+    function sendToCommercial(id)
+    {
+        $.ajax({
+            url : "{{ url('merch/order-tracking-sent-commercial') }}",
+            type: 'post',
+            data:{
+                tracking_no: id
+            },
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            success: function(data)
+            {
+                $.notify(data.message,data.type);
+                if(data.type == 'success')
+                {
+                    dt.ajax.reload(null, false);
+                }
+            }
+        });
+    }
     function deleteBooking() {
         if ($('#delete_booking_id').val()) {
             $.ajax({

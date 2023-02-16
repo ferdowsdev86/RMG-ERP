@@ -1303,7 +1303,7 @@ class OrderBookingController extends Controller
                 'item' => collect($bookItems)->values()->all(),
                 // 'item' => collect($bookItems)->first(),
                 // 'item_key'=> array_key_first(collect($bookItems)->all()),
-//                'item_description' => collect($bookItems)->first()->item_description
+               // 'item_description' => collect($bookItems)->first()->item_description
             ];
             $data['article_measurements'] = DB::table('mr_zipper_article_size')->get()->keyBy('mr_article_id');
 

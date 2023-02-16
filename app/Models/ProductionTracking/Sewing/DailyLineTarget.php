@@ -32,9 +32,9 @@ class DailyLineTarget extends Model
         'created_at', 'updated_at'
     ];
 
-    public function dailyLineTargetDetails()
+    public function dailyProductions()
     {
-        return $this->hasMany(DailyLineTargetDetails::class, 'pt_daily_line_target_id', 'id');
+        return $this->hasMany(DailyProduction::class, 'pt_daily_line_target_id', 'id');
     }
 
     public function unit(): BelongsTo

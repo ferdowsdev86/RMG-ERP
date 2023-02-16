@@ -5,6 +5,7 @@ namespace App\Services\ProductionTracking;
 use App\Models\Hr\Floor;
 use App\Models\Hr\Line;
 use App\Models\Merch\MaterialColor;
+use App\Models\Merch\Operation;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\PoSizeQty;
 use App\Models\Merch\ProductSize;
@@ -30,7 +31,7 @@ class DailyLineTargetSetupService extends BaseService
 
     private function parentQuery(): Builder
     {
-        return DailyLineTarget::query()->whereIn('hr_unit_id',explode(",",auth()->user()->unit_permissions))->with([
+        return DailyLineTarget::query()->whereIn('hr_unit_id', explode(",", auth()->user()->unit_permissions))->with([
             'unit:hr_unit_id,hr_unit_short_name',
             'floor:hr_floor_id,hr_floor_name',
             'line:hr_line_id,hr_line_name',
@@ -140,14 +141,16 @@ class DailyLineTargetSetupService extends BaseService
 
     public function storeStyleInfo($request)
     {
+
         DB::transaction(function () use ($request) {
             foreach ($request->style_info_details ?? [] as $style_info) {
+                $operation = Operation::query()->where('opr_id', $style_info['mr_operation_type_id'])->first();
                 $this->dailyProduction->newQuery()->updateOrCreate(
                     ['pt_daily_line_target_id' => $request->pt_daily_line_target_id ?? null,
                         'hr_unit_id' => $request->unit_id,
                         'id' => $style_info['id'] ?? null,
                         'washing_status' => $style_info['washing_status'] ?? null
-                        ],
+                    ],
                     [
                         'stl_id' => $style_info['stl_id'],
                         'order_id' => $style_info['order_id'],
@@ -155,9 +158,9 @@ class DailyLineTargetSetupService extends BaseService
                         'clr_id' => $style_info['clr_id'],
                         'prod_qty' => $style_info['prod_qty'],
                         'clr_qty' => $style_info['clr_qty'],
-                        'status' => $style_info['type'] == 'Washing' ? $style_info['washing_status'] == 'Send' ? 'Out' : 'In' : $style_info['status'],
+                        'status' => $operation->opr_name == 'Wash' ? $style_info['washing_status'] == 'Send' ? 'Out' : 'In' : $style_info['status'],
                         'washing_status' => $style_info['washing_status'],
-                        'type' => $style_info['type'],
+                        'mr_operation_type_id' => $style_info['mr_operation_type_id'],
                         'created_by' => auth()->id(),
                         'created_at' => now(),
                         'updated_at' => now(),
@@ -219,15 +222,16 @@ class DailyLineTargetSetupService extends BaseService
 
 
         $targetDetails = $dailyLineTarget->dailyProductions->map(function ($targetDetailsItem) use ($orders, $purchaseOrders, $colors) {
+            $operation = Operation::query()->where('opr_id', $targetDetailsItem->mr_operation_type_id)->first();
             $totalProdQty = DailyProduction::where([
                 'hr_unit_id' => $targetDetailsItem->hr_unit_id,
                 'stl_id' => $targetDetailsItem->stl_id,
                 'order_id' => $targetDetailsItem->order_id,
                 'po_id' => $targetDetailsItem->po_id,
                 'clr_id' => $targetDetailsItem->clr_id,
-                'type' => $targetDetailsItem->type,
+                'mr_operation_type_id' => $targetDetailsItem->mr_operation_type_id,
                 'status' => request()->get('status'),
-                'washing_status' => $targetDetailsItem->type == 'Washing' ? $targetDetailsItem->washing_status : null,
+                'washing_status' => $operation->opr_name == 'Wash' ? $targetDetailsItem->washing_status : null,
             ])->sum('prod_qty') ?? 0;
 
             $targetDetailsItem->totalProdQty = $totalProdQty;

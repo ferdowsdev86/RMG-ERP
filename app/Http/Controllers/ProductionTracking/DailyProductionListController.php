@@ -4,10 +4,7 @@ namespace App\Http\Controllers\ProductionTracking;
 
 use App\Exports\DailyProduction\DailyProductionReportExcel;
 use App\Http\Controllers\Controller;
-
-use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Services\Common\CommonService;
-use App\Services\ProductionTracking\DailyLineTargetSetupService;
 use App\Services\ProductionTracking\DailyProductionListService;
 
 use Illuminate\Http\Request;
@@ -52,7 +49,6 @@ class DailyProductionListController extends Controller
 
     public function getDailyProductionReport(Request $request)
     {
-       // return $dailyProductionReportData = $this->services->getDailyProductionReportData();
         $dailyProductionReportData = $this->services->getDailyProductionReportData();
 
         if ($request->filled('export_excel')) {

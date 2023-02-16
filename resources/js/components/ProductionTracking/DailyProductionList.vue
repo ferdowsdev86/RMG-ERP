@@ -156,7 +156,7 @@
                                                             scope="col"
                                                         >
                                                             <input
-                                                                v-model="filter.type"
+                                                                v-model="filter.operation_type"
                                                                 class="report_date form-control font-weight-bolder"
                                                                 placeholder="type"
                                                                 autocomplete="off"
@@ -348,7 +348,7 @@ export default {
                 },
                 {
                     text: "Operation Type",
-                    value: "type",
+                    value: "operation_type.opr_name",
                     align: "center",
                     //   width: "25%",
                     filterable: true,
@@ -421,7 +421,7 @@ export default {
                 lines: "",
                 production_date: "",
                 status: "",
-                type: "",
+                operation_type: "",
                 color: "",
                 style: "",
                 order: "",

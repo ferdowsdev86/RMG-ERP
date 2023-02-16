@@ -23,6 +23,7 @@ class ExportDocumentController extends Controller
             ->join('cm_file as f', 's.file_no_id', '=', 'f.id')
             ->join('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
             ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+            ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
             ->orderBy('e.id', 'DESC')
             ->select(
                 'e.*',
@@ -32,7 +33,7 @@ class ExportDocumentController extends Controller
                 'b.id as bank_id',
                 'b.bank_name',
                 'byr.b_id',
-                'byr.b_name'
+                'byr.b_name','c.cnt_name'
             )
             ->get();
 
@@ -210,10 +211,11 @@ class ExportDocumentController extends Controller
                 ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
                 ->leftJoin('mr_port as j', 'a.mr_port_id', '=', 'j.id')
                 ->leftJoin('country_dc_code as k', 'a.country_dccode_id', '=', 'k.id')
-                ->leftJoin('cm_sales_contract as l', 'a.cm_sales_contract_id', '=', 'l.id')
-                ->leftJoin('bank as m', 'l.lc_open_bank_id', '=', 'm.id')
-                ->leftJoin('bank_branch as n', 'l.lc_bank_branch_id', '=', 'n.id')
+                // ->leftJoin('cm_sales_contract as l', 'a.cm_sales_contract_id', '=', 'l.id')
+                ->leftJoin('bank as m', 'b.lc_open_bank_id', '=', 'm.id')
+                ->leftJoin('bank_branch as n', 'b.lc_bank_branch_id', '=', 'n.id')
                 ->leftJoin('mbmcomm.cm_warehouse_address as o', 'a.warehouse_address_id', '=', 'o.id')
+                ->leftJoin('mbmcomm.cm_export_delivery_address as ed', 'a.delivery_address_id', '=', 'ed.id')
                 ->select(
                     'a.id',
                     'a.cm_sales_contract_id',
@@ -237,12 +239,14 @@ class ExportDocumentController extends Controller
                     'a.staffing_location',
                     'a.feeder_mode',
                     'a.vessel_sail',
-                    'a.delivery_address',
+                    'ed.delivery_address',
                     'a.bl_no',
                     'a.port_of_loading',
                     'a.forwarder_name',
-                    'b.lc_contract_no',
-                    'b.contract_issue_date',
+                    // 'b.lc_contract_no',
+                    DB::raw("CASE WHEN b.mr_buyer_b_id='51' THEN a.elc_no ELSE b.lc_contract_no END AS lc_contract_no"),
+                    // 'b.contract_issue_date',
+                    DB::raw("CASE WHEN b.mr_buyer_b_id='51' THEN a.elc_date ELSE b.contract_issue_date END AS contract_issue_date"),
                     'c.hr_unit_name',
                     'c.hr_unit_address',
                     'e.ship_company_name',

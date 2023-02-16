@@ -736,6 +736,7 @@ export default {
         },
 
         update() {
+
             this.fields.mr_supplier_id = this.supplier_shade_fields.supplier_id;
             try {
                 axios.patch("/merch/setup/thread_tex_consumption/" + this.fields.id, this.fields).then((response) => {

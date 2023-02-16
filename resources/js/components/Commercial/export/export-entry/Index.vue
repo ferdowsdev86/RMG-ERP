@@ -763,7 +763,7 @@
                                                                     }}</small>
                                                             </div> -->
 
-                                                            <div class="form-group has-required has-float-label">
+                                                            <div class="form-group has-float-label">
                                                                 <v-select v-model="fields.delivery_address_id" :options="delivery_addresses" id="delivery_address_id" label="delivery_address"
                                                                 :reduce="(address) => address.id" placeholder="Select Delivery Address">
                                                                 </v-select>
@@ -1435,6 +1435,13 @@
                                             <input type="text" id="fob_date" class="form-control"
                                                 v-model="editRowData.garment_description" autocomplete="off"  />
                                             <label for="fob_date">Description Of Goods</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="cat_no" class="form-control"
+                                                v-model="editRowData.lot_no" autocomplete="off" />
+                                            <label for="cat_no">Lot No.</label>
                                         </div>
                                     </div>
                                 </div>

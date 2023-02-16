@@ -248,7 +248,7 @@ class ExportEntryController extends Controller
             ->selectRaw("epo.id, epo.mr_purchase_order_id as po_id, po.po_no, epo.mr_order_entry_order_id as order_id, o.order_code as order_no,
         epo.dept_no_isd as isd, epo.cbm, epo.qty_dzn, epo.gross_weight, epo.net_weight, epo.net_net_weight as n_n_weight,
         epo.ffc_code, po.po_ex_fty as fob_date, epo.unit_price as upx, epo.po_qty,epo.total_export_qty ,epo.inv_qty as invoice_qty,
-        epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,
+        epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,epo.lot_no,
         epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status,epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name")
             ->join('mr_purchase_order as po', 'epo.mr_purchase_order_id', '=', 'po.po_id')
             ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
@@ -276,7 +276,7 @@ class ExportEntryController extends Controller
                 'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', DB::raw('(IFNULL(po.po_qty,0) - IFNULL(po.export_qty,0)) AS po_qty'),
                 'byr.b_id as buyer_id', 'byr.b_name as buyer_name', 'sc.id as elc_id', 'sc.lc_contract_no as elc_no', 'sc.contract_issue_date as elc_date'
                 , 'ord.order_id', 'ord.order_code', 'b.bank_name', 'po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
-                'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','st.stl_no','m.clr_name','o.cm_sales_contract_amend_id'
+                'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','st.stl_no','m.clr_name','o.cm_sales_contract_amend_id',DB::raw("'' as lot_no")
             )
             ->orderBy('po.po_id')
             ->orderByDesc('o.cm_sales_contract_amend_id')
@@ -481,6 +481,7 @@ class ExportEntryController extends Controller
                 $po->cat_no = '';
                 $po->ware_id = '';
                 $po->unit_id = '';
+                $po->lot_no = $p->lot_no ?? '';
                 $po->qty_changed = false;
                 $po->lock_status = $export_po_details ? $export_po_details->lock_status : '0';
                 $po->cnt_name = $p->cnt_name;
@@ -547,7 +548,8 @@ class ExportEntryController extends Controller
                                 $export_po->update(collect($po)->except([
                                     "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
                                     "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
-                                     "hs_code_id", "qty_changed", "cnt_name","size_list","size_group","stl_no","clr_name","packing_data","packing_length"
+                                     "hs_code_id", "qty_changed", "cnt_name","size_list","size_group","stl_no","clr_name",
+                                     "packing_data","packing_length"
                                 ])->merge([
                                     // 'dept_no_isd' => $po['isd'],
                                     'net_net_weight' => $po['n_n_weight'],
@@ -797,13 +799,15 @@ class ExportEntryController extends Controller
         ->select(
             'a.id', 'a.mr_purchase_order_id as po_id', 'd.po_no', 'b.order_code', 'c.stl_no','a.cat_no',
             'a.inv_qty', 'a.unit_price', 'a.cbm', 'a.gross_weight', 'a.net_weight','a.net_net_weight',
-            'a.carton_qty', 'a.value', 'd.carton_size', 'a.hs_code_id','a.fabric_description','a.garment_description','m.clr_name as pc9'
+            'a.carton_qty', 'a.value', 'd.carton_size', 'a.hs_code_id','a.fabric_description',
+            'a.garment_description','m.clr_name as pc9','d.buyer_contract','a.lot_no'
         )
         ->where('a.export_master_id', $id)
         ->get();
 
         $export_child_po_ids = collect($exp_po)->pluck('id')->all();
-
+        $buyer_contract = collect($exp_po)->pluck('buyer_contract')->all();
+        $export->buyer_contract = count($buyer_contract) > 0 ? $buyer_contract[0] : "";
         $packing_data = collect([]);
         $cat_no = collect($exp_po)->pluck('cat_no')->unique()->filter()->all();
         $export->cat_no = count($cat_no) > 0 ? rtrim(implode(", ", $cat_no), ',') : "";
@@ -1020,6 +1024,7 @@ class ExportEntryController extends Controller
 
 
         $pr_po_packings = DB::table('mbm_production.pr_po_packing')->whereIn('export_child_po_info_id', $export_child_po_ids)->get();
+  
         $pr_po_packing_no = !$pr_po_packings->isEmpty() ? collect($pr_po_packings)->pluck('packing_no')->unique()->all() : [];
         $total_packing_files = count($pr_po_packing_no) > 0 ? DB::table('mbm_production.pr_po_file')->whereIn('packing_no', $pr_po_packing_no)->count() : 0;
         $packaging_files = new stdClass;
@@ -1550,13 +1555,15 @@ class ExportEntryController extends Controller
                 ->select(
                     'a.id', 'a.mr_purchase_order_id as po_id', 'd.po_no', 'b.order_code', 'c.stl_no','a.cat_no',
                     'a.inv_qty', 'a.unit_price', 'a.cbm', 'a.gross_weight', 'a.net_weight','a.net_net_weight',
-                    'a.carton_qty', 'a.value', 'd.carton_size', 'a.hs_code_id','a.fabric_description','a.garment_description','m.clr_name as pc9'
+                    'a.carton_qty', 'a.value', 'd.carton_size', 'a.hs_code_id','a.fabric_description',
+                    'a.garment_description','m.clr_name as pc9','d.buyer_contract','a.lot_no'
                 )
                 ->where('a.export_master_id', $id)
                 ->get();
 
             $export_child_po_ids = collect($exp_po)->pluck('id')->all();
-
+            $buyer_contract = collect($exp_po)->pluck('buyer_contract')->all();
+            $export->buyer_contract = count($buyer_contract) > 0 ? $buyer_contract[0] : "";
             $packing_data = collect([]);
             $cat_no = collect($exp_po)->pluck('cat_no')->filter()->unique()->all();
             $export->cat_no = count($cat_no) > 0 ? rtrim(implode(", ", $cat_no), ',') : "";
@@ -1886,6 +1893,7 @@ class ExportEntryController extends Controller
                         $po->cat_no = '';
                         $po->ware_id = '';
                         $po->unit_id = '';
+                        $po->lot_no = '';
                         $po->lock_status = '0';
                         $po->cnt_name = $p->cnt_name;
                         $po->size_group[] = [
@@ -2080,6 +2088,7 @@ class ExportEntryController extends Controller
                     $po->cat_no = '';
                     $po->ware_id = '';
                     $po->unit_id = '';
+                    $po->lot_no = '';
                     $po->lock_status = '0';
                     $po->cnt_name = $p->cnt_name;
                     $po->size_group[] = [

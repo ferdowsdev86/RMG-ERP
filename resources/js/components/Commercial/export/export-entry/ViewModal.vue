@@ -55,7 +55,11 @@
                             <table class="table table-bordered custom-table" width="100%">
                                 <tbody>
                                     <tr>
-                                        <td style="text-align:center;" colspan="5"><b style="font-size:15px;">COMMERCIAL INVOICE</b></td>
+                                        <td style="text-align:center;" colspan="5">
+                                            <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:18px;">{{ item.hr_unit_name }}</h3>
+                                            <span class="address" style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">{{ item.hr_unit_address }}</span>
+                                            <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 15px;">COMMERCIAL INVOICE</h4>
+                                        </td>
                                     </tr>
                                     <tr>
                                         <td style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%" rowspan="4" colspan="2">
@@ -267,7 +271,11 @@
                             <table class="table table-bordered custom-table" width="100%">
                                 <tbody>
                                     <tr>
-                                        <td style="text-align:center;border:1px solid white;" colspan="5"><b style="font-size:15px;">COMMERCIAL INVOICE</b></td>
+                                        <td style="text-align:center;border:1px solid white;" colspan="5">
+                                            <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:18px;">{{ item.hr_unit_name }}</h3>
+                                            <span class="address" style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">{{ item.hr_unit_address }}</span>
+                                            <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 15px;">COMMERCIAL INVOICE</h4>
+                                        </td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -289,7 +297,7 @@
                                         <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.invoice_date }}</b></td>
                                     </tr>
                                     <tr>
-                                        <td width="25%" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>LC Number</b></td>
+                                        <td width="25%" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>L/C Number</b></td>
                                         <td width="25%" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.elc_no }}</b></td>
                                     </tr>
                                     <tr>
@@ -589,12 +597,11 @@
                                             <img v-if="parseInt(item.mr_buyer_b_id) === 47" style="height:50px;position:absolute;top:0;left:0;" :src="item.hr_unit_logo" alt="Logo" />
                                             <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:18px;">{{ item.hr_unit_name }}</h3>
                                             <span class="address" style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">{{ item.hr_unit_address }}</span>
-                                            <h5 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">COMMERCIAL INVOICE</h5>
+                                            <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 15px;">COMMERCIAL INVOICE</h4>
                                         </td>
                                     </tr>
                                 </tbody>
                             </table>
-                            <br>
                             <table class="table table-bordered custom-table" width="100%">
                                 <tbody>
                                     <tr>
@@ -914,7 +921,7 @@
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) !== 47 "><b>{{ parseInt(item.mr_buyer_b_id) === 68 ? 'Material' : 'Style No.' }}</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) === 44 "><b>Lot No.</b></td>
                                             <td style="text-align:center;border-top:0px;text-transform:uppercase;width:200px;"><b>Description Of Goods</b></td>
-                                            <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>{{ parseInt(item.mr_buyer_b_id) === 47 ? 'Fabrication' : 'Fabric Composition' }}</b></td>
+                                            <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) !== 44"><b>{{ parseInt(item.mr_buyer_b_id) === 47 ? 'Fabrication' : 'Fabric Composition' }}</b></td>
                                             <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;" ><b>HS Code</b></td>
                                             <td width="8%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Carton Qty</b></td>
                                             <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Quantity <br>(Pcs)</b></td>
@@ -928,7 +935,7 @@
                                             <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) !== 47 ">{{ parseInt(item.mr_buyer_b_id) === 68 ? po.pc9 : po.stl_no }}</td>
                                             <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 44 ">{{ po.lot_no }}</td>
                                             <td style="text-align:left;width:200px;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.garment_description }}</td>
-                                            <td style="text-align:left;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.fabric_description }}</td>
+                                            <td style="text-align:left;padding-left:3px;padding-right:3px;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) !== 44">{{ po.fabric_description }}</td>
                                             <td style="text-align:center;" class="pt-6">{{ po.hs_code }}</td>
                                             <td style="text-align:center;" class="pt-6">{{ parseInt(po.carton_qty) }}</td>
                                             <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
@@ -939,7 +946,7 @@
 
                                         <tr>
                                             <td style="text-align:right;" v-if="parseInt(item.mr_buyer_b_id) === 47" colspan="4"><b>TOTAL</b></td>
-                                            <td style="text-align:right;" v-else-if="parseInt(item.mr_buyer_b_id) === 44" colspan="6"><b>TOTAL</b></td>
+                                            <td style="text-align:right;" v-else-if="parseInt(item.mr_buyer_b_id) === 44" colspan="5"><b>TOTAL</b></td>
                                             <td style="text-align:right;" v-else colspan="5"><b>TOTAL</b></td>
                                             <td style="text-align:center;"><b>{{ parseInt(item.total_ctn_qty) }}</b></td>
                                             <td style="text-align:center;"><b>{{ parseInt(item.total_invoice_qty) }}</b></td>
@@ -949,8 +956,8 @@
                                         </tr>
 
                                         <tr>
-                                            <td :colspan="parseInt(item.mr_buyer_b_id) === 44 ? '10' : '9'" style="text-transform:uppercase;text-align:center;">
-                                                <b>INVOICE VALUE IN WORDS: {{ item.total_invoice_value_in_words }}</b>
+                                            <td colspan="9" style="text-transform:uppercase;text-align:center;">
+                                                <b>INVOICE VALUE IN WORDS: U.S. DOLLARS {{ item.total_invoice_value_in_words }}</b>
                                             </td>
                                         </tr>
                                     </tbody>

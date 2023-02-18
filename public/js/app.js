@@ -44420,9 +44420,6 @@ __webpack_require__.r(__webpack_exports__);
     }, 500);
     this.onLoadSummary();
   },
-  updated: function updated() {
-    this.onLoadSummary();
-  },
   methods: {
     summaryChangeData: function summaryChangeData() {
       $(".price-amount").each(function (index, el) {
@@ -50317,9 +50314,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     }, 400);
     // this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
     // this.fields.shipment_date = this.booking_master.delivery_date;
-    this.onLoadSummary();
-  },
-  updated: function updated() {
     this.onLoadSummary();
   },
   mounted: function mounted() {},

@@ -204,7 +204,7 @@
                                                 <div class="form-group has-float-label ">
                                                     <v-select class="select-data" v-model="inputField.staffing_location"
                                                         :options="Object.values(resultData.stuffing_location)"
-                                                        label="address" :reduce="(stuffing) => stuffing.id"
+                                                        label="code" :reduce="(stuffing) => stuffing.id"
                                                         placeholder="Choose Staffing Location...."></v-select>
                                                     <!-- <textarea id="staffing_location"
                                                         v-model="inputField.staffing_location"

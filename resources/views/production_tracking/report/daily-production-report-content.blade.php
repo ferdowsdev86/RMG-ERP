@@ -126,7 +126,6 @@
                                         $totalCuttingQty += $cuttingTotal;
                                         $totalCuttingQtyPercent += (float) $cuttingPercent;
 
-
                                         $inputDay = !empty($sewingInColor) ? $sewingInColor->prod_qty : 0;
                                         $inputTotal = !empty($sewingInColor) ? $sewingInColor->totalProdQty : 0;
                                         $inputBalance = $cuttingTotal > 0 ? (int)$cuttingTotal - (int)$inputTotal : 0;
@@ -153,7 +152,7 @@
 
                                         $dayWashReceived = !empty($washingReceivedColor) ? $washingReceivedColor->prod_qty : 0;
                                         $totalWashReceived = !empty($washingReceivedColor)  ? $washingReceivedColor->totalProdQty : 0;
-                                        $washReceivedWIP = $totalWashSend> 0 ? (int)$totalWashSend - (int)$totalWashReceived : 0;
+                                        $washReceivedWIP = $totalWashSend > 0 ? (int)$totalWashSend - (int)$totalWashReceived : 0;
 
                                         $totalDayWashReceivedQty += $dayWashReceived;
                                         $totalWashReceivedQty += $totalWashReceived;

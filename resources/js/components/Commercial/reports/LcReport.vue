@@ -20,7 +20,7 @@
                         <h4 class="text-center">LC Report</h4>
                         <hr>
                         <div class="report-lcaf-fixed" id="printArea">
-                            <table class="table table-borderless branchAddress" style="margin-top: 26mm;margin-left: 5mm;">
+                            <table class="table table-borderless branchAddress" style="margin-top: 34mm;margin-left: 5mm;">
                                 <tr>
                                     <th class="lcaf-th" style="font-size: 10px;font-weight: 900;">
                                         <br>
@@ -32,7 +32,7 @@
                                 </tr>
                             </table>
                         
-                            <table class="table table-borderless beneficiaryAddress" style="margin-top: 43mm;margin-left: 5mm;">
+                            <table class="table table-borderless beneficiaryAddress" style="margin-top: 38mm;margin-left: 5mm;">
                                 <tr>
                                     <th class="lcaf-th" style="font-size: 8px; line-height: 1;font-weight: 900;">{{
                                         data.supplier.sup_name

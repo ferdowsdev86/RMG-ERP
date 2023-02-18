@@ -172810,7 +172810,7 @@ var render = function render() {
   }, [_c("table", {
     staticClass: "table table-borderless branchAddress",
     staticStyle: {
-      "margin-top": "26mm",
+      "margin-top": "34mm",
       "margin-left": "5mm"
     }
   }, [_c("tr", [_c("th", {
@@ -172822,7 +172822,7 @@ var render = function render() {
   }, [_c("br"), _vm._v("\n                                    " + _vm._s(_vm.data.branch != null ? _vm.data.branch.branch_name : "") + "\n                                    "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n                                    " + _vm._s(_vm.data.branch != null ? _vm.data.branch.address : "") + "\n                                ")])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless beneficiaryAddress",
     staticStyle: {
-      "margin-top": "43mm",
+      "margin-top": "38mm",
       "margin-left": "5mm"
     }
   }, [_c("tr", [_c("th", {

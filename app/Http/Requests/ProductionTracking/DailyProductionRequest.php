@@ -8,7 +8,7 @@ class DailyProductionRequest extends BaseRequest
     {
         return [
             "style_info_details" => "required|array",
-            "style_info_details.*.type" => "required",
+            "style_info_details.*.mr_operation_type_id" => "required",
             "style_info_details.*.status" => "required",
             "style_info_details.*.prod_qty" => "required",
             "style_info_details.*.stl_id" => "required|integer|exists:mr_style,stl_id",
@@ -42,7 +42,7 @@ class DailyProductionRequest extends BaseRequest
             "style_info_details.*.clr_id.integer" => "The Colors must be an integer.",
             "style_info_details.*.clr_id.exists" => "The selected Colors is invalid.",
 
-            "style_info_details.*.type.required" => "The Operation type is required",
+            "style_info_details.*.mr_operation_type_id.required" => "The Operation type is required",
             "style_info_details.*.status.required" => "The status is required",
             "style_info_details.*.prod_qty.required" => "The prod_qty is required",
         ];

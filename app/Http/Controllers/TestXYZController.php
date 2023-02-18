@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->getBiostarData();
+        return $this->jobcardupdate();
         return "";
     }
 
@@ -2361,7 +2361,7 @@ class TestXYZController extends Controller
 
         $tb = 'hr_attendance_mbm';
         $data = DB::table($tb)
-            ->whereIn('in_date', ['2021-11-28'])
+            ->whereIn('in_date', ['2023-02-14'])
             ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
@@ -2369,7 +2369,7 @@ class TestXYZController extends Controller
 
         foreach ($data as $key => $v) {
             if ($v->in_time && $v->out_time) {
-                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 8))
+                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 1))
                     ->delay(Carbon::now()->addSeconds(2));
                 dispatch($queue);
             }

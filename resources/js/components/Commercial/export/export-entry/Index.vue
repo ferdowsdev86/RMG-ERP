@@ -746,23 +746,6 @@
                                                             </div>
                                                         </div>
                                                         <div class="col-md-12 col-sm-12 px-1 pt-0 pb-3">
-                                                            <!-- <div class="form-group has-float-label">
-                                                                <textarea id="delivery_address" style="
-                                                                        height: 65px !important;
-                                                                        line-height: 17px;
-                                                                    " class="form-control" v-model="
-                                                                        fields.delivery_address
-                                                                    " autocomplete="off"></textarea>
-                                                                <label for="delivery_address">Delivery
-                                                                    Address</label>
-                                                                <small v-if="
-                                                                        errors.delivery_address
-                                                                    " class="text-danger">{{
-                                                                        errors
-                                                                            .delivery_address[0]
-                                                                    }}</small>
-                                                            </div> -->
-
                                                             <div class="form-group has-float-label">
                                                                 <v-select v-model="fields.delivery_address_id" :options="delivery_addresses" id="delivery_address_id" label="delivery_address"
                                                                 :reduce="(address) => address.id" placeholder="Select Delivery Address">
@@ -771,7 +754,6 @@
                                                                 <small v-if="errors.delivery_address_id" class="text-danger">{{errors.delivery_address_id[0]}}</small>
                                                             </div>
                                                         </div>
-
                                                         <div class="col-md-12 col-sm-12 px-1 pt-0 pb-3">
                                                             <div class="form-group has-float-label">
                                                                 <v-select v-model="fields.warehouse_address_id" :options="warehouse_addresses"
@@ -804,51 +786,18 @@
                                                             id="amendment_section">
                                                             <thead class="bg-primary">
                                                                 <tr>
-                                                                    <th class="text-center">
-                                                                        PO No.
-                                                                    </th>
-                                                                    <th class="text-center">
-                                                                        Order
-                                                                        No.
-                                                                    </th>
-                                                                    <th class="text-center">
-                                                                        Fob Date
-                                                                    </th>
-                                                                    <th class="text-center" style="
-                                                                            width: 80px;
-                                                                        ">
-                                                                        UPX $
-                                                                    </th>
+                                                                    <th class="text-center">PO No.</th>
+                                                                    <th class="text-center">Order No.</th>
+                                                                    <th class="text-center">Fob Date</th>
+                                                                    <th class="text-center" style="width: 80px;">UPX $</th>
                                                                     <th></th>
-                                                                    <th class="text-center" style="
-                                                                            width: 100px;
-                                                                        ">
-                                                                        Order
-                                                                        Qty
-                                                                    </th>
+                                                                    <th class="text-center" style="width: 100px;">Order Qty</th>
                                                                     <th></th>
-                                                                    <th class="text-center" style="
-                                                                            width: 120px;
-                                                                        ">
-                                                                        Total
-                                                                        Export
-                                                                        Qty
-                                                                    </th>
-                                                                    <th class="text-center" style="
-                                                                            width: 100px;
-                                                                        ">
-                                                                        Invoice
-                                                                        Qty
-                                                                    </th>
-                                                                    <th class="text-center">
-                                                                        Cartons
-                                                                    </th>
-                                                                    <th class="text-center">
-                                                                        Value $
-                                                                    </th>
-                                                                    <th class="text-center" style="width: 120px;">
-                                                                        Action
-                                                                    </th>
+                                                                    <th class="text-center" style="width: 120px;">Total Export Qty</th>
+                                                                    <th class="text-center" style="width: 100px;">Invoice Qty</th>
+                                                                    <th class="text-center">Cartons</th>
+                                                                    <th class="text-center">Value $</th>
+                                                                    <th class="text-center" style="width: 120px;">Action</th>
                                                                 </tr>
                                                             </thead>
                                                             <tbody>

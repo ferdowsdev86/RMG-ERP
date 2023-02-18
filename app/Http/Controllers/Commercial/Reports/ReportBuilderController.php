@@ -2727,26 +2727,60 @@ class ReportBuilderController extends Controller
     public function lcReport($input)
     {
         $data = DB::table('mbmcomm.btb_master as b')
-            ->select('b.id', 'b.bank_branch_id','b.total_amend_amount', 'b.mr_supplier_id', 'b.supplier_period', 'f.hr_unit', 'b.insurance_company', 'b.insurance_company_address')
-            ->leftJoin('cm_file as f', 'b.file_id', 'f.id')
-            ->where('b.id', $input['lc_no'])
-            ->first();
+        ->select('b.id', 'b.lc_status','b.file_id', 'b.bank_branch_id', 'b.total_amend_amount', 'b.mr_supplier_id', 'b.lc_period as supplier_period', 'f.hr_unit', 'f.file_no', 'icn.company_name as insurance_company', 'icn.address as insurance_company_address', DB::raw("CASE WHEN b.mr_cat_id = '2,3' THEN 'ACCESSORIES'
+            WHEN b.mr_cat_id = '1' THEN 'FABRIC' WHEN b.mr_cat_id = '2' THEN 'ACCESSORIES' WHEN b.mr_cat_id = '3' THEN 'ACCESSORIES' ELSE 'FABRIC & ACCESSORIES' END AS btb_item"), 'slt.lc_type_name', 'sfd.name as from_date_name')
+        ->leftJoin('cm_file as f', 'b.file_id', 'f.id')
+        ->leftJoin('mbmcomm.setup_lc_type as slt', 'b.lc_type_id', 'slt.id')
+        ->leftJoin('mbmcomm.setup_btb_from_date as sfd', 'b.from_date_id', 'sfd.id')
+        ->leftJoin('mbmcomm.setup_insurance_company_name as icn', 'b.insurance_company_id', 'icn.id')
+        ->where('b.id', $input['lc_no'])
+        ->first();
         $data->btb_info = DB::table('mbmcomm.btb_child')
-            ->select('marine_cover_date', 'last_ship_date', 'expiry_date')
-            ->where('btb_master_id', $data->id)
+        ->select('marine_cover_no', 'marine_cover_date', 'last_ship_date', 'expiry_date')
+        ->where('btb_master_id', $data->id)
             ->orderBy('id', 'desc')
             ->first();
+        $data->btb_info->last_ship_date = date('F d, y',strtotime($data->btb_info->last_ship_date))??null;
+        $data->btb_info->expiry_date = date('F d, y',strtotime($data->btb_info->expiry_date))??null;
 
+        $sales_contracts_ammends =  collect(DB::table('cm_sales_contract_amend as a')
+        ->leftJoin('cm_sales_contract as sc','a.cm_sales_contract_id','sc.id')
+        ->where('sc.file_no_id',$data->file_id)
+        ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+        ->orderBy('a.amend_no', 'desc')
+        ->get())->groupBy('cm_sales_contract_id')->map(function($q){
+            return collect($q)->first()->id;
+        })->values();
+
+        $sales_contact_info = collect(DB::table('cm_sales_contract_order as a')
+        ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
+        ->select('a.mr_order_entry_order_id as order_id', 'a.cm_sales_contract_id','c.lc_contract_no','c.contract_issue_date')
+        ->whereIn('a.cm_sales_contract_amend_id', $sales_contracts_ammends)
+        ->get())->groupBy('order_id')->map(function($q) {
+            return $q->first();
+        });
         $data->pi_info = DB::table('mbmcomm.btb_child_pi as bp')
-            ->select('cmp.pi_no', 'cmp.pi_date')
-            ->leftJoin('cm_pi_master as cmp', 'bp.cm_pi_master_id', 'cmp.id')
-            ->where('bp.btb_master_id', $data->id)
-            ->get();
-
+        ->select('cmp.pi_no', 'cmp.pi_date', 'cmp.mr_buyer_b_id')
+        ->leftJoin('cm_pi_master as cmp', 'bp.cm_pi_master_id', 'cmp.id')
+        ->where('bp.btb_master_id', $data->id)
+        ->get();
+        $pi_data = DB::table('cm_pi_details as mpi')
+        ->leftJoin('cm_pi_master as pi', 'mpi.pi_id', 'pi.id')
+        ->leftJoin('mbmcomm.btb_child_pi as cpi', 'pi.id', 'cpi.cm_pi_master_id')
+        
+        ->where('cpi.btb_master_id',$data->id)
+        ->select('mpi.order_id')
+        ->first();
+        $data->lc_contract_no = $sales_contact_info[$pi_data->order_id]->lc_contract_no??null;
+        $data->contract_issue_date = date('d-M-y',strtotime($sales_contact_info[$pi_data->order_id]->contract_issue_date))??null;
+       
+        $data->buyer = buyer_by_id()[$data->pi_info->first()->mr_buyer_b_id ?? null]->b_shortname ?? null;
         $data->unit = collect(unit_by_id())->where('hr_unit_id', $data->hr_unit)->first();
+        $data->irc_no = DB::table('mbmcomm.cm_unit_setup')->where('unit_id', $data->hr_unit)->first()->irc_no??null;
         $data->supplier = collect(supplier_by_id())->where('sup_id', $data->mr_supplier_id)->first();
+        $data->supplier_address = DB::table('mr_supplier_address')->where('mr_supplier_id', $data->supplier->sup_id ?? null)->first()->address ?? null;
         $data->branch = DB::table('bank_branch')->select('bank_id', 'branch_name', 'address')->where('id', $data->bank_branch_id)->first();
-        $data->amount_word = convert_number_to_words($data->total_amend_amount,'USD');
+        $data->amount_word = convert_number_to_words($data->total_amend_amount, 'USD');
 
         return $data;
     }

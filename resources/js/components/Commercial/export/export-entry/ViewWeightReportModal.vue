@@ -105,7 +105,7 @@
                                         <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.invoice_date }}</b></td>
                                     </tr>
                                     <tr>
-                                        <td width="25%" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>LC Number</b></td>
+                                        <td width="25%" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>L/C Number</b></td>
                                         <td width="25%" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.elc_no }}</b></td>
                                     </tr>
                                     <tr>
@@ -135,7 +135,7 @@
                                     </tr>
                                     <tr>
                                         <td width="25%" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>Country Of Destination</b></td>
-                                        <td width="25%" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: {{item.port_name}}, {{ item.destination }}</b></td>
+                                        <td width="25%" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: {{ item.destination }}</b></td>
                                     </tr>
                                     <tr>
                                         <td colspan="2" style="text-transform:uppercase;vertical-align:top !important;padding: 5px; border-bottom: 0px;" width="50%">

@@ -1000,7 +1000,7 @@
             {
 
 
-              console.log(this.chooseItem);
+              // console.log(this.chooseItem);
                 Object.values(this.chooseItem).forEach(function callback(value, index) {
                     let x = 'item-'+value.id;
                     value.selectedItems = false;
@@ -1103,7 +1103,7 @@
                 axios.post('/merch/order-booking', this.fields)
                     .then(response => {
                         $('.app-loader').hide();
-                        console.log(response.data)
+                        // console.log(response.data)
                         $.notify(response.data.message, response.data.type);
                         if (response.data.type === 'success') {
                             window.location.href = response.data.url;
@@ -1129,7 +1129,7 @@
             },
             //End :: Arman
             singleDetailChange(){
-                console.log('hi')
+                // console.log('hi')
             },
 
             changeSupplier(){
@@ -1236,7 +1236,7 @@
                 let checkAll = false;
                 Object.values(this.orderList).forEach(function callback(value, index) {
                     let x = 'item-'+value.id;
-                    console.log(x,document.getElementById(x));
+                    // console.log(x,document.getElementById(x));
 
                     if(document.getElementById(x) != null)
                     {
@@ -1245,7 +1245,7 @@
                       checkAll = true;
                     }
                     }
-                    console.log(x);
+                    // console.log(x);
                 });
 
                 if(checkAll)

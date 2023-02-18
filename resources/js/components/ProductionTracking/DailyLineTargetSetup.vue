@@ -718,18 +718,19 @@
                                                     </div>
                                                 </div>
                                                 <div class="col-sm-12 col-md-1">
-                                                    <button v-if="index > 0"
-                                                            class="btn btn-sm btn-outline-danger pull-right"
-                                                            type="button"
-                                                            @click="removeAddNewStyleDetails(style_info.id,index)">
-                                                        <i class="fa fa-times"></i>
-                                                    </button>
-                                                    <button v-if="index == 0"
-                                                            class="btn btn-sm btn-outline-primary pull-right"
-                                                            type="button"
-                                                            @click="addNewStyleDetails()">
+                                                    <button
+                                                        class="btn btn-sm btn-outline-primary pull-right mb-3"
+                                                        type="button"
+                                                        @click="addNewStyleDetails()">
                                                         <i class="fa fa-plus"></i>
                                                     </button>
+                                                    <button
+                                                        class="btn btn-sm btn-outline-danger pull-right"
+                                                        type="button"
+                                                        @click="removeAddNewStyleDetails(style_info,index)">
+                                                        <i class="fa fa-times"></i>
+                                                    </button>
+
                                                 </div>
                                             </div>
                                             <div class="row">
@@ -1235,13 +1236,14 @@ export default {
                 washing_status: "",
             })
         },
-        removeAddNewStyleDetails(id, index) {
-            this.fields.style_info_details.splice(index, 1);
-            if(id){
-                axios.delete('/production-tracking/daily-production-list/' + id)
+        removeAddNewStyleDetails(style_info, index) {
+            const status = style_info.status;
+            if (style_info.id) {
+                axios.delete('/production-tracking/daily-production-list/' + style_info.id)
                     .then(res => {
                         if (res.data.success === true) {
                             $.notify(res.data.message, 'success');
+                            this.getDataLoad();
                         } else {
                             $.notify('Something went wrong.', 'error');
                         }
@@ -1250,6 +1252,12 @@ export default {
                         $.notify(err.response.data.message, 'error');
                     })
             }
+            this.fields.style_info_details.splice(index, 1);
+            if (this.fields.style_info_details.length == 0) {
+                this.addNewStyleDetails()
+                this.fields.style_info_details[0].status = status;
+            }
+
         },
         storeStyleInfo() {
             axios.post('/production-tracking/daily-line-target-style-setup', this.fields)

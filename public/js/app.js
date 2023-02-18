@@ -71921,12 +71921,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         washing_status: ""
       });
     },
-    removeAddNewStyleDetails: function removeAddNewStyleDetails(id, index) {
-      this.fields.style_info_details.splice(index, 1);
-      if (id) {
-        axios["delete"]('/production-tracking/daily-production-list/' + id).then(function (res) {
+    removeAddNewStyleDetails: function removeAddNewStyleDetails(style_info, index) {
+      var _this11 = this;
+      var status = style_info.status;
+      if (style_info.id) {
+        axios["delete"]('/production-tracking/daily-production-list/' + style_info.id).then(function (res) {
           if (res.data.success === true) {
             $.notify(res.data.message, 'success');
+            _this11.getDataLoad();
           } else {
             $.notify('Something went wrong.', 'error');
           }
@@ -71934,22 +71936,27 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           $.notify(err.response.data.message, 'error');
         });
       }
+      this.fields.style_info_details.splice(index, 1);
+      if (this.fields.style_info_details.length == 0) {
+        this.addNewStyleDetails();
+        this.fields.style_info_details[0].status = status;
+      }
     },
     storeStyleInfo: function storeStyleInfo() {
-      var _this11 = this;
+      var _this12 = this;
       axios.post('/production-tracking/daily-line-target-style-setup', this.fields).then(function (res) {
-        _this11.fields.style_info_details = [];
+        _this12.fields.style_info_details = [];
         if (res.data.success === true) {
           $.notify(res.data.message, 'success');
-          _this11.getDataLoad();
+          _this12.getDataLoad();
           $("#addNewItemModal").modal('hide');
-          _this11.setEmptyValue();
+          _this12.setEmptyValue();
         } else {
           $.notify('Something went wrong.', 'error');
         }
       })["catch"](function (err) {
         if (err.response.data.success === false) {
-          _this11.errors = err.response.data.errors;
+          _this12.errors = err.response.data.errors;
           $.notify(err.response.data.message, 'error');
         } else {
           console.log(err);
@@ -71957,7 +71964,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       });
     },
     setTargetSetup: function setTargetSetup(item, status) {
-      var _this12 = this;
+      var _this13 = this;
       this.itemLoading = true;
       this.isTarget = false;
       $("#addNewItemModal").modal('show');
@@ -71969,17 +71976,17 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               switch (_context11.prev = _context11.next) {
                 case 0:
                   dailyLineTarget = response.data.dailyLineTarget;
-                  _this12.fields.pt_daily_line_target_id = parseInt(item.id);
-                  _this12.fields.unit_id = parseInt(dailyLineTarget.hr_unit_id);
-                  _this12.fields.target_qty = dailyLineTarget.target_qty;
-                  _this12.fields.floor_id = parseInt(dailyLineTarget.hr_floor_id);
-                  _this12.fields.line_id = parseInt(dailyLineTarget.hr_line_id);
-                  _this12.fields.hour = dailyLineTarget.hour;
-                  _this12.fields.production_date = dailyLineTarget.production_date;
+                  _this13.fields.pt_daily_line_target_id = parseInt(item.id);
+                  _this13.fields.unit_id = parseInt(dailyLineTarget.hr_unit_id);
+                  _this13.fields.target_qty = dailyLineTarget.target_qty;
+                  _this13.fields.floor_id = parseInt(dailyLineTarget.hr_floor_id);
+                  _this13.fields.line_id = parseInt(dailyLineTarget.hr_line_id);
+                  _this13.fields.hour = dailyLineTarget.hour;
+                  _this13.fields.production_date = dailyLineTarget.production_date;
                   if (response.data.target_details.length) {
-                    _this12.fields.style_info_details = response.data.target_details;
+                    _this13.fields.style_info_details = response.data.target_details;
                   } else {
-                    _this12.fields.style_info_details = [{
+                    _this13.fields.style_info_details = [{
                       stl_id: "",
                       mr_operation_type_id: "",
                       status: status,
@@ -71997,7 +72004,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                       prod_qty: 0
                     }];
                   }
-                  _this12.itemLoading = false;
+                  _this13.itemLoading = false;
                 case 10:
                 case "end":
                   return _context11.stop();
@@ -262285,20 +262292,8 @@ var render = function render() {
       staticClass: "text-danger"
     }, [_vm._v(_vm._s(_vm.errors["style_info_details.".concat(index, ".prod_qty")][0]))]) : _vm._e()])])])]), _vm._v(" "), _c("div", {
       staticClass: "col-sm-12 col-md-1"
-    }, [index > 0 ? _c("button", {
-      staticClass: "btn btn-sm btn-outline-danger pull-right",
-      attrs: {
-        type: "button"
-      },
-      on: {
-        click: function click($event) {
-          return _vm.removeAddNewStyleDetails(style_info.id, index);
-        }
-      }
-    }, [_c("i", {
-      staticClass: "fa fa-times"
-    })]) : _vm._e(), _vm._v(" "), index == 0 ? _c("button", {
-      staticClass: "btn btn-sm btn-outline-primary pull-right",
+    }, [_c("button", {
+      staticClass: "btn btn-sm btn-outline-primary pull-right mb-3",
       attrs: {
         type: "button"
       },
@@ -262309,7 +262304,19 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "fa fa-plus"
-    })]) : _vm._e()])]);
+    })]), _vm._v(" "), _c("button", {
+      staticClass: "btn btn-sm btn-outline-danger pull-right",
+      attrs: {
+        type: "button"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.removeAddNewStyleDetails(style_info, index);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "fa fa-times"
+    })])])]);
   }), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {

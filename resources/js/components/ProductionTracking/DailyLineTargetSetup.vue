@@ -444,54 +444,62 @@
 
                                         </div>
                                         <div v-else class="">
-
-                                            <div class="row mt-3"
-                                                 v-for="(style_info, index) in fields.style_info_details" :key="index">
+                                            <div class="row mt-3 border-bottom" v-for="(style_info, index) in fields.style_info_details" :key="index">
                                                 <div class="col-sm-12 col-md-11">
                                                     <div class="row">
                                                         <div class="col-sm-12 col-md-6 px-1">
                                                             <div
                                                                 class="form-group m-0 has-float-label select-search-group">
-                                                                <v-select v-model="style_info.type"
+                                                                <v-select v-model="style_info.mr_operation_type_id"
                                                                           :options="operation_types"
-                                                                          label="stl_no"
-                                                                          :reduce="operation_type=>operation_type"
-                                                                          id="type"
+                                                                          label="opr_name"
+                                                                          :reduce="operation_type=>operation_type.opr_id"
+                                                                          id="mr_operation_type_id"
                                                                           placeholder="Type to search type ..."
                                                                           required
-                                                                          @input="errors[`style_info_details.${index}.type`] = []"
+                                                                          @input="setWashingType(style_info,index)"
                                                                 >
                                                                     <template slot="no-options">
                                                                         Type to search type ...
                                                                     </template>
                                                                 </v-select>
-                                                                <label for="stl_id">Operation Type <span
+                                                                <label for="mr_operation_type_id">Operation Type <span
                                                                     class="text-danger">*</span></label>
                                                                 <small
-                                                                    v-if="errors[`style_info_details.${index}.type`]"
+                                                                    v-if="errors[`style_info_details.${index}.mr_operation_type_id`]"
                                                                     class="text-danger">{{
-                                                                        errors[`style_info_details.${index}.type`][0]
+                                                                        errors[`style_info_details.${index}.mr_operation_type_id`][0]
                                                                     }}</small>
                                                             </div>
                                                         </div>
-
-                                                        <div v-if="style_info.type == 'Washing'"
-                                                             class="col-sm-12 col-md-6 px-1">
+                                                        <div v-if="checkIsWash(style_info)" class="col-sm-12 col-md-6 my-auto">
                                                             <div
-                                                                class="form-group m-0 has-float-label select-search-group">
-                                                                <v-select v-model="style_info.washing_status"
-                                                                          :options="['Send','Received']"
-                                                                          label="order_code"
-                                                                          :reduce="status=>status"
-                                                                          placeholder="Type to Status ..."
-                                                                          required
-                                                                          @input=" errors[`style_info_details.${index}.status`]=[]">
-                                                                    <template slot="no-options">
-                                                                        Type to search Status ...
-                                                                    </template>
-                                                                </v-select>
-                                                                <label for="orders">Washing Status <span
-                                                                    class="text-danger">*</span></label>
+                                                                class="form-group d-flex my-auto">
+                                                                <label>Washing Status : </label>
+                                                                <div class="ml-3">
+                                                                    <div class="form-check form-check-inline">
+                                                                        <input v-model="style_info.washing_status" class="form-check-input" type="radio"
+                                                                               id="Send" value="Send" checked style="pointer-events: none;">
+                                                                        <label class="form-check-label">Send</label>
+                                                                    </div>
+                                                                    <div class="form-check form-check-inline">
+                                                                        <input v-model="style_info.washing_status" class="form-check-input" type="radio"
+                                                                               id="Received" value="Received" style="pointer-events: none;">
+                                                                        <label class="form-check-label">Received</label>
+                                                                    </div>
+                                                                </div>
+<!--                                                                <v-select v-model="style_info.washing_status"-->
+<!--                                                                          :options="['Send','Received']"-->
+<!--                                                                          label="order_code"-->
+<!--                                                                          :reduce="status=>status"-->
+<!--                                                                          placeholder="Type to Status ..."-->
+<!--                                                                          required-->
+<!--                                                                          @input=" errors[`style_info_details.${index}.status`]=[]">-->
+<!--                                                                    <template slot="no-options">-->
+<!--                                                                        Type to search Status ...-->
+<!--                                                                    </template>-->
+<!--                                                                </v-select>-->
+
                                                                 <small
                                                                     v-if="errors[`style_info_details.${index}.washing_status`]"
                                                                     class="text-danger">{{
@@ -499,29 +507,51 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
-                                                        <div v-else class="col-sm-12 col-md-6 px-1">
+                                                        <div v-else class="col-sm-12 col-md-6 my-auto">
                                                             <div
-                                                                class="form-group m-0 has-float-label select-search-group">
-                                                                <v-select v-model="style_info.status"
-                                                                          :options="['In','Out']"
-                                                                          label="order_code"
-                                                                          :reduce="status=>status"
-                                                                          placeholder="Type to Status ..."
-                                                                          required
-                                                                          disabled
-                                                                          @input=" errors[`style_info_details.${index}.status`]=[]">
-                                                                    <template slot="no-options">
-                                                                        Type to search Status ...
-                                                                    </template>
-                                                                </v-select>
-                                                                <label for="orders">Status <span
-                                                                    class="text-danger">*</span></label>
+                                                                class="form-group d-flex my-auto">
+                                                                <label>Status : </label>
+                                                                <div class="ml-3">
+                                                                    <div class="form-check form-check-inline">
+                                                                        <input v-model="style_info.status" class="form-check-input" type="radio"
+                                                                               id="In" value="In" style="pointer-events: none;">
+                                                                        <label class="form-check-label" >In</label>
+                                                                    </div>
+                                                                    <div class="form-check form-check-inline">
+                                                                        <input v-model="style_info.status" class="form-check-input" type="radio"
+                                                                               id="Out" value="Out" style="pointer-events: none;">
+                                                                        <label class="form-check-label">Out</label>
+                                                                    </div>
+
+                                                                </div>
                                                                 <small
-                                                                    v-if="errors[`style_info_details.${index}.status`]"
+                                                                    v-if="errors[`style_info_details.${index}.washing_status`]"
                                                                     class="text-danger">{{
-                                                                        errors[`style_info_details.${index}.status`][0]
+                                                                        errors[`style_info_details.${index}.washing_status`][0]
                                                                     }}</small>
                                                             </div>
+<!--                                                            <div-->
+<!--                                                                class="form-group m-0 has-float-label select-search-group">-->
+<!--                                                                <v-select v-model="style_info.status"-->
+<!--                                                                          :options="['In','Out']"-->
+<!--                                                                          label="order_code"-->
+<!--                                                                          :reduce="status=>status"-->
+<!--                                                                          placeholder="Type to Status ..."-->
+<!--                                                                          required-->
+<!--                                                                          disabled-->
+<!--                                                                          @input=" errors[`style_info_details.${index}.status`]=[]">-->
+<!--                                                                    <template slot="no-options">-->
+<!--                                                                        Type to search Status ...-->
+<!--                                                                    </template>-->
+<!--                                                                </v-select>-->
+<!--                                                                <label for="orders">Status <span-->
+<!--                                                                    class="text-danger">*</span></label>-->
+<!--                                                                <small-->
+<!--                                                                    v-if="errors[`style_info_details.${index}.status`]"-->
+<!--                                                                    class="text-danger">{{-->
+<!--                                                                        errors[`style_info_details.${index}.status`][0]-->
+<!--                                                                    }}</small>-->
+<!--                                                            </div>-->
                                                         </div>
                                                         <div class="col-sm-12 col-md-6 px-1">
                                                             <div
@@ -705,7 +735,6 @@
                                                         <i class="fa fa-plus"></i>
                                                     </button>
                                                 </div>
-                                                <hr>
                                             </div>
                                             <div class="row">
                                                 <div class="col-11">
@@ -716,7 +745,6 @@
                                                     </div>
                                                 </div>
                                             </div>
-
                                         </div>
                                     </div>
                                 </div>
@@ -755,7 +783,7 @@ export default {
             lines: [],
             floors: [],
             attributes: {},
-            operation_types: ['Cutting', 'Sewing', 'Washing', 'Finishing'],
+            operation_types: [],
             fields: {
                 pt_daily_line_target_id: "",
                 unit_id: "",
@@ -767,7 +795,7 @@ export default {
                 style_info_details: [
                     {
                         stl_id: "",
-                        type: "",
+                        mr_operation_type_id: "",
                         status: "",
                         order_id: "",
                         po_id: "",
@@ -793,7 +821,7 @@ export default {
                 {
                     text: "SL",
                     align: "center",
-                    checked : true,
+                    checked: true,
                     sortable: false,
                     value: "index",
                     divider: true,
@@ -803,7 +831,7 @@ export default {
                     text: "Unit Name",
                     value: "unit.hr_unit_short_name",
                     align: "center",
-                    checked : true,
+                    checked: true,
                     //   width: "20%",
                     filterable: true,
                     divider: true,
@@ -812,7 +840,7 @@ export default {
                     text: "Floor",
                     value: "floor.hr_floor_name",
                     align: "center",
-                    checked : true,
+                    checked: true,
                     //   width: "25%",
                     filterable: true,
                     divider: true,
@@ -821,7 +849,7 @@ export default {
                     text: "Lines",
                     value: "line.hr_line_name",
                     align: "center",
-                    checked : true,
+                    checked: true,
                     //   width: "25%",
                     filterable: true,
                     divider: true,
@@ -830,7 +858,7 @@ export default {
                     text: "Production Date",
                     value: "production_date",
                     align: "center",
-                    checked : true,
+                    checked: true,
                     //   width: "25%",
                     filterable: true,
                     divider: true,
@@ -839,7 +867,7 @@ export default {
                     text: "Target Qty",
                     value: "target_qty",
                     align: "center",
-                    checked : true,
+                    checked: true,
                     divider: true,
                     //   width: "25%",
                     filterable: true,
@@ -848,7 +876,7 @@ export default {
                     text: "Hour",
                     value: "hour",
                     align: "center",
-                    checked : true,
+                    checked: true,
                     filterable: true,
                     sortable: false,
                     divider: true,
@@ -857,7 +885,7 @@ export default {
                     text: "Total Input Qty",
                     value: "totalInQty",
                     align: "center",
-                    checked : true,
+                    checked: true,
                     // width: "15%",
                     filterable: true,
                     sortable: false,
@@ -867,7 +895,7 @@ export default {
                     text: "Total Output Qty",
                     value: "totalOutQty",
                     align: "center",
-                    checked : true,
+                    checked: true,
                     // width: "15%",
                     filterable: true,
                     sortable: false,
@@ -879,7 +907,7 @@ export default {
                     value: "actions",
                     width: "15%",
                     align: "center",
-                    checked : true,
+                    checked: true,
                     sortable: false,
                     divider: true
                 },
@@ -903,6 +931,7 @@ export default {
     created() {
         this.hr_units = this.data.hr_units
         this.mr_styles = this.data.mr_styles
+        this.operation_types = this.data.operation_types
         this.tableData = this.data.daily_line_targets
     },
     watch: {
@@ -1142,8 +1171,8 @@ export default {
             this.fields.style_info_details = [
                 {
                     stl_id: "",
-                    type: "",
-                    status: "",
+                    mr_operation_type_id: "",
+                    status: this.fields.style_info_details.length ? this.fields.style_info_details[0].status : 'In',
                     order_id: "",
                     po_id: "",
                     clr_id: "",
@@ -1173,7 +1202,7 @@ export default {
                 style_info_details: [
                     {
                         stl_id: "",
-                        type: "",
+                        mr_operation_type_id: "",
                         status: "",
                         order_id: "",
                         po_id: "",
@@ -1195,8 +1224,8 @@ export default {
         addNewStyleDetails() {
             this.fields.style_info_details.push({
                 stl_id: "",
-                type: "",
-                status: "",
+                mr_operation_type_id: "",
+                status: this.fields.style_info_details.length ? this.fields.style_info_details[0].status : 'In',
                 order_id: "",
                 po_id: "",
                 clr_id: "",
@@ -1257,7 +1286,7 @@ export default {
                         this.fields.style_info_details = [
                             {
                                 stl_id: "",
-                                type: "",
+                                mr_operation_type_id: "",
                                 status: status,
                                 order_id: "",
                                 po_id: "",
@@ -1281,6 +1310,15 @@ export default {
         showHideColumn(text) {
             return this.headers.find(header => header.text == text).checked
         },
+        checkIsWash(style_info) {
+            if (style_info.mr_operation_type_id) {
+                return this.operation_types.find(type => type.opr_id == style_info.mr_operation_type_id).opr_name === 'Wash';
+            } else return false;
+        },
+        setWashingType(style_info,index){
+            this.errors[`style_info_details.${index}.mr_operation_type_id`] = [];
+            style_info.washing_status = style_info.status == 'In' ? 'Received':'Send';
+        }
     }
 }
 </script>

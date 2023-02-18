@@ -9,6 +9,7 @@ use App\Models\Hr\Floor;
 use App\Models\Hr\Line;
 use App\Models\Hr\Unit;
 use App\Models\Merch\MaterialColor;
+use App\Models\Merch\Operation;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\PoSizeQty;
 use App\Models\Merch\ProductSize;
@@ -25,6 +26,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 
 class DailyLineTargetSetupController extends Controller
 {
@@ -44,12 +46,12 @@ class DailyLineTargetSetupController extends Controller
     public function index()
     {
         try {
-
             $data = [
                 'hr_units' => Unit::query()->whereIn('hr_unit_id',explode(",",auth()->user()->unit_permissions))->select('hr_unit_id', 'hr_unit_short_name')->orderBy('hr_unit_id', 'desc')->get(),
                 'mr_styles' => Style::query()->select('stl_id', 'stl_no')->orderBy('stl_id', 'desc')->get(),
                 'material_colors' => MaterialColor::query()->select('clr_id', 'clr_name')->orderBy('clr_id', 'desc')->get(),
                 'product_sizes' => ProductSize::query()->select('id', 'mr_product_pallete_name')->orderBy('id', 'desc')->get(),
+                'operation_types' => Operation::query()->select('opr_id','opr_name')->get(),
                 'daily_line_targets' => [],
                 'attributes' => [
                     'current_date' => now()->format('Y-m-d')
@@ -174,18 +176,9 @@ class DailyLineTargetSetupController extends Controller
                 ->select('clr_id', 'clr_name')
                 ->get();
 
-//            $po_size_qty_sizes = PoSizeQty::query()
-//                ->where('po_id', $request->po_id)
-//                ->pluck('mr_product_size_id');
-//
-//            $product_size = ProductSize::query()
-//                ->whereIn('id', $po_size_qty_sizes)
-//                ->select('id', 'mr_product_pallete_name')
-//                ->get();
 
             return [
                 'colors' => $colors,
-//                'product_size' => $product_size
             ];
 
         } catch (\Exception $exception) {
@@ -203,16 +196,16 @@ class DailyLineTargetSetupController extends Controller
                 ->where('clr_id', $request->clr_id)
                 ->select('clr_id', 'po_qty')
                 ->first();
-
+            $operation = Operation::query()->where('opr_id', $request->mr_operation_type_id)->first();
             $totalProdQty = DailyProduction::where([
                 'hr_unit_id' => $request->unit_id,
                 'stl_id' => $request->stl_id,
                 'order_id' => $request->order_id,
                 'po_id' => $request->po_id,
                 'clr_id' => $request->clr_id,
-                'type' => $request->type,
+                'mr_operation_type_id' => $request->mr_operation_type_id,
                 'status' => $request->status,
-                'washing_status' => $request->type == 'Washing' ? $request->washing_status : null,
+                'washing_status' => $operation->opr_name == 'Wash' ? $request->washing_status : null,
             ])->sum('prod_qty') ?? 0;
 
             return [

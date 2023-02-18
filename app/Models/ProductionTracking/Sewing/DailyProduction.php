@@ -4,6 +4,7 @@ namespace App\Models\ProductionTracking\Sewing;
 
 use App\Models\Hr\Unit;
 use App\Models\Merch\MaterialColor;
+use App\Models\Merch\Operation;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\PurchaseOrder;
 use App\Models\Merch\Style;
@@ -24,7 +25,7 @@ class DailyProduction extends Model
         'clr_id',
         'clr_qty',
         'prod_qty',
-        'type',
+        'mr_operation_type_id',
         'status',
         'washing_status',
         'created_by'
@@ -79,5 +80,9 @@ class DailyProduction extends Model
     public function materialColor(): BelongsTo
     {
         return $this->belongsTo(MaterialColor::class, 'clr_id', 'clr_id');
+    }
+    public function operationType(): BelongsTo
+    {
+        return $this->belongsTo(Operation::class, 'mr_operation_type_id', 'opr_id');
     }
 }

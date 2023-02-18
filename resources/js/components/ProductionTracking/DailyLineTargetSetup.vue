@@ -282,7 +282,6 @@
             <!--        Modal start-->
 
             <!-- add item modal -->
-
             <div id="addNewItemModal" data-keyboard="false" data-backdrop="static" tabindex="-1"
                  aria-labelledby="right_modal_navbar" class="modal right fade" style="padding-right: 8px;"
                  aria-modal="true" role="dialog">

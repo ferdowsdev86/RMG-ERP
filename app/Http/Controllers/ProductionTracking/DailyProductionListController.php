@@ -4,6 +4,7 @@ namespace App\Http\Controllers\ProductionTracking;
 
 use App\Exports\DailyProduction\DailyProductionReportExcel;
 use App\Http\Controllers\Controller;
+use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Services\Common\CommonService;
 use App\Services\ProductionTracking\DailyProductionListService;
 
@@ -49,15 +50,33 @@ class DailyProductionListController extends Controller
 
     public function getDailyProductionReport(Request $request)
     {
-        $dailyProductionReportData = $this->services->getDailyProductionReportData();
+        try {
+            $dailyProductionReportData = $this->services->getDailyProductionReportData();
 
-        if ($request->filled('export_excel')) {
-            return Excel::download(
-                new DailyProductionReportExcel($dailyProductionReportData),
-                'daily-production-report.xlsx'
-            );
+            if ($request->filled('export_excel')) {
+                return Excel::download(
+                    new DailyProductionReportExcel($dailyProductionReportData),
+                    'daily-production-report.xlsx'
+                );
+            }
+            $dailyProductionReportContentView = view('production_tracking.report.daily-production-report-content', compact('dailyProductionReportData'))->render();
+            return view('production_tracking.report.daily-production-list-report-master', compact('dailyProductionReportContentView'));
+        } catch (\Exception $exception) {
+
+            return response($exception->getMessage());
         }
-        $dailyProductionReportContentView = view('production_tracking.report.daily-production-report-content', compact('dailyProductionReportData'))->render();
-        return view('production_tracking.report.daily-production-list-report-master', compact('dailyProductionReportContentView'));
+    }
+
+    public function destroy($id)
+    {
+        try {
+            DailyProduction::find($id)->delete();
+            return response()->json([
+                'success' => true,
+                'message' => 'Production item delete successful.'
+            ]);
+        } catch (\Exception $exception) {
+            return response($exception->getMessage());
+        }
     }
 }

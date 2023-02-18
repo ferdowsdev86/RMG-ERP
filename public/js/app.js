@@ -173020,7 +173020,7 @@ var render = function render() {
     }
   }, [_c("div", {
     staticStyle: {
-      width: "100mm"
+      width: "108mm"
     }
   }, [_vm.data.lc_status == "Foreign" ? _c("p", {
     staticStyle: {
@@ -173043,21 +173043,21 @@ var render = function render() {
       "font-size": "8px",
       "line-height": "1",
       "font-weight": "900",
-      "padding-right": "5mm",
-      "padding-top": "5mm"
+      "padding-right": "8mm",
+      "padding-top": "3mm"
     }
   }, [_vm._v("\n                                                " + _vm._s(_vm.data.insurance_company != null ? _vm.data.insurance_company : "N/A") + "\n                                                "), _c("br"), _vm._v("\n                                                " + _vm._s(_vm.data.insurance_company_address != null ? _vm.data.insurance_company_address : "") + "\n                                            ")]) : _c("p", {
     staticStyle: {
       "font-size": "8px",
       "line-height": "1",
       "font-weight": "900",
-      "padding-right": "5mm",
-      "padding-top": "5mm"
+      "padding-right": "8mm",
+      "padding-top": "3mm"
     }
   }, [_vm._v("\n                                                N/A\n                                            ")])])])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless lastShipNnegDate",
     staticStyle: {
-      "margin-top": "30mm"
+      "margin-top": "10mm"
     }
   }, [_c("tr", [_c("th", [_c("span", {
     staticClass: "lcaf-th",
@@ -173078,11 +173078,18 @@ var render = function render() {
       "font-weight": "900"
     }
   }, [_vm._v("\n                                        " + _vm._s(_vm.data.btb_info !== null ? _vm.data.btb_info.expiry_date : "") + "\n                                    ")])])])]), _vm._v(" "), _c("table", {
-    staticClass: "table table-borderless lastShipNnegDate"
+    staticClass: "table table-borderless lastShipNnegDate",
+    staticStyle: {
+      "margin-top": "10mm"
+    }
   }, [_c("tr", [_c("th", [_c("span", {
     staticClass: "lcaf-th",
     staticStyle: {
-      "text-transform": "uppercase"
+      "text-transform": "uppercase",
+      "font-size": "10px",
+      "line-height": "1",
+      "font-weight": "900",
+      "padding-left": "20mm"
     }
   }, [_vm._v("\n                                        " + _vm._s(_vm.data.file_no) + "/" + _vm._s(_vm.data.buyer) + "/" + _vm._s(_vm.data.supplier.sup_name) + "\n                                    ")])])])])])])])])])]);
 };

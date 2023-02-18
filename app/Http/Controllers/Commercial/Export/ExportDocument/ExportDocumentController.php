@@ -216,6 +216,7 @@ class ExportDocumentController extends Controller
                 ->leftJoin('bank_branch as n', 'b.lc_bank_branch_id', '=', 'n.id')
                 ->leftJoin('mbmcomm.cm_warehouse_address as o', 'a.warehouse_address_id', '=', 'o.id')
                 ->leftJoin('mbmcomm.cm_export_delivery_address as ed', 'a.delivery_address_id', '=', 'ed.id')
+                ->leftJoin('mbmcomm.stuffing_location as sl', 'a.staffing_location', '=', 'sl.id')
                 ->select(
                     'a.id',
                     'a.cm_sales_contract_id',
@@ -236,7 +237,7 @@ class ExportDocumentController extends Controller
                     'a.notify_party_id',
                     'a.notify_party_contact_id',
                     'a.ship_mode_id',
-                    'a.staffing_location',
+                    'sl.address as staffing_location',
                     'a.feeder_mode',
                     'a.vessel_sail',
                     'ed.delivery_address',
@@ -301,6 +302,7 @@ class ExportDocumentController extends Controller
                 ->select(
                     'a.carton_qty',
                     'a.po_qty',
+                    'a.inv_qty',
                     'a.gross_weight',
                     'a.cbm',
                     'a.garment_description',

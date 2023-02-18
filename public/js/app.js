@@ -129989,7 +129989,7 @@ var render = function render() {
     staticClass: "select-data",
     attrs: {
       options: Object.values(_vm.resultData.stuffing_location),
-      label: "address",
+      label: "code",
       reduce: function reduce(stuffing) {
         return stuffing.id;
       },

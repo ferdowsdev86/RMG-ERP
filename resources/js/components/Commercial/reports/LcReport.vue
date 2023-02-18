@@ -155,7 +155,7 @@
                                 <tr>
                                     <th>
                                         <div class="d-flex flex-row" style="justify-content: space-between;height: 10mm;">
-                                            <div style="    width: 100mm;">
+                                            <div style="    width: 108mm;">
                                                 <p style="font-size: 8px; line-height: 1;font-weight: 900;padding-left: 24mm;padding-top: 3mm;" v-if="data.lc_status == 'Foreign'">
                                                     {{ data.btb_info !== null ? data.btb_info.marine_cover_no : '' }} {{
                                                     data.btb_info !==
@@ -167,12 +167,12 @@
                                                 </p>
                                             </div>
                                             <div>
-                                                <p style="font-size: 8px; line-height: 1;font-weight: 900; padding-right: 5mm;padding-top: 5mm;" v-if="data.lc_status == 'Foreign'">
+                                                <p style="font-size: 8px; line-height: 1;font-weight: 900; padding-right: 8mm;padding-top: 3mm;" v-if="data.lc_status == 'Foreign'">
                                                     {{ data.insurance_company!=null? data.insurance_company:'N/A'}}
                                                     <br>
                                                     {{ data.insurance_company_address!=null? data.insurance_company_address:''}}
                                                 </p>
-                                                <p style="font-size: 8px; line-height: 1;font-weight: 900;padding-right: 5mm;padding-top: 5mm" v-else>
+                                                <p style="font-size: 8px; line-height: 1;font-weight: 900;padding-right: 8mm;padding-top: 3mm;" v-else>
                                                     N/A
                                                 </p>
                                             </div>
@@ -182,7 +182,7 @@
                                 </tr>
                         
                             </table>
-                            <table class="table table-borderless lastShipNnegDate" style="margin-top: 30mm;">
+                            <table class="table table-borderless lastShipNnegDate" style="margin-top: 10mm;">
                                 <tr>
                                     <th>
                                         <span class="lcaf-th" style="text-transform:uppercase;font-size: 8px; line-height: 1;font-weight: 900;padding-left: 50mm; ">
@@ -195,10 +195,10 @@
                                 </tr>
                         
                             </table>
-                            <table class="table table-borderless lastShipNnegDate">
+                            <table class="table table-borderless lastShipNnegDate" style="margin-top: 10mm;">
                                 <tr>
                                     <th>
-                                        <span class="lcaf-th" style="text-transform:uppercase">
+                                        <span class="lcaf-th" style="text-transform:uppercase;font-size: 10px;line-height: 1;font-weight: 900; padding-left: 20mm;">
                                             {{ data.file_no }}/{{ data.buyer }}/{{ data.supplier.sup_name }}
                                         </span>
                         

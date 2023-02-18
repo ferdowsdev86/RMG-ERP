@@ -32,9 +32,9 @@
                                 </tr>
                             </table>
                         
-                            <table class="table table-borderless beneficiaryAddress" style="margin-top: 38mm;margin-left: 5mm;">
+                            <table class="table table-borderless beneficiaryAddress" style="margin-top: 42mm;margin-left: 5mm;">
                                 <tr>
-                                    <th class="lcaf-th" style="font-size: 8px; line-height: 1;font-weight: 900;">{{
+                                    <th class="lcaf-th" style="font-size: 8px; line-height: 1;font-weight: 900;height: 10mm;">{{
                                         data.supplier.sup_name
                                         }}
                                         <br>{{

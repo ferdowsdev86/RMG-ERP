@@ -172837,7 +172837,7 @@ var render = function render() {
   }, [_c("br"), _vm._v("\n                                    " + _vm._s(_vm.data.branch != null ? _vm.data.branch.branch_name : "") + "\n                                    "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n                                    " + _vm._s(_vm.data.branch != null ? _vm.data.branch.address : "") + "\n                                ")])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless beneficiaryAddress",
     staticStyle: {
-      "margin-top": "38mm",
+      "margin-top": "42mm",
       "margin-left": "5mm"
     }
   }, [_c("tr", [_c("th", {
@@ -172845,7 +172845,8 @@ var render = function render() {
     staticStyle: {
       "font-size": "8px",
       "line-height": "1",
-      "font-weight": "900"
+      "font-weight": "900",
+      height: "10mm"
     }
   }, [_vm._v(_vm._s(_vm.data.supplier.sup_name) + "\n                                    "), _c("br"), _vm._v(_vm._s(_vm.data.supplier_address) + "\n                                ")])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless openersAddress",

@@ -435,9 +435,6 @@
             this.onLoadSummary();
 
         },
-        updated(){
-            this.onLoadSummary();
-        },
         methods:{
             summaryChangeData(){
                 $(".price-amount").each(function(index, el) {

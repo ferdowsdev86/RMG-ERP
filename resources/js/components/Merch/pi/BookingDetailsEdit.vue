@@ -448,9 +448,6 @@
             // this.fields.shipment_date = this.booking_master.delivery_date;
             this.onLoadSummary();
         },
-        updated(){
-            this.onLoadSummary();
-        },
         mounted() {
 
         },

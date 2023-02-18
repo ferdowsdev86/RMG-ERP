@@ -432,7 +432,9 @@
             this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
             setTimeout(() => this.summaryChangeData(), 500);
             this.summaryCalChange();
-            console.log('aaaaaaaaaaaa')
+        },
+        updated(){
+            this.summaryCalChange();
         },
         methods:{
             summaryChangeData(){
@@ -883,6 +885,8 @@
         },
         mounted(){
             let self = this;
+            
+            // console.log('hi')
             // console.log(this.fields.supplier_id)
             // setTimeout(function(){
             //     self.booking_supplier_id = self.fields.supplier_id;

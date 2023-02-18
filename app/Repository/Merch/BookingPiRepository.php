@@ -298,7 +298,7 @@ class BookingPiRepository
 
         $orders = $queryOrders->orderBy('c.mr_material_category_mcat_id', 'asc')->get();
 
-//        dd($orders->toArray());
+       // dd($orders->toArray());
 
         $queryPo = DB::table('mr_po_bom_costing_booking AS c')
             ->select('c.*', 'o.order_code', 'o.mr_season_se_id', DB::raw("'po_costing' as booking_type"), 's.stl_no', 's.stl_product_name')

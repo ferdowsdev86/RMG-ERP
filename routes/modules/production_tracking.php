@@ -18,6 +18,7 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('daily-line-target-list', 'DailyLineTargetSetupController@dailyLineTargetSetupList');
 
     $router->get('daily-production-list', 'DailyProductionListController@index');
+    $router->delete('daily-production-list/{id}', 'DailyProductionListController@destroy');
     $router->get('daily-production-list-data', 'DailyProductionListController@getDailyProductionData');
     $router->get('daily-production-list-report', 'DailyProductionListController@getDailyProductionReport');
 

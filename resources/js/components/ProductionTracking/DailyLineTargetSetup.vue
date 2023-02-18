@@ -241,20 +241,7 @@
                                                     </ol>
 
                                                 </template>
-
-                                                <!--                                                <template #item.prod_qty="{ item }">-->
-                                                <!--                                                    <a href="javascript:void(0)"-->
-                                                <!--                                                       @click="openHistoryModal(item)">{{ item.prod_qty }}</a>-->
-                                                <!--                                                </template>-->
                                                 <template v-slot:item.actions="{ item }">
-                                                    <!--                                                    <a class="btn btn-xs btn-primary text-white"-->
-                                                    <!--                                                       title="Achievement Daily Line target"-->
-                                                    <!--                                                       @click="setTargetSetup(item)"><i-->
-                                                    <!--                                                        class="ace-icon fa fa-plus bigger-120"></i></a>-->
-                                                    <!--                                                    <a class="btn btn-xs btn-success text-white"-->
-                                                    <!--                                                       title="Achievement Daily Line target"-->
-                                                    <!--                                                       @click="setAchievement(item, tableData.indexOf(item))"><i-->
-                                                    <!--                                                        class="ace-icon fa fa-trophy bigger-120"></i></a>-->
                                                     <a class="btn btn-xs btn-secondary text-white"
                                                        title="Edit Daily Line target"
                                                        @click="editDailyTargetSetup(item, tableData.indexOf(item))"><i
@@ -295,7 +282,6 @@
             <!--        Modal start-->
 
             <!-- add item modal -->
-
             <div id="addNewItemModal" data-keyboard="false" data-backdrop="static" tabindex="-1"
                  aria-labelledby="right_modal_navbar" class="modal right fade" style="padding-right: 8px;"
                  aria-modal="true" role="dialog">
@@ -444,7 +430,8 @@
 
                                         </div>
                                         <div v-else class="">
-                                            <div class="row mt-3 border-bottom" v-for="(style_info, index) in fields.style_info_details" :key="index">
+                                            <div class="row mt-3 border-bottom"
+                                                 v-for="(style_info, index) in fields.style_info_details" :key="index">
                                                 <div class="col-sm-12 col-md-11">
                                                     <div class="row">
                                                         <div class="col-sm-12 col-md-6 px-1">
@@ -472,33 +459,38 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
-                                                        <div v-if="checkIsWash(style_info)" class="col-sm-12 col-md-6 my-auto">
+                                                        <div v-if="checkIsWash(style_info)"
+                                                             class="col-sm-12 col-md-6 my-auto">
                                                             <div
                                                                 class="form-group d-flex my-auto">
                                                                 <label>Washing Status : </label>
                                                                 <div class="ml-3">
                                                                     <div class="form-check form-check-inline">
-                                                                        <input v-model="style_info.washing_status" class="form-check-input" type="radio"
-                                                                               id="Send" value="Send" checked style="pointer-events: none;">
+                                                                        <input v-model="style_info.washing_status"
+                                                                               class="form-check-input" type="radio"
+                                                                               id="Send" value="Send" checked
+                                                                               style="pointer-events: none;">
                                                                         <label class="form-check-label">Send</label>
                                                                     </div>
                                                                     <div class="form-check form-check-inline">
-                                                                        <input v-model="style_info.washing_status" class="form-check-input" type="radio"
-                                                                               id="Received" value="Received" style="pointer-events: none;">
+                                                                        <input v-model="style_info.washing_status"
+                                                                               class="form-check-input" type="radio"
+                                                                               id="Received" value="Received"
+                                                                               style="pointer-events: none;">
                                                                         <label class="form-check-label">Received</label>
                                                                     </div>
                                                                 </div>
-<!--                                                                <v-select v-model="style_info.washing_status"-->
-<!--                                                                          :options="['Send','Received']"-->
-<!--                                                                          label="order_code"-->
-<!--                                                                          :reduce="status=>status"-->
-<!--                                                                          placeholder="Type to Status ..."-->
-<!--                                                                          required-->
-<!--                                                                          @input=" errors[`style_info_details.${index}.status`]=[]">-->
-<!--                                                                    <template slot="no-options">-->
-<!--                                                                        Type to search Status ...-->
-<!--                                                                    </template>-->
-<!--                                                                </v-select>-->
+                                                                <!--                                                                <v-select v-model="style_info.washing_status"-->
+                                                                <!--                                                                          :options="['Send','Received']"-->
+                                                                <!--                                                                          label="order_code"-->
+                                                                <!--                                                                          :reduce="status=>status"-->
+                                                                <!--                                                                          placeholder="Type to Status ..."-->
+                                                                <!--                                                                          required-->
+                                                                <!--                                                                          @input=" errors[`style_info_details.${index}.status`]=[]">-->
+                                                                <!--                                                                    <template slot="no-options">-->
+                                                                <!--                                                                        Type to search Status ...-->
+                                                                <!--                                                                    </template>-->
+                                                                <!--                                                                </v-select>-->
 
                                                                 <small
                                                                     v-if="errors[`style_info_details.${index}.washing_status`]"
@@ -513,13 +505,17 @@
                                                                 <label>Status : </label>
                                                                 <div class="ml-3">
                                                                     <div class="form-check form-check-inline">
-                                                                        <input v-model="style_info.status" class="form-check-input" type="radio"
-                                                                               id="In" value="In" style="pointer-events: none;">
-                                                                        <label class="form-check-label" >In</label>
+                                                                        <input v-model="style_info.status"
+                                                                               class="form-check-input" type="radio"
+                                                                               id="In" value="In"
+                                                                               style="pointer-events: none;">
+                                                                        <label class="form-check-label">In</label>
                                                                     </div>
                                                                     <div class="form-check form-check-inline">
-                                                                        <input v-model="style_info.status" class="form-check-input" type="radio"
-                                                                               id="Out" value="Out" style="pointer-events: none;">
+                                                                        <input v-model="style_info.status"
+                                                                               class="form-check-input" type="radio"
+                                                                               id="Out" value="Out"
+                                                                               style="pointer-events: none;">
                                                                         <label class="form-check-label">Out</label>
                                                                     </div>
 
@@ -530,28 +526,28 @@
                                                                         errors[`style_info_details.${index}.washing_status`][0]
                                                                     }}</small>
                                                             </div>
-<!--                                                            <div-->
-<!--                                                                class="form-group m-0 has-float-label select-search-group">-->
-<!--                                                                <v-select v-model="style_info.status"-->
-<!--                                                                          :options="['In','Out']"-->
-<!--                                                                          label="order_code"-->
-<!--                                                                          :reduce="status=>status"-->
-<!--                                                                          placeholder="Type to Status ..."-->
-<!--                                                                          required-->
-<!--                                                                          disabled-->
-<!--                                                                          @input=" errors[`style_info_details.${index}.status`]=[]">-->
-<!--                                                                    <template slot="no-options">-->
-<!--                                                                        Type to search Status ...-->
-<!--                                                                    </template>-->
-<!--                                                                </v-select>-->
-<!--                                                                <label for="orders">Status <span-->
-<!--                                                                    class="text-danger">*</span></label>-->
-<!--                                                                <small-->
-<!--                                                                    v-if="errors[`style_info_details.${index}.status`]"-->
-<!--                                                                    class="text-danger">{{-->
-<!--                                                                        errors[`style_info_details.${index}.status`][0]-->
-<!--                                                                    }}</small>-->
-<!--                                                            </div>-->
+                                                            <!--                                                            <div-->
+                                                            <!--                                                                class="form-group m-0 has-float-label select-search-group">-->
+                                                            <!--                                                                <v-select v-model="style_info.status"-->
+                                                            <!--                                                                          :options="['In','Out']"-->
+                                                            <!--                                                                          label="order_code"-->
+                                                            <!--                                                                          :reduce="status=>status"-->
+                                                            <!--                                                                          placeholder="Type to Status ..."-->
+                                                            <!--                                                                          required-->
+                                                            <!--                                                                          disabled-->
+                                                            <!--                                                                          @input=" errors[`style_info_details.${index}.status`]=[]">-->
+                                                            <!--                                                                    <template slot="no-options">-->
+                                                            <!--                                                                        Type to search Status ...-->
+                                                            <!--                                                                    </template>-->
+                                                            <!--                                                                </v-select>-->
+                                                            <!--                                                                <label for="orders">Status <span-->
+                                                            <!--                                                                    class="text-danger">*</span></label>-->
+                                                            <!--                                                                <small-->
+                                                            <!--                                                                    v-if="errors[`style_info_details.${index}.status`]"-->
+                                                            <!--                                                                    class="text-danger">{{-->
+                                                            <!--                                                                        errors[`style_info_details.${index}.status`][0]-->
+                                                            <!--                                                                    }}</small>-->
+                                                            <!--                                                            </div>-->
                                                         </div>
                                                         <div class="col-sm-12 col-md-6 px-1">
                                                             <div
@@ -722,18 +718,19 @@
                                                     </div>
                                                 </div>
                                                 <div class="col-sm-12 col-md-1">
-                                                    <button v-if="index > 0"
-                                                            class="btn btn-sm btn-outline-danger pull-right"
-                                                            type="button"
-                                                            @click="removeAddNewStyleDetails(index)">
-                                                        <i class="fa fa-times"></i>
-                                                    </button>
-                                                    <button v-if="index == 0"
-                                                            class="btn btn-sm btn-outline-primary pull-right"
-                                                            type="button"
-                                                            @click="addNewStyleDetails()">
+                                                    <button
+                                                        class="btn btn-sm btn-outline-primary pull-right mb-3"
+                                                        type="button"
+                                                        @click="addNewStyleDetails()">
                                                         <i class="fa fa-plus"></i>
                                                     </button>
+                                                    <button
+                                                        class="btn btn-sm btn-outline-danger pull-right"
+                                                        type="button"
+                                                        @click="removeAddNewStyleDetails(style_info,index)">
+                                                        <i class="fa fa-times"></i>
+                                                    </button>
+
                                                 </div>
                                             </div>
                                             <div class="row">
@@ -767,7 +764,6 @@
 </template>
 
 <script>
-import moment from 'moment'
 
 export default {
     name: "DailyLineTargetSetup",
@@ -1240,8 +1236,28 @@ export default {
                 washing_status: "",
             })
         },
-        removeAddNewStyleDetails(index) {
-            this.fields.style_info_details.splice(index, 1)
+        removeAddNewStyleDetails(style_info, index) {
+            const status = style_info.status;
+            if (style_info.id) {
+                axios.delete('/production-tracking/daily-production-list/' + style_info.id)
+                    .then(res => {
+                        if (res.data.success === true) {
+                            $.notify(res.data.message, 'success');
+                            this.getDataLoad();
+                        } else {
+                            $.notify('Something went wrong.', 'error');
+                        }
+                    })
+                    .catch(err => {
+                        $.notify(err.response.data.message, 'error');
+                    })
+            }
+            this.fields.style_info_details.splice(index, 1);
+            if (this.fields.style_info_details.length == 0) {
+                this.addNewStyleDetails()
+                this.fields.style_info_details[0].status = status;
+            }
+
         },
         storeStyleInfo() {
             axios.post('/production-tracking/daily-line-target-style-setup', this.fields)
@@ -1315,9 +1331,9 @@ export default {
                 return this.operation_types.find(type => type.opr_id == style_info.mr_operation_type_id).opr_name === 'Wash';
             } else return false;
         },
-        setWashingType(style_info,index){
+        setWashingType(style_info, index) {
             this.errors[`style_info_details.${index}.mr_operation_type_id`] = [];
-            style_info.washing_status = style_info.status == 'In' ? 'Received':'Send';
+            style_info.washing_status = style_info.status == 'In' ? 'Received' : 'Send';
         }
     }
 }

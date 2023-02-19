@@ -177,17 +177,17 @@
 									</div>
                                     <div class="col-sm-4 sales_contract d-none">
                                         <div class="form-group has-float-label has-required select-search-group">
-													<select name="sales_contract" id="sales_contract" class="form-control">
-                                                        <option value="">Select Please</option>
-                                                        @if (!$sales_contracts->isEmpty())
-                                                            @foreach ($sales_contracts as $sc)
-                                                            <option value="{{$sc->id}}">{{$sc->lc_contract_no}}</option>
-                                                            @endforeach
-                                                        @endif
+											<select name="sales_contract" id="sales_contract" class="form-control">
+                                                <option value="">Select Please</option>
+                                                @if (!$sales_contracts->isEmpty())
+                                                    @foreach ($sales_contracts as $sc)
+                                                    <option value="{{$sc->id}}" @if($contractId == $sc->id) selected @endif>{{$sc->lc_contract_no}}</option>
+                                                    @endforeach
+                                                @endif
 
-													</select>
-													<label for="sales_contract">Sales Contract</label>
-												</div>
+											</select>
+											<label for="sales_contract">Sales Contract</label>
+										</div>
                                     </div>
                                     <div class="col-sm-4">
 										<div class="form-group has-required has-float-label select-search-group">
@@ -308,8 +308,6 @@
 													<label for="stl-smv"> Style SMV </label>
 												</div>
 											</div>
-
-
 										</div>
 									</div>
 
@@ -340,7 +338,7 @@
 									<div class="col-sm-2" id="size_section">
 										<div class="form-group">
 											<button class="btn btn-outline-primary pull-right" type="button"
-												id="size_qty" onclick="checkOrderType()">
+												id="size_qty" onclick="sizeQtyClick()">
 												Size & Qty
 											</button>
 										</div>
@@ -355,6 +353,7 @@
 										</div>
 									</div>
 								</div>
+								<h4 id="notice" class="text-red text-center">[N.B. : Click the Size & Color button if size-related items are included in the sample. ]</h4>
 								{{-- Start Size group add modal --}}
 								<div class="modal right fade" id="size_qty_modal_item" tabindex="-1" role="dialog"
 									aria-labelledby="size_qty_modal_item">
@@ -447,6 +446,7 @@
 <script type="text/javascript">
 	$( document ).ready(function() {
 		$("#size_section").hide();
+		$("#notice").hide();
 	});
 
 	$(document).on('click', '#saveBtn', function(event) {
@@ -697,42 +697,48 @@
             $(".reserve .form-group").addClass('has-required');
             $(".res-quantity-label").removeClass('has-required');
 			$("#size_section").show();
-			if($('#styleSizeGroupFound').val()=='not_found'){
-				var buyer = $("#buyer_id").val();
-				if (buyer == "") {
-					$(this).notify("Buyer Not found!", 'error');
-				} else {
-					var prd_type_id = $("#product-type-id").val();
-					if (prd_type_id == "") {
-						$(this).notify("Please select Product Type first!", 'error');
-					} else {
-						$(".preview-small").addClass('right-modal-width');
-						$('#right_modal_item').modal('show');
-						$('#modal-title-right').html('Size Group');
-						$("#content-result").html(loaderContent);
-						$.ajax({
-							url: "{{ url('merch/style/fetchsizegroup') }}" + "/" + buyer + "/" +
-								prd_type_id,
-							type: 'get',
-							dataType: 'json',
-							success: function(data) {
-								$('#content-result').html(data);
-							},
-							error: function() {
-								console.log('failed...');
-							}
-						});
-					}
-				}
-			}else{
-				$('#size_qty_modal_item').modal('show');
-			}
+			$("#notice").show();
+			
 		}else{
 			$("#size_section").hide();
             $(".sales_contract").val('');
             $(".sales_contract").addClass('d-none');
             $(".reserve").removeClass('d-none');
             $(".res-quantity-label").addClass('has-required');
+            $("#notice").hide();
+		}
+	}
+
+	function sizeQtyClick() {
+		if($('#styleSizeGroupFound').val()=='not_found'){
+			var buyer = $("#buyer_id").val();
+			if (buyer == "") {
+				$(this).notify("Buyer Not found!", 'error');
+			} else {
+				var prd_type_id = $("#product-type-id").val();
+				if (prd_type_id == "") {
+					$(this).notify("Please select Product Type first!", 'error');
+				} else {
+					$(".preview-small").addClass('right-modal-width');
+					$('#right_modal_item').modal('show');
+					$('#modal-title-right').html('Size Group');
+					$("#content-result").html(loaderContent);
+					$.ajax({
+						url: "{{ url('merch/style/fetchsizegroup') }}" + "/" + buyer + "/" +
+							prd_type_id,
+						type: 'get',
+						dataType: 'json',
+						success: function(data) {
+							$('#content-result').html(data);
+						},
+						error: function() {
+							console.log('failed...');
+						}
+					});
+				}
+			}
+		}else{
+			$('#size_qty_modal_item').modal('show');
 		}
 	}
 

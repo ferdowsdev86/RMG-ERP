@@ -96,7 +96,7 @@
                                                             class="text-info fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">Weight List Report</span>
                                                     </a>
-                                                    <a v-if="item.b_id=='51'" type="button"
+                                                    <!-- <a v-if="item.b_id=='51'" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             ovsAllReport(
@@ -104,7 +104,7 @@
                                                             )
                                                         "><i class="text-warning fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">OVS ALL REPORT</span>
-                                                    </a>
+                                                    </a> -->
                                                     <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
@@ -588,25 +588,11 @@
 
                                                         <div class="col-md-3 col-sm-12 px-1 pt-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
-                                                                <v-select v-model="
-                                                                        fields.mr_port_id
-                                                                    " :options="
-                                                                        ports
-                                                                    " id="mr_port_id" label="port_name" :reduce="
-                                                                        (
-                                                                            port
-                                                                        ) =>
-                                                                            port.id
-                                                                    " placeholder="Select Port">
+                                                                <v-select v-model="fields.mr_port_id" :options="ports" @input="getDeliveryAddress" id="mr_port_id" label="port_name"
+                                                                :reduce="(port) => port.id" placeholder="Select Port">
                                                                 </v-select>
-                                                                <label for="mr_port_id">Port Of
-                                                                    Discharge</label>
-                                                                <small v-if="
-                                                                        errors.mr_port_id
-                                                                    " class="text-danger">{{
-                                                                        errors
-                                                                            .mr_port_id[0]
-                                                                    }}</small>
+                                                                <label for="mr_port_id">Port Of Discharge</label>
+                                                                <small v-if="errors.mr_port_id" class="text-danger">{{errors.mr_port_id[0]}}</small>
                                                             </div>
                                                         </div>
                                                         <div class="col-md-3 col-sm-12 px-1 pt-0 pb-3">
@@ -759,25 +745,15 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-12 col-sm-4 px-1 pt-0 pb-3">
+                                                        <div class="col-md-12 col-sm-12 px-1 pt-0 pb-3">
                                                             <div class="form-group has-float-label">
-                                                                <textarea id="delivery_address" style="
-                                                                        height: 65px !important;
-                                                                        line-height: 17px;
-                                                                    " class="form-control" v-model="
-                                                                        fields.delivery_address
-                                                                    " autocomplete="off"></textarea>
-                                                                <label for="delivery_address">Delivery
-                                                                    Address</label>
-                                                                <small v-if="
-                                                                        errors.delivery_address
-                                                                    " class="text-danger">{{
-                                                                        errors
-                                                                            .delivery_address[0]
-                                                                    }}</small>
+                                                                <v-select v-model="fields.delivery_address_id" :options="delivery_addresses" id="delivery_address_id" label="delivery_address"
+                                                                :reduce="(address) => address.id" placeholder="Select Delivery Address">
+                                                                </v-select>
+                                                                <label for="delivery_address_id">Delivery Address</label>
+                                                                <small v-if="errors.delivery_address_id" class="text-danger">{{errors.delivery_address_id[0]}}</small>
                                                             </div>
                                                         </div>
-
                                                         <div class="col-md-12 col-sm-12 px-1 pt-0 pb-3">
                                                             <div class="form-group has-float-label">
                                                                 <v-select v-model="fields.warehouse_address_id" :options="warehouse_addresses"
@@ -810,51 +786,18 @@
                                                             id="amendment_section">
                                                             <thead class="bg-primary">
                                                                 <tr>
-                                                                    <th class="text-center">
-                                                                        PO No.
-                                                                    </th>
-                                                                    <th class="text-center">
-                                                                        Order
-                                                                        No.
-                                                                    </th>
-                                                                    <th class="text-center">
-                                                                        Fob Date
-                                                                    </th>
-                                                                    <th class="text-center" style="
-                                                                            width: 80px;
-                                                                        ">
-                                                                        UPX $
-                                                                    </th>
+                                                                    <th class="text-center">PO No.</th>
+                                                                    <th class="text-center">Order No.</th>
+                                                                    <th class="text-center">Fob Date</th>
+                                                                    <th class="text-center" style="width: 80px;">UPX $</th>
                                                                     <th></th>
-                                                                    <th class="text-center" style="
-                                                                            width: 100px;
-                                                                        ">
-                                                                        Order
-                                                                        Qty
-                                                                    </th>
+                                                                    <th class="text-center" style="width: 100px;">Order Qty</th>
                                                                     <th></th>
-                                                                    <th class="text-center" style="
-                                                                            width: 120px;
-                                                                        ">
-                                                                        Total
-                                                                        Export
-                                                                        Qty
-                                                                    </th>
-                                                                    <th class="text-center" style="
-                                                                            width: 100px;
-                                                                        ">
-                                                                        Invoice
-                                                                        Qty
-                                                                    </th>
-                                                                    <th class="text-center">
-                                                                        Cartons
-                                                                    </th>
-                                                                    <th class="text-center">
-                                                                        Value $
-                                                                    </th>
-                                                                    <th class="text-center" style="width: 120px;">
-                                                                        Action
-                                                                    </th>
+                                                                    <th class="text-center" style="width: 120px;">Total Export Qty</th>
+                                                                    <th class="text-center" style="width: 100px;">Invoice Qty</th>
+                                                                    <th class="text-center">Cartons</th>
+                                                                    <th class="text-center">Value $</th>
+                                                                    <th class="text-center" style="width: 120px;">Action</th>
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
@@ -1441,6 +1384,13 @@
                                             <input type="text" id="fob_date" class="form-control"
                                                 v-model="editRowData.garment_description" autocomplete="off"  />
                                             <label for="fob_date">Description Of Goods</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="cat_no" class="form-control"
+                                                v-model="editRowData.lot_no" autocomplete="off" />
+                                            <label for="cat_no">Lot No.</label>
                                         </div>
                                     </div>
                                 </div>
@@ -2075,7 +2025,7 @@ export default {
             lodingAdviceUploadFileModal:false,
             searchValue: "",
             fields: {},
-
+            delivery_addresses:[],
             files: [],
             lc_list: [],
             banks: [],
@@ -2517,7 +2467,7 @@ export default {
                 garment_description: "",
                 notify_party_id: "",
                 notify_party_contact_id: [],
-                delivery_address: "",
+                delivery_address_id: "",
                 warehouse_address_id: "",
                 inspection_charge:0,
                 pli_discount:0,
@@ -2607,7 +2557,7 @@ export default {
             this.fields.notify_party_contact_id = [];
             this.fields.notify_party_name = "";
             this.fields.notify_party_address = "";
-            this.fields.delivery_address = "";
+            this.fields.delivery_address_id = "";
             this.fields.warehouse_address_id = "";
             this.fields.total_po_qty = "";
             this.fields.total_export_qty = "";
@@ -2711,7 +2661,7 @@ export default {
             this.fields.notify_party_contact_id = [];
             this.fields.notify_party_name = "";
             this.fields.notify_party_address = "";
-            this.fields.delivery_address = "";
+            this.fields.delivery_address_id = "";
             this.fields.warehouse_address_id = "";
             this.fields.total_po_qty = "";
             this.fields.total_export_qty = "";
@@ -2785,6 +2735,7 @@ export default {
             this.ports = [];
             this.po_list = [];
             this.ports = [];
+            this.delivery_addresses = [];
             this.country_dccodes = [];
             this.shipping_documents = [];
             this.checkedPO = [];
@@ -2819,7 +2770,7 @@ export default {
                 country_dccode_id: data.country_dccode_id,
                 cm_shipping_documents_id: data.cm_shipping_documents_id,
                 warehouse_address_id: data.warehouse_address_id,
-                delivery_address: data.delivery_address,
+                delivery_address_id: data.delivery_address_id,
                 total_po_qty: parseFloat(data.total_po_qty).toFixed(2),
                 total_export_qty: parseFloat(data.total_export_qty).toFixed(2),
                 total_invoice_qty: parseFloat(data.total_invoice_qty).toFixed(2),
@@ -2881,6 +2832,18 @@ export default {
                         parseInt(cnt.cnt_id) == parseInt(this.fields.country_id)
                     );
                 })[0].ports;
+            }
+            if (this.ports.filter(
+                    (port) =>
+                        parseInt(port.id) ==
+                        parseInt(this.fields.mr_port_id)
+                )[0].delivery_addresses.length > 0
+            ) {
+                this.delivery_addresses = this.ports.filter(
+                    (port) =>
+                        parseInt(port.id) ==
+                        parseInt(this.fields.mr_port_id)
+                )[0].delivery_addresses;
             }
             if (
                 this.countries.filter(
@@ -3277,10 +3240,12 @@ export default {
         getBuyerNotifyParty() {
             if (this.fields.buyer) {
                 this.ports = [];
+                this.delivery_addresses = [];
                 this.country_dccodes = [];
                 this.shipping_documents = [];
                 this.parties = [];
                 this.fields.mr_port_id = "";
+                this.fields.delivery_address_id = "";
                 this.fields.country_dccode_id = "";
                 this.fields.notify_party_id = "";
                 this.fields.notify_party_name = "";
@@ -3360,7 +3325,35 @@ export default {
                     });
             } else {
                 this.fields.country_id = "";
+                this.fields.mr_port_id = "";
+                this.fields.delivery_address_id = "";
                 $.notify("Please select ELC first", "error");
+            }
+        },
+        getDeliveryAddress() {
+            if (this.fields.mr_port_id) {
+                this.delivery_addresses = [];
+                this.fields.delivery_address_id = "";
+                if (this.ports.filter(
+                        (port) =>
+                            parseInt(port.id) ==
+                            parseInt(this.fields.mr_port_id)
+                    )[0].delivery_addresses.length > 0
+                ) {
+                    this.delivery_addresses = this.ports.filter(
+                        (port) =>
+                            parseInt(port.id) ==
+                            parseInt(this.fields.mr_port_id)
+                    )[0].delivery_addresses;
+                    if(this.delivery_addresses.length === 1)
+                    {
+                        this.fields.delivery_address_id = this.delivery_addresses[0].id;
+                    }
+                }
+
+            } else {
+                this.fields.delivery_address_id = "";
+                $.notify("Please select port first", "error");
             }
         },
         getNotifyPartyContacts() {

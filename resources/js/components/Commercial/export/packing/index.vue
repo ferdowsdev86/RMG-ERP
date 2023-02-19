@@ -191,7 +191,7 @@
                                             </td>
                                             <td>
                                                 {{
-                                                    po.po_qty - po.total_packing_qty - po.pre_packing_qty
+                                                    po.total_packing_qty + po.pre_packing_qty - po.po_qty
                                                 }}
                                             </td>
                                         </tr>

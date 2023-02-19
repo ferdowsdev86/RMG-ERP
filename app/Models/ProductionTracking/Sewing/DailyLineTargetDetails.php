@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DailyLineTargetDetails extends Model
 {
-	protected $table = 'pt_sewing_daily_line_target_details';
-	protected $primaryKey = 'id';
+    protected $table = 'pt_sewing_daily_line_target_details';
+    protected $primaryKey = 'id';
     protected $fillable = [
         'pt_daily_line_target_id',
         'stl_id',
@@ -20,12 +20,29 @@ class DailyLineTargetDetails extends Model
         'po_id',
         'clr_id',
         'achieve_qty',
+        'po_qty',
     ];
 
     protected $dates = [
         'created_at', 'updated_at'
     ];
 
+    public function getStlIdAttribute($value)
+    {
+        return (int)($value);
+    }
+    public function getOrderIdAttribute($value)
+    {
+        return (int)($value);
+    }
+    public function getPoIdAttribute($value)
+    {
+        return (int)($value);
+    }
+    public function getClrIdAttribute($value)
+    {
+        return (int)($value);
+    }
 
     public function style(): BelongsTo
     {

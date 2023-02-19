@@ -96,6 +96,7 @@ class OrderController extends Controller
             $buyerList = buyer_by_id();
 
             $sales_contracts = DB::table('cm_sales_contract')->select('id','lc_contract_no')->where('mr_buyer_b_id',$style->mr_buyer_b_id)->get();
+            $contractId = collect($sales_contracts)->last()->id??'';
 
             // $reservation = Reservation::getReservationForOrder((array) $style);
             // dd($request->stl_id);
@@ -137,7 +138,8 @@ class OrderController extends Controller
                     "buyerList",
                     "styleSizeGroup",
                     "styleSizeGroupFound",
-                    "sales_contracts"
+                    "sales_contracts",
+                    'contractId'
                 )
             );
         }
@@ -171,7 +173,6 @@ class OrderController extends Controller
         DB::beginTransaction();
         try {
 
-
             $resYearMonth = explode("-", $input["res_year_month"]);
             $input["res_month"] = $resYearMonth[1];
             $input["res_year"] = $resYearMonth[0];
@@ -200,14 +201,16 @@ class OrderController extends Controller
                 $data["message"] = "Style Not Found!";
                 return response()->json($data);
             } else {
-                $styleSizeGroup = StyleSizeGroup::getSizeGroupIdStyleWise(
-                    $input["mr_style_stl_id"]
-                );
-                if (!$styleSizeGroup) {
-                    DB::rollback();
-                    $data["stl_size_group"] = "not found";
-                    $data["message"] = "Size Group Not Found!";
-                    return response()->json($data);
+                if ($input['order_type'] != '2') {
+                    $styleSizeGroup = StyleSizeGroup::getSizeGroupIdStyleWise(
+                        $input["mr_style_stl_id"]
+                    );
+                    if (!$styleSizeGroup) {
+                        DB::rollback();
+                        $data["stl_size_group"] = "not found";
+                        $data["message"] = "Size Group Not Found!";
+                        return response()->json($data);
+                    }
                 }
             }
             // check order qty > reservation qty
@@ -240,6 +243,10 @@ class OrderController extends Controller
             }
             $style = Style::find($input["mr_style_stl_id"]);
             $input["mr_team_id"] = $style->mr_team_id ?? null;
+            if ($input['order_type'] == '2') {
+                $input['costing_status'] = 1;
+                $input['bom_status'] = 1;
+            }
             $order = OrderEntry::create($input);
             $orderId = $order->order_id;
 
@@ -265,13 +272,14 @@ class OrderController extends Controller
                 $input["mr_style_stl_id"],
                 "all"
             );
-
+            $order_qty = $input['order_qty'];
             // Order BOM create
             $orderBOMCosting = collect($stlBomCosting)->map(function ($q) use (
-                $orderId
+                $orderId, $order_qty
             ) {
                 $bomNCosting = collect($q)->toArray();
                 $bomNCosting["stl_bom_id"] = $bomNCosting["id"];
+                $bomNCosting['precost_req_qty'] = $order_qty;
                 $bomNCosting["order_id"] = $orderId;
                 $bomNCosting["created_by"] = auth()->user()->id;
                 unset($bomNCosting["id"]);
@@ -316,16 +324,19 @@ class OrderController extends Controller
             }
             if (isset($input['order_type']) && $input['order_type'] == '2') {
                 $mr_order_size_qty =[];
-                foreach ($input['size_qty'] as $sKey => $sValue) {
-                    if (!isset($sValue) || $sValue == '0') {
-                        continue;
+                if(isset($input['size_qty'])){
+                    foreach ($input['size_qty'] as $sKey => $sValue) {
+                        if (!isset($sValue) || $sValue == '0') {
+                            continue;
+                        }
+                        $mr_order_size_qty[]=[
+                            'order_id' => $orderId,
+                            'mr_product_size_id' => $sKey,
+                            'quantity' => $sValue,
+                        ];
                     }
-                    $mr_order_size_qty[]=[
-                        'order_id' => $orderId,
-                        'mr_product_size_id' => $sKey,
-                        'quantity' => $sValue,
-                    ];
                 }
+                
                 if(!empty($mr_order_size_qty)){
                     DB::table('mr_order_size_qty')->insert($mr_order_size_qty);
                 }
@@ -364,10 +375,15 @@ class OrderController extends Controller
 
                 }
             }
+            
+            DB::commit();
             $data['message'] = "Order Entry Successfully.";
             $data['type'] = 'success';
-            $data['url'] = url("/merch/orders?view=$orderId");
-            DB::commit();
+            if ($input['order_type'] == '2') {
+                $data['url'] = url("/merch/order-tracking/create?order_id=$orderId&type=sample");
+            }else{
+                $data['url'] = url("/merch/orders?view=$orderId");
+            }
             return response()->json($data);
         } catch (\Exception $e) {
             DB::rollback();

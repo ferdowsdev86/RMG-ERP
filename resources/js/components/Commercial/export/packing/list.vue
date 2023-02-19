@@ -40,9 +40,9 @@
                                                 </v-btn>
                                             </template>
                                             <div style="
-                                                                                background-color: white;
-                                                                                width: 280px;
-                                                                            ">
+                                                                                        background-color: white;
+                                                                                        width: 280px;
+                                                                                    ">
                                                 <v-text-field v-model="filterPoNOInput" autofocus class="pa-4" type="text"
                                                     label="Enter the search term"></v-text-field>
                                                 <v-btn @click="
@@ -120,7 +120,7 @@
                                 @click="
                                     inputField.files = null;
                                 dialog = false;
-                                                                                                                                                                                                                                                                                ">
+                                                                                                                                                                                                                                                                                                                                                        ">
                                 <i class="fa fa-times"></i>
                             </button>
                         </v-card-title>
@@ -135,16 +135,7 @@
                                 <table class="table table-borderless" style="margin-bottom: 0 !important">
                                     <tbody>
                                         <tr v-for="(items, index) in files" :key="index">
-                                            <td v-for="(
-                                                                                filedata, filedataindex
-                                                                            ) in items" :key="filedataindex">
-
-                                                <!--  -->
-                                                <!-- <a :href="
-                                                                            '/production/packing/downloadFile/' +
-                                                                            filedata.id
-                                                                        " target="blank" data-placement="bottom" data-toggle="tooltip"
-                                                                            :title="filedata.filename"> -->
+                                            <td v-for="(filedata, filedataindex) in items" :key="filedataindex">
                                                 <a @click="viewFile(filedata)" target="blank" data-placement="bottom"
                                                     data-toggle="tooltip" :title="filedata.filename">
                                                     <i style="color: cadetblue" class="fa fa-file fa-2x"></i>

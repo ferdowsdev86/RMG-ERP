@@ -78,11 +78,12 @@ class StockController extends Controller
             ->leftJoin('mr_material_color as e', 'a.clr_id', 'e.clr_id')
             ->leftJoin('mr_supplier_shades as s_sd', 'a.shade_id', 's_sd.id')
             ->leftJoin('mr_tex_count as m_tex', 'a.tex_id', 'm_tex.id')
+            ->leftJoin('mr_product_size as siz', 'a.size_id', 'siz.id')
             ->where('a.order_id',$request->order_id)
             ->where('a.item_id',$request->item_id)
             ->where('a.remaining_qty', '<>' , 0)
             ->where('a.remaining_qty', '<>' , null)
-            ->select('a.*', 'b.name as warehouse_name', 'm_tex.tex_name', 's_sd.shade_name', 'c.name as bin_name','e.clr_name', 'd.sup_roll_no')
+            ->select('a.*', 'b.name as warehouse_name', 'm_tex.tex_name', 's_sd.shade_name', 'c.name as bin_name','e.clr_name', 'd.sup_roll_no', 'siz.mr_product_pallete_name')
             ->get();
 
         /*if ($request->item_id == '167'){

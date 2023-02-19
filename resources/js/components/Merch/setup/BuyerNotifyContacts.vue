@@ -75,7 +75,7 @@
                                                     <div class="col-md-12 p-0">
                                                         <div class="text-left pb-3">
                                                             <div class="row">
-                                                                <div class="col-4 p-1">
+                                                                <div class="col-2 p-1">
                                                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                                         <v-select v-model="fields.notify_party_id" :options="notifyParty" label="name" :reduce="types=>types.id" id="notifyParty"> </v-select>
                                                                         <label for="notifyParty">Notify Party</label>
@@ -85,24 +85,43 @@
                                                             </div>
 
                                                             <div class="row" v-for="(contact,index) in fields.contact_information" :key="index">
-                                                                <div class="col-4 p-1">
+                                                                <div class="col-2 p-1">
                                                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                                         <input type="text" class="form-control" :id="'name-'+index" v-model="contact.name" placeholder="Name" autocomplete="off" />
                                                                         <label :for="'name-'+index">Name</label>
                                                                     </div>
                                                                 </div>
 
-                                                                <div class="col-4 p-1">
+                                                                <div class="col-2 p-1">
                                                                     <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                                         <input type="text" class="form-control" :id="'contact_no-'+index" v-model="contact.contact_no" placeholder="Contact NO" autocomplete="off" />
                                                                         <label :for="'contact_no-'+index">Contact NO</label>
                                                                     </div>
                                                                 </div>
 
-                                                                <div class="col-3 p-1">
+                                                                <div class="col-7 p-1">
+                                                                    <!-- <div class="form-group has-float-label" style="margin-bottom: 0px;"> -->
+                                                                    <!-- <textarea class="form-control" rows="1" :id="'address-'+index" v-model="contact.address"></textarea> -->
+                                                                    <!-- <label :for="'address-'+index">Address</label> -->
                                                                     <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                                                        <textarea class="form-control" rows="1" :id="'address-'+index" v-model="contact.address"></textarea>
-                                                                        <label :for="'address-'+index">Address</label>
+                                                                        <editor
+                                                                            v-model="contact.address"
+                                                                            api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+                                                                            :init="{
+                                                            height: 150,
+                                                            menubar: false,
+                                                            plugins: [
+                                                            'advlist autolink lists link charmap print preview anchor',
+                                                            'searchreplace visualblocks code fullscreen',
+                                                            'insertdatetime media table paste code help wordcount','table advtable tableofcontents'
+                                                            ],
+                                                            toolbar:
+                                                            'undo redo | formatselect | bold italic backcolor | \
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents'
+                                                        }"
+                                                                        />
+                                                                        <small v-if="errors.address" class="text-danger">{{ errors.address[0] }}</small>
                                                                     </div>
                                                                 </div>
 
@@ -112,13 +131,13 @@
                                                                     </button>
                                                                 </div>
                                                             </div>
-                                                            <div class="col-md-6">
+                                                            <div class="col-md-12 text-right">
                                                                 <button type="button" class="btn btn-xs btn-success text-white" @click="addNotifyContactRow">
                                                                     <i class="ace-icon fa fa-plus"></i>
                                                                 </button>
                                                             </div>
-                                                            <div class="col-md-6">
-                                                                <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : update()">
+                                                            <div class="col-md-12 text-right">
+                                                                <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-5" @click="modalType === 'Add' ? save() : update()">
                                                                     {{ modalType === 'Add' ? 'Save' : 'Update' }}
                                                                 </button>
                                                             </div>
@@ -170,28 +189,80 @@
                                     </div>
 
                                     <div class="col-12">
-                                        <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                            <textarea class="form-control" rows="2" id="address" v-model="fieldsEdit.address"></textarea>
+                                        <!-- <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                            <textarea class="form-control" rows="2" id="address" v-model="fieldsEdit.address"></textarea> -->
 
-                                            <label for="address">Address</label>
+                                        <label for="address"><span style="color: red;">*</span>Address</label>
+                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <!-- <textarea class="form-control" rows="2" id="address" v-model="fields.address"></textarea> -->
+                                            <editor
+                                                v-model="fieldsEdit.address"
+                                                api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+                                                :init="{
+                                                            height: 250,
+                                                            menubar: false,
+                                                            plugins: [
+                                                            'advlist autolink lists link charmap print preview anchor',
+                                                            'searchreplace visualblocks code fullscreen',
+                                                            'insertdatetime media table paste code help wordcount','table advtable tableofcontents'
+                                                            ],
+                                                            toolbar:
+                                                            'undo redo | formatselect | bold italic backcolor | \
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents'
+                                                        }"
+                                            />
+                                            <small v-if="errors.address" class="text-danger">{{ errors.address[0] }}</small>
                                         </div>
+                                        <!-- </div> -->
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="update()">Update</button>
+                            <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="countInvoice()">Update</button>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
         <!-- End :: Edit Modal -->
+        <!-- Update Check modal -->
+        <div id="splTrack-modal" v-if="dialogUpdateCheck" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary"></h4>
+                        <span class="btn btn-link text-right" @click="dialogUpdateCheck = false"><i class="las la-times"></i></span>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="container">
+                                <div class="row">
+                                    <div class="col-12">
+                                        <h4 class="font-weight-bold text-center">This address previously used in {{ this.totalInvioce }} export invoices. Do you want to update this data to all previous invoices.</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer text-center">
+                            <a class="btn btn-primary btn-sm mr-3 text-white" @click="update()">Yes</a>
+                            <a class="btn btn-danger btn-sm mr-3 text-white" @click="updateCheck()">No</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- Update Check modal -->
     </div>
 </template>
 <script>
+    import Editor from "@tinymce/tinymce-vue";
     export default {
         name: "notifyContact",
+        components: {
+            editor: Editor,
+        },
         data() {
             return {
                 url: window.location.origin,
@@ -200,6 +271,7 @@
                 options: {},
                 notifyContact: false,
                 dialogDelete: false,
+                dialogUpdateCheck: false,
                 dialog: false,
                 dialogEdit: false,
                 dialogBranch: false,
@@ -273,6 +345,8 @@
                 ],
                 tableData: [],
                 notifyParty: [],
+                totalInvioce: 0,
+
                 errors: {},
             };
         },
@@ -374,6 +448,7 @@
                 this.fieldsEdit.contact_no = data.contact_no;
                 this.fieldsEdit.name = data.name;
                 this.fieldsEdit.address = data.address;
+                this.fieldsEdit.previous_address = data.address;
                 this.fieldsEdit.index = k;
             },
             addNotifyContactRow() {
@@ -408,6 +483,7 @@
                             };
                         }
                         this.dialogEdit = false;
+                        this.dialogUpdateCheck = false;
                         $.notify(response.data.message, response.data.status === true ? "success" : "error");
                     });
                 } catch (e) {
@@ -431,6 +507,32 @@
                         this.notifyContact = false;
                     }
                     $.notify(response.data.message, response.data.status === true ? "success" : "error");
+                });
+            },
+            countInvoice() {
+                axios.post("/merch/setup/invoice_count_contact", this.fieldsEdit).then((response) => {
+                    if (response.data.type === "success") {
+                        this.totalInvioce = parseInt(response.data.invioceCount);
+                        let addressChange = response.data.addressChange;
+                        console.log(addressChange);
+                        if (this.totalInvioce > 0 && addressChange) {
+                            this.dialogEdit = false;
+                            this.dialogUpdateCheck = true;
+                        } else {
+                            this.update();
+                        }
+                    } else {
+                        $.notify(response.data.message, "error");
+                    }
+                });
+            },
+            updateCheck() {
+                axios.post("/merch/setup/update_check_contact", this.fieldsEdit).then((response) => {
+                    if (response.data.type === "success") {
+                        this.dialogUpdateCheck = false;
+                        this.getDataLoad();
+                    }
+                    $.notify(response.data.message, response.data.type);
                 });
             },
         },

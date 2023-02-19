@@ -33,7 +33,8 @@ class ExportDocumentController extends Controller
                 'b.id as bank_id',
                 'b.bank_name',
                 'byr.b_id',
-                'byr.b_name','c.cnt_name'
+                'byr.b_name',
+                'c.cnt_name'
             )
             ->get();
 
@@ -208,7 +209,7 @@ class ExportDocumentController extends Controller
                 ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
                 ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
                 ->leftJoin('mr_buyer as g', 'f.mr_buyer_id', '=', 'g.b_id')
-                ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
+                ->leftJoin('mr_country as h', 'a.country_id', '=', 'h.cnt_id')
                 ->leftJoin('mr_port as j', 'a.mr_port_id', '=', 'j.id')
                 ->leftJoin('country_dc_code as k', 'a.country_dccode_id', '=', 'k.id')
                 // ->leftJoin('cm_sales_contract as l', 'a.cm_sales_contract_id', '=', 'l.id')
@@ -262,10 +263,12 @@ class ExportDocumentController extends Controller
                     'k.dc_code',
                     'm.bank_name',
                     'n.address as bank_branch_address',
+                    'a.warehouse_address_id',
                     'o.warehouse_address',
                 )
                 ->where('a.id', $id)
                 ->first();
+            $data['export']->custom_code = DB::table('mr_port')->where('port_name', $data['export']->port_of_loading)->first()->custom_code ?? null;
             $notify_party = DB::table('mr_buyer_notify_parties as a')
                 ->leftJoin('mr_buyer as b', 'a.mr_buyer_id', '=', 'b.b_id')
                 ->leftJoin('mr_country as c', 'a.country_id', '=', 'c.cnt_id')

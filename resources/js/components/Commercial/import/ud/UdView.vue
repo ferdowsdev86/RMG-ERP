@@ -113,7 +113,7 @@
                                                             <th class="text-center">Item</th>
                                                             <th class="text-center">Garment Qty</th>
                                                             <th class="text-center">Consumption</th>
-                                                            <th class="text-center">Total Qty</th>
+                                                            <th class="text-center">Fabric Qty</th>
                                                             <th class="text-center">Total Value</th>
                                                         </thead>
                                                         <tbody>
@@ -233,7 +233,7 @@
                                                                                         <th class="text-center">Item</th>
                                                                                         <th class="text-center">Garment Qty</th>
                                                                                         <th class="text-center">Consumption</th>
-                                                                                        <th class="text-center">Total Qty</th>
+                                                                                        <th class="text-center">Fabric Qty</th>
                                                                                         <th class="text-center">Total Value</th>
                                                                                     </thead>
                                                                                     <tbody>

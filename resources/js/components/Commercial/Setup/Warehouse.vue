@@ -50,7 +50,6 @@
                     <!-- delete modal -->
                 </v-app>
             </div>
-
             <!-- Start :: Add Edit Modal -->
             <div id="splTrack-modal" v-if="dialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
                 <div role="document" class="modal-dialog modal-lg">
@@ -62,54 +61,133 @@
                         <form id="sampleModal">
                             <div class="modal-body" style="padding: 0px 15px;">
                                 <div class="container">
-                                    <div class="row">
+                                    <div class="row" v-if="modalType == 'Add'">
                                         <div class="col-12">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <v-select v-model="fields.country_id" :options="countryList" label="cnt_name" :reduce="country=>country.cnt_id" id="country"> </v-select>
+                                                <label for="country">Country</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="row" v-for="(warehouse,i) in fields.warehouse" :key="i">
+                                                <div class="col-12">
+                                                    <label for="address"><span style="color: red;">*</span>Warehouse</label>
+                                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                        <!-- <textarea class="form-control" rows="2" id="address" v-model="fields.address"></textarea> -->
+                                                        <editor
+                                                            v-model="warehouse.warehouse_address"
+                                                            api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+                                                            :init="{
+                                                            height: 250,
+                                                            menubar: false,
+                                                            plugins: [
+                                                            'advlist autolink lists link charmap print preview anchor',
+                                                            'searchreplace visualblocks code fullscreen',
+                                                            'insertdatetime media table paste code help wordcount','table advtable tableofcontents'
+                                                            ],
+                                                            toolbar:
+                                                            'undo redo | formatselect | bold italic backcolor | \
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents'
+                                                        }"
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-12 text-right">
+                                                    <button v-if="i !== 0" type="button" class="btn btn-xs btn-danger text-white" @click="removeWarehouseAddressRow(i)">
+                                                        <i class="ace-icon fa fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
                                             <div class="row">
-                                                <div class="col-6" v-if="modalType == 'Add'">
-                                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                        <v-select v-model="fields.country_id" :options="countryList" label="cnt_name" :reduce="country=>country.cnt_id" id="country"> </v-select>
-                                                        <label for="country">Country</label>
-                                                    </div>
+                                                <div class="col-12 text-right">
+                                                    <button type="button" class="btn btn-xs btn-success text-white" @click="addWarehouseAddressRow">
+                                                        <i class="ace-icon fa fa-plus"></i>
+                                                    </button>
                                                 </div>
-
-                                                <div class="col-6" v-if="modalType =='Add'">
-                                                    <div class="form-group has-float-label v-tag-custom-style">
-                                                        <vue-tags-input v-model="fields.warehouse_address" :tags="tags" @tags-changed="newTags => tags = newTags" placeholder="Warehouse Address" />
-                                                        <label for="Warehouse Address">Warehouse(Multiple)</label>
-                                                    </div>
-                                                </div>
-
-                                                <div class="col-6" v-if="modalType == 'Update'">
-                                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                        <v-select v-model="fieldsEdit.country_id" :options="countryList" label="cnt_name" :reduce="country=>country.cnt_id" id="country"> </v-select>
-                                                        <label for="country">Country</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-6" v-if="modalType == 'Update'">
-                                                    <div class="form-group has-float-label v-tag-custom-style">
-                                                        <input type="text" class="form-control" :id="'warehouse_address'" v-model="fieldsEdit.warehouse_address" placeholder="warehouse_address" autocomplete="off" />
-                                                        <label for="Warehouse Address">Warehouse(Multiple)</label>
-                                                    </div>
-                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row" v-if="modalType == 'Update'">
+                                        <div class="col-12">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <v-select v-model="fieldsEdit.country_id" :options="countryList" label="cnt_name" :reduce="country=>country.cnt_id" id="country"> </v-select>
+                                                <label for="country">Country</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <label for="address"><span style="color: red;">*</span> Warehouse</label>
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <!-- <textarea class="form-control" rows="2" id="address" v-model="fields.address"></textarea> -->
+                                                <editor
+                                                    v-model="fieldsEdit.warehouse_address"
+                                                    api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+                                                    :init="{
+                                                            height: 250,
+                                                            menubar: false,
+                                                            plugins: [
+                                                            'advlist autolink lists link charmap print preview anchor',
+                                                            'searchreplace visualblocks code fullscreen',
+                                                            'insertdatetime media table paste code help wordcount','table advtable tableofcontents'
+                                                            ],
+                                                            toolbar:
+                                                            'undo redo | formatselect | bold italic backcolor | \
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents'
+                                                        }"
+                                                />
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : update()">{{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
+                                <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : countInvoice()">{{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
                             </div>
                         </form>
                     </div>
                 </div>
             </div>
             <!-- End :: Add Edit Modal -->
+        
+            <!-- Update Check modal -->
+            <div id="splTrack-modal" v-if="dialogUpdateCheck" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+                <div role="document" class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title text-primary"></h4>
+                            <span class="btn btn-link text-right" @click="dialogUpdateCheck = false"><i class="las la-times"></i></span>
+                        </div>
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 0px 15px;">
+                                <div class="container">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <h4 class="font-weight-bold text-center">This address previously used in {{ this.totalInvioce }} export invoices. Do you want to update this data to all previous invoices.</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer text-center">
+                                <a class="btn btn-primary btn-sm mr-3 text-white" @click="update()">Yes</a>
+                                <a class="btn btn-danger btn-sm mr-3 text-white" @click="updateCheck()">No</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <!-- Update Check modal -->
         </div>
     </div>
 </template>
 <script>
+    import Editor from "@tinymce/tinymce-vue";
     export default {
         name: "warehouse",
+        components: {
+            editor: Editor,
+        },
         data() {
             return {
                 url: window.location.origin,
@@ -118,12 +196,13 @@
                 options: {},
                 tags: [],
                 dialogDelete: false,
+                dialogUpdateCheck: false,
                 dialog: false,
                 modalType: "Add",
                 modalTitle: "",
                 fields: {
                     country_id: "",
-                    warehouse_address: "",
+                    warehouse: [{ warehouse_address: "" }],
                 },
                 fieldsEdit: {
                     country_id: "",
@@ -231,11 +310,19 @@
                         console.log(error);
                     });
             },
+            addWarehouseAddressRow() {
+                this.fields.warehouse.push({ warehouse_address: "" });
+            },
+            removeWarehouseAddressRow(index) {
+                if (this.fields.warehouse.length !== 1) {
+                    this.fields.warehouse.splice(index, 1);
+                }
+            },
 
             addWarehouseAddress() {
                 (this.fields = {
                     country_id: "",
-                    warehouse_address: "",
+                    warehouse: [{ warehouse_address: "" }],
                 }),
                     (this.tags = []),
                     (this.modalType = "Add");
@@ -259,7 +346,6 @@
                                 this.filteredData.splice(k, 1);
                                 this.dialogDelete = false;
                             }
-
                             $.notify(response.data.message, response.data.type);
                         });
                 } catch (e) {
@@ -292,6 +378,7 @@
                                 country_id: "",
                                 warehouse_address: "",
                             };
+                            this.dialogUpdateCheck = false;
                         }
                         this.dialog = false;
                         $.notify(response.data.message, response.data.status === true ? "success" : "error");
@@ -302,12 +389,9 @@
             },
 
             save() {
-                this.fields.tags = this.tags;
                 axios.post("/commercial/setup/warehouse_address", this.fields).then((response) => {
                     if (response.data.status === true) {
-                        for (let i = 0; i < Object.values(response.data.value).length; i++) {
-                            this.filteredData.unshift(response.data.value[i]);
-                        }
+                        this.getDataLoad();
                         this.fields = {
                             country_id: "",
                             warehouse_address: "",
@@ -317,6 +401,33 @@
                     }
 
                     $.notify(response.data.message, response.data.status === true ? "success" : "error");
+                });
+            },
+
+            countInvoice() {
+                axios.post("/commercial/setup/warehouse_address/invoice_count", this.fieldsEdit).then((response) => {
+                    if (response.data.type === "success") {
+                        this.totalInvioce = parseInt(response.data.invioceCount);
+                        let addressChange = response.data.addressChange;
+                        console.log(addressChange);
+                        if (this.totalInvioce > 0 && addressChange) {
+                            this.dialog = false;
+                            this.dialogUpdateCheck = true;
+                        } else {
+                            this.update();
+                        }
+                    } else {
+                        $.notify(response.data.message, "error");
+                    }
+                });
+            },
+            updateCheck() {
+                axios.post("/commercial/setup/warehouse_address/update_check", this.fieldsEdit).then((response) => {
+                    if (response.data.type === "success") {
+                        this.dialogUpdateCheck = false;
+                        this.getDataLoad();
+                    }
+                    $.notify(response.data.message, response.data.type);
                 });
             },
         },

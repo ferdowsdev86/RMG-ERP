@@ -37,6 +37,8 @@ class MrNotifyPartyContact extends Model
     {
         return $this->belongsTo(MrBuyerNotifyParty::class,'notify_party_id','id');
     }
+
+   
 }
 
 

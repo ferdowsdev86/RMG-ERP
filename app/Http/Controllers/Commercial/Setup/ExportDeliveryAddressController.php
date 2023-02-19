@@ -37,7 +37,7 @@ class ExportDeliveryAddressController extends Controller
 
     public function list(Request $request)
     {
-        $query = ExportDeliveryAddress::with(['country','port']);
+        $query = ExportDeliveryAddress::with(['country','port'])->where('updated_status','=', 1);
         return $this->commService->sortPaginate($query, $request);
     }
 
@@ -147,7 +147,7 @@ class ExportDeliveryAddressController extends Controller
             return $data;
         }
         else{
-            if(DB::table('mbmcomm.cm_export_delivery_address')->where([['country_id',$request->country_id],['port_id',$request->port_id],['id','<>',$id]])->whereNull('deleted_at')->exists())
+            if(DB::table('mbmcomm.cm_export_delivery_address')->where([['country_id',$request->country_id],['port_id',$request->port_id],['delivery_address',$request->delivery_address],['id','<>',$id]])->whereNull('deleted_at')->exists())
             {
                 $data["message"] = "This record already used!";
                 return $data;
@@ -192,5 +192,71 @@ class ExportDeliveryAddressController extends Controller
             $data["message"] = $e->getMessage();
             return response($data);
         }
+    }
+
+  
+    public function invoiceCount(Request $request)
+    {
+        $data["type"] = "error";
+        $data["addressChange"] = false;
+        try {
+
+            if(!(DB::table('mbmcomm.cm_export_delivery_address')->where('delivery_address', 'LIKE', '%'.$request->delivery_address.'%')->exists()))
+            {
+                $data["addressChange"] = true;
+            }
+            $totalInvioce = DB::table('mbmcomm.export_master')
+            ->where('export_delivery_address_id',$request->id)
+            ->count();
+
+            $data["invioceCount"] = $totalInvioce;
+            $data["type"] = "success";
+            return response($data);
+        } catch (\Exception $e) {
+            $data["message"] = $e->getMessage();
+            return response($data);
+        }
+    }
+
+    public function updateCheck(Request $request)
+    {
+        $data["type"] = "error";
+        try {
+           
+    
+       if(!(DB::table('mbmcomm.cm_export_delivery_address')->where('delivery_address', 'LIKE', '%'.$request->delivery_address.'%')->exists()))
+       {
+     
+        //create
+        $exportDeliveryAddress = new ExportDeliveryAddress();
+        $exportDeliveryAddress->country_id = $request->country_id;
+        $exportDeliveryAddress->port_id = $request->port_id;
+        $exportDeliveryAddress->delivery_address = $request->delivery_address;
+        $exportDeliveryAddress->updated_status = 1;
+        $exportDeliveryAddress->created_by = auth()->user()->id;
+        $exportDeliveryAddress->created_at = date('Y-m-d H:i:s');
+        $exportDeliveryAddress->save();
+
+        
+        
+       //update
+        $exportDeliveryAddressUpdated = ExportDeliveryAddress::find($request->id);
+        $exportDeliveryAddressUpdated->updated_status = 0;
+        $exportDeliveryAddressUpdated->updated_by = auth()->user()->id;
+        $exportDeliveryAddressUpdated->updated_at = date('Y-m-d H:i:s');
+        $exportDeliveryAddressUpdated->save();
+
+
+        $data["message"] = "Successfully Updated";
+       }
+     
+            $data["type"] = "success";
+         
+            return response($data);
+        } catch (\Exception $e) {
+            $file["message"] = $e->getMessage();
+            return response($data);
+        }
+   
     }
 }

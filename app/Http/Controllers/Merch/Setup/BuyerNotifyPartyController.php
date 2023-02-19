@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Merch\Country;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\MrBuyerNotifyParty;
+use App\Models\Merch\MrNotifyPartyContact;
 use App\Services\Common\CommonService;
 
 class BuyerNotifyPartyController extends Controller
@@ -36,7 +37,8 @@ class BuyerNotifyPartyController extends Controller
      ->join('mr_buyer as b','np.mr_buyer_id','=','b.b_id')
      ->join('mr_country as c','np.country_id','=','c.cnt_id')
      ->select('np.*','b.b_name','c.cnt_name')
-     ->whereNull('np.deleted_at');
+     ->whereNull('np.deleted_at')
+     ->where('np.updated_status','=', 1);
 	 return $this->commService->sortPaginate($query, $request);
     }
 
@@ -119,7 +121,7 @@ class BuyerNotifyPartyController extends Controller
             return $data;
         }
         else{
-            if(DB::table('mr_buyer_notify_parties')->where([['name',$request->name],['id','<>',$request->id]])->exists())
+            if(DB::table('mr_buyer_notify_parties')->where([['name',$request->name],['address',$request->address],['id','<>',$request->id]])->exists())
             {
                 $data["message"] = "The name is already used!";
                 return $data;
@@ -128,7 +130,7 @@ class BuyerNotifyPartyController extends Controller
         DB::beginTransaction();
         try {
             $mrBuyerNotifyParty = MrBuyerNotifyParty::find($id);
-            $mrBuyerNotifyParty->update(collect($request->all())->except(['id','index'])->merge([
+            $mrBuyerNotifyParty->update(collect($request->all())->except(['id','index','previous_address'])->merge([
                 'updated_by'=>auth()->user()->id
             ])->all());
             $data['status'] = true;
@@ -156,16 +158,82 @@ class BuyerNotifyPartyController extends Controller
      */
     public function destroy($id)
     {
-        $file["type"] = "error";
+        $data["type"] = "error";
         try {
-            $file = MrBuyerNotifyParty::findOrFail($id);
-            $file->delete();
-            $file["type"] = "success";
-            $file["message"] = "Successfully Deleted";
-            return response($file);
+            $data = MrBuyerNotifyParty::findOrFail($id);
+            $data->delete();
+            $data["type"] = "success";
+            $data["message"] = "Successfully Deleted";
+            return response($data);
         } catch (\Exception $e) {
+            $data["message"] = $e->getMessage();
+            return response($data);
+        }
+    }
+
+    public function invoiceCount(Request $request)
+    {
+        $data["type"] = "error";
+        $data["addressChange"] = false;
+
+        try {
+            $totalInvioce = DB::table('mbmcomm.export_master')
+            ->where('notify_party_id',$request->id)
+            ->count();
+            if(!(DB::table('mr_buyer_notify_parties')->where('address', 'LIKE', '%'.$request->address.'%')->exists()))
+            {
+                $data["addressChange"] = true;
+            }
+
+            $data["invioceCount"] = $totalInvioce;
+            $data["type"] = "success";
+            return response($data);
+        } catch (\Exception $e) {
+            $data["message"] = $e->getMessage();
+            return response($data);
+        }
+    }
+
+    public function updateCheck(Request $request)
+    {
+        $data["type"] = "error";
+        DB::beginTransaction();
+        try {
+       if(!(DB::table('mr_buyer_notify_parties')->where('address', 'LIKE', '%'.$request->address.'%')->exists()))
+       {
+        $mrBuyerNotifyParty = new MrBuyerNotifyParty();
+        $mrBuyerNotifyParty->mr_buyer_id = $request->mr_buyer_id;
+        $mrBuyerNotifyParty->country_id = $request->country_id;
+        $mrBuyerNotifyParty->name = $request->name;
+        $mrBuyerNotifyParty->address = $request->address;
+        $mrBuyerNotifyParty->contact_no = $request->contact_no;
+        $mrBuyerNotifyParty->updated_status = 1;
+        $mrBuyerNotifyParty->created_by = auth()->user()->id;
+        $mrBuyerNotifyParty->created_at = date('Y-m-d H:i:s');
+        $mrBuyerNotifyParty->save();
+
+        $mrBuyerNotifyPartyUpdated = MrBuyerNotifyParty::find($request->id);
+        $mrBuyerNotifyPartyUpdated->updated_status = 0;
+        $mrBuyerNotifyPartyUpdated->updated_by = auth()->user()->id;
+        $mrBuyerNotifyPartyUpdated->updated_at = date('Y-m-d H:i:s');
+        $mrBuyerNotifyPartyUpdated->save();
+
+        $mrNotifyPartyContact = MrNotifyPartyContact::where('notify_party_id', $request->id)
+        ->update(['notify_party_id' => $mrBuyerNotifyParty->id]);
+
+        
+        $data["message"] = "Successfully Updated";
+        DB::commit();
+       
+       }
+     
+            $data["type"] = "success";
+         
+            return response($data);
+        } catch (\Exception $e) {
+            DB::rollback();
             $file["message"] = $e->getMessage();
-            return response($file);
+            return response($data);
         }
     }
 }

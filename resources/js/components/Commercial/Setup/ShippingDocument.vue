@@ -71,19 +71,39 @@
                                         </div>
                                         <div class="col-12">
                                             <div class="row" v-for="(document,i) in fields.document" :key="i">
-                                                <div class="col-11">
+                                                <div class="col-12">
+                                                    <label for="address"><span style="color: red;">*</span> Document</label>
                                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                        <textarea class="form-control" rows="1" :id="'documents_address'" v-model="document.documents_address"></textarea>
-                                                        <label :for="'documents_address'">Document</label>
+                                                        <!-- <textarea class="form-control" rows="2" id="address" v-model="fields.address"></textarea> -->
+                                                        <editor
+                                                            v-model="document.documents_address"
+                                                            api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+                                                            :init="{
+                                                            height: 250,
+                                                            menubar: false,
+                                                            plugins: [
+                                                            'advlist autolink lists link charmap print preview anchor',
+                                                            'searchreplace visualblocks code fullscreen',
+                                                            'insertdatetime media table paste code help wordcount','table advtable tableofcontents'
+                                                            ],
+                                                            toolbar:
+                                                            'undo redo | formatselect | bold italic backcolor | \
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents'
+                                                        }"
+                                                        />
                                                     </div>
                                                 </div>
 
-                                                <div class="col-1">
+                                                <div class="col-12 text-right">
                                                     <button v-if="i !== 0" type="button" class="btn btn-xs btn-danger text-white" @click="removeShippingDocumentRow(i)">
                                                         <i class="ace-icon fa fa-trash"></i>
                                                     </button>
-
-                                                    <button type="button" v-if="i == 0" class="btn btn-xs btn-success text-white" @click="addShippingDocumentRow">
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-12 text-right">
+                                                    <button type="button" class="btn btn-xs btn-success text-white" @click="addShippingDocumentRow">
                                                         <i class="ace-icon fa fa-plus"></i>
                                                     </button>
                                                 </div>
@@ -98,28 +118,76 @@
                                             </div>
                                         </div>
                                         <div class="col-12">
+                                            <label for="address"><span style="color: red;">*</span> Document</label>
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                <textarea class="form-control" rows="2" :id="'documents_address'" v-model="fieldsEdit.documents_address"></textarea>
-                                                <label :for="'documents_address'">Document</label>
+                                                <!-- <textarea class="form-control" rows="2" id="address" v-model="fields.address"></textarea> -->
+                                                <editor
+                                                    v-model="fieldsEdit.documents_address"
+                                                    api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+                                                    :init="{
+                                                            height: 250,
+                                                            menubar: false,
+                                                            plugins: [
+                                                            'advlist autolink lists link charmap print preview anchor',
+                                                            'searchreplace visualblocks code fullscreen',
+                                                            'insertdatetime media table paste code help wordcount','table advtable tableofcontents'
+                                                            ],
+                                                            toolbar:
+                                                            'undo redo | formatselect | bold italic backcolor | \
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents'
+                                                        }"
+                                                />
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : update()">{{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
+                                <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : countInvoice()">{{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
                             </div>
                         </form>
                     </div>
                 </div>
             </div>
             <!-- End :: Add Edit Modal -->
+            <!-- Update Check modal -->
+            <div id="splTrack-modal" v-if="dialogUpdateCheck" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+                <div role="document" class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title text-primary"></h4>
+                            <span class="btn btn-link text-right" @click="dialogUpdateCheck = false"><i class="las la-times"></i></span>
+                        </div>
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 0px 15px;">
+                                <div class="container">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <h4 class="font-weight-bold text-center">This address previously used in {{ this.totalInvioce }} export invoices. Do you want to update this data to all previous invoices.</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer text-center">
+                                <a class="btn btn-primary btn-sm mr-3 text-white" @click="update()">Yes</a>
+                                <a class="btn btn-danger btn-sm mr-3 text-white" @click="updateCheck()">No</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <!-- Update Check modal -->
         </div>
     </div>
 </template>
 <script>
+    import Editor from "@tinymce/tinymce-vue";
     export default {
         name: "shippingDocument",
+        components: {
+            editor: Editor,
+        },
         data() {
             return {
                 url: window.location.origin,
@@ -127,6 +195,7 @@
                 totalDesserts: 0,
                 options: {},
                 dialogDelete: false,
+                dialogUpdateCheck: false,
                 dialog: false,
                 modalType: "Add",
                 modalTitle: "",
@@ -178,6 +247,7 @@
                 ],
                 tableData: [],
                 countryList: [],
+                totalInvioce: 0,
                 errors: {},
             };
         },
@@ -306,6 +376,8 @@
                             };
                         }
                         this.dialog = false;
+                        this.dialogUpdateCheck = false;
+
                         $.notify(response.data.message, response.data.status === true ? "success" : "error");
                     });
                 } catch (e) {
@@ -328,6 +400,31 @@
                     }
 
                     $.notify(response.data.message, response.data.status === true ? "success" : "error");
+                });
+            },
+            countInvoice() {
+                axios.post("/commercial/setup/shipping_document/invoice_count", this.fieldsEdit).then((response) => {
+                    if (response.data.type === "success") {
+                        this.totalInvioce = parseInt(response.data.invioceCount);
+                        let addressChange = response.data.addressChange;
+                        if (this.totalInvioce > 0 && addressChange) {
+                            this.dialog = false;
+                            this.dialogUpdateCheck = true;
+                        } else {
+                            this.update();
+                        }
+                    } else {
+                        $.notify(response.data.message, "error");
+                    }
+                });
+            },
+            updateCheck() {
+                axios.post("/commercial/setup/shipping_document/update_check", this.fieldsEdit).then((response) => {
+                    if (response.data.type === "success") {
+                        this.dialogUpdateCheck = false;
+                        this.getDataLoad();
+                    }
+                    $.notify(response.data.message, response.data.type);
                 });
             },
         },

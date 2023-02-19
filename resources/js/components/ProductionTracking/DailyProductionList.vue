@@ -8,8 +8,20 @@
                 </li>
                 <li class="active">Daily Production List</li>
                 <li class="top-nav-btn">
-                    <a href="javascript:void(0)" @click="goToReportPage()" class="btn btn-sm btn-primary"
-                       title="Add New Daily Line Target Setup">
+                    <a href="/production-tracking/daily-line-target-setup" class="btn btn-sm btn-primary"
+                       title="Add New Daily Production">
+                        <i class="fa fa-plus"></i>
+                    </a>
+                    <a href="javascript:void(0)" @click="exportExcelDailyReport('pdf')" class="btn btn-sm btn-secondary"
+                       title="Get table wise PDF">
+                        <i class="fa fa-file-pdf-o mr-2"></i>PDF
+                    </a>
+                    <a href="javascript:void(0)" @click="exportExcelDailyReport('excel')" class="btn btn-sm btn-warning"
+                       title="Get table wise excel">
+                        <i class="fa fa-file-excel-o mr-2"></i>Excel
+                    </a>
+                    <a href="javascript:void(0)" @click="goToReportPage()" class="btn btn-sm btn-success"
+                       title="To get full Report">
                         <i class="fa fa-file mr-2"></i>Report
                     </a>
                 </li>
@@ -32,7 +44,7 @@
                                                 <div class="ml-3 dropdown">
                                                     <button class="btn btn-sm btn-outline-success dropdown-toggle"
                                                             type="button" data-toggle="dropdown" aria-expanded="false">
-                                                        Choose Table Columns
+                                                        Table Columns
                                                     </button>
                                                     <div class="dropdown-menu">
                                                         <div v-for="(header,index) in headers" class="form-check">
@@ -45,28 +57,91 @@
                                                         </div>
                                                     </div>
                                                 </div>
-<!--                                                <div class="mx-2" style="max-width: 10%">-->
-<!--                                                    <input-->
-<!--                                                        v-model="filter.unit_name"-->
-<!--                                                        class="report_date form-control font-weight-bolder"-->
-<!--                                                        placeholder="Unit"-->
-<!--                                                        autocomplete="off"-->
-<!--                                                        @input="getDataLoad"-->
-<!--                                                    />-->
-<!--                                                </div>-->
-<!--                                                <div>-->
-<!--                                                    <input-->
-<!--                                                        style="min-width: 150px;max-width: 150px"-->
-<!--                                                        v-model="filter.production_date"-->
-<!--                                                        type="text"-->
-<!--                                                        class="form-control font-weight-bolder"-->
-<!--                                                        placeholder="Form Date"-->
-<!--                                                        autocomplete="off"-->
-<!--                                                        onfocus="(this.type='date')"-->
-<!--                                                        onblur="(this.type='text')"-->
-<!--                                                        @input="getDataLoad"-->
-<!--                                                    />-->
-<!--                                                </div>-->
+                                                <div class="mx-2" style="max-width: 10%">
+                                                    <div class="form-group m-0 has-float-label">
+                                                        <input
+                                                            v-model="filter.unit_name"
+                                                            class="report_date form-control font-weight-bolder"
+                                                            placeholder="Unit"
+                                                            autocomplete="off"
+                                                            id="unit-filter"
+                                                            @input="getDataLoad"
+                                                        />
+                                                        <label for="unit-filter">Unit</label>
+                                                    </div>
+
+                                                </div>
+                                                <div>
+                                                    <div class="form-group m-0 has-float-label">
+                                                        <input
+                                                            style="min-width: 150px;max-width: 150px"
+                                                            v-model="filter.from_production_date"
+                                                            type="text"
+                                                            class="form-control font-weight-bolder"
+                                                            placeholder="From Production Date"
+                                                            autocomplete="off"
+                                                            onfocus="(this.type='date')"
+                                                            onblur="(this.type='text')"
+                                                            @input="dateFilter()"
+                                                            id="from-production-date"
+                                                        />
+                                                        <label for="from-production-date">From Production Date</label>
+                                                    </div>
+                                                </div>
+                                                <div class="mx-2">
+                                                    <div class="form-group m-0 has-float-label">
+                                                        <input
+                                                            style="min-width: 150px;max-width: 150px"
+                                                            v-model="filter.to_production_date"
+                                                            type="text"
+                                                            class="form-control font-weight-bolder"
+                                                            placeholder="To Production Date"
+                                                            autocomplete="off"
+                                                            onfocus="(this.type='date')"
+                                                            onblur="(this.type='text')"
+                                                            @input="dateFilter()"
+                                                            id="to-production-date"
+                                                        />
+                                                        <label for="to-production-date">To Production Date</label>
+                                                    </div>
+                                                </div>
+                                                <div class="mr-2" style="min-width: 12%;">
+                                                    <div class="form-group m-0 has-float-label select-search-group">
+                                                        <v-select v-model="filter.mr_operation_type_id"
+                                                                  :options="operation_types"
+                                                                  label="opr_name"
+                                                                  :reduce="operation_type=>operation_type.opr_id"
+                                                                  id="mr_operation_type_id"
+                                                                  placeholder="Search operation type..."
+                                                                  @input="getDataLoad"
+                                                        >
+                                                            <template slot="no-options">
+                                                                Search type ...
+                                                            </template>
+                                                        </v-select>
+                                                        <label for="mr_operation_type_id">Operation Type</label>
+                                                    </div>
+                                                </div>
+                                                <div class="" style="min-width: 12%;">
+                                                    <div class="form-group m-0 has-float-label select-search-group">
+                                                        <v-select v-model="filter.status"
+                                                                  :options="['In','Out']"
+                                                                  label="status"
+                                                                  :reduce="status=>status"
+                                                                  placeholder="Search status ..."
+                                                                  @input="getDataLoad"
+                                                                  id="filter-status">
+                                                            <template slot="no-options">
+                                                                Search status ...
+                                                            </template>
+                                                        </v-select>
+                                                        <label for="filter-status">Status</label>
+                                                    </div>
+                                                </div>
+
+                                                <button @click="resetFilter"
+                                                        class="btn btn-sm btn-outline-success ml-md-4"><i
+                                                    class="fa fa-refresh"></i></button>
                                                 <v-spacer></v-spacer>
                                                 <v-text-field style="max-width: 20%" class="search-modify"
                                                               v-model="search"
@@ -181,7 +256,7 @@
                                                             <input
                                                                 v-model="filter.operation_type"
                                                                 class="report_date form-control font-weight-bolder"
-                                                                placeholder="type"
+                                                                placeholder="Type"
                                                                 autocomplete="off"
                                                                 @input="getDataLoad"
                                                             />
@@ -257,9 +332,111 @@
                                                     </tr>
                                                     </thead>
                                                 </template>
-
                                                 <template #item.index="{ item }">
                                                     {{ tableData.indexOf(item) + 1 }}
+                                                </template>
+                                                <template #item.status="{ item }">
+                                                    <span class="badge"
+                                                          :class="item.status== 'In' ? 'badge-primary px-3' : 'badge-warning px-2'">{{
+                                                            item.status
+                                                        }}</span>
+                                                </template>
+                                                <template #footer="{ props: { headers } }" class="border-top">
+                                                    <tfoot class="v-data-table-footer text-center">
+                                                    <tr>
+                                                        <th v-if="showHideColumn('SL')"
+                                                            width="4%"
+                                                            class="text-center border-top"
+                                                            scope="col"
+                                                        >
+                                                        </th>
+                                                        <th v-if="showHideColumn('Unit Name')"
+                                                            width="10%"
+                                                            class="text-center border-top"
+                                                            scope="col"
+                                                        >
+                                                            <div class="d-flex justify-content-center">
+
+                                                            </div>
+                                                        </th>
+                                                        <th v-if="showHideColumn('Floor')"
+                                                            width="10%"
+                                                            class="text-center border-top"
+                                                            scope="col"
+                                                        >
+                                                            <div class="d-flex justify-content-center">
+
+                                                            </div>
+                                                        </th>
+                                                        <th width="8%" v-if="showHideColumn('Lines')"
+                                                            class="text-center border-top"
+                                                            scope="col"
+                                                        >
+                                                            <div class="d-flex justify-content-center">
+                                                                <input
+                                                                    v-model="filter.lines"
+                                                                    class=" form-control font-weight-bolder text-center w-75 border-0"
+                                                                    autocomplete="off"
+                                                                    @input="getDataLoad"
+                                                                />
+                                                            </div>
+                                                        </th>
+                                                        <th v-if="showHideColumn('Production Date')"
+                                                            class="text-center border-top"
+                                                            scope="col"
+                                                            width="12%"
+                                                        >
+                                                            Total Production Qty
+                                                        </th>
+                                                        <th v-if="showHideColumn('Production Qty')"
+                                                            width="7%"
+                                                            class="text-center border-top"
+                                                            scope="col"
+                                                        >
+                                                            {{ totalQty }}
+                                                        </th>
+                                                        <th v-if="showHideColumn('Operation Type')"
+                                                            width="8%"
+                                                            class="text-center border-top"
+                                                            scope="col"
+                                                        >
+                                                        </th>
+                                                        <th v-if="showHideColumn('Status')"
+                                                            width="7%"
+                                                            class="text-center border-top"
+                                                            scope="col"
+                                                        >
+                                                        </th>
+                                                        <th v-if="showHideColumn('Style')"
+                                                            width="12%"
+                                                            class="text-center border-top"
+                                                            scope="col"
+                                                        >
+                                                        </th>
+                                                        <th v-if="showHideColumn('Order')"
+                                                            class="text-center border-top"
+                                                            scope="col"
+                                                        >
+                                                        </th>
+                                                        <th v-if="showHideColumn('PO No')"
+                                                            class="text-center border-top"
+                                                            scope="col"
+                                                        >
+
+                                                        </th>
+                                                        <th v-if="showHideColumn('Color')"
+                                                            class="text-center border-top"
+                                                            scope="col"
+                                                        >
+                                                        </th>
+                                                        <!--                                                        <th-->
+                                                        <!--                                                            class="text-center v-data-table__divider"-->
+                                                        <!--                                                            scope="col"-->
+                                                        <!--                                                        >-->
+                                                        <!--                                                            <span>Actions</span>-->
+                                                        <!--                                                        </th>-->
+                                                    </tr>
+                                                    </tfoot>
                                                 </template>
                                             </v-data-table>
                                         </div>
@@ -280,6 +457,7 @@
 
 export default {
     name: "DailyProductionList",
+    props: ['attributes'],
     data() {
         return {
             fields: {
@@ -449,8 +627,12 @@ export default {
                 style: "",
                 order: "",
                 po: "",
-                prod_qty: ""
-            }
+                prod_qty: "",
+                from_production_date: "",
+                to_production_date: "",
+                mr_operation_type_id: ""
+            },
+            operation_types: this.attributes.operation_types
         }
     },
     watch: {
@@ -478,13 +660,18 @@ export default {
             return this.tableData;
         },
         totalQty() {
-            return this.fields.style_info_details.reduce((total, style_info_detail) => parseInt(total) + parseInt(style_info_detail.prod_qty ? style_info_detail.prod_qty : 0), 0)
+            return this.tableData.reduce((total, {prod_qty}) => parseInt(total) + parseInt(prod_qty), 0)
         },
         filterHeader() {
             return this.headers.filter(header => header.checked == true);
         },
     },
     methods: {
+        dateFilter() {
+            if (this.filter.from_production_date && this.filter.to_production_date) {
+                this.getDataLoad()
+            }
+        },
         async getDataLoad() {
             this.loading = true;
             let self = this;
@@ -521,9 +708,31 @@ export default {
         goToReportPage() {
             window.location = `${window.location.origin}/production-tracking/daily-production-list-report?search=${this.search}&filter=${JSON.stringify(this.filter)}`
         },
+        exportExcelDailyReport(type = 'excel') {
+            window.location = `${window.location.origin}/production-tracking/daily-production-list-export-excel?search=${this.search}&filter=${JSON.stringify(this.filter)}&filterHeader=${JSON.stringify(this.filterHeader)}&type=${type}`
+        },
         showHideColumn(text) {
             return this.headers.find(header => header.text == text).checked
         },
+        resetFilter() {
+            this.filter = {
+                unit_name: "",
+                floor: "",
+                lines: "",
+                production_date: "",
+                status: "",
+                operation_type: "",
+                color: "",
+                style: "",
+                order: "",
+                po: "",
+                prod_qty: "",
+                from_production_date: "",
+                to_production_date: "",
+                mr_operation_type_id: ""
+            };
+            this.getDataLoad();
+        }
 
     }
 }
@@ -548,5 +757,9 @@ export default {
 
 .modal.right .modal-body {
     padding: 15px 15px 0;
+}
+
+.vs__dropdown-toggle {
+    height: 35px !important;
 }
 </style>

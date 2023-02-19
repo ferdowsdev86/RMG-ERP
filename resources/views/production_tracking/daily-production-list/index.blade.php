@@ -3,7 +3,7 @@
 @section('main-content')
     <div class="main-content">
         <div class="main-content-inner">
-            <daily-production-list></daily-production-list>
+            <daily-production-list :attributes="{{ json_encode($data) }}"></daily-production-list>
         </div>
     </div>
 @endsection

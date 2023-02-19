@@ -375,7 +375,7 @@
                 <p></p>
                 <p>HS CODE:{{$export['export']->hs_code??''}}</p>
                 <p></p>
-                <p>CUSTOM CODE: 301</p>
+                <p>CUSTOM CODE: {{$export['export']->custom_code??''}}</p>
                 <p></p>
             </td>
             <td colspan="1" rowspan="1"

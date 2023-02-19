@@ -14,171 +14,91 @@
                                 <v-card-title class="custom-header">
                                     Packing List
                                     <v-spacer></v-spacer>
-                                    <v-text-field
-                                        class="search-modify"
-                                        v-model="search"
-                                        append-icon="mdi-magnify"
-                                        label="Search"
-                                        single-line
-                                        hide-details
-                                    ></v-text-field>
+                                    <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify"
+                                        label="Search" single-line hide-details></v-text-field>
                                 </v-card-title>
                             </div>
 
                             <div class="panel-body">
-                                <v-data-table
-                                    :headers="headers"
-                                    :items="filteredData"
-                                    :items-per-page="5"
-                                    :search="search"
-                                    class="elevation-2"
-                                >
+                                <v-data-table :headers="headers" :items="filteredData" :items-per-page="5" :search="search"
+                                    class="elevation-2">
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) + 1 }}
                                     </template>
                                     <template v-slot:header.po_no="{ header }">
                                         {{ header.text }}
-                                        <v-menu
-                                            offset-y
-                                            :close-on-content-click="false"
-                                        >
-                                            <template
-                                                v-slot:activator="{ on, attrs }"
-                                            >
-                                                <v-btn
-                                                    icon
-                                                    v-bind="attrs"
-                                                    v-on="on"
-                                                >
-                                                    <v-icon
-                                                        small
-                                                        :color="
-                                                            filterPoNOInput
-                                                                ? '#089bab'
-                                                                : ''
-                                                        "
-                                                    >
+                                        <v-menu offset-y :close-on-content-click="false">
+                                            <template v-slot:activator="{ on, attrs }">
+                                                <v-btn icon v-bind="attrs" v-on="on">
+                                                    <v-icon small :color="
+                                                        filterPoNOInput
+                                                            ? '#089bab'
+                                                            : ''
+                                                    ">
                                                         mdi-filter
                                                     </v-icon>
                                                 </v-btn>
                                             </template>
-                                            <div
-                                                style="
-                                                    background-color: white;
-                                                    width: 280px;
-                                                "
-                                            >
-                                                <v-text-field
-                                                    v-model="filterPoNOInput"
-                                                    autofocus
-                                                    class="pa-4"
-                                                    type="text"
-                                                    label="Enter the search term"
-                                                ></v-text-field>
-                                                <v-btn
-                                                    @click="
-                                                        filterPoNOInput = ''
-                                                    "
-                                                    small
-                                                    text
-                                                    color="primary"
-                                                    class="ml-2 mb-2"
-                                                    >Clean</v-btn
-                                                >
+                                            <div style="
+                                                                                background-color: white;
+                                                                                width: 280px;
+                                                                            ">
+                                                <v-text-field v-model="filterPoNOInput" autofocus class="pa-4" type="text"
+                                                    label="Enter the search term"></v-text-field>
+                                                <v-btn @click="
+                                                    filterPoNOInput = ''
+                                                " small text color="primary" class="ml-2 mb-2">Clean</v-btn>
                                             </div>
                                         </v-menu>
                                     </template>
 
                                     <template v-slot:item.actions="{ item }">
                                         <div class="btn-group">
-                                            <a
-                                                type="button"
-                                                class="action-btn dropdown-toggle"
-                                                data-toggle="dropdown"
-                                                aria-haspopup="true"
-                                                aria-expanded="false"
-                                                title="Action"
-                                            >
-                                                <i
-                                                    class="las la-cog action-icon-group"
-                                                ></i>
+                                            <a type="button" class="action-btn dropdown-toggle" data-toggle="dropdown"
+                                                aria-haspopup="true" aria-expanded="false" title="Action">
+                                                <i class="las la-cog action-icon-group"></i>
                                             </a>
                                             <div class="dropdown-menu">
-                                                <a
-                                                    type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="
                                                         view(item.packing_no)
-                                                    "
-                                                    ><i
-                                                        class="ace-icon fa fa-eye bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >View</span
-                                                    >
+                                                    "><i class="ace-icon fa fa-eye bigger-120"></i>
+                                                    <span class="text-black">View</span>
                                                 </a>
-                                                <a
-                                                    type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="
                                                         edit(item.packing_no)
-                                                    "
-                                                    ><i
-                                                        class="ace-icon fa fa-pencil bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Edit</span
-                                                    >
+                                                    "><i class="ace-icon fa fa-pencil bigger-120"></i>
+                                                    <span class="text-black">Edit</span>
                                                 </a>
-                                                <a
-                                                    type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="
                                                         uploadPackingFile(
                                                             item.packing_no
                                                         )
-                                                    "
-                                                    ><i
-                                                        class="ace-icon fa fa-upload bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Upload</span
-                                                    >
+                                                    "><i class="ace-icon fa fa-upload bigger-120"></i>
+                                                    <span class="text-black">Upload</span>
                                                 </a>
-                                                <a
-                                                    type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="
                                                         sentToCommercial(
                                                             item.packing_no
                                                         )
-                                                    "
-                                                    ><i
-                                                        class="ace-icon fa fa-paper-plane bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Sent To
-                                                        Commercial</span
-                                                    >
+                                                    "><i class="ace-icon fa fa-paper-plane bigger-120"></i>
+                                                    <span class="text-black">Sent To
+                                                        Commercial</span>
                                                 </a>
 
-                                                <a
-                                                    v-if="data.user.super_admin"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    @click="
+                                                <a v-if="data.user.super_admin"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="
                                                         deletePackingInfo(
                                                             item.packing_no,
                                                             tableData.indexOf(
                                                                 item
                                                             )
                                                         )
-                                                    "
-                                                    ><i
-                                                        class="fa fa-trash text-danger"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Delete</span
-                                                    >
+                                                    "><i class="fa fa-trash text-danger"></i>
+                                                    <span class="text-black">Delete</span>
                                                 </a>
                                             </div>
                                         </div>
@@ -196,14 +116,11 @@
                         <v-card-title class="modal-card-title">
                             <h6>{{ dialog_title }} - Packing Files</h6>
                             <v-spacer></v-spacer>
-                            <button
-                                type="button"
-                                class="close"
+                            <button type="button" class="close"
                                 @click="
                                     inputField.files = null;
-                                    dialog = false;
-                                "
-                            >
+                                dialog = false;
+                                                                                                                                                                                                                                                                                ">
                                 <i class="fa fa-times"></i>
                             </button>
                         </v-card-title>
@@ -212,63 +129,35 @@
                             <v-container>
                                 <div class="form-group file-zone">
                                     <label>Packing Upload</label>
-                                    <input
-                                        @change="onFileChange($event)"
-                                        type="file"
-                                        id="files"
-                                        ref="files"
-                                        multiple="multiple"
-                                    />
+                                    <input @change="onFileChange($event)" type="file" id="files" ref="files"
+                                        multiple="multiple" />
                                 </div>
-                                <table
-                                    class="table table-borderless"
-                                    style="margin-bottom: 0 !important"
-                                >
+                                <table class="table table-borderless" style="margin-bottom: 0 !important">
                                     <tbody>
-                                        <tr
-                                            v-for="(items, index) in files"
-                                            :key="index"
-                                        >
-                                            <td
-                                                v-for="(
-                                                    filedata, filedataindex
-                                                ) in items"
-                                                :key="filedataindex"
-                                            >
-                                                <a
-                                                    :href="
-                                                        '/production/packing/downloadFile/' +
-                                                        filedata.id
-                                                    "
-                                                    target="blank"
-                                                    data-placement="bottom"
-                                                    data-toggle="tooltip"
-                                                    :title="filedata.filename"
-                                                >
-                                                    <i
-                                                        style="color: cadetblue"
-                                                        class="fa fa-file fa-2x"
-                                                    ></i>
+                                        <tr v-for="(items, index) in files" :key="index">
+                                            <td v-for="(
+                                                                                filedata, filedataindex
+                                                                            ) in items" :key="filedataindex">
+
+                                                <!--  -->
+                                                <!-- <a :href="
+                                                                            '/production/packing/downloadFile/' +
+                                                                            filedata.id
+                                                                        " target="blank" data-placement="bottom" data-toggle="tooltip"
+                                                                            :title="filedata.filename"> -->
+                                                <a @click="viewFile(filedata)" target="blank" data-placement="bottom"
+                                                    data-toggle="tooltip" :title="filedata.filename">
+                                                    <i style="color: cadetblue" class="fa fa-file fa-2x"></i>
                                                 </a>
 
-                                                <a
-                                                    style="
-                                                        vertical-align: 5px !important;
-                                                        border: 1px solid red;
-                                                        border-radius: 25px !important;
-                                                        background: red !important;
-                                                        color: #fff !important;
-                                                    "
-                                                    type="button"
-                                                    class="fa fa-times"
-                                                    @click="
+                                                <a style="vertical-align: 5px !important; border: 1px solid red; border-radius: 25px !important; background: red !important; color: #fff !important;"
+                                                    type="button" class="fa fa-times" @click="
                                                         deleteFile(
                                                             filedata.id,
                                                             index,
                                                             filedataindex
                                                         )
-                                                    "
-                                                >
+                                                    ">
                                                 </a>
                                             </td>
                                         </tr>
@@ -279,11 +168,7 @@
                         <v-card-actions>
                             <v-spacer></v-spacer>
 
-                            <v-btn
-                                color="cyan darken-1"
-                                style="color: white"
-                                @click="saveFile"
-                            >
+                            <v-btn color="cyan darken-1" style="color: white" @click="saveFile">
                                 Save
                             </v-btn>
                         </v-card-actions>
@@ -291,19 +176,12 @@
                 </v-dialog>
                 <!-- file upload modal -->
                 <!-- view -->
-                <ViweModal
-                    v-if="viewModal"
-                    :data="packingData"
-                    @hideModal="viewModal = false"
-                />
+                <ViweModal v-if="viewModal" :data="packingData" @hideModal="viewModal = false" />
                 <!-- end view -->
                 <!-- edit -->
-                <EditModal
-                    v-if="editModal"
-                    :data="packingData"
-                    @hideModal="editModal = false"
-                />
+                <EditModal v-if="editModal" :data="packingData" @hideModal="editModal = false" />
                 <!-- end edit -->
+                <ViewFileModal v-if="viewFileModal" :item="viewFileData" @hideModal="viewFileModal = false" />
             </v-app>
         </div>
     </div>
@@ -312,14 +190,19 @@
 <script>
 import ViweModal from "./view";
 import EditModal from "./edit";
+import ViewFileModal from "./viewFileModal";
+
 export default {
     name: "Packing_List",
     components: {
         EditModal,
         ViweModal,
+        ViewFileModal
     },
     data() {
         return {
+            viewFileModal: false,
+            viewFileData: [],
             editModal: false,
             viewModal: false,
             packingData: {},
@@ -336,6 +219,14 @@ export default {
                     // width: "7px",
                     divider: true,
                     class: "custom-header",
+                },
+                {
+                    text: "PO NO",
+                    value: "po_no",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
                 },
                 {
                     text: "Packing NO",
@@ -419,7 +310,7 @@ export default {
 
     props: ["data"],
 
-    mounted() {},
+    mounted() { },
     created() {
         this.tableData = this.data.value;
     },
@@ -573,6 +464,10 @@ export default {
                 console.log(e);
             }
         },
+        viewFile(filedata) {
+            this.viewFileData = filedata;
+            this.viewFileModal = true;
+        }
     },
 };
 </script>

@@ -408,7 +408,9 @@
                 axios.post("/commercial/setup/warehouse_address/invoice_count", this.fieldsEdit).then((response) => {
                     if (response.data.type === "success") {
                         this.totalInvioce = parseInt(response.data.invioceCount);
-                        if (this.totalInvioce > 0) {
+                        let addressChange = response.data.addressChange;
+                        console.log(addressChange);
+                        if (this.totalInvioce > 0 && addressChange) {
                             this.dialog = false;
                             this.dialogUpdateCheck = true;
                         } else {

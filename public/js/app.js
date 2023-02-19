@@ -18202,8 +18202,10 @@ __webpack_require__.r(__webpack_exports__);
       axios.post("/commercial/setup/warehouse_address/invoice_count", this.fieldsEdit).then(function (response) {
         if (response.data.type === "success") {
           _this4.totalInvioce = parseInt(response.data.invioceCount);
+          var addressChange = response.data.addressChange;
+          console.log(addressChange);
 
-          if (_this4.totalInvioce > 0) {
+          if (_this4.totalInvioce > 0 && addressChange) {
             _this4.dialog = false;
             _this4.dialogUpdateCheck = true;
           } else {

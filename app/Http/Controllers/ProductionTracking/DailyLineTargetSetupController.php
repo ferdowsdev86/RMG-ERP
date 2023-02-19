@@ -8,6 +8,7 @@ use App\Http\Requests\ProductionTracking\DailyProductionRequest;
 use App\Models\Hr\Floor;
 use App\Models\Hr\Line;
 use App\Models\Hr\Unit;
+use App\Models\Inventory\MrOrderEntry;
 use App\Models\Merch\MaterialColor;
 use App\Models\Merch\Operation;
 use App\Models\Merch\OrderEntry;
@@ -47,11 +48,11 @@ class DailyLineTargetSetupController extends Controller
     {
         try {
             $data = [
-                'hr_units' => Unit::query()->whereIn('hr_unit_id',explode(",",auth()->user()->unit_permissions))->select('hr_unit_id', 'hr_unit_short_name')->orderBy('hr_unit_id', 'desc')->get(),
+                'hr_units' => Unit::query()->whereIn('hr_unit_id', explode(",", auth()->user()->unit_permissions))->select('hr_unit_id', 'hr_unit_short_name')->orderBy('hr_unit_id', 'desc')->get(),
                 'mr_styles' => Style::query()->select('stl_id', 'stl_no')->orderBy('stl_id', 'desc')->get(),
                 'material_colors' => MaterialColor::query()->select('clr_id', 'clr_name')->orderBy('clr_id', 'desc')->get(),
                 'product_sizes' => ProductSize::query()->select('id', 'mr_product_pallete_name')->orderBy('id', 'desc')->get(),
-                'operation_types' => Operation::query()->select('opr_id','opr_name')->get(),
+                'operation_types' => Operation::query()->select('opr_id', 'opr_name')->get(),
                 'daily_line_targets' => [],
                 'attributes' => [
                     'current_date' => now()->format('Y-m-d')
@@ -118,19 +119,19 @@ class DailyLineTargetSetupController extends Controller
 
     }
 
-    /**
-     * @param Request $request
-     * @return Application|ResponseFactory|Builder|Collection|Response
-     */
-    public function styleOrders(Request $request)
+
+    public function styleOrdersColors(Request $request)
     {
         try {
+            $po = PurchaseOrder::query()
+                ->where('mr_order_entry_order_id', $request->order_id)
+                ->select('clr_id', 'po_qty')
+                ->with('materialColor:clr_id,clr_name')
+                ->first();
 
-            return OrderEntry::query()
-                ->where('mr_style_stl_id', $request->stl_id)
-                ->select('order_id', 'order_code')
-                ->orderBy('order_id', 'desc')
-                ->get();
+            return [
+                'colors' => $po->materialColor ?? [],
+            ];
 
         } catch (\Exception $exception) {
 
@@ -138,19 +139,21 @@ class DailyLineTargetSetupController extends Controller
         }
     }
 
-    /**
-     * @param Request $request
-     * @return Application|ResponseFactory|Builder|Collection|Response
-     */
+
     public function orderPo(Request $request)
     {
+        $orders = MrOrderEntry::query()->where('mr_style_stl_id', $request->stl_id);
         try {
-
-            return PurchaseOrder::query()
-                ->where('mr_order_entry_order_id', $request->order_id)
+            $po = PurchaseOrder::query()
+                ->whereIn('mr_order_entry_order_id', $orders->get()->pluck('order_id'))
                 ->select('po_id', 'po_no')
                 ->orderBy('po_id', 'desc')
                 ->get();
+
+            return [
+                'po' => $po,
+                'orders' => $orders->select('order_id','order_code')->get()
+            ];
 
         } catch (\Exception $exception) {
 
@@ -165,9 +168,31 @@ class DailyLineTargetSetupController extends Controller
     public function poColors(Request $request)
     {
         try {
-
             $po = PurchaseOrder::query()
                 ->where('po_id', $request->po_id)
+                ->select('clr_id', 'po_qty')
+                ->first();
+
+            $colors = MaterialColor::query()
+                ->where('clr_id', $po->clr_id)
+                ->select('clr_id', 'clr_name')
+                ->get();
+
+
+            return [
+                'colors' => $colors,
+            ];
+
+        } catch (\Exception $exception) {
+
+            return response($exception->getMessage());
+        }
+    }
+    public function ordersColors(Request $request)
+    {
+        try {
+            $po = PurchaseOrder::query()
+                ->where('mr_order_entry_order_id', $request->order_id)
                 ->select('clr_id', 'po_qty')
                 ->first();
 
@@ -190,12 +215,12 @@ class DailyLineTargetSetupController extends Controller
     public function getPoQtyColorWise(Request $request)
     {
         try {
-
             $po = PurchaseOrder::query()
                 ->where('po_id', $request->po_id)
                 ->where('clr_id', $request->clr_id)
                 ->select('clr_id', 'po_qty')
                 ->first();
+
             $operation = Operation::query()->where('opr_id', $request->mr_operation_type_id)->first();
             $totalProdQty = DailyProduction::where([
                 'hr_unit_id' => $request->unit_id,

@@ -45,8 +45,31 @@
                                                         </div>
                                                     </div>
                                                 </div>
+<!--                                                <div class="mx-2" style="max-width: 10%">-->
+<!--                                                    <input-->
+<!--                                                        v-model="filter.unit_name"-->
+<!--                                                        class="report_date form-control font-weight-bolder"-->
+<!--                                                        placeholder="Unit"-->
+<!--                                                        autocomplete="off"-->
+<!--                                                        @input="getDataLoad"-->
+<!--                                                    />-->
+<!--                                                </div>-->
+<!--                                                <div>-->
+<!--                                                    <input-->
+<!--                                                        style="min-width: 150px;max-width: 150px"-->
+<!--                                                        v-model="filter.production_date"-->
+<!--                                                        type="text"-->
+<!--                                                        class="form-control font-weight-bolder"-->
+<!--                                                        placeholder="Form Date"-->
+<!--                                                        autocomplete="off"-->
+<!--                                                        onfocus="(this.type='date')"-->
+<!--                                                        onblur="(this.type='text')"-->
+<!--                                                        @input="getDataLoad"-->
+<!--                                                    />-->
+<!--                                                </div>-->
                                                 <v-spacer></v-spacer>
-                                                <v-text-field class="search-modify" v-model="search"
+                                                <v-text-field style="max-width: 20%" class="search-modify"
+                                                              v-model="search"
                                                               append-icon="mdi-magnify"
                                                               label="Search" single-line hide-details></v-text-field>
                                             </v-card-title>
@@ -163,7 +186,7 @@
                                                                 @input="getDataLoad"
                                                             />
                                                         </th>
-                                                        <th  v-if="showHideColumn('Status')"
+                                                        <th v-if="showHideColumn('Status')"
                                                             width="7%"
                                                             class="text-center v-data-table__divider"
                                                             scope="col"
@@ -176,7 +199,7 @@
                                                                 @input="getDataLoad"
                                                             />
                                                         </th>
-                                                        <th  v-if="showHideColumn('Style')"
+                                                        <th v-if="showHideColumn('Style')"
                                                             width="12%"
                                                             class="text-center v-data-table__divider"
                                                             scope="col"

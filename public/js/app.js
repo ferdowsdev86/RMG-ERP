@@ -44174,6 +44174,8 @@ __webpack_require__.r(__webpack_exports__);
         if (val.booking_consumption !== '') {
           if (itemSum.orderBom.uom === 'Gross') {
             val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 144).toFixed(2);
+          } else if (itemSum.orderBom.uom === 'Dozen') {
+            val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 12).toFixed(2);
           } else if (self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard') {
             val.booking_max_qty = Math.floor(val.booking_consumption * val.qty);
           } else {
@@ -44222,7 +44224,7 @@ __webpack_require__.r(__webpack_exports__);
         itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price - itemSum.total_book_price).toFixed(4);
       }
       if (parseFloat(bookingMaxQty) > 0) {
-        if (itemSum.orderBom.uom === 'Gross') {
+        if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
           itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
         } else {
           itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
@@ -44297,7 +44299,7 @@ __webpack_require__.r(__webpack_exports__);
           bookingQty += parseFloat(val.booking_qty);
         }
       });
-      if (itemSum.orderBom.uom === 'Gross') {
+      if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
         itemSum.total_book_req_qty = parseFloat(bookingQty).toFixed(2);
       } else {
         itemSum.total_book_req_qty = Math.round(bookingQty);
@@ -44322,6 +44324,8 @@ __webpack_require__.r(__webpack_exports__);
           if (val.booking_consumption !== '') {
             if (itemSum.orderBom.uom === 'Gross') {
               val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 144).toFixed(2);
+            } else if (itemSum.orderBom.uom === 'Dozen') {
+              val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 12).toFixed(2);
             } else if (self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard') {
               val.booking_max_qty = Math.floor(val.booking_consumption * val.qty);
             } else {
@@ -44364,7 +44368,7 @@ __webpack_require__.r(__webpack_exports__);
         itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price - itemSum.total_book_price).toFixed(4);
       }
       if (parseFloat(bookingMaxQty) > 0) {
-        if (itemSum.orderBom.uom === 'Gross') {
+        if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
           itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
         } else {
           itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
@@ -44441,6 +44445,8 @@ __webpack_require__.r(__webpack_exports__);
         $.each(mitem.poSize, function (index, val) {
           if (itemSum.orderBom.uom === 'Gross') {
             val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 144).toFixed(2);
+          } else if (itemSum.orderBom.uom === 'Dozen') {
+            val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 12).toFixed(2);
           } else if (self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard') {
             val.booking_max_qty = Math.floor(val.booking_consumption * val.qty);
           } else {
@@ -44452,7 +44458,7 @@ __webpack_require__.r(__webpack_exports__);
           }
         });
       });
-      if (itemSum.orderBom.uom === 'Gross') {
+      if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
         itemSum.total_book_req_qty = parseFloat(bookingQty).toFixed(2);
         itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
       } else {
@@ -44476,6 +44482,8 @@ __webpack_require__.r(__webpack_exports__);
 
       if (item.uom === 'Gross') {
         item.total_booking_require_qty = parseFloat(item.total_booking_consumption * item.garments_qty / 144).toFixed(2);
+      } else if (item.uom === 'Dozen') {
+        item.total_booking_require_qty = parseFloat(item.total_booking_consumption * item.garments_qty / 12).toFixed(2);
       } else {
         item.total_booking_require_qty = parseFloat(item.total_booking_consumption * item.garments_qty).toFixed(4);
       }
@@ -44683,6 +44691,8 @@ __webpack_require__.r(__webpack_exports__);
         if (val.booking_consumption !== '') {
           if (itemSum.orderBom.uom === 'Gross') {
             val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 144).toFixed(2);
+          } else if (itemSum.orderBom.uom === 'Dozen') {
+            val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 12).toFixed(2);
           } else if (self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard') {
             val.booking_max_qty = Math.floor(val.booking_consumption * val.qty);
           } else {
@@ -44726,7 +44736,7 @@ __webpack_require__.r(__webpack_exports__);
         itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price - itemSum.total_book_price).toFixed(4);
       }
       if (parseFloat(bookingMaxQty) > 0) {
-        if (itemSum.orderBom.uom === 'Gross') {
+        if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
           itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
         } else {
           itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
@@ -44794,7 +44804,7 @@ __webpack_require__.r(__webpack_exports__);
           bookingQty += parseFloat(val.booking_qty);
         }
       });
-      if (itemSum.orderBom.uom === 'Gross') {
+      if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
         itemSum.total_book_req_qty = parseFloat(bookingQty).toFixed(2);
       } else {
         itemSum.total_book_req_qty = Math.round(bookingQty);
@@ -44820,6 +44830,8 @@ __webpack_require__.r(__webpack_exports__);
             itemCount += 1;
             if (itemSum.orderBom.uom === 'Gross') {
               val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 144).toFixed(2);
+            } else if (itemSum.orderBom.uom === 'Dozen') {
+              val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 12).toFixed(2);
             } else if (self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard') {
               val.booking_max_qty = Math.floor(val.booking_consumption * val.qty);
             } else {
@@ -44856,7 +44868,7 @@ __webpack_require__.r(__webpack_exports__);
         itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price - itemSum.total_book_price).toFixed(4);
       }
       if (parseFloat(bookingMaxQty) > 0) {
-        if (itemSum.orderBom.uom === 'Gross') {
+        if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
           itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
         } else {
           itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
@@ -44930,6 +44942,8 @@ __webpack_require__.r(__webpack_exports__);
         $.each(mitem.poSize, function (index, val) {
           if (itemSum.orderBom.uom === 'Gross') {
             val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 144).toFixed(2);
+          } else if (itemSum.orderBom.uom === 'Dozen') {
+            val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 12).toFixed(2);
           } else if (self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard') {
             val.booking_max_qty = Math.floor(val.booking_consumption * val.qty);
           } else {
@@ -44941,7 +44955,7 @@ __webpack_require__.r(__webpack_exports__);
           }
         });
       });
-      if (itemSum.orderBom.uom === 'Gross') {
+      if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
         itemSum.total_book_req_qty = parseFloat(bookingQty).toFixed(2);
         itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
       } else {
@@ -44965,6 +44979,8 @@ __webpack_require__.r(__webpack_exports__);
       // }
       if (item.uom === 'Gross') {
         item.total_booking_require_qty = parseFloat(item.total_booking_consumption * item.garments_qty / 144).toFixed(2);
+      } else if (item.uom === 'Dozen') {
+        item.total_booking_require_qty = parseFloat(item.total_booking_consumption * item.garments_qty / 12).toFixed(2);
       } else {
         item.total_booking_require_qty = parseFloat(item.total_booking_consumption * item.garments_qty).toFixed(4);
       }
@@ -50087,6 +50103,9 @@ __webpack_require__.r(__webpack_exports__);
           if (itemSum.orderBom.uom === 'Gross') {
             val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 144).toFixed(2);
             val.booking_qty = val.booking_max_qty;
+          } else if (itemSum.orderBom.uom === 'Dozen') {
+            val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 12).toFixed(2);
+            val.booking_qty = val.booking_max_qty;
           }
           if (typeof itemSum.orderBom.increase_status !== 'undefined' && itemSum.orderBom.increase_status === 1) {
             $.each(itemSum.orderBom.buyer_items, function (index, el) {
@@ -50129,7 +50148,7 @@ __webpack_require__.r(__webpack_exports__);
         // itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
       }
 
-      if (itemSum.orderBom.uom === 'Gross') {
+      if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
         itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
         itemSum.total_pi_req_qty = parseFloat(piQty).toFixed(2);
       } else {
@@ -50198,7 +50217,7 @@ __webpack_require__.r(__webpack_exports__);
           bookingQty += parseFloat(val.booking_qty);
         }
       });
-      if (itemSum.orderBom.uom === 'Gross') {
+      if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
         itemSum.total_pi_req_qty = parseFloat(bookingQty).toFixed(2);
       } else {
         itemSum.total_pi_req_qty = Math.round(bookingQty);
@@ -50225,6 +50244,9 @@ __webpack_require__.r(__webpack_exports__);
             val.booking_qty = Math.round(val.booking_consumption * val.qty);
             if (itemSum.orderBom.uom === 'Gross') {
               val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 144).toFixed(2);
+              val.booking_qty = val.booking_max_qty;
+            } else if (itemSum.orderBom.uom === 'Dozen') {
+              val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 12).toFixed(2);
               val.booking_qty = val.booking_max_qty;
             }
             val.total_booking_price = parseFloat(val.booking_unit_price * val.booking_consumption).toFixed(4);
@@ -50262,7 +50284,7 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       if (parseFloat(bookingMaxQty) > 0) {
-        if (itemSum.orderBom.uom === 'Gross') {
+        if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
           itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
           itemSum.total_pi_req_qty = parseFloat(piQty).toFixed(2);
         } else {
@@ -50336,6 +50358,8 @@ __webpack_require__.r(__webpack_exports__);
         $.each(mitem.poSize, function (index, val) {
           if (itemSum.orderBom.uom === 'Gross') {
             val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 144).toFixed(2);
+          } else if (itemSum.orderBom.uom === 'Dozen') {
+            val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 12).toFixed(2);
           } else {
             val.booking_max_qty = Math.round(val.booking_consumption * val.qty);
           }
@@ -50345,7 +50369,7 @@ __webpack_require__.r(__webpack_exports__);
           }
         });
       });
-      if (itemSum.orderBom.uom === 'Gross') {
+      if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
         itemSum.total_pi_req_qty = parseFloat(bookingQty).toFixed(2);
       } else {
         itemSum.total_pi_req_qty = Math.round(bookingQty);
@@ -50368,6 +50392,8 @@ __webpack_require__.r(__webpack_exports__);
       item.booking_qty = parseFloat(item.total_pi_consumption * item.garments_qty).toFixed(4);
       if (item.uom === 'Gross') {
         item.booking_qty = parseFloat(item.total_pi_consumption * item.garments_qty / 144).toFixed(2);
+      } else if (item.uom === 'Dozen') {
+        item.booking_qty = parseFloat(item.total_pi_consumption * item.garments_qty / 12).toFixed(2);
       }
       this.changeSummary(item);
     },
@@ -50959,6 +50985,8 @@ __webpack_require__.r(__webpack_exports__);
         if (val.booking_consumption !== '') {
           if (itemSum.orderBom.uom === 'Gross') {
             val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 144).toFixed(2);
+          } else if (itemSum.orderBom.uom === 'Dozen') {
+            val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 12).toFixed(2);
           } else if (self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard') {
             val.booking_max_qty = Math.floor(val.booking_consumption * val.qty);
           } else {
@@ -50995,7 +51023,7 @@ __webpack_require__.r(__webpack_exports__);
         itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price - itemSum.total_book_price).toFixed(4);
       }
       if (parseFloat(bookingMaxQty) > 0) {
-        if (itemSum.orderBom.uom === 'Gross') {
+        if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
           itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
         } else {
           itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
@@ -51065,7 +51093,7 @@ __webpack_require__.r(__webpack_exports__);
           bookingQty += parseFloat(val.booking_qty);
         }
       });
-      if (itemSum.orderBom.uom === 'Gross') {
+      if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
         itemSum.total_book_req_qty = parseFloat(bookingQty).toFixed(2);
       } else {
         itemSum.total_book_req_qty = Math.round(bookingQty);
@@ -51091,6 +51119,8 @@ __webpack_require__.r(__webpack_exports__);
             itemCount += 1;
             if (itemSum.orderBom.uom === 'Gross') {
               val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 144).toFixed(2);
+            } else if (itemSum.orderBom.uom === 'Dozen') {
+              val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 12).toFixed(2);
             } else if (self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard') {
               val.booking_max_qty = Math.floor(val.booking_consumption * val.qty);
             } else {
@@ -51127,7 +51157,7 @@ __webpack_require__.r(__webpack_exports__);
         itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price - itemSum.total_book_price).toFixed(4);
       }
       if (parseFloat(bookingMaxQty) > 0) {
-        if (itemSum.orderBom.uom === 'Gross') {
+        if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
           itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
         } else {
           itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
@@ -51200,6 +51230,8 @@ __webpack_require__.r(__webpack_exports__);
         $.each(mitem.poSize, function (index, val) {
           if (itemSum.orderBom.uom === 'Gross') {
             val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 144).toFixed(2);
+          } else if (itemSum.orderBom.uom === 'Dozen') {
+            val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 12).toFixed(2);
           } else if (self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard') {
             val.booking_max_qty = Math.floor(val.booking_consumption * val.qty);
           } else {
@@ -51211,7 +51243,7 @@ __webpack_require__.r(__webpack_exports__);
           }
         });
       });
-      if (itemSum.orderBom.uom === 'Gross') {
+      if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
         itemSum.total_book_req_qty = parseFloat(bookingQty).toFixed(2);
         itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
       } else {
@@ -51234,6 +51266,8 @@ __webpack_require__.r(__webpack_exports__);
       }
       if (item.uom === 'Gross') {
         item.total_booking_require_qty = parseFloat(item.total_booking_consumption * item.garments_qty / 144).toFixed(2);
+      } else if (item.uom === 'Dozen') {
+        item.total_booking_require_qty = parseFloat(item.total_booking_consumption * item.garments_qty / 12).toFixed(2);
       } else {
         item.total_booking_require_qty = parseFloat(item.total_booking_consumption * item.garments_qty).toFixed(4);
       }

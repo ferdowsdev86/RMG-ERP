@@ -471,6 +471,7 @@ class ImportDataUpdateController extends Controller
                 'transp_doc_no1' => $request->transp_doc_no1,
                 'orig_doc_recv_date' => $request->orig_doc_recv_date,
                 'cnf_agent_child_id' => $request->cnf_agent_child_id ?? null,
+                'transp_doc_no2' => $request->house_bL ?? null,
             ]);
 
 

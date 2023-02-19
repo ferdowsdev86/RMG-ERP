@@ -33,7 +33,7 @@ class ShippingDocumentController extends Controller
 
     public function list(Request $request)
     {
-        $query = ShippingDocument::with('country');
+        $query = ShippingDocument::with('country')->where('updated_status','=', 1);
         return $this->commService->sortPaginate($query, $request);
     }
 
@@ -209,4 +209,74 @@ class ShippingDocumentController extends Controller
             return response($data);
         }
     }
+
+    public function invoiceCount(Request $request)
+    {
+        $data["type"] = "error";
+        $data["addressChange"] = false;
+        try {
+
+            if(!(DB::table('mbmcomm.cm_shipping_documents')->where('documents_address', 'LIKE', '%'.$request->documents_address.'%')->exists()))
+            {
+                $data["addressChange"] = true;
+            }
+
+            $totalInvioce = DB::table('mbmcomm.export_master')
+            ->where('cm_shipping_documents_id',$request->id)
+            ->count();
+
+            $data["invioceCount"] = $totalInvioce;
+            $data["type"] = "success";
+            return response($data);
+        } catch (\Exception $e) {
+            $data["message"] = $e->getMessage();
+            return response($data);
+        }
+    }
+
+    public function updateCheck(Request $request)
+    {
+        $data["type"] = "error";
+        try {
+           
+    
+       if(!(DB::table('mbmcomm.cm_shipping_documents')->where('documents_address', 'LIKE', '%'.$request->documents_address.'%')->exists()))
+       {
+     
+        //create
+        $shippingDocument = new ShippingDocument();
+        $shippingDocument->country_id = $request->country_id;
+        $shippingDocument->documents_address = $request->documents_address;
+        $shippingDocument->updated_status = 1;
+        $shippingDocument->created_by = auth()->user()->id;
+        $shippingDocument->created_at = date('Y-m-d H:i:s');
+        $shippingDocument->save();
+        
+       //update
+        $shippingDocumentUpdated = ShippingDocument::find($request->id);
+        $shippingDocumentUpdated->updated_status = 0;
+        $shippingDocumentUpdated->updated_by = auth()->user()->id;
+        $shippingDocumentUpdated->updated_at = date('Y-m-d H:i:s');
+        $shippingDocumentUpdated->save();
+
+
+        $data["message"] = "Successfully Updated";
+
+
+       
+       }
+     
+            $data["type"] = "success";
+         
+            return response($data);
+        } catch (\Exception $e) {
+            $file["message"] = $e->getMessage();
+            return response($data);
+        }
+   
+    }
+
+
+
+
 }

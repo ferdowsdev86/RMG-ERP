@@ -67,7 +67,7 @@
                                         <div class="row">
                                             <div class="col-6">
                                                 <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                    <v-select v-model="fields.b_id" :options="buyerList" label="b_shortname" :reduce="buyer=>buyer.b_id" id="buyer"> </v-select>
+                                                    <v-select v-model="fields.b_id" :options="buyerList" label="b_name" :reduce="buyer=>buyer.b_id" id="buyer"> </v-select>
                                                     <label for="buyer">Buyer Name</label>
                                                 </div>
                                             </div>

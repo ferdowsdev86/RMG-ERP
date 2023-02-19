@@ -72599,7 +72599,7 @@ __webpack_require__.r(__webpack_exports__);
         report_type: 2,
         exfactory_type: 'PO',
         reason: '',
-        created_id: ''
+        created_id: []
       },
       po_id: [],
       crtn_qty: [],
@@ -72834,7 +72834,7 @@ __webpack_require__.r(__webpack_exports__);
               style: [],
               order: [],
               po_no: [],
-              created_id: ''
+              created_id: []
             };
             _this6.searchOrder = "", _this6.searchStyle = "", _this6.searchBrand = "", _this6.searchPO = "", _this6.searchSalesContract = "";
             $(".close").click();
@@ -259879,6 +259879,7 @@ var render = function render() {
     staticClass: "form-group has-float-label select-search-group capitalize"
   }, [_c("v-select", {
     attrs: {
+      multiple: "",
       options: _vm.createdList,
       label: "name",
       reduce: function reduce(creater) {

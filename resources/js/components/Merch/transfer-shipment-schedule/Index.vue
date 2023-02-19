@@ -200,6 +200,7 @@
                                             <div class="form-group has-float-label select-search-group capitalize">
                                                 <v-select
                                                     v-model="search_params.created_id"
+                                                    multiple
                                                     :options="createdList"
                                                     label="name"
                                                     :reduce="(creater) => creater.id"
@@ -578,7 +579,7 @@ export default {
                 report_type: 2,
                 exfactory_type: 'PO',
                 reason: '',
-                created_id:'',
+                created_id:[],
             },
             po_id:[],
             crtn_qty:[],
@@ -846,7 +847,7 @@ export default {
                             style: [],
                             order: [],
                             po_no: [],
-                            created_id:''
+                            created_id:[],
                         };
                         this.searchOrder = "",
                         this.searchStyle = "",

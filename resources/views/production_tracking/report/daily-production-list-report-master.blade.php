@@ -177,16 +177,10 @@
 
                             <div class="row" id="printArea">
                                 <div class="col-12">{!! $dailyProductionReportContentView !!}</div>
-{{--                                <div class="col-12">{!! $reportDetails !!}</div>--}}
                             </div>
 
-
-
-                            <div class="row fs-10 terms_conditions">
-
-                            </div>
                             <br>
-                            <div class="row fs-10">
+                            <div class="row fs-10" style="margin-top: 80px">
                                 <div class="col-sm-12">
                                     <h6> <span class="font-bold">Authorized Signature</span><br> {{ ucfirst(auth()->user()->name) }}</h6>
                                 </div>

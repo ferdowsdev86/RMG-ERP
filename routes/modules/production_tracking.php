@@ -11,13 +11,14 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->post('daily-line-target-style-setup', 'DailyLineTargetSetupController@storeStyle');
     $router->get('floors', 'DailyLineTargetSetupController@floors');
     $router->get('floor-lines', 'DailyLineTargetSetupController@floorLines');
-    $router->get('orders', 'DailyLineTargetSetupController@styleOrders');
+    $router->get('orders', 'DailyLineTargetSetupController@styleOrdersColors');
     $router->get('po', 'DailyLineTargetSetupController@orderPo');
     $router->get('colors', 'DailyLineTargetSetupController@poColors');
     $router->post('colors-qty', 'DailyLineTargetSetupController@getPoQtyColorWise');
     $router->get('daily-line-target-list', 'DailyLineTargetSetupController@dailyLineTargetSetupList');
 
     $router->get('daily-production-list', 'DailyProductionListController@index');
+    $router->delete('daily-production-list/{id}', 'DailyProductionListController@destroy');
     $router->get('daily-production-list-data', 'DailyProductionListController@getDailyProductionData');
     $router->get('daily-production-list-report', 'DailyProductionListController@getDailyProductionReport');
 

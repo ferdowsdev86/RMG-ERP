@@ -1027,6 +1027,7 @@ class ManualPIController extends Controller
                         $bookingdetail = $bookItemdetails->orderBom;
                         if($bookingdetail->booking_qty > 0){
                             // $bookingID = $randOrder . $input->booking_supplier_id;
+                            $booking_status = $bookingdetail->total_booking_require_qty <= $bookingdetail->booking_qty ? 1 : 2;
                             $id = DB::table('mr_booking')
                             ->insertGetId([
                                 'mr_booking_id' => $bookingID,
@@ -1049,7 +1050,9 @@ class ManualPIController extends Controller
                                 'art_id' => $bookingdetail->mr_article_id,
                                 'created_by' => auth()->user()->id,
                                 'booking_type' => $bookingdetail->booking_type,
-                                'description' => $item_description
+                                'description' => $item_description,
+                                'depends_on'=>$bookingdetail->depends_on,
+                                'booking_status' => $booking_status
                             ]);
                             $pi_details_id = DB::table('cm_pi_details')->insertGetId([
                                 'pi_id'=>$pi_master_id,
@@ -1078,7 +1081,7 @@ class ManualPIController extends Controller
                                 'pi_value'=> $bookingdetail->total_booking_value,
                                 'garments_qty' => $bookingdetail->garments_qty
                             ]);
-                            $booking_status = 1;
+                            
                             if($bookingdetail->booking_type == 'po_costing')
                                 {
                                 DB::table('mr_po_bom_costing_booking')->where('id',$bookingdetail->id)->update(['booking_status' => $booking_status, 'booking_ref_id'=>$bookingID]);

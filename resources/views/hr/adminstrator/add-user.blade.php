@@ -243,7 +243,7 @@ function on_check_all_item_checked_check_all(){
 
 function getTeamData()
 {
-   let buyers = [];
+   {{-- let buyers = [];
    let teams = [];
    $('.select_data').each(function() {
       if($(this).is(':checked')){
@@ -275,7 +275,7 @@ function getTeamData()
    }else{
       $('#team').empty().trigger('change');
       $('#team').val('').trigger('change');
-   }
+   } --}}
 }
 function team_data(teams_data)
 {

@@ -110,9 +110,12 @@ class FileUploadController extends Controller
             $dataResult = [];
             $summary = [];
             $description = '';
+            $gender = '';
+            $size_description = '';
             $headline = '';
             $poId = '';
             $hs_code = '';
+            $babiNgirsFlag = 0;
             if(isset($pages[0])){
                 $firstPage = $pages[0]->getText();
                 // description
@@ -122,6 +125,22 @@ class FileUploadController extends Controller
                         // $desIndeExp = array_diff(explode(PHP_EOL, $getDesExplode[1]), array(' '));
                         $desIndeExp = preg_split('/\n|\t\n|\r\n?/', $getDesExplode[1]);
                         $description = $desIndeExp[0]??'';
+                        if(strpos($description, '&') !== false){
+                            $genderDes = explode('&', $description);
+                            if(count($genderDes) == 2){
+                                if($genderDes[0] == "BABIES'"){
+                                    $babiNgirsFlag = 1;
+                                }
+                                $otherGender = trim($genderDes[1]);
+                                $genderDesEx = explode(' ', $otherGender);
+                                $gender = $genderDesEx[0];
+                                $size_description = str_replace($gender, '', $otherGender);
+                            }
+                        }else{
+                            $genderDesEx = explode(' ', $description);
+                            $gender = $genderDesEx[0];
+                            $size_description = str_replace($gender, '', $description);
+                        }
                     }
                 }
                 // hs code
@@ -154,7 +173,6 @@ class FileUploadController extends Controller
                     }
                 }
             }
-            // dd($headline, $description, $hs_code);
             foreach ($pages as $page) {
                 $pageData = $page->getText();
                 // dd($pageData);
@@ -241,7 +259,6 @@ class FileUploadController extends Controller
                     }
                 }
             }
-            // dd($dataResult);
 
             // color wise po details
             $dataResult = collect($dataResult)->map(function($q)use($getPo){
@@ -261,13 +278,19 @@ class FileUploadController extends Controller
             foreach ($getPo as $key => $po) {
                 $summary['headline'] = $headline;
                 $summary['hs_code'] = $hs_code;
+                $summary['babiNgirsFlag'] = $babiNgirsFlag;
+                $summary['gender'] = $gender;
+                $summary['size_description'] = $size_description;
                 $summary['description'] = $description;
                 $summary['file_url'] = $filePath;
                 $summary['b_id'] = $request->b_id;
                 $summary['po_id'] = $po;
                 $sizeDataDetails = collect($dataResult)->where('po_id', $po);
                 // insert data
-                $this->storePackingList($sizeDataDetails, $summary);
+                $d = $this->storePackingList($sizeDataDetails, $summary);
+                if($d['type'] == 'error'){
+                    return $d;
+                }
             }
             
             $dataFormat['type'] = 'success';
@@ -335,6 +358,7 @@ class FileUploadController extends Controller
         $gross_weight = '';
         foreach ($dataChunk as $sizeValue) {
             $sizeValue = array_values($sizeValue->toArray());
+            //dd($sizeValue);
             $sizeQty = [];
             if(count($sizeValue) == 4){
                 $weight = trim($sizeValue[0]);
@@ -346,14 +370,15 @@ class FileUploadController extends Controller
                 $gross_weight = end($weightSpace);
                 $pcs = (float)($sizeValue[2]);
                 $sizeColor = $sizeValue[3];
-                // dd($sizeValue);
                 // size and color
                 $sizeColorRep = trim(preg_replace('/([\t])/', '@', $sizeColor));
                 $sizeColorEx = array_filter(explode('@', $sizeColorRep));
                 $color = $sizeColorEx[0];
                 $sizeQty = [
-                    'size' => end($sizeColorEx),
-                    'qty' => $pcs
+                    'size' => str_replace('-', '/', end($sizeColorEx)),
+                    'qty' => $pcs,
+                    'gross_weight' => str_replace(',', '.', $gross_weight),
+                    'net_weight' => str_replace(',', '.', $net_weight)
                 ];
                 $sizeData['value'][] = $sizeQty;
             }
@@ -406,6 +431,7 @@ class FileUploadController extends Controller
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
+            // dd($data, $summary);
             $color = material_color_by_id();
             $getSize = collect(size_by_id())->pluck('id', 'mr_product_pallete_name');
             $po = PurchaseOrder::findOrFail($summary['po_id']);
@@ -498,6 +524,7 @@ class FileUploadController extends Controller
                     'packing_no' => $packingNo,
                     'path' => $summary['file_url']
                 ]);
+            $genderData = $summary['gender'];
             // pr_po_packing_list
             $packingListId = DB::table('mbm_production.pr_po_packing_list')
                 ->insertGetId([
@@ -530,15 +557,31 @@ class FileUploadController extends Controller
                 foreach ($pack['value'] as $key => $value) {
                     if($summary['headline'] == 'OVS-EZ'){
                         $qty = $value['qty'];
+                        $tCarton = number_format((float)$pack['total_ctns']/count($pack['value']), 2, ".", "");
+                        $gWeight = $value['gross_weight'];
+                        $nWeight = $value['net_weight'];
+                        $sCbm = number_format((float)$pack['cbm']/count($pack['value']), 2, ".", "");
                     }else{
                         $qty = number_format((float)($pack['total_pcs']/$pack['pcs_kit'])*$value['qty'], 2, ".", "");
+                        $tCarton = number_format((float)($pack['total_ctns']/$pack['pcs_kit'])*$value['qty'], 2, ".", "");
+                        $gWeight = number_format((float)($pack['gross_weight']/$pack['pcs_kit'])*$value['qty'], 2, ".", "");
+                        $nWeight = number_format((float)($pack['net_weight']/$pack['pcs_kit'])*$value['qty'], 2, ".", "");
+                        $sCbm = number_format((float)($pack['cbm']/$pack['pcs_kit'])*$value['qty'], 2, ".", "");
                     }
-                    
                     $sizeId = $getSize[$value['size']] ?? '';
                     if ($sizeId == '') {
                         // insert create
                         $sizeId = $this->insertProductSize(0, $value['size']);
                         $getSize = collect(size_by_id())->pluck('id', 'mr_product_pallete_name');
+                    }
+                    
+                    if($summary['babiNgirsFlag'] == 1){
+                        $sizeWaist = explode('/', $value['size']);
+                        if((int)$sizeWaist[0] < 18){
+                            $summary['gender'] = "BABIES'";
+                        }else{
+                            $summary['gender'] = $genderData;
+                        }
                     }
                     // pr_po_packing_size
                     DB::table('mbm_production.pr_po_packing_size')
@@ -547,7 +590,13 @@ class FileUploadController extends Controller
                             'pack_list_id' => $packingListId,
                             'po_id' => $summary['po_id'],
                             'qty' => $qty,
-                            'size_id' => $sizeId
+                            'size_id' => $sizeId,
+                            'total_carton' => $tCarton,
+                            'gross_weight' => $gWeight,
+                            'net_weight' => $nWeight,
+                            'cbm' => $sCbm,
+                            'description' => $summary['gender'].' '.$summary['size_description'],
+                            'gender' => $summary['gender']
                         ]);
                 }
                 

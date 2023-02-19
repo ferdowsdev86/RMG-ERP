@@ -31,10 +31,10 @@ class DailyProductionListService extends BaseService
     private function parentQuery(): Builder
     {
         $filter = json_decode(request()->filter);
-        $query = DailyProduction::query()->whereIn('hr_unit_id',explode(",",auth()->user()->unit_permissions))->with([
+        $query = DailyProduction::query()->whereIn('hr_unit_id', explode(",", auth()->user()->unit_permissions))->with([
             'unit:hr_unit_id,hr_unit_short_name',
             'dailyLineTarget.floor:hr_floor_id,hr_floor_name',
-            'dailyLineTarget.line:hr_line_id,hr_line_name','operationType:opr_id,opr_name',
+            'dailyLineTarget.line:hr_line_id,hr_line_name', 'operationType:opr_id,opr_name',
             'style:stl_id,stl_no', 'order:order_id,order_code', 'purchaseOrder:po_id,po_no,po_qty', 'materialColor:clr_id,clr_name'
         ]);
 
@@ -65,9 +65,11 @@ class DailyProductionListService extends BaseService
             })->{$conditionType}('operationType', function (Builder $builder) use ($searchKey, $filter) {
                 if (request()->filled('search')) $builder->where('opr_name', 'LIKE', "%{$searchKey}%");
                 if ($filter->operation_type != "") $builder->where('opr_name', 'LIKE', "%{$filter->operation_type}%");
+                if ($filter->mr_operation_type_id != "") $builder->where('opr_id', $filter->mr_operation_type_id);
             })->{$conditionType}('dailyLineTarget', function (Builder $builder) use ($searchKey, $filter) {
                 if (request()->filled('search')) $builder->where('production_date', $searchKey);
                 if ($filter->production_date != "") $builder->where('production_date', $filter->production_date);
+                if ($filter->from_production_date != "" && $filter->to_production_date != "") $builder->whereBetween('production_date', [$filter->from_production_date, $filter->to_production_date]);
             });
             if (request()->filled('search')) {
                 $query = $query
@@ -167,4 +169,9 @@ class DailyProductionListService extends BaseService
             });
     }
 
+    public function getDailyProductionExcelData()
+    {
+        return $this->parentQuery()->get();
+
+    }
 }

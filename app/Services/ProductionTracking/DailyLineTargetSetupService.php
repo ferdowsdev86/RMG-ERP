@@ -159,7 +159,7 @@ class DailyLineTargetSetupService extends BaseService
                         'prod_qty' => $style_info['prod_qty'],
                         'clr_qty' => $style_info['clr_qty'],
                         'status' => $operation->opr_name == 'Wash' ? $style_info['washing_status'] == 'Send' ? 'Out' : 'In' : $style_info['status'],
-                        'washing_status' => $style_info['washing_status'],
+                        'washing_status' => $operation->opr_name == 'Wash' ? $style_info['washing_status'] : null,
                         'mr_operation_type_id' => $style_info['mr_operation_type_id'],
                         'created_by' => auth()->id(),
                         'created_at' => now(),

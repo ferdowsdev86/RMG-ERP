@@ -170201,7 +170201,10 @@ var render = function render() {
   }), _vm._v(" "), _c("i", {
     staticClass: "fa fa-search"
   })]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-12 table-responsive"
+    staticClass: "col-md-12 table-responsive",
+    staticStyle: {
+      "margin-bottom": "100px"
+    }
   }, [_c("table", {
     staticClass: "table table-bordered table-striped c-table table-sm",
     attrs: {
@@ -170636,7 +170639,10 @@ var render = function render() {
   }), _vm._v(" "), _c("i", {
     staticClass: "fa fa-search"
   })]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-12 table-responsive"
+    staticClass: "col-md-12 table-responsive",
+    staticStyle: {
+      "margin-bottom": "100px"
+    }
   }, [_c("table", {
     staticClass: "table table-bordered table-striped c-table table-sm",
     attrs: {
@@ -172139,7 +172145,10 @@ var render = function render() {
   }), _vm._v(" "), _c("i", {
     staticClass: "fa fa-search"
   })]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-12 table-responsive"
+    staticClass: "col-md-12 table-responsive",
+    staticStyle: {
+      "margin-bottom": "100px"
+    }
   }, [_c("table", {
     staticClass: "table table-bordered table-striped c-table table-sm",
     attrs: {
@@ -172574,7 +172583,10 @@ var render = function render() {
   }), _vm._v(" "), _c("i", {
     staticClass: "fa fa-search"
   })]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-12 table-responsive"
+    staticClass: "col-md-12 table-responsive",
+    staticStyle: {
+      "margin-bottom": "100px"
+    }
   }, [_c("table", {
     staticClass: "table table-bordered table-striped c-table table-sm",
     attrs: {

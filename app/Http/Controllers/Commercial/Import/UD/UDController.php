@@ -440,8 +440,11 @@ class UDController extends Controller
 
             $pi_data = collect($pi_data)->map(function($q) use ($sales_contact_info){
                 $q->sales_contract_id = isset($sales_contact_info[$q->order_id]) ? $sales_contact_info[$q->order_id]->cm_sales_contract_id : "";
-                return $q;
-            });
+                if(!empty($q->sales_contract_id)){
+                    return $q;
+                }
+                return null;
+            })->filter()->values();
 
             if($request->has('amend_id'))
             {

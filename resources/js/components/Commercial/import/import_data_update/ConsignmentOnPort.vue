@@ -11,8 +11,8 @@
                         <label for="file"> File </label>
                     </div>
                     <div class="form-group has-float-label">
-                        <input type="text" v-model="resultData.btb_list.sup_name" class="form-control"
-                            autocomplete="off" readonly="readonly" />
+                        <input type="text" v-model="resultData.btb_list.sup_name" class="form-control" autocomplete="off"
+                            readonly="readonly" />
                         <label for="supplier">Supplier</label>
                     </div>
                     <div v-if="epz_ship_mode" class="form-group has-float-label">
@@ -36,12 +36,16 @@
                     <div class="form-group has-float-label">
                         <input type="text" id="doc_no" v-model="inputField.transp_doc_no1" class="form-control"
                             autocomplete="off" placeholder="Enter BL No." />
-                        <label for="doc_no"> BL NO </label>
+                        <label for="doc_no">
+                            {{ resultData.import_master.shipping_mode_name == 'Air' ? 'Air Waybill#' : 'BL NO' }}
+                        </label>
                     </div>
                     <div class="form-group has-float-label">
                         <input type="date" v-model="inputField.doc_date" class="datepicker form-control" id="doc_date"
                             autocomplete="off" />
-                        <label for="doc_date">BL Date :</label>
+                        <label for="doc_date">
+                            {{ resultData.import_master.shipping_mode_name == 'Air' ? 'Air Waybill DT:' : 'BL Date :' }}
+                        </label>
                     </div>
                     <div class="form-group has-float-label">
                         <v-select class="select-data" v-model="inputField.cnf_agent_child_id"
@@ -58,8 +62,8 @@
                         <label for="bank">Bank</label>
                     </div>
                     <div class="form-group has-float-label">
-                        <input type="date" v-model="inputField.bank_sub_date" class="datepicker form-control"
-                            id="doc_date" autocomplete="off" />
+                        <input type="date" v-model="inputField.bank_sub_date" class="datepicker form-control" id="doc_date"
+                            autocomplete="off" />
                         <label for="doc_date">NN Doc/Acceptance Sub Dt</label>
                     </div>
                     <div class="form-group has-float-label">
@@ -85,6 +89,13 @@
                             id="orig_doc_recv_date" autocomplete="off" />
                         <label for="orig_doc_recv_date">Original Doc Received Date :</label>
                     </div>
+                    <div class="form-group has-float-label">
+                        <input type="text" v-model="inputField.house_bL" class="form-control" autocomplete="off"
+                            placeholder="Enter Master BL" />
+                        <label for="value">
+                            {{ resultData.import_master.shipping_mode_name == 'Air' ? 'House AWB#' : 'House BL#' }}
+                        </label>
+                    </div>
                 </div>
                 <div class="col-sm-3">
                     <div class="form-group has-float-label">
@@ -92,10 +103,10 @@
                             readonly="readonly" />
                         <label for="lc">LC #</label>
                     </div>
-                    <div class="form-group has-float-label">
-                        <v-select class="select-data" v-model="inputField.feeder_vessel"
-                            :options="resultData.vesselList" label="vessel_name"
-                            :reduce="(vessel_name) => vessel_name.id" placeholder="Choose Feeder Vessel..."></v-select>
+                    <div class="form-group has-float-label" v-if="resultData.import_master.shipping_mode_name != 'Air'">
+                        <v-select class="select-data" v-model="inputField.feeder_vessel" :options="resultData.vesselList"
+                            label="vessel_name" :reduce="(vessel_name) => vessel_name.id"
+                            placeholder="Choose Feeder Vessel..."></v-select>
 
                         <label for="vessel_name"> Feeder Vessel </label>
                     </div>
@@ -150,37 +161,37 @@
                             <i class="fa fa-question-circle-o" aria-hidden="true"></i></label>
                     </div>
                     <!-- <div class="form-group has-float-label">
-                        <input
-                            type="date"
-                            v-model="inputField.factory_arrival"
-                            class="form-control"
-                            autocomplete="off"
-                        />
-                        <label for="factory_arrival">Factory Arrival</label>
-                    </div> -->
+                                                    <input
+                                                        type="date"
+                                                        v-model="inputField.factory_arrival"
+                                                        class="form-control"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label for="factory_arrival">Factory Arrival</label>
+                                                </div> -->
                 </div>
             </div>
             <hr />
             <div class="row">
                 <!-- <div class="col-sm-3">
-                    <div class="form-group has-float-label">
-                        <v-select class="select-data" v-model="inputField.doc_type" :options="resultData.document_type"
-                            placeholder="Choose Doc Type..."></v-select>
+                                                <div class="form-group has-float-label">
+                                                    <v-select class="select-data" v-model="inputField.doc_type" :options="resultData.document_type"
+                                                        placeholder="Choose Doc Type..."></v-select>
 
-                        <label for="doc_type">Doc Type </label>
-                    </div>
-                </div> -->
+                                                    <label for="doc_type">Doc Type </label>
+                                                </div>
+                                            </div> -->
                 <!-- <div class="col-sm-3">
 
-                </div> -->
+                                            </div> -->
                 <!-- <div class="col-sm-3">
-                    <div class="form-group has-float-label">
-                        <v-select class="select-data" v-model="inputField.priority" :options="[1, 2, 3]"
-                            placeholder="Choose Priority..."></v-select>
+                                                <div class="form-group has-float-label">
+                                                    <v-select class="select-data" v-model="inputField.priority" :options="[1, 2, 3]"
+                                                        placeholder="Choose Priority..."></v-select>
 
-                        <label for="priority">Priority</label>
-                    </div>
-                </div> -->
+                                                    <label for="priority">Priority</label>
+                                                </div>
+                                            </div> -->
                 <div class="col">
                     <div class="row my-0">
                         <div class="col-sm-12 py-0">
@@ -275,6 +286,7 @@ export default {
         this.inputField.doc_type = this.resultData.import_master.doc_type;
         this.inputField.doc_date =
             this.resultData.import_master.transp_doc_date;
+        this.inputField.house_bL = this.resultData.import_master.transp_doc_no2;
         if (this.resultData.import_master.shipping_mode_name.toLowerCase().trim() == "epz") {
             this.epz_ship_mode = true;
             this.inputField.epz_id = parseInt(this.resultData.import_master.epz_id);

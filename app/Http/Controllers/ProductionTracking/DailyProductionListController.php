@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\ProductionTracking;
 
 use App\Exports\DailyProduction\DailyProductionReportExcel;
+use App\Exports\DailyProduction\DailyProductionTableExcel;
 use App\Http\Controllers\Controller;
+use App\Models\Merch\Operation;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Services\Common\CommonService;
 use App\Services\ProductionTracking\DailyProductionListService;
 
+use Barryvdh\DomPDF\Facade as PDF;
 use Illuminate\Http\Request;
 use Excel;
 
@@ -29,7 +32,8 @@ class DailyProductionListController extends Controller
     public function index()
     {
         try {
-            return view('production_tracking.daily-production-list.index');
+            $data['operation_types'] = Operation::query()->select('opr_id', 'opr_name')->get();
+            return view('production_tracking.daily-production-list.index', compact('data'));
         } catch (\Exception $exception) {
 
             toastr()->error($exception->getMessage());
@@ -58,9 +62,37 @@ class DailyProductionListController extends Controller
                     new DailyProductionReportExcel($dailyProductionReportData),
                     'daily-production-report.xlsx'
                 );
+            } elseif ($request->filled('table_excel_export')) {
+                return Excel::download(
+                    new DailyProductionTableExcel($dailyProductionReportData),
+                    'daily-production-table-report.xlsx'
+                );
             }
             $dailyProductionReportContentView = view('production_tracking.report.daily-production-report-content', compact('dailyProductionReportData'))->render();
             return view('production_tracking.report.daily-production-list-report-master', compact('dailyProductionReportContentView'));
+        } catch (\Exception $exception) {
+
+            return response($exception->getMessage());
+        }
+    }
+
+    public function getDailyProductionExcelExport(Request $request)
+    {
+        try {
+            $dailyProductionExcelData = $this->services->getDailyProductionExcelData();
+            $filterHeader = collect(json_decode(request()->filterHeader))->groupBy('text');
+//            return view('production_tracking.report.daily-production-report', compact('dailyProductionExcelData', 'filterHeader'));
+
+            if ($request->type == 'excel') {
+                return Excel::download(
+                    new DailyProductionTableExcel($dailyProductionExcelData, $filterHeader),
+                    'daily-production-table-report.xlsx'
+                );
+            } elseif ($request->type == 'pdf') {
+                $pdf = PDF::loadView('production_tracking.report.daily-production-report', compact('dailyProductionExcelData', 'filterHeader'));
+                return $pdf->download('daily-production-table-report' . rand(111, 9999) . '.pdf');
+            }
+
         } catch (\Exception $exception) {
 
             return response($exception->getMessage());

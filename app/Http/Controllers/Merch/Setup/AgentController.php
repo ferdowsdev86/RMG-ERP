@@ -15,8 +15,25 @@ class AgentController extends Controller
     {
         
         $buyer = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
-        $agents = DB::table('mr_agents')->orderBy('id', 'desc')->get();
 
+        $mr_buyer_agent = DB::table('mr_buyer_agent')->get();
+        $agents = DB::table('mr_agents as a')        
+        ->get();
+
+        $agents = collect($agents)->map(function($q) use($mr_buyer_agent,$buyer){
+
+            $buyers = collect($mr_buyer_agent)->where('agent_id',$q->id)->map(function($p) use($buyer){
+                
+                $p->b_name = $buyer[$p->buyer_id];
+                return $p;
+            })->pluck('b_name')->toArray();
+
+            $q->buyer_name = implode(",",$buyers);
+
+            return $q;
+        });
+
+        
         return view('merch.setup.buyer_agents', compact('buyer','agents'));
     }
 
@@ -146,11 +163,6 @@ class AgentController extends Controller
                 }
             }
 
-            
-
-            
-
-            
             $this->logFileWrite("Agent Added", $last_id); //log entry
             $data['type'] = 'success';
             $data['message'] = "Agent successfully Updated.";

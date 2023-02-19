@@ -46,7 +46,7 @@ class BillOfLadingExport extends DefaultValueBinder implements FromView, WithHea
 
         for ($i = 0; $i < sizeof($export['export']->po_info); $i++) {
             $total_carton += $export['export']->po_info[$i]->carton_qty;
-            $total_po_qty += $export['export']->po_info[$i]->po_qty;
+            $total_po_qty += $export['export']->po_info[$i]->inv_qty;
             $total_weight += $export['export']->po_info[$i]->gross_weight;
             $total_cbm += $export['export']->po_info[$i]->cbm;
         }

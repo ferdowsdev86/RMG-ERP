@@ -80,7 +80,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="col-6">
-                                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                    <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                         <input type="text" class="form-control" id="contact_no" v-model="fields.contact_no" placeholder="Product Contact" autocomplete="off" />
                                                         <label for="product_contact_no">Party Contact No</label>
                                                         <small v-if="errors.contact_no" class="text-danger">{{ errors.contact_no[0] }}</small>
@@ -88,9 +88,26 @@
                                                 </div>
 
                                                 <div class="col-12">
+                                                    <label for="address"><span style="color: red;">*</span> Address</label>
                                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                        <textarea class="form-control" rows="2" id="address" v-model="fields.address"></textarea>
-                                                        <label for="address">Address</label>
+                                                        <!-- <textarea class="form-control" rows="2" id="address" v-model="fields.address"></textarea> -->
+                                                        <editor
+                                                            v-model="fields.address"
+                                                            api-key="8n3ryznpz7dtue6hgr66ismg7p18pvoy0tlnh4etam3bu0aw"
+                                                            :init="{
+                                                            height: 250,
+                                                            menubar: false,
+                                                            plugins: [
+                                                            'advlist autolink lists link charmap print preview anchor',
+                                                            'searchreplace visualblocks code fullscreen',
+                                                            'insertdatetime media table paste code help wordcount','table advtable tableofcontents'
+                                                            ],
+                                                            toolbar:
+                                                            'undo redo | formatselect | bold italic backcolor | \
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents'
+                                                        }"
+                                                        />
                                                         <small v-if="errors.address" class="text-danger">{{ errors.address[0] }}</small>
                                                     </div>
                                                 </div>
@@ -98,7 +115,7 @@
                                         </div>
                                     </div>
                                     <div class="modal-footer">
-                                        <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : update()">{{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
+                                        <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : countInvoice()">{{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
                                     </div>
                                 </form>
                             </div>
@@ -119,14 +136,54 @@
                         </v-card>
                     </v-dialog>
                     <!-- delete modal -->
+
+                    <!-- Update Check modal -->
+                    <div
+                        id="splTrack-modal"
+                        v-if="dialogUpdateCheck"
+                        role="dialog"
+                        aria-labelledby="sizeLabel"
+                        class="modal fade show"
+                        style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;"
+                        aria-modal="true"
+                    >
+                        <div role="document" class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h4 class="modal-title text-primary"></h4>
+                                    <span class="btn btn-link text-right" @click="dialogUpdateCheck = false"><i class="las la-times"></i></span>
+                                </div>
+                                <form id="sampleModal">
+                                    <div class="modal-body" style="padding: 0px 15px;">
+                                        <div class="container">
+                                            <div class="row">
+                                                <div class="col-12">
+                                                    <h4 class="font-weight-bold text-center">This address previously used in {{ this.totalInvioce }} export invoices. Do you want to update this data to all previous invoices.</h4>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer text-center">
+                                        <a class="btn btn-primary btn-sm mr-3 text-white" @click="update()">Yes</a>
+                                        <a class="btn btn-danger btn-sm mr-3 text-white" @click="updateCheck()">No</a>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Update Check modal -->
                 </v-app>
             </div>
         </div>
     </div>
 </template>
 <script>
+    import Editor from "@tinymce/tinymce-vue";
     export default {
         name: "mrBuyerNotifyParty",
+        components: {
+            editor: Editor,
+        },
         data() {
             return {
                 url: window.location.origin,
@@ -134,6 +191,7 @@
                 totalDesserts: 0,
                 options: {},
                 dialogDelete: false,
+                dialogUpdateCheck: false,
                 dialog: false,
                 dialogEdit: false,
                 modalType: "Add",
@@ -146,6 +204,10 @@
                     name: "",
                     address: "",
                     contact_no: "",
+                },
+                info: {
+                    notify_party_id: "",
+                    address: "",
                 },
                 countryList: [],
                 buyersList: [],
@@ -203,13 +265,14 @@
                     {
                         text: "Actions",
                         value: "actions",
-                         width: "20%",
+                        width: "20%",
                         align: "center",
                         sortable: false,
                         divider: true,
                     },
                 ],
                 tableData: [],
+                totalInvioce: 0,
                 errors: {},
             };
         },
@@ -322,6 +385,7 @@
                     country_id: parseInt(data.country_id),
                     name: data.name,
                     address: data.address,
+                    previous_address: data.address,
                     contact_no: data.contact_no,
                     index: k,
                 };
@@ -361,6 +425,7 @@
                             this.dialog = false;
                         }
                         $.notify(response.data.message, response.data.status === true ? "success" : "error");
+                        this.dialogUpdateCheck = false;
                     });
                 } catch (e) {
                     console.log(e);
@@ -392,6 +457,32 @@
                         $.notify(response.data.message, response.data.status === true ? "success" : "error");
                     });
                 }
+            },
+            countInvoice() {
+                axios.post("/merch/setup/invoice_count_party", this.fields).then((response) => {
+                    if (response.data.type === "success") {
+                        this.totalInvioce = parseInt(response.data.invioceCount);
+                        let addressChange = response.data.addressChange;
+                        console.log(addressChange);
+                        if (this.totalInvioce > 0 && addressChange) {
+                            this.dialog = false;
+                            this.dialogUpdateCheck = true;
+                        } else {
+                            this.update();
+                        }
+                    } else {
+                        $.notify(response.data.message, "error");
+                    }
+                });
+            },
+            updateCheck() {
+                axios.post("/merch/setup/update_check_party", this.fields).then((response) => {
+                    if (response.data.type === "success") {
+                        this.dialogUpdateCheck = false;
+                        this.getDataLoad();
+                    }
+                    $.notify(response.data.message, response.data.type);
+                });
             },
         },
     };

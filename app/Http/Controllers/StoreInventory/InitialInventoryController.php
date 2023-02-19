@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
+use App\Exports\StoreInventory\InitialInventoryExport;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\StoreInventory\InitialInventoryDataTableCollection;
 use App\Models\StoreInventory\GateInDetails;
 use App\Models\StoreInventory\InspectionFabric;
 use App\Models\StoreInventory\InspectionMaster;
 use App\Models\StoreInventory\StAccessoriesDetail;
 use App\Services\Common\CommonService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use DB;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class InitialInventoryController extends Controller
 {
@@ -41,16 +45,217 @@ class InitialInventoryController extends Controller
             ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
             ->leftJoin('uom as acu', 'a.acc_uom_id', 'acu.id')
             ->where('gi.status', '>', 0)
-            ->orderBy('gi.id', 'DESC')
+            /*->orderBy('gi.id', 'DESC')*/
             ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name',
                 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'acu.measurement_short_name as acc_uom', 'gi.challan_no', 'gi.gate_in_code',
-                'gi.id as gate_in_id', 'gi.status as gate_in_status', 'gi.mr_cat_id', 'gi.width');
+                'gi.id as gate_in_id', 'gi.status as gate_in_status', 'gi.mr_cat_id', 'gi.width')
+            ->when($request->filled('search'), function ($q) use ($request){
+                $q->where(function ($q) use ($request){
+                    $q->where('b.lc_number', 'like', "%{$request->get('search')}%")
+                        ->orWhere('a.inv_no', 'like', "%{$request->get('search')}%")
+                        ->orWhere('gi.gate_in_code', 'like', "%{$request->get('search')}%")
+                        ->orWhere('gi.challan_no', 'like', "%{$request->get('search')}%")
+                        ->orWhere('a.package', 'like', "%{$request->get('search')}%")
+                        ->orWhere('uom.measurement_short_name', 'like', "%{$request->get('search')}%")
+                        ->orWhere('a.pkg_value', 'like', "%{$request->get('search')}%")
+                        ->orWhere('e.shipping_mode_name', 'like', "%{$request->get('search')}%")
+                        ->orWhere('a.transp_doc_no1', 'like', "%{$request->get('search')}%")
+                        ->orWhere('a.transp_doc_date', 'like', "%{$request->get('search')}%")
+                        ->orWhere('s.sup_name', 'like', "%{$request->get('search')}%");
+                });
+            })
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
+                $q->orderBy($request->orderBy, $request->orderDir);
+            });
 
-        return $this->commService->sortPaginate($query, $request);
-        // $data=$query->get();
-        // $perPage = $request->itemsPerPage??10;
-        // return (new Collection($data))->paginate($perPage);
+         /*return $this->commService->sortPaginate($query, $request);
+         $data=$query->get();
+         $perPage = $request->itemsPerPage??10;
+         return (new Collection($data))->paginate($perPage);*/
+
+        return new InitialInventoryDataTableCollection($query->paginate($request->per_page), []);
     }
+
+    public function exportCsv()
+    {
+        $exportRequestInfo = json_decode(request()->get('q'));
+        $columns = $exportRequestInfo->columns;
+        $filter = $exportRequestInfo->filter;
+
+        $query = DB::table('mbmcomm.import_master AS a')
+            ->leftJoin('mbm_store_inventory.gate_in AS gi', 'a.id', 'gi.import_master_id')
+            ->leftJoin('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+            ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
+            ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
+            ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+            ->leftJoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+            ->leftJoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
+            ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', 's.sup_id')
+            ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
+            ->leftJoin('uom as acu', 'a.acc_uom_id', 'acu.id')
+            ->where('gi.status', '>', 0)
+            /*->orderBy('gi.id', 'DESC')*/
+            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name',
+                'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'acu.measurement_short_name as acc_uom', 'gi.challan_no', 'gi.gate_in_code',
+                'gi.id as gate_in_id', 'gi.status as gate_in_status', 'gi.mr_cat_id', 'gi.width')
+            ->when($filter->search, function ($q) use ($filter){
+                $q->where(function ($q) use ($filter){
+                    $q->where('b.lc_number', 'like', "%{$filter->search}%")
+                        ->orWhere('a.inv_no', 'like', "%{$filter->search}%")
+                        ->orWhere('gi.gate_in_code', 'like', "%{$filter->search}%")
+                        ->orWhere('gi.challan_no', 'like', "%{$filter->search}%")
+                        ->orWhere('a.package', 'like', "%{$filter->search}%")
+                        ->orWhere('uom.measurement_short_name', 'like', "%{$filter->search}%")
+                        ->orWhere('a.pkg_value', 'like', "%{$filter->search}%")
+                        ->orWhere('e.shipping_mode_name', 'like', "%{$filter->search}%")
+                        ->orWhere('a.transp_doc_no1', 'like', "%{$filter->search}%")
+                        ->orWhere('a.transp_doc_date', 'like', "%{$filter->search}%")
+                        ->orWhere('s.sup_name', 'like', "%{$filter->search}%");
+                });
+            })
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+                $q->orderBy($filter->orderBy, $filter->orderDir);
+            })->get();
+
+        return Excel::download(new InitialInventoryExport($query, $columns), 'Initial-inventory.csv');
+    }
+    public function exportExcel()
+    {
+        $exportRequestInfo = json_decode(request()->get('q'));
+        $columns = $exportRequestInfo->columns;
+        $filter = $exportRequestInfo->filter;
+
+        $query = DB::table('mbmcomm.import_master AS a')
+            ->leftJoin('mbm_store_inventory.gate_in AS gi', 'a.id', 'gi.import_master_id')
+            ->leftJoin('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+            ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
+            ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
+            ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+            ->leftJoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+            ->leftJoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
+            ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', 's.sup_id')
+            ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
+            ->leftJoin('uom as acu', 'a.acc_uom_id', 'acu.id')
+            ->where('gi.status', '>', 0)
+            /*->orderBy('gi.id', 'DESC')*/
+            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name',
+                'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'acu.measurement_short_name as acc_uom', 'gi.challan_no', 'gi.gate_in_code',
+                'gi.id as gate_in_id', 'gi.status as gate_in_status', 'gi.mr_cat_id', 'gi.width')
+            ->when($filter->search, function ($q) use ($filter){
+                $q->where(function ($q) use ($filter){
+                    $q->where('b.lc_number', 'like', "%{$filter->search}%")
+                        ->orWhere('a.inv_no', 'like', "%{$filter->search}%")
+                        ->orWhere('gi.gate_in_code', 'like', "%{$filter->search}%")
+                        ->orWhere('gi.challan_no', 'like', "%{$filter->search}%")
+                        ->orWhere('a.package', 'like', "%{$filter->search}%")
+                        ->orWhere('uom.measurement_short_name', 'like', "%{$filter->search}%")
+                        ->orWhere('a.pkg_value', 'like', "%{$filter->search}%")
+                        ->orWhere('e.shipping_mode_name', 'like', "%{$filter->search}%")
+                        ->orWhere('a.transp_doc_no1', 'like', "%{$filter->search}%")
+                        ->orWhere('a.transp_doc_date', 'like', "%{$filter->search}%")
+                        ->orWhere('s.sup_name', 'like', "%{$filter->search}%");
+                });
+            })
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+                $q->orderBy($filter->orderBy, $filter->orderDir);
+            })->get();
+
+        return Excel::download(new InitialInventoryExport($query, $columns), 'Initial-inventory.xlsx');
+    }
+    public function pdf()
+    {
+        $exportRequestInfo = json_decode(request()->get('q'));
+        $columns = $exportRequestInfo->columns;
+        $filter = $exportRequestInfo->filter;
+
+        $query = DB::table('mbmcomm.import_master AS a')
+            ->leftJoin('mbm_store_inventory.gate_in AS gi', 'a.id', 'gi.import_master_id')
+            ->leftJoin('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+            ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
+            ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
+            ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+            ->leftJoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+            ->leftJoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
+            ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', 's.sup_id')
+            ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
+            ->leftJoin('uom as acu', 'a.acc_uom_id', 'acu.id')
+            ->where('gi.status', '>', 0)
+            /*->orderBy('gi.id', 'DESC')*/
+            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name',
+                'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'acu.measurement_short_name as acc_uom', 'gi.challan_no', 'gi.gate_in_code',
+                'gi.id as gate_in_id', 'gi.status as gate_in_status', 'gi.mr_cat_id', 'gi.width')
+            ->when($filter->search, function ($q) use ($filter){
+                $q->where(function ($q) use ($filter){
+                    $q->where('b.lc_number', 'like', "%{$filter->search}%")
+                        ->orWhere('a.inv_no', 'like', "%{$filter->search}%")
+                        ->orWhere('gi.gate_in_code', 'like', "%{$filter->search}%")
+                        ->orWhere('gi.challan_no', 'like', "%{$filter->search}%")
+                        ->orWhere('a.package', 'like', "%{$filter->search}%")
+                        ->orWhere('uom.measurement_short_name', 'like', "%{$filter->search}%")
+                        ->orWhere('a.pkg_value', 'like', "%{$filter->search}%")
+                        ->orWhere('e.shipping_mode_name', 'like', "%{$filter->search}%")
+                        ->orWhere('a.transp_doc_no1', 'like', "%{$filter->search}%")
+                        ->orWhere('a.transp_doc_date', 'like', "%{$filter->search}%")
+                        ->orWhere('s.sup_name', 'like', "%{$filter->search}%");
+                });
+            })
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+                $q->orderBy($filter->orderBy, $filter->orderDir);
+            })->get();
+
+        $pdf = Pdf::loadView('store_inventory.common-pdf', compact('query', 'columns'))
+            ->setPaper('a4', 'landscape');
+
+        return $pdf->download('Initial-inventory.pdf');
+    }
+    public function printInitialInventory()
+    {
+        $exportRequestInfo = json_decode(request()->get('q'));
+        $columns = $exportRequestInfo->columns;
+        $filter = $exportRequestInfo->filter;
+
+        $query = DB::table('mbmcomm.import_master AS a')
+            ->leftJoin('mbm_store_inventory.gate_in AS gi', 'a.id', 'gi.import_master_id')
+            ->leftJoin('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+            ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
+            ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
+            ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+            ->leftJoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+            ->leftJoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
+            ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', 's.sup_id')
+            ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
+            ->leftJoin('uom as acu', 'a.acc_uom_id', 'acu.id')
+            ->where('gi.status', '>', 0)
+            /*->orderBy('gi.id', 'DESC')*/
+            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name',
+                'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'acu.measurement_short_name as acc_uom', 'gi.challan_no', 'gi.gate_in_code',
+                'gi.id as gate_in_id', 'gi.status as gate_in_status', 'gi.mr_cat_id', 'gi.width')
+            ->when($filter->search, function ($q) use ($filter){
+                $q->where(function ($q) use ($filter){
+                    $q->where('b.lc_number', 'like', "%{$filter->search}%")
+                        ->orWhere('a.inv_no', 'like', "%{$filter->search}%")
+                        ->orWhere('gi.gate_in_code', 'like', "%{$filter->search}%")
+                        ->orWhere('gi.challan_no', 'like', "%{$filter->search}%")
+                        ->orWhere('a.package', 'like', "%{$filter->search}%")
+                        ->orWhere('uom.measurement_short_name', 'like', "%{$filter->search}%")
+                        ->orWhere('a.pkg_value', 'like', "%{$filter->search}%")
+                        ->orWhere('e.shipping_mode_name', 'like', "%{$filter->search}%")
+                        ->orWhere('a.transp_doc_no1', 'like', "%{$filter->search}%")
+                        ->orWhere('a.transp_doc_date', 'like', "%{$filter->search}%")
+                        ->orWhere('s.sup_name', 'like', "%{$filter->search}%");
+                });
+            })
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+                $q->orderBy($filter->orderBy, $filter->orderDir);
+            })->get();
+
+        return view('store_inventory.common-print', compact('query', 'columns'));
+    }
+
     /**
      * Show the form for creating a new resource.
      *
@@ -165,8 +370,9 @@ class InitialInventoryController extends Controller
             $pi_data = collect(DB::table('mbmcomm.import_child_item_details as icd')
                     ->leftJoin('mr_cat_item as i', 'icd.mr_cat_item_id', 'i.id')
                     ->leftJoin('mr_material_color as c', 'icd.clr_id', 'c.clr_id')
+                    ->leftJoin('cm_pi_master as cm_pi', 'icd.cm_pi_master_id', 'cm_pi.id')
                     ->where('icd.import_id', $gate_in_data->import_master_id)
-                    ->select('icd.*', 'i.item_name', 'c.clr_name')
+                    ->select('icd.*', 'i.item_name', 'c.clr_name', 'cm_pi.pi_no')
                     ->get())->map(function ($q) use ($gate_in_data, $gate_in_details) {
                 $receive_data = collect($gate_in_details)->where('import_master_id', $gate_in_data->import_master_id)
                     ->where('import_child_details_id', $q->id);
@@ -408,7 +614,7 @@ class InitialInventoryController extends Controller
             // dd($items);
             $size_data = DB::table('mbmcomm.import_child_pi as zd')
                 ->leftJoin('mr_material_color as c', 'zd.clr_id', 'c.clr_id')
-                ->leftJoin('mbm_store_inventory.st_accessories_details as acc', 'zd.id', 'acc.import_child_pi_id')
+                /*->leftJoin('mbm_store_inventory.st_accessories_details as acc', 'zd.id', 'acc.import_child_pi_id')*/
                 ->leftJoin('mr_supplier_shades as s', 'zd.shade_id', 's.id')
                 ->leftJoin('mr_thread_brand as b', 'zd.brand', 'b.id')
                 ->leftJoin('mr_tex_count as tx', 'zd.tex_id', 'tx.id')
@@ -416,14 +622,17 @@ class InitialInventoryController extends Controller
                 ->leftJoin('mr_product_size as si', 'zd.mr_product_size_id', 'si.id')
                 ->leftJoin('uom', 'zd.uom', 'uom.id')
                 ->whereIn('zd.import_child_item_details_id', collect($items)->pluck('import_child_details_id')->all())
-                ->select('zd.*', 'uom.measurement_short_name as uom_name',
+                ->select(
+                    'zd.*',
+                    'uom.measurement_short_name as uom_name',
                     'c.clr_name',
                     't.tape_color',
                     's.shade_name',
                     'tx.tex_name',
                     'tx.length',
-                    'acc.receive_qty',
-                    'si.mr_product_pallete_name as size_name')
+//                    'acc.receive_qty',
+                    'si.mr_product_pallete_name as size_name'
+                )
                 ->get();
             // dd(collect($size_data)->where('import_child_item_details_id',83));
             foreach ($items as $item) {
@@ -447,7 +656,7 @@ class InitialInventoryController extends Controller
                                     $shade->shade_name = collect($sd)->first()->shade_name;
                                     $shade->remarks = collect($sd)->first()->stl_description;
                                     $shade->texes = collect($sd)->map(function ($t) {
-                                        $t->receive_qty = $t->receive_qty ? $t->receive_qty : $t->pi_qty;
+                                        $t->receive_qty = optional($t)->receive_qty ? optional($t)->receive_qty : $t->pi_qty;
                                         return $t;
                                     });
                                     $shade->rowSpan = count($shade->texes);
@@ -475,7 +684,7 @@ class InitialInventoryController extends Controller
                                     $shade->shade_name = collect($sd)->first()->shade_name;
                                     $shade->remarks = collect($sd)->first()->stl_description;
                                     $shade->texes = collect($sd)->map(function ($t) {
-                                        $t->receive_qty = $t->receive_qty ? $t->receive_qty : $t->pi_qty;
+                                        $t->receive_qty = optional($t)->receive_qty ? optional($t)->receive_qty : $t->pi_qty;
                                         return $t;
                                     });
                                     $shade->rowSpan = count($shade->texes);
@@ -516,7 +725,7 @@ class InitialInventoryController extends Controller
                                     }
 
                                     $s->mr_product_size_name = count($sizes) > 0 ? rtrim(implode(', ', $sizes), ',') : '';
-                                    $s->receive_qty = $s->receive_qty ? $s->receive_qty : $s->pi_qty;
+                                    $s->receive_qty = optional($s)->receive_qty ? optional($s)->receive_qty : $s->pi_qty;
                                     return $s;
                                 });
                                 $tape->rowSpan = count($t);
@@ -534,7 +743,7 @@ class InitialInventoryController extends Controller
                     if ($item->depends_on == 2) {
 
                         $newSizeDetails = collect($size_data)->where('import_child_item_details_id', $item->import_child_details_id)->map(function ($s) {
-                            $s->receive_qty = $s->receive_qty ? $s->receive_qty : $s->pi_qty;
+                            $s->receive_qty = optional($s)->receive_qty ? optional($s)->receive_qty : $s->pi_qty;
                             return $s;
                         });
 

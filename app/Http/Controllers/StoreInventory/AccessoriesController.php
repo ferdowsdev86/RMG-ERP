@@ -64,6 +64,7 @@ class AccessoriesController extends Controller
                 "a.acc_code",
                 "a.id as st_inspection_id",
                 "gd.clr_id",
+                "gd.id as gate_in_details_id",
                 "g.id as gate_in_id",
                 "a.acc_code",
                 "a.nc_status",
@@ -199,7 +200,7 @@ class AccessoriesController extends Controller
         $bin_list = DB::table('mbm_store_inventory.st_bin')->get()->pluck('name','id');
 
         $input = $request->all();
-        // dd($input);
+         //dd($input);
         $data["type"] = "error";
 
         $validator = Validator::make($request->all(), [
@@ -277,6 +278,7 @@ class AccessoriesController extends Controller
                                 'ware_house_id' => $input['warehouse_id'],
                                 'bin_id' => $input['bin_id'],
                                 'gate_in_id' => $input['gate_in_id'],
+                                'gate_in_details_id' => $input['inspection_data']['gate_in_details_id'],
                                 'clr_id' => $input['inspection_data']['clr_id'],
                                 'sup_id' => $input['inspection_data']['mr_supplier_id'],
                                 'style_id' => $input['inspection_data']['mr_style_stl_id'],
@@ -402,6 +404,7 @@ class AccessoriesController extends Controller
                                 'ware_house_id' => $input['warehouse_id'],
                                 'bin_id' => $input['bin_id'],
                                 'gate_in_id' => $input['gate_in_id'],
+                                'gate_in_details_id' => $input['inspection_data']['gate_in_details_id'],
                                 'clr_id' => $input['inspection_data']['clr_id'],
                                 'sup_id' => $input['inspection_data']['mr_supplier_id'],
                                 'style_id' => $input['inspection_data']['mr_style_stl_id'],
@@ -519,6 +522,7 @@ class AccessoriesController extends Controller
                                     'ware_house_id' => $input['warehouse_id'],
                                     'bin_id' => $input['bin_id'],
                                     'gate_in_id' => $input['gate_in_id'],
+                                    'gate_in_details_id' => $input['inspection_data']['gate_in_details_id'],
                                     'clr_id' => $input['inspection_data']['clr_id'],
                                     'sup_id' => $input['inspection_data']['mr_supplier_id'],
                                     'style_id' => $input['inspection_data']['mr_style_stl_id'],
@@ -622,6 +626,7 @@ class AccessoriesController extends Controller
                                     'ware_house_id' => $input['warehouse_id'],
                                     'bin_id' => $input['bin_id'],
                                     'gate_in_id' => $input['gate_in_id'],
+                                    'gate_in_details_id' => $input['inspection_data']['gate_in_details_id'],
                                     'clr_id' => $input['inspection_data']['clr_id'],
                                     'sup_id' => $input['inspection_data']['mr_supplier_id'],
                                     'style_id' => $input['inspection_data']['mr_style_stl_id'],
@@ -724,6 +729,7 @@ class AccessoriesController extends Controller
                                     'ware_house_id' => $input['warehouse_id'],
                                     'bin_id' => $input['bin_id'],
                                     'gate_in_id' => $input['gate_in_id'],
+                                    'gate_in_details_id' => $input['inspection_data']['gate_in_details_id'],
                                     'clr_id' => $input['inspection_data']['clr_id'],
                                     'sup_id' => $input['inspection_data']['mr_supplier_id'],
                                     'style_id' => $input['inspection_data']['mr_style_stl_id'],
@@ -748,7 +754,8 @@ class AccessoriesController extends Controller
 
                                 StStocks::where('order_id',$input['inspection_data']['order_id'])
                                 ->where('item_id',$input['inspection_data']['mr_cat_item_id'])
-                                ->where('size_id',$q->size_id)
+//                                ->where('size_id',$q->size_id)
+                                ->where('size_id',$accesories_detail_info[$i]->size_id)
                                 ->update(
                                     [
 
@@ -828,6 +835,7 @@ class AccessoriesController extends Controller
                                     'ware_house_id' => $input['warehouse_id'],
                                     'bin_id' => $input['bin_id'],
                                     'gate_in_id' => $input['gate_in_id'],
+                                    'gate_in_details_id' => $input['inspection_data']['gate_in_details_id'],
                                     'clr_id' => $input['inspection_data']['clr_id'],
                                     'sup_id' => $input['inspection_data']['mr_supplier_id'],
                                     'style_id' => $input['inspection_data']['mr_style_stl_id'],

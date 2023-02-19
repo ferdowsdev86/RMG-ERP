@@ -141,6 +141,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('orders', 'OrderController');
     Route::get('orders/unlock-order/{order_id}', 'OrderController@unlockOrder');
     Route::get('orders/costingView/{id}/{view_type}', 'OrderController@costingView');
+    Route::get('orders/bom-generate/{id}/{view_type}', 'OrderController@bomView');
     Route::post('orders/sizeGroupAdd', 'OrderController@sizeGroupAdd');
     Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
     Route::post('/orders-list-data', 'OrderController@list');
@@ -504,8 +505,16 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
     //Buyer Notify
     Route::resource('buyer_notify_party', 'BuyerNotifyPartyController');
     Route::get('buyer_notify_party_list', 'BuyerNotifyPartyController@list');
+   //Buyer Notify
     Route::resource('buyer_notify_contact', 'BuyerNotifyContactsController');
     Route::get('buyer_notify_contact_list', 'BuyerNotifyContactsController@list');
+
+    Route::post('invoice_count_party', 'BuyerNotifyPartyController@invoiceCount');
+    Route::post('update_check_party', 'BuyerNotifyPartyController@updateCheck');
+
+    Route::post('invoice_count_contact', 'BuyerNotifyContactsController@invoiceCount');
+    Route::post('update_check_contact', 'BuyerNotifyContactsController@updateCheck');
+    
 
     //Tex Count
     Route::resource('tex_count', 'TexCountController')->except(['create', 'show', 'edit']);
@@ -794,6 +803,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('order-tracking', 'OrderTrackingController');
     Route::get('order-tracking-get-item', 'OrderTrackingController@getItem');
+    Route::post('order-tracking-sent-commercial', 'OrderTrackingController@sendComm');
     Route::post('selected-order-item-tracking', 'OrderTrackingController@seletedItem');
     Route::post('selected-order-group-item-tracking', 'OrderTrackingController@seletedGroupItem');
     Route::post('order-greige-tracking', 'OrderTrackingController@greigeStore');
@@ -1029,6 +1039,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch\TransferShipmentSchedul
     Route::get('/transfer-shipment-schedule/sent-commercial', 'TransferShipmentScheduleController@sent_commercial');
     Route::post('/transfer-shipment-schedule/sent-commercial-report', 'TransferShipmentScheduleController@sent_commercial_report');
     Route::get('/transfer-shipment-schedule/report-data-excel', 'TransferShipmentScheduleController@shipment_schedule_excel');
+    Route::post('/transfer-shipment-schedule/buyer-fliter', 'TransferShipmentScheduleController@buyer_fliter');
 });
 /// Route get data from API
 

@@ -242,6 +242,16 @@ export default {
                     class: "font12",
                 },
                 {
+                    text: "Country",
+                    value: "cnt_name",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    // class:"hidden-print"
+                    class: "font12",
+                },
+                {
                     text: "BL date",
                     value: "bl_date",
                     align: "center",
@@ -329,7 +339,7 @@ export default {
                 axios
                     .get("/commercial/export/shipping_info/" + id + "/view")
                     .then((response) => {
-                       
+
                         if (response.data.type === "success") {
                             this.shippingInfoData = response.data;
                             self.viewModal = true;

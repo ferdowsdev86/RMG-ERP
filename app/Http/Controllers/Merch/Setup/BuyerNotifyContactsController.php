@@ -26,13 +26,13 @@ class BuyerNotifyContactsController extends Controller
     {
        //$data['notifyContact'] = MrNotifyPartyContact::with('notify_party')->orderBy('id', 'desc')->get();
        $data['notifyContact'] = [];
-       $data['notifyParty'] = MrBuyerNotifyParty::get();
+       $data['notifyParty'] = MrBuyerNotifyParty::where('updated_status','=', 1)->get();
        return view('commercial.setup.buyer_notify_contact',compact('data'));
     }
-
+   
     public function list(Request $request)
     {
-     $query = MrNotifyPartyContact::with('notify_party');
+     $query = MrNotifyPartyContact::with('notify_party')->where('updated_status','=', 1);
 	 return $this->commService->sortPaginate($query, $request);
     }
 
@@ -170,7 +170,7 @@ class BuyerNotifyContactsController extends Controller
           DB::beginTransaction();
           try {
               $notifyPartyContact = MrNotifyPartyContact::find($id);
-              $notifyPartyContact->update(collect($request->all())->except(['id','index'])->merge([
+              $notifyPartyContact->update(collect($request->all())->except(['previous_address','id','index',])->merge([
                   'updated_by'=>auth()->user()->id
               ])->all());
               $data['status'] = true;
@@ -204,4 +204,71 @@ class BuyerNotifyContactsController extends Controller
             return response($notifyPartyContact);
         }
     }
+
+    public function invoiceCount(Request $request)
+    {
+        $data["type"] = "error";
+        $data["addressChange"] = false;
+
+        try {
+            $totalInvioce = DB::table('mbmcomm.export_master')
+            ->where('notify_party_contact_id',$request->id)
+            ->count();
+
+            if(!(DB::table('mr_notify_party_contacts')->where('address', 'LIKE', '%'.$request->address.'%')->exists()))
+            {
+                $data["addressChange"] = true;
+            }
+
+            $data["invioceCount"] = $totalInvioce;
+            $data["type"] = "success";
+            return response($data);
+        } catch (\Exception $e) {
+            $data["message"] = $e->getMessage();
+            return response($data);
+        }
+    }
+
+    public function updateCheck(Request $request)
+    {
+        $data["type"] = "error";
+        DB::beginTransaction();
+        try {
+       if(!(DB::table('mr_notify_party_contacts')->where('address', 'LIKE', '%'.$request->address.'%')->exists()))
+       {
+        //create
+        $mrNotifyPartyContact = new MrNotifyPartyContact();
+        $mrNotifyPartyContact->notify_party_id = $request->notify_party_id;
+        $mrNotifyPartyContact->name = $request->name;
+        $mrNotifyPartyContact->address = $request->address;
+        $mrNotifyPartyContact->contact_no = $request->contact_no;
+        $mrNotifyPartyContact->updated_status = 1;
+        $mrNotifyPartyContact->created_by = auth()->user()->id;
+        $mrNotifyPartyContact->created_at = date('Y-m-d H:i:s');
+        $mrNotifyPartyContact->save();
+        
+       //update
+        $mrNotifyPartyContactUpdated = MrNotifyPartyContact::find($request->id);
+        $mrNotifyPartyContactUpdated->updated_status = 0;
+        $mrNotifyPartyContactUpdated->updated_by = auth()->user()->id;
+        $mrNotifyPartyContactUpdated->updated_at = date('Y-m-d H:i:s');
+        $mrNotifyPartyContactUpdated->save();
+        $data["message"] = "Successfully Updated";
+
+        DB::commit();
+       
+       }
+     
+            $data["type"] = "success";
+         
+            return response($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $file["message"] = $e->getMessage();
+            return response($data);
+        }
+   
+    }
+
+    
 }

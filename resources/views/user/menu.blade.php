@@ -94,7 +94,7 @@
                <span>Global Setting</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="global_setting" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 <li class="@if($segment1 == 'global_setting' && $segment2 == 'bank_account_type') active @endif"><a href="{{ url('bank_account') }}"><i class="las la-folder-plus"></i>Bank Account</a></li>
-                <li class="@if($segment1 == 'global_setting' && $segment2 == 'uom_convertion') active @endif"><a href="{{ url('uom_convertion') }}"><i class="fa fa-balance-scale"></i>UOM Convertion</a></li>
+                <li class="@if($segment1 == 'global_setting' && $segment2 == 'uom_convertion') active @endif"><a href="{{ url('uom_convertion') }}"><i class="fa fa-balance-scale"></i>UOM Conversion</a></li>
                </ul>
         </li>
         @endif

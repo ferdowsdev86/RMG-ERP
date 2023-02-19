@@ -3,15 +3,17 @@
 namespace App\Services\Merch;
 
 use App\Models\Merch\MrCommonApproval;
+use App\Models\Merch\MrPoBomCostingBooking;
 use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderEntry;
+use App\Models\Merch\Style;
 use App\Notifications\Merch\StyleCostingApprovalNotification;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Merch\OrderRepository;
 use App\User;
 use DB, Validator, Image;
 use Illuminate\Support\Facades\Cache;
-use App\Models\Merch\MrPoBomCostingBooking;
 
 class OrderService
 {
@@ -28,6 +30,19 @@ class OrderService
         try {
             $input = $request->all();
             $order = OrderEntry::findOrFail($input['order_id']);
+            // check item 
+            if($order->costing_status == 0 && isset($request->fabric_bom)){
+                foreach ($request->fabric_bom as $key => $value) {
+                    if($value['depends_on'] == '0'){
+                        if(!isset($value['color']['text']) || $value['color']['text'] == ''){
+                            $data['type'] = 'error';
+                            $data['message'] = 'Item Name - '.$value['item_name'].' - Color not found, Color is mandatory unless item dependent on none!';
+                            return $data;
+                        }
+                    }
+                }
+            }
+            
             // dd($input);
             // costing create or update
             $bomCosting = [];
@@ -383,5 +398,192 @@ class OrderService
                 'selling_fob' => $mr_order_bom_other_costing->agent_fob ?? null,
             ]);
         }
+    }
+
+    public function bomGenerate($ordId)
+    {
+        $data['order'] = OrderEntry::getOrderIdWiseOrderInfo($ordId, ['order_id', 'order_code', 'unit_id', 'mr_buyer_b_id', 'mr_style_stl_id', 'order_qty', 'order_delivery_date']);
+        $data['style'] = Style::getStyleIdWiseStyleInfo($data['order']->mr_style_stl_id, ['stl_no', 'stl_img_link']);
+        $data['bom_info'] = $this->ordItemWiseInfo($ordId);
+        return $data;
+    }
+
+    public function ordItemWiseInfo($id)
+    {
+        $getSupplier = supplier_by_id();
+        $getArticle = article_by_id();
+        $getUom = uom_by_id();
+        $getColor = material_color_by_id();
+        $items = item_by_id();
+        $getOrderCosting = OrderBomCostingBooking::getOrderIdWiseOrderBOM($id);
+        $getPiInfo = $this->getPiInfo($id);
+        $getBookInfo = $this->getBookingInfo($id);
+        // dd($getBookInfo);
+        $getConsignInfo = $this->getConsignmentInfo($id);
+        /*$getTracking = collect($getBookInfo['getBooking'])->map(function($p)use($items, $getBookInfo, $getPiInfo){
+            $q = $p;
+            $q->item_name = $items[$q->mr_cat_item_id]->item_name??'';
+            if($q->item_name == 'Zipper' || $q->item_name == 'Hidden Zipper' || $q->item_name == 'Drawcord'){
+                $q->size_details = $getBookInfo['getBookZipper'][$q->id]??[];
+            }else{
+                $q->size_details = $getBookInfo['getBookDetails'][$q->id]??[];
+            }
+            if($q->item_name == 'Shell'){
+                $q->details = collect($q->details)->map(function($b)use($getPiInfo){
+                    dd($b, $getPiInfo);
+                });
+            }
+            // dd($q);
+            return $q;
+        });
+        dd($getTracking);*/
+        $getOrderCosting = collect($getOrderCosting)->map(function ($q) use ($items,$getSupplier,$getUom,$getArticle,$getColor, $getBookInfo, $getPiInfo, $getConsignInfo) {
+            $supplier = [];
+            if ($q->mr_supplier_sup_id != null) {
+                $supplier = (object) [];
+                $supplier->id = $q->mr_supplier_sup_id;
+                $supplier->text = $getSupplier[$q->mr_supplier_sup_id]->sup_name ?? "";
+            }
+            $article = [];
+            if ($q->mr_article_id != null) {
+                $article = (object) [];
+                $article->id = $q->mr_article_id;
+                $article->text = $getArticle[$q->mr_article_id]->art_name ?? "";
+            }
+            $unitOfMeasuremant = [];
+            if ($q->uom != null) {
+                $unitOfMeasuremant = (object) [];
+                $unitOfMeasuremant->id = collect($getUom)
+                    ->where("measurement_name", $q->uom)
+                    ->pluck("id")
+                    ->first();
+                $unitOfMeasuremant->measurement_name = $q->uom;
+            }
+            $color = [];
+            if ($q->clr_id != null) {
+                $color = (object) [];
+                $color->id = $q->clr_id;
+                $color->text = $getColor[$q->clr_id]->clr_name ?? "";
+            }
+            $q->item_name = $items[$q->mr_cat_item_id]->item_name ?? "";
+            $q->supplier = $supplier;
+            $q->article = $article;
+            $q->color = $color;
+            $q->unit_of_measurement = $unitOfMeasuremant;
+            $extraQty = ($q->consumption * $q->extra_percent) / 100;
+            $q->extra_qty = number_format((float)$extraQty, 4, '.', '');
+            $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 4, '.', '');
+            $q->required_qty = number_format((float)$q->unit_consumption * ($q->garments_qty ? $q->garments_qty : 0), 4, '.', '');
+            $q->total = number_format((float)($q->unit_consumption * $q->precost_unit_price), 4, '.', '');
+            $q->total_value = number_format((float)$q->precost_unit_price * $q->required_qty, 4, '.', '');
+            if($q->item_name == 'Zipper' || $q->item_name == 'Hidden Zipper' || $q->item_name == 'Drawcord'){
+                $q->size_details = $getBookInfo['getBookZipper'][$q->id]??[];
+            }else{
+                $q->size_details = $getBookInfo['getBookDetails'][$q->id]??[];
+            }
+            if($q->item_name == 'Shell'){
+                $q->details = collect($q->details)->map(function($b)use($getPiInfo){
+                    dd($b, $getPiInfo);
+                });
+            }
+            $tracking = [];
+            $q->tracking = $getBookInfo;
+            if($q->item_name == 'Zipper' || $q->item_name == 'Hidden Zipper' || $q->item_name == 'Drawcord'){
+                $q->book_info = $q;
+            }
+            return $q;
+        });
+
+        $data["fabrics"] = collect($getOrderCosting)
+            ->where("mcat_id", 1)
+            ->values();
+        $data["trims"] = collect($getOrderCosting)
+            ->whereNotIn("mcat_id", [1])
+            ->values();
+        return $data;
+    }
+
+    public function getBookingInfo($id)
+    {
+        $data["getBooking"] = DB::table("mr_booking as b")
+            ->select('b.id', "b.mr_order_bom_costing_booking_id as bom_id","b.mr_cat_item_id","b.order_id","b.booking_qty", 'b.mr_booking_id')
+            ->where("b.order_id", $id)
+            ->orderBy("b.id", "desc")
+            ->get()
+            ->keyBy("bom_id");
+
+        $bookDetailsId = collect($data["getBooking"])->pluck('id');
+
+        $data["getBookDetails"] = DB::table("mr_booking_details as b")
+            ->select("b.booking_id","b.garment_qty","b.po_id","b.crl_id as clr_id","b.size_id","b.shade_id","b.tex_id","b.unit_consumption", 'b.qty', 'b.country_id', 'b.carton_type_id')
+            ->whereIn("b.booking_id", $bookDetailsId)
+            ->get()
+            ->groupBy('booking_id', true);
+
+        $data["getBookZipper"] = DB::table("mr_booking_size_details as b")
+            ->select("b.booking_id","b.qty as garment_qty","b.po_id","b.clr_id", 'b.tape_id', 'b.size_name',"b.size_length","b.unit_consumption", 'b.booking_qty', 'b.booking_value')
+            ->whereIn("b.booking_id", $bookDetailsId)
+            ->get()
+            ->groupBy('booking_id', true);
+        return $data;
+    }
+
+    public function getPiInfo($id)
+    {
+        $data["getPi"] = DB::table("cm_pi_details as b")
+            ->select('b.id', "b.mr_order_bom_costing_booking_id as bom_id","b.mr_cat_item_id","b.order_id","b.mr_cat_item_id","b.pi_qty","b.booking_id","b.pi_id")
+            ->where("b.order_id", $id)
+            ->orderBy("b.id", "desc")
+            ->get()
+            ->keyBy("bom_id");
+
+        $piDetailsId = collect($data["getPi"])->pluck('id');
+
+        $data["getPiDetails"] = DB::table("cm_pi_size_details as b")
+            ->select("b.cm_pi_details_id","b.garment_qty","b.po_id","b.clr_id","b.size_id","b.shade_id","b.tex_id","b.pi_unit_consumption", 'b.pi_price', 'b.pi_qty', 'b.pi_value', 'b.country_id', 'b.carton_type_id')
+            ->whereIn("b.cm_pi_details_id", $piDetailsId)
+            ->get();
+
+        $data["getPiZipper"] = DB::table("cm_pi_zipper_details as b")
+            ->select("b.cm_pi_details_id","b.qty as garment_qty","b.po_id","b.clr_id", 'b.tape_id', 'b.size_name',"b.size_length","b.pi_unit_consumption", 'b.pi_price', 'b.pi_qty', 'b.pi_value')
+            ->whereIn("b.cm_pi_details_id", $piDetailsId)
+            ->get();
+        return $data;
+    }
+
+    public function getConsignmentInfo($id)
+    {
+        $data["getConsignment"] = DB::table("mbmcomm.import_child_item_details as b")
+            ->select('b.id', "b.cm_pi_details_id as pi_details_id","b.mr_cat_item_id","b.order_id","b.pi_qty","b.cm_pi_master_id as pi_id")
+            ->where("b.order_id", $id)
+            ->orderBy("b.id", "desc")
+            ->get()
+            ->keyBy("pi_details_id");
+
+        $data["getConsiDetails"] = DB::table("mbmcomm.import_child_pi as b")
+            ->select("b.import_child_item_details_id as item_details_id","b.garment_qty","b.clr_id","b.mr_product_size_id as size_id","b.shade_id","b.tex_id", 'b.pi_qty', 'b.pi_value', 'b.country_id')
+            ->where("b.order_id", $id)
+            ->get()
+            ->keyBy("item_details_id");
+
+        return $data;
+    }
+
+    public function getStoreReceiveInfo($id)
+    {
+        $data["getPi"] = DB::table("mbmcomm.import_child_item_details as b")
+            ->select('b.id', "b.cm_pi_details_id as pi_details_id","b.mr_cat_item_id","b.order_id","b.pi_qty","b.cm_pi_master_id as pi_id")
+            ->where("b.order_id", $id)
+            ->orderBy("b.id", "desc")
+            ->get()
+            ->keyBy("pi_details_id");
+
+        $data["getPiDetails"] = DB::table("mbmcomm.import_child_pi as b")
+            ->select("b.import_child_item_details_id as item_details_id","b.garment_qty","b.clr_id","b.mr_product_size_id as size_id","b.shade_id","b.tex_id", 'b.pi_qty', 'b.pi_value', 'b.country_id')
+            ->where("b.order_id", $id)
+            ->get()
+            ->keyBy("cm_pi_details_id");
+
+        return $data;
     }
 }

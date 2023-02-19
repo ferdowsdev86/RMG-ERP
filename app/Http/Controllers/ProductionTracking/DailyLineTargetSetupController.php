@@ -4,16 +4,21 @@ namespace App\Http\Controllers\ProductionTracking;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductionTracking\DailyLineTargetSetupRequest;
+use App\Http\Requests\ProductionTracking\DailyProductionRequest;
 use App\Models\Hr\Floor;
 use App\Models\Hr\Line;
 use App\Models\Hr\Unit;
+use App\Models\Inventory\MrOrderEntry;
 use App\Models\Merch\MaterialColor;
+use App\Models\Merch\Operation;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\PoSizeQty;
 use App\Models\Merch\ProductSize;
 use App\Models\Merch\PurchaseOrder;
 use App\Models\Merch\Style;
 use App\Models\ProductionTracking\Sewing\DailyLineTarget;
+use App\Models\ProductionTracking\Sewing\DailyLineTargetDetails;
+use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Services\Common\CommonService;
 use App\Services\ProductionTracking\DailyLineTargetSetupService;
 use Illuminate\Contracts\Foundation\Application;
@@ -22,6 +27,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 
 class DailyLineTargetSetupController extends Controller
 {
@@ -41,12 +47,12 @@ class DailyLineTargetSetupController extends Controller
     public function index()
     {
         try {
-
             $data = [
-                'hr_units'  => Unit::query()->select('hr_unit_id', 'hr_unit_short_name')->orderBy('hr_unit_id', 'desc')->get(),
+                'hr_units' => Unit::query()->whereIn('hr_unit_id', explode(",", auth()->user()->unit_permissions))->select('hr_unit_id', 'hr_unit_short_name')->orderBy('hr_unit_id', 'desc')->get(),
                 'mr_styles' => Style::query()->select('stl_id', 'stl_no')->orderBy('stl_id', 'desc')->get(),
                 'material_colors' => MaterialColor::query()->select('clr_id', 'clr_name')->orderBy('clr_id', 'desc')->get(),
-                'product_sizes'   => ProductSize::query()->select('id', 'mr_product_pallete_name')->orderBy('id', 'desc')->get(),
+                'product_sizes' => ProductSize::query()->select('id', 'mr_product_pallete_name')->orderBy('id', 'desc')->get(),
+                'operation_types' => Operation::query()->select('opr_id', 'opr_name')->get(),
                 'daily_line_targets' => [],
                 'attributes' => [
                     'current_date' => now()->format('Y-m-d')
@@ -55,7 +61,7 @@ class DailyLineTargetSetupController extends Controller
 
             return view('production_tracking.daily-line-target-setup.index', compact('data'));
 
-        }catch (\Exception $exception){
+        } catch (\Exception $exception) {
 
             toastr()->error($exception->getMessage());
             return redirect()->back();
@@ -68,7 +74,7 @@ class DailyLineTargetSetupController extends Controller
 
             return $this->services->getListData();
 
-        }catch (\Exception $exception){
+        } catch (\Exception $exception) {
 
             return response($exception->getMessage());
         }
@@ -82,12 +88,12 @@ class DailyLineTargetSetupController extends Controller
     {
         try {
 
-                return Floor::query()
-                    ->where('hr_floor_unit_id', $request->unit_id)
-                    ->select('hr_floor_id', 'hr_floor_name')
-                    ->get();
+            return Floor::query()
+                ->where('hr_floor_unit_id', $request->unit_id)
+                ->select('hr_floor_id', 'hr_floor_name')
+                ->get();
 
-        }catch (\Exception $exception){
+        } catch (\Exception $exception) {
 
             return response($exception->getMessage());
         }
@@ -106,48 +112,56 @@ class DailyLineTargetSetupController extends Controller
                 ->select('hr_line_id', 'hr_line_name')
                 ->get();
 
-        }catch (\Exception $exception){
+        } catch (\Exception $exception) {
 
             return response($exception->getMessage());
         }
 
     }
 
-    /**
-     * @param Request $request
-     * @return Application|ResponseFactory|Builder|Collection|Response
-     */
-    public function styleOrders(Request $request)
+
+    public function styleOrdersColors(Request $request)
     {
         try {
+            $po = PurchaseOrder::query()
+                ->where('mr_order_entry_order_id', $request->order_id)
+                ->select('clr_id', 'po_qty')
+                ->first();
+            $colors = [];
+            if ($po) {
+                $colors = MaterialColor::query()
+                    ->where('clr_id', $po->clr_id)
+                    ->select('clr_id', 'clr_name')
+                    ->get();
+            }
 
-            return OrderEntry::query()
-                ->where('mr_style_stl_id', $request->style_id)
-                ->select('order_id', 'order_code')
-                ->orderBy('order_id', 'desc')
-                ->get();
+            return [
+                'colors' => $colors ?? [],
+            ];
 
-        }catch (\Exception $exception){
+        } catch (\Exception $exception) {
 
             return response($exception->getMessage());
         }
     }
 
-    /**
-     * @param Request $request
-     * @return Application|ResponseFactory|Builder|Collection|Response
-     */
+
     public function orderPo(Request $request)
     {
+        $orders = MrOrderEntry::query()->where('mr_style_stl_id', $request->stl_id);
         try {
-
-            return PurchaseOrder::query()
-                ->where('mr_order_entry_order_id', $request->order_id)
+            $po = PurchaseOrder::query()
+                ->whereIn('mr_order_entry_order_id', $orders->get()->pluck('order_id'))
                 ->select('po_id', 'po_no')
                 ->orderBy('po_id', 'desc')
                 ->get();
 
-        }catch (\Exception $exception){
+            return [
+                'po' => $po,
+                'orders' => $orders->select('order_id', 'order_code')->get()
+            ];
+
+        } catch (\Exception $exception) {
 
             return response($exception->getMessage());
         }
@@ -160,10 +174,9 @@ class DailyLineTargetSetupController extends Controller
     public function poColors(Request $request)
     {
         try {
-
             $po = PurchaseOrder::query()
                 ->where('po_id', $request->po_id)
-                ->select('clr_id')
+                ->select('clr_id', 'po_qty')
                 ->first();
 
             $colors = MaterialColor::query()
@@ -171,21 +184,68 @@ class DailyLineTargetSetupController extends Controller
                 ->select('clr_id', 'clr_name')
                 ->get();
 
-            $po_size_qty_sizes = PoSizeQty::query()
-                ->where('po_id', $request->po_id)
-                ->pluck('mr_product_size_id');
-
-            $product_size = ProductSize::query()
-                ->whereIn('id', $po_size_qty_sizes)
-                ->select('id', 'mr_product_pallete_name')
-                ->get();
 
             return [
                 'colors' => $colors,
-                'product_size' => $product_size
             ];
 
-        }catch (\Exception $exception){
+        } catch (\Exception $exception) {
+
+            return response($exception->getMessage());
+        }
+    }
+
+    public function ordersColors(Request $request)
+    {
+        try {
+            $po = PurchaseOrder::query()
+                ->where('mr_order_entry_order_id', $request->order_id)
+                ->select('clr_id', 'po_qty')
+                ->first();
+
+            $colors = MaterialColor::query()
+                ->where('clr_id', $po->clr_id)
+                ->select('clr_id', 'clr_name')
+                ->get();
+
+
+            return [
+                'colors' => $colors,
+            ];
+
+        } catch (\Exception $exception) {
+
+            return response($exception->getMessage());
+        }
+    }
+
+    public function getPoQtyColorWise(Request $request)
+    {
+        try {
+            $po = PurchaseOrder::query()
+                ->where('po_id', $request->po_id)
+                ->where('clr_id', $request->clr_id)
+                ->select('clr_id', 'po_qty')
+                ->first();
+
+            $operation = Operation::query()->where('opr_id', $request->mr_operation_type_id)->first();
+            $totalProdQty = DailyProduction::where([
+                'hr_unit_id' => $request->unit_id,
+                'stl_id' => $request->stl_id,
+                'order_id' => $request->order_id,
+                'po_id' => $request->po_id,
+                'clr_id' => $request->clr_id,
+                'mr_operation_type_id' => $request->mr_operation_type_id,
+                'status' => $request->status,
+                'washing_status' => $operation->opr_name == 'Wash' ? $request->washing_status : null,
+            ])->sum('prod_qty') ?? 0;
+
+            return [
+                'clr_qty' => $po ? (int)$po->po_qty : 0,
+                'totalProdQty' => (int)$totalProdQty,
+            ];
+
+        } catch (\Exception $exception) {
 
             return response($exception->getMessage());
         }
@@ -210,7 +270,18 @@ class DailyLineTargetSetupController extends Controller
 
             return $this->services->store($request);
 
-        }catch (\Exception $exception){
+        } catch (\Exception $exception) {
+
+            return response($exception->getMessage());
+        }
+    }
+
+    public function storeStyle(DailyProductionRequest $request)
+    {
+        try {
+            return $this->services->storeStyleInfo($request);
+
+        } catch (\Exception $exception) {
 
             return response($exception->getMessage());
         }
@@ -226,7 +297,7 @@ class DailyLineTargetSetupController extends Controller
 
             return $this->services->dailyLineTargetDependencyData($id);
 
-        }catch (\Exception $exception){
+        } catch (\Exception $exception) {
 
             return response($exception->getMessage());
         }
@@ -251,7 +322,7 @@ class DailyLineTargetSetupController extends Controller
 
             return $this->services->update($request, $id);
 
-        }catch (\Exception $exception){
+        } catch (\Exception $exception) {
 
             return response($exception->getMessage());
         }
@@ -266,20 +337,21 @@ class DailyLineTargetSetupController extends Controller
         try {
 
             $dailyLinetarget = DailyLineTarget::query()->find($id);
-            if ($dailyLinetarget){
+            if ($dailyLinetarget) {
+                $dailyLinetarget->dailyProductions()->delete();
                 $dailyLinetarget->delete();
                 return \response()->json([
                     'success' => true,
                     'message' => 'Daily Line target setup delete successful.'
                 ]);
-            }else{
+            } else {
                 return \response()->json([
                     'success' => true,
                     'message' => 'Daily Line target not found.'
                 ]);
             }
 
-        }catch (\Exception $exception){
+        } catch (\Exception $exception) {
             return \response([
                 'success' => false,
                 'message' => $exception->getMessage()
@@ -287,31 +359,4 @@ class DailyLineTargetSetupController extends Controller
         }
     }
 
-    public function achievement(Request $request, $id)
-    {
-        try {
-
-            return $this->services->updateAchievement($request, $id);
-
-        }catch (\Exception $exception){
-            return \response([
-                'success' => false,
-                'message' => $exception->getMessage()
-            ]);
-        }
-    }
-
-    public function getAchieveHistory($id)
-    {
-        try {
-
-            return $this->services->dailyLineTargetHistory($id);
-
-        }catch (\Exception $exception){
-            return \response([
-                'success' => false,
-                'message' => $exception->getMessage()
-            ]);
-        }
-    }
 }

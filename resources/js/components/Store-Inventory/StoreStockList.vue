@@ -133,7 +133,7 @@
 
                                                     </template> -->
                                         <template v-slot:item.qty="{ item }">
-                                            <a class="btn btn-xs btn-link" @click="itemListViewMethod(item, tableData.indexOf(item))">{{item.qty}}</a>
+                                            <a class="btn btn-xs btn-link" @click="itemListViewMethod(item, tableData.indexOf(item))">{{item.qty}}</a>  <small v-if="item.item_type === '1'">(Total Roll: {{ item.total_roll }})</small>
                                         </template>
                                         <template v-slot:item.actions="{ item }">
                                             <a type="button" class="btn btn-xs btn-primary text-white article-update" @click="View(item, tableData.indexOf(item))"><i class="ace-icon fa fa-eye bigger-120"></i></a>

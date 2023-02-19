@@ -57,6 +57,17 @@
                                         </div>
                                     </div>
                                 </div>
+                                <!-- <div class="col-md-3 pt-4">
+                                    <div class="form-group has-float-label has-required select-search-group capitalize">
+                                        <v-select
+                                            v-model="search_params.exfactory_type"
+                                            :options="exfactory_type"
+                                            label="value"
+                                            placeholder="Choose type...">
+                                        </v-select>
+                                        <label for="report_type">Ex-factory Type </label>
+                                    </div>
+                                </div> -->
                                 <div class="col-md-12 pt-4">
                                     <div class="form-group has-required has-float-label select-search-group">
                                         <v-select
@@ -66,6 +77,7 @@
                                             label="b_name"
                                             :reduce="(buyer) => buyer.b_id"
                                             placeholder="Choose Buyer..."
+                                            @input="buyerFilter()"
                                         ></v-select>
                                         <label for="buyer">Buyer</label>
                                     </div>
@@ -183,6 +195,22 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="col-md-6" v-if="createdList.length!=0">
+                                    <div class="mr-3">
+                                            <div class="form-group has-float-label select-search-group capitalize">
+                                                <v-select
+                                                    v-model="search_params.created_id"
+                                                    multiple
+                                                    :options="createdList"
+                                                    label="name"
+                                                    :reduce="(creater) => creater.id"
+                                                    placeholder="Choose Creater..." >
+                                                </v-select>
+                                                <label for="report_type">Creater List </label>
+                                            </div>
+
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -197,7 +225,7 @@
                                         <v-select
                                             v-model="search_params.brand"
                                             multiple
-                                            :options="attributes.brands"
+                                            :options="brandsList"
                                             label="br_name"
                                             :reduce="(brand) => brand.br_id"
                                             placeholder="Choose Brand..."
@@ -212,7 +240,7 @@
                                         <v-select
                                             v-model="search_params.style"
                                             multiple
-                                            :options="attributes.styles"
+                                            :options="stylesList"
                                             label="full_name"
                                             :reduce="(style) => style.stl_id"
                                             placeholder="Choose Style..."
@@ -226,7 +254,7 @@
                                     <div class="form-group has-float-label select-search-group">
                                         <v-select
                                             v-model="search_params.order" multiple
-                                            :options="attributes.orders"
+                                            :options="ordersList"
                                             label="order_code"
                                             :reduce="(order) => order.order_id"
                                             placeholder="Choose Order..."
@@ -240,7 +268,7 @@
                                     <div class="form-group has-float-label select-search-group">
                                         <v-select
                                             v-model="search_params.po_no" multiple
-                                            :options="attributes.po_list"
+                                            :options="poList"
                                             label="po_no"
                                             :reduce="(po) => po.po_id"
                                             placeholder="Choose PO..."
@@ -527,6 +555,10 @@ export default {
                 {'key':5,'value':'D8 with pack and hold'},
                 {'key':6,'value':'Carton Info Not OK'},
             ],
+            exfactory_type: [
+                {'key':1,'value':'PO'},
+                {'key':2,'value':'Order'},
+            ],
             tableData:[],
             showAttributes: {
                 unit: { show: false },
@@ -545,7 +577,9 @@ export default {
                 from_date: "",
                 to_date: "",
                 report_type: 2,
-                reason: ''
+                exfactory_type: 'PO',
+                reason: '',
+                created_id:[],
             },
             po_id:[],
             crtn_qty:[],
@@ -561,9 +595,21 @@ export default {
                 { key: "Not Sent To Commercial", value: 2 },
                 { key: "Already Sent To Commercial", value: 1 },
             ],
+            createdList:[],
+            brandsList:[],
+            stylesList:[],
+            ordersList:[],
+            poList:[],
         };
     },
     props: ['attributes'],
+    created() {
+           
+            this.brandsList = this.attributes.brands;
+            this.stylesList = this.attributes.styles;
+            this.ordersList = this.attributes.orders;
+            this.poList = this.attributes.po_list;
+        },
     computed: {
         tableDataList()
         {
@@ -768,6 +814,16 @@ export default {
 
         },
 
+        buyerFilter(){
+            axios.post("/merch/transfer-shipment-schedule/buyer-fliter", this.search_params).then((response) => {
+            this.brandsList = response.data.brands;
+            this.stylesList = response.data.styles;
+            this.ordersList = response.data.orders;
+            this.poList = response.data.po_list;
+            this.createdList = response.data.created_list;
+                });
+        },
+
         sendToCommercial(){
             let flag = 0;
             if(this.search_params.report_type === 1 && this.search_params.reason === null){
@@ -791,6 +847,7 @@ export default {
                             style: [],
                             order: [],
                             po_no: [],
+                            created_id:[],
                         };
                         this.searchOrder = "",
                         this.searchStyle = "",

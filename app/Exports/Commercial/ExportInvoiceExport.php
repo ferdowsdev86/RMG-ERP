@@ -10,6 +10,8 @@ use  Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,WithEvents
 {
     use Exportable;
@@ -31,7 +33,6 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
     // }
 
     public function registerEvents(): array
-
     {
 
         return [
@@ -82,5 +83,6 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
         ];
 
     }
+
 
 }

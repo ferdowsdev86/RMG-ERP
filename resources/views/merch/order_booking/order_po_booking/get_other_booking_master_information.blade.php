@@ -8,7 +8,14 @@
                     <td><b>To:</b></td>
                     <td>{{ $bookingMaster[0]->sup_name??'' }}</td>
                     <td><b>Booking Date:</b></td>
-                    <td>{{ date('d-M-y') }}</td>
+                    @php
+                        $bookingDate = $bookingMaster[0]->created_at != ''?$bookingMaster[0]->created_at:'';
+                    @endphp
+                    <td>
+                        @if($bookingDate != '')
+                        {{ date('d-M-y', strtotime($bookingDate)) }}
+                        @endif
+                    </td>
                 </tr>
                 <tr>
                     <td><b>Attn:</b></td>
@@ -50,7 +57,14 @@
                 <td><b>To:</b></td>
                 <td>{{ $bookingMaster[0]->sup_name??'' }}</td>
                 <td><b>Booking Date:</b></td>
-                <td>{{ date('d-M-y') }}</td>
+                @php
+                    $bookingDate = $bookingMaster[0]->created_at != ''?$bookingMaster[0]->created_at:'';
+                @endphp
+                <td>
+                    @if($bookingDate != '')
+                    {{ date('d-M-y', strtotime($bookingDate)) }}
+                    @endif
+                </td>
             </tr>
             <tr>
                 <td><b>Attn:</b></td>

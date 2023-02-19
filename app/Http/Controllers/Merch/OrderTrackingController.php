@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers\Merch;
 
-use DB;
-use Illuminate\Http\Request;
-use App\Models\Merch\MrBooking;
 use App\Http\Controllers\Controller;
+use App\Models\Merch\MrBooking;
 use App\Models\Merch\MrBookingDetail;
 use App\Models\Merch\MrBookingMaster;
 use App\Models\Merch\MrSupplierShade;
-use App\Services\Merch\BookingPiService;
+use App\Models\Merch\OrderEntry;
+use App\Notifications\Merch\NotifyWithEmail;
 use App\Repository\Merch\BookingPiRepository;
+use App\Services\Merch\BookingPiService;
+use App\User;
+use DB;
+use Illuminate\Http\Request;
 
 class OrderTrackingController extends Controller
 {
@@ -37,7 +40,7 @@ class OrderTrackingController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
         $unit = unit_by_id();
         unset($unit[4], $unit[5]);
@@ -50,8 +53,20 @@ class OrderTrackingController extends Controller
         $data['supplier_items'] = collect($supItems)->groupBy('mr_supplier_sup_id', true)->map(function ($q) {
             return $q->pluck('mcat_id');
         });
+        $order_info = '';
         $data['date'] = date('Y-m-d');
-
+        if(isset($request->order_id)){
+            $order_info = OrderEntry::getOrderIdWiseOrderInfo($request->order_id, ['order_id', 'order_code', 'unit_id', 'mr_buyer_b_id']);
+            $order_info->fabric_sup = DB::table('mr_order_bom_costing_booking')
+                ->select('mr_supplier_sup_id')
+                ->where('order_id', $request->order_id)
+                ->where('booking_status', 0)
+                ->orderBy('sl', 'asc')
+                ->orderBy('id', 'asc')
+                ->pluck('mr_supplier_sup_id')
+                ->first();
+        }
+        $data['order_info'] = $order_info;
         return view('merch.order_tracking.create', compact('data'));
     }
 
@@ -94,6 +109,7 @@ class OrderTrackingController extends Controller
                     'total_booking_qty' => $total_booking_qty,
                     'total_booking_value' => $total_booking_value,
                     'zipper_uom' => $request->zipper_uom ? $request->zipper_uom : '',
+                    'tracking_status' => 1,
                     'created_by' => auth()->user()->id,
                     'created_at' => date('Y-m-d H:i:s')
                 ]);
@@ -304,6 +320,7 @@ class OrderTrackingController extends Controller
             }
             $result['type'] = 'success';
             $result['url'] = url('merch/order_sample_tracking');
+            $result['value'] = $bookingID;
             $result['message'] = "Booking create successfully!";
             DB::commit();
             return response()->json($result);
@@ -1001,7 +1018,7 @@ class OrderTrackingController extends Controller
                             $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');
                             $totalBookingConsumption =  collect($bd_data->orderPo)->sum('booking_consumption') ?? 0;
                             $bd_data->total_book_max_req_qty =  collect($bd_data->orderPo)->sum('booking_max_qty');
-
+                            $count_po_size = collect($bd_data->orderPo)->count();
                             if ($bd->depends_on == 2) {
                                 $total_book_req_qty =  collect($bd_data)['poSize']->sum('booking_qty') ?? 0;
                                 $bd_data->total_book_unit_price = collect($bd_data)['poSize']->avg('booking_unit_price') ?? 0;
@@ -1012,8 +1029,9 @@ class OrderTrackingController extends Controller
                                 $totalVariPrice = collect($bd_data)['poSize']->sum('variation_unit_price') ?? 0; //sum
                                 $totalBookingTotalP = collect($bd_data)['poSize']->sum('total_booking_price') ?? 0; //sum
                                 $bd_data->total_book_max_req_qty = collect($bd_data)['poSize']->sum('booking_max_qty') ?? 0;
+                                $count_po_size = collect($bd_data->poSize)->count();
                             }
-                            $bd_data->total_book_consum =  $totalBookingConsumption > 0 ? number_format((float)($totalBookingConsumption / collect($bd_data->orderPo)->count()), 4, '.', '') : 0.0000;
+                            $bd_data->total_book_consum =  $totalBookingConsumption > 0 ? number_format((float)($totalBookingConsumption / $count_po_size), 4, '.', '') : 0.0000;
                             $bd_data->total_price_varia =  $totalVariPrice > 0 ? number_format((float)($totalVariPrice / collect($bd_data->orderPo)->count()), 4, '.', '') : 0.0000;
                             $bd_data->total_book_price =  $totalBookingTotalP > 0 ? number_format((float)($totalBookingTotalP / collect($bd_data->orderPo)->count()), 4, '.', '') : 0.0000;
 
@@ -1201,6 +1219,7 @@ class OrderTrackingController extends Controller
         $data['type'] = 'success';
         try {
             $getItems = $this->bookingPiService->filteredOrderItemsList($request);
+            // dd($getItems);
             // $getItems = $this->bookingPiService->filteredOrderList($request);
             $getItems = collect($getItems)->where('precost_req_qty', '>', 0);
             $data['getItems'] = collect($getItems)->sortBy('mr_material_category_mcat_id');
@@ -2234,6 +2253,7 @@ class OrderTrackingController extends Controller
                     'mr_team_id' => null,
                     'remarks' => $request->remarks,
                     'total_booking_qty' => $total_booking_qty,
+                    'tracking_status' => 1,
                     'created_by' => auth()->user()->id,
                 ]);
 
@@ -2317,6 +2337,7 @@ class OrderTrackingController extends Controller
                     'mr_team_id' => null,
                     'remarks' => $request->remarks,
                     'total_booking_qty' => $total_booking_qty,
+                    'tracking_status' => 1,
                     'updated_by' => auth()->user()->id,
                 ]);
             }
@@ -2428,7 +2449,7 @@ class OrderTrackingController extends Controller
                             $bookingRefId = $bookingdetail['booking_ref_id'];
                             DB::table('mr_booking_masters')
                                 ->where('mr_booking_id', $bookingdetail['booking_ref_id'])
-                                ->update(['booking_ref_id' => $bookingID]);
+                                ->update(['booking_ref_id' => $bookingID, 'tracking_status' => 1]);
 
                             $refDate = DB::table('mr_booking_masters')
                                 ->select('ref_date')
@@ -2518,10 +2539,12 @@ class OrderTrackingController extends Controller
                     'total_booking_value' => $total_booking_value,
                     'created_by' => auth()->user()->id,
                     'ref_date' => $refDate,
+                    'tracking_status' => 1,
                     'booking_ref_id' => $bookingRefId,
                 ]);
             $result['type'] = 'success';
             $result['url'] = url('merch/order_sample_tracking');
+            $result['value'] = $bookingID;
             $result['message'] = "Booking create successfully!";
             DB::commit();
             return response()->json($result);
@@ -2558,6 +2581,7 @@ class OrderTrackingController extends Controller
                     'remarks' => $request->booking_master['remarks'],
                     'total_booking_qty' => $total_booking_qty,
                     'total_booking_value' => $total_booking_value,
+                    'tracking_status' => 1,
                     'updated_by' => auth()->user()->id,
                 ]);
             }
@@ -2730,6 +2754,7 @@ class OrderTrackingController extends Controller
                     'total_booking_qty' => $total_booking_qty,
                     'total_booking_value' => $total_booking_value,
                     'zipper_uom' => $request->zipper_uom ? $request->zipper_uom : '',
+                    'tracking_status' => 1,
                     'updated_by' => auth()->user()->id,
                 ]);
             }
@@ -3363,9 +3388,9 @@ class OrderTrackingController extends Controller
         // dd($details->orderDetails, $sample, $sample_size_qty);
         $data['poSize'] = $poSize;
         $data['sample_id'] = $details->sample_id ?? null;
+
         return response()->json($data);
     }
-
 
     public function getSampleWiseSizeDataForZipper(Request $request)
     {
@@ -3505,5 +3530,46 @@ class OrderTrackingController extends Controller
             return $q;
         });
         return response()->json($details);
+    }
+
+    public function sendComm(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $no = $request->tracking_no;
+            $getTracking = DB::table('mr_booking_masters')
+                ->select('mr_buyer_b_id', 'delivery_date')
+                ->where('mr_booking_id', $no)
+                ->first();
+            if($getTracking == ''){
+                $data['message'] = 'No booking found, Please contact ICT department!';
+                return response()->json($data);
+            }
+            $buyer = buyer_by_id();
+            $buyer_name = $buyer[$getTracking->mr_buyer_b_id]->b_name;
+            $data['subject'] = $buyer_name.' New tracking has been created for the FOC';
+            $data['body'] = 'This is informing you that a new tracking has been created for the FOC for the buyer <b>'.$buyer_name.'</b> and tracking no '.$no.', sent by '.auth()->user()->name.'.';
+
+            $data['btn_link'] = url("commercial/import/foc?category=new&booking_id=$no");
+            
+            $users = User::permission('Tracking Notification')->get();
+            if(!$users->isEmpty())
+            {
+                foreach ($users as $user) {
+                    $user->notify((new NotifyWithEmail($data))->delay(now()->addSeconds(2)));
+                }
+            }
+
+            // tracking update
+            DB::table('mr_booking_masters')
+            ->where('mr_booking_id', $no)
+            ->update(['sent_status' => 1, 'sent_by' => auth()->user()->id]);
+
+            $data['type'] = 'success';
+            $data['message'] = 'Tracking Has Been Sent To Commercial Successfully';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 }

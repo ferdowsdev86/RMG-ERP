@@ -14,10 +14,10 @@ class PurchaseOrder extends Model
     protected $table= 'mr_purchase_order';
     protected $primaryKey = 'po_id';
     protected $fillable = ['mr_order_entry_order_id', 'po_no', 'po_qty', 'po_ex_fty', 'po_delivery_country', 'country_fob',
-     'remarks', 'port_id', 'clr_id', 'status', 'country_address', 'others', 'created_by','sent_commercial','sent_date','sent_by','carton_qty','carton_size','export_qty','export_status', 'season_code', 'selling_fob', 'vendor_code', 'ship_mode', 'inco_term','comments', 'request_status', 'po_status', 'rfid_requirement'];
+     'remarks', 'port_id', 'clr_id', 'status', 'country_address', 'others', 'created_by','sent_commercial','sent_date','sent_by','carton_qty','carton_size','export_qty','export_status', 'season_code', 'selling_fob', 'vendor_code', 'ship_mode', 'inco_term','comments', 'request_status', 'po_status', 'rfid_requirement', 'buyer_contract'];
     public $timestamps= false;
 
-    protected static $logAttributes = ['mr_order_entry_order_id', 'po_no', 'po_qty', 'po_ex_fty', 'po_delivery_country', 'country_fob', 'country_address', 'others', 'remarks', 'season_code', 'selling_fob', 'vendor_code', 'ship_mode', 'inco_term', 'comments', 'request_status', 'po_status', 'rfid_requirement'];
+    protected static $logAttributes = ['mr_order_entry_order_id', 'po_no', 'po_qty', 'po_ex_fty', 'po_delivery_country', 'country_fob', 'country_address', 'others', 'remarks', 'season_code', 'selling_fob', 'vendor_code', 'ship_mode', 'inco_term', 'comments', 'request_status', 'po_status', 'rfid_requirement', 'buyer_contract'];
 
     protected static $logName = 'po';
     protected static $logOnlyDirty = true;
@@ -25,6 +25,10 @@ class PurchaseOrder extends Model
     public function order()
     {
         return $this->belongsTo(OrderEntry::class,'mr_order_entry_order_id','order_id');
+    }
+    public function materialColor()
+    {
+        return $this->belongsTo(MaterialColor::class,'clr_id','clr_id');
     }
     public function files(){
         return $this->hasMany(PoFile::class, 'po_id', 'po_id');

@@ -51,6 +51,7 @@ class ExportMaster extends Model
     ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
     ->leftJoin('mbmcomm.cm_warehouse_address as wa', 'a.warehouse_address_id', '=', 'wa.id')
     ->leftJoin('mbmcomm.cm_shipping_documents as sd', 'a.cm_shipping_documents_id', '=', 'sd.id')
+    ->leftJoin('mbmcomm.cm_export_delivery_address as ed', 'a.delivery_address_id', '=', 'ed.id')
     ->select(
         'a.id',
         'a.staffing_date',
@@ -60,7 +61,7 @@ class ExportMaster extends Model
         'lbb.branch_name as lc_bank_branch_name', 'lbb.address as lc_bank_branch_address',
         'a.shipping_bill_no',
         'a.port_of_loading',
-        'a.delivery_address',
+        'ed.delivery_address',
         DB::raw('DATE_FORMAT(a.shipping_bill_date,"%d-%m-%Y") as shipping_bill_date'),
         'a.item',
         'a.fabric_description',
@@ -95,7 +96,7 @@ class ExportMaster extends Model
         'ssm.shipping_mode_name', 'dc.dc_code','wa.warehouse_address','a.warehouse_address_id','a.feeder_vessel','a.mother_vessel','a.feeder_mode','a.etd_hub_date','a.ship_mode','a.mother_voyage_no','a.feeder_voyage_no','a.eta_feeder','a.etd_feeder','a.eta_destination_date',
         DB::raw('DATE_FORMAT(a.vessel_sail,"%d-%m-%Y") as vessel_sail'),'a.size_group_status','a.country_id',
         'b.ud_no',DB::raw('DATE_FORMAT(b.ud_date,"%d-%m-%Y") as ud_date'),'sd.documents_address','a.inspection_charge','a.total_discount_amount','a.invoice_value',
-        'a.bl_no', DB::raw('DATE_FORMAT(a.bl_date,"%d-%m-%Y") as bl_date'),
+        'a.bl_no', DB::raw('DATE_FORMAT(a.bl_date,"%d-%m-%Y") as bl_date'),'a.elc_no',DB::raw('DATE_FORMAT(a.elc_date,"%d-%m-%Y") as elc_date')
     )
     ->where('a.id', $id)
     ->first();

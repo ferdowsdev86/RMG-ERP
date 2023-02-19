@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Models\ProductionTracking\Sewing;
+
+use App\Models\Hr\Unit;
+use App\Models\Merch\MaterialColor;
+use App\Models\Merch\Operation;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\PurchaseOrder;
+use App\Models\Merch\Style;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class DailyProduction extends Model
+{
+	protected $table = 'daily_productions';
+	protected $primaryKey = 'id';
+
+    protected $fillable = [
+        'pt_daily_line_target_id',
+        'hr_unit_id',
+        'stl_id',
+        'order_id',
+        'po_id',
+        'clr_id',
+        'clr_qty',
+        'prod_qty',
+        'mr_operation_type_id',
+        'status',
+        'washing_status',
+        'created_by'
+    ];
+
+    protected $dates = [
+        'created_at', 'updated_at'
+    ];
+
+    public function getStlIdAttribute($value)
+    {
+        return (int)($value);
+    }
+    public function getOrderIdAttribute($value)
+    {
+        return (int)($value);
+    }
+    public function getPoIdAttribute($value)
+    {
+        return (int)($value);
+    }
+    public function getClrIdAttribute($value)
+    {
+        return (int)($value);
+    }
+
+    public function dailyLineTarget(): BelongsTo
+    {
+        return $this->belongsTo(DailyLineTarget::class, 'pt_daily_line_target_id', 'id');
+    }
+
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class, 'hr_unit_id', 'hr_unit_id');
+    }
+
+    public function style(): BelongsTo
+    {
+        return $this->belongsTo(Style::class, 'stl_id', 'stl_id');
+    }
+
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(OrderEntry::class, 'order_id', 'order_id');
+    }
+
+    public function purchaseOrder(): BelongsTo
+    {
+        return $this->belongsTo(PurchaseOrder::class, 'po_id', 'po_id');
+    }
+
+    public function materialColor(): BelongsTo
+    {
+        return $this->belongsTo(MaterialColor::class, 'clr_id', 'clr_id');
+    }
+    public function operationType(): BelongsTo
+    {
+        return $this->belongsTo(Operation::class, 'mr_operation_type_id', 'opr_id');
+    }
+}

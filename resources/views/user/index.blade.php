@@ -765,7 +765,7 @@
                       </div>
                       @endif
 
-                      @if($user->can(['Budget and Forcasting']))
+                      @if($user->can(['Budget and Forcasting','Import Monitoring Report']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -787,6 +787,20 @@
                                               </div>
                                               <div class="feature-icon-small">
                                                   <h5>Budget & Forcasting Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+                                        @if($user->can('Import Monitoring Report'))
+                                        <div class="col-sm-25 ml-3 mr-3 pr-0">
+                                          <a href="{{ url('commercial/reports/builder?report_type=import_monitoring') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-info d-block mauto">
+                                                <i class="las la-file-alt"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Import Monitoring Report</h5>
                                               </div>
                                             </div>
                                           </a>

@@ -1,0 +1,177 @@
+<?php
+
+namespace App\Services\ProductionTracking;
+
+use App\Models\Hr\Floor;
+use App\Models\Hr\Line;
+use App\Models\Merch\MaterialColor;
+use App\Models\Merch\Operation;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\PoSizeQty;
+use App\Models\Merch\ProductSize;
+use App\Models\Merch\PurchaseOrder;
+use App\Models\ProductionTracking\Sewing\DailyLineAchivementHistory;
+use App\Models\ProductionTracking\Sewing\DailyLineTarget;
+use App\Models\ProductionTracking\Sewing\DailyLineTargetDetails;
+use App\Models\ProductionTracking\Sewing\DailyProduction;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+
+class DailyProductionListService extends BaseService
+{
+    public $dailyProduction;
+
+    public function __construct(DailyProduction $dailyProduction)
+    {
+        $this->dailyProduction = $dailyProduction;
+    }
+
+    private function parentQuery(): Builder
+    {
+        $filter = json_decode(request()->filter);
+        $query = DailyProduction::query()->whereIn('hr_unit_id', explode(",", auth()->user()->unit_permissions))->with([
+            'unit:hr_unit_id,hr_unit_short_name',
+            'dailyLineTarget.floor:hr_floor_id,hr_floor_name',
+            'dailyLineTarget.line:hr_line_id,hr_line_name', 'operationType:opr_id,opr_name',
+            'style:stl_id,stl_no', 'order:order_id,order_code', 'purchaseOrder:po_id,po_no,po_qty', 'materialColor:clr_id,clr_name'
+        ]);
+
+        if (request()->filled('search') && request()->get('search') != "" || !empty(array_filter((array)$filter))) {
+            $searchKey = request()->get('search');
+            $conditionType = request()->filled('search') ? 'orWhereHas' : 'whereHas';
+            $query = $query->whereHas('unit', function (Builder $unit_builder) use ($searchKey, $filter) {
+                if (request()->filled('search')) $unit_builder->where('hr_unit_short_name', 'LIKE', "%{$searchKey}%");
+                if ($filter->unit_name != "") $unit_builder->where('hr_unit_short_name', 'LIKE', "%{$filter->unit_name}%");
+            })->{$conditionType}('dailyLineTarget.floor', function (Builder $builder) use ($searchKey, $filter) {
+                if (request()->filled('search')) $builder->where('hr_floor_name', 'LIKE', "%{$searchKey}%");
+                if ($filter->floor != "") $builder->where('hr_floor_name', 'LIKE', "%{$filter->floor}%");
+            })->{$conditionType}('dailyLineTarget.line', function (Builder $builder) use ($searchKey, $filter) {
+                if (request()->filled('search')) $builder->where('hr_line_name', 'LIKE', "%{$searchKey}%");
+                if ($filter->lines != "") $builder->where('hr_line_name', 'LIKE', "%{$filter->lines}%");
+            })->{$conditionType}('style', function (Builder $builder) use ($searchKey, $filter) {
+                if (request()->filled('search')) $builder->where('stl_no', 'LIKE', "%{$searchKey}%");
+                if ($filter->style != "") $builder->where('stl_no', 'LIKE', "%{$filter->style}%");
+            })->{$conditionType}('order', function (Builder $builder) use ($searchKey, $filter) {
+                if (request()->filled('search')) $builder->where('order_code', 'LIKE', "%{$searchKey}%");
+                if ($filter->order != "") $builder->where('order_code', 'LIKE', "%{$filter->order}%");
+            })->{$conditionType}('purchaseOrder', function (Builder $builder) use ($searchKey, $filter) {
+                if (request()->filled('search')) $builder->where('po_no', 'LIKE', "%{$searchKey}%");
+                if ($filter->po != "") $builder->where('po_no', 'LIKE', "%{$filter->po}%");
+            })->{$conditionType}('materialColor', function (Builder $builder) use ($searchKey, $filter) {
+                if (request()->filled('search')) $builder->where('clr_name', 'LIKE', "%{$searchKey}%");
+                if ($filter->color != "") $builder->where('clr_name', 'LIKE', "%{$filter->color}%");
+            })->{$conditionType}('operationType', function (Builder $builder) use ($searchKey, $filter) {
+                if (request()->filled('search')) $builder->where('opr_name', 'LIKE', "%{$searchKey}%");
+                if ($filter->operation_type != "") $builder->where('opr_name', 'LIKE', "%{$filter->operation_type}%");
+                if ($filter->mr_operation_type_id != "") $builder->where('opr_id', $filter->mr_operation_type_id);
+            })->{$conditionType}('dailyLineTarget', function (Builder $builder) use ($searchKey, $filter) {
+                if (request()->filled('search')) $builder->where('production_date', $searchKey);
+                if ($filter->production_date != "") $builder->where('production_date', $filter->production_date);
+                if ($filter->from_production_date != "" && $filter->to_production_date != "") $builder->whereBetween('production_date', [$filter->from_production_date, $filter->to_production_date]);
+            });
+            if (request()->filled('search')) {
+                $query = $query
+                    ->orWhere('status', 'LIKE', "%{$searchKey}%")
+                    ->orWhere('prod_qty', $searchKey);
+            }
+            if ($filter->status) $query = $query->where('status', 'LIKE', "%{$filter->status}%");
+            if ($filter->prod_qty) $query = $query->where('prod_qty', $filter->prod_qty);
+        }
+
+        return $query;
+    }
+
+
+    public function getListData(): LengthAwarePaginator
+    {
+        $query = $this->parentQuery();
+
+        $query = $query->when(request()->filled('sortBy'), function (Builder $builder) {
+            $sortEx = explode('.', request()->get('sortBy'));
+            if (count($sortEx) > 1) {
+                $sortBy = $sortEx[1];
+            } else {
+                $sortBy = $sortEx[0];
+            }
+            if (request()->get('sortDesc') === 'true') {
+                if ($sortBy == 'hr_unit_short_name') {
+                    $builder->orderBy('hr_unit.hr_unit_short_name', 'desc');
+                } elseif ($sortBy == 'hr_floor_name') {
+                    $builder->orderBy('hr_floor.hr_floor_name', 'desc');
+                } elseif ($sortBy == 'hr_line_name') {
+                    $builder->orderBy('hr_line.hr_line_name', 'desc');
+                } elseif ($sortBy == 'target_qty') {
+                    $builder->orderBy('target_qty', 'desc');
+                }
+            } else {
+                if ($sortBy == 'hr_unit_short_name') {
+                    $builder->orderBy('hr_unit.hr_unit_short_name', 'asc');
+                } elseif ($sortBy == 'hr_floor_name') {
+                    $builder->orderBy('hr_floor.hr_floor_name', 'asc');
+                } elseif ($sortBy == 'hr_line_name') {
+                    $builder->orderBy('hr_line.hr_line_name', 'asc');
+                } elseif ($sortBy == 'production_date') {
+                    $builder->orderBy('production_date', 'asc');
+                } elseif ($sortBy == 'target_qty') {
+                    $builder->orderBy('target_qty', 'asc');
+                }
+            }
+        })
+            ->when(!request()->filled('sortBy'), function (Builder $builder) {
+                $builder->orderBy('id', 'desc');
+            });
+
+        if (request()->filled('itemsPerPage')) {
+            $itemsPerPage = request()->get('itemsPerPage');
+            if ($itemsPerPage == -1) {
+                $itemsPerPage = $query->count();
+            }
+        }
+        return $query->paginate($itemsPerPage);
+    }
+
+    public function getDailyProductionReportData()
+    {
+        $dailyProductionReport = $this->parentQuery();
+
+        return $dailyProductionReport->get()->map(function ($dailyProduction) {
+            $operation = Operation::query()->where('opr_id', $dailyProduction->mr_operation_type_id)->first();
+            $totalProdQty = $this->dailyProduction->newQuery()->where([
+                'hr_unit_id' => $dailyProduction->hr_unit_id,
+                'stl_id' => $dailyProduction->stl_id,
+                'order_id' => $dailyProduction->order_id,
+                'po_id' => $dailyProduction->po_id,
+                'clr_id' => $dailyProduction->clr_id,
+                'mr_operation_type_id' => $dailyProduction->mr_operation_type_id,
+                'status' => $dailyProduction->status,
+                'washing_status' => $operation->opr_name == 'Wash' ? $dailyProduction->washing_status : null,
+            ])->sum('prod_qty') ?? 0;
+            $dailyProduction->totalProdQty = $totalProdQty;
+            return $dailyProduction;
+        })
+            ->groupBy('unit.hr_unit_short_name')
+            ->map(function ($style) {
+                return $style->groupBy('style.stl_no')
+                    ->map(function ($order) {
+                        return $order->groupBy('order.order_code')
+                            ->map(function ($po) {
+                                return $po->groupBy('purchaseOrder.po_no')
+                                    ->map(function ($type) {
+                                        return $type->groupBy('materialColor.clr_name')
+                                            ->map(function ($type) {
+                                                return $type->groupBy('operationType.opr_name');
+                                            });
+                                    });
+                            });
+                    });
+            });
+    }
+
+    public function getDailyProductionExcelData()
+    {
+        return $this->parentQuery()->get();
+
+    }
+}

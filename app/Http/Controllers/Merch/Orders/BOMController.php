@@ -520,11 +520,22 @@ class BOMController extends Controller
 
                 if($request->export=='costingexcel'){
 
-                            $filename = 'Order-Costing';
-                            $filename .= '.xlsx';
-                            return Excel::download(new OrderCostingExport($data), $filename);
-                        }
-
+                    $filename = 'Order-Costing';
+                    $filename .= '.xlsx';
+                    return Excel::download(new OrderCostingExport($data), $filename);
+                }
+                $data['excelView'] = collect($excelView)->groupBy('mcat_id')->map(function ($q) {
+                    $category = new stdClass;
+                    $category->categories = collect($q)->groupBy('item_name')->map(function ($i) {
+                        $item = new stdClass;
+                        $item->items = collect($i);
+                        $item->itemRowSpan = collect($i)->count();
+                        return $item;
+                    })->all();
+                    $category->catRowSpan = collect($q)->count();
+                    return $category;
+    
+                });
                 //dd($getColor);
                 return view('merch.order_bom.orderSingleView', $data);
             }

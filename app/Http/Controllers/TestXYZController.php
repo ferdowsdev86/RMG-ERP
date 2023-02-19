@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->ceilBill();
+        // return $this->manualAbsentProcess();
         return "";
     }
 
@@ -752,18 +752,18 @@ class TestXYZController extends Controller
     }
     public function mbmBillProcess()
     {
-        $date = '2023-01-';
+        $date = '2023-02-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2023-01-16', '2023-01-31'])
+            ->whereBetween('bill_date', ['2023-02-01', '2023-02-15'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        $start = 16;
-        $end = 31;
+        $start = 01;
+        $end = 15;
         for ($i=$start; $i <= $end; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
@@ -1230,8 +1230,8 @@ class TestXYZController extends Controller
         //->where('b.as_subsection_id', 108)
         //->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2023-01-01')
-        ->where('t.bill_date', '<=', '2023-01-15')
+        ->where('t.bill_date', '>=', '2023-02-01')
+        ->where('t.bill_date', '<=', '2023-02-15')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
@@ -2361,7 +2361,7 @@ class TestXYZController extends Controller
 
         $tb = 'hr_attendance_mbm';
         $data = DB::table($tb)
-            ->whereIn('in_date', ['2021-11-28'])
+            ->whereIn('in_date', ['2023-02-14'])
             ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
@@ -2369,7 +2369,7 @@ class TestXYZController extends Controller
 
         foreach ($data as $key => $v) {
             if ($v->in_time && $v->out_time) {
-                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 8))
+                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 1))
                     ->delay(Carbon::now()->addSeconds(2));
                 dispatch($queue);
             }
@@ -4877,8 +4877,8 @@ class TestXYZController extends Controller
 
     public function manualAbsentProcess()
     {
-        $unit = 2;
-        $date = ['2022-10-14'];
+        $unit = 8;
+        $date = ['2023-02-19'];
         $tableName = get_att_table($unit);
         $queue = (new ProcessEmployeeAbsent($tableName, $date, $unit))
             ->delay(Carbon::now()->addSeconds(2));

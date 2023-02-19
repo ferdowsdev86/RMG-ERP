@@ -33,7 +33,7 @@ class WarehouseAddressController extends Controller
 
     public function list(Request $request)
     {
-     $query = WarehouseAddress::with('country');
+     $query = WarehouseAddress::with('country')->where('updated_status','=', 1);
 	 return $this->commService->sortPaginate($query, $request);
     }
 
@@ -62,6 +62,7 @@ class WarehouseAddressController extends Controller
 
         $validator = Validator::make($request->all(), [
             "country_id" => "required",
+           
             
            
         ]);
@@ -77,29 +78,24 @@ class WarehouseAddressController extends Controller
         try {
             $getId = array();
           
-            if($request->tags==null){
+            if($request->warehouse==null)
+            {
                 $data["message"] = "Warehouse required !!!!";
                 return $data;
             }
-            
-                foreach($request->tags as $x => $val) 
+                foreach($request->warehouse as $x => $val) 
                  {
-
-                    if(DB::table('mbmcomm.cm_warehouse_address')->where('country_id',$request->country_id)->where('warehouse_address',$val['text'])->whereNull('deleted_at')->exists())
+                    if(DB::table('mbmcomm.cm_warehouse_address')->where('country_id',$request->country_id)->where('warehouse_address',$val['warehouse_address'])->whereNull('deleted_at')->exists())
                     {
                         $data["message"] = "This record already used!";
                         return $data;
                     }
-
                         $warehouseAddress = new WarehouseAddress();
                         $warehouseAddress->country_id = $request->country_id;
-                        $warehouseAddress->warehouse_address = $val['text'];
+                        $warehouseAddress->warehouse_address = $val['warehouse_address'];
                         $warehouseAddress->created_by = auth()->user()->id;
                         $warehouseAddress->save();
                         $getId[] = $warehouseAddress->id;
-                   
-
-       
                  }
        
 
@@ -214,6 +210,64 @@ class WarehouseAddressController extends Controller
             return response($data);
         } catch (\Exception $e) {
             $data["message"] = $e->getMessage();
+            return response($data);
+        }
+    }
+
+    public function invoiceCount(Request $request)
+    {
+        $data["type"] = "error";
+        $data["addressChange"] = false;
+        try {
+
+            if(!(DB::table('mbmcomm.cm_warehouse_address')->where('warehouse_address', 'LIKE', '%'.$request->warehouse_address.'%')->exists()))
+            {
+                $data["addressChange"] = true;
+            }
+            $totalInvioce = DB::table('mbmcomm.export_master')
+            ->where('warehouse_address_id',$request->id)
+            ->count();
+
+            $data["invioceCount"] = $totalInvioce;
+            $data["type"] = "success";
+            return response($data);
+        } catch (\Exception $e) {
+            $data["message"] = $e->getMessage();
+            return response($data);
+        }
+    }
+
+    public function updateCheck(Request $request)
+    {
+       
+        $data["type"] = "error";
+        try {
+     
+       if(!(DB::table('mbmcomm.cm_warehouse_address')->where('warehouse_address', 'LIKE', '%'.$request->warehouse_address.'%')->exists()))
+       {
+      
+        $warehouseAddress = new WarehouseAddress(); 
+        $warehouseAddress->country_id = $request->country_id;
+        $warehouseAddress->warehouse_address = $request->warehouse_address;
+        $warehouseAddress->updated_status = 1;
+        $warehouseAddress->created_by = auth()->user()->id;
+        $warehouseAddress->created_at = date('Y-m-d H:i:s');
+        $warehouseAddress->save();
+
+        $warehouseAddressupdated = WarehouseAddress::find($request->id);
+        $warehouseAddressupdated->updated_status = 0;
+        $warehouseAddressupdated->updated_by = auth()->user()->id;
+        $warehouseAddressupdated->updated_at = date('Y-m-d H:i:s');
+        $warehouseAddressupdated->save();
+        $data["message"] = "Successfully Updated";
+       
+       }
+     
+            $data["type"] = "success";
+         
+            return response($data);
+        } catch (\Exception $e) {
+            $file["message"] = $e->getMessage();
             return response($data);
         }
     }

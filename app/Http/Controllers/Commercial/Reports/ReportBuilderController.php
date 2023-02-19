@@ -45,6 +45,9 @@ class ReportBuilderController extends Controller
         $oracleDB = oracle_db();
         $data['oracle_files']  = $oracleDB->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
         $data['banks'] = $oracleDB->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
+        $data['buyers'] = buyer_by_id();
+        $data['suppliers'] = supplier_by_id();
+
         // dd(collect($oracleDB->table('v_fno_bnk')->pluck('bnk','fno'))->all());
         // dd(DB::connection("oracle_radio")->select(DB::raw("SELECT a.*,b.color_name,a.qty FROM ORDER_COLOR a,color_info b
         // where a.auto_code=b.auto_code and a.color_code=B.COLOR_CODE")));
@@ -1045,7 +1048,7 @@ class ReportBuilderController extends Controller
                     'goods_unshift_date' => $import_data->goods_unstaff_date,
                     'age' => $age,
                     'noting' => $import_data->noting,
-                    'assesment' => $import_data->assesment,
+                    'assesment' => $import_data->assessment,
                     'examine' => $import_data->examine,
                     'delivery_date' => $import_data->delivery
                 ];
@@ -1104,7 +1107,7 @@ class ReportBuilderController extends Controller
                     'goods_unshift_date' => $import_data->goods_unstaff_date,
                     'age' => $age,
                     'noting' => $import_data->noting,
-                    'assesment' => $import_data->assesment,
+                    'assesment' => $import_data->assessment,
                     'examine' => $import_data->examine,
                     'delivery_date' => $import_data->delivery
                 ];
@@ -1181,15 +1184,41 @@ class ReportBuilderController extends Controller
     public function import_monitoring_report($input)
     {
 
-        $from_date = $to_date = '';
-        if(isset($input['from_date']) && !empty($input['from_date']))
-        {
-            $from_date = $input['from_date'];
-        }
-        if(isset($input['to_date']) && !empty($input['to_date']))
-        {
-            $to_date = $input['to_date'];
-        }
+        // $from_date = $to_date = '';
+        // if(isset($input['from_date']) && !empty($input['from_date']))
+        // {
+        //     $from_date = $input['from_date'];
+        // }
+        // if(isset($input['to_date']) && !empty($input['to_date']))
+        // {
+        //     $to_date = $input['to_date'];
+        // }
+        $btb_master = DB::table('mbmcomm.btb_master as btb')
+        ->leftJoin('bank as bnk','btb.bank_id','bnk.id')
+        ->leftJoin('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
+        ->leftJoin('cm_file as f','btb.file_id','f.id')
+        ->when(isset($input['file_no']) && !empty($input['file_no']),function($q) use ($input){
+            $q->whereIn('btb.file_id',$input['file_no']);
+        })
+        ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
+            $q->whereIn('btb.bank_id',$input['bank']);
+        })
+        ->when(isset($input['erp_suppliers']) && !empty($input['erp_suppliers']),function($q) use ($input){
+            $q->whereIn('btb.mr_supplier_id',$input['erp_suppliers']);
+        })
+        ->when(isset($input['ilc_id']) && !empty($input['ilc_id']),function($q) use ($input){
+            $q->whereIn('btb.id',$input['ilc_id']);
+        })
+        ->select('btb.id','f.file_no','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value',
+        'sup.sup_name as supplier_name','bnk.short_code as bank',
+        DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
+        WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
+        DB::raw("(SELECT b.b_shortname FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id WHERE s.file_no_id = btb.file_id LIMIT 1) as buyer"),
+        DB::raw("(SELECT s.mr_buyer_b_id FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id WHERE s.file_no_id = btb.file_id LIMIT 1) as buyer_id")
+        )
+        ->orderBy('btb.id','asc')
+        ->get();
+
         $imports = DB::table('mbmcomm.import_master as im')
         ->leftJoin('mbmcomm.cm_bank_acceptance_imp as acc','im.id','acc.cm_imp_data_entry_id')
         ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
@@ -1199,7 +1228,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('mbmcomm.setup_shipping_mode as sm','im.ship_mode_id','sm.id')
         ->leftJoin('mbmcomm.bill_of_entries as be','im.id','be.import_master_id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as sc','im.ship_company_id','sc.id')
-        ->select('f.file_no','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value','acc.acceptance_date',
+        ->select('f.file_no','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','im.btb_master_id','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value','acc.acceptance_date',
         'sm.shipping_mode_name as ship_mode','sup.sup_name as supplier_name','im.inv_no as invoice_no','im.inv_date as invoice_date',
         'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','sc.ship_company_name as company','be.entry_no as ben',
         'be.entry_date as bed','be.hs_code','im.assessment as assesment_date','bnk.short_code as bank',
@@ -1207,40 +1236,59 @@ class ReportBuilderController extends Controller
         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
         WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
         DB::raw("(SELECT b.b_shortname FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id WHERE s.file_no_id = btb.file_id LIMIT 1) as buyer"))
-        ->whereNotNull('im.assessment')
         ->when(isset($input['file_no']) && !empty($input['file_no']),function($q) use ($input){
             $q->whereIn('btb.file_id',$input['file_no']);
         })
         ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
-            $q->where('btb.bank_id',$input['bank']);
+            $q->whereIn('btb.bank_id',$input['bank']);
         })
-        ->when(!empty($from_date) && !empty($to_date),function($q) use ($from_date,$to_date){
-            $q->whereBetween('acc.acceptance_date',[$from_date,$to_date]);
+        ->when(isset($input['erp_suppliers']) && !empty($input['erp_suppliers']),function($q) use ($input){
+            $q->whereIn('btb.mr_supplier_id',$input['erp_suppliers']);
+        })
+        ->when(isset($input['ilc_id']) && !empty($input['ilc_id']),function($q) use ($input){
+            $q->whereIn('btb.id',$input['ilc_id']);
         })
         ->orderBy('im.id')
         ->get();
 
-        $imports = collect($imports)->groupBy('ilc_number')->map(function($q){
+        $imports = collect($imports)->groupBy('btb_master_id')->map(function($q){
             return (object)[
-                'lc_number' => collect($q)->first()->ilc_number,
-                'file_no' => collect($q)->first()->file_no,
-                'buyer'  => collect($q)->first()->buyer,
-                'bank'  => collect($q)->first()->bank,
-                'item'  => collect($q)->first()->item,
-                'supplier'  => collect($q)->first()->supplier_name,
-                'lc_value'  => collect($q)->sum('lc_value'),
-                'consignment_value'  => collect($q)->sum('value'),
+                'consignment_value'  => number_format(collect($q)->sum('value'),2,'.',''),
                 'fabric_qty'  => collect($q)->sum('fabric_qty'),
-                'acceptance_value'  => collect($q)->sum('accpt_value'),
+                'acceptance_value'  => number_format(collect($q)->sum('accpt_value'),2,'.',''),
                 'consignments' => $q,
                 'rowspan' => collect($q)->count()
             ];
-        })->values();
-        $data['imports'] = $imports;
-        if($from_date && $to_date){
-            $data['date'] = $from_date.' To '.$to_date;
+        });
+        $btb_master = collect($btb_master)->map(function($q) use ($imports){
+            $import = isset($imports[$q->id]) ? $imports[$q->id] : [];
+            if(collect($import)->count() > 0)
+            {
+
+                $q->consignment_value = $import->consignment_value;
+                $q->fabric_qty = $import->fabric_qty;
+                $q->acceptance_value = $import->acceptance_value;
+                $q->consignments = $import->consignments;
+                $q->rowspan = $import->rowspan;
+            }else{
+                $q->consignment_value = 0;
+                $q->fabric_qty = 0;
+                $q->acceptance_value = 0;
+                $q->consignments = [];
+                $q->rowspan = 0;
+            }
+            return $q;
+        });
+
+        if(isset($input['erp_buyers']) && !empty($input['erp_buyers'])){
+            $btb_master = collect($btb_master)->whereIn('buyer_id',$input['erp_buyers']);
         }
-        return $data;
+
+        if(isset($input['item']) && !empty($input['item'])){
+            $btb_master = collect($btb_master)->where('item',$input['item']);
+        }
+
+        return  $btb_master;
 
     }
 
@@ -2002,15 +2050,20 @@ class ReportBuilderController extends Controller
             $from_start_date = '2022-10-01';
             $oracleDB = oracle_db();
 
-            // dd(json_encode($oracleDB->table('order_po_info as po')
-            // ->select('po.*','o.gdd AS order_delivery_date','o.erp_id','b.ageing','o.byr',
-            // DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
-            // DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
-            // ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
-            // ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
-            // ->whereRaw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
-            // ->where('po.qty','<>',0)
-            // ->whereNull('po.flx1')
+            // dd(json_encode($oracleDB->table('EXPORT123')
+            // ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+            // ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
+            // 'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
+            // DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
+            // DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+            // DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_dt"),
+            // DB::raw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_fty_date"),
+            // DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
+            // )
+            // ->whereNotIn('EXPORT123.byr',['DBN','JCP'])
+            // ->whereNotNull('EXPORT123.vsl_sail')
+            // ->whereNull('EXPORT123.rdt')
+            // ->whereRaw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') < ?",[$start_date])
             // ->get()));
             $bf_data = BudgetForcastingDetail::where([['start_date',$from_date],['end_date',$to_date]])->first();
 
@@ -2679,26 +2732,60 @@ class ReportBuilderController extends Controller
     public function lcReport($input)
     {
         $data = DB::table('mbmcomm.btb_master as b')
-            ->select('b.id', 'b.bank_branch_id','b.total_amend_amount', 'b.mr_supplier_id', 'b.supplier_period', 'f.hr_unit', 'b.insurance_company', 'b.insurance_company_address')
-            ->leftJoin('cm_file as f', 'b.file_id', 'f.id')
-            ->where('b.id', $input['lc_no'])
-            ->first();
+        ->select('b.id', 'b.lc_status','b.file_id', 'b.bank_branch_id', 'b.total_amend_amount', 'b.mr_supplier_id', 'b.lc_period as supplier_period', 'f.hr_unit', 'f.file_no', 'icn.company_name as insurance_company', 'icn.address as insurance_company_address', DB::raw("CASE WHEN b.mr_cat_id = '2,3' THEN 'ACCESSORIES'
+            WHEN b.mr_cat_id = '1' THEN 'FABRIC' WHEN b.mr_cat_id = '2' THEN 'ACCESSORIES' WHEN b.mr_cat_id = '3' THEN 'ACCESSORIES' ELSE 'FABRIC & ACCESSORIES' END AS btb_item"), 'slt.lc_type_name', 'sfd.name as from_date_name')
+        ->leftJoin('cm_file as f', 'b.file_id', 'f.id')
+        ->leftJoin('mbmcomm.setup_lc_type as slt', 'b.lc_type_id', 'slt.id')
+        ->leftJoin('mbmcomm.setup_btb_from_date as sfd', 'b.from_date_id', 'sfd.id')
+        ->leftJoin('mbmcomm.setup_insurance_company_name as icn', 'b.insurance_company_id', 'icn.id')
+        ->where('b.id', $input['lc_no'])
+        ->first();
         $data->btb_info = DB::table('mbmcomm.btb_child')
-            ->select('marine_cover_date', 'last_ship_date', 'expiry_date')
-            ->where('btb_master_id', $data->id)
+        ->select('marine_cover_no', 'marine_cover_date', 'last_ship_date', 'expiry_date')
+        ->where('btb_master_id', $data->id)
             ->orderBy('id', 'desc')
             ->first();
+        $data->btb_info->last_ship_date = date('F d, y',strtotime($data->btb_info->last_ship_date))??null;
+        $data->btb_info->expiry_date = date('F d, y',strtotime($data->btb_info->expiry_date))??null;
 
+        $sales_contracts_ammends =  collect(DB::table('cm_sales_contract_amend as a')
+        ->leftJoin('cm_sales_contract as sc','a.cm_sales_contract_id','sc.id')
+        ->where('sc.file_no_id',$data->file_id)
+        ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+        ->orderBy('a.amend_no', 'desc')
+        ->get())->groupBy('cm_sales_contract_id')->map(function($q){
+            return collect($q)->first()->id;
+        })->values();
+
+        $sales_contact_info = collect(DB::table('cm_sales_contract_order as a')
+        ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
+        ->select('a.mr_order_entry_order_id as order_id', 'a.cm_sales_contract_id','c.lc_contract_no','c.contract_issue_date')
+        ->whereIn('a.cm_sales_contract_amend_id', $sales_contracts_ammends)
+        ->get())->groupBy('order_id')->map(function($q) {
+            return $q->first();
+        });
         $data->pi_info = DB::table('mbmcomm.btb_child_pi as bp')
-            ->select('cmp.pi_no', 'cmp.pi_date')
-            ->leftJoin('cm_pi_master as cmp', 'bp.cm_pi_master_id', 'cmp.id')
-            ->where('bp.btb_master_id', $data->id)
-            ->get();
+        ->select('cmp.pi_no', 'cmp.pi_date', 'cmp.mr_buyer_b_id')
+        ->leftJoin('cm_pi_master as cmp', 'bp.cm_pi_master_id', 'cmp.id')
+        ->where('bp.btb_master_id', $data->id)
+        ->get();
+        $pi_data = DB::table('cm_pi_details as mpi')
+        ->leftJoin('cm_pi_master as pi', 'mpi.pi_id', 'pi.id')
+        ->leftJoin('mbmcomm.btb_child_pi as cpi', 'pi.id', 'cpi.cm_pi_master_id')
 
+        ->where('cpi.btb_master_id',$data->id)
+        ->select('mpi.order_id')
+        ->first();
+        $data->lc_contract_no = $sales_contact_info[$pi_data->order_id]->lc_contract_no??null;
+        $data->contract_issue_date = date('d-M-y',strtotime($sales_contact_info[$pi_data->order_id]->contract_issue_date))??null;
+
+        $data->buyer = buyer_by_id()[$data->pi_info->first()->mr_buyer_b_id ?? null]->b_shortname ?? null;
         $data->unit = collect(unit_by_id())->where('hr_unit_id', $data->hr_unit)->first();
+        $data->irc_no = DB::table('mbmcomm.cm_unit_setup')->where('unit_id', $data->hr_unit)->first()->irc_no??null;
         $data->supplier = collect(supplier_by_id())->where('sup_id', $data->mr_supplier_id)->first();
+        $data->supplier_address = DB::table('mr_supplier_address')->where('mr_supplier_id', $data->supplier->sup_id ?? null)->first()->address ?? null;
         $data->branch = DB::table('bank_branch')->select('bank_id', 'branch_name', 'address')->where('id', $data->bank_branch_id)->first();
-        $data->amount_word = convert_number_to_words($data->total_amend_amount,'USD');
+        $data->amount_word = convert_number_to_words($data->total_amend_amount, 'USD');
 
         return $data;
     }

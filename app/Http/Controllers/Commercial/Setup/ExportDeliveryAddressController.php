@@ -206,7 +206,7 @@ class ExportDeliveryAddressController extends Controller
                 $data["addressChange"] = true;
             }
             $totalInvioce = DB::table('mbmcomm.export_master')
-            ->where('export_delivery_address_id',$request->id)
+            ->where('delivery_address_id',$request->id)
             ->count();
 
             $data["invioceCount"] = $totalInvioce;
@@ -236,8 +236,6 @@ class ExportDeliveryAddressController extends Controller
         $exportDeliveryAddress->created_by = auth()->user()->id;
         $exportDeliveryAddress->created_at = date('Y-m-d H:i:s');
         $exportDeliveryAddress->save();
-
-        
         
        //update
         $exportDeliveryAddressUpdated = ExportDeliveryAddress::find($request->id);

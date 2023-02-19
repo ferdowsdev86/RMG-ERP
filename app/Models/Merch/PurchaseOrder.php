@@ -26,6 +26,10 @@ class PurchaseOrder extends Model
     {
         return $this->belongsTo(OrderEntry::class,'mr_order_entry_order_id','order_id');
     }
+    public function materialColor()
+    {
+        return $this->belongsTo(MaterialColor::class,'clr_id','clr_id');
+    }
     public function files(){
         return $this->hasMany(PoFile::class, 'po_id', 'po_id');
     }

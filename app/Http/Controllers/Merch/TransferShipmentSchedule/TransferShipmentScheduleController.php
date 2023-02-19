@@ -21,23 +21,30 @@ class TransferShipmentScheduleController extends Controller
         $data['buyers']         = collect(buyer_by_id())->map(function ($buyer) {
                                     return collect($buyer)->only(['b_id', 'b_name']);
                                 })->values();
-        $data['brands']         = DB::table('mr_brand')->select('br_id', 'br_name')->get();
-        //$data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
+        // $data['brands']         = DB::table('mr_brand')->select('br_id', 'br_name')->get();
+        // //$data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
 
-        $data['styles']  = DB::table('mr_style')
-        ->select([
-            "stl_id",
-            "stl_no"
-        ])
-      
-        ->orderBy('stl_id', 'desc')
-        ->get();
+        // $data['styles']  = DB::table('mr_style as s')
+        // ->select([
+        //     "s.stl_id",
+        //     "s.stl_no",
+        //     DB::raw('CONCAT(s.stl_no,"-",se.se_name,"-",s.stl_year) AS full_name'),
+        // ])
+        // ->join('mr_season as se', 'mr_season_se_id', '=', 'se.se_id')
+        // ->orderBy('s.stl_id', 'desc')
+        // ->get();
 
-        $data['orders']         = DB::table('mr_order_entry')
-                                    ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
-                                    ->select('order_id','order_code')
-                                    ->get();
-        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->whereNotNull('po_no')->whereNotNull('po_qty')->get();
+        // $data['orders']         = DB::table('mr_order_entry')
+        //                             ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+        //                             ->select('order_id','order_code')
+        //                             ->get();
+        // $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->whereNotNull('po_no')->whereNotNull('po_qty')->get();
+       
+        $data['brands']= [];
+        $data['styles']  =[];
+        $data['orders']  =[];
+        $data['po_list'] =[];
+        
         return view('merch.transfer-shipment-schedule.index', compact('data'));
     }
 
@@ -70,6 +77,7 @@ class TransferShipmentScheduleController extends Controller
             $style = $request->style;
             $order = $request->order;
             $po_id = $request->po_no;
+            $creater = $request->created_id;
             $poQuery = DB::table('mr_purchase_order as a')
                 ->select('a.po_id',
                     'e.hr_unit_short_name as unit',
@@ -165,6 +173,9 @@ class TransferShipmentScheduleController extends Controller
                 ->when(count($po_id) > 0, function($q) use ($po_id){
                     $q->whereIn('a.po_id',$po_id);
                 })
+                ->when(count($creater) > 0, function($q) use ($creater){
+                    $q->whereIn('a.created_by',$creater);
+                   })
                 ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                     $q->whereBetween('a.po_ex_fty',[$from_date,$to_date]);
                 });
@@ -373,6 +384,8 @@ class TransferShipmentScheduleController extends Controller
             $style = $request->has('style') && !empty($request->style) ? $request->style : [];
             $order = $request->has('order') && !empty($request->order) ? $request->order : [];
             $po_id = $request->has('po_id') && !empty($request->po_id) ? $request->po_id : [];
+            $creater = $request->has('created_id') && !empty($request->created_id) ? $request->created_id : [];
+           
             if(count($po_id) == 0){
                 $po_id = $request->has('po_no') && !empty($request->po_no) ? $request->po_no : [];
             }
@@ -473,6 +486,9 @@ class TransferShipmentScheduleController extends Controller
            })
            ->when(count($po_id) > 0, function($q) use ($po_id){
                $q->whereIn('a.po_id',$po_id);
+           })
+           ->when(count($creater) > 0, function($q) use ($creater){
+            $q->whereIn('a.created_by',$creater);
            })
            ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                $q->whereBetween('a.po_ex_fty',[$from_date,$to_date]);
@@ -745,6 +761,46 @@ class TransferShipmentScheduleController extends Controller
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
+        return response()->json($data);
+    }
+
+    public function buyer_fliter(Request $request)
+    {
+        
+        $data['brands'] = DB::table('mr_brand')
+        ->select('br_id', 'br_name')
+        ->whereIn('b_id',$request->buyer)
+        ->get();
+       
+        $data['styles'] = DB::table('mr_style as s')
+        ->select([
+            "s.stl_id",
+            "s.stl_no",
+            DB::raw('CONCAT(s.stl_no,"-",se.se_name,"-",s.stl_year) AS full_name'),
+        ])
+        ->join('mr_season as se', 'mr_season_se_id', '=', 'se.se_id')
+        ->orderBy('s.stl_id', 'desc')
+        ->whereIn('mr_buyer_b_id',$request->buyer)
+        ->get();
+
+        $data['po_list'] = DB::table('mr_purchase_order as a')
+        ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+        ->select('a.po_id','a.po_no','a.created_by','a.mr_order_entry_order_id')
+        ->whereIn('b.mr_buyer_b_id',$request->buyer)
+        ->whereNotNull('po_no')
+        ->whereNotNull('po_qty')
+        ->get();
+        
+        $data['orders']     = DB::table('mr_order_entry')
+                                    ->whereIn('order_id',$data['po_list']->pluck('mr_order_entry_order_id')->unique())
+                                    ->select('order_id','order_code')
+                                    ->get();
+
+                                   
+        
+
+        $data['created_list']=User::whereIn('id',$data['po_list']->pluck('created_by')->unique())->get();
+       
         return response()->json($data);
     }
 }

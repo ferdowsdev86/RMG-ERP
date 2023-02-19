@@ -495,7 +495,7 @@
                                   v-model="searchValue" placeholder="Search..." />
                               <i class="fa fa-search"></i>
                           </div>
-                          <div class="col-md-12 table-responsive">
+                          <div class="col-md-12 table-responsive" style="margin-bottom:100px;">
                               <table class="table table-bordered table-striped c-table table-sm" cellpadding="0"
                                   cellspacing="0" border="0">
                                   <thead>
@@ -594,7 +594,7 @@
                               v-model="searchValue" placeholder="Search..." />
                           <i class="fa fa-search"></i>
                       </div>
-                      <div class="col-md-12 table-responsive">
+                      <div class="col-md-12 table-responsive" style="margin-bottom:100px;">
                           <table class="table table-bordered table-striped c-table table-sm" width="100%" cellpadding="0"
                           cellspacing="0" border="0">
                           <thead>

@@ -59,7 +59,7 @@
                 {{"INV DATE:"}}</td>
             <td colspan="3" rowspan="1"
                 style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
-                {{$export['export']->invoice_date}}</td>
+                {{$export['export']->invoice_date?date('d-m-Y',strTotime($export['export']->invoice_date)):null}}</td>
         </tr>
         <tr valign="middle">
             <td colspan="4" rowspan="1"
@@ -84,7 +84,7 @@
                 {{"EXP DATE:"}}</td>
             <td colspan="3" rowspan="1"
                 style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
-                {{date('d-m-Y',strTotime($export['export']->exp_date))??null}}</td>
+                {{$export['export']->exp_date?date('d-m-Y',strTotime($export['export']->exp_date)):null}}</td>
         </tr>
         <tr valign="middle">
             <td colspan="4" rowspan="1"
@@ -118,7 +118,8 @@
             </td>
             <td colspan="3" rowspan="1"
                 style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
-                {{date('d-m-Y',strTotime($export['export']->contract_issue_date))??null}}</td>
+                {{$export['export']->contract_issue_date?date('d-m-Y',strTotime($export['export']->contract_issue_date)):null}}
+            </td>
 
         </tr>
         <tr valign="middle">
@@ -135,20 +136,25 @@
                 {{ "SHIPPING BILL DATE:" }}</td>
             <td colspan="3" rowspan="1"
                 style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
-                {{date('d-m-Y',strTotime($export['export']->shipping_bill_date))??null}}</td>
+                {{$export['export']->shipping_bill_date?date('d-m-Y',strTotime($export['export']->shipping_bill_date)):null}}
+            </td>
         </tr>
         <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style="font-weight: bold;font-size:9px;border:1px solid black;  background:#fff;text-align:center;text-transform: uppercase;">
 
-                <p>{{"SHIP TO ADDRESS:"}}</p>
+                <p>{{"NOTIFY PARTY:"}}</p>
             </td>
-            <td colspan="6" rowspan="2"
-                style="border:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
-            </td>
+            <td colspan="6" rowspan="1"
+                style=" font-weight: bold;border:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:center; text-transform: uppercase;">
+                DELIVERY ADDRESS:</td>
         </tr>
         <tr valign="middle">
             <td colspan="4" rowspan="1"
+                style="height: 100px;font-size:9px;border:1px solid black;  background:#fff;text-transform: uppercase;">
+                {!!str_replace("&","&amp;",$export['export']->notify_party->first()->address) ??''!!}
+            </td>
+            <td colspan="6" rowspan="1"
                 style="height:100px;border:1px solid black; font-size:9px;border-right:1px solid black; background:#fff;text-align:left; vertical-align: middle !important;">
                 <p>{!!str_replace("&","&amp;",$export['export']->delivery_address) ??''!!}</p>
             </td>
@@ -156,25 +162,19 @@
         <tr valign="middle">
             <td colspan="4" rowspan="1"
                 style="font-weight: bold;font-size:9px;border:1px solid black;  background:#fff;text-align:center;text-transform: uppercase;">
-                NOTIFY PARTY:
+                ALSO NOTIFY PARTY:
             </td>
-
-z
-            <td colspan="6" rowspan="1"
-                style=" font-weight: bold;border:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:center; text-transform: uppercase;">
-                ALSO NOTIFY PARTY:</td>
-
+            <td colspan="6" rowspan="2"
+                style="font-weight: bold;font-size:9px;border:1px solid black;  background:#fff;text-align:center;text-transform: uppercase;">
+            </td>
         </tr>
 
         <tr valign="middle">
+
             <td colspan="4" rowspan="1"
-                style="height: 100px;font-size:9px;border:1px solid black;  background:#fff;text-transform: uppercase;">
-                {!!str_replace("&","&amp;",$export['export']->notify_party->first()->address) ??''!!}
-            </td>
-            <td colspan="6" rowspan="1"
-                style="border:1px solid black;  font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
+                style="border:1px solid black;  font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;height:150px">
                 @foreach ($export['export']->also_notify_party as $key => $notify )
-                {{$key+1}}. {!!str_replace("&","&amp;",$notify->address) ??''!!}
+                {!!str_replace("&","&amp;",$notify->address) ??''!!}
                 @endforeach
             </td>
 
@@ -259,13 +259,11 @@ z
         </tr>
         <tr valign="middle">
             <td colspan="4" rowspan="1"
-                style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
-                <p></p>
+                style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;height:100px;">
                 <p>{{$export['export']->warehouse_address? $export['export']->warehouse_address
                     :$export['export']->cnt_name}}</p>
                 <p>C/NO:</p>
                 <p>MADE IN BANGLADESH</p>
-                <p></p>
             </td>
             <td colspan="1" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
@@ -281,7 +279,7 @@ z
                 {{$export['export']->total_weight??''}}</td>
             <td colspan="1" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
-                {{ $export['export']->total_cbm }}
+                {{ $export['export']->total_cbm?round($export['export']->total_cbm,2):null }}
             </td>
 
         </tr>
@@ -332,7 +330,7 @@ z
             </td>
             <td colspan="1" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
-                {{$po->po_qty}} PCS
+                {{$po->inv_qty}} PCS
             </td>
             <td colspan="1" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
@@ -371,13 +369,13 @@ z
                 style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
             </td>
             <td colspan="5" rowspan="1"
-                style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:left;">
+                style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:left; height:200px;">
                 <p>Stuffing Location:</p>
                 <p>{{$export['export']->staffing_location??''}}</p>
                 <p></p>
                 <p>HS CODE:{{$export['export']->hs_code??''}}</p>
                 <p></p>
-                <p>CUSTOM CODE: 301</p>
+                <p>CUSTOM CODE: {{$export['export']->custom_code??''}}</p>
                 <p></p>
             </td>
             <td colspan="1" rowspan="1"
@@ -429,7 +427,7 @@ z
                 {{$export['export']->total_weight??''}}</td>
             <td colspan="1" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;vertical-align: baseline;">
-                {{ $export['export']->total_cbm }}
+                {{ $export['export']->total_cbm?round($export['export']->total_cbm,2):null }}
             </td>
 
         </tr>
@@ -459,7 +457,8 @@ z
             <td colspan="12" rowspan="1"
                 style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
                 <p style="border-botom:1px solid black !important;text-align: left;">
-                    Date:{{date('d-m-Y',strTotime($export['export']->vessel_sail))}}</p>
+                    Date:{{$export['export']->vessel_sail?date('d-m-Y',strTotime($export['export']->vessel_sail)):null}}
+                </p>
             </td>
         </tr>
     </tbody>

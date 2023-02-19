@@ -107,7 +107,7 @@
                                         <th scope="col">Currency</th>
                                         <th scope="col">Bill of Entry</th>
                                         <th scope="col">Bill of Entry date</th>
-                                        <th scope="col">Bank Branch</th>
+                                        <!-- <th scope="col">Bank Branch</th> -->
                                         <th scope="col">Supplier</th>
                                     </tr>
                                 </thead>
@@ -115,7 +115,7 @@
                                     <tr v-if="
                                         inputField.import_master.length == 0
                                     " style="text-align: center">
-                                        <td colspan="10">No data Found!</td>
+                                        <td colspan="9">No data Found!</td>
                                     </tr>
                                     <tr v-for="(
                                             imp_bill, index
@@ -132,7 +132,7 @@
                                         <td>{{ imp_bill.currency_name }}{{ imp_bill.currency_symbol }}</td>
                                         <td>{{ imp_bill.entry_no }}</td>
                                         <td>{{ imp_bill.entry_date }}</td>
-                                        <td>{{ imp_bill.branch_name }}</td>
+                                        <!-- <td>{{ imp_bill.branch_name }}</td> -->
                                         <td>{{ imp_bill.supplier_name }}</td>
                                     </tr>
 

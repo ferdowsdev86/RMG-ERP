@@ -605,6 +605,9 @@ export default {
         // setTimeout(() => this.summaryChangeData(), 500);
         this.onLoadSummary();
     },
+    updated(){
+        this.onLoadSummary();
+    },
     methods: {
         summaryChangeData() {
             $(".price-amount").each(function (index, el) {

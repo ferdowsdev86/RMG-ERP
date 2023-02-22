@@ -309,7 +309,7 @@
                                                       <tr>
                                                   </thead>
                                               <tbody id="">
-                                                <?php $amend_qty=0; $amend_order_val=0;?>
+                                                <?php $amend_qty=0; $amend_order_val=0; ?>
                                                       @foreach($order['details'] as $key2 => $data)
                                                         <tr class="edit_rows" id="{{$data->mr_order_entry_order_id}}">
                                                           <td class="text-center" width="10%">{{$data->order_no??''}}</td>
@@ -327,8 +327,14 @@
                                                           <td class="text-center" width="10%">{{$data->order_type_text}}</td>
                                                         </tr>
 
-                                                        <?php $amend_qty+=$data->order_qty;
-                                                              $amend_order_val+=$order_value; ?>
+                                                        <?php
+                                                        if($data->order_type != 2){
+                                                          $amend_qty+=$data->order_qty;
+                                                          $amend_order_val+=$order_value; 
+                                                        } 
+
+                                                        
+                                                        ?>
                                                       @endforeach
                                                   </tbody>
 
@@ -1040,22 +1046,22 @@ function check_all() {
 
                 var final_fob= (parseFloat(fob) + parseFloat(rfid)).toFixed(4);
 
-                console.log('sales_order_id:'+sales_order_id);
-                console.log('item_name:'+item_name);
-                    console.log('qty:'+qty);
-                    console.log('destination:'+destination);
-                    console.log('fob:'+fob);
-                    console.log('rfid:'+rfid);
-                    console.log('final_fob:'+final_fob);
-                    console.log('order_del_date:'+order_del_date);
-                    console.log('style:'+style);
-                    console.log('order_code:'+order_code);
-                    console.log('style_id:'+style_id);
-                    console.log('style_gmt_desc:'+style_gmt_desc);
-                    console.log('ord_fabric_sup_id:'+ord_fabric_sup_id);
-                    console.log('ord_fabric_sup_name:'+ord_fabric_sup_name);
-                    console.log('ord_fabric_art_id:'+ord_fabric_art_id);
-                    console.log('fabric_art_name:'+ord_fabric_art_name);
+                // console.log('sales_order_id:'+sales_order_id);
+                // console.log('item_name:'+item_name);
+                //     console.log('qty:'+qty);
+                //     console.log('destination:'+destination);
+                //     console.log('fob:'+fob);
+                //     console.log('rfid:'+rfid);
+                //     console.log('final_fob:'+final_fob);
+                //     console.log('order_del_date:'+order_del_date);
+                //     console.log('style:'+style);
+                //     console.log('order_code:'+order_code);
+                //     console.log('style_id:'+style_id);
+                //     console.log('style_gmt_desc:'+style_gmt_desc);
+                //     console.log('ord_fabric_sup_id:'+ord_fabric_sup_id);
+                //     console.log('ord_fabric_sup_name:'+ord_fabric_sup_name);
+                //     console.log('ord_fabric_art_id:'+ord_fabric_art_id);
+                //     console.log('fabric_art_name:'+ord_fabric_art_name);
                 var cvalue=parseFloat(qty*final_fob).toFixed(4);
 
                 if(jQuery.inArray(id, existing_orders) !== -1){
@@ -1152,8 +1158,10 @@ function check_all() {
 
               // Calculate Total Quantity & Value
 
-                sum_qty += parseInt(qty);
-                sum_value += parseFloat(cvalue);
+                if(ord_type != 2){
+                    sum_qty += parseInt(qty);
+                    sum_value += parseFloat(cvalue);
+                }
             }
           });
 

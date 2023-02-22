@@ -584,6 +584,7 @@ class FileUploadController extends Controller
                         }
                     }
                     // pr_po_packing_size
+                    $des = $summary['gender'].' '.$summary['size_description'];
                     DB::table('mbm_production.pr_po_packing_size')
                         ->insertGetId([
                             'pack_lot_id' => $packingLotId,
@@ -595,8 +596,8 @@ class FileUploadController extends Controller
                             'gross_weight' => $gWeight,
                             'net_weight' => $nWeight,
                             'cbm' => $sCbm,
-                            'description' => $summary['gender'].' '.$summary['size_description'],
-                            'gender' => $summary['gender']
+                            'description' => preg_replace('/\s+/', ' ',$des),
+                            'gender' => str_replace("'", "", $summary['gender'])
                         ]);
                 }
                 

@@ -350,7 +350,7 @@ export default {
                     .then(res => {
                         if (res.data.success === true) {
                             $.notify(res.data.message, 'success');
-                            this.getDataLoad();
+                            this.$parent.getDataLoad();
                         } else {
                             $.notify('Something went wrong.', 'error');
                         }

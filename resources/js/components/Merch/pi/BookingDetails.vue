@@ -695,6 +695,9 @@ export default {
                     if (itemSum.orderBom.uom === 'Gross') {
                         val.booking_max_qty = parseFloat((val.booking_consumption * val.qty) / 144).toFixed(2);
                         val.booking_qty = val.booking_max_qty;
+                    }else if (itemSum.orderBom.uom === 'Dozen') {
+                        val.booking_max_qty = parseFloat((val.booking_consumption * val.qty) / 12).toFixed(2);
+                        val.booking_qty = val.booking_max_qty;
                     }
                     if (typeof itemSum.orderBom.increase_status !== 'undefined' && itemSum.orderBom.increase_status === 1) {
                         $.each(itemSum.orderBom.buyer_items, function (index, el) {
@@ -738,7 +741,7 @@ export default {
                 // itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
             }
 
-            if (itemSum.orderBom.uom === 'Gross') {
+            if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
                 itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
                 itemSum.total_pi_req_qty = parseFloat(piQty).toFixed(2);
             } else {
@@ -812,7 +815,7 @@ export default {
                     bookingQty += parseFloat(val.booking_qty);
                 }
             });
-            if (itemSum.orderBom.uom === 'Gross') {
+            if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
                 itemSum.total_pi_req_qty = parseFloat(bookingQty).toFixed(2);
             } else {
                 itemSum.total_pi_req_qty = Math.round(bookingQty);
@@ -839,6 +842,9 @@ export default {
                         val.booking_qty = Math.round(val.booking_consumption * val.qty);
                         if (itemSum.orderBom.uom === 'Gross') {
                             val.booking_max_qty = parseFloat((val.booking_consumption * val.qty) / 144).toFixed(2);
+                            val.booking_qty = val.booking_max_qty;
+                        }else if (itemSum.orderBom.uom === 'Dozen') {
+                            val.booking_max_qty = parseFloat((val.booking_consumption * val.qty) / 12).toFixed(2);
                             val.booking_qty = val.booking_max_qty;
                         }
                         val.total_booking_price = parseFloat(val.booking_unit_price * val.booking_consumption).toFixed(4);
@@ -875,7 +881,7 @@ export default {
                 // itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
             }
             if (parseFloat(bookingMaxQty) > 0) {
-                if (itemSum.orderBom.uom === 'Gross') {
+                if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
                     itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
                     itemSum.total_pi_req_qty = parseFloat(piQty).toFixed(2);
                 } else {
@@ -953,6 +959,8 @@ export default {
                 $.each(mitem.poSize, function (index, val) {
                     if (itemSum.orderBom.uom === 'Gross') {
                         val.booking_max_qty = parseFloat((val.booking_consumption * val.qty) / 144).toFixed(2);
+                    }else if (itemSum.orderBom.uom === 'Dozen') {
+                        val.booking_max_qty = parseFloat((val.booking_consumption * val.qty) / 12).toFixed(2);
                     } else {
                         val.booking_max_qty = Math.round(val.booking_consumption * val.qty);
                     }
@@ -962,7 +970,7 @@ export default {
                     }
                 });
             });
-            if (itemSum.orderBom.uom === 'Gross') {
+            if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
                 itemSum.total_pi_req_qty = parseFloat(bookingQty).toFixed(2);
             } else {
                 itemSum.total_pi_req_qty = Math.round(bookingQty);
@@ -985,6 +993,8 @@ export default {
             item.booking_qty = parseFloat(item.total_pi_consumption * item.garments_qty).toFixed(4);
             if (item.uom === 'Gross') {
                 item.booking_qty = parseFloat((item.total_pi_consumption * item.garments_qty) / 144).toFixed(2);
+            }else if (item.uom === 'Dozen') {
+                item.booking_qty = parseFloat((item.total_pi_consumption * item.garments_qty) / 12).toFixed(2);
             }
 
             this.changeSummary(item);

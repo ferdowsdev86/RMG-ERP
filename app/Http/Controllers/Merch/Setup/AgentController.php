@@ -14,14 +14,14 @@ class AgentController extends Controller
     public function index()
     {
         
-        $buyer = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
+        $buyer = DB::table('mr_buyer')->get()->pluck('b_name', 'b_id')->toArray();
 
         $mr_buyer_agent = DB::table('mr_buyer_agent')->get();
         $agents = DB::table('mr_agents as a')        
         ->get();
 
         $agents = collect($agents)->map(function($q) use($mr_buyer_agent,$buyer){
-
+            
             $buyers = collect($mr_buyer_agent)->where('agent_id',$q->id)->map(function($p) use($buyer){
                 
                 $p->b_name = $buyer[$p->buyer_id];
@@ -98,7 +98,7 @@ class AgentController extends Controller
 
     public function edit($id)
     {
-        $buyer = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
+        $buyer = DB::table('mr_buyer')->get()->pluck('b_name', 'b_id')->toArray();
         $agents = DB::table('mr_agents')
                 ->where('id',$id)
                 ->first();

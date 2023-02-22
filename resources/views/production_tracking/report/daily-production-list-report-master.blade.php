@@ -115,7 +115,31 @@
             font-size: 14px;
         }
 
+        .cutting-bg {
+            background-color: #DEF5E5;
+        }
 
+        .input-bg {
+            background-color: #FFFFD2;
+        }
+        .sewing-bg {
+            background-color: #eff7f8;
+
+        }
+
+        .wash-bg {
+            background-color: #E3FCBF;
+        }
+
+        .finishing-bg {
+            background-color: #9dda8e;
+        }
+
+        .box {
+            height: 20px;
+            width: 20px;
+            border: 1px solid #2d2c2c;
+        }
     </style>
     <style type="text/css" media="print">
         @page {
@@ -174,7 +198,28 @@
                                     <hr>
                                 </div>
                             </div>
-
+                            <div class="row px-3">
+                                <div class="col-1 d-flex my-auto">
+                                    <div class="cutting-bg box mr-2"></div>
+                                    <p><b>Cutting</b></p>
+                                </div>
+                                <div class="col-1 d-flex my-auto">
+                                    <div class="input-bg box mr-2"></div>
+                                    <p><b>Input</b></p>
+                                </div>
+                                <div class="col-1 d-flex my-auto">
+                                    <div class="sewing-bg box mr-2"></div>
+                                    <p><b>Sewing</b></p>
+                                </div>
+                                <div class="col-1 d-flex my-auto">
+                                    <div class="wash-bg box mr-2"></div>
+                                    <p><b>Washing</b></p>
+                                </div>
+                                <div class="col-1 d-flex my-auto">
+                                    <div class="finishing-bg box mr-2"></div>
+                                    <p><b>Finishing</b></p>
+                                </div>
+                            </div>
                             <div class="row" id="printArea">
                                 <div class="col-12">{!! $dailyProductionReportContentView !!}</div>
                             </div>

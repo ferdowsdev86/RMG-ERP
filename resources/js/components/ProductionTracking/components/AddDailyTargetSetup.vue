@@ -109,7 +109,6 @@
                        class="text-danger">{{ $parent.errors.target_qty[0] }}</small>
             </div>
         </div>
-
     </div>
 </template>
 

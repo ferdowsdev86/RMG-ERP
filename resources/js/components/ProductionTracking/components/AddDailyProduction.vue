@@ -333,9 +333,9 @@ export default {
             if (this.$parent.operation_types.find(ot => ot.opr_id == style_info.mr_operation_type_id).opr_name == 'Cutting' && style_info.status == 'Out') {
                 $.notify(`You don't need to store Cutting Out.`, 'error');
             }
-            if (this.$parent.operation_types.find(ot => ot.opr_id == style_info.mr_operation_type_id).opr_name == 'Finishing' && style_info.status == 'In') {
-                $.notify(`You don't need to store Finishing In.`, 'error');
-            }
+            // if (this.$parent.operation_types.find(ot => ot.opr_id == style_info.mr_operation_type_id).opr_name == 'Finishing' && style_info.status == 'In') {
+            //     $.notify(`You don't need to store Finishing In.`, 'error');
+            // }
         },
         addNewStyleDetails() {
             this.$parent.fields.style_info_details.push({

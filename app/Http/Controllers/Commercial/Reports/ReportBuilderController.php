@@ -2732,7 +2732,7 @@ class ReportBuilderController extends Controller
     public function lcReport($input)
     {
         $data = DB::table('mbmcomm.btb_master as b')
-        ->select('b.id', 'b.lc_status','b.file_id', 'b.bank_branch_id', 'b.total_amend_amount', 'b.mr_supplier_id', 'b.lc_period as supplier_period', 'f.hr_unit', 'f.file_no', 'icn.company_name as insurance_company', 'icn.address as insurance_company_address', DB::raw("CASE WHEN b.mr_cat_id = '2,3' THEN 'ACCESSORIES'
+        ->select('b.id', 'b.lc_status','b.file_id', 'b.bank_branch_id', 'b.total_amend_amount', 'b.mr_supplier_id', 'b.lc_period', 'b.lc_date','b.supplier_period', 'f.hr_unit', 'f.file_no', 'icn.company_name as insurance_company','icn.branch_name as insurance_branch_name', 'icn.address as insurance_company_address', 'icn.email as insurance_email', DB::raw("CASE WHEN b.mr_cat_id = '2,3' THEN 'ACCESSORIES'
             WHEN b.mr_cat_id = '1' THEN 'FABRIC' WHEN b.mr_cat_id = '2' THEN 'ACCESSORIES' WHEN b.mr_cat_id = '3' THEN 'ACCESSORIES' ELSE 'FABRIC & ACCESSORIES' END AS btb_item"), 'slt.lc_type_name', 'sfd.name as from_date_name')
         ->leftJoin('cm_file as f', 'b.file_id', 'f.id')
         ->leftJoin('mbmcomm.setup_lc_type as slt', 'b.lc_type_id', 'slt.id')
@@ -2740,11 +2740,18 @@ class ReportBuilderController extends Controller
         ->leftJoin('mbmcomm.setup_insurance_company_name as icn', 'b.insurance_company_id', 'icn.id')
         ->where('b.id', $input['lc_no'])
         ->first();
+        $data->lc_date = date('d-m-Y',strtotime($data->lc_date))??null;
+
         $data->btb_info = DB::table('mbmcomm.btb_child')
-        ->select('marine_cover_no', 'marine_cover_date', 'last_ship_date', 'expiry_date')
+        ->select('marine_cover_no', 'marine_cover_date', 'mc_code', 'last_ship_date', 'expiry_date')
         ->where('btb_master_id', $data->id)
             ->orderBy('id', 'desc')
             ->first();
+        if(isset($data->btb_info)){
+            $marine_cover_date = explode('-', $data->btb_info->marine_cover_date) ?? [];
+            $data->btb_info->marine_cover_no = $data->btb_info->mc_code.' '.$data->btb_info->marine_cover_no.(isset($data->btb_info->marine_cover_date) ? '/' . $marine_cover_date[1]  . '/' . $marine_cover_date[0]  : '');
+            $data->btb_info->marine_cover_date = date('d/m/Y',strtotime($data->btb_info->marine_cover_date))??null;
+        }
         $data->btb_info->last_ship_date = date('F d, y',strtotime($data->btb_info->last_ship_date))??null;
         $data->btb_info->expiry_date = date('F d, y',strtotime($data->btb_info->expiry_date))??null;
 

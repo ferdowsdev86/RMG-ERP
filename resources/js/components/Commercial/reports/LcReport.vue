@@ -19,7 +19,7 @@
                         </div>
                         <h4 class="text-center">LC Report</h4>
                         <hr>
-                        <div class="report-lcaf-fixed" id="printArea">
+                        <div class="report-lcaf-fixed" id="printArea" v-if="fields.lc_app_type==0">
                             <table class="table table-borderless branchAddress" style="margin-top: 34mm;margin-left: 5mm;">
                                 <tr>
                                     <th class="lcaf-th" style="font-size: 10px;font-weight: 900;">
@@ -61,7 +61,7 @@
                                     <th class="lcaf-th draftMid" style="font-size: 8px; line-height: 1;font-weight: 900;width: 50mm;">
                                         U.S.Dollars {{ data.amount_word }} only</th>
                                     <th class="lcaf-th draftLas" style="font-size: 8px; line-height: 1;font-weight: 900;padding-left: 10mm;">{{
-                                        data.supplier_period
+                                        data.lc_period
                                         }} Day {{ data.lc_type_name }} <br> {{ data.from_date_name }}</th>
                                     <th class="lcaf-th ">&nbsp;</th>
                                 </tr>
@@ -206,6 +206,83 @@
                                 </tr>
                         
                             </table>
+                        </div>
+                        <div class="report-lcaf-fixed" id="printArea" v-else>
+                            <div class="container" style="padding-top: 70px; padding-left: 70px; padding-right: 70px; line-height: 1;">
+                                <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;font-weight: 900;">
+                                    CONTINUATION SHEET TO OUR L/C APPLICATION DATED  {{ data.lc_date }} FOR US${{ data.total_amend_amount }} FAVOURING: {{ data.supplier.sup_name }},  
+                                    <span v-if="data.lc_status == 'Foreign'"
+                                                style="text-transform:uppercase ;font-size: 12px; line-height: 1;font-weight: 900;">
+                                                {{ fields.from_address }}
+                                    </span>
+                                    <span v-if="data.lc_status == 'Local'"
+                                                style="text-transform:uppercase ;font-size: 12px; line-height: 1;font-weight: 900;">
+                                                BANGLADESH
+                                    </span> .
+                                </p>
+                                <hr style="border: 1px solid black; margin: 0;">
+                                <br>
+                                <div v-if="data.lc_status == 'Foreign'">
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        + THIS L/C SHOULD BE {{ data.lc_period }} DAYS FROM THE DATE OF  {{ data.from_date_name }}  UNDER {{ data.lc_type_name }} FACILITY
+                                    </p>
+                                    <div v-if="data.lc_type_name=='Mixed UPAS'||data.lc_type_name=='UPAS'">
+                                        <br>
+                                        <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                            + DESPITE THE DC TENOR BEING {{ data.lc_period }} DAYS {{ data.lc_type_name }} FACILITY, BENEFICIARY WILL BE PAID {{ data.supplier_period }}  DAYS {{ data.from_date_name }}  BY DHAKA (EXPORT DEPARTMENT), DHAKA, BANGLADESH THROUGH SPECIAL ARRANGEMENT WITH ISSUING BANK (DHAKA BANK , DHAKA BANGLADESH) UPON PRESENTATION OF DC COMPLIED DOCUMENTS.
+                                        </p>
+                                    </div>                                    
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        + FOR SEA SHIPMENT FULL SET OF ORIGINAL 'SHIPPED ON BOARD' OCEAN 'BILL OF LADING' CONSIGNED TO THE ORDER OF 'DHAKA BANK LTD.,CPC TRADE OPERATION, DHAKA, BANGLADESH' MARKED 'FREIGHT PREPAID' AND NOTIFY L/C  APPLICANT AND 'DHAKA BANK LTD.,CPC TRADE OPERATION, DHAKA, BANGLADESH'. FULL NAME, ADDRESS AND TELEPHONE NO. OF THE SHIPPING AGENT IN BANGLADESH MUST BE MENTIONED IN THE BILL OF LADING.
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        + FOR AIRSHIPMENT ORIGINAL 'AIRWAY BILL' CONSIGNED TO 'DHAKA BANK LTD.,CPCTRADE OPERATION, DHAKA, BANGLADESH' MARKED 'FREIGHT PREPAID' AND NOTIFY L/C APPLICANT AND 'DHAKA BANK LTD., CPC-TRADE OPERATION, DHAKA, BANGLADESH'. AIRWAY BILL MUST INDICATE FLIGHT NO., DATE AND NAME OF THE CARRIER.
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        + BENEFICIARY'S SIGNED COMMERCIAL INVOICE IN 03 ORIGINALS PLUS 03 COPIES. COMMERCIAL INVOICE MUST CLEARLY SHOW THE 'GOODS VALUE' AND 'FREIGHT CHARGES' SEPARATELY.
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        + DETAILS PACKING LIST IN 03 ORIGINALS PLUS 03 COPIES.
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        + DATED SHIPMENT ADVICE SHOWING THE NAME OF CARRYING VESSEL/FLIGHT DETAILS, DATE OF SHIPMENT, BILL AMOUNT, NO. AND DATE OF THIS DC MUST BE SENT BY E-MAIL TO THE APPLICANT (E-MAIL: 
+                                        <span style="text-transform:lowercase ;font-size: 12px; line-height: 1;">import@mbmdhaka.com</span>) AND TO {{ data.insurance_company!=null? data.insurance_company:'N/A'}}, {{ data.insurance_branch_name!=null? data.insurance_branch_name:''}}: {{ data.insurance_company_address!=null? data.insurance_company_address:''}} (E-MAIL:<span style="text-transform:lowercase ;font-size: 12px; line-height: 1;">{{ data.insurance_email!=null? data.insurance_email:''}}</span>) MENTIONING INSURANCE COVER NOTE NO.
+                                        <span style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                            {{ data.btb_info !== null ? data.btb_info.marine_cover_no : '' }} 
+                                            {{ data.btb_info !== null ? 'DATED. '+data.btb_info.marine_cover_date : '' }}
+                                        </span> 
+                                        WITHIN 05 (FIVE) WORKING DAYS AFTER SHIPMENT. E-MAIL COPY AND BENEFICIARY'S COMPLIANCE CERTIFICATE TO THIS EFFECT REQUIRED.
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        +SHIPMENT/TRANSHIPMENT IN ISRAELI FLAG VESSEL/CARRIER AND/OR  VESSEL/CARRIER CALLING AT ANY PORT OF ISRAEL IS STRICTLY PROHIBITED. A CERTIFICATE IN THIS REGARD ISSUED BY THE SHIPPING/AIRLINE COMPANY OR THEIR AGENT MUST ACCOMPANY THE ORIGINAL DOCUMENTS.
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        + BENEFICIARY SHOULD SEND A SHIPMENT ADVICE WITHIN 5 (FIVE) DAYS OF TRANSPORT DOCUMENT DATE TO THE APPLICANT AT E-MAIL-<span style="text-transform:lowercase ;font-size: 12px; line-height: 1;">import@mbmdhaka.com</span> ADVISING SHIPMENT DETAILS INCLUDING:
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        A) NAME OF SHIPPING LINE,B/L NUMBER,CONTAINER NUMBER, CONTAINER SIZE,VESSEL NAME,VOYAGE NUMBER OR NAME OF THE AIRLINE,AWB NBR,FLIGHT NUMBERS AND DATE. 
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        B) THE ABOVE MESSAGE SHOULD INVARIABLY CONTAIN ITEM AND QUANTITY/IES SHIPPED NUMBER OF  PCKAGE,TOATL GROSS WEIGHT,TOTAL CBM,SHIPPING MARKS,INVOICE VALUE L/C NUMBER,ACTUAL DATE OF DEPARTURE FROM PORT/AIRPORT OF SHIPMENT AND EXPECTED DATE OF ARRIVAL AT PORT/AIRPORT OF DESTINATION.E-MAIL COPY SHOULD ACCOMPANY THE NEGOTIATING DOCUMENTS.
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;page-break-after: always;">
+                                        + CERTIFICATE OF ORIGIN ISSUED BY BENEFICIARY ALSO ACCEPTABLE.
+                                    </p>
+                                </div>
+                                <div v-if="data.lc_status == 'Local'">
+
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

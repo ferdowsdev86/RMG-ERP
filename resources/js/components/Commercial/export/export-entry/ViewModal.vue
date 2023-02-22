@@ -397,12 +397,12 @@
                                         </tr>
 
                                         <template v-for="(po,i) in item.packing_data">
-                                            <template v-for="(po_item,j) in po.po_list">
-                                                <template v-for="(pitem,k) in po_item.list">
+                                            <template v-for="(head,j) in po.po_head_list">
+                                                <template v-for="(pitem,k) in head.list">
                                                     <tr :key="i+'_'+j+'_'+k">
-                                                        <td :rowspan="po_item.rowspan" v-if="k === 0" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{po_item.style}}</td>
+                                                        <td :rowspan="head.rowspan" v-if="k === 0" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{head.style}}</td>
                                                         <td style="text-align:center;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{pitem.description}}</td>
-                                                        <td style="text-align:center;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}" :rowspan="po_item.rowspan" v-if="k === 0">{{po_item.composition}}</td>
+                                                        <td style="text-align:center;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}" :rowspan="head.rowspan" v-if="k === 0">{{head.composition}}</td>
                                                         <td style="text-align:right;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}"><b>{{pitem.qty}} Pcs</b></td>
                                                         <td style="text-align:right;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}"><b>{{ item.currency_symbol }}{{number_format(pitem.unit_price)}}</b></td>
                                                         <td style="text-align:right;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}"><b>{{ item.currency_symbol }}{{number_format(pitem.value)}}</b></td>
@@ -441,7 +441,7 @@
                                             <td  style="border-left:1px solid white;"></td>
                                             <td style="text-align:right;"><b>{{ item.currency_symbol }}{{number_format(item.total_invoice_value)}}</b></td>
                                         </tr>
-                                        <tr><td colspan="6" style="text-transform:uppercase;text-align: center;"><b>Total U.S. Dollars {{item.total_invoice_value_in_words}}</b></td></tr>
+                                        <tr><td colspan="6" style="text-transform:uppercase;text-align: center;"><b>Total U.S. Dollars {{item.total_packing_value_in_words}}</b></td></tr>
 
                                     </template>
 
@@ -457,45 +457,10 @@
                                             <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Description</b></td>
                                             <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Composition</b></td>
                                         </tr>
-                                        <tr v-for="(po,i) in item.po_info" :key="i">
-                                            <td style="text-align:center;" class="pt-6">{{ po.po_no }}</td>
-                                            <td style="text-align:left;padding-left:3px;padding-right:3px;" class="pt-6"></td>
-                                            <td style="text-align:left;width:200px;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.fabric_description }}</td>
-                                            <td style="text-align:right;" class="pt-6"><b>{{ parseInt(po.inv_qty) }} Pcs</b></td>
-                                            <td style="text-align:right;padding-right:3px;" class="pt-6"><b>{{ item.currency_symbol }} {{ parseFloat(po.unit_price).toFixed(2) }}</b></td>
-                                            <td style="text-align:right;padding-right:3px;" class="pt-6"><b>{{ item.currency_symbol }} {{ parseFloat(po.value).toFixed(2) }}</b></td>
-                                        </tr>
                                         <tr>
-                                            <td></td>
-                                            <td></td>
-                                            <td style="text-align:left;">
-                                            Cat No: {{item.cat_no}}<br>
-                                            HS Code: {{item.hs_code}}
-                                            </td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
+                                            <td style="text-align:center;" colspan="6">No Data Found</td>
                                         </tr>
-                                        <tr>
-                                            <td></td>
-                                            <td style="text-align:center;"><b>{{item.total_ctn_qty}} CTN</b></td>
-                                            <td style="text-align:center;"><b>TOTAL</b></td>
-                                            <td style="text-align:right;"><b>{{number_format(item.total_invoice_qty)}} Pcs</b></td>
-                                            <td></td>
-                                            <td style="text-align:right;"><b>{{ item.currency_symbol }}{{number_format(item.invoice_value)}}</b></td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="5" style="text-align:right;"><b>LESS {{item.inspection_charge}}% INSPECTION CHARGE =</b></td>
-                                            <td style="text-align:right;"><b>{{ item.currency_symbol }}{{number_format(item.total_discount_amount)}}</b></td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="2"></td>
-                                            <td style="text-align:center;"><b>TOTAL</b></td>
-                                            <td style="border-left:1px solid white;text-align:right;"><b>{{number_format(item.total_invoice_qty)}} Pcs</b></td>
-                                            <td  style="border-left:1px solid white;"></td>
-                                            <td style="text-align:right;"><b>{{ item.currency_symbol }}{{number_format(item.total_invoice_value)}}</b></td>
-                                        </tr>
-                                        <tr><td colspan="6" style="text-transform:uppercase;text-align: center;"><b>Total U.S. Dollars {{item.total_invoice_value_in_words}}</b></td></tr>
+
                                     </template>
 
                                 </tbody>
@@ -504,6 +469,7 @@
                                 <tbody>
                                     <tr>
                                         <td style="text-align:center;"><b>STYLE</b></td>
+                                        <td style="text-align:center;"><b>GROUP</b></td>
                                         <td style="text-align:center;"><b>TOTAL QTY</b></td>
                                         <td style="text-align:center;"><b>CTN QTY</b></td>
                                         <td style="text-align:center;"><b>NET WT.</b></td>
@@ -511,17 +477,20 @@
                                         <td style="text-align:center;"><b>MEAS</b></td>
                                     </tr>
                                     <template v-for="(po,i) in item.packing_data">
-                                        <tr :key="i">
-                                            <td ><b>{{po.po_no}}</b></td>
-                                            <td style="text-align:center;"><b>{{po.qty}} Pcs</b></td>
-                                            <td style="text-align:center;"><b>{{po.carton}} Ctn</b></td>
-                                            <td style="text-align:center;"><b>{{parseFloat(po.net_weight).toFixed(2)}} Kgs</b></td>
-                                            <td style="text-align:center;"><b>{{parseFloat(po.gross_weight).toFixed(2)}} Kgs</b></td>
-                                            <td style="text-align:center;"><b>{{parseFloat(po.cbm).toFixed(2)}} CBM</b></td>
-                                        </tr>
+                                        <template v-for="(head,j) in po.po_list">
+                                            <tr :key="i+'_'+j">
+                                                <td :rowspan="po.po_rowspan" v-if="j === 0"><b>{{po.po_no}}</b></td>
+                                                <td style="text-align:center;"><b>{{head.gender}}</b></td>
+                                                <td style="text-align:center;"><b>{{head.qty}} Pcs</b></td>
+                                                <td style="text-align:center;"><b>{{head.carton}} Ctn</b></td>
+                                                <td style="text-align:center;"><b>{{parseFloat(head.net_weight).toFixed(2)}} Kgs</b></td>
+                                                <td style="text-align:center;"><b>{{parseFloat(head.gross_weight).toFixed(2)}} Kgs</b></td>
+                                                <td style="text-align:center;"><b>{{parseFloat(head.cbm).toFixed(2)}} CBM</b></td>
+                                            </tr>
+                                        </template>
                                     </template>
                                     <tr>
-                                        <td style="text-align:center;"><b>Total</b></td>
+                                        <td style="text-align:center;" colspan="2"><b>Total</b></td>
                                         <td style="text-align:center;"><b>{{item.packing_qty}} Pcs</b></td>
                                         <td style="text-align:center;"><b>{{item.packing_carton}} Ctn</b></td>
                                         <td style="text-align:center;"><b>{{parseFloat(item.packing_net_weight).toFixed(2)}} Kgs</b></td>

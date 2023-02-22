@@ -1746,6 +1746,22 @@ class ReportBuilderController extends Controller
 
         $start = isset($input['from_month_year']) ? $input['from_month_year'] : date('Y-m-d');
         $end   = isset($input['to_month_year']) ? $input['to_month_year'] : date("Y-m-d", strtotime("+4 month", strtotime($start)));
+        $oracleDB = oracle_db();
+        // dd($oracleDB->table('EXPORT123')
+        // ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+        // ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
+        // 'EXPORT123.vsl_sail','EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invdt','EXPORT123.invno',
+        // DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
+        // DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' THEN to_char(EXPORT123.ex_fty + 90 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd')
+        // WHEN EXPORT123.byr = 'HNM' THEN to_char(LAST_DAY(EXPORT123.ex_fty + 63 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY')),'yyyy-mm-dd')
+        // ELSE to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
+        // DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
+        // )
+        // ->whereNotNull('EXPORT123.ex_fty')
+        // ->whereNotNull('EXPORT123.invdt')
+        // ->whereNull('EXPORT123.vsl_sail')
+        // ->whereRaw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])
+        // ->get());
         $data = BudgetForcasting::where([['start_date',$start],['end_date',$end]])->first();
         if($data)
         {
@@ -1755,7 +1771,7 @@ class ReportBuilderController extends Controller
 
             $fromSearchDate = $start;
             $toSearchDate = $end;
-            $oracleDB = oracle_db();
+
             $payable_amount = $oracleDB->select(
                 DB::raw("SELECT SUBSTR(f.fno,1,1) UNIT , f.BNK ,--0 export_proble_amount ,
                 to_char(f.DUEDT,'yyyy-mm-dd') AS DUE_DATE,sum(f.value) AS BTB_DUE--,0 DAD_AMOUNT
@@ -2050,20 +2066,15 @@ class ReportBuilderController extends Controller
             $from_start_date = '2022-10-01';
             $oracleDB = oracle_db();
 
-            // dd(json_encode($oracleDB->table('EXPORT123')
-            // ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-            // ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
-            // 'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
-            // DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
-            // DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
-            // DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as expected_dt"),
-            // DB::raw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_fty_date"),
-            // DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
-            // )
-            // ->whereNotIn('EXPORT123.byr',['DBN','JCP'])
-            // ->whereNotNull('EXPORT123.vsl_sail')
-            // ->whereNull('EXPORT123.rdt')
-            // ->whereRaw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') < ?",[$start_date])
+            // dd(json_encode($oracleDB->table('order_po_info as po')
+            // ->select('po.*','o.gdd AS order_delivery_date','o.fno','o.erp_id','b.ageing','o.byr',
+            // DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
+            // DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date"))
+            // ->leftJoin('mbm_order as o','po.mbm_order','o.mbm_order')
+            // ->leftJoin('BYER_PAYMENT_PLAN as b','o.byr','b.buyer_name')
+            // ->whereRaw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
+            // ->where('po.qty','<>',0)
+            // ->whereNull('po.flx1')
             // ->get()));
             $bf_data = BudgetForcastingDetail::where([['start_date',$from_date],['end_date',$to_date]])->first();
 
@@ -2919,7 +2930,7 @@ class ReportBuilderController extends Controller
                 'a.bl_no',
                 'a.bl_date',
                 'a.ship_mode_id',
-                'a.mother_vessel as vessel_name',
+                'a.mother_vessel as vessel_name','a.feeder_vessel','a.feeder_voyage_no',
                 'a.port_of_loading',
                 'a.vessel_sail',
                 'a.size_group_status',
@@ -3036,7 +3047,7 @@ class ReportBuilderController extends Controller
 
                 return $q;
             });
-
+// dd($data);
 
             return $data;
     }

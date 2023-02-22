@@ -106,7 +106,7 @@ class AttendacneSynRepository
                     if((date('H:i') >= '08:18' && date('H:i') <= '08:20') || (date('H:i') == '09:30' &&  date('H:i') <= '09:32')){
                         $tableName = get_att_table($unit);
                         $absentDate = date('Y-m-d', strtotime($lastSynTime));
-                        $queue = (new ProcessEmployeeAbsent($tableName, $absentDate, $unit))
+                        $queue = (new ProcessEmployeeAbsent($tableName, [$absentDate], $unit))
                         ->delay(Carbon::now()->addSeconds(2));
                         dispatch($queue);
                     } 

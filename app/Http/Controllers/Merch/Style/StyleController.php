@@ -112,9 +112,10 @@ class StyleController extends Controller
 
     public function buyerAgent(Request $request)
     {
-        $buyerAgent = DB::table("mr_agents")
-            ->where("buyer_id", $request->b_id)
-            ->pluck("agent_name", "id");
+        $buyerAgent = DB::table("mr_buyer_agent as a")
+        ->leftJoin("mr_agents AS b", "b.id", "=", "a.agent_id")
+        ->where("a.buyer_id", $request->b_id)
+        ->pluck("b.agent_name", "b.id");
         return json_encode($buyerAgent);
     }
 
@@ -991,6 +992,7 @@ class StyleController extends Controller
         $getBuyer = buyer_by_id();
         $getSeason = season_by_id();
         $getBrand = brand_by_id();
+
         $getProductType = product_type_by_id();
         $getAgents = agents_by_id();
 

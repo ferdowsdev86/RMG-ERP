@@ -15,7 +15,6 @@
                 </li>
             </ul>
         </div>
-
         <div class="row">
             <div class="col-sm-12 col-md-12">
                 <div class="panel panel-info">
@@ -177,19 +176,19 @@
                                                     {{ tableData.indexOf(item) + 1 }}
                                                 </template>
                                                 <template #item.totalInQty="{ item }">
-                                                    <a href="#" @click.prevent="setTargetSetup(item,'In')">
+                                                    <button role="button" class="btn btn-sm btn-outline-primary w-100 border-0" @click.prevent="setTargetSetup(item,'In')">
                                                     <span class="font-weight-bold">{{
                                                             item.daily_productions.reduce((total, style_info_detail) => parseInt(total) + parseInt((style_info_detail.prod_qty && style_info_detail.status == 'In') ? style_info_detail.prod_qty : 0), 0)
                                                         }}</span>
-                                                    </a>
+                                                    </button>
 
                                                 </template>
                                                 <template #item.totalOutQty="{ item }">
-                                                    <a href="#" @click.prevent="setTargetSetup(item,'Out')">
+                                                    <button  role="button" class="btn btn-sm btn-outline-dark w-100 border-0" @click.prevent="setTargetSetup(item,'Out')">
                                                     <span class="font-weight-bold">{{
                                                             item.daily_productions.reduce((total, style_info_detail) => parseInt(total) + parseInt((style_info_detail.prod_qty && style_info_detail.status == 'Out') ? style_info_detail.prod_qty : 0), 0)
                                                         }}</span>
-                                                    </a>
+                                                    </button>
 
                                                 </template>
                                                 <template #item.orders="{ item }">

@@ -1746,6 +1746,22 @@ class ReportBuilderController extends Controller
 
         $start = isset($input['from_month_year']) ? $input['from_month_year'] : date('Y-m-d');
         $end   = isset($input['to_month_year']) ? $input['to_month_year'] : date("Y-m-d", strtotime("+4 month", strtotime($start)));
+        $oracleDB = oracle_db();
+        // dd($oracleDB->table('EXPORT123')
+        // ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+        // ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
+        // 'EXPORT123.vsl_sail','EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invdt','EXPORT123.invno',
+        // DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
+        // DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' THEN to_char(EXPORT123.ex_fty + 90 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd')
+        // WHEN EXPORT123.byr = 'HNM' THEN to_char(LAST_DAY(EXPORT123.ex_fty + 63 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY')),'yyyy-mm-dd')
+        // ELSE to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
+        // DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
+        // )
+        // ->whereNotNull('EXPORT123.ex_fty')
+        // ->whereNotNull('EXPORT123.invdt')
+        // ->whereNull('EXPORT123.vsl_sail')
+        // ->whereRaw("to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])
+        // ->get());
         $data = BudgetForcasting::where([['start_date',$start],['end_date',$end]])->first();
         if($data)
         {
@@ -1755,7 +1771,7 @@ class ReportBuilderController extends Controller
 
             $fromSearchDate = $start;
             $toSearchDate = $end;
-            $oracleDB = oracle_db();
+
             $payable_amount = $oracleDB->select(
                 DB::raw("SELECT SUBSTR(f.fno,1,1) UNIT , f.BNK ,--0 export_proble_amount ,
                 to_char(f.DUEDT,'yyyy-mm-dd') AS DUE_DATE,sum(f.value) AS BTB_DUE--,0 DAD_AMOUNT
@@ -2767,13 +2783,13 @@ class ReportBuilderController extends Controller
         $pi_data = DB::table('cm_pi_details as mpi')
         ->leftJoin('cm_pi_master as pi', 'mpi.pi_id', 'pi.id')
         ->leftJoin('mbmcomm.btb_child_pi as cpi', 'pi.id', 'cpi.cm_pi_master_id')
-        
+
         ->where('cpi.btb_master_id',$data->id)
         ->select('mpi.order_id')
         ->first();
         $data->lc_contract_no = $sales_contact_info[$pi_data->order_id]->lc_contract_no??null;
         $data->contract_issue_date = date('d-M-y',strtotime($sales_contact_info[$pi_data->order_id]->contract_issue_date))??null;
-       
+
         $data->buyer = buyer_by_id()[$data->pi_info->first()->mr_buyer_b_id ?? null]->b_shortname ?? null;
         $data->unit = collect(unit_by_id())->where('hr_unit_id', $data->hr_unit)->first();
         $data->irc_no = DB::table('mbmcomm.cm_unit_setup')->where('unit_id', $data->hr_unit)->first()->irc_no??null;
@@ -2914,7 +2930,7 @@ class ReportBuilderController extends Controller
                 'a.bl_no',
                 'a.bl_date',
                 'a.ship_mode_id',
-                'a.mother_vessel as vessel_name',
+                'a.mother_vessel as vessel_name','a.feeder_vessel','a.feeder_voyage_no',
                 'a.port_of_loading',
                 'a.vessel_sail',
                 'a.size_group_status',
@@ -3031,7 +3047,7 @@ class ReportBuilderController extends Controller
 
                 return $q;
             });
-
+// dd($data);
 
             return $data;
     }

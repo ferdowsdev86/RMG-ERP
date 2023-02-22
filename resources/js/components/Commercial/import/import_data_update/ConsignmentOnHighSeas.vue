@@ -13,35 +13,43 @@
                     <div class="form-group has-float-label">
                         <input type="text" v-model="inputField.master_bL" class="form-control" autocomplete="off"
                             placeholder="Enter Master BL" />
-                        <label for="value">Master BL#</label>
+                        <label for="value">
+                            {{ resultData.import_master.shipping_mode_name == 'Air' ? 'Air Waybill #' : 'Master BL#' }}
+                        </label>
                     </div>
                     <div class="form-group has-float-label">
-                        <input type="date" v-model="inputField.shipment_date" class="datepicker form-control"
-                            id="doc_date" autocomplete="off" />
+                        <input type="date" v-model="inputField.shipment_date" class="datepicker form-control" id="doc_date"
+                            autocomplete="off" />
                         <label for="doc_date">Shipment Date</label>
                     </div>
                     <div class="form-group has-float-label">
                         <input type="text" v-model="inputField.house_bL" class="form-control" autocomplete="off"
                             placeholder="Enter Master BL" />
-                        <label for="value">House BL#</label>
+                        <label for="value">
+                            {{ resultData.import_master.shipping_mode_name == 'Air' ? 'House AWB#' : 'House BL#' }}
+                        </label>
                     </div>
-                    <div class="form-group has-float-label">
-                        <v-select class="select-data" v-model="inputField.feeder_vessel"
-                            :options="resultData.vesselList" label="vessel_name"
-                            :reduce="(vessel_name) => vessel_name.id" placeholder="Choose Feeder Vessel..."></v-select>
+                    <div class="form-group has-float-label" v-if="resultData.import_master.shipping_mode_name != 'Air'">
+                        <v-select class="select-data" v-model="inputField.feeder_vessel" :options="resultData.vesselList"
+                            label="vessel_name" :reduce="(vessel_name) => vessel_name.id"
+                            placeholder="Choose Feeder Vessel..."></v-select>
 
                         <label for="vessel_name"> Feeder Vessel </label>
                     </div>
                     <div class="form-group has-float-label">
-                        <v-select class="select-data" v-model="inputField.mother_vessel"
-                            :options="resultData.vesselList" label="vessel_name"
-                            :reduce="(vessel_name) => vessel_name.id" placeholder="Choose Mother Vessel..."></v-select>
+                        <v-select class="select-data" v-model="inputField.mother_vessel" :options="resultData.vesselList"
+                            label="vessel_name" :reduce="(vessel_name) => vessel_name.id"
+                            placeholder="Choose Mother Vessel..."></v-select>
 
-                        <label for="vessel_name"> Mother Vessel </label>
+                        <label for="vessel_name">
+                            {{ resultData.import_master.shipping_mode_name == 'Air' ? 'Airline' : 'Mother Vessel' }}
+                        </label>
                     </div>
-                    <a type="button" class="btn btn-sm btn-primary text-white col-12" @click="dialog = true">Container
+                    <a type="button" class="btn btn-sm btn-primary text-white col-12" @click="dialog = true"
+                        v-if="resultData.import_master.shipping_mode_name != 'Air'">Container
                         <i class="ace-icon fa fa-plus bigger-120"></i></a>
-                    <table v-if="Object.values(inputField.container).length > 0"
+                    <table
+                        v-if="resultData.import_master.shipping_mode_name != 'Air' && Object.values(inputField.container).length > 0"
                         class="mt-1 table table-hover table-sm table-bordered" style="text-align: center">
                         <thead>
                             <tr>
@@ -86,8 +94,8 @@
                         <label for="port_name">Port of Loading</label>
                     </div>
                     <div class="form-group has-float-label">
-                        <input type="date" v-model="inputField.bank_sub_date" class="datepicker form-control"
-                            id="doc_date" autocomplete="off" />
+                        <input type="date" v-model="inputField.bank_sub_date" class="datepicker form-control" id="doc_date"
+                            autocomplete="off" />
                         <label for="doc_date">NN Doc/Acceptance Sub Dt</label>
                     </div>
                     <div class="form-group has-float-label">
@@ -116,10 +124,10 @@
                 </div>
                 <div class="col-sm-3">
                     <!-- <div class="form-group has-float-label">
-                        <input type="text" v-model="inputField.supplier" class="form-control" autocomplete="off"
-                            readonly="readonly" />
-                        <label for="supplier">Supplier</label>
-                    </div> -->
+                                                    <input type="text" v-model="inputField.supplier" class="form-control" autocomplete="off"
+                                                        readonly="readonly" />
+                                                    <label for="supplier">Supplier</label>
+                                                </div> -->
                     <div class="form-group has-float-label">
                         <input type="text" v-model="inputField.shipped_by" class="form-control" autocomplete="off"
                             readonly="readonly" style="height: 25px" />
@@ -141,8 +149,8 @@
                         <label for="eta_ctg">ETA. Bangladesh</label>
                     </div>
                     <div class="form-group has-float-label">
-                        <input type="date" v-model="inputField.outer_vsl" class="datepicker form-control"
-                            id="vsl_of_outer" autocomplete="off" />
+                        <input type="date" v-model="inputField.outer_vsl" class="datepicker form-control" id="vsl_of_outer"
+                            autocomplete="off" />
                         <label for="vsl_of_outer">Vsl of Outer</label>
                     </div>
                     <div class="form-group has-float-label">
@@ -205,8 +213,8 @@
                             </div>
                             <div class="col-6 py-0 pl-1">
                                 <div class="form-group has-float-label">
-                                    <v-select class="select-data" v-model="inputField.f_uom"
-                                        :options="resultData.uomList" label="measurement_short_name" :reduce="
+                                    <v-select class="select-data" v-model="inputField.f_uom" :options="resultData.uomList"
+                                        label="measurement_short_name" :reduce="
                                             (measurement_short_name) =>
                                                 measurement_short_name.id
                                         " placeholder="UOM"></v-select>
@@ -217,27 +225,27 @@
                         </div>
                     </div>
                     <!-- <div v-if="Accessories_field">
-                        <div class="row my-0">
-                            <div class="col-6 py-0 pr-1">
-                                <div class="form-group has-float-label">
-                                    <input type="number" v-model="inputField.acc_qty" class="form-control"
-                                        autocomplete="off" />
-                                    <label for="acc_qty">Acc Qty</label>
-                                </div>
-                            </div>
-                            <div class="col-6 py-0 pl-1">
-                                <div class="form-group has-float-label">
-                                    <v-select class="select-data" v-model="inputField.acc_uom"
-                                        :options="resultData.uomList" label="measurement_short_name" :reduce="
-                                            (measurement_short_name) =>
-                                                measurement_short_name.id
-                                        " placeholder="UOM"></v-select>
+                                                    <div class="row my-0">
+                                                        <div class="col-6 py-0 pr-1">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="number" v-model="inputField.acc_qty" class="form-control"
+                                                                    autocomplete="off" />
+                                                                <label for="acc_qty">Acc Qty</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-6 py-0 pl-1">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select class="select-data" v-model="inputField.acc_uom"
+                                                                    :options="resultData.uomList" label="measurement_short_name" :reduce="
+                                                                        (measurement_short_name) =>
+                                                                            measurement_short_name.id
+                                                                    " placeholder="UOM"></v-select>
 
-                                    <label for="acc_uom">UOM</label>
-                                </div>
-                            </div>
-                        </div>
-                    </div> -->
+                                                                <label for="acc_uom">UOM</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div> -->
                     <div class="form-group has-float-label">
                         <v-select class="select-data" v-model="inputField.doc_type" :options="resultData.document_type"
                             placeholder="Choose Doc Type..."></v-select>
@@ -291,8 +299,7 @@
                                 </div>
                                 <div class="col-6"></div>
                             </div>
-                            <div class="row consignment-pi-table table-responsive mt-1"
-                                style="height: 320px; width: auto">
+                            <div class="row consignment-pi-table table-responsive mt-1" style="height: 320px; width: auto">
                                 <table class="table table-hover table-sm table-bordered" style="text-align: center">
                                     <thead>
                                         <tr>
@@ -308,8 +315,8 @@
 
                                     <tbody>
                                         <tr v-for="(
-                                                container_data, index
-                                            ) in inputField.container" :key="index">
+                                                                            container_data, index
+                                                                        ) in inputField.container" :key="index">
                                             <td>
                                                 <button class="btn btn-xs btn-outline-danger" @click="
                                                     removeContainerRow(

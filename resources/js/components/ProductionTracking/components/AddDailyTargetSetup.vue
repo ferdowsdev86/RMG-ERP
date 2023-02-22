@@ -109,7 +109,6 @@
                        class="text-danger">{{ $parent.errors.target_qty[0] }}</small>
             </div>
         </div>
-
     </div>
 </template>
 
@@ -117,12 +116,12 @@
 export default {
     name: "AddDailyTargetSetup",
     methods : {
-        async getFloors() {
+         getFloors() {
             this.$parent.fields.unit_id ?  this.$parent.errors.unit_id = [] : null;
             let unit_id =  this.$parent.fields.unit_id;
             this.$parent.floors = [];
             if (unit_id !== null) {
-                await axios.get('/production-tracking/floors?unit_id=' + unit_id)
+                 axios.get('/production-tracking/floors?unit_id=' + unit_id)
                     .then(response => {
                         this.$parent.floors = response.data
                     })
@@ -131,11 +130,11 @@ export default {
                     })
             }
         },
-        async getFloorLines() {
+         getFloorLines() {
             this.$parent.fields.floor_id ?  this.$parent.errors.floor_id = [] : null
             let floor_id = this.$parent.fields.floor_id;
             this.$parent.lines = [];
-            await axios.get('/production-tracking/floor-lines?floor_id=' + floor_id)
+             axios.get('/production-tracking/floor-lines?floor_id=' + floor_id)
                 .then(response => {
                     this.$parent.lines = response.data
                 })

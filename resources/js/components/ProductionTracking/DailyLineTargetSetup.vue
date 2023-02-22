@@ -117,7 +117,7 @@
                                                             scope="col"
                                                         >
                                                             <div
-                                                                class="form-group position-relative my-auto">
+                                                                class="form-group mx-auto position-relative my-auto">
                                                                 <div>
                                                                 <span
                                                                     @click="filter.production_date = ''; getDataLoad()"
@@ -189,55 +189,6 @@
                                                             item.daily_productions.reduce((total, style_info_detail) => parseInt(total) + parseInt((style_info_detail.prod_qty && style_info_detail.status == 'Out') ? style_info_detail.prod_qty : 0), 0)
                                                         }}</span>
                                                     </button>
-
-                                                </template>
-                                                <template #item.orders="{ item }">
-                                                    <ol>
-                                                        <li class="text-left"
-                                                            v-for="(orderInfo, orderIndex) in item.daily_productions"
-                                                            :key="orderIndex">
-                                                            {{ orderInfo.order.order_code }} &#x2192;
-                                                            <small>{{ orderInfo.style.stl_no }}</small>
-                                                        </li>
-                                                    </ol>
-
-                                                </template>
-
-                                                <template #item.po="{ item }">
-
-                                                    <ol>
-                                                        <li class="text-left"
-                                                            v-for="(poInfo, poIndex) in item.daily_productions"
-                                                            :key="poIndex">
-                                                            {{ poInfo.purchase_order.po_no }} &#x2192;
-                                                            <small>{{ poInfo.order.order_code }}</small>
-                                                        </li>
-                                                    </ol>
-
-                                                </template>
-
-                                                <template #item.colors="{ item }">
-
-                                                    <ol>
-                                                        <li class="text-left"
-                                                            v-for="(colorInfo, colorIndex) in item.daily_productions"
-                                                            :key="colorIndex">
-                                                            {{ colorInfo.material_color.clr_name }} &#x2192;
-                                                            <small>{{ colorInfo.purchase_order.po_no }}</small>
-                                                        </li>
-                                                    </ol>
-
-                                                </template>
-
-                                                <template #item.prod_qty_info="{ item }">
-                                                    <ol>
-                                                        <li class="text-left"
-                                                            v-for="(achieveQty, prod_qty_Index) in item.daily_productions"
-                                                            :key="prod_qty_Index">
-                                                            {{ achieveQty.prod_qty }} &#x2192;
-                                                            <small>{{ achieveQty.material_color.clr_name }}</small>
-                                                        </li>
-                                                    </ol>
 
                                                 </template>
                                                 <template v-slot:item.actions="{ item }">
@@ -316,7 +267,7 @@
                                 </div>
                                 <div v-else id="content-result" class="modal-content-result row px-2">
                                     <div class="col-md-12 p-4">
-                                        <AddDailyTargetSetup v-if="isTarget"/>
+                                        <AddDailyTargetSetup ref="AddDailyTargetSetupComponent" v-if="isTarget"/>
                                         <AddDailyProduction v-else/>
                                     </div>
                                 </div>
@@ -434,7 +385,7 @@ export default {
                     value: "production_date",
                     align: "center",
                     checked: true,
-                    //   width: "25%",
+                    width: "25%",
                     filterable: true,
                     divider: true,
                 },
@@ -595,10 +546,10 @@ export default {
                 });
         },
         async editDailyTargetSetup(item) {
+            this.isTarget = true
             $("#addNewItemModal").modal('show');
             this.itemLoading = true
             this.isEditMode = true;
-            this.isTarget = true
             this.fields = {
                 pt_daily_line_target_id: item.id,
                 unit_id: parseInt(item.hr_unit_id),
@@ -610,6 +561,8 @@ export default {
                 style_info_details: [],
                 totalQty: 0,
             }
+            this.$refs.AddDailyTargetSetupComponent.getFloors();
+            this.$refs.AddDailyTargetSetupComponent.getFloorLines();
             this.itemLoading = false
         },
         async updateDailyLineTarget() {
@@ -636,7 +589,7 @@ export default {
                     }
                 })
         },
-        deleteDailyTargetSetup(item, tblIndex) {
+        deleteDailyTargetSetup(item) {
             this.dialogDelete = true
             this.itemTempId = item.id
         },
@@ -743,8 +696,9 @@ export default {
                 })
         },
         setTargetSetup(item, status) {
-            this.itemLoading = true
-            this.isTarget = false
+            this.isEditMode = false;
+            this.itemLoading = true;
+            this.isTarget = false;
             $("#addNewItemModal").modal('show');
             axios.get(`/production-tracking/daily-line-target-setup/${item.id}?status=${status}`)
                 .then(async (response) => {
@@ -809,5 +763,10 @@ export default {
 
 .modal.right .modal-body {
     padding: 15px 15px 0;
+}
+
+#content-result{
+    height: 85vh;
+    overflow-y: auto;
 }
 </style>

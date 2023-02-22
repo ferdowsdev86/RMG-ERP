@@ -156,7 +156,9 @@
                                       @input="getColorsPOWise(style_info,index)"
                                       :reduce="purchase_order=>purchase_order.po_id"
                                       id="orders" placeholder="Type to po ..."
-                                      required>
+                                      required
+
+                            >
                                 <template slot="no-options">
                                     Type to search po ...
                                 </template>
@@ -259,8 +261,10 @@
                                 class="form-control"
                                 :value="style_info.remainQty"
                                 :id="`remainQty-${index}`"
+                                :class="style_info.remainQty < 0 ? 'text-danger' : ''"
                             />
-                            <label :for="`remainQty-${index}`">Remain Quantity <span
+                            <label :for="`remainQty-${index}`"><span
+                                :class="style_info.remainQty < 0 ? 'text-danger' : ''">Remain Quantity </span><span
                                 class="text-danger">*</span></label>
                         </div>
                     </div>
@@ -274,8 +278,10 @@
                                 :id="`prod_qty-${index}`"
                                 min="1"
                                 required
+                                :class="style_info.remainQty < 0 ? 'text-danger' : ''"
                             />
-                            <label :for="`prod_qty-${index}`">Production Quantity
+                            <label :for="`prod_qty-${index}`"><span
+                                :class="style_info.remainQty < 0 ? 'text-danger' : ''">Production Quantity</span>
                                 <span
                                     class="text-danger">*</span></label>
                             <small
@@ -323,6 +329,13 @@ export default {
         setWashingType(style_info, index) {
             this.$parent.errors[`style_info_details.${index}.mr_operation_type_id`] = [];
             style_info.washing_status = style_info.status == 'In' ? 'Received' : 'Send';
+
+            if (this.$parent.operation_types.find(ot => ot.opr_id == style_info.mr_operation_type_id).opr_name == 'Cutting' && style_info.status == 'Out') {
+                $.notify(`You don't need to store Cutting Out.`, 'error');
+            }
+            if (this.$parent.operation_types.find(ot => ot.opr_id == style_info.mr_operation_type_id).opr_name == 'Finishing' && style_info.status == 'In') {
+                $.notify(`You don't need to store Finishing In.`, 'error');
+            }
         },
         addNewStyleDetails() {
             this.$parent.fields.style_info_details.push({

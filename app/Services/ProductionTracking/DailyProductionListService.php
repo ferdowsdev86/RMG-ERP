@@ -14,6 +14,7 @@ use App\Models\ProductionTracking\Sewing\DailyLineAchivementHistory;
 use App\Models\ProductionTracking\Sewing\DailyLineTarget;
 use App\Models\ProductionTracking\Sewing\DailyLineTargetDetails;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
+use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -138,7 +139,7 @@ class DailyProductionListService extends BaseService
 
         return $dailyProductionReport->get()->map(function ($dailyProduction) {
             $operation = Operation::query()->where('opr_id', $dailyProduction->mr_operation_type_id)->first();
-            $totalProdQty = $this->dailyProduction->newQuery()->where([
+            $dailyProductionQty = $this->dailyProduction->newQuery()->where([
                 'hr_unit_id' => $dailyProduction->hr_unit_id,
                 'stl_id' => $dailyProduction->stl_id,
                 'order_id' => $dailyProduction->order_id,
@@ -147,8 +148,10 @@ class DailyProductionListService extends BaseService
                 'mr_operation_type_id' => $dailyProduction->mr_operation_type_id,
                 'status' => $dailyProduction->status,
                 'washing_status' => $operation->opr_name == 'Wash' ? $dailyProduction->washing_status : null,
-            ])->sum('prod_qty') ?? 0;
-            $dailyProduction->totalProdQty = $totalProdQty;
+            ]);
+            $created_at = Carbon::parse($dailyProduction->created_at)->format('Y-m-d');
+            $dailyProduction->totalDayProdQty = $dailyProductionQty->whereBetween('created_at', [$created_at . " 00:00:00", $created_at . " 23:59:59"])->sum('prod_qty') ?? 0;
+            $dailyProduction->totalProdQty = $dailyProductionQty->sum('prod_qty') ?? 0;
             return $dailyProduction;
         })
             ->groupBy('unit.hr_unit_short_name')

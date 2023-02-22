@@ -102,16 +102,13 @@
                                 @php
                                         $noOfItem++;
                                         $cuttingInColor = isset($colorWiseData['Cutting']) ? $colorWiseData['Cutting']->filter(fn($sewing)=> $sewing->status == 'In')->first() ?? [] : [];
-                                        $cuttingOutColor = isset($colorWiseData['Cutting']) ? $colorWiseData['Cutting']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
+//                                        $cuttingOutColor = isset($colorWiseData['Cutting']) ? $colorWiseData['Cutting']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
                                         $sewingInColor = isset($colorWiseData['Sewing']) ? $colorWiseData['Sewing']->filter(fn($sewing)=> $sewing->status == 'In')->first() ?? [] : [];
                                         $sewingOutColor = isset($colorWiseData['Sewing']) ? $colorWiseData['Sewing']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
-                                        $finishingInColor = isset($colorWiseData['Finishing']) ? $colorWiseData['Finishing']->filter(fn($sewing)=> $sewing->status == 'In')->first() ?? [] : [];
+//                                        $finishingInColor = isset($colorWiseData['Finishing']) ? $colorWiseData['Finishing']->filter(fn($sewing)=> $sewing->status == 'In')->first() ?? [] : [];
                                         $finishingOutColor = isset($colorWiseData['Finishing']) ? $colorWiseData['Finishing']->filter(fn($sewing)=> $sewing->status == 'Out' )->first() ?? [] : [];
                                         $washingSendColor = isset($colorWiseData['Wash']) ? $colorWiseData['Wash']->filter(fn($sewing)=> $sewing->washing_status == 'Send' && $sewing->status == 'Out' )->first() ?? [] : [];
                                         $washingReceivedColor = isset($colorWiseData['Wash']) ? $colorWiseData['Wash']->filter(fn($sewing)=> $sewing->washing_status == 'Received' && $sewing->status == 'In')->first() ?? [] : [];
-                                        $cuttingTotal =((!empty($cuttingInColor)  ? $cuttingInColor->prod_qty : 0)+(!empty($cuttingOutColor)  ? $cuttingOutColor->prod_qty : 0));
-                                        $sewingTotal = (!empty($sewingInColor)  ? $sewingInColor->prod_qty : 0)+(!empty($sewingOutColor)  ? $sewingOutColor->prod_qty : 0);
-                                        $finishingTotal = (!empty($finishingInColor)  ? $finishingInColor->prod_qty : 0) + (!empty($finishingOutColor)  ? $finishingOutColor->prod_qty : 0);
                                         $orderQty = $colorWiseData->first()->first()->clr_qty ?? 0;
                                         $totalOrderQty +=$orderQty;
                                         $planPercent = 103;

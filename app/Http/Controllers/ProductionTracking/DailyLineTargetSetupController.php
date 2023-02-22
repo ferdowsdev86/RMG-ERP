@@ -126,11 +126,17 @@ class DailyLineTargetSetupController extends Controller
             $po = PurchaseOrder::query()
                 ->where('mr_order_entry_order_id', $request->order_id)
                 ->select('clr_id', 'po_qty')
-                ->with('materialColor:clr_id,clr_name')
                 ->first();
+            $colors = [];
+            if ($po) {
+                $colors = MaterialColor::query()
+                    ->where('clr_id', $po->clr_id)
+                    ->select('clr_id', 'clr_name')
+                    ->get();
+            }
 
             return [
-                'colors' => $po->materialColor ?? [],
+                'colors' => $colors ?? [],
             ];
 
         } catch (\Exception $exception) {
@@ -152,7 +158,7 @@ class DailyLineTargetSetupController extends Controller
 
             return [
                 'po' => $po,
-                'orders' => $orders->select('order_id','order_code')->get()
+                'orders' => $orders->select('order_id', 'order_code')->get()
             ];
 
         } catch (\Exception $exception) {
@@ -188,6 +194,7 @@ class DailyLineTargetSetupController extends Controller
             return response($exception->getMessage());
         }
     }
+
     public function ordersColors(Request $request)
     {
         try {

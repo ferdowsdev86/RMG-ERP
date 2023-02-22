@@ -175,6 +175,7 @@ return [
             'port' => env('DB_PORT10', '3336'),
              /*'host' => env('DB_HOST10', '172.16.101.72'),
              'port' => env('DB_PORT10', '3306'),*/
+             
             'database' => env('DB_DATABASE10', 'mbmcomm'),
             'username' => env('DB_USERNAME10', 'dbadmin'),
             'password' => env('DB_PASSWORD10', '6QjYxHk4mkDpFngKmV'),

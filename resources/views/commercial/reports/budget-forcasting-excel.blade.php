@@ -32,20 +32,20 @@
                         </tr>
                     </thead>
                     <tbody>
-                    @if(count($data->data) > 0)
+                    @if(collect($data->data)->count() > 0)
                         @foreach($data->data as $key => $d)
                             <tr>
                                 <td style="border:1px solid #ccc !important;text-align:right;">{{$key}}</td>
-                                <td style="border:1px solid #ccc !important;text-align:right;">{{$d['planed_exp_qty']}} Pcs</td>
-                                <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d['fob_value']}}</td>
-                                <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d['expected_receive_amount']}}</td>
-                                <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d['payable_amount']}}</td>
+                                <td style="border:1px solid #ccc !important;text-align:right;">{{$d->planed_exp_qty}} Pcs</td>
+                                <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d->fob_value}}</td>
+                                <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d->expected_receive_amount}}</td>
+                                <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d->payable_amount}}</td>
                                 @if (auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole(['Commercial Admin']))
-                                <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d['oracle_payable_amount']}}</td>
+                                <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d->oracle_payable_amount}}</td>
                                 @endif
-                                <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d['opening_dad_balance']}}</td>
-                                <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d['expense_amount']}}</td>
-                                <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d['current_balance']}}</td>
+                                <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d->opening_dad_balance}}</td>
+                                <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d->expense_amount}}</td>
+                                <td style="border:1px solid #ccc !important;text-align:right;">$ {{$d->current_balance}}</td>
                             </tr>
                         @endforeach
                         <tr>

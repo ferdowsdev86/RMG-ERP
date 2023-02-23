@@ -121960,7 +121960,7 @@ var render = function render() {
       attrs: {
         colspan: _vm.item.total_column
       }
-    }, [_c("b", [_vm._v("SIZE")])]), _vm._v(" "), _vm._m(15, true), _vm._v(" "), _vm._m(16, true), _vm._v(" "), _vm._m(17, true), _vm._v(" "), _vm._m(18, true), _vm._v(" "), _vm._m(19, true)]), _vm._v(" "), _c("tr", {
+    }, [_c("b", [_vm._v("SIZE")])]), _vm._v(" "), _vm._m(15, true), _vm._v(" "), _vm._m(16, true), _vm._v(" "), _vm._m(17, true), _vm._v(" "), _vm._m(18, true), _vm._v(" "), _vm._m(19, true), _vm._v(" "), _vm._m(20, true), _vm._v(" "), _vm._m(21, true)]), _vm._v(" "), _c("tr", {
       key: i + _vm._ + "2"
     }, [_vm._l(pdata.sizes, function (size, j) {
       return _c("td", {
@@ -121986,52 +121986,71 @@ var render = function render() {
       return _c("td", {
         key: i + "_" + sk
       });
-    }) : _vm._e(), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")], 2)], _vm._v(" "), _vm._l(pdata.headlines, function (heading, h) {
-      return _c("tr", {
-        key: i + "_" + h
-      }, [h === 0 ? _c("td", {
-        staticStyle: {
-          "text-align": "center"
-        },
-        attrs: {
-          rowspan: pdata.rowspan
-        }
-      }, [_vm._v(_vm._s(pdata.po_no))]) : _vm._e(), _vm._v(" "), _c("td", {
-        staticStyle: {
-          "text-align": "center"
-        }
-      }, [_vm._v(_vm._s(heading.title))]), _vm._v(" "), _vm._l(heading.sizes, function (s, sk) {
-        return _c("td", {
-          key: i + "_" + _vm.k + "_" + sk,
+    }) : _vm._e(), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")], 2)], _vm._v(" "), _vm._l(pdata.headlines, function (heading, h) {
+      return _vm._l(heading.gender_list, function (size, m) {
+        return _c("tr", {
+          key: i + "_" + h + "_" + m
+        }, [h === 0 && m === 0 ? _c("td", {
+          staticStyle: {
+            "text-align": "center"
+          },
+          attrs: {
+            rowspan: pdata.rowspan
+          }
+        }, [_vm._v(_vm._s(pdata.po_no))]) : _vm._e(), _vm._v(" "), m === 0 ? _c("td", {
+          staticStyle: {
+            "text-align": "center"
+          },
+          attrs: {
+            rowspan: heading.rowspan
+          }
+        }, [_vm._v(_vm._s(heading.title))]) : _vm._e(), _vm._v(" "), m === 0 ? _vm._l(heading.sizes, function (s, sk) {
+          return _c("td", {
+            key: i + "_" + _vm.k + "_" + sk,
+            staticStyle: {
+              "text-align": "center"
+            },
+            attrs: {
+              rowspan: heading.rowspan
+            }
+          }, [_vm._v(_vm._s(s.qty))]);
+        }) : _vm._e(), _vm._v(" "), parseInt(_vm.item.total_column) - parseInt(pdata.total_column) > 0 && m === 0 ? _vm._l(parseInt(_vm.item.total_column) - parseInt(pdata.total_column), function (s, sk) {
+          return _c("td", {
+            key: i + "_" + sk,
+            attrs: {
+              rowspan: heading.rowspan
+            }
+          });
+        }) : _vm._e(), _vm._v(" "), _c("td", {
           staticStyle: {
             "text-align": "center"
           }
-        }, [_vm._v(_vm._s(s.qty))]);
-      }), _vm._v(" "), parseInt(_vm.item.total_column) - parseInt(pdata.total_column) > 0 ? _vm._l(parseInt(_vm.item.total_column) - parseInt(pdata.total_column), function (s, sk) {
-        return _c("td", {
-          key: i + "_" + sk
-        });
-      }) : _vm._e(), _vm._v(" "), _c("td", {
-        staticStyle: {
-          "text-align": "center"
-        }
-      }, [_vm._v(_vm._s(heading.qty) + " Pcs")]), _vm._v(" "), _c("td", {
-        staticStyle: {
-          "text-align": "center"
-        }
-      }, [_vm._v(_vm._s(heading.carton) + " Ctn")]), _vm._v(" "), _c("td", {
-        staticStyle: {
-          "text-align": "center"
-        }
-      }, [_vm._v(_vm._s(heading.net_weight) + " Kgs")]), _vm._v(" "), _c("td", {
-        staticStyle: {
-          "text-align": "center"
-        }
-      }, [_vm._v(_vm._s(heading.gross_weight) + " Kgs")]), _vm._v(" "), _c("td", {
-        staticStyle: {
-          "text-align": "center"
-        }
-      }, [_vm._v(_vm._s(heading.cbm) + " CBM")])], 2);
+        }, [_vm._v(_vm._s(size.gender))]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(size.size_range))]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(size.qty) + " Pcs")]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(size.carton) + " Ctn")]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(parseFloat(size.net_weight).toFixed(2)) + " Kgs")]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(parseFloat(size.gross_weight).toFixed(2)) + " Kgs")]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(parseFloat(size.cbm).toFixed(2)) + " CBM")])], 2);
+      });
     }), _vm._v(" "), _c("tr", {
       key: i + "_3"
     }, [_c("td", {
@@ -122039,7 +122058,7 @@ var render = function render() {
         "text-align": "center"
       },
       attrs: {
-        colspan: _vm.item.total_column + 2
+        colspan: _vm.item.total_column + 4
       }
     }, [_c("b", [_vm._v("Total")])]), _vm._v(" "), _c("td", {
       staticStyle: {
@@ -122053,21 +122072,21 @@ var render = function render() {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_c("b", [_vm._v(_vm._s(pdata.net_weight) + " Kgs")])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(parseFloat(pdata.net_weight).toFixed(2)) + " Kgs")])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_c("b", [_vm._v(_vm._s(pdata.gross_weight) + " Kgs")])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(parseFloat(pdata.gross_weight).toFixed(2)) + " Kgs")])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_c("b", [_vm._v(_vm._s(pdata.cbm) + " CBM")])])])];
+    }, [_c("b", [_vm._v(_vm._s(parseFloat(pdata.cbm).toFixed(2)) + " CBM")])])])];
   }), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "text-align": "center"
     },
     attrs: {
-      colspan: _vm.item.total_column + 2
+      colspan: _vm.item.total_column + 4
     }
   }, [_c("b", [_vm._v("Grand Total")])]), _vm._v(" "), _c("td", {
     staticStyle: {
@@ -122081,15 +122100,15 @@ var render = function render() {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.net_weight) + " Kgs")])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.item.net_weight).toFixed(2)) + " Kgs")])]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.gross_weight) + " Kgs")])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.item.gross_weight).toFixed(2)) + " Kgs")])]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.cbm) + " CBM")])])])], 2)]), _vm._v(" "), _c("table", {
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.item.cbm).toFixed(2)) + " CBM")])])])], 2)]), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless custom-table",
     staticStyle: {
       "margin-top": "10px !important"
@@ -122097,7 +122116,7 @@ var render = function render() {
     attrs: {
       width: "100%"
     }
-  }, [_c("tbody", [_c("tr", [_vm._m(20), _vm._v(" "), _vm._m(21), _vm._v(" "), _c("td", {
+  }, [_c("tbody", [_c("tr", [_vm._m(22), _vm._v(" "), _vm._m(23), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "right"
     },
@@ -122108,7 +122127,7 @@ var render = function render() {
     attrs: {
       width: "78%"
     }
-  })]), _vm._v(" "), _c("tr", [_vm._m(22), _vm._v(" "), _vm._m(23), _vm._v(" "), _c("td", {
+  })]), _vm._v(" "), _c("tr", [_vm._m(24), _vm._v(" "), _vm._m(25), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "right"
     },
@@ -122119,17 +122138,6 @@ var render = function render() {
     attrs: {
       width: "78%"
     }
-  })]), _vm._v(" "), _c("tr", [_vm._m(24), _vm._v(" "), _vm._m(25), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "text-align": "right"
-    },
-    attrs: {
-      width: "20%"
-    }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.net_weight) + " KGS")])]), _vm._v(" "), _c("td", {
-    attrs: {
-      width: "78%"
-    }
   })]), _vm._v(" "), _c("tr", [_vm._m(26), _vm._v(" "), _vm._m(27), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "right"
@@ -122137,7 +122145,7 @@ var render = function render() {
     attrs: {
       width: "20%"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.gross_weight) + " KGS")])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.item.net_weight).toFixed(2)) + " KGS")])]), _vm._v(" "), _c("td", {
     attrs: {
       width: "78%"
     }
@@ -122148,7 +122156,18 @@ var render = function render() {
     attrs: {
       width: "20%"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.cbm) + " CBM")])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.item.gross_weight).toFixed(2)) + " KGS")])]), _vm._v(" "), _c("td", {
+    attrs: {
+      width: "78%"
+    }
+  })]), _vm._v(" "), _c("tr", [_vm._m(30), _vm._v(" "), _vm._m(31), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right"
+    },
+    attrs: {
+      width: "20%"
+    }
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.item.cbm).toFixed(2)) + " CBM")])]), _vm._v(" "), _c("td", {
     attrs: {
       width: "78%"
     }
@@ -122358,6 +122377,30 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
+  return _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      rowspan: "2"
+    }
+  }, [_c("b", [_vm._v("GROUP")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      rowspan: "2"
+    }
+  }, [_c("b", [_vm._v("SIZE")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
   return _c("td", {
     staticStyle: {
       "text-align": "center"

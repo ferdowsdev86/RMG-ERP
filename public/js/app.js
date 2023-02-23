@@ -122387,8 +122387,7 @@ var staticRenderFns = [function () {
   }, [_c("b", [_vm._v("GROUP")])]);
 }, function () {
   var _vm = this,
-      _c = _vm._self._c;
-
+    _c = _vm._self._c;
   return _c("td", {
     staticStyle: {
       "text-align": "center"
@@ -122399,8 +122398,7 @@ var staticRenderFns = [function () {
   }, [_c("b", [_vm._v("SIZE")])]);
 }, function () {
   var _vm = this,
-      _c = _vm._self._c;
-
+    _c = _vm._self._c;
   return _c("td", {
     staticStyle: {
       "text-align": "center"
@@ -174385,7 +174383,33 @@ var render = function render() {
       "font-size": "12px",
       "line-height": "1"
     }
-  }, [_vm._v("\n                                    9. IMPORT AGAINST EXPORT SALES CONTRACT NO. " + _vm._s(_vm.data.lc_contract_no) + "\n                                    DATED " + _vm._s(_vm.data.contract_issue_date) + ", H.S. CODE NO." + _vm._s(_vm.data.hs_code) + ", APPLICANT'S\n                                    FULL\n                                    NAME AND ADDRESS, IRC NO. " + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.irc_no : "") + ",\n                                    TIN: " + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.tin_no : "") + ", VAT / BIN:\n                                    " + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.bin_no : "") + " AND ISSUING BANK'S BIN: " + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.issue_bank_bin_no : "") + " MUST\n                                    APPEAR IN ALL DOCUMENTS\n                                    EXCEPT DRAFT\n                                ")])]) : _vm._e()])])])])])])]);
+  }, [_vm._v("\n                                    9. IMPORT AGAINST EXPORT SALES CONTRACT NO. " + _vm._s(_vm.data.lc_contract_no) + " DATED " + _vm._s(_vm.data.contract_issue_date) + ", H.S. CODE NO." + _vm._s(_vm.data.hs_code) + ", APPLICANT'S FULL NAME\n                                    AND ADDRESS, IRC NO. " + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.irc_no : "") + ", TIN: " + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.tin_no : "") + ", VAT / BIN: " + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.bin_no : "") + " AND ISSUING BANK'S BIN: " + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.issue_bank_bin_no : "") + " MUST APPEAR IN ALL DOCUMENTS EXCEPT DRAFT\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "1"
+    }
+  }, [_vm._v("\n                                    10. THE L/C APPLICANT IS EXPECTED TO PRODUCE " + _vm._s(_vm.data.total_po_qty) + " PCS\n\n                                    "), _vm._l(_vm.data.style, function (val, key) {
+    return _c("span", [_vm._v("\n                                        " + _vm._s(val.stl_garment_description) + "\n                                        "), key != Object.keys(_vm.data.style).length - 1 ? _c("span", [_vm._v(", ")]) : _vm._e()]);
+  }), _vm._v(".\n                                ")], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "1"
+    }
+  }, [_vm._v("\n                                    11. FABRIC COMPOSITION, CONSTRUCTION AND WIDTH MUST APPEAR ON THE\n                                    INVOICE AND THE PACKING LIST\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "1"
+    }
+  }, [_vm._v("\n                                    12. CASH INCENTIVE WILL BE CLAIMED BY " + _vm._s(_vm.data.supplier.sup_name) + " ,\n                                    BANGLADESH AS PER F.E CIRCULAR NO: 09, DATED 05-03- 01 OF BANGLADESH BANK.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "1"
+    }
+  }, [_vm._v("\n                                    13. ADVISING BANK: " + _vm._s(_vm.data.sup_bank_name) + ", " + _vm._s(_vm.data.sup_bnk_br_address) + " SWIFT: " + _vm._s(_vm.data.sup_swift_code) + ".\n                                ")])]) : _vm._e()])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,

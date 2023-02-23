@@ -447,19 +447,36 @@
                                     </p>
                                     <br>
                                     <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
-                                        9. IMPORT AGAINST EXPORT SALES CONTRACT NO. {{ data.lc_contract_no }}
-                                        DATED {{ data.contract_issue_date }}, H.S. CODE NO.{{ data.hs_code }}, APPLICANT'S
-                                        FULL
-                                        NAME AND ADDRESS, IRC NO. {{ data.cm_unit !== null ? data.cm_unit.irc_no : '' }},
-                                        TIN: {{ data.cm_unit !==
-                                            null ? data.cm_unit.tin_no : '' }}, VAT / BIN:
-                                        {{ data.cm_unit
-                                            !== null ? data.cm_unit.bin_no : '' }} AND ISSUING BANK'S BIN: {{ data.cm_unit !==
-        null ? data.cm_unit.issue_bank_bin_no : '' }} MUST
-                                        APPEAR IN ALL DOCUMENTS
-                                        EXCEPT DRAFT
+                                        9. IMPORT AGAINST EXPORT SALES CONTRACT NO. {{ data.lc_contract_no }} DATED {{
+                                            data.contract_issue_date }}, H.S. CODE NO.{{ data.hs_code }}, APPLICANT'S FULL NAME
+                                        AND ADDRESS, IRC NO. {{ data.cm_unit !== null ? data.cm_unit.irc_no : '' }}, TIN: {{
+                                            data.cm_unit !== null ? data.cm_unit.tin_no : '' }}, VAT / BIN: {{ data.cm_unit !==
+        null ? data.cm_unit.bin_no : '' }} AND ISSUING BANK'S BIN: {{ data.cm_unit !== null
+        ? data.cm_unit.issue_bank_bin_no : '' }} MUST APPEAR IN ALL DOCUMENTS EXCEPT DRAFT
                                     </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        10. THE L/C APPLICANT IS EXPECTED TO PRODUCE {{ data.total_po_qty }} PCS
 
+                                        <span v-for="(val, key) of data.style">
+                                            {{ val.stl_garment_description }}
+                                            <span v-if="key != Object.keys(data.style).length - 1">, </span>
+                                        </span>.
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        11. FABRIC COMPOSITION, CONSTRUCTION AND WIDTH MUST APPEAR ON THE
+                                        INVOICE AND THE PACKING LIST
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        12. CASH INCENTIVE WILL BE CLAIMED BY {{ data.supplier.sup_name }} ,
+                                        BANGLADESH AS PER F.E CIRCULAR NO: 09, DATED 05-03- 01 OF BANGLADESH BANK.
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        13. ADVISING BANK: {{ data.sup_bank_name }}, {{ data.sup_bnk_br_address }} SWIFT: {{ data.sup_swift_code }}.
+                                    </p>
                                 </div>
                             </div>
                         </div>

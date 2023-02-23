@@ -122582,7 +122582,14 @@ var render = function render() {
     staticStyle: {
       margin: "0"
     }
-  }, [_vm._v("\n                                              " + _vm._s(_vm.item.lc_issue_bank)), _c("br"), _vm._v("\n                                              " + _vm._s(_vm.item.buyer_bank_branch_address) + "\n                                          ")])])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_vm._v("\n                                              " + _vm._s(_vm.item.lc_issue_bank) + "\n                                          ")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      margin: "0"
+    },
+    domProps: {
+      innerHTML: _vm._s(_vm.item.buyer_bank_branch_address)
+    }
+  })])]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "text-transform": "uppercase",
       "vertical-align": "top !important",
@@ -122792,10 +122799,11 @@ var render = function render() {
       "text-transform": "uppercase",
       "text-align": "center"
     },
+    style: _vm.item.decleration ? "" : "border-bottom:1px solid white;",
     attrs: {
       colspan: "11"
     }
-  }, [_c("b", [_vm._v("INVOICE VALUE IN WORDS: " + _vm._s(_vm.item.total_invoice_value_in_words))])])]), _vm._v(" "), _vm.item.decleration ? _c("tr", [_c("td", {
+  }, [_c("b", [_vm._v("INVOICE VALUE IN WORDS: U.S. DOLLARS " + _vm._s(_vm.item.total_invoice_value_in_words))])])]), _vm._v(" "), _vm.item.decleration ? _c("tr", [_c("td", {
     staticStyle: {
       border: "1px solid white",
       "text-align": "justify",
@@ -122815,6 +122823,9 @@ var render = function render() {
       "text-transform": "uppercase",
       padding: "5px",
       "vertical-align": "top"
+    },
+    attrs: {
+      width: "25%"
     }
   }, [_vm._m(26), _vm._v(" "), _c("p", {
     staticStyle: {
@@ -122828,6 +122839,9 @@ var render = function render() {
       "text-transform": "uppercase",
       padding: "5px",
       "vertical-align": "top"
+    },
+    attrs: {
+      width: "20%"
     }
   }, [_vm._m(27), _vm._v(" "), _c("p", {
     staticStyle: {
@@ -122841,6 +122855,9 @@ var render = function render() {
       "text-transform": "uppercase",
       padding: "5px",
       "vertical-align": "top"
+    },
+    attrs: {
+      width: "20%"
     }
   }, [_vm._m(28), _vm._v(" "), _c("p", {
     staticStyle: {
@@ -122854,12 +122871,30 @@ var render = function render() {
       "text-transform": "uppercase",
       padding: "5px",
       "vertical-align": "top"
+    },
+    attrs: {
+      width: "20%"
     }
   }, [_vm._m(29), _vm._v(" "), _c("p", {
     staticStyle: {
       margin: "0"
     }
-  }, [_vm._v("\n                                              " + _vm._s(_vm.item.lc_issue_bank)), _c("br"), _vm._v("\n                                              " + _vm._s(_vm.item.buyer_bank_branch_address) + "\n                                          ")])])])])])]) : parseInt(_vm.item.mr_buyer_b_id) === 51 ? _c("div", {
+  }, [_vm._v("\n                                              " + _vm._s(_vm.item.negotiating_bank) + "\n                                          ")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      margin: "0"
+    },
+    domProps: {
+      innerHTML: _vm._s(_vm.item.lc_bank_branch_address)
+    }
+  }), _vm._v(" "), _c("p", {
+    staticStyle: {
+      margin: "0"
+    }
+  }, [_vm._v("ACCOUNT NO: " + _vm._s(_vm.item.lean_bank_acc_no))]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      margin: "0"
+    }
+  }, [_vm._v("SWIFT NO: " + _vm._s(_vm.item.lean_bank_swift_code))])])])])])]) : parseInt(_vm.item.mr_buyer_b_id) === 51 ? _c("div", {
     staticStyle: {
       width: "100%"
     },
@@ -123620,7 +123655,11 @@ var render = function render() {
     staticStyle: {
       margin: "0"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.negotiating_bank))]), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item.lc_bank_branch_address))])])]), _vm._v(" "), parseInt(_vm.item.mr_buyer_b_id) === 44 ? _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.negotiating_bank))]), _c("br"), _vm._v(" "), _c("b", {
+    domProps: {
+      innerHTML: _vm._s(_vm.item.lc_bank_branch_address)
+    }
+  })])]), _vm._v(" "), parseInt(_vm.item.mr_buyer_b_id) === 44 ? _c("td", {
     staticStyle: {
       "text-transform": "uppercase",
       "vertical-align": "top !important",
@@ -123655,7 +123694,11 @@ var render = function render() {
     staticStyle: {
       margin: "0"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.lc_issue_bank))]), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item.buyer_bank_branch_address))])])])]), _vm._v(" "), parseInt(_vm.item.mr_buyer_b_id) === 47 ? [_c("tr", [_c("td", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.lc_issue_bank))]), _c("br"), _vm._v(" "), _c("b", {
+    domProps: {
+      innerHTML: _vm._s(_vm.item.buyer_bank_branch_address)
+    }
+  })])])]), _vm._v(" "), parseInt(_vm.item.mr_buyer_b_id) === 47 ? [_c("tr", [_c("td", {
     staticStyle: {
       "text-transform": "uppercase",
       "vertical-align": "top !important",
@@ -124831,7 +124874,7 @@ var staticRenderFns = [function () {
       "text-transform": "uppercase"
     },
     attrs: {
-      width: "20%"
+      width: "25%"
     }
   }, [_c("b", [_vm._v("PO/MATERIAL")])]);
 }, function () {
@@ -124873,7 +124916,7 @@ var staticRenderFns = [function () {
       "text-transform": "uppercase"
     },
     attrs: {
-      width: "10%"
+      width: "8%"
     }
   }, [_c("b", [_vm._v("TOTAL CTNS")])]);
 }, function () {
@@ -124943,7 +124986,7 @@ var staticRenderFns = [function () {
       "text-transform": "uppercase"
     },
     attrs: {
-      width: "10%"
+      width: "7%"
     }
   }, [_c("b", [_vm._v("H.S. CODE")])]);
 }, function () {
@@ -124973,12 +125016,15 @@ var staticRenderFns = [function () {
       padding: "5px",
       "text-transform": "uppercase",
       "vertical-align": "top"
+    },
+    attrs: {
+      width: "15%"
     }
   }, [_c("p", {
     staticStyle: {
       "text-decoration": "underline",
       "text-decoration-thickness": "1.2px",
-      margin: "0"
+      margin: "0 0 5px 0"
     }
   }, [_c("b", [_vm._v("SHIPPING MARKS")])]), _vm._v(" "), _c("p", {
     staticStyle: {
@@ -126596,7 +126642,7 @@ var render = function render() {
       attrs: {
         colspan: _vm.item.total_column
       }
-    }, [_c("b", [_vm._v("SIZE")])]), _vm._v(" "), _vm._m(15, true), _vm._v(" "), _vm._m(16, true), _vm._v(" "), _vm._m(17, true), _vm._v(" "), _vm._m(18, true), _vm._v(" "), _vm._m(19, true)]), _vm._v(" "), _c("tr", {
+    }, [_c("b", [_vm._v("SIZE")])]), _vm._v(" "), _vm._m(15, true), _vm._v(" "), _vm._m(16, true), _vm._v(" "), _vm._m(17, true), _vm._v(" "), _vm._m(18, true), _vm._v(" "), _vm._m(19, true), _vm._v(" "), _vm._m(20, true), _vm._v(" "), _vm._m(21, true)]), _vm._v(" "), _c("tr", {
       key: i + _vm._ + "2"
     }, [_vm._l(pdata.sizes, function (size, j) {
       return _c("td", {
@@ -126622,52 +126668,71 @@ var render = function render() {
       return _c("td", {
         key: i + "_" + sk
       });
-    }) : _vm._e(), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")], 2)], _vm._v(" "), _vm._l(pdata.headlines, function (heading, h) {
-      return _c("tr", {
-        key: i + "_" + h
-      }, [h === 0 ? _c("td", {
-        staticStyle: {
-          "text-align": "center"
-        },
-        attrs: {
-          rowspan: pdata.rowspan
-        }
-      }, [_vm._v(_vm._s(pdata.po_no))]) : _vm._e(), _vm._v(" "), _c("td", {
-        staticStyle: {
-          "text-align": "center"
-        }
-      }, [_vm._v(_vm._s(heading.title))]), _vm._v(" "), _vm._l(heading.sizes, function (s, sk) {
-        return _c("td", {
-          key: i + "_" + _vm.k + "_" + sk,
+    }) : _vm._e(), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")], 2)], _vm._v(" "), _vm._l(pdata.headlines, function (heading, h) {
+      return _vm._l(heading.gender_list, function (size, m) {
+        return _c("tr", {
+          key: i + "_" + h + "_" + m
+        }, [h === 0 && m === 0 ? _c("td", {
+          staticStyle: {
+            "text-align": "center"
+          },
+          attrs: {
+            rowspan: pdata.rowspan
+          }
+        }, [_vm._v(_vm._s(pdata.po_no))]) : _vm._e(), _vm._v(" "), m === 0 ? _c("td", {
+          staticStyle: {
+            "text-align": "center"
+          },
+          attrs: {
+            rowspan: heading.rowspan
+          }
+        }, [_vm._v(_vm._s(heading.title))]) : _vm._e(), _vm._v(" "), m === 0 ? _vm._l(heading.sizes, function (s, sk) {
+          return _c("td", {
+            key: i + "_" + _vm.k + "_" + sk,
+            staticStyle: {
+              "text-align": "center"
+            },
+            attrs: {
+              rowspan: heading.rowspan
+            }
+          }, [_vm._v(_vm._s(s.qty))]);
+        }) : _vm._e(), _vm._v(" "), parseInt(_vm.item.total_column) - parseInt(pdata.total_column) > 0 && m === 0 ? _vm._l(parseInt(_vm.item.total_column) - parseInt(pdata.total_column), function (s, sk) {
+          return _c("td", {
+            key: i + "_" + sk,
+            attrs: {
+              rowspan: heading.rowspan
+            }
+          });
+        }) : _vm._e(), _vm._v(" "), _c("td", {
           staticStyle: {
             "text-align": "center"
           }
-        }, [_vm._v(_vm._s(s.qty))]);
-      }), _vm._v(" "), parseInt(_vm.item.total_column) - parseInt(pdata.total_column) > 0 ? _vm._l(parseInt(_vm.item.total_column) - parseInt(pdata.total_column), function (s, sk) {
-        return _c("td", {
-          key: i + "_" + sk
-        });
-      }) : _vm._e(), _vm._v(" "), _c("td", {
-        staticStyle: {
-          "text-align": "center"
-        }
-      }, [_vm._v(_vm._s(heading.qty) + " Pcs")]), _vm._v(" "), _c("td", {
-        staticStyle: {
-          "text-align": "center"
-        }
-      }, [_vm._v(_vm._s(heading.carton) + " Ctn")]), _vm._v(" "), _c("td", {
-        staticStyle: {
-          "text-align": "center"
-        }
-      }, [_vm._v(_vm._s(heading.net_weight) + " Kgs")]), _vm._v(" "), _c("td", {
-        staticStyle: {
-          "text-align": "center"
-        }
-      }, [_vm._v(_vm._s(heading.gross_weight) + " Kgs")]), _vm._v(" "), _c("td", {
-        staticStyle: {
-          "text-align": "center"
-        }
-      }, [_vm._v(_vm._s(heading.cbm) + " CBM")])], 2);
+        }, [_vm._v(_vm._s(size.gender))]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(size.size_range))]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(size.qty) + " Pcs")]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(size.carton) + " Ctn")]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(parseFloat(size.net_weight).toFixed(2)) + " Kgs")]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(parseFloat(size.gross_weight).toFixed(2)) + " Kgs")]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(parseFloat(size.cbm).toFixed(2)) + " CBM")])], 2);
+      });
     }), _vm._v(" "), _c("tr", {
       key: i + "_3"
     }, [_c("td", {
@@ -126675,7 +126740,7 @@ var render = function render() {
         "text-align": "center"
       },
       attrs: {
-        colspan: _vm.item.total_column + 2
+        colspan: _vm.item.total_column + 4
       }
     }, [_c("b", [_vm._v("Total")])]), _vm._v(" "), _c("td", {
       staticStyle: {
@@ -126689,21 +126754,21 @@ var render = function render() {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_c("b", [_vm._v(_vm._s(pdata.net_weight) + " Kgs")])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(parseFloat(pdata.net_weight).toFixed(2)) + " Kgs")])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_c("b", [_vm._v(_vm._s(pdata.gross_weight) + " Kgs")])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(parseFloat(pdata.gross_weight).toFixed(2)) + " Kgs")])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_c("b", [_vm._v(_vm._s(pdata.cbm) + " CBM")])])])];
+    }, [_c("b", [_vm._v(_vm._s(parseFloat(pdata.cbm).toFixed(2)) + " CBM")])])])];
   }), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "text-align": "center"
     },
     attrs: {
-      colspan: _vm.item.total_column + 2
+      colspan: _vm.item.total_column + 4
     }
   }, [_c("b", [_vm._v("Grand Total")])]), _vm._v(" "), _c("td", {
     staticStyle: {
@@ -126717,15 +126782,15 @@ var render = function render() {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.net_weight) + " Kgs")])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.item.net_weight).toFixed(2)) + " Kgs")])]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.gross_weight) + " Kgs")])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.item.gross_weight).toFixed(2)) + " Kgs")])]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.cbm) + " CBM")])])])], 2)]), _vm._v(" "), _c("table", {
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.item.cbm).toFixed(2)) + " CBM")])])])], 2)]), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless custom-table",
     staticStyle: {
       "margin-top": "10px !important"
@@ -126733,7 +126798,7 @@ var render = function render() {
     attrs: {
       width: "100%"
     }
-  }, [_c("tbody", [_c("tr", [_vm._m(20), _vm._v(" "), _vm._m(21), _vm._v(" "), _c("td", {
+  }, [_c("tbody", [_c("tr", [_vm._m(22), _vm._v(" "), _vm._m(23), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "right"
     },
@@ -126744,7 +126809,7 @@ var render = function render() {
     attrs: {
       width: "78%"
     }
-  })]), _vm._v(" "), _c("tr", [_vm._m(22), _vm._v(" "), _vm._m(23), _vm._v(" "), _c("td", {
+  })]), _vm._v(" "), _c("tr", [_vm._m(24), _vm._v(" "), _vm._m(25), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "right"
     },
@@ -126755,17 +126820,6 @@ var render = function render() {
     attrs: {
       width: "78%"
     }
-  })]), _vm._v(" "), _c("tr", [_vm._m(24), _vm._v(" "), _vm._m(25), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "text-align": "right"
-    },
-    attrs: {
-      width: "20%"
-    }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.net_weight) + " KGS")])]), _vm._v(" "), _c("td", {
-    attrs: {
-      width: "78%"
-    }
   })]), _vm._v(" "), _c("tr", [_vm._m(26), _vm._v(" "), _vm._m(27), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "right"
@@ -126773,7 +126827,7 @@ var render = function render() {
     attrs: {
       width: "20%"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.gross_weight) + " KGS")])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.item.net_weight).toFixed(2)) + " KGS")])]), _vm._v(" "), _c("td", {
     attrs: {
       width: "78%"
     }
@@ -126784,7 +126838,18 @@ var render = function render() {
     attrs: {
       width: "20%"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.cbm) + " CBM")])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.item.gross_weight).toFixed(2)) + " KGS")])]), _vm._v(" "), _c("td", {
+    attrs: {
+      width: "78%"
+    }
+  })]), _vm._v(" "), _c("tr", [_vm._m(30), _vm._v(" "), _vm._m(31), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right"
+    },
+    attrs: {
+      width: "20%"
+    }
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.item.cbm).toFixed(2)) + " CBM")])]), _vm._v(" "), _c("td", {
     attrs: {
       width: "78%"
     }
@@ -127007,6 +127072,30 @@ var staticRenderFns = [function () {
       rowspan: "2"
     }
   }, [_c("b", [_vm._v("DIVISION")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      rowspan: "2"
+    }
+  }, [_c("b", [_vm._v("GROUP")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      rowspan: "2"
+    }
+  }, [_c("b", [_vm._v("SIZE")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -180094,7 +180183,33 @@ var render = function render() {
       "font-size": "12px",
       "line-height": "1"
     }
-  }, [_vm._v("\n                                    9. IMPORT AGAINST EXPORT SALES CONTRACT NO. " + _vm._s(_vm.data.lc_contract_no) + "\n                                    DATED " + _vm._s(_vm.data.contract_issue_date) + ", H.S. CODE NO." + _vm._s(_vm.data.hs_code) + ", APPLICANT'S\n                                    FULL\n                                    NAME AND ADDRESS, IRC NO. " + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.irc_no : "") + ",\n                                    TIN: " + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.tin_no : "") + ", VAT / BIN:\n                                    " + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.bin_no : "") + " AND ISSUING BANK'S BIN: " + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.issue_bank_bin_no : "") + " MUST\n                                    APPEAR IN ALL DOCUMENTS\n                                    EXCEPT DRAFT\n                                ")])]) : _vm._e()])])])])])])]);
+  }, [_vm._v("\n                                    9. IMPORT AGAINST EXPORT SALES CONTRACT NO. " + _vm._s(_vm.data.lc_contract_no) + " DATED " + _vm._s(_vm.data.contract_issue_date) + ", H.S. CODE NO." + _vm._s(_vm.data.hs_code) + ", APPLICANT'S FULL NAME\n                                    AND ADDRESS, IRC NO. " + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.irc_no : "") + ", TIN: " + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.tin_no : "") + ", VAT / BIN: " + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.bin_no : "") + " AND ISSUING BANK'S BIN: " + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.issue_bank_bin_no : "") + " MUST APPEAR IN ALL DOCUMENTS EXCEPT DRAFT\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "1"
+    }
+  }, [_vm._v("\n                                    10. THE L/C APPLICANT IS EXPECTED TO PRODUCE " + _vm._s(_vm.data.total_po_qty) + " PCS\n\n                                    "), _vm._l(_vm.data.style, function (val, key) {
+    return _c("span", [_vm._v("\n                                        " + _vm._s(val.stl_garment_description) + "\n                                        "), key != Object.keys(_vm.data.style).length - 1 ? _c("span", [_vm._v(", ")]) : _vm._e()]);
+  }), _vm._v(".\n                                ")], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "1"
+    }
+  }, [_vm._v("\n                                    11. FABRIC COMPOSITION, CONSTRUCTION AND WIDTH MUST APPEAR ON THE\n                                    INVOICE AND THE PACKING LIST\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "1"
+    }
+  }, [_vm._v("\n                                    12. CASH INCENTIVE WILL BE CLAIMED BY " + _vm._s(_vm.data.supplier.sup_name) + " ,\n                                    BANGLADESH AS PER F.E CIRCULAR NO: 09, DATED 05-03- 01 OF BANGLADESH BANK.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "1"
+    }
+  }, [_vm._v("\n                                    13. ADVISING BANK: " + _vm._s(_vm.data.sup_bank_name) + ", " + _vm._s(_vm.data.sup_bnk_br_address) + " SWIFT: " + _vm._s(_vm.data.sup_swift_code) + ".\n                                ")])]) : _vm._e()])])])])])])]);
 };
 
 var staticRenderFns = [function () {

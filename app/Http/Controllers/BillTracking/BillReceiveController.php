@@ -47,6 +47,99 @@ class BillReceiveController extends Controller
         }
         $data['billType'] = $billType->get();
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
+//        $transportSupplierData = [
+//            [
+//                "id" => "3274",
+//                "name" => "Perfect Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Perfect Transport Ltd",
+//            ],
+//            [
+//                "id" => "3275",
+//                "name" => "Oriental Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Oriental Transport Ltd",
+//            ],
+//            [
+//                "id" => "3276",
+//                "name" => "Jony Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Jony Transport Ltd",
+//            ],
+//            [
+//                "id" => "3277",
+//                "name" => "Sonali Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Sonali Transport Ltd",
+//            ],
+//            [
+//                "id" => "3278",
+//                "name" => "Shymoli Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Shymoli Transport Ltd",
+//            ],
+//            [
+//                "id" => "3279",
+//                "name" => "Driver Unnoyon Somiti",
+//                "cod" => "",
+//                "supplier" => "Driver Unnoyon Somiti",
+//            ],
+//            [
+//                "id" => "3280",
+//                "name" => "Arnisha Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Arnisha Transport Ltd",
+//            ],
+//            [
+//                "id" => "3281",
+//                "name" => "MBM Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "MBM Transport Ltd",
+//            ],
+//            [
+//                "id" => "3282",
+//                "name" => "Arafat Alim Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Arafat Alim Transport Ltd",
+//            ],
+//            [
+//                "id" => "3283",
+//                "name" => "APL Logistics Ltd",
+//                "cod" => "",
+//                "supplier" => "APL Logistics Ltd",
+//            ],
+//        ];
+//        $suppliers = DB::connection("oracle")
+//            ->table("comp_lb")
+//            ->select(
+//                "id",
+//                "name",
+//                "cod",
+//                DB::raw("CONCAT(CONCAT(cod, ' | '), name) as supplier")
+//            )
+//            ->get();
+//
+//        $collection = collect($suppliers)
+//            ->merge($transportSupplierData)
+//            ->all();
+//
+////         $data['transportNameView'] = collect($suppliers)
+////         ->merge($transportSupplierData)
+////         ->pluck('name', 'id')
+////         ->all();
+//        $data["transportName"] = $collection;
+        $data['getUser'] = User::pluck('name', 'id');
+        $data['department'] = collect(department_by_id())->values();
+//        $data['accountHead'] = AccountHead::get();
+        $data['unitList'] = Unit::get();
+
+
+        // $data['billReceive'] = BillReceive::with('truck_no','bill_receive_history','supplier')->orderBy('id', 'desc')->get();
+        $data['billReceive'] = [];
+        return view('bill-tracking.bill_recieve',compact('data'));
+    }
+    public function transportInfo()
+    {
         $transportSupplierData = [
             [
                 "id" => "3274",
@@ -119,27 +212,13 @@ class BillReceiveController extends Controller
             )
             ->get();
 
-        $collection = collect($suppliers)
-            ->merge($transportSupplierData)
+        return collect($suppliers)
+            ->merge($transportSupplierData)->unique('id')
             ->all();
-
-         $data['transportNameView'] = collect($suppliers)
-         ->merge($transportSupplierData)
-         ->pluck('name', 'id')
-         ->all();
-        $data["transportName"] = $collection;
-        $data['getUser'] = User::pluck('name', 'id');
-        $data['department'] = collect(department_by_id())->values();
-        $data['accountHead'] = AccountHead::get();
-        $data['unitList'] = Unit::get();
-
-        // $data['billReceive'] = BillReceive::with('truck_no','bill_receive_history','supplier')->orderBy('id', 'desc')->get();
-        $data['billReceive'] = [];
-        return view('bill-tracking.bill_recieve',compact('data'));
     }
+
     public function list(Request $request)
     {
-
         $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null?auth()->user()->employee->as_department_id:'';
         $query = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice');
 
@@ -402,11 +481,10 @@ class BillReceiveController extends Controller
 
         DB::beginTransaction();
         try {
-            $billType = BillType::find($input->bill_receive_type);
+//            $billType = BillType::find($input->bill_receive_type);
             $billReceive = BillReceive::findOrFail($id);
             $billReceive->bill_receive_type = $input->bill_receive_type;
             $billReceive->amount = $input->amount;
-            $billReceive->remarks = $input->remarks;
             $billReceive->currency = $input->currency;
             $billReceive->unit_id = $input->unit_id;
             $billReceive->supplier_id = $input->supplier_id;

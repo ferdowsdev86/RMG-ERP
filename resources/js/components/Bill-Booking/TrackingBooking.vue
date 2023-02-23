@@ -26,7 +26,7 @@
                                         </template>
                                         <template #item.amount="{ item }">
                                             <a class="btn btn-xs btn-link" @click="demurageAmount(item, tableData.indexOf(item))">{{item.amount?item.amount:''}}</a>
-                                            
+
                                         </template>
                                         <template v-slot:item.actions="{ item }">
                                             <a class="btn btn-xs btn-info text-white" @click="editTrackingBooking(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
@@ -188,12 +188,12 @@
                                     <button type="button" v-if="i == 0" class="btn btn-xs btn-success text-white" @click="addTrackingBookingRow">
                                         <i class="ace-icon fa fa-plus"></i>
                                     </button>
-                               
+
                                     </div>
                                 </div>
 
                                 </div>
-                             
+
                             </div>
 
                             <div class="row" v-if="modalType != 'Add'">
@@ -420,8 +420,9 @@
         created() {
             this.tableData = this.attributes.trackingBooking;
             this.unitList = this.attributes.unitList;
-            this.transportNameList = this.attributes.transportName;
+            // this.transportNameList = this.attributes.transportName;
             this.supplierList = this.attributes.supplier;
+            this.getTransportInfo()
         },
         computed: {
             filteredData() {
@@ -440,25 +441,25 @@
         methods: {
             demurageAmountChange() {
                 axios.post("tracking-booking/demurage-bill", this.demurageData).then((response) => {
-                    if (response.data.type === "success") 
+                    if (response.data.type === "success")
                     {
                         this.filteredData[this.demurageData.index].demurage_amount = response.data.value.demurage_amount;
-                       
+
                         $.notify(response.data.message, response.data.type === "success" ? "success" : "error");
                         this.demurageAmountDialog=false;
-                      
+
                         this.demurageData = {
                                 id: "",
                                 demurageAmount: ""
                             };
                     }
 
-                          
+
                     })
                     .catch((error) => {
                         console.log(error);
                     });
-              
+
             },
             demurageAmount(data,k) {
                 this.demurageData.id = data.id;
@@ -644,6 +645,14 @@
                         console.log(error);
                     });
             },
+            getTransportInfo() {
+                axios.get(this.url + "/transport-info").then(res => {
+                    this.transportNameList = res.data
+                }).catch((err) => {
+                    console.log(err)
+                })
+
+            }
         },
     };
 </script>

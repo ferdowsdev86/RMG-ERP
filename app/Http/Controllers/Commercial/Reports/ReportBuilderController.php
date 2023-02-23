@@ -2744,11 +2744,15 @@ class ReportBuilderController extends Controller
     {
         $data = DB::table('mbmcomm.btb_master as b')
         ->select('b.id', 'b.lc_status','b.file_id', 'b.bank_branch_id', 'b.total_amend_amount', 'b.mr_supplier_id', 'b.lc_period', 'b.lc_date','b.supplier_period', 'f.hr_unit', 'f.file_no', 'icn.company_name as insurance_company','icn.branch_name as insurance_branch_name', 'icn.address as insurance_company_address', 'icn.email as insurance_email', DB::raw("CASE WHEN b.mr_cat_id = '2,3' THEN 'ACCESSORIES'
-            WHEN b.mr_cat_id = '1' THEN 'FABRIC' WHEN b.mr_cat_id = '2' THEN 'ACCESSORIES' WHEN b.mr_cat_id = '3' THEN 'ACCESSORIES' ELSE 'FABRIC & ACCESSORIES' END AS btb_item"), 'slt.lc_type_name', 'sfd.name as from_date_name')
+            WHEN b.mr_cat_id = '1' THEN 'FABRIC' WHEN b.mr_cat_id = '2' THEN 'ACCESSORIES' WHEN b.mr_cat_id = '3' THEN 'ACCESSORIES' ELSE 'FABRIC & ACCESSORIES' END AS btb_item"), 'slt.lc_type_name', 'sfd.name as from_date_name', 'bnk_br.swift_code as sup_swift_code', 'bnk.bank_name as sup_bank_name','bnk_br.address as sup_bnk_br_address','sup.sup_name')
         ->leftJoin('cm_file as f', 'b.file_id', 'f.id')
         ->leftJoin('mbmcomm.setup_lc_type as slt', 'b.lc_type_id', 'slt.id')
         ->leftJoin('mbmcomm.setup_btb_from_date as sfd', 'b.from_date_id', 'sfd.id')
         ->leftJoin('mbmcomm.setup_insurance_company_name as icn', 'b.insurance_company_id', 'icn.id')
+        ->leftJoin('mr_supplier as sup', 'b.mr_supplier_id', 'sup.sup_id')
+        ->leftJoin('supplier_bank_accounts as sba', 'b.mr_supplier_id', 'sba.mr_supplier_id')
+        ->leftJoin('bank as bnk', 'sba.bank_id', 'bnk.id')
+        ->leftJoin('bank_branch as bnk_br', 'sba.bank_branch_id', 'bnk_br.id')
         ->where('b.id', $input['lc_no'])
         ->first();
         $data->lc_date = date('d-m-Y',strtotime($data->lc_date))??null;
@@ -2783,10 +2787,12 @@ class ReportBuilderController extends Controller
             return $q->first();
         });
         $data->pi_info = DB::table('mbmcomm.btb_child_pi as bp')
-        ->select('cmp.pi_no', 'cmp.pi_date', 'cmp.mr_buyer_b_id')
+        ->select('cmp.pi_no', 'cmp.pi_date', 'cmp.mr_buyer_b_id', 'cmp.hs_code', 'cmp.total_pi_qty')
         ->leftJoin('cm_pi_master as cmp', 'bp.cm_pi_master_id', 'cmp.id')
         ->where('bp.btb_master_id', $data->id)
         ->get();
+        $data->hs_code = $data->pi_info->first()->hs_code ?? null;
+        $data->gmt_qty = $data->pi_info->first()->total_pi_qty ?? null;
         $pi_data = DB::table('cm_pi_details as mpi')
         ->leftJoin('cm_pi_master as pi', 'mpi.pi_id', 'pi.id')
         ->leftJoin('mbmcomm.btb_child_pi as cpi', 'pi.id', 'cpi.cm_pi_master_id')
@@ -2799,7 +2805,8 @@ class ReportBuilderController extends Controller
 
         $data->buyer = buyer_by_id()[$data->pi_info->first()->mr_buyer_b_id ?? null]->b_shortname ?? null;
         $data->unit = collect(unit_by_id())->where('hr_unit_id', $data->hr_unit)->first();
-        $data->irc_no = DB::table('mbmcomm.cm_unit_setup')->where('unit_id', $data->hr_unit)->first()->irc_no??null;
+        $data->cm_unit = DB::table('mbmcomm.cm_unit_setup')->where('unit_id', $data->hr_unit)->first();
+        $data->irc_no = $data->cm_unit->irc_no??null;
         $data->supplier = collect(supplier_by_id())->where('sup_id', $data->mr_supplier_id)->first();
         $data->supplier_address = DB::table('mr_supplier_address')->where('mr_supplier_id', $data->supplier->sup_id ?? null)->first()->address ?? null;
         $data->branch = DB::table('bank_branch')->select('bank_id', 'branch_name', 'address')->where('id', $data->bank_branch_id)->first();

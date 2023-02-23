@@ -173929,7 +173929,7 @@ var render = function render() {
       "text-transform": "uppercase",
       height: "22mm"
     }
-  }, [_c("span", [_vm._v("SHIPMENT OF " + _vm._s(_vm.data.btb_item) + " FOR 100% EXPORT ORIENTED READYMADE GARMENTS AS PER\n                                            PROFORMA\n                                            INVOICE NOS.")]), _vm._l(_vm.data.pi_info, function (pi, pi_index) {
+  }, [_c("span", [_vm._v("SHIPMENT OF " + _vm._s(_vm.data.btb_item) + " FOR 100% EXPORT ORIENTED READYMADE\n                                            GARMENTS AS PER\n                                            PROFORMA\n                                            INVOICE NOS.")]), _vm._l(_vm.data.pi_info, function (pi, pi_index) {
     return _c("span", [_vm._v(_vm._s(pi.pi_no) + " DT-" + _vm._s(pi.pi_date) + " "), pi_index !== Object.keys(_vm.data.pi_info).length - 1 ? _c("span", [_vm._v(",\n                                            ")]) : _vm._e()]);
   }), _c("span", [_vm._v("OF THE BENEFICIARY.")])], 2)])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless",
@@ -174117,21 +174117,21 @@ var render = function render() {
       "line-height": "1",
       "font-weight": "900"
     }
-  }, [_vm._v("\n                                CONTINUATION SHEET TO OUR L/C APPLICATION DATED  " + _vm._s(_vm.data.lc_date) + " FOR US$" + _vm._s(_vm.data.total_amend_amount) + " FAVOURING: " + _vm._s(_vm.data.supplier.sup_name) + ",  \n                                "), _vm.data.lc_status == "Foreign" ? _c("span", {
+  }, [_vm._v("\n                                CONTINUATION SHEET TO OUR L/C APPLICATION DATED " + _vm._s(_vm.data.lc_date) + " FOR US$" + _vm._s(_vm.data.total_amend_amount) + " FAVOURING: " + _vm._s(_vm.data.supplier.sup_name) + ",\n                                "), _vm.data.lc_status == "Foreign" ? _c("span", {
     staticStyle: {
       "text-transform": "uppercase",
       "font-size": "12px",
       "line-height": "1",
       "font-weight": "900"
     }
-  }, [_vm._v("\n                                            " + _vm._s(_vm.fields.from_address) + "\n                                ")]) : _vm._e(), _vm._v(" "), _vm.data.lc_status == "Local" ? _c("span", {
+  }, [_vm._v("\n                                    " + _vm._s(_vm.fields.from_address) + "\n                                ")]) : _vm._e(), _vm._v(" "), _vm.data.lc_status == "Local" ? _c("span", {
     staticStyle: {
       "text-transform": "uppercase",
       "font-size": "12px",
       "line-height": "1",
       "font-weight": "900"
     }
-  }, [_vm._v("\n                                            BANGLADESH\n                                ")]) : _vm._e(), _vm._v(" .\n                            ")]), _vm._v(" "), _c("hr", {
+  }, [_vm._v("\n                                    BANGLADESH\n                                ")]) : _vm._e(), _vm._v(" .\n                            ")]), _vm._v(" "), _c("hr", {
     staticStyle: {
       border: "1px solid black",
       margin: "0"
@@ -174142,31 +174142,31 @@ var render = function render() {
       "font-size": "12px",
       "line-height": "1"
     }
-  }, [_vm._v("\n                                    + THIS L/C SHOULD BE " + _vm._s(_vm.data.lc_period) + " DAYS FROM THE DATE OF  " + _vm._s(_vm.data.from_date_name) + "  UNDER " + _vm._s(_vm.data.lc_type_name) + " FACILITY\n                                ")]), _vm._v(" "), _vm.data.lc_type_name == "Mixed UPAS" || _vm.data.lc_type_name == "UPAS" ? _c("div", [_c("br"), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                    + THIS L/C SHOULD BE " + _vm._s(_vm.data.lc_period) + " DAYS FROM THE DATE OF " + _vm._s(_vm.data.from_date_name) + " UNDER " + _vm._s(_vm.data.lc_type_name) + " FACILITY\n                                ")]), _vm._v(" "), _vm.data.lc_type_name == "Mixed UPAS" || _vm.data.lc_type_name == "UPAS" ? _c("div", [_c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-transform": "uppercase",
       "font-size": "12px",
       "line-height": "1"
     }
-  }, [_vm._v("\n                                        + DESPITE THE DC TENOR BEING " + _vm._s(_vm.data.lc_period) + " DAYS " + _vm._s(_vm.data.lc_type_name) + " FACILITY, BENEFICIARY WILL BE PAID " + _vm._s(_vm.data.supplier_period) + "  DAYS " + _vm._s(_vm.data.from_date_name) + "  BY DHAKA (EXPORT DEPARTMENT), DHAKA, BANGLADESH THROUGH SPECIAL ARRANGEMENT WITH ISSUING BANK (DHAKA BANK , DHAKA BANGLADESH) UPON PRESENTATION OF DC COMPLIED DOCUMENTS.\n                                    ")])]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                        + DESPITE THE DC TENOR BEING " + _vm._s(_vm.data.lc_period) + " DAYS " + _vm._s(_vm.data.lc_type_name) + "\n                                        FACILITY, BENEFICIARY WILL BE PAID " + _vm._s(_vm.data.supplier_period) + " DAYS " + _vm._s(_vm.data.from_date_name) + " BY DHAKA (EXPORT DEPARTMENT), DHAKA, BANGLADESH THROUGH\n                                        SPECIAL ARRANGEMENT WITH ISSUING BANK (DHAKA BANK , DHAKA BANGLADESH) UPON\n                                        PRESENTATION OF DC COMPLIED DOCUMENTS.\n                                    ")])]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-transform": "uppercase",
       "font-size": "12px",
       "line-height": "1"
     }
-  }, [_vm._v("\n                                    + FOR SEA SHIPMENT FULL SET OF ORIGINAL 'SHIPPED ON BOARD' OCEAN 'BILL OF LADING' CONSIGNED TO THE ORDER OF 'DHAKA BANK LTD.,CPC TRADE OPERATION, DHAKA, BANGLADESH' MARKED 'FREIGHT PREPAID' AND NOTIFY L/C  APPLICANT AND 'DHAKA BANK LTD.,CPC TRADE OPERATION, DHAKA, BANGLADESH'. FULL NAME, ADDRESS AND TELEPHONE NO. OF THE SHIPPING AGENT IN BANGLADESH MUST BE MENTIONED IN THE BILL OF LADING.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                    + FOR SEA SHIPMENT FULL SET OF ORIGINAL 'SHIPPED ON BOARD' OCEAN 'BILL OF LADING'\n                                    CONSIGNED TO THE ORDER OF 'DHAKA BANK LTD.,CPC TRADE OPERATION, DHAKA, BANGLADESH'\n                                    MARKED 'FREIGHT PREPAID' AND NOTIFY L/C APPLICANT AND 'DHAKA BANK LTD.,CPC TRADE\n                                    OPERATION, DHAKA, BANGLADESH'. FULL NAME, ADDRESS AND TELEPHONE NO. OF THE SHIPPING\n                                    AGENT IN BANGLADESH MUST BE MENTIONED IN THE BILL OF LADING.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-transform": "uppercase",
       "font-size": "12px",
       "line-height": "1"
     }
-  }, [_vm._v("\n                                    + FOR AIRSHIPMENT ORIGINAL 'AIRWAY BILL' CONSIGNED TO 'DHAKA BANK LTD.,CPCTRADE OPERATION, DHAKA, BANGLADESH' MARKED 'FREIGHT PREPAID' AND NOTIFY L/C APPLICANT AND 'DHAKA BANK LTD., CPC-TRADE OPERATION, DHAKA, BANGLADESH'. AIRWAY BILL MUST INDICATE FLIGHT NO., DATE AND NAME OF THE CARRIER.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                    + FOR AIRSHIPMENT ORIGINAL 'AIRWAY BILL' CONSIGNED TO 'DHAKA BANK LTD.,CPCTRADE\n                                    OPERATION, DHAKA, BANGLADESH' MARKED 'FREIGHT PREPAID' AND NOTIFY L/C APPLICANT AND\n                                    'DHAKA BANK LTD., CPC-TRADE OPERATION, DHAKA, BANGLADESH'. AIRWAY BILL MUST INDICATE\n                                    FLIGHT NO., DATE AND NAME OF THE CARRIER.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-transform": "uppercase",
       "font-size": "12px",
       "line-height": "1"
     }
-  }, [_vm._v("\n                                    + BENEFICIARY'S SIGNED COMMERCIAL INVOICE IN 03 ORIGINALS PLUS 03 COPIES. COMMERCIAL INVOICE MUST CLEARLY SHOW THE 'GOODS VALUE' AND 'FREIGHT CHARGES' SEPARATELY.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                    + BENEFICIARY'S SIGNED COMMERCIAL INVOICE IN 03 ORIGINALS PLUS 03 COPIES. COMMERCIAL\n                                    INVOICE MUST CLEARLY SHOW THE 'GOODS VALUE' AND 'FREIGHT CHARGES' SEPARATELY.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-transform": "uppercase",
       "font-size": "12px",
@@ -174178,50 +174178,117 @@ var render = function render() {
       "font-size": "12px",
       "line-height": "1"
     }
-  }, [_vm._v("\n                                    + DATED SHIPMENT ADVICE SHOWING THE NAME OF CARRYING VESSEL/FLIGHT DETAILS, DATE OF SHIPMENT, BILL AMOUNT, NO. AND DATE OF THIS DC MUST BE SENT BY E-MAIL TO THE APPLICANT (E-MAIL: \n                                    "), _c("span", {
+  }, [_vm._v("\n                                    + DATED SHIPMENT ADVICE SHOWING THE NAME OF CARRYING VESSEL/FLIGHT DETAILS, DATE OF\n                                    SHIPMENT, BILL AMOUNT, NO. AND DATE OF THIS DC MUST BE SENT BY E-MAIL TO THE\n                                    APPLICANT (E-MAIL:\n                                    "), _c("span", {
     staticStyle: {
       "text-transform": "lowercase",
       "font-size": "12px",
       "line-height": "1"
     }
-  }, [_vm._v("import@mbmdhaka.com")]), _vm._v(") AND TO " + _vm._s(_vm.data.insurance_company != null ? _vm.data.insurance_company : "N/A") + ", " + _vm._s(_vm.data.insurance_branch_name != null ? _vm.data.insurance_branch_name : "") + ": " + _vm._s(_vm.data.insurance_company_address != null ? _vm.data.insurance_company_address : "") + " (E-MAIL:"), _c("span", {
+  }, [_vm._v("import@mbmdhaka.com")]), _vm._v(")\n                                    AND TO " + _vm._s(_vm.data.insurance_company != null ? _vm.data.insurance_company : "N/A") + ", " + _vm._s(_vm.data.insurance_branch_name != null ? _vm.data.insurance_branch_name : "") + ": " + _vm._s(_vm.data.insurance_company_address != null ? _vm.data.insurance_company_address : "") + "\n                                    (E-MAIL:"), _c("span", {
     staticStyle: {
       "text-transform": "lowercase",
       "font-size": "12px",
       "line-height": "1"
     }
-  }, [_vm._v(_vm._s(_vm.data.insurance_email != null ? _vm.data.insurance_email : ""))]), _vm._v(") MENTIONING INSURANCE COVER NOTE NO.\n                                    "), _c("span", {
+  }, [_vm._v(_vm._s(_vm.data.insurance_email != null ? _vm.data.insurance_email : ""))]), _vm._v(") MENTIONING\n                                    INSURANCE COVER NOTE NO.\n                                    "), _c("span", {
     staticStyle: {
       "text-transform": "uppercase",
       "font-size": "12px",
       "line-height": "1"
     }
-  }, [_vm._v("\n                                        " + _vm._s(_vm.data.btb_info !== null ? _vm.data.btb_info.marine_cover_no : "") + " \n                                        " + _vm._s(_vm.data.btb_info !== null ? "DATED. " + _vm.data.btb_info.marine_cover_date : "") + "\n                                    ")]), _vm._v(" \n                                    WITHIN 05 (FIVE) WORKING DAYS AFTER SHIPMENT. E-MAIL COPY AND BENEFICIARY'S COMPLIANCE CERTIFICATE TO THIS EFFECT REQUIRED.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                        " + _vm._s(_vm.data.btb_info !== null ? _vm.data.btb_info.marine_cover_no : "") + "\n                                        " + _vm._s(_vm.data.btb_info !== null ? "DATED. " + _vm.data.btb_info.marine_cover_date : "") + "\n                                    ")]), _vm._v("\n                                    WITHIN 05 (FIVE) WORKING DAYS AFTER SHIPMENT. E-MAIL COPY AND BENEFICIARY'S\n                                    COMPLIANCE CERTIFICATE TO THIS EFFECT REQUIRED.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-transform": "uppercase",
       "font-size": "12px",
       "line-height": "1"
     }
-  }, [_vm._v("\n                                    +SHIPMENT/TRANSHIPMENT IN ISRAELI FLAG VESSEL/CARRIER AND/OR  VESSEL/CARRIER CALLING AT ANY PORT OF ISRAEL IS STRICTLY PROHIBITED. A CERTIFICATE IN THIS REGARD ISSUED BY THE SHIPPING/AIRLINE COMPANY OR THEIR AGENT MUST ACCOMPANY THE ORIGINAL DOCUMENTS.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                    +SHIPMENT/TRANSHIPMENT IN ISRAELI FLAG VESSEL/CARRIER AND/OR VESSEL/CARRIER CALLING\n                                    AT ANY PORT OF ISRAEL IS STRICTLY PROHIBITED. A CERTIFICATE IN THIS REGARD ISSUED BY\n                                    THE SHIPPING/AIRLINE COMPANY OR THEIR AGENT MUST ACCOMPANY THE ORIGINAL DOCUMENTS.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-transform": "uppercase",
       "font-size": "12px",
       "line-height": "1"
     }
-  }, [_vm._v("\n                                    A) NAME OF SHIPPING LINE,B/L NUMBER,CONTAINER NUMBER, CONTAINER SIZE,VESSEL NAME,VOYAGE NUMBER OR NAME OF THE AIRLINE,AWB NBR,FLIGHT NUMBERS AND DATE. \n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                    A) NAME OF SHIPPING LINE,B/L NUMBER,CONTAINER NUMBER, CONTAINER SIZE,VESSEL\n                                    NAME,VOYAGE NUMBER OR NAME OF THE AIRLINE,AWB NBR,FLIGHT NUMBERS AND DATE.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-transform": "uppercase",
       "font-size": "12px",
       "line-height": "1"
     }
-  }, [_vm._v("\n                                    B) THE ABOVE MESSAGE SHOULD INVARIABLY CONTAIN ITEM AND QUANTITY/IES SHIPPED NUMBER OF  PCKAGE,TOATL GROSS WEIGHT,TOTAL CBM,SHIPPING MARKS,INVOICE VALUE L/C NUMBER,ACTUAL DATE OF DEPARTURE FROM PORT/AIRPORT OF SHIPMENT AND EXPECTED DATE OF ARRIVAL AT PORT/AIRPORT OF DESTINATION.E-MAIL COPY SHOULD ACCOMPANY THE NEGOTIATING DOCUMENTS.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                    B) THE ABOVE MESSAGE SHOULD INVARIABLY CONTAIN ITEM AND QUANTITY/IES SHIPPED NUMBER\n                                    OF PCKAGE,TOATL GROSS WEIGHT,TOTAL CBM,SHIPPING MARKS,INVOICE VALUE L/C\n                                    NUMBER,ACTUAL DATE OF DEPARTURE FROM PORT/AIRPORT OF SHIPMENT AND EXPECTED DATE OF\n                                    ARRIVAL AT PORT/AIRPORT OF DESTINATION.E-MAIL COPY SHOULD ACCOMPANY THE NEGOTIATING\n                                    DOCUMENTS.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-transform": "uppercase",
       "font-size": "12px",
       "line-height": "1",
       "page-break-after": "always"
     }
-  }, [_vm._v("\n                                    + CERTIFICATE OF ORIGIN ISSUED BY BENEFICIARY ALSO ACCEPTABLE.\n                                ")])]) : _vm._e(), _vm._v(" "), _vm.data.lc_status == "Local" ? _c("div") : _vm._e()])])])])])])]);
+  }, [_vm._v("\n                                    + CERTIFICATE OF ORIGIN ISSUED BY BENEFICIARY ALSO ACCEPTABLE.\n                                ")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "1",
+      "font-weight": "900",
+      "padding-top": "70px"
+    }
+  }, [_vm._v("\n                                    CONTINUATION SHEET TO OUR L/C APPLICATION DATED " + _vm._s(_vm.data.lc_date) + " FOR US$" + _vm._s(_vm.data.total_amend_amount) + " FAVOURING: " + _vm._s(_vm.data.supplier.sup_name) + ", " + _vm._s(_vm.fields.from_address) + "\n                                ")]), _vm._v(" "), _c("hr", {
+    staticStyle: {
+      border: "1px solid black",
+      margin: "0"
+    }
+  }), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "1"
+    }
+  }, [_vm._v("\n                                    + ONE FULL SET OF NON- NEGOTIABLE SHIPPING DOCUMENTS TO BE SENT TO THE APPLICANT BY\n                                    ANY INTERNATION COURER / E-MAIL- IMPORT(AT)MBMDHAKA.COM. WITHIN FIVE WORKING DAYS\n                                    AFTER SHIPMENT. BENEFICIARY'S STATEMENT TO THIS EFFECT MUST ACCOMPANY THE ORIGINAL\n                                    DOCUMENTS.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "1"
+    }
+  }, [_vm._v("\n                                    + EACH ROLL/THAN MUST NOT LESS THAN 20 YDS/MTRS. BENEFICIARY'S CERTIFICATE TO THIS\n                                    EFFECT MUST ACCOMPANY THE ORIGINAL DOCUMENTS.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "1"
+    }
+  }, [_vm._v("\n                                    + IMPORT AGAINST EXPORT LC/CONTRACT NO. " + _vm._s(_vm.data.lc_contract_no) + "\n                                    DATED " + _vm._s(_vm.data.contract_issue_date) + ", H.S. CODE\n                                    NO." + _vm._s(_vm.data.hs_code) + " , APPLICANT'S FULL NAME, ADDRESS, TIN NO." + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.tin_no : "") + ", BIN/VAT REGISTRATION NO. BIN NO. " + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.bin_no : "") + " , IRC\n                                    NO." + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.irc_no : "") + " AND ISSUING BANK'S BIN/VAT\n                                    REGISTRATION NO.\n                                    " + _vm._s(_vm.data.cm_unit !== null ? _vm.data.cm_unit.issue_bank_bin_no : "") + " MUST APPEAR\n                                    IN ALL DOCUMENTS EXCEPT BILL OF EXCHANGE.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "1"
+    }
+  }, [_vm._v("\n                                    + FABRIC COMPOSITION, CONSTRUCTION AND WIDTH MUST APPEAR ON THE INVOICE AND THE\n                                    PACKING LIST.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "1"
+    }
+  }, [_vm._v("\n                                    + B/L SHOULD SHOW TOTAL GROSS WEIGHT AND CUBIC MEASUREMENT OF THE CONSIGNMENT.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "1"
+    }
+  }, [_vm._v("\n                                    + CONTAINER NUMBER AND CONTAINER SIZE IN WHICH THE CARGO IS STUFFED SHOULD APPEAR ON\n                                    THE B/L.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "1"
+    }
+  }, [_vm._v("\n                                    + THIRD PARTY SHIPPER/DOCUMENTS ARE ACCEPTABLE EXCEPT DRAFT AND INVOICE.\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "1"
+    }
+  }, [_vm._v("\n                                    + SHIPPING MARKS:"), _c("br"), _vm._v("\n                                    " + _vm._s(_vm.data.unit.hr_unit_name) + " "), _c("br"), _vm._v("\n                                    " + _vm._s(_vm.data.file_no) + "/" + _vm._s(_vm.data.buyer) + "/DBM "), _c("br"), _vm._v("\n                                    " + _vm._s(_vm.data.pi_info !== null ? _vm.data.gmt_qty : "") + " - " + _vm._s(_vm.data.sup_name) + " "), _c("br"), _vm._v("\n                                    DHAKA\n                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-size": "12px",
+      "line-height": "1"
+    }
+  }, [_vm._v("\n                                    + ADVISING BNAK: " + _vm._s(_vm.data.sup_bank_name) + ", " + _vm._s(_vm.data.sup_bnk_br_address) + ", SEWIFT CODE\n                                    : " + _vm._s(_vm.data.sup_swift_code) + ".\n                                ")])]) : _vm._e(), _vm._v(" "), _vm.data.lc_status == "Local" ? _c("div") : _vm._e()])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -174250,13 +174317,13 @@ var staticRenderFns = [function () {
       "font-size": "12px",
       "line-height": "1"
     }
-  }, [_vm._v("\n                                    + BENEFICIARY SHOULD SEND A SHIPMENT ADVICE WITHIN 5 (FIVE) DAYS OF TRANSPORT DOCUMENT DATE TO THE APPLICANT AT E-MAIL-"), _c("span", {
+  }, [_vm._v("\n                                    + BENEFICIARY SHOULD SEND A SHIPMENT ADVICE WITHIN 5 (FIVE) DAYS OF TRANSPORT\n                                    DOCUMENT DATE TO THE APPLICANT AT E-MAIL-"), _c("span", {
     staticStyle: {
       "text-transform": "lowercase",
       "font-size": "12px",
       "line-height": "1"
     }
-  }, [_vm._v("import@mbmdhaka.com")]), _vm._v(" ADVISING SHIPMENT DETAILS INCLUDING:\n                                ")]);
+  }, [_vm._v("import@mbmdhaka.com")]), _vm._v("\n                                    ADVISING SHIPMENT DETAILS INCLUDING:\n                                ")]);
 }];
 render._withStripped = true;
 

@@ -27,6 +27,7 @@ class BillApprovalController extends Controller
         // dd(collect(ChildAccountHead::get())->pluck('acc_typ')->filter()->unique()->all());
 
         /*$data['billReceive'] =  BillReceive::with('truck_no','bill_receive_history')->whereIn('status', [1,2,3,6])->orderBy('id', 'desc')->get();*/
+        $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null ? auth()->user()->employee->as_department_id:'';
         $billType = BillType::select('id', 'bill_type', 'department_id');
         if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
             $billType->where('department_id', $departmentId);

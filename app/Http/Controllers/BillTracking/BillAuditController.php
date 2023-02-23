@@ -22,13 +22,14 @@ class BillAuditController extends Controller
     public function index()
     {
         // $data['billReceive'] =  BillReceive::with('truck_no','bill_receive_history')->whereIn('status', [1,2,3])->orderBy('id', 'desc')->get();
+        $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null ? auth()->user()->employee->as_department_id:'';
         $billType = BillType::select('id', 'bill_type', 'department_id');
         if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
             $billType->where('department_id', $departmentId);
         }
         $data['billType'] = $billType->get();
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
-       
+
         $data['billTypeView'] = $billType->pluck("bill_type", "id");
         $transportSupplierData = [
             [
@@ -105,7 +106,7 @@ class BillAuditController extends Controller
         $collection = collect($suppliers)
             ->merge($transportSupplierData)
             ->all();
-          
+
          $data['transportNameView'] = collect($suppliers)
          ->merge($transportSupplierData)
          ->pluck('name', 'id')
@@ -167,7 +168,7 @@ class BillAuditController extends Controller
      */
     public function update(Request $request, $id)
     {
-      
+
          $input = json_decode($request->fields);
 
          DB::beginTransaction();
@@ -195,12 +196,12 @@ class BillAuditController extends Controller
             $accountJournal->expense_amount = $input->amount;
             $accountJournal->expense = 1;
             $accountJournal->save();
- 
+
              $data['status'] = true;
              $data['message'] = 'Data Saved Successfully';
 
              $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')->findOrFail($id);
- 
+
              DB::commit();
          } catch (\Throwable $th) {
              DB::rollback();
@@ -247,7 +248,7 @@ class BillAuditController extends Controller
             $billReceiveHistory->status = $request->status;
             $billReceiveHistory->comment = $request->comment;
           }
-         
+
           $billReceiveHistory->date = date('Y-m-d');
           $billReceiveHistory->created_by = auth()->user()->id;
           $billReceiveHistory->created_at = date('Y-m-d H:i:s');
@@ -256,14 +257,14 @@ class BillAuditController extends Controller
           $billReceive = BillReceive::findOrFail($id);
           $billReceive->status = $request->status;;
           $billReceive->save();
-          
+
            $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')->findOrFail($id);
 
            return response()->json($data);
-         
+
     }
 
 
 
- 
+
 }

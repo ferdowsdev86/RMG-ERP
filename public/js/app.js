@@ -122387,8 +122387,7 @@ var staticRenderFns = [function () {
   }, [_c("b", [_vm._v("GROUP")])]);
 }, function () {
   var _vm = this,
-      _c = _vm._self._c;
-
+    _c = _vm._self._c;
   return _c("td", {
     staticStyle: {
       "text-align": "center"
@@ -122399,8 +122398,7 @@ var staticRenderFns = [function () {
   }, [_c("b", [_vm._v("SIZE")])]);
 }, function () {
   var _vm = this,
-      _c = _vm._self._c;
-
+    _c = _vm._self._c;
   return _c("td", {
     staticStyle: {
       "text-align": "center"

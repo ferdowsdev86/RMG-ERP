@@ -3579,13 +3579,16 @@ class ReportBuilderController extends Controller
         ->get();
         $data->hs_code = $data->pi_info->first()->hs_code ?? null;
         $data->gmt_qty = $data->pi_info->first()->total_pi_qty ?? null;
-        $pi_data = DB::table('cm_pi_details as mpi')
+        $all_pi_data = DB::table('cm_pi_details as mpi')
         ->leftJoin('cm_pi_master as pi', 'mpi.pi_id', 'pi.id')
         ->leftJoin('mbmcomm.btb_child_pi as cpi', 'pi.id', 'cpi.cm_pi_master_id')
-
         ->where('cpi.btb_master_id',$data->id)
         ->select('mpi.order_id')
-        ->first();
+        ->distinct()
+        ->get();
+        $pi_data = $all_pi_data->first()??null;
+        $data->total_po_qty = DB::table('mr_purchase_order')->whereIn('mr_order_entry_order_id', $all_pi_data->pluck('order_id'))->distinct()->sum('po_qty')??null;
+        $data->style = DB::table('mr_order_entry as a')->leftJoin('mr_style as b','a.mr_style_stl_id', 'b.stl_id')->whereIn('a.order_id',$all_pi_data->pluck('order_id'))->select('stl_garment_description')->distinct()->get();
         $data->lc_contract_no = $sales_contact_info[$pi_data->order_id]->lc_contract_no??null;
         $data->contract_issue_date = date('d-M-y',strtotime($sales_contact_info[$pi_data->order_id]->contract_issue_date))??null;
 

@@ -88,7 +88,7 @@ class ExportMaster extends Model
         'f.address',
         'j.port_name',
         'it.name as incoterm',
-        'btb_bnk.bank_name as lc_issue_bank',
+        'btb_bnk.bank_name as lc_issue_bank','b.lc_open_bank_id',
         'lean_bnk.bank_name as negotiating_bank',
         'np.name as np_name',
         'np.contact_no as np_contact_no',

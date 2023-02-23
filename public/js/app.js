@@ -122569,7 +122569,14 @@ var render = function render() {
     staticStyle: {
       margin: "0"
     }
-  }, [_vm._v("\n                                              " + _vm._s(_vm.item.lc_issue_bank)), _c("br"), _vm._v("\n                                              " + _vm._s(_vm.item.buyer_bank_branch_address) + "\n                                          ")])])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_vm._v("\n                                              " + _vm._s(_vm.item.lc_issue_bank) + "\n                                          ")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      margin: "0"
+    },
+    domProps: {
+      innerHTML: _vm._s(_vm.item.buyer_bank_branch_address)
+    }
+  })])]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "text-transform": "uppercase",
       "vertical-align": "top !important",
@@ -122779,10 +122786,11 @@ var render = function render() {
       "text-transform": "uppercase",
       "text-align": "center"
     },
+    style: _vm.item.decleration ? "" : "border-bottom:1px solid white;",
     attrs: {
       colspan: "11"
     }
-  }, [_c("b", [_vm._v("INVOICE VALUE IN WORDS: " + _vm._s(_vm.item.total_invoice_value_in_words))])])]), _vm._v(" "), _vm.item.decleration ? _c("tr", [_c("td", {
+  }, [_c("b", [_vm._v("INVOICE VALUE IN WORDS: U.S. DOLLARS " + _vm._s(_vm.item.total_invoice_value_in_words))])])]), _vm._v(" "), _vm.item.decleration ? _c("tr", [_c("td", {
     staticStyle: {
       border: "1px solid white",
       "text-align": "justify",
@@ -122802,6 +122810,9 @@ var render = function render() {
       "text-transform": "uppercase",
       padding: "5px",
       "vertical-align": "top"
+    },
+    attrs: {
+      width: "25%"
     }
   }, [_vm._m(26), _vm._v(" "), _c("p", {
     staticStyle: {
@@ -122815,6 +122826,9 @@ var render = function render() {
       "text-transform": "uppercase",
       padding: "5px",
       "vertical-align": "top"
+    },
+    attrs: {
+      width: "20%"
     }
   }, [_vm._m(27), _vm._v(" "), _c("p", {
     staticStyle: {
@@ -122828,6 +122842,9 @@ var render = function render() {
       "text-transform": "uppercase",
       padding: "5px",
       "vertical-align": "top"
+    },
+    attrs: {
+      width: "20%"
     }
   }, [_vm._m(28), _vm._v(" "), _c("p", {
     staticStyle: {
@@ -122841,12 +122858,30 @@ var render = function render() {
       "text-transform": "uppercase",
       padding: "5px",
       "vertical-align": "top"
+    },
+    attrs: {
+      width: "20%"
     }
   }, [_vm._m(29), _vm._v(" "), _c("p", {
     staticStyle: {
       margin: "0"
     }
-  }, [_vm._v("\n                                              " + _vm._s(_vm.item.lc_issue_bank)), _c("br"), _vm._v("\n                                              " + _vm._s(_vm.item.buyer_bank_branch_address) + "\n                                          ")])])])])])]) : parseInt(_vm.item.mr_buyer_b_id) === 51 ? _c("div", {
+  }, [_vm._v("\n                                              " + _vm._s(_vm.item.negotiating_bank) + "\n                                          ")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      margin: "0"
+    },
+    domProps: {
+      innerHTML: _vm._s(_vm.item.lc_bank_branch_address)
+    }
+  }), _vm._v(" "), _c("p", {
+    staticStyle: {
+      margin: "0"
+    }
+  }, [_vm._v("ACCOUNT NO: " + _vm._s(_vm.item.lean_bank_acc_no))]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      margin: "0"
+    }
+  }, [_vm._v("SWIFT NO: " + _vm._s(_vm.item.lean_bank_swift_code))])])])])])]) : parseInt(_vm.item.mr_buyer_b_id) === 51 ? _c("div", {
     staticStyle: {
       width: "100%"
     },
@@ -123607,7 +123642,11 @@ var render = function render() {
     staticStyle: {
       margin: "0"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.negotiating_bank))]), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item.lc_bank_branch_address))])])]), _vm._v(" "), parseInt(_vm.item.mr_buyer_b_id) === 44 ? _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.negotiating_bank))]), _c("br"), _vm._v(" "), _c("b", {
+    domProps: {
+      innerHTML: _vm._s(_vm.item.lc_bank_branch_address)
+    }
+  })])]), _vm._v(" "), parseInt(_vm.item.mr_buyer_b_id) === 44 ? _c("td", {
     staticStyle: {
       "text-transform": "uppercase",
       "vertical-align": "top !important",
@@ -123642,7 +123681,11 @@ var render = function render() {
     staticStyle: {
       margin: "0"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.lc_issue_bank))]), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item.buyer_bank_branch_address))])])])]), _vm._v(" "), parseInt(_vm.item.mr_buyer_b_id) === 47 ? [_c("tr", [_c("td", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.lc_issue_bank))]), _c("br"), _vm._v(" "), _c("b", {
+    domProps: {
+      innerHTML: _vm._s(_vm.item.buyer_bank_branch_address)
+    }
+  })])])]), _vm._v(" "), parseInt(_vm.item.mr_buyer_b_id) === 47 ? [_c("tr", [_c("td", {
     staticStyle: {
       "text-transform": "uppercase",
       "vertical-align": "top !important",
@@ -124818,7 +124861,7 @@ var staticRenderFns = [function () {
       "text-transform": "uppercase"
     },
     attrs: {
-      width: "20%"
+      width: "25%"
     }
   }, [_c("b", [_vm._v("PO/MATERIAL")])]);
 }, function () {
@@ -124860,7 +124903,7 @@ var staticRenderFns = [function () {
       "text-transform": "uppercase"
     },
     attrs: {
-      width: "10%"
+      width: "8%"
     }
   }, [_c("b", [_vm._v("TOTAL CTNS")])]);
 }, function () {
@@ -124930,7 +124973,7 @@ var staticRenderFns = [function () {
       "text-transform": "uppercase"
     },
     attrs: {
-      width: "10%"
+      width: "7%"
     }
   }, [_c("b", [_vm._v("H.S. CODE")])]);
 }, function () {
@@ -124960,12 +125003,15 @@ var staticRenderFns = [function () {
       padding: "5px",
       "text-transform": "uppercase",
       "vertical-align": "top"
+    },
+    attrs: {
+      width: "15%"
     }
   }, [_c("p", {
     staticStyle: {
       "text-decoration": "underline",
       "text-decoration-thickness": "1.2px",
-      margin: "0"
+      margin: "0 0 5px 0"
     }
   }, [_c("b", [_vm._v("SHIPPING MARKS")])]), _vm._v(" "), _c("p", {
     staticStyle: {

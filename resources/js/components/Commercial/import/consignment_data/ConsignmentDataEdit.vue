@@ -1778,8 +1778,8 @@ export default {
                     }
 
                     if (val.qty == null) {
-                        val.qty = parseInt(val.pi_qty ? val.pi_qty : 0) -
-                            parseInt(val.pre_imp_qty ? val.pre_imp_qty : 0);
+                        val.qty = parseFloat(val.pi_qty ? val.pi_qty : 0) -
+                            parseFloat(val.pre_imp_qty ? val.pre_imp_qty : 0);
                         // val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
                     }
                     u_price += val.pi_unit_price
@@ -1832,8 +1832,8 @@ export default {
             Object.values(pi_information).forEach(function (val) {
                 if (val.check) {
                     if (val.qty == null) {
-                        val.qty = parseInt(val.pi_qty ? val.pi_qty : 0) -
-                            parseInt(val.pre_imp_qty ? val.pre_imp_qty : 0);
+                        val.qty = parseFloat(val.pi_qty ? val.pi_qty : 0) -
+                            parseFloat(val.pre_imp_qty ? val.pre_imp_qty : 0);
                         // val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
                     }
                     if (val.imp_uom == "0") {

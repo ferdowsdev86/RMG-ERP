@@ -391,11 +391,74 @@
                                     </p>
                                     <br>
                                     <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
-                                        + ADVISING BNAK: {{ data.sup_bank_name }}, {{ data.sup_bnk_br_address }}, SEWIFT CODE
+                                        + ADVISING BNAK: {{ data.sup_bank_name }}, {{ data.sup_bnk_br_address }}, SEWIFT
+                                        CODE
                                         : {{ data.sup_swift_code }}.
                                     </p>
                                 </div>
                                 <div v-if="data.lc_status == 'Local'">
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        1. ORIGINAL 'DELIVERY CHALLAN/TRUCK RECEIPT MARKED 'FREIGHT PREPAID' AND NOTIFY L/C
+                                        APPLICANT AND ISSUING BANK, DULY SEALED AND SIGNED BY THE NOMINATED PERSON OF THE
+                                        L/C
+                                        APPLICANT EVIDENCING GOODS HAVE BEEN RECEIVED IN GOOD CONDITION AND ORDER.
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        2. BENEFICIARY'S SIGNED COMMERCIAL INVOICE IN 06 (SIX) COPIES INCLUDING 02 (TWO)
+                                        ORIGINAL MENTIONING H.S. CODE, QUANTITY AND UNIT PRICE OF EACH GOODS SEPARATELY.
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        3. DETAILS PACKING LIST IN 06 (SIX) COPIES INCLUDING 02 (TWO) ORIGINAL.
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        4. INSPECTION CERTIFICATE OF GOODS DULY SEALED AND SIGNED BY THE NOMINATED PERSON OF
+                                        THE L/C APPLICANT SHOULD ACCOMPANY THE ORIGINAL DOCUMENTS.
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        5. MATURITY DATE WILL BE COUNTED FROM THE DATE OF {{ data.from_date_name }}.
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        6. CERTIFICATE OF ORIGIN IN DUPLICATE ISSUED BY THE BENEFICIARY CERTIFYING THAT THE
+                                        GOODS ARE OF 'BANGLADESH' ORIGIN.
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        7. PRODUCTION CERTIFICATE ISSUED BY BANGLADESH TEXTILE MILLS ASSOCIATION (BTMA)
+                                        ALONG WITH GP-2 ARE REQUIRED FOR NEGOTIATION. BTMA CERTIFICATE MUST MENTION (+/-5
+                                        PCT) ACCEPTABLE IN GARMENTS QUANTITY AND AMOUNTS.THE BTMA SHOULD ALSO MENTION TOTAL
+                                        WEIGHT OF GOODS IN KILOGRAM SHOULD ALSO MENTION TOTAL WEIGHT OF GOODS IN KILOGRAM
+                                        ORIGINAL COPY OF THE BTMA CERTIFICATE TO BE SUBMITTED WITH THE LC APPLICANT
+                                        NEGOTIATING DOCUMENT.
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        8. MUSHAK 6.3 FORM OF VAT OFFICE DULY FILLEDUP MUST BE SUBMITTED WITH THE
+                                        NEGOTIATION
+                                        DOCUMENTS. ORIGINAL COPY OF THE MUSHAK- 6.3 TO BE SUBMITTED WITH THE LC APPLICANT
+                                        ALONG
+                                        WITH DELIVERY CHALLAN AND A COPY OF THE SAME SHOULD BE SUBMITTED WITH THE
+                                        NEGOTIATING
+                                        DOCUMENT.
+                                    </p>
+                                    <br>
+                                    <p style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
+                                        9. IMPORT AGAINST EXPORT SALES CONTRACT NO. {{ data.lc_contract_no }}
+                                        DATED {{ data.contract_issue_date }}, H.S. CODE NO.{{ data.hs_code }}, APPLICANT'S
+                                        FULL
+                                        NAME AND ADDRESS, IRC NO. {{ data.cm_unit !== null ? data.cm_unit.irc_no : '' }},
+                                        TIN: {{ data.cm_unit !==
+                                            null ? data.cm_unit.tin_no : '' }}, VAT / BIN:
+                                        {{ data.cm_unit
+                                            !== null ? data.cm_unit.bin_no : '' }} AND ISSUING BANK'S BIN: {{ data.cm_unit !==
+        null ? data.cm_unit.issue_bank_bin_no : '' }} MUST
+                                        APPEAR IN ALL DOCUMENTS
+                                        EXCEPT DRAFT
+                                    </p>
 
                                 </div>
                             </div>

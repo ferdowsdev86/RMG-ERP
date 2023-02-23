@@ -647,8 +647,8 @@
 
                                     <tbody>
                                         <tr v-for="(
-                                                                                        container_data, index
-                                                                                    ) in inputField.container"
+                                                                                                container_data, index
+                                                                                            ) in inputField.container"
                                             :key="index">
                                             <td>
                                                 <button class="btn btn-xs btn-outline-danger"
@@ -791,8 +791,9 @@
 
                                     <tbody>
                                         <tr v-for="(
-                                                                                            pi_info_data, index
-                                                                                        ) in pi_information" :key="index">
+                                                                                                    pi_info_data, index
+                                                                                                ) in pi_information"
+                                            :key="index">
                                             <td>
                                                 <input type="checkbox" id="check" v-model="pi_info_data.check"
                                                     :value="false" @change="calculatePiInfo(pi_information)" />
@@ -1638,8 +1639,8 @@ export default {
                     }
 
                     if (val.qty == null) {
-                        val.qty = parseInt(val.pi_qty ? val.pi_qty : 0) -
-                            parseInt(val.pre_imp_qty ? val.pre_imp_qty : 0);
+                        val.qty = parseFloat(val.pi_qty ? val.pi_qty : 0) -
+                            parseFloat(val.pre_imp_qty ? val.pre_imp_qty : 0);
                         // val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
                     }
                     u_price += val.pi_unit_price
@@ -1692,8 +1693,8 @@ export default {
             Object.values(pi_information).forEach(function (val) {
                 if (val.check) {
                     if (val.qty == null) {
-                        val.qty = parseInt(val.pi_qty ? val.pi_qty : 0) -
-                            parseInt(val.pre_imp_qty ? val.pre_imp_qty : 0);
+                        val.qty = parseFloat(val.pi_qty ? val.pi_qty : 0) -
+                            parseFloat(val.pre_imp_qty ? val.pre_imp_qty : 0);
                         // val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
                     }
                     if (val.imp_uom == "0") {

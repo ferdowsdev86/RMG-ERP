@@ -557,16 +557,16 @@ class FileUploadController extends Controller
                 foreach ($pack['value'] as $key => $value) {
                     if($summary['headline'] == 'OVS-EZ'){
                         $qty = $value['qty'];
-                        $tCarton = number_format((float)$pack['total_ctns']/count($pack['value']), 2, ".", "");
+                        $tCarton = $pack['total_ctns']/count($pack['value']);
                         $gWeight = $value['gross_weight'];
                         $nWeight = $value['net_weight'];
-                        $sCbm = number_format((float)$pack['cbm']/count($pack['value']), 2, ".", "");
+                        $sCbm = $pack['cbm']/count($pack['value']);
                     }else{
-                        $qty = number_format((float)($pack['total_pcs']/$pack['pcs_kit'])*$value['qty'], 2, ".", "");
-                        $tCarton = number_format((float)($pack['total_ctns']/$pack['pcs_kit'])*$value['qty'], 2, ".", "");
-                        $gWeight = number_format((float)($pack['gross_weight']/$pack['pcs_kit'])*$value['qty'], 2, ".", "");
-                        $nWeight = number_format((float)($pack['net_weight']/$pack['pcs_kit'])*$value['qty'], 2, ".", "");
-                        $sCbm = number_format((float)($pack['cbm']/$pack['pcs_kit'])*$value['qty'], 2, ".", "");
+                        $qty = ($pack['total_pcs']/$pack['pcs_kit'])*$value['qty'];
+                        $tCarton = ($pack['total_ctns']/$pack['pcs_kit'])*$value['qty'];
+                        $gWeight = ($pack['gross_weight']/$pack['pcs_kit'])*$value['qty'];
+                        $nWeight = ($pack['net_weight']/$pack['pcs_kit'])*$value['qty'];
+                        $sCbm = ($pack['cbm']/$pack['pcs_kit'])*$value['qty'];
                     }
                     $sizeId = $getSize[$value['size']] ?? '';
                     if ($sizeId == '') {

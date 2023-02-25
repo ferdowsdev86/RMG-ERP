@@ -173396,7 +173396,7 @@ var staticRenderFns = [function () {
     staticClass: "text-center"
   }, [_vm._v("Consumption")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
-  }, [_vm._v("Total Qty")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Fabric Qty")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Total Value")])]);
 }, function () {

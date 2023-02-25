@@ -135615,7 +135615,7 @@ var render = function render() {
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.forwarder_name,
-      expression: "\n                                                        inputField.forwarder_name\n                                                    "
+      expression: "\n                                                    inputField.forwarder_name\n                                                "
     }],
     staticClass: "form-control",
     attrs: {
@@ -135647,7 +135647,7 @@ var render = function render() {
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.fcr_date,
-      expression: "\n                                                        inputField.fcr_date\n                                                    "
+      expression: "\n                                                    inputField.fcr_date\n                                                "
     }],
     staticClass: "datepicker form-control",
     attrs: {
@@ -135677,30 +135677,31 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.inputField.vessel_sail,
-      expression: "\n                                                        inputField.vessel_sail\n                                                    "
+      value: _vm.inputField.bl_no,
+      expression: "\n                                                    inputField.bl_no\n                                                "
     }],
     staticClass: "form-control",
     attrs: {
-      type: "date",
-      id: "vessel_sail",
-      autocomplete: "off"
+      type: "text",
+      id: "forwarder_bl_no",
+      autocomplete: "off",
+      placeholder: "Enter B.L. No. of Forwarder"
     },
     domProps: {
-      value: _vm.inputField.vessel_sail
+      value: _vm.inputField.bl_no
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.inputField, "vessel_sail", $event.target.value);
+        _vm.$set(_vm.inputField, "bl_no", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "vessel_sail"
+      "for": "forwarder_bl_no"
     }
-  }, [_vm._v("Vessel Sail")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("B.L. No. of\n                                                    Forwarder")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 py-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -135708,32 +135709,32 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.inputField.doc_sub_buyer_date,
-      expression: "\n                                                            inputField.doc_sub_buyer_date\n                                                        "
+      value: _vm.inputField.lc_receive_date,
+      expression: "\n                                                        inputField.lc_receive_date\n                                                    "
     }],
     staticClass: "form-control",
     attrs: {
       type: "date",
-      id: "doc_sub_buyer_date",
-      placeholder: "Document sub. to buyer",
+      id: "lc_receive_date",
+      placeholder: "IC Rec Date",
       autocomplete: "off",
       required: ""
     },
     domProps: {
-      value: _vm.inputField.doc_sub_buyer_date
+      value: _vm.inputField.lc_receive_date
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.inputField, "doc_sub_buyer_date", $event.target.value);
+        _vm.$set(_vm.inputField, "lc_receive_date", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "doc_sub_buyer_date"
+      "for": "lc_receive_date"
     }
-  }, [_vm._v("\n                                                        Document sub. to buyer\n                                                    ")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                    IC Rec Date\n                                                ")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 py-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -135768,7 +135769,7 @@ var render = function render() {
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.vsl_berth,
-      expression: "\n                                                        inputField.vsl_berth\n                                                    "
+      expression: "\n                                                    inputField.vsl_berth\n                                                "
     }],
     staticClass: "form-control",
     attrs: {
@@ -135794,25 +135795,34 @@ var render = function render() {
     staticClass: "col-md-3 py-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.bl_date,
+      expression: "\n                                                    inputField.bl_date\n                                                "
+    }],
+    staticClass: "datepicker form-control",
     attrs: {
-      options: _vm.feeder_modes,
-      label: "feeder_modes",
-      placeholder: "Select Freight Mode",
-      id: "freight_mode"
+      type: "date",
+      id: "forwarder_bl_dt",
+      autocomplete: "off"
     },
-    model: {
-      value: _vm.inputField.feeder_mode,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "feeder_mode", $$v);
-      },
-      expression: "\n                                                        inputField.feeder_mode\n                                                    "
+    domProps: {
+      value: _vm.inputField.bl_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "bl_date", $event.target.value);
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "freight_mode"
+      "for": "forwarder_bl_dt"
     }
-  }, [_vm._v("\n                                                        Freight Mode\n                                                    ")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("B.L. date of\n                                                    Forwarder")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 py-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -135820,32 +135830,32 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.inputField.lc_receive_date,
-      expression: "\n                                                            inputField.lc_receive_date\n                                                        "
+      value: _vm.inputField.payment_inv_sd_date,
+      expression: "\n                                                        inputField.payment_inv_sd_date\n                                                    "
     }],
     staticClass: "form-control",
     attrs: {
       type: "date",
-      id: "lc_receive_date",
-      placeholder: "IC Rec Date",
+      id: "payment_inv_sd_date",
+      placeholder: "Payment sub. DT",
       autocomplete: "off",
       required: ""
     },
     domProps: {
-      value: _vm.inputField.lc_receive_date
+      value: _vm.inputField.payment_inv_sd_date
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.inputField, "lc_receive_date", $event.target.value);
+        _vm.$set(_vm.inputField, "payment_inv_sd_date", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "lc_receive_date"
+      "for": "payment_inv_sd_date"
     }
-  }, [_vm._v("\n                                                        IC Rec Date\n                                                    ")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                    Payment sub. DT\n                                                ")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 py-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -135875,204 +135885,12 @@ var render = function render() {
     staticClass: "col-md-3 py-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.bl_no,
-      expression: "\n                                                        inputField.bl_no\n                                                    "
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "forwarder_bl_no",
-      autocomplete: "off",
-      placeholder: "Enter B.L. No. of Forwarder"
-    },
-    domProps: {
-      value: _vm.inputField.bl_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "bl_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "forwarder_bl_no"
-    }
-  }, [_vm._v("B.L. No. of\n                                                        Forwarder")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3 py-0"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.payment_inv_sd_date,
-      expression: "\n                                                            inputField.payment_inv_sd_date\n                                                        "
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      id: "payment_inv_sd_date",
-      placeholder: "Payment sub. DT",
-      autocomplete: "off",
-      required: ""
-    },
-    domProps: {
-      value: _vm.inputField.payment_inv_sd_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "payment_inv_sd_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "payment_inv_sd_date"
-    }
-  }, [_vm._v("\n                                                        Payment sub. DT\n                                                    ")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3 py-0"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.bl_surrender_date,
-      expression: "\n                                                            inputField.bl_surrender_date\n                                                        "
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      id: "bl_surrender_date",
-      placeholder: "BL Surrender Date",
-      autocomplete: "off",
-      required: ""
-    },
-    domProps: {
-      value: _vm.inputField.bl_surrender_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "bl_surrender_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "bl_surrender_date"
-    }
-  }, [_vm._v("\n                                                        BL Surrender Date\n                                                    ")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3 py-0"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.staffing_dt,
-      expression: "\n                                                        inputField.staffing_dt\n                                                    "
-    }],
-    staticClass: "datepicker form-control",
-    attrs: {
-      type: "date",
-      id: "staffing_dt",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.staffing_dt
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "staffing_dt", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "staffing_dt"
-    }
-  }, [_vm._v("Staffing Dt.")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3 py-0"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.bl_date,
-      expression: "\n                                                        inputField.bl_date\n                                                    "
-    }],
-    staticClass: "datepicker form-control",
-    attrs: {
-      type: "date",
-      id: "forwarder_bl_dt",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.bl_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "bl_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "forwarder_bl_dt"
-    }
-  }, [_vm._v("B.L. date of\n                                                        Forwarder")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3 py-0"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.fcr_no,
-      expression: "\n                                                        inputField.fcr_no\n                                                    "
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "fcr_no",
-      autocomplete: "off",
-      placeholder: "Enter FCR No."
-    },
-    domProps: {
-      value: _vm.inputField.fcr_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "fcr_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "fcr_no"
-    }
-  }, [_vm._v("FCR No.")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3 py-0"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
   }, [_c("textarea", {
     directives: [{
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.feeder_vessel,
-      expression: "\n                                                        inputField.feeder_vessel\n                                                    "
+      expression: "\n                                                    inputField.feeder_vessel\n                                                "
     }],
     staticStyle: {
       "border-radius": "6px",
@@ -136106,36 +135924,25 @@ var render = function render() {
     staticClass: "col-md-3 py-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.bl_release_date,
-      expression: "\n                                                            inputField.bl_release_date\n                                                        "
-    }],
-    staticClass: "form-control",
+  }, [_c("v-select", {
     attrs: {
-      type: "date",
-      id: "bl_release_date",
-      placeholder: "BL Release Date",
-      autocomplete: "off",
-      required: ""
+      options: _vm.feeder_modes,
+      label: "feeder_modes",
+      placeholder: "Select Freight Mode",
+      id: "freight_mode"
     },
-    domProps: {
-      value: _vm.inputField.bl_release_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "bl_release_date", $event.target.value);
-      }
+    model: {
+      value: _vm.inputField.feeder_mode,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "feeder_mode", $$v);
+      },
+      expression: "\n                                                    inputField.feeder_mode\n                                                "
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "bl_release_date"
+      "for": "freight_mode"
     }
-  }, [_vm._v("\n                                                        BL Release Date\n                                                    ")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                    Freight Mode\n                                                ")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 py-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -136174,30 +135981,30 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.inputField.etd_feeder,
-      expression: "inputField.etd_feeder"
+      value: _vm.inputField.staffing_dt,
+      expression: "\n                                                    inputField.staffing_dt\n                                                "
     }],
-    staticClass: "form-control",
+    staticClass: "datepicker form-control",
     attrs: {
       type: "date",
-      id: "etd_feeder",
+      id: "staffing_dt",
       autocomplete: "off"
     },
     domProps: {
-      value: _vm.inputField.etd_feeder
+      value: _vm.inputField.staffing_dt
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.inputField, "etd_feeder", $event.target.value);
+        _vm.$set(_vm.inputField, "staffing_dt", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "etd_feeder"
+      "for": "staffing_dt"
     }
-  }, [_vm._v("Etd. Feeder")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Staffing Dt.")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 py-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -136230,6 +136037,170 @@ var render = function render() {
       "for": "feeder_voyage_no"
     }
   }, [_vm._v("Feeder Voyage No")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.bl_release_date,
+      expression: "\n                                                        inputField.bl_release_date\n                                                    "
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "bl_release_date",
+      placeholder: "BL Release Date",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.inputField.bl_release_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "bl_release_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bl_release_date"
+    }
+  }, [_vm._v("\n                                                    BL Release Date\n                                                ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.bl_surrender_date,
+      expression: "\n                                                        inputField.bl_surrender_date\n                                                    "
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "bl_surrender_date",
+      placeholder: "BL Surrender Date",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.inputField.bl_surrender_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "bl_surrender_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bl_surrender_date"
+    }
+  }, [_vm._v("\n                                                    BL Surrender Date\n                                                ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.fcr_no,
+      expression: "\n                                                    inputField.fcr_no\n                                                "
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "fcr_no",
+      autocomplete: "off",
+      placeholder: "Enter FCR No."
+    },
+    domProps: {
+      value: _vm.inputField.fcr_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "fcr_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "fcr_no"
+    }
+  }, [_vm._v("FCR No.")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.vessel_sail,
+      expression: "\n                                                    inputField.vessel_sail\n                                                "
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "vessel_sail",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.vessel_sail
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "vessel_sail", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "vessel_sail"
+    }
+  }, [_vm._v("Vessel Sail")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.doc_sub_buyer_date,
+      expression: "\n                                                        inputField.doc_sub_buyer_date\n                                                    "
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "doc_sub_buyer_date",
+      placeholder: "Document sub. to buyer",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.inputField.doc_sub_buyer_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "doc_sub_buyer_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "doc_sub_buyer_date"
+    }
+  }, [_vm._v("\n                                                    Document sub. to buyer\n                                                ")])])])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
     staticClass: "col-md-3 py-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"

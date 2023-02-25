@@ -42,6 +42,7 @@ Vue.use(Vuetify)
 // import  hr js components
 require('./resources/hr');
 require('./resources/commercial');
+require('./resources/finance');
 require('./resources/store');
 require('./resources/merchandising');
 require('./resources/compliance');

@@ -503,21 +503,21 @@ class UDController extends Controller
                             return (object)[
                                 'item_name' => $ukey,
                                 'garments_qty' => number_format(collect($u)->sum('garments_qty'),2,'.',''),
-                                'consumption' => number_format(collect($u)->avg('consumption'),2,'.',''),
+                                'consumption' => number_format((collect($u)->sum('imp_qty')/collect($u)->sum('garments_qty')),2,'.',''),
                                 'imp_qty' => number_format(collect($u)->sum('imp_qty'),2,'.',''),
                                 'imp_value' => number_format(collect($u)->sum('imp_value'),2,'.',''),
                                 'rowspan' => collect($u)->count()
                             ];
                         })->values(),
                         'garments_qty' => number_format(collect($i)->sum('garments_qty'),2,'.',''),
-                        'consumption' => number_format(collect($i)->avg('consumption'),2,'.',''),
+                        'consumption' => number_format((collect($i)->sum('imp_qty')/collect($i)->sum('garments_qty')),2,'.',''),
                         'imp_qty' => number_format(collect($i)->sum('imp_qty'),2,'.',''),
                         'imp_value' => number_format(collect($i)->sum('imp_value'),2,'.',''),
                         'rowspan' => collect($i)->groupBy('item_name')->count()
                     ];
                 })->values();
                 $cat->garments_qty = number_format(collect($cat->cat_items)->sum('garments_qty'),2,'.','');
-                $cat->consumption = number_format(collect($cat->cat_items)->avg('consumption'),2,'.','');
+                $cat->consumption = number_format((collect($cat->cat_items)->sum('imp_qty')/collect($cat->cat_items)->sum('garments_qty')),2,'.','');
                 $cat->imp_qty = number_format(collect($cat->cat_items)->sum('imp_qty'),2,'.','');
                 $cat->imp_value = number_format(collect($cat->cat_items)->sum('imp_value'),2,'.','');
                 $cat->rowspan = collect($cat->cat_items)->sum('rowspan');
@@ -529,21 +529,21 @@ class UDController extends Controller
                             return (object)[
                                 'uom_name' => $ukey,
                                 'garments_qty' => number_format(collect($u)->sum('garments_qty'),2,'.',''),
-                                'consumption' => number_format(collect($u)->avg('consumption'),2,'.',''),
+                                'consumption' => number_format((collect($u)->sum('imp_qty')/collect($u)->sum('garments_qty')),2,'.',''),
                                 'imp_qty' => number_format(collect($u)->sum('imp_qty'),2,'.',''),
                                 'imp_value' => number_format(collect($u)->sum('imp_value'),2,'.',''),
                                 'rowspan' => collect($u)->count()
                             ];
                         })->values(),
                         'garments_qty' => number_format(collect($i)->sum('garments_qty'),2,'.',''),
-                        'consumption' => number_format(collect($i)->avg('consumption'),2,'.',''),
+                        'consumption' => number_format((collect($i)->sum('imp_qty')/collect($i)->sum('garments_qty')),2,'.',''),
                         'imp_qty' => number_format(collect($i)->sum('imp_qty'),2,'.',''),
                         'imp_value' => number_format(collect($i)->sum('imp_value'),2,'.',''),
                         'rowspan' => collect($i)->groupBy('uom_name')->count()
                     ];
                 })->values();
                 $cat->garments_qty = number_format(collect($cat->cat_items)->sum('garments_qty'),2,'.','');
-                $cat->consumption = number_format(collect($cat->cat_items)->avg('consumption'),2,'.','');
+                $cat->consumption = number_format((collect($cat->cat_items)->sum('imp_qty')/collect($cat->cat_items)->sum('garments_qty')),2,'.','');
                 $cat->imp_qty = number_format(collect($cat->cat_items)->sum('imp_qty'),2,'.','');
                 $cat->imp_value = number_format(collect($cat->cat_items)->sum('imp_value'),2,'.','');
                 $cat->rowspan = collect($cat->cat_items)->sum('rowspan');

@@ -58,7 +58,7 @@
                                                 type="button"
                                                 class="btn btn-xs text-white article-update btn-success hidden-print"
                                                 target="_blank"
-                                                :href=" 
+                                                :href="
                                                         item.file_path
                                                             ? '/billReceive/zipDownload/' +
                                                               item.id
@@ -235,9 +235,9 @@
                         <a class="btn btn-xs btn-danger text-right" target="_blank" :href="'billReceive/jounal-report/'+itemID">
                                                 <i class="fa fa-file-text"></i>
                                             </a>
-                   
+
                     </div>
-                 
+
                         <div class="modal-body" style="padding: 0px 15px; max-width:700px; ">
                             <div class="container">
                                 <div class="row">
@@ -257,15 +257,15 @@
                     <table style="padding: 5px; margin-bottom:5px; width:100%;  font-size:12px; " >
                     <tr >
                     <td ></td>
-                  
+
                     <td style="text-align: right;"><b>CP-</b></td>
                     </tr>
                     <tr >
                     <td ></td>
-                  
+
                     <td style="text-align: right;"><b>DATE :&nbsp;&nbsp;</b></td>
                     </tr>
-                    </table>    
+                    </table>
                      </div>
 
                      <div class="col-12">
@@ -287,15 +287,15 @@
                      </tr>
                         <tr>
                             <td style="border:1px solid #bfbbbb !important; text-align:left; font-size:12px;"></td>
-                           
+
                      </tr>
                      <tr>
                             <td style="border:1px solid #bfbbbb !important; text-align:left; font-size:12px;">Form Head :</td>
-                           
+
                      </tr>
                      <tr>
                             <td style="border:1px solid #bfbbbb !important; text-align:left; font-size:12px;"></td>
-                           
+
                      </tr>
                        <tr>
                             <td colspan="3" style="border:1px solid #bfbbbb !important; text-align:left; font-size:12px;"><b>Total :</b> </td>
@@ -314,7 +314,7 @@
                         <div class="modal-footer text-right">
                             <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
                         </div>
-                   
+
                 </div>
             </div>
         </div>
@@ -355,10 +355,10 @@
                                     <tbody>
                                          <tr>
                                             <th class="text-center">
-                                             Invoice  
+                                             Invoice
                                             </th>
                                             <th class="text-center">
-                                             Date  
+                                             Date
                                             </th>
                                         </tr>
                                         <tr v-for="(invoiceInformation,i) in fieldsEdit.invoice" :key="i">
@@ -381,9 +381,9 @@
                                                 </li>
                                             </td>
                                         </tr>
-                                     
-                                       
-                                     
+
+
+
                                     </tbody>
                                 </table>
                             </div>
@@ -411,7 +411,7 @@
                 url: window.location.origin,
                 loading: true,
                 totalDesserts: 0,
-             
+
                 options: {},
                 billAuditDialog: false,
 
@@ -419,9 +419,6 @@
                 viewDialog: false,
                 dialogView: true,
                 dialog: false,
-
-                confirmButton: false,
-                commentBox: false,
                 modalType: "Add",
                 modalTitle: "",
                 fields: {
@@ -536,7 +533,7 @@
             this.getUser = this.attributes.getUser;
             this.supplierList = this.attributes.supplier;
             this.billTypeList = this.attributes.billType;
-            this.transportNameList = this.attributes.transportName;
+            // this.transportNameList = this.attributes.transportName;
 
             this.billTypeViewList = this.attributes.billTypeView;
             this.transportNameViewList = this.attributes.transportNameView;
@@ -639,7 +636,11 @@
                         $(".app-loader").hide();
                         $.notify("Something wrong, please try again!", "error");
                         console.log(error);
-                    });
+                    }).finally(() => {
+                    if (this.transportNameList.length == 0) {
+                        this.getTransportInfo()
+                    }
+                });
             },
             closeButton() {
                 this.commentBox = false;
@@ -781,6 +782,14 @@
                     console.log(e);
                 }
             },
+            getTransportInfo() {
+                axios.get(this.url + "/transport-info").then(res => {
+                    this.transportNameList = res.data
+                }).catch((err) => {
+                    console.log(err)
+                })
+
+            }
         },
     };
 </script>

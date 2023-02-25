@@ -38,7 +38,7 @@ class ExportMaster extends Model
     ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
    //  ->leftJoin('export_child_container as ecc', 'a.id', '=', 'ecc.export_master_id')
     ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
-    // ->leftJoin('mbmcomm.setup_vessel_name as d','a.feeder_vessel_id','=','d.id')
+    ->leftJoin('mbmcomm.ud_master as ud','b.file_no_id','=','ud.file_id')
     ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
     ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
     ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
@@ -88,14 +88,14 @@ class ExportMaster extends Model
         'f.address',
         'j.port_name',
         'it.name as incoterm',
-        'btb_bnk.bank_name as lc_issue_bank',
+        'btb_bnk.bank_name as lc_issue_bank','b.lc_open_bank_id',
         'lean_bnk.bank_name as negotiating_bank',
         'np.name as np_name',
         'np.contact_no as np_contact_no',
         'np.address as np_address', 'cr.currency_name', 'cr.currency_symbol', 'des.cnt_name as destination',
         'ssm.shipping_mode_name', 'dc.dc_code','wa.warehouse_address','a.warehouse_address_id','a.feeder_vessel','a.mother_vessel','a.feeder_mode','a.etd_hub_date','a.ship_mode','a.mother_voyage_no','a.feeder_voyage_no','a.eta_feeder','a.etd_feeder','a.eta_destination_date',
         DB::raw('DATE_FORMAT(a.vessel_sail,"%d-%m-%Y") as vessel_sail'),'a.size_group_status','a.country_id',
-        'b.ud_no',DB::raw('DATE_FORMAT(b.ud_date,"%d-%m-%Y") as ud_date'),'sd.documents_address','a.inspection_charge','a.total_discount_amount','a.invoice_value',
+        'ud.ud_no',DB::raw('DATE_FORMAT(ud.ud_date,"%d-%m-%Y") as ud_date'),'sd.documents_address','a.inspection_charge','a.total_discount_amount','a.invoice_value',
         'a.bl_no', DB::raw('DATE_FORMAT(a.bl_date,"%d-%m-%Y") as bl_date'),'a.elc_no',DB::raw('DATE_FORMAT(a.elc_date,"%d-%m-%Y") as elc_date')
     )
     ->where('a.id', $id)

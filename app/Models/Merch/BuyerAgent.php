@@ -20,7 +20,7 @@ class BuyerAgent extends Model
 
     protected static $logName = 'mr_agents';
     protected static $logOnlyDirty = true;
-    protected static $logAttributes = ['agent_name','buyer_id','agent_address'];
+    protected static $logAttributes = ['agent_name','agent_address'];
 
     protected static function boot() {
         parent::boot();

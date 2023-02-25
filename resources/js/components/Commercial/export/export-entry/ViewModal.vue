@@ -120,9 +120,9 @@
                                         <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;border-bottom:0px;" width="50%" colspan="3" rowspan="3">
                                             <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">CORRESPONDING BANK:</b></p>
                                             <p style="margin:0;">
-                                                {{ item.lc_issue_bank }}<br>
-                                                {{ item.buyer_bank_branch_address }}
+                                                {{ item.lc_issue_bank }}
                                             </p>
+                                            <p style="margin:0;" v-html="item.buyer_bank_branch_address"></p>
                                         </td>
                                     </tr>
                                     <tr>
@@ -164,15 +164,15 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td width="20%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO/MATERIAL</b></td>
+                                        <td width="25%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO/MATERIAL</b></td>
                                         <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>TOTAL PACK<br>PIECES</b></td>
                                         <td width="8%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>TOTAL <br>PIECES</b></td>
-                                        <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" ><b>TOTAL CTNS</b></td>
+                                        <td width="8%" style="text-align:center;border-top:0px;text-transform:uppercase;" ><b>TOTAL CTNS</b></td>
                                         <td width="8%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>TOTAL NET<br>WEIGHT</b></td>
                                         <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>TOTAL GROSS<br>WEIGHT</b></td>
                                         <td width="5%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>TOTAL<br>CBM</b></td>
                                         <td width="5%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>UNIT</b></td>
-                                        <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>H.S. CODE</b></td>
+                                        <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>H.S. CODE</b></td>
                                         <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>RATE <br> {{ item.currency_name }}/PK </b></td>
                                         <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>AMOUNT {{ item.currency_name }} </b></td>
                                     </tr>
@@ -206,8 +206,8 @@
                                     </tr>
 
                                     <tr>
-                                        <td colspan="11" style="text-transform:uppercase;text-align:center;">
-                                            <b>INVOICE VALUE IN WORDS: {{ item.total_invoice_value_in_words }}</b>
+                                        <td colspan="11" style="text-transform:uppercase;text-align:center;" :style="item.decleration ? '' : 'border-bottom:1px solid white;'">
+                                            <b>INVOICE VALUE IN WORDS: U.S. DOLLARS {{ item.total_invoice_value_in_words }}</b>
                                         </td>
                                     </tr>
                                     <tr v-if="item.decleration">
@@ -236,31 +236,34 @@
                                 <tbody>
 
                                     <tr>
-                                        <td style="padding:5px;text-transform:uppercase;vertical-align: top;">
-                                            <p style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;"><b>SHIPPING MARKS</b></p>
+                                        <td style="padding:5px;text-transform:uppercase;vertical-align: top;" width="15%">
+                                            <p style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0 0 5px 0;"><b>SHIPPING MARKS</b></p>
                                             <p style="margin:0;">G.S</p>
                                             <p style="margin:0;">Order No. : </p>
                                             <p style="margin:0;">Style No. : </p><br>
                                             <p style="margin:0;">C/No. : </p>
                                         </td>
-                                        <td style="text-transform:uppercase;padding: 5px;vertical-align: top;">
+                                        <td style="text-transform:uppercase;padding: 5px;vertical-align: top;" width="25%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Delivery Address:</b></p>
                                             <p style="margin:0;" v-html="item.delivery_address"></p>
                                         </td>
-                                        <td style="text-transform:uppercase;padding: 5px;vertical-align: top;">
+                                        <td style="text-transform:uppercase;padding: 5px;vertical-align: top;" width="20%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
                                             <p style="margin:0;" v-html="item.np_address"></p>
                                         </td>
-                                        <td style="text-transform:uppercase;padding: 5px;vertical-align: top;">
+                                        <td style="text-transform:uppercase;padding: 5px;vertical-align: top;" width="20%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Original Shipping Documents:</b></p>
                                             <p style="margin:0;" v-html="item.documents_address"></p>
                                         </td>
-                                        <td style="text-transform:uppercase;padding: 5px;vertical-align: top;">
+                                        <td style="text-transform:uppercase;padding: 5px;vertical-align: top;" width="20%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Advising Bank:</b></p>
                                             <p style="margin:0;">
-                                                {{ item.lc_issue_bank }}<br>
-                                                {{ item.buyer_bank_branch_address }}
+                                                {{ item.negotiating_bank }}
                                             </p>
+                                            <p style="margin:0;" v-html="item.lc_bank_branch_address"></p>
+                                            <p style="margin:0;">ACCOUNT NO: {{ item.lean_bank_acc_no }}</p>
+                                            <p style="margin:0;">SWIFT NO: {{ item.lean_bank_swift_code }}</p>
+
                                         </td>
                                     </tr>
                                 </tbody>
@@ -397,12 +400,12 @@
                                         </tr>
 
                                         <template v-for="(po,i) in item.packing_data">
-                                            <template v-for="(po_item,j) in po.po_list">
-                                                <template v-for="(pitem,k) in po_item.list">
+                                            <template v-for="(head,j) in po.po_head_list">
+                                                <template v-for="(pitem,k) in head.list">
                                                     <tr :key="i+'_'+j+'_'+k">
-                                                        <td :rowspan="po_item.rowspan" v-if="k === 0" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{po_item.style}}</td>
+                                                        <td :rowspan="head.rowspan" v-if="k === 0" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{head.style}}</td>
                                                         <td style="text-align:center;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{pitem.description}}</td>
-                                                        <td style="text-align:center;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}" :rowspan="po_item.rowspan" v-if="k === 0">{{po_item.composition}}</td>
+                                                        <td style="text-align:center;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}" :rowspan="head.rowspan" v-if="k === 0">{{head.composition}}</td>
                                                         <td style="text-align:right;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}"><b>{{pitem.qty}} Pcs</b></td>
                                                         <td style="text-align:right;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}"><b>{{ item.currency_symbol }}{{number_format(pitem.unit_price)}}</b></td>
                                                         <td style="text-align:right;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}"><b>{{ item.currency_symbol }}{{number_format(pitem.value)}}</b></td>
@@ -441,7 +444,7 @@
                                             <td  style="border-left:1px solid white;"></td>
                                             <td style="text-align:right;"><b>{{ item.currency_symbol }}{{number_format(item.total_invoice_value)}}</b></td>
                                         </tr>
-                                        <tr><td colspan="6" style="text-transform:uppercase;text-align: center;"><b>Total U.S. Dollars {{item.total_invoice_value_in_words}}</b></td></tr>
+                                        <tr><td colspan="6" style="text-transform:uppercase;text-align: center;"><b>Total U.S. Dollars {{item.total_packing_value_in_words}}</b></td></tr>
 
                                     </template>
 
@@ -457,45 +460,10 @@
                                             <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Description</b></td>
                                             <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Composition</b></td>
                                         </tr>
-                                        <tr v-for="(po,i) in item.po_info" :key="i">
-                                            <td style="text-align:center;" class="pt-6">{{ po.po_no }}</td>
-                                            <td style="text-align:left;padding-left:3px;padding-right:3px;" class="pt-6"></td>
-                                            <td style="text-align:left;width:200px;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.fabric_description }}</td>
-                                            <td style="text-align:right;" class="pt-6"><b>{{ parseInt(po.inv_qty) }} Pcs</b></td>
-                                            <td style="text-align:right;padding-right:3px;" class="pt-6"><b>{{ item.currency_symbol }} {{ parseFloat(po.unit_price).toFixed(2) }}</b></td>
-                                            <td style="text-align:right;padding-right:3px;" class="pt-6"><b>{{ item.currency_symbol }} {{ parseFloat(po.value).toFixed(2) }}</b></td>
-                                        </tr>
                                         <tr>
-                                            <td></td>
-                                            <td></td>
-                                            <td style="text-align:left;">
-                                            Cat No: {{item.cat_no}}<br>
-                                            HS Code: {{item.hs_code}}
-                                            </td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
+                                            <td style="text-align:center;" colspan="6">No Data Found</td>
                                         </tr>
-                                        <tr>
-                                            <td></td>
-                                            <td style="text-align:center;"><b>{{item.total_ctn_qty}} CTN</b></td>
-                                            <td style="text-align:center;"><b>TOTAL</b></td>
-                                            <td style="text-align:right;"><b>{{number_format(item.total_invoice_qty)}} Pcs</b></td>
-                                            <td></td>
-                                            <td style="text-align:right;"><b>{{ item.currency_symbol }}{{number_format(item.invoice_value)}}</b></td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="5" style="text-align:right;"><b>LESS {{item.inspection_charge}}% INSPECTION CHARGE =</b></td>
-                                            <td style="text-align:right;"><b>{{ item.currency_symbol }}{{number_format(item.total_discount_amount)}}</b></td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="2"></td>
-                                            <td style="text-align:center;"><b>TOTAL</b></td>
-                                            <td style="border-left:1px solid white;text-align:right;"><b>{{number_format(item.total_invoice_qty)}} Pcs</b></td>
-                                            <td  style="border-left:1px solid white;"></td>
-                                            <td style="text-align:right;"><b>{{ item.currency_symbol }}{{number_format(item.total_invoice_value)}}</b></td>
-                                        </tr>
-                                        <tr><td colspan="6" style="text-transform:uppercase;text-align: center;"><b>Total U.S. Dollars {{item.total_invoice_value_in_words}}</b></td></tr>
+
                                     </template>
 
                                 </tbody>
@@ -504,6 +472,7 @@
                                 <tbody>
                                     <tr>
                                         <td style="text-align:center;"><b>STYLE</b></td>
+                                        <td style="text-align:center;"><b>GROUP</b></td>
                                         <td style="text-align:center;"><b>TOTAL QTY</b></td>
                                         <td style="text-align:center;"><b>CTN QTY</b></td>
                                         <td style="text-align:center;"><b>NET WT.</b></td>
@@ -511,17 +480,20 @@
                                         <td style="text-align:center;"><b>MEAS</b></td>
                                     </tr>
                                     <template v-for="(po,i) in item.packing_data">
-                                        <tr :key="i">
-                                            <td ><b>{{po.po_no}}</b></td>
-                                            <td style="text-align:center;"><b>{{po.qty}} Pcs</b></td>
-                                            <td style="text-align:center;"><b>{{po.carton}} Ctn</b></td>
-                                            <td style="text-align:center;"><b>{{parseFloat(po.net_weight).toFixed(2)}} Kgs</b></td>
-                                            <td style="text-align:center;"><b>{{parseFloat(po.gross_weight).toFixed(2)}} Kgs</b></td>
-                                            <td style="text-align:center;"><b>{{parseFloat(po.cbm).toFixed(2)}} CBM</b></td>
-                                        </tr>
+                                        <template v-for="(head,j) in po.po_list">
+                                            <tr :key="i+'_'+j">
+                                                <td :rowspan="po.po_rowspan" v-if="j === 0"><b>{{po.po_no}}</b></td>
+                                                <td style="text-align:center;"><b>{{head.gender}}</b></td>
+                                                <td style="text-align:center;"><b>{{head.qty}} Pcs</b></td>
+                                                <td style="text-align:center;"><b>{{head.carton}} Ctn</b></td>
+                                                <td style="text-align:center;"><b>{{parseFloat(head.net_weight).toFixed(2)}} Kgs</b></td>
+                                                <td style="text-align:center;"><b>{{parseFloat(head.gross_weight).toFixed(2)}} Kgs</b></td>
+                                                <td style="text-align:center;"><b>{{parseFloat(head.cbm).toFixed(2)}} CBM</b></td>
+                                            </tr>
+                                        </template>
                                     </template>
                                     <tr>
-                                        <td style="text-align:center;"><b>Total</b></td>
+                                        <td style="text-align:center;" colspan="2"><b>Total</b></td>
                                         <td style="text-align:center;"><b>{{item.packing_qty}} Pcs</b></td>
                                         <td style="text-align:center;"><b>{{item.packing_carton}} Ctn</b></td>
                                         <td style="text-align:center;"><b>{{parseFloat(item.packing_net_weight).toFixed(2)}} Kgs</b></td>
@@ -646,7 +618,7 @@
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Negotiating Bank:</b></p>
                                             <p style="margin:0;">
                                                 <b>{{ item.negotiating_bank }}</b><br>
-                                                <b>{{ item.lc_bank_branch_address }}</b>
+                                                <b v-html="item.lc_bank_branch_address"></b>
                                             </p>
                                         </td>
                                         <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%" v-if="parseInt(item.mr_buyer_b_id) === 44">
@@ -659,7 +631,7 @@
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ item.lc_contract_type === 'Contract' ?  'Contract':'L/C' }} Issuing Bank:</b></p>
                                             <p style="margin:0;">
                                                 <b>{{ item.lc_issue_bank }}</b><br>
-                                                <b>{{ item.buyer_bank_branch_address }}</b>
+                                                <b v-html="item.buyer_bank_branch_address"></b>
                                             </p>
                                         </td>
                                     </tr>

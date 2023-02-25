@@ -188,7 +188,7 @@
                        <div class="row1">
                          <div class="col-12">
                              <div class="panel-body worker-list">
-                               <table id="dataTables" class="table table-striped table-bordered table-head table-responsive" style="display: block;overflow-x: auto;width: 100%;" border="1">
+                               <table id="global-datatable" class="table table-striped table-bordered table-head table-responsive" style="display: block;overflow-x: auto;width: 100%;" border="1">
                                  <thead>
                                      <tr>
                                          <th width="1%">SL.</th>
@@ -203,32 +203,15 @@
                                  <tbody>
                                      @php $i=0; @endphp
                                      @foreach($agents as $agent)
-                                     @php
-                                       
-                                    $strToArray = explode(",",$agent->buyer_id);
-                                    
-                                    
-                                     @endphp
+                                     
                                          <tr>
                                              <td>{{ ++$i }}</td>
                                              <td>{{ $agent->agent_name }}</td>
                                              <td>
-                                                @php $i=1; @endphp 
-                                                @foreach($strToArray as $b)
-                                                    
-                                                    {{ $buyer[$b]??'' }} 
-                                                    @if(count($strToArray) != $i) , @endif
-                                                    @php $i++; @endphp
-                                                @endforeach
+                                                {{$agent->buyer_name}}
                                              </td>
                                              <td>{{ $agent->agent_address }}</td>
                                              
-                                             
-                                             {{-- <td>
-                                                 @if(isset($getBuyerContact[$buyer->b_id]) && count($getBuyerContact[$buyer->b_id]) > 0)
-                                                   {!! implode(', ',$getBuyerContact[$buyer->b_id]) !!}
-                                                 @endif
-                                             </td> --}}
                                              <td>
                                                <div class="btn-group">
                                                  <a type="button" class="btn btn-sm btn-primary generate-drawer text-white" title="Update" data-url="{{ url('merch/setup/agent_edit/'.$agent->id) }}" data-headline="{{ $agent->agent_name }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a>

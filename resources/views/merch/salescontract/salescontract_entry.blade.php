@@ -656,22 +656,22 @@
                     var ord_type= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_type').val();
                     var order_type_text= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next('.order_type_text').val();
                     // var cvalue=(qty*fob).toFixed(4);
-                    console.log('item_name:'+item_name);
-                    console.log('qty:'+qty);
-                    console.log('destination:'+destination);
-                    console.log('fob:'+fob);
-                    console.log('rfid:'+rfid);
-                    console.log('final_fob:'+final_fob);
-                    console.log('order_del_date:'+order_del_date);
-                    console.log('style:'+style);
-                    console.log('order_code:'+order_code);
-                    console.log('style_id:'+style_id);
-                    console.log('style_gmt_desc:'+style_gmt_desc);
-                    console.log('ord_fabric_sup_id:'+ord_fabric_sup_id);
-                    console.log('ord_fabric_sup_name:'+ord_fabric_sup_name);
-                    console.log('ord_fabric_art_id:'+ord_fabric_art_id);
-                    console.log('fabric_art_name:'+ord_fabric_art_name);
-                    console.log('ord_type:'+ord_type);
+                    // console.log('item_name:'+item_name);
+                    // console.log('qty:'+qty);
+                    // console.log('destination:'+destination);
+                    // console.log('fob:'+fob);
+                    // console.log('rfid:'+rfid);
+                    // console.log('final_fob:'+final_fob);
+                    // console.log('order_del_date:'+order_del_date);
+                    // console.log('style:'+style);
+                    // console.log('order_code:'+order_code);
+                    // console.log('style_id:'+style_id);
+                    // console.log('style_gmt_desc:'+style_gmt_desc);
+                    // console.log('ord_fabric_sup_id:'+ord_fabric_sup_id);
+                    // console.log('ord_fabric_sup_name:'+ord_fabric_sup_name);
+                    // console.log('ord_fabric_art_id:'+ord_fabric_art_id);
+                    // console.log('fabric_art_name:'+ord_fabric_art_name);
+                    // console.log('ord_type:'+ord_type);
                     var cvalue=parseFloat(qty*final_fob).toFixed(4);
                     // var cvalue=qty*fob;
                     if(buyer == 68){
@@ -728,14 +728,12 @@
 
                     }
                     
+                    if(ord_type != 2){
+                        sum_qty += parseInt(qty);
+                        sum_value += parseFloat(cvalue);
+                    }
 
-
-
-
-                    // Calculate Total Quantity & Value
-
-                    sum_qty += parseInt(qty);
-                    sum_value += parseFloat(cvalue);
+                    
                 }
             });
 

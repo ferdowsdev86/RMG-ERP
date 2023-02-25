@@ -647,8 +647,9 @@
 
                                     <tbody>
                                         <tr v-for="(
-                                                                        container_data, index
-                                                                    ) in inputField.container" :key="index">
+                                                                                                container_data, index
+                                                                                            ) in inputField.container"
+                                            :key="index">
                                             <td>
                                                 <button class="btn btn-xs btn-outline-danger"
                                                     @click="removeContainerRow(index)">
@@ -790,8 +791,9 @@
 
                                     <tbody>
                                         <tr v-for="(
-                                                                            pi_info_data, index
-                                                                        ) in pi_information" :key="index">
+                                                                                                    pi_info_data, index
+                                                                                                ) in pi_information"
+                                            :key="index">
                                             <td>
                                                 <input type="checkbox" id="check" v-model="pi_info_data.check"
                                                     :value="false" @change="calculatePiInfo(pi_information)" />
@@ -867,14 +869,14 @@
                                                     :readonly="pi_info_data.check ? false : true" />
                                             </td>
                                             <!-- <td>
-                                                                            <v-select class="select-data " v-model="pi_info_data.imp_uom"
-                                                                                :options="resultData.uomList" label="measurement_short_name"
-                                                                                :reduce="(measurement_short_name) => measurement_short_name.id"
-                                                                                placeholder="UOM" @input="calculatePiInfo(pi_information)"
-                                                                                :disabled="pi_info_data.check ? false : true"
-                                                                                autocomplete="off">
-                                                                            </v-select>
-                                                                        </td> -->
+                                                    <v-select class="select-data " v-model="pi_info_data.imp_uom"
+                                                        :options="resultData.uomList" label="measurement_short_name"
+                                                        :reduce="(measurement_short_name) => measurement_short_name.id"
+                                                        placeholder="UOM" @input="calculatePiInfo(pi_information)"
+                                                        :disabled="pi_info_data.check ? false : true"
+                                                        autocomplete="off">
+                                                    </v-select>
+                                                </td> -->
                                         </tr>
                                     </tbody>
                                 </table>
@@ -901,7 +903,8 @@
             <!-- PI modal -->
         </v-app>
     </div>
-<!-- /.page-content --></template>
+    <!-- /.page-content -->
+</template>
 
 <script>
 export default {
@@ -1636,7 +1639,9 @@ export default {
                     }
 
                     if (val.qty == null) {
-                        val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
+                        val.qty = parseFloat(val.pi_qty ? val.pi_qty : 0) -
+                            parseFloat(val.pre_imp_qty ? val.pre_imp_qty : 0);
+                        // val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
                     }
                     u_price += val.pi_unit_price
                         ? parseFloat(val.pi_unit_price)
@@ -1688,7 +1693,9 @@ export default {
             Object.values(pi_information).forEach(function (val) {
                 if (val.check) {
                     if (val.qty == null) {
-                        val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
+                        val.qty = parseFloat(val.pi_qty ? val.pi_qty : 0) -
+                            parseFloat(val.pre_imp_qty ? val.pre_imp_qty : 0);
+                        // val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
                     }
                     if (val.imp_uom == "0") {
                         val.imp_uom = val.uom;

@@ -24,12 +24,12 @@
             /* this affects the margin in the printer settings */
             margin: 75mm 25mm 25mm 25mm;
         }
-        
+
 @media print {
 
-    
-    
-    
+
+
+
     h6{
         font-size: 8pt !important;
         padding: 1px;
@@ -53,8 +53,16 @@
         font-size: 7pt !important;
         line-height: 0.6 !important;
     }
-    
+    p span {
+        color:#000 !important;
+        font-size: 7pt !important;
+        line-height: 0.6 !important;
+    }
     .port-info p{
+        line-height: 0.6 !important;
+        font-size: 8pt !important;
+    }
+    .port-info p span{
         line-height: 0.6 !important;
         font-size: 8pt !important;
     }

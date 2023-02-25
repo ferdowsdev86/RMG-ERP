@@ -14,31 +14,41 @@ class AgentController extends Controller
     public function index()
     {
         
-        $buyer = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
-        $agents = DB::table('mr_agents')->orderBy('id', 'desc')->get();
-        //dd($agents);
+        $buyer = DB::table('mr_buyer')->get()->pluck('b_name', 'b_id')->toArray();
 
-        if (Cache::has('buyer_by_id')) {
-            Cache::forget('buyer_by_id');
-        }
+        $mr_buyer_agent = DB::table('mr_buyer_agent')->get();
+        $agents = DB::table('mr_agents as a')        
+        ->get();
 
-        return view('merch/setup/buyer_agents', compact('buyer','agents'));
+        $agents = collect($agents)->map(function($q) use($mr_buyer_agent,$buyer){
+            
+            $buyers = collect($mr_buyer_agent)->where('agent_id',$q->id)->map(function($p) use($buyer){
+                
+                $p->b_name = $buyer[$p->buyer_id];
+                return $p;
+            })->pluck('b_name')->toArray();
+
+            $q->buyer_name = implode(",",$buyers);
+
+            return $q;
+        });
+
+        
+        return view('merch.setup.buyer_agents', compact('buyer','agents'));
     }
 
     public function ajaxSaveAgent(Request $request){
-       // dd($request->all());
+  
        $request->validate([
         'march_agent_name' => 'required',
         'b_id' => 'required'
-    ]);
+        ]);
     $data = array();
     $data['type'] = 'error';
     $input = $request->all();
-    //dd($input);
-    // check existing buyer
+   
     $input['march_agent_name'] = $this->quoteReplaceHtmlEntry($request->march_agent_name);
     $agent = BuyerAgent::checkExistAgent($input);
-//dd($agent);
     if ($agent != null) {
         $data['message'] = ' This Agent already exists';
         return response()->json($data);
@@ -50,28 +60,23 @@ class AgentController extends Controller
 
             $newAgent = new BuyerAgent();
             $newAgent->agent_name = $this->quoteReplaceHtmlEntry($request->march_agent_name);
-            $arr=[];
-            if (is_array($request->b_id) && sizeof($request->b_id) > 0){
-                foreach($request->b_id as $buyer_id) {
-                    if (!empty($buyer_id)){
-
-                        $arr[]=$buyer_id;
-                    }
-                    
-                }
-                
-                $newAgent->buyer_id= implode(',',$arr);
-            }
-
-            
-        
-            //$newAgent->buyer_id = $str;
-            //dd($newAgent->buyer_id );
             $newAgent->agent_address = $this->quoteReplaceHtmlEntry($request->march_agent_address);
             
             $newAgent->created_by = auth()->user()->id;
             $newAgent->save();
+
             $last_id = $newAgent->id;
+
+            if (sizeof($request->b_id) > 0){
+                for($i = 0; $i < sizeof($request->b_id) ; $i++){
+                    DB::table('mr_buyer_agent')->insert([
+                        'agent_id' => $last_id,
+                        'buyer_id' => $request->b_id[$i],
+                        'created_by' => auth()->user()->id,
+                    ]);
+                }
+            }
+            
             $this->logFileWrite("Agent Added", $last_id); //log entry
             $data['type'] = 'success';
             $data['message'] = "Agent successfully Added.";
@@ -93,18 +98,23 @@ class AgentController extends Controller
 
     public function edit($id)
     {
-
-        $buyer = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
+        $buyer = DB::table('mr_buyer')->get()->pluck('b_name', 'b_id')->toArray();
         $agents = DB::table('mr_agents')
                 ->where('id',$id)
                 ->first();
-        $agent_buyer = explode(",",$agents->buyer_id);
-        // dd($buyer);
-        return view('merch/setup/buyer_agents_edit_drawer',compact('buyer','agents','agent_buyer'));
+
+        $agent_buyer = DB::table('mr_buyer_agent')
+
+        ->where('agent_id',$id)
+        ->get()->pluck('buyer_id');
+
+        return view('merch.setup.buyer_agents_edit_drawer',compact('buyer','agents','agent_buyer'));
 
     }
     public function update(Request $request)
     {
+
+
         $request->validate([
             'march_agent_name' => 'required',
             'b_id' => 'required'
@@ -113,28 +123,46 @@ class AgentController extends Controller
        // return $input;
         DB::beginTransaction();
         try {
-            $arr=[];
-            if (is_array($request->b_id) && sizeof($request->b_id) > 0){
-                foreach($request->b_id as $buyer_id) {
-                    if (!empty($buyer_id)){
-
-                        $arr[]=$buyer_id;
-                    }
-                    
-                }
-                
-                $buyers= implode(',',$arr);
-            }
 
             BuyerAgent::where('id', $request->id)
             ->update([
                 'agent_name'     => $request->march_agent_name,
-                'buyer_id'   => $buyers,
                 'agent_address'   => $request->march_agent_address,
                 'updated_by'   => auth()->user()->id
             ]);
 
             $last_id = $request->id;
+
+            $buyer_ids = DB::table('mr_buyer_agent')->where('agent_id',$request->id)->get()->pluck('buyer_id','id');
+            $deleted_id = array_diff(
+                $buyer_ids->toArray(),
+                $request->b_id
+            );
+            $deleted_id_keys = collect($deleted_id)->keys();
+
+            if(sizeof($deleted_id_keys) >0){
+                for($i = 0; $i<sizeof($deleted_id_keys);$i++){
+                    DB::table('mr_buyer_agent')->where('id',$deleted_id_keys[$i])->delete();
+                }
+            }
+
+            if(sizeof($request->b_id) >0){
+                for($i = 0; $i<sizeof($request->b_id);$i++){
+                    DB::table('mr_buyer_agent')
+                    ->updateOrInsert(
+                        [
+                            'agent_id' => $request->id,
+                            'buyer_id' => $request->b_id[$i]
+                        ],
+                        [
+                            'agent_id' => $request->id, 
+                            'buyer_id' => $request->b_id[$i],
+                            'created_by' => auth()->user()->id
+                        ]
+                    );
+                }
+            }
+
             $this->logFileWrite("Agent Added", $last_id); //log entry
             $data['type'] = 'success';
             $data['message'] = "Agent successfully Updated.";

@@ -1164,20 +1164,10 @@ class POController extends Controller
                 }
             }
 
-            $buyerId = DB::table('mr_order_entry')
-                ->select('mr_buyer_b_id')
-                ->where('order_id', $checkPo->mr_order_entry_order_id)
-                ->pluck('mr_buyer_b_id')
-                ->first();
-
             // PO create
             $getPo = PurchaseOrder::findOrFail($id);
             $poNo = $getPo->po_no;
             $poExFac = $getPo->po_ex_fty;
-            if((int)$buyerId == 44){
-                $selling_fob = $input['selling_fob']-((6/100)*$input['selling_fob']);
-                $input['selling_fob'] = number_format((float)$selling_fob, 2, '.', '');
-            }
             $getPo->update($input);
 
             // mr_po_size_qty update, delete & check

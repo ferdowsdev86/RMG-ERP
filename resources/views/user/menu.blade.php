@@ -44,6 +44,11 @@
                 <a href="{{ url('/store_inventory') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Store</span></a>
             </li>
         @endif
+        @if(auth()->user()->module_permission('Finance'))
+            <li>
+                <a href="{{ url('/finance') }}" class="iq-waves-effect"><i class="las la-money-check-alt"></i><span>Finance</span></a>
+            </li>
+        @endif
 
          @if(auth()->user()->module_permission('Store'))
          <li>

@@ -133,7 +133,7 @@
                                         <p><br></p>
                                         <p>=&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($list->present) }}</p>
                                         <p>=&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($list->holiday) }}</p>
-                                        <p style="margin:0;padding:0k">=&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($list->absent + $list->leave) }}</p>
+                                        <p style="margin:0;padding:0k">=&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($list->absent) }}</p>
                                         <p>=&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($list->leave) }} </p>
                                         <p style="border-top:1px solid #999">=&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($list->present + $list->holiday + $list->leave)}} দিন</p>
                                         <p style="">&nbsp;&nbsp;&nbsp;{{ eng_to_bn($list->late_count) }} দিন</p>

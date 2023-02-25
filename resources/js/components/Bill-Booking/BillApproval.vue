@@ -51,7 +51,7 @@
                                                 type="button"
                                                 class="btn btn-xs text-white article-update btn-success hidden-print"
                                                 target="_blank"
-                                                :href=" 
+                                                :href="
                                                         item.file_path
                                                             ? '/billReceive/zipDownload/' +
                                                               item.id
@@ -192,7 +192,7 @@
                                     </div>
                                 </div>
 
-                              
+
                                 <div class="col-6 pb-0">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                         <v-select v-model="fields.supplier_id" :options="transportNameList" label="supplier" :reduce="(transport) => transport.id" placeholder="Choose Supplier..." disabled></v-select>
@@ -271,10 +271,10 @@
                                     <tbody>
                                          <tr>
                                             <th class="text-center">
-                                             Invoice  
+                                             Invoice
                                             </th>
                                             <th class="text-center">
-                                             Date  
+                                             Date
                                             </th>
                                         </tr>
                                         <tr v-for="(invoiceInformation,i) in fieldsEdit.invoice" :key="i">
@@ -300,7 +300,7 @@
                                     </tbody>
                                 </table>
 
-                             
+
                             </div>
                         </div>
                         <div class="modal-footer text-right">
@@ -326,16 +326,13 @@
                 loading: true,
                 totalDesserts: 0,
                 options: {},
-               
+
                 billReceiveDialog: false,
 
                 dialogDelete: false,
                 viewDialog: false,
                 dialogView: true,
                 dialog: false,
-
-                confirmButton: false,
-                commentBox: false,
                 modalType: "Add",
                 modalTitle: "",
                 fields: {
@@ -439,6 +436,7 @@
                 tableData: [],
                 unitList: [],
                 errors: {},
+                transportNameList : []
             };
         },
         props: ["attributes"],
@@ -446,7 +444,7 @@
             this.getUser = this.attributes.getUser;
             this.supplierList = this.attributes.supplier;
             this.billTypeList = this.attributes.billType;
-            this.transportNameList = this.attributes.transportName;
+            // this.transportNameList = this.attributes.transportName;
 
             this.billTypeViewList = this.attributes.billTypeView;
             this.transportNameViewList = this.attributes.transportNameView;
@@ -525,7 +523,11 @@
                         $(".app-loader").hide();
                         $.notify("Something wrong, please try again!", "error");
                         console.log(error);
-                    });
+                    }).finally(() => {
+                    if (this.transportNameList.length == 0) {
+                        this.getTransportInfo()
+                    }
+                });
             },
 
             closeButton() {
@@ -576,7 +578,7 @@
                 for (let i = 0; i < Object.values(data.truck_no).length; i++) {
                     edit_truck_no.push(data.truck_no[i].truck_no);
                 }
-             
+
                 this.fieldsEdit.commercial_invoice = data.commercial_invoice;
                 this.fieldsEdit.bill_receive_type = parseInt(data.bill_receive_type);
                 this.fieldsEdit.amount = data.amount;
@@ -706,6 +708,14 @@
                     console.log(e);
                 }
             },
+            getTransportInfo() {
+                axios.get(this.url + "/transport-info").then(res => {
+                    this.transportNameList = res.data
+                }).catch((err) => {
+                    console.log(err)
+                })
+
+            }
         },
     };
 </script>

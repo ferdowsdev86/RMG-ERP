@@ -1526,8 +1526,8 @@
 
                                                 <div class="col-8">
                                                     <h6 class="text-left text-uppercase">{{resultData.garment_description}}</h6>
-                                                    <h6 class="text-left text-uppercase">{{resultData.po_no}}</h6>
-                                                    <h6 class="text-left text-uppercase">{{resultData.style_no}}</h6>
+                                                    <h6 class="text-left text-uppercase">PO NO.:{{resultData.po_no}}</h6>
+                                                    <h6 class="text-left text-uppercase">STYLE NO.:{{resultData.style_no}}</h6>
                                                 </div>
                                             </div>
 
@@ -1541,7 +1541,7 @@
                                             <div class="row">
                                                 <div class="col">
                                                     <h6 class="text-left text-uppercase"><u>INVOICE ORDERS</u></h6>
-                                                    <h6 class="text-left text-uppercase" v-html="resultData.notify_address"></h6>
+                                                    <h6 class="text-left text-uppercase" v-html="resultData.address"></h6>
                                                 </div>
                                             </div>
 
@@ -1770,7 +1770,7 @@
 
                                     <div class="row port-info">
                                         <div class="col">
-                                            <p class="text-uppercase" style="margin-left: 300px !important; margin-top: -10px !important;">
+                                            <p class="text-uppercase" style="margin-left: 300px !important; margin-top: -2px !important;">
                                                 {{ resultData.cnt_name }}
                                             </p>
                                             <p class="text-uppercase" style="margin-left: 110px !important;">
@@ -1778,12 +1778,12 @@
                                                     {{resultData.port_of_loading}} , BANGLADESH
                                                 </span>
 
-                                                <span v-if="resultData.ship_mode_id == 2" style="margin-left: 200px !important;  color: #000 !important; margin-top: -5px !important;">
+                                                <span v-if="resultData.ship_mode_id == 2" style="margin-left: 150px !important;  color: #000 !important; margin-top: -5px !important;">
                                                     {{ resultData.feeder_vessel }} {{ resultData.feeder_voyage_no }}
                                                 </span>
                                                 <span v-if="resultData.ship_mode_id == 1" style="margin-left: 200px !important; color: #000 !important; margin-top: -5px !important;">BY AIR </span>
                                             </p>
-                                            <p style="margin-left: 180px !important;margin-top: -2px !important;">
+                                            <p style="margin-left: 180px !important;margin-top: 4px !important;">
                                                 {{ resultData.vessel_sail | moment("DD-MM-YYYY") }}
                                             </p>
                                         </div>

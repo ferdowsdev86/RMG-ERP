@@ -27,7 +27,7 @@
                                         <!-- <v-card> -->
                                         <div class="panel-heading">
                                             <v-card-title class="custom-header">
-                                                Sewing Daily Line Target Setup
+                                                Daily Line Target Setup
                                                 <div class="ml-3 dropdown">
                                                     <button class="btn btn-sm btn-outline-success dropdown-toggle"
                                                             type="button" data-toggle="dropdown" aria-expanded="false">

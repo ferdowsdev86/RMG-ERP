@@ -103,8 +103,9 @@ class ExportEntryController extends Controller
             if (DB::table('mbmcomm.export_master')->where('invoice_no', $request->invoice_no)->exists()) {
                 $data['message'] = 'This Invoice number is already exist!';
             }else{
-
-                $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id',$request->buyer_id)->first();
+                $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id', $request->buyer_id)->get();
+                $buyer_country_address = collect($buyer_address)->where('country_id',$request->country_id);
+                $buyer_address_id = collect($buyer_country_address)->count() == 1 ? collect($buyer_country_address)->first()->id : collect($buyer_address)->first()->id;
 
                 $collection = collect($request->all())->only([
                     "invoice_no", "invoice_date", "exp_no", "exp_date", "ship_mode_id", "port_of_loading", "inco_term_id", "country_id",
@@ -113,7 +114,7 @@ class ExportEntryController extends Controller
                     "warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge","elc_no","elc_date"
                 ])->merge([
                     'cm_sales_contract_id' => $request->elc_id,
-                    'buyer_address_id' => $buyer_address ? $buyer_address->id : '',
+                    'buyer_address_id' => $buyer_address_id ? $buyer_address_id : '',
                     'notify_party_contact_id' => rtrim(implode(',', $request->notify_party_contact_id), ','),
                     'created_by' => auth()->user()->id,
                     'created_at' => date('Y-m-d H:i:s'),
@@ -521,14 +522,17 @@ class ExportEntryController extends Controller
             if (DB::table('mbmcomm.export_master')->where('invoice_no', $request->invoice_no)->where('id', '<>', $request->id)->exists()) {
                 $data['message'] = 'This Invoice number is already exist!';
             } else {
-                $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id', $request->buyer_id)->first();
+                $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id', $request->buyer_id)->get();
+                $buyer_country_address = collect($buyer_address)->where('country_id',$request->country_id);
+                $buyer_address_id = collect($buyer_country_address)->count() == 1 ? collect($buyer_country_address)->first()->id : collect($buyer_address)->first()->id;
+
                 $collection = collect($request->all())->only([
                    "invoice_date", "exp_no", "exp_date", "ship_mode_id", "inco_term_id", "country_id", "port_of_loading",
                     "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount",
                     "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address_id",
                     "country_dccode_id","warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge","elc_no","elc_date"
                 ])->merge([
-                    'buyer_address_id' => $buyer_address ? $buyer_address->id : '',
+                    'buyer_address_id' => $buyer_address_id ? $buyer_address_id : '',
                     'notify_party_contact_id' => rtrim(implode(',', $request->notify_party_contact_id), ','),
                     'updated_by' => auth()->user()->id,
                     'updated_at' => date('Y-m-d H:i:s'),
@@ -769,7 +773,12 @@ class ExportEntryController extends Controller
 
         }
 
-
+        if($export->mr_buyer_b_id == 49)
+        {
+            $buyer_bank = DB::table('buyer_bank_accounts')->where([['mr_buyer_id',$export->mr_buyer_b_id],['bank_id',$export->lc_open_bank_id]])->first();
+            $export->lean_bank_acc_no = $buyer_bank ? $buyer_bank->account_no : '';
+            $export->lean_bank_swift_code = $buyer_bank ? $buyer_bank->swift_code : '';
+        }
 
         $decleration = DB::table('mbmcomm.cm_declaration')
         ->where(['buyer_id'=>$export->mr_buyer_b_id,'country_id'=>$export->country_id])

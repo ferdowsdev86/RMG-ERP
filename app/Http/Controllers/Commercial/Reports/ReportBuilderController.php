@@ -3030,8 +3030,7 @@ class ReportBuilderController extends Controller
                 $merchandise_po = $oracleDB->table('order_po_info as po')
                 ->select('po.*','o.gdd AS order_delivery_date','o.fno','o.erp_id','b.ageing','o.byr',
                 DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
-                // DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date")
-                DB::raw("(CASE WHEN o.byr = 'LVI' AND (LOWER(po.country) = LOWER('TURKEY')
+                 DB::raw("(CASE WHEN o.byr = 'LVI' AND (LOWER(po.country) = LOWER('TURKEY')
                 OR LOWER(po.country) = LOWER('INDIA')
                 OR LOWER(po.country) = LOWER('PAKISTAN')
                 OR LOWER(po.country) = LOWER('BRAZIL')

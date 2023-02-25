@@ -174992,51 +174992,9 @@ var render = function render() {
     }
   }, [_c("div", {
     staticStyle: {
-      border: "2px solid black",
       margin: "1in 0.75in"
     }
-  }, [_vm._m(0), _vm._v(" "), _c("div", {
-    staticClass: "mb-1"
-  }, [_c("div", {
-    staticClass: "row",
-    staticStyle: {
-      "margin-left": "16px"
-    }
-  }, [_c("div", {
-    staticClass: "col-6"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col-6",
-    staticStyle: {
-      "font-size": "10px"
-    }
-  }, [_c("span", {
-    staticStyle: {
-      "text-transform": "capitalize",
-      "font-size": "10px"
-    }
-  }, [_vm._v("\n                                                    " + _vm._s(_vm.data.country_name) + "\n                                                ")]), _vm._v("\n                                                Customs"), _c("br"), _vm._v("\n                                                and Revenue Agency\n                                            ")]), _vm._v(" "), _c("div", {
-    staticClass: "col-6",
-    staticStyle: {
-      "font-size": "10px"
-    }
-  }, [_vm._v("\n                                                Agence des douanes "), _c("br"), _vm._v("\n                                                et du revenu du\n                                                "), _c("span", {
-    staticStyle: {
-      "text-transform": "capitalize",
-      "font-size": "10px"
-    }
-  }, [_vm._v("\n                                                    " + _vm._s(_vm.data.country_name) + "\n                                                ")])])])])]), _vm._v(" "), _c("p", {
-    staticStyle: {
-      "text-align": "center",
-      "font-size": "12px"
-    }
-  }, [_vm._v("\n                                    CERTIFICATE OF ORIGIN\n                                ")]), _vm._v(" "), _c("P", {
-    staticStyle: {
-      "text-align": "center",
-      "font-size": "10px"
-    }
-  }, [_vm._v("Textile and Apparel Goods Origination\n                                    in a Least Developed Country")])], 1), _vm._v(" "), _c("div", {
+  }, [_vm._m(0), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("div", {
     staticStyle: {
       margin: "0 20px"
     }
@@ -175058,11 +175016,11 @@ var render = function render() {
       width: "50%",
       "font-size": "8px"
     }
-  }, [_vm._v("\n                                                1.Exporter's business name\n                                                ,address and country\n                                            ")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                1.Exporter's business name, address and country\n                                            ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       width: "50%",
       "font-size": "8px",
-      "border-left": "1px solid"
+      "border-left": "1px solid black"
     }
   }, [_vm._v("\n                                                2.Business name and address\n                                                of importer in\n                                                "), _c("span", {
     staticStyle: {
@@ -175085,14 +175043,22 @@ var render = function render() {
     staticClass: "pb-3",
     staticStyle: {
       width: "50%",
-      "border-left": "1px solid",
+      "border-left": "1px solid black",
       "font-weight": "600",
       "vertical-align": "baseline",
       "font-size": "12px"
     }
-  }, [_vm._v("\n                                                " + _vm._s(_vm.data.address) + "\n                                            ")])]), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("tr", {
+  }, [_c("p", {
     staticStyle: {
-      "border-bottom": "1px solid"
+      "font-weight": "600",
+      "font-size": "12px"
+    },
+    domProps: {
+      innerHTML: _vm._s(_vm.data.address)
+    }
+  })])]), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      "border-bottom": "1px solid black"
     }
   }, [_c("td", {
     staticClass: "pb-3",
@@ -175104,26 +175070,29 @@ var render = function render() {
     attrs: {
       colspan: "2"
     }
-  }, [_vm._v("\n                                                " + _vm._s(_vm.data.port_of_loading) + "\n                                                BY " + _vm._s(_vm.data.ship_name)), _c("br"), _vm._v("\n                                                F.VESSEL :\n                                                " + _vm._s(_vm.data.feeder_vessel) + "\n                                                "), _c("br"), _vm._v("\n                                                BL NO. " + _vm._s(_vm.data.bl_no) + " DT.\n                                                " + _vm._s(_vm.data.bl_date) + "\n                                            ")])])]), _vm._v(" "), _c("table", {
+  }, [_vm._v("\n                                                SHIPMENT FROM " + _vm._s(_vm.data.port_of_loading) + ", BANGLADESH"), _c("br"), _vm._v("\n                                                SHIPMENT TO: " + _vm._s(_vm.data.discharge_port) + " " + _vm._s(_vm.data.country_name) + " BY " + _vm._s(_vm.data.ship_name)), _c("br"), _vm._v("\n                                                FEEDER VESSEL : " + _vm._s(_vm.data.feeder_vessel) + "\n                                                "), _c("br"), _vm._v("\n                                                BL NO: " + _vm._s(_vm.data.bl_no) + " DATE " + _vm._s(_vm.data.bl_date) + "\n                                            ")])])]), _vm._v(" "), _c("table", {
     staticStyle: {
       width: "100%"
     }
-  }, [_vm._m(2), _vm._v(" "), _c("tr", {
+  }, [_vm._m(3), _vm._v(" "), _c("tr", {
     staticStyle: {
-      "border-bottom": "1px solid"
+      border: "1px solid black"
     }
-  }, [_vm._m(3), _vm._v(" "), _c("td", {
+  }, [_c("td", {
     staticStyle: {
       "font-size": "10px",
-      "border-left": "1px solid",
-      "vertical-align": "baseline"
-    }
-  }, [_c("span", {
-    staticStyle: {
+      "vertical-align": "baseline",
       "font-weight": "700"
     }
-  }, [_vm._v(_vm._s(_vm.data.total_carton_qty) + "\n                                                    CARTONS =\n                                                    " + _vm._s(_vm.data.total_inv_qty) + "\n                                                    PCS OF ")]), _c("br"), _vm._v(" "), _vm._l(Object.values(_vm.data.garment_descriptions), function (gd, gd_key) {
-    return _c("p", {
+  }, [_vm._v("\n                                                " + _vm._s(_vm.data.total_carton_qty) + " CTNS\n                                            ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }, _vm._l(Object.values(_vm.data.garment_descriptions), function (gd, gd_key) {
+    return _c("span", {
       key: gd_key,
       staticStyle: {
         "font-size": "10px"
@@ -175137,30 +175106,40 @@ var render = function render() {
         "font-size": "10px"
       }
     }, [_vm._v("\n                                                            &\n                                                        ")]) : _vm._e()])]);
-  }), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }), 0), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "text-align": "center",
+      "font-size": "12px"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "font-size": "12px",
+      "vertical-align": "baseline"
+    }
+  })]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      border: "1px solid black"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "vertical-align": "baseline"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }, [_c("span", {
     staticStyle: {
       "font-size": "10px"
     }
-  }, [_vm._v("\n                                                    ORDER NO :\n                                                    "), _vm._l(Object.values(_vm.data.po_nos), function (po_no, PO_key) {
-    return _c("span", {
-      key: PO_key,
-      staticStyle: {
-        "font-size": "10px"
-      }
-    }, [_vm._v("\n                                                        " + _vm._s(po_no) + "\n                                                        "), PO_key != Object.keys(_vm.data.po_nos).length - 2 && PO_key + 1 != Object.keys(_vm.data.po_nos).length ? _c("span", {
-      staticStyle: {
-        "font-size": "10px"
-      }
-    }, [_vm._v(",\n                                                        ")]) : _c("span", [Object.keys(_vm.data.po_nos).length != 1 && PO_key + 1 != Object.keys(_vm.data.po_nos).length ? _c("span", {
-      staticStyle: {
-        "font-size": "10px"
-      }
-    }, [_vm._v("\n                                                                &\n                                                            ")]) : _vm._e()])]);
-  })], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
-    staticStyle: {
-      "font-size": "10px"
-    }
-  }, [_vm._v("\n                                                    STYLE NO :\n                                                    "), _vm._l(Object.values(_vm.data.clr_names), function (clr_name, cl_key) {
+  }, [_vm._v("\n                                                    STYLE:\n                                                    "), _vm._l(Object.values(_vm.data.clr_names), function (clr_name, cl_key) {
     return _c("span", {
       key: cl_key,
       staticStyle: {
@@ -175175,93 +175154,223 @@ var render = function render() {
         "font-size": "10px"
       }
     }, [_vm._v("\n                                                                &\n                                                            ")]) : _vm._e()])]);
-  })], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }), _vm._v(";\n                                                    PO:\n                                                    "), _vm._l(Object.values(_vm.data.po_nos), function (po_no, po_key) {
+    return _c("span", {
+      key: po_key,
+      staticStyle: {
+        "font-size": "10px"
+      }
+    }, [_vm._v("\n                                                        " + _vm._s(po_no) + "\n                                                        "), po_key != Object.keys(_vm.data.po_nos).length - 2 && po_key + 1 != Object.keys(_vm.data.po_nos).length ? _c("span", {
+      staticStyle: {
+        "font-size": "10px"
+      }
+    }, [_vm._v(",\n                                                        ")]) : _c("span", [Object.keys(_vm.data.po_nos).length != 1 && po_key + 1 != Object.keys(_vm.data.po_nos).length ? _c("span", {
+      staticStyle: {
+        "font-size": "10px"
+      }
+    }, [_vm._v("\n                                                                &\n                                                            ")]) : _vm._e()])]);
+  }), _vm._v(";\n                                                    QTY: " + _vm._s(_vm.data.total_inv_qty) + "\n                                                    PCS\n                                                ")], 2)]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "text-align": "center",
+      "font-size": "12px",
+      "font-weight": "700"
+    }
+  }, [_vm._v('\n                                                "E"\n                                            ')]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "font-size": "12px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.data.invoice_no) + "\n                                            ")])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      border: "1px solid black"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }, [_vm._v("\n                                                LSCI\n                                            ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }, [_c("span", {
     staticStyle: {
       "font-size": "10px"
     }
-  }, [_vm._v("\n                                                    CONT NO:" + _vm._s(_vm.data.lc_contract_no) + "\n                                                    DT:" + _vm._s(_vm.data.contract_issue_date) + "\n                                                ")]), _vm._v(" "), _c("br")], 2), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                    CONTRACT NO:" + _vm._s(_vm.data.lc_contract_no) + "\n                                                ")])]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "border-left": "1px solid",
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "text-align": "center",
       "font-size": "12px",
-      "vertical-align": "baseline"
+      "font-weight": "700"
     }
-  }, [_c("br"), _c("br"), _vm._v(_vm._s(_vm.data.invoice_no) + "\n                                                "), _c("br"), _vm._v("\n                                                " + _vm._s(_vm.data.invoice_date) + "\n                                            ")])])]), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("table", {
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "font-size": "12px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }, [_vm._v("\n                                                DATE: " + _vm._s(_vm.data.invoice_date) + "\n                                            ")])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      border: "1px solid black"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.data.discharge_port) + "\n                                            ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }, [_c("span", {
+    staticStyle: {
+      "font-size": "10px"
+    }
+  }, [_vm._v("\n                                                    DATE: " + _vm._s(_vm.data.contract_issue_date) + "\n                                                ")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "text-align": "center",
+      "font-size": "12px",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "font-size": "12px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  })]), _vm._v(" "), _vm._m(4), _vm._v(" "), _vm._m(5), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm._m(7), _vm._v(" "), _vm._m(8), _vm._v(" "), _vm._m(9), _vm._v(" "), _vm._m(10), _vm._v(" "), _vm._m(11), _vm._v(" "), _vm._m(12), _vm._v(" "), _vm._m(13), _vm._v(" "), _vm._m(14), _vm._v(" "), _vm._m(15)]), _vm._v(" "), _vm._m(16), _vm._v(" "), _c("table", {
     staticStyle: {
       width: "100%"
     }
   }, [_c("tr", {
     staticStyle: {
-      "border-bottom": "1px solid"
+      "border-bottom": "1px solid black"
     }
   }, [_c("td", {
     staticStyle: {
       width: "50%",
       "font-size": "10px"
     }
-  }, [_vm._v("\n                                                Name:\n                                                "), _c("Span", {
+  }, [_vm._v("\n                                                Name: "), _c("br"), _vm._v(" "), _c("Span", {
     staticStyle: {
-      "font-weight": "600",
-      "padding-left": "50px"
-    }
-  }, [_vm._v("Mr. Abu Zahed")])], 1), _vm._v(" "), _c("td", {
-    staticStyle: {
-      width: "50%",
-      "font-size": "10px",
-      "border-left": "1px solid"
-    }
-  }, [_vm._v("\n                                                Position in the company\n                                                "), _c("Span", {
-    staticStyle: {
-      "font-weight": "600",
-      "padding-left": "50px"
-    }
-  }, [_vm._v("Sr. Manager\n                                                    (Commercial)")])], 1)]), _vm._v(" "), _c("tr", {
-    staticStyle: {
-      "border-bottom": "1px solid"
-    }
-  }, [_c("td", {
-    staticStyle: {
-      width: "50%",
-      "font-size": "10px"
-    }
-  }, [_vm._v("\n                                                Telephone number:\n                                                "), _c("Span", {
-    staticStyle: {
-      "font-weight": "600",
-      "padding-left": "50px"
-    }
-  }, [_vm._v("880 9611411411 (Ext.\n                                                    143)")])], 1), _vm._v(" "), _c("td", {
-    staticStyle: {
-      width: "50%",
-      "font-size": "10px",
-      "border-left": "1px solid"
-    }
-  }, [_vm._v("\n                                                Facsimile number\n                                            ")])]), _vm._v(" "), _vm._m(6), _vm._v(" "), _c("tr", {
-    staticStyle: {
-      "border-bottom": "1px solid",
-      height: "0.5in"
-    }
-  }, [_c("td", {
-    staticStyle: {
-      width: "50%",
-      "font-size": "10px",
-      "text-align": "center",
-      "vertical-align": "baseline"
-    }
-  }, [_vm._v("\n                                                Signature\n                                            ")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      width: "50%",
-      "font-size": "10px",
-      "text-align": "center",
-      "vertical-align": "baseline"
-    }
-  }, [_vm._v("\n                                                Date (dd/mm/yyyy)\n                                                "), _c("br"), _vm._v(_vm._s(_vm.data.current_date) + "\n                                            ")])])])]), _vm._v(" "), _c("p", {
-    staticStyle: {
-      "font-size": "12px",
       "font-weight": "600"
     }
-  }, [_vm._v("\n                                    B255E\n                                ")])])])])])])])])]);
+  }, [_vm._v("\n                                                    MD. ABU ZAHEAD\n                                                ")])], 1), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "50%",
+      "font-size": "10px",
+      "border-left": "1px solid black"
+    }
+  }, [_vm._v("\n                                                Position in the company "), _c("br"), _vm._v(" "), _c("Span", {
+    staticStyle: {
+      "font-weight": "600"
+    }
+  }, [_vm._v("\n                                                    SENIOR MANAGER\n                                                ")])], 1)]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      "border-bottom": "1px solid black"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      width: "50%",
+      "font-size": "10px"
+    }
+  }, [_vm._v("\n                                                Telephone number: "), _c("br"), _vm._v(" "), _c("Span", {
+    staticStyle: {
+      "font-weight": "600"
+    }
+  }, [_vm._v("\n                                                    9678411412\n                                                ")])], 1), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "50%",
+      "font-size": "10px",
+      "border-left": "1px solid black"
+    }
+  }, [_vm._v("\n                                                Facsimile number "), _c("br"), _vm._v(" "), _c("Span", {
+    staticStyle: {
+      "font-weight": "600"
+    }
+  }, [_vm._v("\n                                                    8802801351\n                                                ")])], 1)]), _vm._v(" "), _vm._m(17), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      width: "70%",
+      "font-size": "10px",
+      "text-align": "center",
+      "vertical-align": "baseline",
+      "border-bottom": "1px solid black"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "30%",
+      "font-size": "10px",
+      "text-align": "center",
+      "vertical-align": "baseline"
+    }
+  }, [_c("div", {
+    staticStyle: {
+      "border-bottom": "1px solid black",
+      "margin-left": "12px"
+    }
+  }, [_vm._v("\n                                                    " + _vm._s(_vm.data.current_date) + "\n                                                ")])])]), _vm._v(" "), _vm._m(18)])]), _vm._v(" "), _vm._m(19)])])])])])])])]);
 };
 
 var staticRenderFns = [function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "d-flex justify-content-between"
+  }, [_c("div", {
+    staticStyle: {
+      "align-self": "center"
+    }
+  }, [_c("img", {
+    staticStyle: {
+      height: "25px"
+    },
+    attrs: {
+      src: "/assets/images/canada_certificate_of_origin_1.gif",
+      alt: ""
+    }
+  })]), _vm._v(" "), _c("div", [_c("div", {
+    staticClass: "d-flex px-1",
+    staticStyle: {
+      border: "2px solid black",
+      background: "black",
+      color: "white",
+      "font-weight": "700"
+    }
+  }, [_c("div", {
+    staticStyle: {
+      "align-self": "center"
+    }
+  }, [_vm._v("PROTECTED")]), _vm._v(" "), _c("div", {
+    staticClass: "px-1",
+    staticStyle: {
+      "font-size": "22px",
+      "align-self": "center"
+    }
+  }, [_vm._v(" B ")]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      "align-self": "center"
+    }
+  }, [_vm._v("when completed")])])])]);
+}, function () {
   var _vm = this,
       _c = _vm._self._c;
 
@@ -175270,10 +175379,9 @@ var staticRenderFns = [function () {
     staticStyle: {
       "text-align": "center",
       "font-weight": "600",
-      "border-bottom": "1px solid black",
       "font-size": "12px"
     }
-  }, [_vm._v("\n                                TEXTILE AND APPAREL GOODS ORIGINATING IN A\n                                LEAST DEVELOPED "), _c("br"), _vm._v("\n                                COUNTRY (LDC) CERTIFICATE OF ORIGIN\n                            ")]);
+  }, [_vm._v("\n                                CERTIFICATE OF ORIGIN"), _c("br"), _vm._v("\n                                Textile and Apparel Goods Originating in a Least Developed Country\n                            ")]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -175293,7 +175401,7 @@ var staticRenderFns = [function () {
 
   return _c("tr", {
     staticStyle: {
-      "border-bottom": "1px solid"
+      "border-bottom": "1px solid black"
     }
   }, [_c("td", {
     staticStyle: {
@@ -175304,43 +175412,474 @@ var staticRenderFns = [function () {
     staticStyle: {
       "font-size": "8px",
       "text-align": "center",
-      "border-left": "1px solid"
+      "border-left": "1px solid black"
     }
   }, [_vm._v("\n                                                5.Description of good(s)\n                                            ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
       "text-align": "center",
-      "border-left": "1px solid"
+      "border-left": "1px solid black"
     }
   }, [_vm._v("\n                                                6.Preference criterion\n                                            ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
       "text-align": "center",
-      "border-left": "1px solid"
+      "border-left": "1px solid black"
     }
   }, [_vm._v("\n                                                7.Number and date of\n                                                invoices\n                                            ")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("td", {
+  return _c("tr", {
+    staticStyle: {
+      border: "1px solid black"
+    }
+  }, [_c("td", {
     staticStyle: {
       "font-size": "10px",
-      "vertical-align": "baseline"
+      "vertical-align": "baseline",
+      "font-weight": "700"
     }
-  }, [_c("br"), _c("br"), _vm._v("GS"), _c("br"), _vm._v("\n                                                ORDER NO "), _c("br"), _vm._v("\n                                                STYLE NO "), _c("br"), _vm._v("\n                                                MONTREAL\n                                                "), _c("br"), _vm._v("C/NO\n                                            ")]);
+  }, [_vm._v("\n                                                C/NO.\n                                            ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "text-align": "center",
+      "font-size": "12px",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "font-size": "12px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  })]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("td", {
+  return _c("tr", {
     staticStyle: {
-      "border-left": "1px solid",
+      border: "1px solid black"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }, [_vm._v("\n                                                MADE IN\n                                            ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
       "vertical-align": "baseline",
       "text-align": "center",
-      "font-size": "12px"
+      "font-size": "12px",
+      "font-weight": "700"
     }
-  }, [_c("br"), _c("br"), _vm._v('"E"\n                                            ')]);
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "font-size": "12px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", {
+    staticStyle: {
+      border: "1px solid black"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }, [_vm._v("\n                                                BANGLADESH\n                                            ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "text-align": "center",
+      "font-size": "12px",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "font-size": "12px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", {
+    staticStyle: {
+      border: "1px solid black"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "vertical-align": "baseline",
+      "font-weight": "700",
+      height: "18.8px"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "text-align": "center",
+      "font-size": "12px",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "font-size": "12px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", {
+    staticStyle: {
+      border: "1px solid black"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "vertical-align": "baseline",
+      "font-weight": "700",
+      height: "18.8px"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "text-align": "center",
+      "font-size": "12px",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "font-size": "12px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", {
+    staticStyle: {
+      border: "1px solid black"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "vertical-align": "baseline",
+      "font-weight": "700",
+      height: "18.8px"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "text-align": "center",
+      "font-size": "12px",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "font-size": "12px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", {
+    staticStyle: {
+      border: "1px solid black"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "vertical-align": "baseline",
+      "font-weight": "700",
+      height: "18.8px"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "text-align": "center",
+      "font-size": "12px",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "font-size": "12px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", {
+    staticStyle: {
+      border: "1px solid black"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "vertical-align": "baseline",
+      "font-weight": "700",
+      height: "18.8px"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "text-align": "center",
+      "font-size": "12px",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "font-size": "12px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", {
+    staticStyle: {
+      border: "1px solid black"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "vertical-align": "baseline",
+      "font-weight": "700",
+      height: "18.8px"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "text-align": "center",
+      "font-size": "12px",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "font-size": "12px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", {
+    staticStyle: {
+      border: "1px solid black"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "vertical-align": "baseline",
+      "font-weight": "700",
+      height: "18.8px"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "text-align": "center",
+      "font-size": "12px",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "font-size": "12px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", {
+    staticStyle: {
+      border: "1px solid black"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "vertical-align": "baseline",
+      "font-weight": "700",
+      height: "18.8px"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "text-align": "center",
+      "font-size": "12px",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "font-size": "12px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", {
+    staticStyle: {
+      border: "1px solid black"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "vertical-align": "baseline",
+      "font-weight": "700",
+      height: "18.8px"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "vertical-align": "baseline",
+      "text-align": "center",
+      "font-size": "12px",
+      "font-weight": "700"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid black",
+      "font-size": "12px",
+      "vertical-align": "baseline",
+      "font-weight": "700"
+    }
+  })]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -175353,7 +175892,7 @@ var staticRenderFns = [function () {
   }, [_vm._v("\n                                        8.As the exporter, I hereby\n                                        declarethat the above details and\n                                        statements are correct namely:\n                                        "), _c("br"), _c("br"), _vm._v("\n                                        1. all the goods were produced in\n                                        "), _c("span", {
     staticStyle: {
       padding: "0px 115px",
-      "border-bottom": "1px solid",
+      "border-bottom": "1px solid black",
       "font-weight": "600"
     }
   }, [_vm._v("BANGLADESH")]), _vm._v("\n                                        and\n                                        "), _c("p", {
@@ -175366,11 +175905,7 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("tr", {
-    staticStyle: {
-      "border-bottom": "1px solid"
-    }
-  }, [_c("td", {
+  return _c("tr", [_c("td", {
     staticStyle: {
       height: "0.75in"
     },
@@ -175378,6 +175913,68 @@ var staticRenderFns = [function () {
       colspan: "2"
     }
   })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", {
+    staticStyle: {
+      "border-bottom": "1px solid black"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      width: "70%",
+      "font-size": "10px",
+      "text-align": "center",
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v("\n                                                Signature\n                                            ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "30%",
+      "font-size": "10px",
+      "text-align": "center",
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v("\n                                                Date (dd/mm/yyyy)\n                                            ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("table", {
+    staticStyle: {
+      width: "100%",
+      "margin-top": "15px"
+    }
+  }, [_c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      width: "33.3%"
+    }
+  }, [_vm._v("\n                                            B255 E (17)\n                                        ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      width: "33.3%"
+    }
+  }, [_vm._v("\n                                            (Ce formulaire existe aussi en français)\n                                        ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      width: "33.3%"
+    }
+  }, [_c("div", {
+    staticClass: "d-flex justify-content-between"
+  }, [_c("div", {
+    staticStyle: {
+      "align-self": "center"
+    }
+  }, [_vm._v("\n                                                    BSF314 E\n                                                ")]), _vm._v(" "), _c("div", [_c("img", {
+    staticStyle: {
+      height: "25px"
+    },
+    attrs: {
+      src: "/assets/images/canada_certificate_of_origin_2.gif",
+      alt: ""
+    }
+  })])])])])]);
 }];
 render._withStripped = true;
 

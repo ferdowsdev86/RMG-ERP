@@ -1141,11 +1141,15 @@ class BuyerController extends BaseController
         $data['add'] = false;
         $data['edit'] = false;
         $data['view'] = false;
+        $data['buyer_name'] = false;
+        $data['buyer_short_name'] = false;
         if(auth()->user()->hasRole('Super Admin'))
         {
             $data['add'] = true;
             $data['edit'] = true;
             $data['view'] = true;
+            $data['buyer_name'] = true;
+            $data['buyer_short_name'] = true;
         }
         if(auth()->user()->canany(['Buyer Add']))
         {
@@ -1158,6 +1162,14 @@ class BuyerController extends BaseController
         if(auth()->user()->canany(['Buyer View']))
         {
             $data['view'] = true;
+        }
+        if(auth()->user()->canany(['Buyer Name']))
+        {
+            $data['buyer_name'] = true;
+        }
+        if(auth()->user()->canany(['Buyer Short Name']))
+        {
+            $data['buyer_short_name'] = true;
         }
         return view('merch.setup.buyer', compact('data'));
     }

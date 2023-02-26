@@ -70,6 +70,7 @@ Vue.component('cf-import-bill', require('./../components/Commercial/import/CFImp
 Vue.component('bank-rtgs', require('./../components/Commercial/Bank/RTGS/Index.vue').default);
 //Consignment
 Vue.component('consignment-action', require('./../components/Commercial/import/consignment_data/partials/ConsignmentAction.vue').default);
-
-
+//Cif_Cpt
+Vue.component('cif-cpt', require('./../components/Commercial/export/cif-cpt/index.vue').default);
+Vue.component('cf-certificate', require('./../components/Commercial/export/cf-certificate/index.vue').default);
 

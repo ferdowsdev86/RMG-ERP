@@ -16,12 +16,14 @@ class ReportBuilderController extends Controller
     public function index(Request $request)
     {
 
+
         $data['lastSegment'] = request()->segment(count(request()->segments()));
         $data['input'] = $request->all();
         $data['current_date'] = date('Y-m-d');
         $oracleDB = oracle_db();
         $data['acc_heads'] = $oracleDB->table('acc_head')->select('head_code',DB::raw("CONCAT(head_code,CONCAT(' - ',head_name)) AS head_name"))->where('head_code','021566')->get();
         $data['acc_child_heads'] = $oracleDB->table('child_acc_head')->select('child_code',DB::raw("CONCAT(child_code,CONCAT(' - ',child_name)) AS child_name"))->where('head_code','021566')->get();
+        // dd($oracleDB->table('DAD')->take(15)->get());
         // dd($oracleDB->table('acc_vou_m')->where('from_head','021566')->get(),$oracleDB->table('acc_vou')->where(function($q){
         //     $q->where('from_head','021566')->orWhere('to_head','021566');
         // })->take(5)->get());

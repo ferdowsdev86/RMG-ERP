@@ -44,8 +44,8 @@
                                             <div class="col">
                                                 <div
                                                     style="
-                                                                                                                                                                                        text-align: right !important;
-                                                                                                                                                                                    ">
+                                                                                                                                                                                                                                                                                text-align: right !important;
+                                                                                                                                                                                                                                                                            ">
                                                     <img class="" :src="image_src" alt="Image Not Found"
                                                         style="max-height: 70px" />
                                                 </div>
@@ -70,112 +70,85 @@
 
                                                 <p> {{ resultData.btb_master.bank_address }} </p>
                                                 <br />
-                                                <br />
-                                                <p style="font-weight: 600 !important;border-bottom: 1px solid black">
+                                                <span style="font-weight: 600 !important;border-bottom: 1px solid black">
                                                     Subject: Amendment of L/C No. {{ resultData.btb_master.lc_number }}
-                                                    dated {{ resultData.btb_master.lc_date }} for {{ resultData }}
+                                                    dated {{ resultData.btb_master.lc_date }} for {{
+                                                        resultData.btb_master.lc_currency }}{{
+        resultData.btb_master.currency_symbol }}{{
+        resultData.before_last_amend_btb_child_value }}
                                                     Favouring : {{ resultData.btb_master.sup_name }}, --------.
-                                                </p>
+                                                </span>
                                                 <br />
                                                 <p>Dear Sir,</p>
                                                 <br />
                                                 <p>Kindly amend the subject L/C by Swift as follows :</p>
                                                 <br />
-                                                <p>Amendment  # {{ resultData.last_amend_btb_child.amend_no }}</p>  
+                                                <span
+                                                    style="font-weight: 600 !important;border-bottom: 1px solid black">Amendment
+                                                    # {{ resultData.last_amend_btb_child.amend_no }}</span>
+                                                <br>
                                                 <p>
-                                                    A consignmnt of
-
-                                                    <!-- <span v-if="
-                                                        typeof item.uom[
-                                                        item
-                                                            .import_master
-                                                            .pkg_uom_id
-                                                        ] != 'undefined'
-                                                    ">
-                                                        {{
-                                                            item.uom[
-                                                                item
-                                                                    .import_master
-                                                                    .pkg_uom_id
-                                                            ].measurement_name
-                                                        }}
+                                                    1. L/C value
+                                                    <span v-if="resultData.last_amend_btb_child.amend_reason == 'Increase'">
+                                                        increased
                                                     </span>
-                                                    <span v-if="
-                                                        item.import_master
-                                                            .fabrics_item
-                                                    ">
-                                                        Fabric
-                                                    </span>
-                                                    <span v-if="
-                                                        item.import_master
-                                                            .accessories_item
-                                                    ">
-                                                        <span v-if="
-                                                            item
-                                                                .import_master
-                                                                .fabrics_item
-                                                        ">and</span>
-
-                                                        Accessories
-                                                    </span>
-                                                    for Readymade Garments
-                                                    valued
-                                                    <span v-if="
-                                                        typeof item
-                                                            .currency[
-                                                        item
-                                                            .import_master
-                                                            .pkg_currency_id
-                                                        ] != 'undefined'
-                                                    ">
-                                                        {{
-                                                            item.currency[
-                                                                item
-                                                                    .import_master
-                                                                    .pkg_currency_id
-                                                            ].currency_name
-                                                        }}
-                                                        {{
-                                                            item.currency[
-                                                                item
-                                                                    .import_master
-                                                                    .pkg_currency_id
-                                                            ].currency_symbol
-                                                        }} </span>{{
-    item.import_master
-        .pkg_value
-}}
-
-                                                    against
-
-                                                </p> -->
-                                                    <br />
+                                                    <span v-if="resultData.last_amend_btb_child.amend_reason == 'Decrease'">
+                                                        Decreased
+                                                    </span> by {{
+                                                        resultData.btb_master.lc_currency }}{{
+        resultData.btb_master.currency_symbol }}{{
+        resultData.last_amend_btb_child.amount }} making total credit value
+                                                    {{
+                                                        resultData.btb_master.lc_currency }}{{
+        resultData.btb_master.currency_symbol }}{{
+        resultData.btb_master.total_amend_amount }}.
+                                                </p>
+                                                <br>
                                                 <p>
-                                                    We request you to issue
-                                                    delivery order by endorsing
-                                                    the enclosed documents and
-                                                    issuing a Letter to
+                                                    2. Merchandise for the
+                                                    <span v-if="resultData.last_amend_btb_child.amend_reason == 'Increase'">
+                                                        increased
+                                                    </span>
+                                                    <span v-if="resultData.last_amend_btb_child.amend_reason == 'Decrease'">
+                                                        Decreased
+                                                    </span>
+                                                    amount to be shipped as per Proforma
+                                                    Invoice No.
+                                                    <span v-for="(pi, pi_index) in resultData.btb_child_pi">
+                                                        {{ pi.pi_no }} dated {{ pi.pi_date }}
+                                                        <span
+                                                            v-if="pi_index !== Object.keys(resultData.btb_child_pi).length - 1">
+                                                            ,
+                                                        </span>
+                                                    </span>
+                                                    of the beneficiary.
 
-                                                    requesting them to release
-                                                    the original
-
-                                                    in our favour.
                                                 </p>
                                                 <br />
-                                                <p>We hereby undertake to accept the original document of same value &
-                                                    document reference even if it contains any discrepancy</p>
+                                                <p>
+                                                    3. Add Marine Cover Note No. ADD NO. {{
+                                                        resultData.last_amend_insurance_cover_no }} dated
+                                                    {{ resultData.last_amend_btb_child.marine_cover_date }}
+                                                    For the increased amount.
+                                                </p>
+                                                <br />
+                                                <p>
+                                                    4. SHIPMENT AND NEGOTIATION DATES EXTENDED UP TO {{
+                                                        resultData.last_amend_btb_child.last_ship_date }} AND
+                                                    {{ resultData.last_amend_btb_child.expiry_date }} FOR THE INCREASED
+                                                    AMOUNT ONLY.
+                                                </p>
 
                                                 <br />
+                                                <p>All other term s and conditions shall remain unchanged.</p>
                                                 <br />
                                                 <p>Thanking you,</p>
                                                 <br />
-                                                <p>Yours faithfully,</p>
+                                                <p>Yours Truly,</p>
                                                 <p>
                                                     For
                                                     {{ resultData.unit.hr_unit_name }}
                                                 </p>
-                                                <br />
-                                                <br />
                                                 <br />
                                                 <br />
 

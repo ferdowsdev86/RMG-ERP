@@ -15,6 +15,7 @@ class ReportBuilderController extends Controller
 
     public function index(Request $request)
     {
+
         $data['lastSegment'] = request()->segment(count(request()->segments()));
         $data['input'] = $request->all();
         $data['current_date'] = date('Y-m-d');

@@ -59,10 +59,7 @@ class OrderController extends Controller
         $buyerList = collect($buyerList)->pluck("b_shortname", "b_id");
 
         $brandList = brand_by_id();
-        return view(
-            "merch.order.list",
-            compact("unitList", "buyerList", "brandList")
-        );
+        return view("merch.order.list",compact("unitList", "buyerList", "brandList"));
     }
 
     /**
@@ -584,8 +581,7 @@ class OrderController extends Controller
                 return $q;
             });
 
-            return view(
-                "merch.order.edit",
+            return view("merch.order.edit",
                 compact(
                     "order",
                     "unitList",
@@ -638,9 +634,9 @@ class OrderController extends Controller
                 'b_id' => $ordId->style->mr_buyer_b_id,
                 'res_month' => date("m", strtotime($input['order_year'] . '-' . $input['order_month'])),
                 'res_year' => $input['order_year'],
-                // 'prd_type_id' => $ordId->style->prd_type_id,
+                'prd_type_id' => $ordId->style->prd_type_id,
             ])->first();
-            // dd($reservation);
+
             $ordId->update([
                 "order_month" => $input["order_month"],
                 "res_id" => $reservation->id,

@@ -1032,7 +1032,6 @@ export default {
                         modifier: (item) => item?.hr_unit_short_name,
                         isVisible: true,
                         orderable: true,
-                        orderBy: 'unit.hr_unit_short_name'
                     },
                     {
                         title: 'GRN No',
@@ -1040,7 +1039,6 @@ export default {
                         key: 'id',
                         isVisible: true,
                         orderable: true,
-                        orderBy: 'id'
                     },
                     {
                         title: 'Bill Type',
@@ -1057,7 +1055,6 @@ export default {
                         modifier: (item) => item?.head_name,
                         isVisible: true,
                         orderable: true,
-                        orderBy: 'acc_head.head_name'
                     },
                     {
                         title: 'Cost Center',
@@ -1066,7 +1063,6 @@ export default {
                         modifier: (item) => item?.hr_department_name,
                         isVisible: true,
                         orderable: true,
-                        orderBy: 'costcenter.hr_department_name'
                     },
                     {
                         title: 'Amount',
@@ -1074,7 +1070,6 @@ export default {
                         key: 'amount',
                         isVisible: true,
                         orderable: true,
-                        orderBy: 'amount'
                     },
                     {
                         title: 'Status',
@@ -1522,13 +1517,13 @@ export default {
         orderable(column) {
             if (this.defaultOrder === '') {
                 this.defaultOrder = 'desc';
-                this.setOrderable(column.orderBy, this.defaultOrder)
+                this.setOrderable(column.key, this.defaultOrder)
             } else if (this.defaultOrder === 'desc') {
                 this.defaultOrder = 'asc';
-                this.setOrderable(column.orderBy, this.defaultOrder)
+                this.setOrderable(column.key, this.defaultOrder)
             } else {
                 this.defaultOrder = '';
-                this.setOrderable(column.orderBy, this.defaultOrder)
+                this.setOrderable(column.key, this.defaultOrder)
             }
         },
 

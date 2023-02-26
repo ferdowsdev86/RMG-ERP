@@ -276,7 +276,9 @@
             </td>
             <td colspan="1" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
-                {{$export['export']->total_weight??''}}</td>
+                {{ $export['export']->total_weight?round($export['export']->total_weight,2):null }}
+
+            </td>
             <td colspan="1" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
                 {{ $export['export']->total_cbm?round($export['export']->total_cbm,2):null }}
@@ -424,7 +426,8 @@
                 {{$export['export']->total_po_qty??''}}</td>
             <td colspan="1" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
-                {{$export['export']->total_weight??''}}</td>
+                {{ $export['export']->total_weight?round($export['export']->total_weight,2):null }}
+            </td>
             <td colspan="1" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;vertical-align: baseline;">
                 {{ $export['export']->total_cbm?round($export['export']->total_cbm,2):null }}

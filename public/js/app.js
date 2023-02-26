@@ -137345,25 +137345,32 @@ var render = function render() {
     staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col"
-  }, [_c("p", [_vm._v("\n                                                    " + _vm._s(_vm.resultData.btb_master.file_no) + "/" + _vm._s(_vm.resultData.buyer_short_name) + "/" + _vm._s(_vm.date.getFullYear()) + "\n                                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                    Date:\n                                                    " + _vm._s(_vm.month[_vm.date.getMonth()]) + "\n                                                    " + _vm._s(_vm.date.getDate()) + " ,\n                                                    " + _vm._s(_vm.date.getFullYear()) + "\n                                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("The Manager,")]), _vm._v(" "), _c("p", [_vm._v(" " + _vm._s(_vm.resultData.btb_master.bank_name) + " ")]), _vm._v(" "), _c("p", [_vm._v(" " + _vm._s(_vm.resultData.btb_master.bank_address) + " ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_c("p", [_vm._v("\n                                                " + _vm._s(_vm.resultData.btb_master.file_no) + "/" + _vm._s(_vm.resultData.buyer_short_name) + "/" + _vm._s(_vm.date.getFullYear()) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                Date:\n                                                " + _vm._s(_vm.month[_vm.date.getMonth()]) + "\n                                                " + _vm._s(_vm.date.getDate()) + " ,\n                                                " + _vm._s(_vm.date.getFullYear()) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("The Manager,")]), _vm._v(" "), _c("p", [_vm._v(" " + _vm._s(_vm.resultData.btb_master.bank_name) + " ")]), _vm._v(" "), _c("p", [_vm._v(" " + _vm._s(_vm.resultData.btb_master.bank_address) + " ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("span", {
     staticStyle: {
       "font-weight": "600 !important",
       "border-bottom": "1px solid black"
     }
-  }, [_vm._v("\n                                                    Subject: Amendment of L/C No. " + _vm._s(_vm.resultData.btb_master.lc_number) + "\n                                                    dated " + _vm._s(_vm.resultData.btb_master.lc_date) + " for " + _vm._s(_vm.resultData) + "\n                                                    Favouring : " + _vm._s(_vm.resultData.btb_master.sup_name) + ", --------.\n                                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Kindly amend the subject L/C by Swift as follows :")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Amendment  # " + _vm._s(_vm.resultData.last_amend_btb_child.amend_no))]), _vm._v(" "), _vm._m(1), _c("p", [_vm._v("\n                                                    We request you to issue\n                                                    delivery order by endorsing\n                                                    the enclosed documents and\n                                                    issuing a Letter to\n\n                                                    requesting them to release\n                                                    the original\n\n                                                    in our favour.\n                                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We hereby undertake to accept the original document of same value &\n                                                    document reference even if it contains any discrepancy")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours faithfully,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    For\n                                                    " + _vm._s(_vm.resultData.unit.hr_unit_name) + "\n                                                ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                                Subject: Amendment of L/C No. " + _vm._s(_vm.resultData.btb_master.lc_number) + "\n                                                dated " + _vm._s(_vm.resultData.btb_master.lc_date) + " for " + _vm._s(_vm.resultData.btb_master.lc_currency) + _vm._s(_vm.resultData.btb_master.currency_symbol) + _vm._s(_vm.resultData.before_last_amend_btb_child_value) + "\n                                                Favouring : " + _vm._s(_vm.resultData.btb_master.sup_name) + ", --------.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Kindly amend the subject L/C by Swift as follows :")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("span", {
+    staticStyle: {
+      "font-weight": "600 !important",
+      "border-bottom": "1px solid black"
+    }
+  }, [_vm._v("Amendment\n                                                # " + _vm._s(_vm.resultData.last_amend_btb_child.amend_no))]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                1. L/C value\n                                                "), _vm.resultData.last_amend_btb_child.amend_reason == "Increase" ? _c("span", [_vm._v("\n                                                    increased\n                                                ")]) : _vm._e(), _vm._v(" "), _vm.resultData.last_amend_btb_child.amend_reason == "Decrease" ? _c("span", [_vm._v("\n                                                    Decreased\n                                                ")]) : _vm._e(), _vm._v(" by " + _vm._s(_vm.resultData.btb_master.lc_currency) + _vm._s(_vm.resultData.btb_master.currency_symbol) + _vm._s(_vm.resultData.last_amend_btb_child.amount) + " making total credit value\n                                                " + _vm._s(_vm.resultData.btb_master.lc_currency) + _vm._s(_vm.resultData.btb_master.currency_symbol) + _vm._s(_vm.resultData.btb_master.total_amend_amount) + ".\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                2. Merchandise for the\n                                                "), _vm.resultData.last_amend_btb_child.amend_reason == "Increase" ? _c("span", [_vm._v("\n                                                    increased\n                                                ")]) : _vm._e(), _vm._v(" "), _vm.resultData.last_amend_btb_child.amend_reason == "Decrease" ? _c("span", [_vm._v("\n                                                    Decreased\n                                                ")]) : _vm._e(), _vm._v("\n                                                amount to be shipped as per Proforma\n                                                Invoice No.\n                                                "), _vm._l(_vm.resultData.btb_child_pi, function (pi, pi_index) {
+    return _c("span", [_vm._v("\n                                                    " + _vm._s(pi.pi_no) + " dated " + _vm._s(pi.pi_date) + "\n                                                    "), pi_index !== Object.keys(_vm.resultData.btb_child_pi).length - 1 ? _c("span", [_vm._v("\n                                                        ,\n                                                    ")]) : _vm._e()]);
+  }), _vm._v("\n                                                of the beneficiary.\n\n                                            ")], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                3. Add Marine Cover Note No. ADD NO. " + _vm._s(_vm.resultData.last_amend_insurance_cover_no) + " dated\n                                                " + _vm._s(_vm.resultData.last_amend_btb_child.marine_cover_date) + "\n                                                For the increased amount.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                4. SHIPMENT AND NEGOTIATION DATES EXTENDED UP TO " + _vm._s(_vm.resultData.last_amend_btb_child.last_ship_date) + " AND\n                                                " + _vm._s(_vm.resultData.last_amend_btb_child.expiry_date) + " FOR THE INCREASED\n                                                AMOUNT ONLY.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("All other term s and conditions shall remain unchanged.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours Truly,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For\n                                                " + _vm._s(_vm.resultData.unit.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticClass: "bt-1"
-  }, [_vm._v("\n                                                    (Authorized Signature)\n                                                ")]), _vm._v(" "), _vm._m(2)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                (Authorized Signature)\n                                            ")]), _vm._v(" "), _vm._m(1)])]), _vm._v(" "), _c("div", {
     staticClass: "content-footer-part"
   }, [_c("div", {
     staticClass: "row bb-2",
     staticStyle: {
       "font-style": "italic"
     }
-  }, [_c("p", [_vm._v("\n                                                    " + _vm._s(_vm.resultData.unit.hr_unit_name) + "\n                                                ")])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_vm._v("\n                                                " + _vm._s(_vm.resultData.unit.hr_unit_name) + "\n                                            ")])]), _vm._v(" "), _c("div", {
     staticClass: "row footer-address-section"
   }, [_c("div", {
     staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                        Factory:" + _vm._s(_vm.resultData.unit.hr_unit_address) + "\n                                                    ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                        " + _vm._s(_vm.resultData.unit.hr_unit_telephone) + "\n                                                    ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                        Email:mbmcomm@mbmdhaka.com\n                                                    ")])]), _vm._v(" "), _vm._m(3)])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_vm._v("\n                                                    Factory:" + _vm._s(_vm.resultData.unit.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.resultData.unit.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(2)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -137378,7 +137385,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-times"
-  }), _vm._v(" Cancel\n                    ")]), _vm._v(" "), _c("button", {
+  }), _vm._v(" Cancel\n                ")]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-primary btn-sm",
     attrs: {
       type: "button",
@@ -137391,7 +137398,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-print"
-  }), _vm._v(" Print\n                    ")])])])])]);
+  }), _vm._v(" Print\n                ")])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -137438,19 +137445,15 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("p", [_vm._v("\n                                                    A consignmnt of\n\n                                                    "), _vm._v(" "), _c("br")]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("p", [_vm._v("\n                                                    Encls:\n                                                    "), _c("span", {
+  return _c("p", [_vm._v("\n                                                Encls:\n                                                "), _c("span", {
     staticClass: "bb-1"
-  }, [_vm._v("\n                                                        As stated")])]);
+  }, [_vm._v("\n                                                    As stated")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "col"
-  }, [_c("p", [_vm._v("\n                                                        Corporate Office: Plot:\n                                                        # 1358, Road # 50\n                                                        (old),9 (new)\n                                                    ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                        Avenue # 11, Mirpur\n                                                        DOHS,Dhaka, PABX:\n                                                        +8809611 411 411\n                                                    ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                        Email:info@mbmdhaka.com\n                                                    ")])]);
+  }, [_c("p", [_vm._v("\n                                                    Corporate Office: Plot:\n                                                    # 1358, Road # 50\n                                                    (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur\n                                                    DOHS,Dhaka, PABX:\n                                                    +8809611 411 411\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])]);
 }];
 render._withStripped = true;
 

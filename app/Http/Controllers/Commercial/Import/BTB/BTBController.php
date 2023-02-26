@@ -583,7 +583,7 @@ class BTBController extends Controller
                 ->leftJoin('bank AS e', 'd.bank_id', 'e.id')
                 ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
                 ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
-                ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
+                ->leftJoin('currencies AS h', 'b.lc_currency', 'h.currency_name')
                 ->select(
                     'b.*',
                     'd.branch_name',
@@ -594,6 +594,7 @@ class BTBController extends Controller
                     'g.sup_name',
                     'g.sup_code',
                     'g.sup_address',
+                    'h.currency_symbol'
                 )
                 ->where('b.id', $id)
                 ->first();
@@ -602,14 +603,20 @@ class BTBController extends Controller
 
 
             $data['last_amend_btb_child'] = $data['btb_child']->sortByDesc('amend_no')->first() ?? null;
-            $data['before_last_amend_btb_child'] = $data['btb_child']->where('amend_no', $data['last_amend_btb_child']->amend_no - 1)->first() ?? null;
+            $data['last_amend_insurance_cover_no'] = '';
+            if (isset($data['last_amend_btb_child'])) {
+                $marine_cover_date = explode('-', $data['last_amend_btb_child']->marine_cover_date) ?? [];
+                $data['last_amend_insurance_cover_no'] .= $data['last_amend_btb_child']->mc_code . '-' ?? '';
+                $data['last_amend_insurance_cover_no'] .= $data['last_amend_btb_child']->marine_cover_no ?? '';
+                $data['last_amend_insurance_cover_no'] .= isset($data['last_amend_btb_child']->marine_cover_date) ? '/' . $marine_cover_date[1]  . '/' . $marine_cover_date[0]  : '';
+            }
+            $data['before_last_amend_btb_child_value'] = (isset($data['last_amend_btb_child']->amend_no) && $data['last_amend_btb_child']->amend_no == '0') ? 0 : abs($data['btb_master']->total_amend_amount - $data['last_amend_btb_child']->amount);
 
-            $data['increase_and_decrease_amount'] = (isset($data['last_amend_btb_child']->amend_no) && $data['last_amend_btb_child']->amend_no == '0') ? 0 : abs($data['last_amend_btb_child']->amount ?? 0 - $data['before_last_amend_btb_child']->amount ?? 0);
 
             $data['btb_child_pi'] = DB::table('mbmcomm.btb_child_pi as a')
             ->leftJoin('cm_pi_master as b', 'a.cm_pi_master_id', 'b.id')
                 ->leftJoin('mr_buyer as c', 'b.mr_buyer_b_id', 'c.b_id')
-                ->select('a.*', 'b.pi_no', 'c.b_shortname')
+                ->select('a.*', 'b.pi_no', 'b.pi_date', 'c.b_shortname')
                 ->where('a.btb_child_id', $data['last_amend_btb_child']->id)->get();
             $data['buyer_short_name'] = $data['btb_child_pi']->pluck('b_shortname')->unique()->first() ?? null;
 

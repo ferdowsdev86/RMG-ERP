@@ -2,8 +2,11 @@
 
 namespace App\Services\Common;
 
+use App\Http\Resources\BillTracking\BillReceiveDataTableCollection;
+use App\Models\BillTracking\AccountHead;
 use DB;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Database\Eloquent\Builder;
 
 class CommonService
 {
@@ -14,12 +17,12 @@ class CommonService
 
     public function sortPaginate($query, $request, $priId = null)
     {
-        if($priId == null){
+        if ($priId == null) {
             $priId = 'id'; // primary key
         }
 
         $itemsPerPage = 10;
-        if($request->has('search') && trim($request->get('search')) != ''){
+        if ($request->has('search') && trim($request->get('search')) != '') {
             $searchKey = trim($request->get('search'));
             // foreach ($request->columns as $key => $value) {
             //     $col = json_decode($value);
@@ -49,8 +52,8 @@ class CommonService
                             $column = $sortEx[1];
                             $q->orWhereHas($sortEx[0], function($q) use ($column, $searchKey) {
                                 $q->where($column, 'LIKE', '%'.$searchKey.'%');
-                            });
-                        }else{
+                });
+        } else {
                             $column = $sortEx[0];
                             $q->orWhere($column, 'LIKE', '%'.$searchKey.'%');
                         }
@@ -65,7 +68,7 @@ class CommonService
                 $sortBy = $sortEx[1];
             }else{
                 $sortBy = $sortEx[0];
-            }
+        }
             if($request->get('sortDesc') === 'true'){
                 $query->orderBy($sortBy, 'desc');
             }else{
@@ -76,7 +79,7 @@ class CommonService
         }
         if($request->has('itemsPerPage')){
             $itemsPerPage = $request->get('itemsPerPage');
-            if($itemsPerPage == -1){
+            if ($itemsPerPage == -1) {
                 // dd('ok',$itemsPerPage,$query->get());
                 $itemsPerPage = $query->count();
             }

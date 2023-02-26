@@ -1780,11 +1780,15 @@ class ExportEntryController extends Controller
 
     public function po_list(string $search_text)
     {
-        $po = DB::table('mr_purchase_order')
-            ->select('po_id', 'po_no')
-            ->where('po_no', "LIKE", "%{$search_text}%")
-            ->where([['export_status', '<>', 1],['sent_commercial',1]])
-            ->orderBy('po_id', 'asc')
+        $po = DB::table('mr_purchase_order as po')
+            ->join('mr_order_entry as ord', 'po.mr_order_entry_order_id', '=', 'ord.order_id')
+            ->join('mr_style as st', 'ord.mr_style_stl_id', '=', 'st.stl_id')
+            ->select('po.po_id', DB::raw("CONCAT(po.po_no,' / ',st.stl_no) as po_no"))
+            ->where(function($q) use ($search_text){
+                $q->where('po.po_no', "LIKE", "%{$search_text}%")->orWhere('st.stl_no', "LIKE", "%{$search_text}%");
+            })
+            ->where([['po.export_status', 3],['po.sent_commercial',1]])
+            ->orderBy('po.po_id', 'asc')
             ->get();
         return response()->json($po);
     }

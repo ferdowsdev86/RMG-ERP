@@ -159,7 +159,7 @@ class PoService
             $getColor = collect(material_color_by_id())->where('status', 1)->pluck('clr_id', 'clr_name');
             $summery['selling_fob'] = 0;
             // basic info
-            
+
             if (strpos($page->getText(), 'Purchase Order #') !== false) {
                 $getPoExplode = explode('Purchase Order # ', $page->getText());
                 $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "Brand"));
@@ -261,17 +261,17 @@ class PoService
                 $summery['selling_fob'] = (float)end($headExlopdePrice);
                 // additional info manufacturer, season code, info terms and ship mode
                 $manufacturerEx = explode('MANUFACTURER ', $page->getText());
-                
+
                 if(isset($manufacturerEx[1])){
                     $summery['vendor_code'] = preg_split('/\r\n|\r|\n/', $manufacturerEx[1])[0]??'';
                 }
                 $seasonEx = explode('SEASON CODE ', $page->getText());
-                
+
                 if(isset($seasonEx[1])){
                     $summery['season_code'] = preg_split('/\r\n|\r|\n/', $seasonEx[1])[0]??'';
                 }
                 $incoEx = explode('INCO TERMS ', $page->getText());
-                
+
                 if(isset($incoEx[1])){
                     $summery['inco_term'] = preg_split('/\r\n|\r|\n/', $incoEx[1])[0]??'';
                 }
@@ -297,7 +297,7 @@ class PoService
             $summery['color_code'] = $getStyleColor[1];
             $colorCode = $styleColor[1]??$getStyleColor[1];
             $colorCode = preg_split('/\n/', $colorCode)[0]??'';
-            
+
             $colorId = $getColor[$colorCode] ?? '';
             if ($colorId == '') {
                 $colorId = $this->po->insertColor($colorCode);
@@ -361,7 +361,7 @@ class PoService
             }
             $countryAddress = implode(' ', $getCodeExp);
             $summery['country_address'] = $countryAddress . ' ' . $getCodeSplic[0];
-            
+
             // get country id
             $countryId = collect(country_by_id())->where('cnt_name', $getCodeSplic[0])->pluck('cnt_id')->first() ?? '';
             if ($countryId == '') {
@@ -562,7 +562,7 @@ class PoService
 
                         // dd($reFirstS);
                         if (count($reFirstS) == 1 || isset($reFirstS[1]) && strpos($reFirstS[1], $itemDes) !== false) {
-                            
+
                             foreach ($reFirstS as $k => $value) {
                                 $valueExp = explode(' ', $value);
                                 $keyValue = array_filter(array_splice($valueExp, 0, -3));
@@ -665,7 +665,7 @@ class PoService
                         // $nwExplode = preg_split('/\n|\t\n|\r\n?/', $l);
                         $reFirstS = array_filter(array_map('ltrim', $nwExplode)); // remove string first space;
                         $sizeQtyInfo = array();
-                        
+
                         foreach ($reFirstS as $k => $value) {
                             $value = array_filter(explode("\t", $value));
                             $qty = $value[1];
@@ -1011,7 +1011,7 @@ class PoService
                     $UNIX_DATE = ($variantDate - 25569) * 86400;
                     $exFactory = date("Y-m-d", $UNIX_DATE);
                 }
-                
+
                 // location address
                 if (in_array('Whse Loc', $row)) {
                     $countryName = 'USA, ' . $row[9];
@@ -1044,12 +1044,14 @@ class PoService
                                 }
 
                                 if ($sizeQtyFlag == 1) {
-                                    $key = str_replace(' TALL', '', $row[34]);
+                                    // $key = str_replace(' TALL', '', $row[34]);
+                                    $key = $row[34];
                                     $key = str_replace('X', 'x', $key);
                                     $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[42];
                                     $others = $row[33];
                                 } else {
-                                    $key = str_replace(' TALL', '', $row[24]);
+                                    // $key = str_replace(' TALL', '', $row[24]);
+                                    $key = $row[24];
                                     $key = str_replace('X', 'x', $key);
                                     $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[38];
                                     $others = $color;
@@ -1057,7 +1059,7 @@ class PoService
                                 $sizeQty[$key] = $qty;
                                 $totalPoQty += $qty;
                                 $styleValue = $row[$styleKey];
-                            }    
+                            }
                         }
                     }
 
@@ -1076,12 +1078,14 @@ class PoService
                                 }
 
                                 if ($sizeQtyFlag == 1) {
-                                    $key = str_replace(' TALL', '', $row[34]);
+                                    // $key = str_replace(' TALL', '', $row[34]);
+                                    $key = $row[34];
                                     $key = str_replace('X', 'x', $key);
                                     $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[42];
                                     $others = $row[33];
                                 } else {
-                                    $key = str_replace(' TALL', '', $row[22]);
+                                    // $key = str_replace(' TALL', '', $row[22]);
+                                    $key = $row[22];
                                     $key = str_replace('X', 'x', $key);
                                     $qty = $qtyKey > 0?(int) $row[$qtyKey]:(int) $row[39];
                                     $others = $color;
@@ -1166,7 +1170,7 @@ class PoService
             $resultData['message'] = $request->style . ' Style Size Not Found!';;
             return $resultData;
         }
-        
+
         $summeryValue = collect($summeryValue)->map(function($q){
             $q['po_group'] = $q['po_no'].'-'.$q['po_delivery_country'].'-'.$q['clr_id'];
             return $q;
@@ -1833,7 +1837,7 @@ class PoService
             $color = $getColor[$po->COLOR]->clr_name??'';
             $po->COLOR = preg_replace( "/<br>|\n/", " ", $color);
             $po = (array)$po;
-            
+
             if(DB::connection('oracle')
             ->table('PURCHASE_ORDER')
             ->where('PO_ID', $po['PO_ID'])->exists())
@@ -1882,7 +1886,7 @@ class PoService
                     ->where('mbm_order', $orderNo)
                     ->delete();
             }
-            
+
             return "success";
         } catch (\Exception $e) {
             // dd($e->getMessage());
@@ -1980,7 +1984,7 @@ class PoService
                 $daA = $this->poOrcSingleStore($value);
                 // dd($daA);
                 // $colorCode = trim(preg_replace('/([\t\n\r])/', '', $color[$value->clr_id]->clr_name??''));
-                
+
                 /*$poColor = [
                         "mbm_order"=> $value->order_code,
                         "color_code"=> $colorCode,
@@ -2098,7 +2102,7 @@ class PoService
                     }
                 }
 
-                
+
             }
         }
         dd($d);
@@ -2125,7 +2129,7 @@ class PoService
                 'QTY' => $purchase->qty,
                 'INPUTDT' => date('Y-m-d')
             ];
-            
+
             if(DB::connection('oracle')
             ->table('order_po_info')
             ->where([
@@ -2251,8 +2255,8 @@ class PoService
         // dd($insert);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(500);
-            foreach ($chunk as $key => $n) {   
-                // dd($n);     
+            foreach ($chunk as $key => $n) {
+                // dd($n);
                 DB::connection('oracle')
                 ->table('PURCHASE_ORDER')->insert(collect($n)->toArray());
             }

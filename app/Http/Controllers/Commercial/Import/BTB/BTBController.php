@@ -575,6 +575,74 @@ class BTBController extends Controller
 
     }
 
+    public function amendment_letter($id)
+    {
+        try {
+            $data['btb_master'] = DB::table('mbmcomm.btb_master AS b')
+            ->leftJoin('bank_branch AS d', 'b.bank_branch_id', 'd.id')
+                ->leftJoin('bank AS e', 'd.bank_id', 'e.id')
+                ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
+                ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
+                ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
+                ->select(
+                    'b.*',
+                    'd.branch_name',
+                    'd.address as bank_address',
+                    'e.bank_name',
+                    'f.file_no',
+                    'f.hr_unit',
+                    'g.sup_name',
+                    'g.sup_code',
+                    'g.sup_address',
+                )
+                ->where('b.id', $id)
+                ->first();
+
+            $data['btb_child'] = DB::table('mbmcomm.btb_child')->where('btb_master_id', $id)->get();
+
+
+            $data['last_amend_btb_child'] = $data['btb_child']->sortByDesc('amend_no')->first() ?? null;
+            $data['before_last_amend_btb_child'] = $data['btb_child']->where('amend_no', $data['last_amend_btb_child']->amend_no - 1)->first() ?? null;
+
+            $data['increase_and_decrease_amount'] = (isset($data['last_amend_btb_child']->amend_no) && $data['last_amend_btb_child']->amend_no == '0') ? 0 : abs($data['last_amend_btb_child']->amount ?? 0 - $data['before_last_amend_btb_child']->amount ?? 0);
+
+            $data['btb_child_pi'] = DB::table('mbmcomm.btb_child_pi as a')
+            ->leftJoin('cm_pi_master as b', 'a.cm_pi_master_id', 'b.id')
+                ->leftJoin('mr_buyer as c', 'b.mr_buyer_b_id', 'c.b_id')
+                ->select('a.*', 'b.pi_no', 'c.b_shortname')
+                ->where('a.btb_child_id', $data['last_amend_btb_child']->id)->get();
+            $data['buyer_short_name'] = $data['btb_child_pi']->pluck('b_shortname')->unique()->first() ?? null;
+
+            // if (strtolower($data['import_master']->shipping_mode_name) == 'epz') {
+            //     $cm_epz = DB::table('mbmcomm.cm_epz')->where('id', $data['import_master']->epz_id)->first();
+            //     $data['import_master']->epz_name = $cm_epz->name ?? null;
+            //     $data['import_master']->epz_address = $cm_epz->address ?? null;
+
+            //     $data['import_master']->mother_vessel_name = DB::table('mbmcomm.setup_vessel_name')->where('id', $data['import_master']->vessel_id)->first()->vessel_name ?? null;
+            // }
+
+            // $mr_cat_ids = explode(',', $data['import_master']->mr_cat_id);
+            // $data['import_master']->fabrics_item = false;
+            // $data['import_master']->accessories_item = false;
+            // foreach ($mr_cat_ids as $key => $cat_id) {
+            //     if ($cat_id == '1') {
+            //         $data['import_master']->fabrics_item = true;
+            //     } else {
+            //         $data['import_master']->accessories_item = true;
+            //     }
+            // }
+            // $data['uom'] = uom_by_id();
+            // $data['currency'] = Currency::get()->keyBy('id')->toArray();
+            $data['unit'] = unit_by_id()[$data['btb_master']->hr_unit] ?? null;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+    }
+
 
 
 }

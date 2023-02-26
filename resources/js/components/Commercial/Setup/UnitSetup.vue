@@ -117,6 +117,18 @@
                                                 <label for="lrc_renewal">IRC Renewal</label>
                                             </div>
                                         </div>
+                                        <div class="col-6">
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                <input type="date" class="form-control" id="irc_date" v-model="fields.tin_no" placeholder="IRC Date" autocomplete="off" />
+                                                <label for="irc_date">Tin No</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" id="IRC Renewal" v-model="fields.issue_bank_bin_no" placeholder="IRC Renewal" autocomplete="off" />
+                                                <label for="lrc_renewal">Issue Bank Bin No</label>
+                                            </div>
+                                        </div>
                                     </div>
                                     <div class="row" v-if="modalType == 'Update'">
                                         <div class="col-6">
@@ -175,6 +187,18 @@
                                                 <label for="lrc_renewal">IRC Renewal</label>
                                             </div>
                                         </div>
+                                        <div class="col-6">
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                <input type="date" class="form-control" id="irc_date" v-model="fieldsEdit.tin_no" placeholder="IRC Date" autocomplete="off" />
+                                                <label for="irc_date">Tin No</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" id="IRC Renewal" v-model="fieldsEdit.issue_bank_bin_no" placeholder="IRC Renewal" autocomplete="off" />
+                                                <label for="lrc_renewal">Issue Bank Bin No</label>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -212,6 +236,8 @@
                     irc_no: "",
                     irc_date: "",
                     lrc_renewal: "",
+                    tin_no: "",
+                    issue_bank_bin_no: ""
                 },
                 fieldsEdit: {
                     unit_id: "",
@@ -223,6 +249,8 @@
                     irc_no: "",
                     irc_date: "",
                     lrc_renewal: "",
+                    tin_no: "",
+                    issue_bank_bin_no: ""
                 },
 
                 search: "",
@@ -303,6 +331,22 @@
                     {
                         text: "IRC renewal",
                         value: "lrc_renewal",
+                        align: "center",
+                        //   width: "25%",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "Tin No",
+                        value: "tin_no",
+                        align: "center",
+                        //   width: "25%",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "Issue Bank Bin No",
+                        value: "issue_bank_bin_no",
                         align: "center",
                         //   width: "25%",
                         filterable: true,
@@ -393,6 +437,8 @@
                     irc_no: "",
                     irc_date: "",
                     lrc_renewal: "",
+                    tin_no: "",
+                    issue_bank_bin_no: ""
                 }),
                     (this.modalType = "Add");
                 this.modalTitle = `Add Unit Wise Setup`;
@@ -441,6 +487,8 @@
                 this.fieldsEdit.irc_no = data.irc_no;
                 this.fieldsEdit.irc_date = data.irc_date;
                 this.fieldsEdit.lrc_renewal = data.lrc_renewal;
+                this.fieldsEdit.tin_no = data.tin_no;
+                this.fieldsEdit.issue_bank_bin_no = data.issue_bank_bin_no;
                 this.fieldsEdit.index = k;
                 this.modalType = "Update";
                 this.modalTitle = `Edit Unit Wise Setup`;
@@ -463,6 +511,8 @@
                             this.filteredData[k].irc_no = response.data.value.irc_no;
                             this.filteredData[k].irc_date = response.data.value.irc_date;
                             this.filteredData[k].lrc_renewal = response.data.value.lrc_renewal;
+                            this.filteredData[k].tin_no = response.data.value.tin_no;
+                            this.filteredData[k].issue_bank_bin_no = response.data.value.issue_bank_bin_no;
 
                             this.fieldsEdit = {
                                 unit_id: "",
@@ -474,6 +524,8 @@
                                 irc_no: "",
                                 irc_date: "",
                                 lrc_renewal: "",
+                                tin_no: "",
+                               issue_bank_bin_no: ""
                             };
                         }
                         this.dialog = false;
@@ -498,6 +550,8 @@
                             irc_no: "",
                             irc_date: "",
                             lrc_renewal: "",
+                            tin_no: "",
+                            issue_bank_bin_no: ""
                         };
 
                         this.dialog = false;

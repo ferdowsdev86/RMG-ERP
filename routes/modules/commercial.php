@@ -277,6 +277,16 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
 
     });
+    //
+    Route::group(['namespace' => 'CifCpt'], function () {
+        Route::get('cif_cpt_certificate/{id}/view', 'CifCptController@view');
+        Route::get('cif_cpt_certificate/get_data', 'CifCptController@getData');
+        Route::get('cif_cpt_certificate/view_data', 'CifCptController@viewData');
+        Route::get('cf_certificate', 'CifCptController@cfCertificateData');
+        Route::get('cf_certificate/view_data', 'CifCptController@cfCertificateviewData');
+        Route::resource('cif_cpt_certificate', CifCptController::class);
+    });
+
     Route::post('export-document-update/{id}', 'ExportDocument\ExportDocumentController@update');
     // Route::group(['namespace' => 'Packing'], function(){
     //     Route::resource('packing', PackingController::class);

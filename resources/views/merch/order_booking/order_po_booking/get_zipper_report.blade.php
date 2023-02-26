@@ -51,7 +51,7 @@
                 @if ($buyer_id != 47)
                     <th width="5%">Construction</th>
                 @endif
-                {{-- <th width="5%">UOM</th> --}}
+                <th width="5%">UOM</th>
 
                 {{-- <th width="5">Price</th> --}}
 
@@ -133,7 +133,7 @@
                                 @if ($buyer_id != 47)
                                     <td>{{ $booking->construction??'' }}</td>
                                 @endif
-                                {{--                                <td>{{ $booking->uom??'' }}</td>--}}
+                                <td>{{ $booking->uom??'' }}</td>
 
                                 @if ($buyer_id != 47)
                                     <td>{{ $details->unit_consumption??0 }}</td>
@@ -156,6 +156,7 @@
                     <td></td>
                     <td></td>
                     <td></td>
+                    <td></td>
                 </tr>
             @endforeach
 
@@ -166,9 +167,11 @@
                     <td colspan="8" class="text-right">Total</td>
                     <td>{{ $totalBooking }}</td>
                     <td></td>
+                    <td></td>
                 @else
                     <td colspan="8" class="text-right">Total</td>
                     <td>{{ $totalBooking }}</td>
+                    <td></td>
                     <td></td>
                     <td></td>
                     <td></td>

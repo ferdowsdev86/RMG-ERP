@@ -275,7 +275,9 @@ class BookingPiService
             $total_pi_qty = $input->total_pi_qty ?? $total_pi_qty;
             $total_pi_value = $input->total_pi_value ?? $total_pi_value;
             $total_bk_qty = $input->total_booking_qty ?? $total_bk_qty;
-
+            if(isset($input->pi_no)){
+                $input->pi_no = trim($input->pi_no);
+            }
             $pi_master = collect($input)->only([
                 "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks",
             ])->merge(["total_pi_qty" => $total_pi_qty,
@@ -612,6 +614,9 @@ class BookingPiService
             //     }
             // }
             // dd($input->data);
+            if(isset($input->pi_no)){
+                $input->pi_no = trim($input->pi_no);
+            }
             $pi_master = collect($input)->only([
                 "pi_no","ship_mode","pi_date","pi_category","remarks",
             ])->merge(["total_pi_qty" => $total_pi_qty,

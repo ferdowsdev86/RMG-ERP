@@ -544,48 +544,64 @@
                                     />
                                     <label for="month">Month</label>
                                 </div>
-                                <div class="row" id="range-form" v-else-if="fields.date_type === 'range'">
-                                    <div class="col">
-                                        <div class="form-group has-float-label">
-                                            <input
-                                                type="date"
-                                                v-model="fields.from_date"
-                                                @change="setFromDate"
-                                                class="report_date datepicker form-control"
-                                                id="from_date"
-                                                placeholder="Y-m-d"
-                                                autocomplete="off"
-                                            />
-                                            <label for="from_date">{{
-                                                fields.report_type ===
-                                                "shipment_schedule"
-                                                    ? "From Delivery Date"
-                                                    : "From Date"
-                                            }}</label>
+                                <div v-else-if="fields.date_type === 'range'">
+                                    <div v-if="fields.report_type === 'shipment_schedule'">
+                                        <div class="form-inline mb-3">
+                                            <div class="custom-control custom-radio custom-control-inline" >
+                                                <input type="radio" id="range_po_type" class=" custom-control-input" v-model="fields.range_type" value="po"/>
+                                                <label class="custom-control-label cursor-pointer" for="range_po_type"> PO </label>
+                                            </div>
+                                            <div class="custom-control custom-radio custom-control-inline">
+                                                <input type="radio" id="range_order_type" class=" custom-control-input" v-model="fields.range_type" value="order" />
+                                                <label class="custom-control-label cursor-pointer" for="range_order_type"> Order </label>
+                                            </div>
+                                            
                                         </div>
                                     </div>
-                                    <div class="col">
-                                        <div class="form-group has-float-label">
-                                            <input
-                                                type="date"
-                                                v-model="fields.to_date"
-                                                @change="setToDate"
-                                                class="report_date datepicker form-control"
-                                                id="to_date"
-                                                placeholder="Y-m-d"
-                                                autocomplete="off"
-                                            />
-                                            <label for="to_date">{{
-                                                fields.report_type ===
-                                                "shipment_schedule"
-                                                    ? "To Delivery Date"
-                                                    : "To Date"
-                                            }}</label>
+                                    <div class="row" id="range-form">
+                                        <div class="col">
+                                            <div class="form-group has-float-label">
+                                                <input
+                                                    type="date"
+                                                    v-model="fields.from_date"
+                                                    @change="setFromDate"
+                                                    class="report_date datepicker form-control"
+                                                    id="from_date"
+                                                    placeholder="Y-m-d"
+                                                    autocomplete="off"
+                                                />
+                                                <label for="from_date">{{
+                                                    fields.report_type ===
+                                                    "shipment_schedule"
+                                                        ? "From Delivery Date"
+                                                        : "From Date"
+                                                }}</label>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <div class="form-group has-float-label">
+                                                <input
+                                                    type="date"
+                                                    v-model="fields.to_date"
+                                                    @change="setToDate"
+                                                    class="report_date datepicker form-control"
+                                                    id="to_date"
+                                                    placeholder="Y-m-d"
+                                                    autocomplete="off"
+                                                />
+                                                <label for="to_date">{{
+                                                    fields.report_type ===
+                                                    "shipment_schedule"
+                                                        ? "To Delivery Date"
+                                                        : "To Date"
+                                                }}</label>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
 
+                            </div>
+                            
                             <!-- Start :: Year Input Box -->
                             <div
                                 class="form-group has-float-label select-search-group"
@@ -819,6 +835,7 @@ export default {
                 to_month: "",
                 tna_template: "",
                 tna_template: "",
+                range_type: 'po',
                 columns: [
                     { sl: 1, name: "buyer" },
                     { sl: 2, name: "style" },

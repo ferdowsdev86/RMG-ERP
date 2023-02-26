@@ -204,9 +204,9 @@
                                                     :options="createdList"
                                                     label="name"
                                                     :reduce="(creater) => creater.id"
-                                                    placeholder="Choose Creater..." >
+                                                    placeholder="Choose Creator..." >
                                                 </v-select>
-                                                <label for="report_type">Creater List </label>
+                                                <label for="report_type">Creator List </label>
                                             </div>
 
                                     </div>

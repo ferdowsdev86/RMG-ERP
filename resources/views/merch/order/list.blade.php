@@ -211,7 +211,7 @@ $(document).on('click', '.add-new', function() {
     }
 });
 
-$(document).on('change','#unit-name, #year-month', function(){
+$(document).on('change','#unit-name, #year-month, #reference-no,#order_qty, #delivery-date,#pcd,#ord-type,#product-no', function(){
   let currentUnit = $('#current-unit').val();
   let changedUnit = $('#unit-name').val();
   let buyer = $('#buyer-id').val();

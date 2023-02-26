@@ -117472,8 +117472,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "date",
-      id: "irc_date",
-      placeholder: "IRC Date",
+      id: "tin_no",
+      placeholder: "Tin No",
       autocomplete: "off"
     },
     domProps: {
@@ -117488,7 +117488,7 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "irc_date"
+      "for": "tin_no"
     }
   }, [_vm._v("Tin No")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
@@ -117507,8 +117507,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "text",
-      id: "IRC Renewal",
-      placeholder: "IRC Renewal",
+      id: "issue_bank_bin_no",
+      placeholder: "Issue Bank Bin No",
       autocomplete: "off"
     },
     domProps: {
@@ -117523,7 +117523,7 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "lrc_renewal"
+      "for": "issue_bank_bin_no"
     }
   }, [_vm._v("Issue Bank Bin No")])])])]) : _vm._e(), _vm._v(" "), _vm.modalType == "Update" ? _c("div", {
     staticClass: "row"
@@ -117851,8 +117851,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "date",
-      id: "irc_date",
-      placeholder: "IRC Date",
+      id: "tin_no",
+      placeholder: "Tin No",
       autocomplete: "off"
     },
     domProps: {
@@ -117867,7 +117867,7 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "irc_date"
+      "for": "tin_no"
     }
   }, [_vm._v("Tin No")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
@@ -117886,7 +117886,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "text",
-      id: "IRC Renewal",
+      id: "issue_bank_bin_no",
       placeholder: "IRC Renewal",
       autocomplete: "off"
     },
@@ -117902,7 +117902,7 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "lrc_renewal"
+      "for": "issue_bank_bin_no"
     }
   }, [_vm._v("Issue Bank Bin No")])])])]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"

@@ -14,24 +14,28 @@
             <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
         </li>
 {{--        @if($user->hasRole('Super Admin'))--}}
+	      @if (auth()->user()->canany(['Production Tracking Dashboard']))
             <li class="{{ $segment1 == 'production-tracking' && !isset($segment2) ? 'active' : '' }}"
                 title="Production Tracking Dashboard">
                 <a href="{{ route('production-tracking.dashboard') }}" class="iq-waves-effect">
                     <i class="las la-industry"></i><span>Production Trck. Dashboard</span>
                 </a>
             </li>
-
-
+          @endif
+         @if (auth()->user()->canany(['Daily Line Target']))
             <li class="{{ $segment2 == 'daily-line-target-setup' ? 'active' : '' }}">
                 <a href="{{ route('daily-line-target-setup.index') }}" class="iq-waves-effect">
                     <i class="las la-bullseye"></i><span>Daily Line Target </span>
                 </a>
             </li>
+             @endif
+        @if (auth()->user()->canany(['Daily Production List']))
             <li class="{{ $segment2 == 'daily-production-list' ? 'active' : '' }}">
                 <a href="{{ url('/production-tracking/daily-production-list') }}" class="iq-waves-effect">
                     <i class="las la-calendar-day"></i><span>Daily Production List </span>
                 </a>
             </li>
+         @endif
 {{--        @endif--}}
     </ul>
 </nav>

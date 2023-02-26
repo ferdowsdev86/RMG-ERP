@@ -119,14 +119,14 @@
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                                <input type="date" class="form-control" id="irc_date" v-model="fields.tin_no" placeholder="IRC Date" autocomplete="off" />
-                                                <label for="irc_date">Tin No</label>
+                                                <input type="date" class="form-control" id="tin_no" v-model="fields.tin_no" placeholder="Tin No" autocomplete="off" />
+                                                <label for="tin_no">Tin No</label>
                                             </div>
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                                <input type="text" class="form-control" id="IRC Renewal" v-model="fields.issue_bank_bin_no" placeholder="IRC Renewal" autocomplete="off" />
-                                                <label for="lrc_renewal">Issue Bank Bin No</label>
+                                                <input type="text" class="form-control" id="issue_bank_bin_no" v-model="fields.issue_bank_bin_no" placeholder="Issue Bank Bin No" autocomplete="off" />
+                                                <label for="issue_bank_bin_no">Issue Bank Bin No</label>
                                             </div>
                                         </div>
                                     </div>
@@ -189,14 +189,14 @@
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                                <input type="date" class="form-control" id="irc_date" v-model="fieldsEdit.tin_no" placeholder="IRC Date" autocomplete="off" />
-                                                <label for="irc_date">Tin No</label>
+                                                <input type="date" class="form-control" id="tin_no" v-model="fieldsEdit.tin_no" placeholder="Tin No" autocomplete="off" />
+                                                <label for="tin_no">Tin No</label>
                                             </div>
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                                <input type="text" class="form-control" id="IRC Renewal" v-model="fieldsEdit.issue_bank_bin_no" placeholder="IRC Renewal" autocomplete="off" />
-                                                <label for="lrc_renewal">Issue Bank Bin No</label>
+                                                <input type="text" class="form-control" id="issue_bank_bin_no" v-model="fieldsEdit.issue_bank_bin_no" placeholder="IRC Renewal" autocomplete="off" />
+                                                <label for="issue_bank_bin_no">Issue Bank Bin No</label>
                                             </div>
                                         </div>
                                     </div>

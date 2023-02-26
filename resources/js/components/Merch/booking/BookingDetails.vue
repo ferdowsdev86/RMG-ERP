@@ -9,7 +9,7 @@
                             <div class="panel border-1">
                                 <div class="panel-body pb-0" :class="(details.depends_on === '2' || details.depends_on === '6' || details.depends_on === '3' || details.depends_on === '5')?'fixed_making':''">
                                     <div class='row'>
-                                        <div class="col-sm-9">
+                                        <div class="col-sm-8">
                                             <div class="row" v-for="detailSingle in details.orderDetails">
                                                 <div class='col-xs-12 col-sm-2 pr-0'>
                                                     <div class="form-group has-float-label">
@@ -47,10 +47,10 @@
                                             </div>
 
                                         </div>
-                                        <div class="col-sm-3">
+                                        <div class="col-sm-4">
                                             <div class='pr0'>
                                                 <div class="form-group has-float-label">
-                                                    <textarea v-model="details.item_description" id="description" class="form-control" rows="3"></textarea>
+                                                    <textarea v-model="details.item_description" id="description" class="form-control" rows="2"></textarea>
                                                     <label for="description">Item Description</label>
                                                 </div>
                                             </div>
@@ -77,6 +77,7 @@
                                                     <th class="vertical-align" width="120">Total Price ({{ details.uom }})</th>
                                                     <th class="vertical-align" width="80">Price Variation</th>
                                                     <th class="vertical-align" width="100">Required Qty ({{ details.uom }})</th>
+                                                    <th class="vertical-align" width="100">Booked Qty ({{ details.uom }})</th>
                                                     <th class="vertical-align" width="140">Booking Qty ({{ details.uom }})</th>
                                                     <th class="vertical-align" width="120">Required Value</th>
                                                     <th v-if="details.item_name === 'Carton' && details.depends_on === '4'" class="vertical-align" width="120">Carton Type</th>
@@ -113,6 +114,7 @@
                                                         </a>
                                                     </td>
                                                     <td></td>
+                                                    <td></td>
                                                     <td class="text-right">
                                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Requied Value"  class="number fwb">
                                                             {{ orderDeta.orderBom.precost_value }}
@@ -137,6 +139,7 @@
                                                         <td>{{ orderDeta.orderBom.total_booking_price }}</td>
                                                         <td>{{ orderDeta.orderBom.total_price_variation }}</td>
 
+                                                        <td class="text-right"> {{ orderDeta.orderBom.total_booking_require_qty }}</td>
                                                         <td class="text-right"> {{ orderDeta.orderBom.total_booking_require_qty }}</td>
                                                         <td class="table-warning":class="orderDeta.orderBom.qty_status">
                                                             <input type="number" step="any" v-model="orderDeta.orderBom.booking_qty" class="form-control cursor-pointer" @input="changeSinQty(orderDeta.orderBom)">
@@ -177,6 +180,7 @@
                                                         <td>{{ item.variation_unit_price }}</td>
 
                                                         <td class="text-right"> {{ item.booking_max_qty }}</td>
+                                                        <td class="text-right"> {{ item.booking_max_qty }}</td>
                                                         <td class="table-warning":class="item.qty_status">
                                                             <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer price-amount" @input="changeQty(k,orderDeta.orderPo, orderDeta.orderBom.total_booking_price, orderDeta)">
                                                         </td>
@@ -186,7 +190,7 @@
                                                 </template>
                                                 <template v-if="orderDeta.orderBom.depends_on === '3' || orderDeta.orderBom.depends_on === '5'" v-for="(po,c) in orderDeta.orderPo">
                                                     <tr class="type-active top_fixed_area">
-                                                        <td colspan="9">
+                                                        <td colspan="10">
                                                             <h4 class="capilize" >
                                                                 <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Color"  class="number fwb">
                                                                     {{ po.color_name }}
@@ -224,6 +228,7 @@
                                                             <td>{{ item.variation_unit_price }}</td>
 
                                                             <td class="text-right"> {{ item.booking_max_qty }}</td>
+                                                            <td class="text-right"> {{ item.booking_max_qty }}</td>
                                                             <td class="table-warning" :class="item.qty_status">
                                                                 <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer price-amount" @input="changeMultiQty(k, orderDeta.orderPo,po.poSize, orderDeta.orderBom.total_booking_price, orderDeta)" @focus="changeMultiQty(k, orderDeta.orderPo,po.poSize, orderDeta.orderBom.total_booking_price, orderDeta)">
                                                             </td>
@@ -255,6 +260,7 @@
                                                         <td>{{ item.total_booking_price }}</td>
                                                         <td>{{ item.variation_unit_price }}</td>
 
+                                                        <td class="text-right"> {{ item.booking_max_qty }}</td>
                                                         <td class="text-right"> {{ item.booking_max_qty }}</td>
                                                         <td class="table-warning":class="item.qty_status">
                                                             <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer price-amount" @input="changeQty(k,orderDeta.poSize, orderDeta.orderBom.total_booking_price, orderDeta)" @focus="changeQty(k,orderDeta.poSize, orderDeta.orderBom.total_booking_price, orderDeta)">
@@ -295,6 +301,7 @@
                                                         <td>{{ item.variation_unit_price }}</td>
 
                                                         <td class="text-right"> {{ item.booking_max_qty }}</td>
+                                                        <td class="text-right"> {{ item.booking_max_qty }}</td>
                                                         <td class="table-warning":class="item.qty_status">
                                                             <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer price-amount" @input="changeQty(k,orderDeta.orderPo, orderDeta.orderBom.total_booking_price, orderDeta)">
                                                         </td>
@@ -328,6 +335,10 @@
                                                     </td>
                                                     <td class="fwb tsticky-bottom">{{ orderDeta.total_price_varia }}</td>
 
+                                                    <td class="text-right fwb tsticky-bottom">
+                                                        <p v-if="orderDeta.total_book_max_req_qty > Math.round(orderDeta.orderBom.precost_req_qty)" class="text-red">{{ orderDeta.total_book_max_req_qty }}</p>
+                                                        <p v-else>{{ orderDeta.total_book_max_req_qty }}</p>
+                                                    </td>
                                                     <td class="text-right fwb tsticky-bottom">
                                                         <p v-if="orderDeta.total_book_max_req_qty > Math.round(orderDeta.orderBom.precost_req_qty)" class="text-red">{{ orderDeta.total_book_max_req_qty }}</p>
                                                         <p v-else>{{ orderDeta.total_book_max_req_qty }}</p>

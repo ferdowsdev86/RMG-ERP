@@ -21,82 +21,82 @@ class TrackingBookingController extends Controller
      */
     public function index()
     {
-        $transportSupplierData = [
-            [
-                "id" => "3274",
-                "name" => "Perfect Transport Ltd",
-                "cod" => "",
-                "supplier" => "Perfect Transport Ltd",
-            ],
-            [
-                "id" => "3275",
-                "name" => "Oriental Transport Ltd",
-                "cod" => "",
-                "supplier" => "Oriental Transport Ltd",
-            ],
-            [
-                "id" => "3276",
-                "name" => "Jony Transport Ltd",
-                "cod" => "",
-                "supplier" => "Jony Transport Ltd",
-            ],
-            [
-                "id" => "3277",
-                "name" => "Sonali Transport Ltd",
-                "cod" => "",
-                "supplier" => "Sonali Transport Ltd",
-            ],
-            [
-                "id" => "3278",
-                "name" => "Shymoli Transport Ltd",
-                "cod" => "",
-                "supplier" => "Shymoli Transport Ltd",
-            ],
-            [
-                "id" => "3279",
-                "name" => "Driver Unnoyon Somiti",
-                "cod" => "",
-                "supplier" => "Driver Unnoyon Somiti",
-            ],
-            [
-                "id" => "3280",
-                "name" => "Arnisha Transport Ltd",
-                "cod" => "",
-                "supplier" => "Arnisha Transport Ltd",
-            ],
-            [
-                "id" => "3281",
-                "name" => "MBM Transport Ltd",
-                "cod" => "",
-                "supplier" => "MBM Transport Ltd",
-            ],
-            [
-                "id" => "3282",
-                "name" => "Arafat Alim Transport Ltd",
-                "cod" => "",
-                "supplier" => "Arafat Alim Transport Ltd",
-            ],
-            [
-                "id" => "3283",
-                "name" => "APL Logistics Ltd",
-                "cod" => "",
-                "supplier" => "APL Logistics Ltd",
-            ],
-        ];
-        $suppliers = DB::connection("oracle")
-            ->table("comp_lb")
-            ->select(
-                "id",
-                "name",
-                "cod",
-                DB::raw("CONCAT(CONCAT(cod, ' | '), name) as supplier")
-            )
-            ->get();
-
-        $collection = collect($suppliers)
-            ->merge($transportSupplierData)
-            ->all();
-        $data["transportName"] = $collection;
+//        $transportSupplierData = [
+//            [
+//                "id" => "3274",
+//                "name" => "Perfect Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Perfect Transport Ltd",
+//            ],
+//            [
+//                "id" => "3275",
+//                "name" => "Oriental Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Oriental Transport Ltd",
+//            ],
+//            [
+//                "id" => "3276",
+//                "name" => "Jony Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Jony Transport Ltd",
+//            ],
+//            [
+//                "id" => "3277",
+//                "name" => "Sonali Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Sonali Transport Ltd",
+//            ],
+//            [
+//                "id" => "3278",
+//                "name" => "Shymoli Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Shymoli Transport Ltd",
+//            ],
+//            [
+//                "id" => "3279",
+//                "name" => "Driver Unnoyon Somiti",
+//                "cod" => "",
+//                "supplier" => "Driver Unnoyon Somiti",
+//            ],
+//            [
+//                "id" => "3280",
+//                "name" => "Arnisha Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Arnisha Transport Ltd",
+//            ],
+//            [
+//                "id" => "3281",
+//                "name" => "MBM Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "MBM Transport Ltd",
+//            ],
+//            [
+//                "id" => "3282",
+//                "name" => "Arafat Alim Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Arafat Alim Transport Ltd",
+//            ],
+//            [
+//                "id" => "3283",
+//                "name" => "APL Logistics Ltd",
+//                "cod" => "",
+//                "supplier" => "APL Logistics Ltd",
+//            ],
+//        ];
+//        $suppliers = DB::connection("oracle")
+//            ->table("comp_lb")
+//            ->select(
+//                "id",
+//                "name",
+//                "cod",
+//                DB::raw("CONCAT(CONCAT(cod, ' | '), name) as supplier")
+//            )
+//            ->get();
+//
+//        $collection = collect($suppliers)
+//            ->merge($transportSupplierData)
+//            ->all();
+//        $data["transportName"] = $collection;
         $data["trackingBooking"] = TrackingBooking::with(
             "export_unit",
             "production_unit"

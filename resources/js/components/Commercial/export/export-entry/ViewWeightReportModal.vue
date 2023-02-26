@@ -154,6 +154,8 @@
                                                 <td rowspan="2" style="text-align:center;"><b>STYLE</b></td>
                                                 <td rowspan="2" style="text-align:center;"><b>DIVISION</b></td>
                                                 <td :colspan="item.total_column" style="text-align:center;"><b>SIZE</b></td>
+                                                <td rowspan="2" style="text-align:center;"><b>GROUP</b></td>
+                                                <td rowspan="2" style="text-align:center;"><b>SIZE</b></td>
                                                 <td rowspan="2" style="text-align:center;"><b>TOTAL QTY</b></td>
                                                 <td rowspan="2" style="text-align:center;"><b>CTN QTY</b></td>
                                                 <td rowspan="2" style="text-align:center;"><b>NET WT.</b></td>
@@ -180,39 +182,49 @@
                                                 <td></td>
                                                 <td></td>
                                                 <td></td>
+                                                <td></td>
+                                                <td></td>
                                             </tr>
                                         </template>
-                                        <tr v-for="(heading,h) in pdata.headlines" :key="i+'_'+h">
-                                            <td v-if="h === 0" :rowspan="pdata.rowspan" style="text-align:center;">{{pdata.po_no}}</td>
-                                            <td style="text-align:center;">{{heading.title}}</td>
-                                            <td v-for="(s,sk) in heading.sizes" :key="i+'_'+k+'_'+sk" style="text-align:center;">{{s.qty}}</td>
-                                            <template v-if="(parseInt(item.total_column) - parseInt(pdata.total_column)) > 0">
-                                                <td v-for="(s,sk) in (parseInt(item.total_column) - parseInt(pdata.total_column))" :key="i+'_'+sk"></td>
-                                            </template>
-                                            <td style="text-align:center;">{{heading.qty}} Pcs</td>
-                                            <td style="text-align:center;">{{heading.carton}} Ctn</td>
-                                            <td style="text-align:center;">{{heading.net_weight}} Kgs</td>
-                                            <td style="text-align:center;">{{heading.gross_weight}} Kgs</td>
-                                            <td style="text-align:center;">{{heading.cbm}} CBM</td>
-                                        </tr>
+                                        <template v-for="(heading,h) in pdata.headlines">
+                                            <tr v-for="(size,m) in heading.gender_list" :key="i+'_'+h+'_'+m">
+                                                <td v-if="h === 0 && m === 0" :rowspan="pdata.rowspan" style="text-align:center;">{{pdata.po_no}}</td>
+                                                <td v-if="m === 0" :rowspan="heading.rowspan" style="text-align:center;">{{heading.title}}</td>
+                                                <template v-if="m === 0">
+                                                    <td :rowspan="heading.rowspan" v-for="(s,sk) in heading.sizes" :key="i+'_'+k+'_'+sk" style="text-align:center;">{{s.qty}}</td>
+                                                </template>
+
+                                                <template v-if="(parseInt(item.total_column) - parseInt(pdata.total_column)) > 0 && m === 0">
+                                                    <td  :rowspan="heading.rowspan" v-for="(s,sk) in (parseInt(item.total_column) - parseInt(pdata.total_column))" :key="i+'_'+sk"></td>
+                                                </template>
+                                                <td style="text-align:center;">{{size.gender}}</td>
+                                                <td style="text-align:center;">{{size.size_range}}</td>
+                                                <td style="text-align:center;">{{size.qty}} Pcs</td>
+                                                <td style="text-align:center;">{{size.carton}} Ctn</td>
+                                                <td style="text-align:center;">{{parseFloat(size.net_weight).toFixed(2)}} Kgs</td>
+                                                <td style="text-align:center;">{{parseFloat(size.gross_weight).toFixed(2)}} Kgs</td>
+                                                <td style="text-align:center;">{{parseFloat(size.cbm).toFixed(2)}} CBM</td>
+                                            </tr>
+                                        </template>
+
 
                                         <tr :key="i+'_3'">
-                                            <td :colspan="item.total_column+2" style="text-align:center;"><b>Total</b></td>
+                                            <td :colspan="item.total_column+4" style="text-align:center;"><b>Total</b></td>
                                             <td style="text-align:center;"><b>{{pdata.qty}} Pcs</b></td>
                                             <td style="text-align:center;"><b>{{pdata.carton}} Ctn</b></td>
-                                            <td style="text-align:center;"><b>{{pdata.net_weight}} Kgs</b></td>
-                                            <td style="text-align:center;"><b>{{pdata.gross_weight}} Kgs</b></td>
-                                            <td style="text-align:center;"><b>{{pdata.cbm}} CBM</b></td>
+                                            <td style="text-align:center;"><b>{{parseFloat(pdata.net_weight).toFixed(2)}} Kgs</b></td>
+                                            <td style="text-align:center;"><b>{{parseFloat(pdata.gross_weight).toFixed(2)}} Kgs</b></td>
+                                            <td style="text-align:center;"><b>{{parseFloat(pdata.cbm).toFixed(2)}} CBM</b></td>
                                         </tr>
 
                                     </template>
                                     <tr>
-                                        <td :colspan="item.total_column+2" style="text-align:center;"><b>Grand Total</b></td>
+                                        <td :colspan="item.total_column+4" style="text-align:center;"><b>Grand Total</b></td>
                                         <td style="text-align:center;"><b>{{item.qty}} Pcs</b></td>
                                         <td style="text-align:center;"><b>{{item.carton}} Ctn</b></td>
-                                        <td style="text-align:center;"><b>{{item.net_weight}} Kgs</b></td>
-                                        <td style="text-align:center;"><b>{{item.gross_weight}} Kgs</b></td>
-                                        <td style="text-align:center;"><b>{{item.cbm}} CBM</b></td>
+                                        <td style="text-align:center;"><b>{{parseFloat(item.net_weight).toFixed(2)}} Kgs</b></td>
+                                        <td style="text-align:center;"><b>{{parseFloat(item.gross_weight).toFixed(2)}} Kgs</b></td>
+                                        <td style="text-align:center;"><b>{{parseFloat(item.cbm).toFixed(2)}} CBM</b></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -234,19 +246,19 @@
                                     <tr>
                                         <td width="20%"><b>Total Net Wt.</b></td>
                                         <td width="2%"><b>:</b></td>
-                                        <td width="20%" style="text-align:right;"><b>{{item.net_weight}} KGS</b></td>
+                                        <td width="20%" style="text-align:right;"><b>{{parseFloat(item.net_weight).toFixed(2)}} KGS</b></td>
                                         <td width="78%"></td>
                                     </tr>
                                     <tr>
                                         <td width="20%"><b>Total Gross Wt.</b></td>
                                         <td width="2%"><b>:</b></td>
-                                        <td width="20%" style="text-align:right;"><b>{{item.gross_weight}} KGS</b></td>
+                                        <td width="20%" style="text-align:right;"><b>{{parseFloat(item.gross_weight).toFixed(2)}} KGS</b></td>
                                         <td width="78%"></td>
                                     </tr>
                                     <tr>
                                         <td width="20%"><b>Total CBM</b></td>
                                         <td width="2%"><b>:</b></td>
-                                        <td width="20%" style="text-align:right;"><b>{{item.cbm}} CBM</b></td>
+                                        <td width="20%" style="text-align:right;"><b>{{parseFloat(item.cbm).toFixed(2)}} CBM</b></td>
                                         <td width="78%"></td>
                                     </tr>
                                 </tbody>

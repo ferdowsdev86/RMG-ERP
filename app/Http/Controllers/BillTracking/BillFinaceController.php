@@ -22,96 +22,97 @@ class BillFinaceController extends Controller
     public function index()
     {
         // $data['billReceive'] = BillReceive::with('truck_no','bill_receive_history')->whereIn('status', [1,3])->orderBy('id', 'desc')->get();
+        $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null ? auth()->user()->employee->as_department_id:'';
         $billType = BillType::select('id', 'bill_type', 'department_id');
         if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
             $billType->where('department_id', $departmentId);
         }
         $data['billType'] = $billType->get();
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
-        $transportSupplierData = [
-            [
-                "id" => "3274",
-                "name" => "Perfect Transport Ltd",
-                "cod" => "",
-                "supplier" => "Perfect Transport Ltd",
-            ],
-            [
-                "id" => "3275",
-                "name" => "Oriental Transport Ltd",
-                "cod" => "",
-                "supplier" => "Oriental Transport Ltd",
-            ],
-            [
-                "id" => "3276",
-                "name" => "Jony Transport Ltd",
-                "cod" => "",
-                "supplier" => "Jony Transport Ltd",
-            ],
-            [
-                "id" => "3277",
-                "name" => "Sonali Transport Ltd",
-                "cod" => "",
-                "supplier" => "Sonali Transport Ltd",
-            ],
-            [
-                "id" => "3278",
-                "name" => "Shymoli Transport Ltd",
-                "cod" => "",
-                "supplier" => "Shymoli Transport Ltd",
-            ],
-            [
-                "id" => "3279",
-                "name" => "Driver Unnoyon Somiti",
-                "cod" => "",
-                "supplier" => "Driver Unnoyon Somiti",
-            ],
-            [
-                "id" => "3280",
-                "name" => "Arnisha Transport Ltd",
-                "cod" => "",
-                "supplier" => "Arnisha Transport Ltd",
-            ],
-            [
-                "id" => "3281",
-                "name" => "MBM Transport Ltd",
-                "cod" => "",
-                "supplier" => "MBM Transport Ltd",
-            ],
-            [
-                "id" => "3282",
-                "name" => "Arafat Alim Transport Ltd",
-                "cod" => "",
-                "supplier" => "Arafat Alim Transport Ltd",
-            ],
-            [
-                "id" => "3283",
-                "name" => "APL Logistics Ltd",
-                "cod" => "",
-                "supplier" => "APL Logistics Ltd",
-            ],
-        ];
-        $suppliers = DB::connection("oracle")
-            ->table("comp_lb")
-            ->select(
-                "id",
-                "name",
-                "cod",
-                DB::raw("CONCAT(CONCAT(cod, ' | '), name) as supplier")
-            )
-            ->get();
+//        $transportSupplierData = [
+//            [
+//                "id" => "3274",
+//                "name" => "Perfect Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Perfect Transport Ltd",
+//            ],
+//            [
+//                "id" => "3275",
+//                "name" => "Oriental Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Oriental Transport Ltd",
+//            ],
+//            [
+//                "id" => "3276",
+//                "name" => "Jony Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Jony Transport Ltd",
+//            ],
+//            [
+//                "id" => "3277",
+//                "name" => "Sonali Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Sonali Transport Ltd",
+//            ],
+//            [
+//                "id" => "3278",
+//                "name" => "Shymoli Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Shymoli Transport Ltd",
+//            ],
+//            [
+//                "id" => "3279",
+//                "name" => "Driver Unnoyon Somiti",
+//                "cod" => "",
+//                "supplier" => "Driver Unnoyon Somiti",
+//            ],
+//            [
+//                "id" => "3280",
+//                "name" => "Arnisha Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Arnisha Transport Ltd",
+//            ],
+//            [
+//                "id" => "3281",
+//                "name" => "MBM Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "MBM Transport Ltd",
+//            ],
+//            [
+//                "id" => "3282",
+//                "name" => "Arafat Alim Transport Ltd",
+//                "cod" => "",
+//                "supplier" => "Arafat Alim Transport Ltd",
+//            ],
+//            [
+//                "id" => "3283",
+//                "name" => "APL Logistics Ltd",
+//                "cod" => "",
+//                "supplier" => "APL Logistics Ltd",
+//            ],
+//        ];
+//        $suppliers = DB::connection("oracle")
+//            ->table("comp_lb")
+//            ->select(
+//                "id",
+//                "name",
+//                "cod",
+//                DB::raw("CONCAT(CONCAT(cod, ' | '), name) as supplier")
+//            )
+//            ->get();
+//
+//        $collection = collect($suppliers)
+//            ->merge($transportSupplierData)
+//            ->all();
+//
+//         $data['transportNameView'] = collect($suppliers)
+//         ->merge($transportSupplierData)
+//         ->pluck('name', 'id')
+//         ->all();
+//        $data["transportName"] = $collection;
 
-        $collection = collect($suppliers)
-            ->merge($transportSupplierData)
-            ->all();
-          
-         $data['transportNameView'] = collect($suppliers)
-         ->merge($transportSupplierData)
-         ->pluck('name', 'id')
-         ->all();
-        $data["transportName"] = $collection;
-      
         $data['billTypeView'] = $billType->pluck("bill_type", "id");
-      
+
         $data['department'] = collect(department_by_id())->values();
         $data['accountHead'] = AccountHead::get();
         $data['billReceive'] = [];
@@ -189,7 +190,7 @@ class BillFinaceController extends Controller
           $billReceiveHistory =  new  BillReceiveHistory();
           $billReceiveHistory->bill_recieve_id = $id;
           if($request->status==1){
-            
+
             $billReceiveHistory->receive_status = 2;
             $billReceiveHistory->status =1;
             $billReceiveHistory->comment = "Paid";
@@ -211,8 +212,8 @@ class BillFinaceController extends Controller
             $billReceiveHistory->status = $request->status;
             $billReceiveHistory->comment = $request->comment;
           }
-        
-          
+
+
           $billReceiveHistory->date = date('Y-m-d');
           $billReceiveHistory->created_by = auth()->user()->id;
           $billReceiveHistory->created_at = date('Y-m-d H:i:s');
@@ -221,11 +222,11 @@ class BillFinaceController extends Controller
           $billReceive = BillReceive::findOrFail($id);
           $billReceive->status = $request->status;;
           $billReceive->save();
-          
+
            $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')->findOrFail($id);
 
            return response()->json($data);
-         
+
     }
-    
+
 }

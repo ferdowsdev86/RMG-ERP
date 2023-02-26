@@ -424,6 +424,19 @@
 
                                 <label for="lc_no">L/C No </label>
                             </div>
+                            <div class="form-group has-float-label select-search-group has-required" v-if="fields.report_type === 'lc'">
+                                <v-select
+                                    v-model="fields.lc_app_type"
+                                    :options="[{key:0, value:'Application'},{key:1, value:'Terms & Conditions'}]"
+                                    label="value"
+                                    id="lc_app_type"
+                                    :reduce="
+                                        (type) => type.key
+                                    "
+                                    placeholder="Choose Type..."
+                                ></v-select>
+                                <label for="lc_app_type">Type</label>
+                            </div>
                             <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'lc'">
                                 <input type="text" v-model="fields.from_address" class="form-control" id="from_address" autocomplete="off" />
                                 <label for="from_address">From Address </label>
@@ -884,6 +897,7 @@ export default {
                 to_month_year: "",
                 date_type: "year",
                 item:"",
+                lc_app_type: 0,
                 columns: [
                     { sl: 1, name: "file_no" },
                     { sl: 2, name: "import_l_c_number" },
@@ -1134,10 +1148,21 @@ export default {
                     flag = true;
                 }
             }
-            if (this.fields.report_type === "lcaf" || this.fields.report_type === 'lc') {
+            if (this.fields.report_type === "lcaf") {
                 if (!this.fields.lc_no) {
                     flag = false;
                     $.notify("L/C No. Is Required!", "error");
+                } else {
+                    flag = true;
+                }
+            }
+            if (this.fields.report_type === 'lc') {
+                if (!this.fields.lc_no) {
+                    flag = false;
+                    $.notify("L/C No. Is Required!", "error");
+                }else if (this.fields.lc_app_type == null) {
+                    flag = false;
+                    $.notify("L/C Type Is Required!", "error");
                 } else {
                     flag = true;
                 }

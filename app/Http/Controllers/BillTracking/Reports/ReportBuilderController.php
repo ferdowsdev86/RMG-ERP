@@ -40,11 +40,11 @@ class ReportBuilderController extends Controller
                 $result['data']     = $bills['bills'];
                 $result['total_amount']     = $bills['total_amount'];
                 $result['date']     = $bills['date'];
-            } 
+            }
 
             $urldata = http_build_query($input) . "\n";
             $input['columns']  = collect($input['columns'])->sortBy('sl');
-            
+
             $result['input']    = $input;
             $result['url_data'] = url("/bill_tracking/reports/builder?$urldata&export=excel");
             if (isset($input['export']) && $input['export'] == 'excel') {
@@ -61,6 +61,7 @@ class ReportBuilderController extends Controller
 
     public function bill_receive_report($input)
     {
+        dd($input);
         $from_date = $to_date = '';
         if(isset($input['from_bill_date']) && !empty($input['from_bill_date']))
         {

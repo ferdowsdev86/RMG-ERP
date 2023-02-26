@@ -261,7 +261,7 @@
                                                                 </div>
                                                             </div>
                                                             <div class="row">
-                                                                <div class="col-3 p-1">
+                                                                <div class="col-3 p-1" v-if="attributes.buyer_name">
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
@@ -271,13 +271,34 @@
                                                                         <small v-if="errors.b_name" class="text-danger">{{ errors.b_name[0] }}</small>
                                                                     </div>
                                                                 </div>
+                                                                <div class="col-3 p-1" v-else>
+                                                                    <div class="form-group has-float-label has-required"
+                                                                        style="margin-bottom: 0px">
+                                                                        <input type="text" class="form-control"
+                                                                            id="name" v-model="fields.b_name"
+                                                                            placeholder="Name" autocomplete="off" readonly/>
+                                                                        <label for="name">Name</label>
+                                                                        <small v-if="errors.b_name" class="text-danger">{{ errors.b_name[0] }}</small>
+                                                                    </div>
+                                                                </div>
 
-                                                            <div class="col-3 p-1">
+                                                            <div class="col-3 p-1" v-if="attributes.buyer_short_name">
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
                                                                             id="short_name" v-model="fields.b_shortname"
                                                                             placeholder="Short Name" autocomplete="off" />
+                                                                        <label for="short_name">Short Name</label>
+                                                                         <small v-if="errors.b_shortname" class="text-danger">{{ errors.b_shortname[0] }}</small>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div class="col-3 p-1" v-else>
+                                                                    <div class="form-group has-float-label has-required"
+                                                                        style="margin-bottom: 0px">
+                                                                        <input type="text" class="form-control"
+                                                                            id="short_name" v-model="fields.b_shortname"
+                                                                            placeholder="Short Name" autocomplete="off" readonly/>
                                                                         <label for="short_name">Short Name</label>
                                                                          <small v-if="errors.b_shortname" class="text-danger">{{ errors.b_shortname[0] }}</small>
                                                                     </div>

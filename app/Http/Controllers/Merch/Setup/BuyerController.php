@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Cache;
 use App\Models\Merch\BuyerBankAccount;
 use App\Models\Merch\BuyerPaymentTerm;
 use App\Http\Controllers\BaseController;
+use Spatie\Permission\Models\Role;
+use App\User;
 
 class BuyerController extends BaseController
 {
@@ -1139,11 +1141,15 @@ class BuyerController extends BaseController
         $data['add'] = false;
         $data['edit'] = false;
         $data['view'] = false;
+        $data['buyer_name'] = false;
+        $data['buyer_short_name'] = false;
         if(auth()->user()->hasRole('Super Admin'))
         {
             $data['add'] = true;
             $data['edit'] = true;
             $data['view'] = true;
+            $data['buyer_name'] = true;
+            $data['buyer_short_name'] = true;
         }
         if(auth()->user()->canany(['Buyer Add']))
         {
@@ -1156,6 +1162,14 @@ class BuyerController extends BaseController
         if(auth()->user()->canany(['Buyer View']))
         {
             $data['view'] = true;
+        }
+        if(auth()->user()->canany(['Buyer Name']))
+        {
+            $data['buyer_name'] = true;
+        }
+        if(auth()->user()->canany(['Buyer Short Name']))
+        {
+            $data['buyer_short_name'] = true;
         }
         return view('merch.setup.buyer', compact('data'));
     }
@@ -1178,9 +1192,38 @@ class BuyerController extends BaseController
 
             $buyer = $this->model->create($buyer_data->all());
             $updateBuyerPermission = auth()->user()->buyer_permissions . "," . $buyer->b_id;
-            DB::table('users')
-                ->where('id', auth()->user()->id)
+            // DB::table('users')
+            //     ->where('id', auth()->user()->id)
+            //     ->update(['buyer_permissions' => $updateBuyerPermission]);
+
+            $allUser = User::with(['roles'])->where(function($q) {
+                if (auth()->user()->associate_id != 9999999999)
+                {
+                    $q->whereNotIn("users.associate_id", [9999999999]);
+                }
+            })
+            ->get();
+
+            $allMerchRoll = Role::where('name','LIKE','%'.'merch'.'%')
+            ->pluck('id');
+            $preventRoleId  = collect($allMerchRoll)->all();
+
+            //$preventRoleId = array(38,39,40,41,42,44,45,55,71);
+           
+            foreach ($allUser as $user)
+             {
+            foreach($user->roles as $role)
+            {
+                if (!(in_array($role->id,$preventRoleId)))
+                {
+                DB::table('users')
+                ->where('id', $user->id)
                 ->update(['buyer_permissions' => $updateBuyerPermission]);
+                
+                }
+            } 
+              }
+
             //Buyer Payment Term
             if($collection['payment_term'])
             {

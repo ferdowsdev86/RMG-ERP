@@ -2,8 +2,11 @@
 
 namespace App\Services\Common;
 
+use App\Http\Resources\BillTracking\BillReceiveDataTableCollection;
+use App\Models\BillTracking\AccountHead;
 use DB;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Database\Eloquent\Builder;
 
 class CommonService
 {
@@ -14,73 +17,37 @@ class CommonService
 
     public function sortPaginate($query, $request, $priId = null)
     {
-        if($priId == null){
+        if ($priId == null) {
             $priId = 'id'; // primary key
         }
 
-        $itemsPerPage = 10;
-        if($request->has('search') && trim($request->get('search')) != ''){
+        if ($request->has('search') && trim($request->get('search')) != '') {
             $searchKey = trim($request->get('search'));
-            // foreach ($request->columns as $key => $value) {
-            //     $col = json_decode($value);
-            //     if(isset($col->filterable) && $col->filterable == true){
-            //         $sortEx = explode('.', $col->value);
-            //         if(count($sortEx) > 1){
-            //             $column = $sortEx[1];
-            //             $query->orWhereHas($sortEx[0], function($q) use ($column, $searchKey) {
-            //                 $q->where($column, 'like', '%'.$searchKey.'%');
-            //             });
-            //         }else{
-            //             $column = $sortEx[0];
-            //             $query->where(function($q) use ($column, $searchKey) {
-            //                 $q->orWhere($column, 'LIKE', '%'.$searchKey.'%');
-            //             });
-            //             // $query->orWhere($column, 'LIKE', '%'.$searchKey.'%');
-            //         }
 
-            //     }
-            // }
-            $query->where(function($q)use($searchKey, $request){
-                foreach ($request->columns as $key => $value) {
-                    $col = json_decode($value);
-                    if(isset($col->filterable) && $col->filterable == true){
-                        $sortEx = explode('.', $col->value);
-                        if(count($sortEx) > 1){
-                            $column = $sortEx[1];
-                            $q->orWhereHas($sortEx[0], function($q) use ($column, $searchKey) {
-                                $q->where($column, 'LIKE', '%'.$searchKey.'%');
-                            });
-                        }else{
-                            $column = $sortEx[0];
-                            $q->orWhere($column, 'LIKE', '%'.$searchKey.'%');
-                        }
+            $accountHead = AccountHead::query()->where('head_name', 'LIKE', "%{$searchKey}%")->pluck('head_code');
+            $query = $query->orWhere('amount', $searchKey)
+                ->orWhereHas('unit', function (Builder $unit_builder) use ($searchKey) {
+                    $unit_builder->where('hr_unit_short_name', 'LIKE', "%{$searchKey}%");
+                })->orWhereHas('bill', function (Builder $builder) use ($searchKey) {
+                    $builder->where('bill_type', 'LIKE', "%{$searchKey}%");
+                })
+                ->orWhereIn('expense_head',$accountHead)
+                ->orWhereHas('costcenter', function (Builder $builder) use ($searchKey) {
+                    $builder->where('hr_department_name', 'LIKE', "%{$searchKey}%");
+                });
+        }
 
-                    }
-                }
-            });
-        }
-        if($request->has('sortBy')){
-            $sortEx = explode('.', $request->get('sortBy'));
-            if(count($sortEx) > 1){
-                $sortBy = $sortEx[1];
-            }else{
-                $sortBy = $sortEx[0];
-            }
-            if($request->get('sortDesc') === 'true'){
-                $query->orderBy($sortBy, 'desc');
-            }else{
-                $query->orderBy($sortBy, 'asc');
-            }
-        }else{
-            $query->orderBy($priId, 'desc');
-        }
-        if($request->has('itemsPerPage')){
-            $itemsPerPage = $request->get('itemsPerPage');
-            if($itemsPerPage == -1){
-                // dd('ok',$itemsPerPage,$query->get());
+//        $query->orderBy($request->orderBy ?? $priId, $request->orderDir ?? 'desc');
+        $query->orderBy('unit.hr_unit_short_name', 'desc');
+        $itemsPerPage = 10;
+        if ($request->has('per_page')) {
+            $itemsPerPage = $request->get('per_page');
+            if ($itemsPerPage == -1) {
                 $itemsPerPage = $query->count();
             }
         }
-        return $query->paginate($itemsPerPage);
+
+//        return $query->paginate($itemsPerPage);
+        return new BillReceiveDataTableCollection($query->paginate($itemsPerPage), []);
     }
 }

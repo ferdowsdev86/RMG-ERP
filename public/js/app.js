@@ -20566,6 +20566,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.checkedParty = "";
       this.po_size_group = {};
       this.po_index = "";
+      this.po_id = "";
       this.fields = {
         id: "",
         file_id: "",

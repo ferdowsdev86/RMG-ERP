@@ -33,368 +33,40 @@
                         <!-- Start :: Available Columns Checkbox -->
                         <div class="report_format_section">
                             <hr />
-                            <template v-if="fields.report_type === 'consignment_import_monitoring'">
-                                <div class="form-group has-float-label select-search-group">
-                                    <v-select
-                                        v-model="fields.monitoring_type"
-                                        label="key"
-                                        :options="monitor_type"
-                                        :reduce="(monitor) => monitor.value"
-                                        placeholder="Choose Monitoring Type..."
-                                        @input="reportChange"
-                                    ></v-select>
-                                    <label for="unit"> Monitoring Type </label>
-                                </div>
 
-                                <div class="form-group has-float-label select-search-group">
-                                    <v-select
-                                        v-model="fields.delivery_date"
-                                        label="key"
-                                        :options="delivery_dates"
-                                        :reduce="(delivery_date) => delivery_date.value"
-                                        placeholder="Choose Delivery Date..."
-                                        @input="reportChange"
-                                    ></v-select>
-                                    <label for="unit"> Delivery Date </label>
-                                </div>
-                            </template>
-                            <div
-                                class="form-group has-float-label select-search-group"
-                                v-if="
-                                    fields.report_type ===
-                                    'fund_position_summary'
-                                "
-                            >
+
+                            <div class="form-group has-float-label select-search-group has-required"
+                                v-if="fields.report_type === 'cash_point'">
                                 <v-select
-                                    v-model="fields.unit"
-                                    multiple
-                                    :options="['MBM', 'CEIL', 'AQL', 'HO']"
-                                    placeholder="Choose Unit..."
+                                    v-model="fields.head_code"
+                                    :options="Object.values(attributes.acc_heads)"
+                                    label="head_name"
+                                    :reduce="(head) => head.head_code"
+                                    placeholder="Choose Account Head..."
                                 ></v-select>
-                                <label for="unit"> Unit </label>
-                            </div>
-                            <div
-                                class="form-group has-float-label select-search-group"
-                                :class="
-                                    this.fields.report_type ===
-                                    'dad_transaction'
-                                        ? 'has-required'
-                                        : ''
-                                "
-                                v-if="fields.report_type === 'dad_transaction'"
-                            >
-                                <v-select
-                                    v-model="fields.unit"
-                                    :options="attributes.units"
-                                    label="hr_unit_short_name"
-                                    :reduce="(unit) => unit.hr_unit_id"
-                                    placeholder="Choose Unit..."
-                                ></v-select>
-                                <label for="unit"> Unit </label>
+                                <label for="head_code"> Account Head</label>
                             </div>
                             <div class="form-group has-float-label select-search-group"
-                                v-if="fields.report_type === 'import_monitoring'"
-                            >
+                                v-if="fields.report_type === 'cash_point'">
                                 <v-select
-                                    v-model="fields.erp_buyers" multiple
-                                    :options="Object.values(attributes.buyers)"
-                                    label="b_shortname"
-                                    :reduce="(b) => b.b_id"
-                                    placeholder="Choose Buyer..."
+                                    v-model="fields.child_code"
+                                    :options="Object.values(attributes.acc_child_heads)"
+                                    label="child_name"
+                                    :reduce="(child) => child.child_code"
+                                    placeholder="Choose Child Code..."
                                 ></v-select>
-                                <label for="buyer"> Buyer </label>
-                            </div>
-                            <div class="form-group has-float-label select-search-group"
-                                v-if="fields.report_type === 'import_monitoring'"
-                            >
-                                <v-select
-                                    v-model="fields.erp_suppliers" multiple
-                                    :options="Object.values(attributes.suppliers)"
-                                    label="sup_name"
-                                    :reduce="(sup) => sup.sup_id"
-                                    placeholder="Choose Supplier..."
-                                ></v-select>
-                                <label for="supplier"> Supplier </label>
-                            </div>
-                            <div class="form-group has-float-label select-search-group"
-                                v-if="fields.report_type === 'import_monitoring'"
-                            >
-                                <v-select
-                                    v-model="fields.item"
-                                    :options="Object.values(items)"
-                                    label="key"
-                                    :reduce="(item) => item.value"
-                                    placeholder="Choose Item..."
-                                ></v-select>
-                                <label for="item"> Item </label>
-                            </div>
-                            <div
-                                class="form-group has-float-label select-search-group"
-                                v-if="supplierSection"
-                            >
-                                <v-select
-                                    v-model="fields.supplier"
-                                    multiple
-                                    :filterable="false"
-                                    @search="onSearchSupplier"
-                                    :options="suppliers"
-                                    label="cod" id="supplier"
-                                    :reduce="(supplier) => supplier.cod"
-                                    placeholder="Type To Search Supplier ..."
-                                >
-                                    <template slot="no-options"
-                                        >Type To Search Supplier ...</template
-                                    >
-                                </v-select>
-                                <label for="supplier">Supplier</label>
+                                <label for="child_code"> Child Account Head </label>
                             </div>
 
-                            <div
-                                class="form-group has-float-label select-search-group has-required"
-                                v-if="
-                                    fields.report_type ===
-                                        'certificate_of_origin' ||
-                                    fields.report_type ===
-                                        'chiles_certificate_of_origin' ||
-                                    fields.report_type === 'GSP' ||
-                                    fields.report_type === 'B255E' ||
-                                    fields.report_type ===
-                                        'manufacturers_decleration' ||
-                                    fields.report_type === 'ldc'
-                                "
-                            >
-                                <v-select
-                                    v-model="fields.export_master_id"
-                                    :options="attributes.export_master"
-                                    label="invoice_no"
-                                    :reduce="
-                                        (export_master) => export_master.id
-                                    "
-                                    placeholder="Choose Invoice..."
-                                ></v-select>
 
-                                <label for="invoice_no">Invoice </label>
-                            </div>
-                            <div class="form-group has-float-label select-search-group has-required" v-if="fields.report_type === 'lcaf' || fields.report_type === 'lc'">
-                                <v-select
-                                    v-model="fields.lc_no"
-                                    :options="attributes.lc_no"
-                                    label="lc_number"
-                                    :reduce="
-                                        (lc_number) => lc_number.id
-                                    "
-                                    placeholder="Choose LC No..."
-                                ></v-select>
 
-                                <label for="lc_no">L/C No </label>
-                            </div>
-                            <div class="form-group has-float-label select-search-group has-required" v-if="fields.report_type === 'lc'">
-                                <v-select
-                                    v-model="fields.lc_app_type"
-                                    :options="[{key:0, value:'Application'},{key:1, value:'Terms & Conditions'}]"
-                                    label="value"
-                                    id="lc_app_type"
-                                    :reduce="
-                                        (type) => type.key
-                                    "
-                                    placeholder="Choose Type..."
-                                ></v-select>
-                                <label for="lc_app_type">Type</label>
-                            </div>
-                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'lc'">
-                                <input type="text" v-model="fields.from_address" class="form-control" id="from_address" autocomplete="off" />
-                                <label for="from_address">From Address </label>
-                            </div>
-                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'lc'">
-                                <input type="text" v-model="fields.to_address" class="form-control" id="to_address" autocomplete="off" />
-                                <label for="to_address">To Address </label>
-                            </div>
-                            <div
-                                class="row mt-2"
-                                id="range-form"
-                                v-if="
-                                    fields.report_type ===
-                                        'export_bill_receive' ||
-                                    fields.report_type ===
-                                        'export_bill_receive_summary'
-                                "
-                            >
-                                <div class="col">
-                                    <div class="form-group has-float-label">
-                                        <input
-                                            type="date"
-                                            v-model="fields.from_bill_date"
-                                            @change="setFromBillDate"
-                                            class="report_date datepicker form-control"
-                                            id="from_due_date"
-                                            placeholder="Y-m-d"
-                                            autocomplete="off"
-                                        />
-                                        <label for="from_bill_date"
-                                            >From Bill Date</label
-                                        >
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div class="form-group has-float-label">
-                                        <input
-                                            type="date"
-                                            v-model="fields.to_bill_date"
-                                            @change="setToBillDate"
-                                            class="report_date datepicker form-control"
-                                            id="to_due_date"
-                                            placeholder="Y-m-d"
-                                            autocomplete="off"
-                                        />
-                                        <label for="to_bill_date"
-                                            >To Bill Date</label
-                                        >
-                                    </div>
-                                </div>
-                            </div>
-                            <div
-                                class="row mt-2"
-                                id="range-form"
-                                v-if="
-                                    fields.report_type !==
-                                        'certificate_of_origin' &&
-                                    fields.report_type !==
-                                        'chiles_certificate_of_origin' &&
-                                    fields.report_type !== 'lc' &&
-                                    fields.report_type !== 'lcaf' &&
-                                    fields.report_type !== 'GSP' &&
-                                    fields.report_type !== 'B255E' &&
-                                    fields.report_type !==
-                                        'manufacturers_decleration' &&
-                                    fields.report_type !== 'ldc' &&
-                                    fields.report_type !== 'btb_certificate' &&
-                                fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type != 'fund_position_summary' &&
-                                fields.report_type !== 'consignment_import_monitoring' && fields.report_type !== 'import_monitoring'
-                                "
-                            >
-                                <div class="col">
-                                    <div class="form-group has-float-label">
-                                        <input
-                                            type="date"
-                                            v-model="fields.from_date"
-                                            @change="setFromDate"
-                                            class="report_date datepicker form-control"
-                                            id="from_date"
-                                            placeholder="Y-m-d"
-                                            autocomplete="off"
-                                        />
-                                        <template
-                                            v-if="
-                                                fields.report_type ===
-                                                    'import_bill_due_monitoring' ||
-                                                fields.report_type ===
-                                                    'import_bill_due_summary'
-                                            "
-                                        >
-                                            <label for="from_date"
-                                                >From Accept Date</label
-                                            >
-                                        </template>
-                                        <template
-                                            v-else-if="
-                                                fields.report_type ===
-                                                    'export_bill_receive' ||
-                                                fields.report_type ===
-                                                    'export_bill_receive_summary'
-                                            "
-                                        >
-                                            <label for="from_date"
-                                                >From Expected Date</label
-                                            >
-                                        </template>
-                                        <template v-else>
-                                            <label for="from_date"
-                                                >From Date</label
-                                            >
-                                        </template>
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div class="form-group has-float-label">
-                                        <input
-                                            type="date"
-                                            v-model="fields.to_date"
-                                            @change="setToDate"
-                                            class="report_date datepicker form-control"
-                                            id="to_date"
-                                            placeholder="Y-m-d"
-                                            autocomplete="off"
-                                        />
-                                        <template
-                                            v-if="
-                                                fields.report_type ===
-                                                    'import_bill_due_monitoring' ||
-                                                fields.report_type ===
-                                                    'import_bill_due_summary'
-                                            "
-                                        >
-                                            <label for="to_date"
-                                                >To Accept Date</label
-                                            >
-                                        </template>
-                                        <template
-                                            v-else-if="
-                                                fields.report_type ===
-                                                    'export_bill_receive' ||
-                                                fields.report_type ===
-                                                    'export_bill_receive_summary'
-                                            "
-                                        >
-                                            <label for="to_date"
-                                                >To Expected Date</label
-                                            >
-                                        </template>
-                                        <template v-else>
-                                            <label for="to_date">To Date</label>
-                                        </template>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'import_bill_due_summary'">
-                                <div class="col">
-                                    <div class="form-group has-float-label">
-                                        <input
-                                            type="date"
-                                            v-model="fields.from_due_date"
-                                            @change="setFromDueDate"
-                                            class="report_date datepicker form-control"
-                                            id="from_due_date"
-                                            placeholder="Y-m-d"
-                                            autocomplete="off"
-                                        />
-                                        <label for="from_due_date"
-                                            >From Due Date</label
-                                        >
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div class="form-group has-float-label">
-                                        <input
-                                            type="date"
-                                            v-model="fields.to_due_date"
-                                            @change="setToDueDate"
-                                            class="report_date datepicker form-control"
-                                            id="to_due_date"
-                                            placeholder="Y-m-d"
-                                            autocomplete="off"
-                                        />
-                                        <label for="to_due_date"
-                                            >To Due Date</label
-                                        >
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'budgeting_and_forcasting'">
+
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'cash_point'">
                                 <div class="col">
                                     <div class="form-group has-float-label has-required">
                                         <input
                                             type="date"
-                                            v-model="fields.from_month_year" @change="setFromMonthDate"
+                                            v-model="fields.from_date" @change="setFromDate"
                                             class="report_date datepicker form-control"
                                             id="from_month_year"
                                             autocomplete="off"
@@ -408,7 +80,7 @@
                                     <div class="form-group has-float-label has-required">
                                         <input
                                             type="date"
-                                            v-model="fields.to_month_year" @change="setToMonthDate"
+                                            v-model="fields.to_date" @change="setToDate"
                                             class="report_date datepicker form-control"
                                             id="to_month_year"
                                             autocomplete="off"
@@ -641,26 +313,16 @@ export default {
     },
 
     mounted() {
-        // this.fields.year = this.attributes.year;
-        // this.fields.year_month    = this.attributes.yearMonth;
-        // this.brands               = this.attributes.brands;
-        this.files = this.attributes.oracle_files;
-        // this.styles               = this.attributes.styles;
-        // this.orders               = this.attributes.orders;
-        // this.fields.ex_factory_date = this.attributes.date;
-        if (
-            this.attributes.input.report_type !== undefined &&
-            this.attributes.input.report_type !== ""
-        ) {
+
+        if (this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== "") {
             this.fields.report_type = this.attributes.input.report_type;
             this.reportChange();
-
         } else {
             this.fields.report_type = this.getType[0]["value"];
             this.reportChange();
         }
-        // this.supplier_list();
-        // this.import_file_list();
+        this.fields.from_date = this.attributes.current_date;
+        this.fields.to_date = this.attributes.current_date;
     },
 };
 </script>

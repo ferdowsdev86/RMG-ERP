@@ -175,9 +175,11 @@ $(document).on('click', '.add-new', function() {
     }else if(type === 'Booking Report'){
       url = '/merch/orders/order-wise-booking-list/'+id;
     }
+    let orderCode = $(this).data('ordercode');
+    let header = type+' - '+orderCode
     if(url !== ''){
       $('#right_modal_item').modal('show');
-      $('#modal-title-right').html(type);
+      $('#modal-title-right').html(header);
       $("#right_modal_item #content-result").html(loaderContent);
       $.ajax({
           type: "GET",

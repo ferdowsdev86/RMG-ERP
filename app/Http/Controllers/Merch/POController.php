@@ -388,7 +388,7 @@ class POController extends Controller
             );
             $poIds = collect($polist)->pluck("id");
             $poFile = PoFile::getPoFileByMultiPoId($poIds);
-            
+
             $polist = collect($polist)->map(function ($q) use ($poFile) {
                 $q->files = $poFile[$q->id] ?? [];
                 return $q;
@@ -462,7 +462,7 @@ class POController extends Controller
             $input['entry_status'] = 0;
             $input["created_by"] = auth()->user()->id;
             $poId = PurchaseOrder::create($input)->po_id;
-            
+
             // purchase order file
             if ($request->file("attached_file")) {
                 $poName = str_replace('/','', $input['po_no']);
@@ -769,7 +769,7 @@ class POController extends Controller
                 $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
             }
             DB::commit();
-            
+
             toastr()->success("Purchase Order  Deleted Successfully!!");
             return back();
         } catch (\Exception $e) {
@@ -849,7 +849,7 @@ class POController extends Controller
                 // ->where('lock_status', '!=' , 1)
                 ->get();
             $order_code = OrderEntry::where('order_id', $orderId)->pluck('order_code')->first();
-            
+
             if(count($getPurchase) > 0){
                 foreach ($getPurchase as $key => $po) {
                     $purchaseOrder = PurchaseOrder::findOrFail($po->po_id);
@@ -866,8 +866,8 @@ class POController extends Controller
                     }
                     // delete po
                     $purchaseOrder->delete();
-                    
-                } 
+
+                }
             }
             if(config('app.env') != 'local'){
                 $this->poService->poOrcOrdWiseDelete($order_code);

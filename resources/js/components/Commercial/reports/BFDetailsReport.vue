@@ -23,7 +23,7 @@
                             >
                                 <i class="las la-print"></i>
                             </button> -->
-                            <button @click="excelBFDetailsDownload"
+                            <button @click="excelBFDetailsDownload" type="button"
                                 class="btn btn-sm btn-info hidden-print"
                                 data-toggle="tooltip"
                                 data-placement="top"
@@ -248,11 +248,20 @@ export default {
     },
     methods: {
         excelBFDetailsDownload() {
-            var url =
-                "data:application/vnd.ms-excel," +
-                encodeURIComponent($("#printBFDetailsData").html());
-            location.href = url;
-            return false;
+            // alert('ok');
+            // var url ="data:application/vnd.ms-excel,"+encodeURIComponent($("#printBFDetailsData").html());
+            // location.href = url;
+            // return false;
+
+            var myBlob =  new Blob( [$("#printBFDetailsData").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "export.xls";
+            a.click();
+        //adding some delay in removing the dynamically created link solved the problem in FireFox
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
     },
 }

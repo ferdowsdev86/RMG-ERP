@@ -12,188 +12,394 @@
                         </button>
                     </div>
                 </div>
+                <div class="col-sm-12">
+                    <div class="panel panel-info">
+                        <div class="panel-body">
+                            <div class="row">
+                                <div class="col-sm-12 col-md-10">
+                                    <div class="btn-group" role="group">
+                                        <button id="per-page-dropdown" type="button"
+                                                class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle"
+                                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            {{
+                                                checkPerPage !== '' ? checkPerPage : options.request.per_page
+                                            }}
+                                        </button>
+                                        <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                                            <a
+                                                v-for="(show_per_page, show_per_page_index) in showPerPage"
+                                                :key="show_per_page_index"
+                                                class="dropdown-item"
+                                                @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
+                                        </div>
+                                    </div>
+
+                                    <template v-for="(export_info, export_index) in Object.keys(options.exports)">
+                                        <a href="javascript:void(0)"
+                                           v-if="export_info === 'csv'"
+                                           @click="exportData(options.exports[export_info], export_info)"
+                                           class="btn btn-outline-success btn-sm rounded-pill mr-1">{{
+                                                export_info.toUpperCase()
+                                            }}</a>
+
+                                        <a href="javascript:void(0)"
+                                           v-else-if="export_info === 'excel'"
+                                           @click="exportData(options.exports[export_info], export_info)"
+                                           class="btn btn-outline-warning btn-sm rounded-pill mr-1">{{
+                                                export_info.toUpperCase()
+                                            }}</a>
+
+                                        <a href="javascript:void(0)"
+                                           v-else-if="export_info === 'pdf'"
+                                           @click="exportData(options.exports[export_info], export_info)"
+                                           class="btn btn-outline-primary btn-sm rounded-pill mr-1">{{
+                                                export_info.toUpperCase()
+                                            }}</a>
+
+                                        <a href="javascript:void(0)"
+                                           v-else-if="export_info === 'print'"
+                                           @click="exportData(options.exports[export_info], export_info)"
+                                           class="btn btn-outline-secondary btn-sm rounded-pill mr-1">{{
+                                                export_info.toUpperCase()
+                                            }}</a>
+
+                                        <a href="javascript:void(0)"
+                                           v-else
+                                           @click="exportData(options.exports[export_info], export_info)"
+                                           class="btn btn-outline-dark btn-sm rounded-pill mr-1">{{
+                                                export_info.toUpperCase()
+                                            }}</a>
+                                    </template>
+                                    <a href="javascript:void(0)"
+                                       @click.prevent="refreshTable"
+                                       class="btn btn-primary btn-sm rounded-pill mr-1">
+                                        <i class="la la-refresh"></i> Refresh
+                                    </a>
+                                </div>
+                                <div class="col-sm-12 col-md-2">
+                                    <div class="form-group has-search">
+                                        <span class="fa fa-search form-control-feedback"></span>
+                                        <input type="search" class="form-control border-primary search-input"
+                                               v-model="options.request.search"
+                                               autofocus
+                                               placeholder="Type here to search...">
+                                        <!--<span class="fa fa-times form-control-clear"></span>-->
+                                    </div>
+                                </div>
+                            </div>
+                            <template>
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-12">
+                                        <div class="table-container">
+                                            <table class="table table-bordered" id="app-table">
+                                                <thead>
+                                                <tr>
+                                                    <th class="text-center table-title"
+                                                        v-for="(column, index) in options.columns"
+                                                        v-if="column.isVisible"
+                                                        :key="index">
+                                                        {{ column.title }}
+
+                                                        <template v-if="column.orderable">
+                                            <span class="pull-right cursor-pointer"
+                                                  v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                  @click.prevent="orderable(column)">
+                                                &#8595;
+                                            </span>
+                                                            <span class="pull-right cursor-pointer"
+                                                                  v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                                  @click.prevent="orderable(column)">
+                                                &#8593;
+                                            </span>
+                                                            <span class="pull-right cursor-pointer"
+                                                                  v-else
+                                                                  @click.prevent="orderable(column)">
+                                                &#8593;
+                                                &#8595;
+                                            </span>
+                                                        </template>
+                                                    </th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                <loader v-if="options.loader" :columns="options.columns"/>
+                                                <tr v-else v-for="(row, row_index) in options.responseData"
+                                                    :key="row_index">
+                                                    <td class="text-center"
+                                                        v-for="(column, column_index) in options.columns"
+                                                        v-if="column.isVisible"
+                                                        :key="column_index">
+
+                                                        <template v-if="column.type === 'sl'">
+                                                            {{ (parseInt(row_index) + parseInt(1)) }}
+                                                        </template>
+                                                        <template v-else-if="column.type === 'text'">
+                                                            {{ row[column.key] }}
+                                                        </template>
+                                                        <template v-else-if="column.type === 'link'">
+                                                            <a :href="column.url">{{ row[column.key] }}</a>
+                                                        </template>
+                                                        <template v-else-if="column.type === 'object'">
+                                                            {{ column.modifier(row[column.key], row) }}
+                                                        </template>
+                                                        <template v-else-if="column.type === 'component'">
+                                                            <component
+                                                                :is="column.componentName"
+                                                                :item="row"
+                                                                :index="row_index"
+                                                            />
+                                                        </template>
+                                                        <template v-else-if="column.type === 'action'">
+                                                        </template>
+                                                        <template v-else-if="column.type === 'custom-html'">
+                                            <span :class="column.className"
+                                                  v-html="column.modifier(row[column.key], row)"></span>
+                                                        </template>
+                                                    </td>
+                                                </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row row-pagination" v-if="options.loader === false">
+                                    <div class="col-sm-12 col-md-12">
+                                        <nav aria-label="Page navigation example">
+                                            <ul class="pagination justify-content-end">
+                                                <li class="page-item"
+                                                    :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                                    <a class="page-link"
+                                                       @click.prevent="getDataLoad(options.links.first)">
+                                                        <i class="las la-angle-double-left"></i> First
+                                                    </a>
+                                                </li>
+                                                <li class="page-item"
+                                                    :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                                    <a class="page-link"
+                                                       @click.prevent="getDataLoad(options.links.prev)"
+                                                       title="Previous">
+                                                        <i class="las la-angle-left"></i>
+                                                    </a>
+                                                </li>
+
+                                                <template
+                                                    v-for="(pagination, pagination_index) in options.links.pagination_links">
+                                                    <li class="page-item"
+                                                        :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
+                                                        <a class="page-link"
+                                                           @click.prevent="getDataLoad(pagination.url)">
+                                                            {{ pagination.label }}
+                                                        </a>
+                                                    </li>
+                                                </template>
+
+
+                                                <li class="page-item"
+                                                    :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                                    <a class="page-link" title="Next"
+                                                       @click.prevent="getDataLoad(options.links.next)">
+                                                        <i class="las la-angle-right"></i>
+                                                    </a>
+                                                </li>
+                                                <li class="page-item"
+                                                    :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                                    <a class="page-link"
+                                                       @click.prevent="getDataLoad(options.links.last)">
+                                                        Last <i class="las la-angle-double-right"></i>
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </nav>
+                                    </div>
+                                </div>
+
+                            </template>
+                        </div>
+                    </div>
+                </div>
 
                 <v-app>
-                    <v-main>
-                        <!-- <v-container> -->
-                        <v-row>
-                            <v-col>
-                                <!-- <v-card> -->
-                                <div class="panel-heading">
-                                    <v-card-title class="custom-header">
-                                        Bill Receive List
-                                        <v-spacer></v-spacer>
-                                        <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify"
-                                                      label="Search" single-line hide-details></v-text-field>
-                                    </v-card-title>
-                                </div>
-                                <div class="panel-body">
-                                    <v-data-table :headers="headers" :items="filteredData" :options.sync="options"
-                                                  :items-per-page="10" :search="search"
-                                                  :server-items-length="totalDesserts" :loading="loading"
-                                                  class="elevation-2">
-                                        <template #item.index="{ item }">
-                                            {{ tableData.indexOf(item) + 1 }}
-                                        </template>
+                    <!--                    <v-main>-->
+                    <!--                        &lt;!&ndash; <v-container> &ndash;&gt;-->
+                    <!--                        <v-row>-->
+                    <!--                            <v-col>-->
+                    <!--                                &lt;!&ndash; <v-card> &ndash;&gt;-->
+                    <!--                                <div class="panel-heading">-->
+                    <!--                                    <v-card-title class="custom-header">-->
+                    <!--                                        Bill Receive List-->
+                    <!--                                        <v-spacer></v-spacer>-->
+                    <!--                                        <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify"-->
+                    <!--                                                      label="Search" single-line hide-details></v-text-field>-->
+                    <!--                                    </v-card-title>-->
+                    <!--                                </div>-->
+                    <!--                                <div class="panel-body">-->
+                    <!--                                    <v-data-table :headers="headers" :items="filteredData" :options.sync="options"-->
+                    <!--                                                  :items-per-page="10" :search="search"-->
+                    <!--                                                  :server-items-length="totalDesserts" :loading="loading"-->
+                    <!--                                                  class="elevation-2">-->
+                    <!--                                        <template #item.index="{ item }">-->
+                    <!--                                            {{ tableData.indexOf(item) + 1 }}-->
+                    <!--                                        </template>-->
 
-                                        <template #item.status="{ item }">
-                                            <a
-                                                v-if="item.status == 0"
-                                                class="iq-waves-effect"
-                                                data-toggle="tooltip"
-                                                data-placement="top"
-                                                title="Initial Stage"
-                                                data-original-title="Initial Stage"
-                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
-                                            >
-                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
-                                            </a>
+                    <!--                                        <template #item.status="{ item }">-->
+                    <!--                                            <a-->
+                    <!--                                                v-if="item.status == 0"-->
+                    <!--                                                class="iq-waves-effect"-->
+                    <!--                                                data-toggle="tooltip"-->
+                    <!--                                                data-placement="top"-->
+                    <!--                                                title="Initial Stage"-->
+                    <!--                                                data-original-title="Initial Stage"-->
+                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
+                    <!--                                            >-->
+                    <!--                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>-->
+                    <!--                                            </a>-->
 
-                                            <a
-                                                v-if="item.status == 6"
-                                                class="iq-waves-effect"
-                                                data-toggle="tooltip"
-                                                data-placement="top"
-                                                title="Pending For Approval"
-                                                data-original-title="Pending For Approval"
-                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
-                                            >
-                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
-                                            </a>
-                                            <a
-                                                v-if="item.status == 7"
-                                                class="iq-waves-effect"
-                                                data-toggle="tooltip"
-                                                data-placement="top"
-                                                title="Approval Cancel"
-                                                data-original-title="Approval Cancel"
-                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
-                                            >
-                                                <i class="las la-times-circle text-red f-25"></i>
-                                            </a>
-                                            <a
-                                                v-if="item.status == 8"
-                                                class="iq-waves-effect"
-                                                data-toggle="tooltip"
-                                                data-placement="top"
-                                                title="Pending for grir pass"
-                                                data-original-title="Pending for grir pass"
-                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
-                                            >
-                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
-                                            </a>
-                                            <a
-                                                v-if="item.status == 9"
-                                                class="iq-waves-effect"
-                                                data-toggle="tooltip"
-                                                data-placement="top"
-                                                title="Grir pass Cancel"
-                                                data-original-title="Grir pass Cancel"
-                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
-                                            >
-                                                <i class="las la-times-circle text-red f-25"></i>
-                                            </a>
-                                            <a
-                                                v-else-if="item.status==2"
-                                                class="iq-waves-effect"
-                                                data-toggle="tooltip"
-                                                data-placement="top"
-                                                title="Audit process pending"
-                                                data-original-title="Audit pending"
-                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
-                                            >
-                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
-                                            </a>
-                                            <a
-                                                v-else-if="item.status==3"
-                                                class="iq-waves-effect"
-                                                data-toggle="tooltip"
-                                                data-placement="top"
-                                                title="Finance process pending"
-                                                data-original-title="Finance pending"
-                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
-                                            >
-                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
-                                            </a>
-                                            <a
-                                                v-else-if="item.status == 4"
-                                                class="iq-waves-effect"
-                                                data-toggle="tooltip"
-                                                data-placement="top"
-                                                title="Audit Return Bill"
-                                                data-original-title="Audit Return Bill"
-                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
-                                            >
-                                                <i class="lar la-times-circle text-red f-25"></i>
-                                            </a>
-                                            <a
-                                                v-else-if="item.status == 5"
-                                                class="iq-waves-effect"
-                                                data-toggle="tooltip"
-                                                data-placement="top"
-                                                title="Finance Return Bill"
-                                                data-original-title="Finance Return Bill"
-                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
-                                            >
-                                                <i class="lar la-times-circle text-red f-25"></i>
-                                            </a>
-                                            <a
-                                                v-else-if="item.status == 1"
-                                                class="iq-waves-effect"
-                                                data-toggle="tooltip"
-                                                data-placement="top"
-                                                title="Completed"
-                                                data-original-title="Completed"
-                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
-                                            >
-                                                <i class="las la-check-circle text-green f-25"></i>
-                                            </a>
-                                        </template>
+                    <!--                                            <a-->
+                    <!--                                                v-if="item.status == 6"-->
+                    <!--                                                class="iq-waves-effect"-->
+                    <!--                                                data-toggle="tooltip"-->
+                    <!--                                                data-placement="top"-->
+                    <!--                                                title="Pending For Approval"-->
+                    <!--                                                data-original-title="Pending For Approval"-->
+                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
+                    <!--                                            >-->
+                    <!--                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>-->
+                    <!--                                            </a>-->
+                    <!--                                            <a-->
+                    <!--                                                v-if="item.status == 7"-->
+                    <!--                                                class="iq-waves-effect"-->
+                    <!--                                                data-toggle="tooltip"-->
+                    <!--                                                data-placement="top"-->
+                    <!--                                                title="Approval Cancel"-->
+                    <!--                                                data-original-title="Approval Cancel"-->
+                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
+                    <!--                                            >-->
+                    <!--                                                <i class="las la-times-circle text-red f-25"></i>-->
+                    <!--                                            </a>-->
+                    <!--                                            <a-->
+                    <!--                                                v-if="item.status == 8"-->
+                    <!--                                                class="iq-waves-effect"-->
+                    <!--                                                data-toggle="tooltip"-->
+                    <!--                                                data-placement="top"-->
+                    <!--                                                title="Pending for grir pass"-->
+                    <!--                                                data-original-title="Pending for grir pass"-->
+                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
+                    <!--                                            >-->
+                    <!--                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>-->
+                    <!--                                            </a>-->
+                    <!--                                            <a-->
+                    <!--                                                v-if="item.status == 9"-->
+                    <!--                                                class="iq-waves-effect"-->
+                    <!--                                                data-toggle="tooltip"-->
+                    <!--                                                data-placement="top"-->
+                    <!--                                                title="Grir pass Cancel"-->
+                    <!--                                                data-original-title="Grir pass Cancel"-->
+                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
+                    <!--                                            >-->
+                    <!--                                                <i class="las la-times-circle text-red f-25"></i>-->
+                    <!--                                            </a>-->
+                    <!--                                            <a-->
+                    <!--                                                v-else-if="item.status==2"-->
+                    <!--                                                class="iq-waves-effect"-->
+                    <!--                                                data-toggle="tooltip"-->
+                    <!--                                                data-placement="top"-->
+                    <!--                                                title="Audit process pending"-->
+                    <!--                                                data-original-title="Audit pending"-->
+                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
+                    <!--                                            >-->
+                    <!--                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>-->
+                    <!--                                            </a>-->
+                    <!--                                            <a-->
+                    <!--                                                v-else-if="item.status==3"-->
+                    <!--                                                class="iq-waves-effect"-->
+                    <!--                                                data-toggle="tooltip"-->
+                    <!--                                                data-placement="top"-->
+                    <!--                                                title="Finance process pending"-->
+                    <!--                                                data-original-title="Finance pending"-->
+                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
+                    <!--                                            >-->
+                    <!--                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>-->
+                    <!--                                            </a>-->
+                    <!--                                            <a-->
+                    <!--                                                v-else-if="item.status == 4"-->
+                    <!--                                                class="iq-waves-effect"-->
+                    <!--                                                data-toggle="tooltip"-->
+                    <!--                                                data-placement="top"-->
+                    <!--                                                title="Audit Return Bill"-->
+                    <!--                                                data-original-title="Audit Return Bill"-->
+                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
+                    <!--                                            >-->
+                    <!--                                                <i class="lar la-times-circle text-red f-25"></i>-->
+                    <!--                                            </a>-->
+                    <!--                                            <a-->
+                    <!--                                                v-else-if="item.status == 5"-->
+                    <!--                                                class="iq-waves-effect"-->
+                    <!--                                                data-toggle="tooltip"-->
+                    <!--                                                data-placement="top"-->
+                    <!--                                                title="Finance Return Bill"-->
+                    <!--                                                data-original-title="Finance Return Bill"-->
+                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
+                    <!--                                            >-->
+                    <!--                                                <i class="lar la-times-circle text-red f-25"></i>-->
+                    <!--                                            </a>-->
+                    <!--                                            <a-->
+                    <!--                                                v-else-if="item.status == 1"-->
+                    <!--                                                class="iq-waves-effect"-->
+                    <!--                                                data-toggle="tooltip"-->
+                    <!--                                                data-placement="top"-->
+                    <!--                                                title="Completed"-->
+                    <!--                                                data-original-title="Completed"-->
+                    <!--                                                @click="billReceiveHistory(item, tableData.indexOf(item))"-->
+                    <!--                                            >-->
+                    <!--                                                <i class="las la-check-circle text-green f-25"></i>-->
+                    <!--                                            </a>-->
+                    <!--                                        </template>-->
 
-                                        <template v-slot:item.actions="{ item }">
-                                            <a v-if="(item.status == 0 || item.status == 4 || item.status == 5 || item.status == 7 || item.status == 9)"
-                                               class="btn btn-xs btn-primary text-white"
-                                               @click="confirmBillReceive(item, tableData.indexOf(item))">
-                                                <i class="fa fa-paper-plane-o bigger-120"></i>
-                                            </a>
-                                            <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6 && item.status != 8)"
-                                               class="btn btn-xs btn-info text-white"
-                                               @click="editbillReceive(item, tableData.indexOf(item))">
-                                                <i class="ace-icon fa fa-pencil bigger-120"></i>
-                                            </a>
-                                            <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6 && item.status != 8)"
-                                               class="btn btn-xs btn-danger text-white"
-                                               @click="deletebillReceive(item, tableData.indexOf(item))">
-                                                <i class="fa fa-trash"></i>
-                                            </a>
-                                            <!-- <a class="btn btn-xs btn-danger text-white" target="_blank" :href="'billReceive/jounal-report/'+item.id">
-                                                <i class="fa fa-file-text"></i>
-                                            </a> -->
-                                            <a
-                                                v-if="item.file_path"
-                                                type="button"
-                                                class="btn btn-xs text-white article-update btn-success hidden-print"
-                                                target="_blank"
-                                                :href="
-                                                        item.file_path
-                                                            ? '/billReceive/zipDownload/' +
-                                                              item.id
-                                                            : '#'
-                                                    "
-                                            >
-                                                <i class="ace-icon fa fa-download bigger-120"></i>
-                                            </a>
-                                            <a v-else type="button"
-                                               class="btn btn-xs text-white article-update btn-secondary hidden-print"
-                                               disabled><i class="ace-icon fa fa-download bigger-120"></i></a>
-                                        </template>
-                                    </v-data-table>
-                                </div>
-                                <!-- </v-card> -->
-                            </v-col>
-                        </v-row>
-                        <!-- </v-container> -->
-                    </v-main>
+                    <!--                                        <template v-slot:item.actions="{ item }">-->
+                    <!--                                            <a v-if="(item.status == 0 || item.status == 4 || item.status == 5 || item.status == 7 || item.status == 9)"-->
+                    <!--                                               class="btn btn-xs btn-primary text-white"-->
+                    <!--                                               @click="confirmBillReceive(item, tableData.indexOf(item))">-->
+                    <!--                                                <i class="fa fa-paper-plane-o bigger-120"></i>-->
+                    <!--                                            </a>-->
+                    <!--                                            <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6 && item.status != 8)"-->
+                    <!--                                               class="btn btn-xs btn-info text-white"-->
+                    <!--                                               @click="editbillReceive(item, tableData.indexOf(item))">-->
+                    <!--                                                <i class="ace-icon fa fa-pencil bigger-120"></i>-->
+                    <!--                                            </a>-->
+                    <!--                                            <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6 && item.status != 8)"-->
+                    <!--                                               class="btn btn-xs btn-danger text-white"-->
+                    <!--                                               @click="deletebillReceive(item, tableData.indexOf(item))">-->
+                    <!--                                                <i class="fa fa-trash"></i>-->
+                    <!--                                            </a>-->
+                    <!--                                            &lt;!&ndash; <a class="btn btn-xs btn-danger text-white" target="_blank" :href="'billReceive/jounal-report/'+item.id">-->
+                    <!--                                                <i class="fa fa-file-text"></i>-->
+                    <!--                                            </a> &ndash;&gt;-->
+                    <!--                                            <a-->
+                    <!--                                                v-if="item.file_path"-->
+                    <!--                                                type="button"-->
+                    <!--                                                class="btn btn-xs text-white article-update btn-success hidden-print"-->
+                    <!--                                                target="_blank"-->
+                    <!--                                                :href="-->
+                    <!--                                                        item.file_path-->
+                    <!--                                                            ? '/billReceive/zipDownload/' +-->
+                    <!--                                                              item.id-->
+                    <!--                                                            : '#'-->
+                    <!--                                                    "-->
+                    <!--                                            >-->
+                    <!--                                                <i class="ace-icon fa fa-download bigger-120"></i>-->
+                    <!--                                            </a>-->
+                    <!--                                            <a v-else type="button"-->
+                    <!--                                               class="btn btn-xs text-white article-update btn-secondary hidden-print"-->
+                    <!--                                               disabled><i class="ace-icon fa fa-download bigger-120"></i></a>-->
+                    <!--                                        </template>-->
+                    <!--                                    </v-data-table>-->
+                    <!--                                </div>-->
+                    <!--                                &lt;!&ndash; </v-card> &ndash;&gt;-->
+                    <!--                            </v-col>-->
+                    <!--                        </v-row>-->
+                    <!--                        &lt;!&ndash; </v-container> &ndash;&gt;-->
+                    <!--                    </v-main>-->
 
                     <!-- delete modal -->
                     <v-dialog v-model="dialogDelete" max-width="500px">
@@ -636,8 +842,13 @@
     </div>
 </template>
 <script>
+
+import StatusComponent from "./components/StatusComponent.vue";
+import ActionComponent from "./components/ActionComponent.vue";
+
 export default {
     name: "billReceive",
+    components: {StatusComponent, ActionComponent},
     data() {
         return {
             confirmButton: false,
@@ -648,7 +859,7 @@ export default {
             url: window.location.origin,
             loading: true,
             totalDesserts: 0,
-            options: {},
+            // options: {},
             filterTypeInput: "",
 
             enableExcel: false,
@@ -794,6 +1005,106 @@ export default {
             billType: [],
             transportNameList: [],
             unitList: [],
+
+
+            defaultOrder: '',
+            checkPerPage: '',
+            oldRowIndex: '',
+            showPerPage: [
+                10, 20, 30, 50, 100, 'All'
+            ],
+            dataUrl: window.location.origin + '/bill-receive',
+            options: {
+                loader: false,
+                title: 'Custom Datatable',
+                responseData: [],
+                columns: [
+                    {
+                        title: 'SL',
+                        type: 'sl',
+                        isVisible: true,
+                        orderable: false
+                    },
+                    {
+                        title: 'Unit',
+                        type: 'object',
+                        key: 'unit',
+                        modifier: (item) => item?.hr_unit_short_name,
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
+                        title: 'GRN No',
+                        type: 'text',
+                        key: 'id',
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
+                        title: 'Bill Type',
+                        type: 'object',
+                        key: 'bill',
+                        modifier: (item) => item?.bill_type,
+                        isVisible: true,
+                        orderable: true
+                    },
+                    {
+                        title: 'Expense Head',
+                        type: 'object',
+                        key: 'acc_head',
+                        modifier: (item) => item?.head_name,
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
+                        title: 'Cost Center',
+                        type: 'object',
+                        key: 'costcenter',
+                        modifier: (item) => item?.hr_department_name,
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
+                        title: 'Amount',
+                        type: 'text',
+                        key: 'amount',
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
+                        title: 'Status',
+                        type: 'component',
+                        key: 'status',
+                        componentName: 'StatusComponent',
+                        isVisible: true,
+                        orderable: false
+                    },
+                    {
+                        title: 'Action',
+                        type: 'component',
+                        key: 'actions',
+                        componentName: 'ActionComponent',
+                        isVisible: true,
+                        orderable: false,
+                    }
+                ],
+                meta: {},
+                links: {},
+                request: {
+                    per_page: 10,
+                    search: "",
+                    orderBy: "",
+                    orderDir: ""
+                },
+                exports: {
+                    csv: '/store_inventory/inspection/export-csv-fabric-inspection-roll',
+                    excel: '/store_inventory/inspection/export-excel-fabric-inspection-roll',
+                    pdf: '/store_inventory/inspection/export-pdf-fabric-inspection-roll',
+                    print: '/store_inventory/inspection/export-print-fabric-inspection-roll',
+                },
+                filter: {},
+            },
+            timer: null
         };
     },
 
@@ -810,16 +1121,20 @@ export default {
         self.urldata = "billReceive/excel";
         self.urldata2 = "billReceive/pdf";
     },
+    mounted() {
+        this.getDataLoad();
+    },
     watch: {
-        options: {
-            handler() {
-                this.getDataLoad();
-            },
-            deep: true,
+        'options.request.per_page': function () {
+            this.getDataLoad()
         },
-        search() {
-            this.getDataLoad();
-        },
+        'options.request.search': function () {
+            clearTimeout(this.timer)
+            this.timer = setTimeout(() => {
+                this.getDataLoad()
+            }, 400)
+
+        }
     },
     computed: {
         filteredData() {
@@ -837,25 +1152,17 @@ export default {
     },
     methods: {
         getDataLoad() {
-            this.loading = true;
-            let self = this;
-            const {sortBy, sortDesc, page, itemsPerPage} = this.options;
-            axios
-                .get(this.url + "/bill-receive-list", {
-                    params: {
-                        search: self.search,
-                        columns: self.headers,
-                        sortBy: sortBy[0],
-                        sortDesc: sortDesc[0],
-                        page: page,
-                        itemsPerPage: itemsPerPage,
-                    },
-                })
+            this.options.loader = true
+            this.options.responseData = [];
+            this.options.meta = {};
+            this.options.links = {};
+
+            axios.get(this.url + "/bill-receive-list", {params: Object.assign(this.options.request, this.options.filter)})
                 .then((response) => {
-                    // console.log(response.data);
-                    self.tableData = response.data.data;
-                    self.totalDesserts = response.data.total;
-                    self.loading = false;
+                    this.options.responseData = response.data.data
+                    this.options.links = response.data.links
+                    this.options.meta = response.data.meta
+                    this.options.loader = false
                 })
                 .catch((error) => {
                     $(".app-loader").hide();
@@ -877,7 +1184,7 @@ export default {
         onFileChange(event) {
             this.inputField.files = event.target.files;
         },
-        billReceiveHistory(data, k) {
+        billReceiveHistory(data, k = null) {
             this.billReceiveHistoryDialog = true;
             this.billReceiveHistoryData = data.bill_receive_history;
         },
@@ -972,6 +1279,7 @@ export default {
             this.fieldsEdit.index = k;
         },
         confirmBillReceive(data, k) {
+            console.log('tst : ', k)
             this.fieldsConfirm.id = data.id;
             this.fieldsConfirm.receive_status = data.bill_receive_history.receive_status;
             this.fieldsConfirm.status = data.bill_receive_history.status;
@@ -1005,6 +1313,7 @@ export default {
         },
 
         editbillReceive(data, k) {
+            console.log('editbillReceive : ', k)
             const edit_truck_no = [];
             const edit_commercial_invoice = [];
 
@@ -1163,6 +1472,147 @@ export default {
                 console.log(err)
             })
 
+        },
+
+        // for Data Table
+
+        setOrderable(orderBy, orderDir) {
+            this.options.request.orderBy = orderBy;
+            this.options.request.orderDir = orderDir;
+            this.getDataLoad()
+        },
+        loadPerPageData(value) {
+            this.checkPerPage = value
+            this.options.request.per_page = (value === 'All' ? this.options.meta.total : value)
+        },
+        resetColumnHide() {
+            this.options.columns.map(item => {
+                return item.isVisible = true
+            })
+        },
+        async exportData(url, type) {
+            let params = {
+                columns: this.options.columns,
+                filter: Object.assign(this.options.filter, this.options.request)
+            };
+
+            if (type === 'print') {
+                this.printFunction(url + '?q=' + JSON.stringify(params))
+            } else {
+                window.open(url + '?q=' + JSON.stringify(params), '_blank')
+            }
+        },
+        printFunction(url) {
+            window.open(url, "_blank", "height=600,width=800");
+        },
+        refreshTable() {
+            this.options.request = {
+                per_page: 10,
+                search: "",
+                orderBy: "",
+                orderDir: ""
+            };
+            this.getDataLoad()
+        },
+        orderable(column) {
+            if (this.defaultOrder === '') {
+                this.defaultOrder = 'desc';
+                this.setOrderable(column.key, this.defaultOrder)
+            } else if (this.defaultOrder === 'desc') {
+                this.defaultOrder = 'asc';
+                this.setOrderable(column.key, this.defaultOrder)
+            } else {
+                this.defaultOrder = '';
+                this.setOrderable(column.key, this.defaultOrder)
+            }
+        },
+
+        inspectionAction(item, key) {
+            //console.log(item)
+            this.fields = item;
+
+            if (this.fields.before_wash_length == null) {
+                this.fields.before_wash_length = 50;
+            }
+            if (this.fields.before_wash_width == null) {
+                this.fields.before_wash_width = 50;
+            }
+
+            $("#inspectionDialog").modal('show');
+        },
+        inspectionStyleAction(item, key) {
+            //console.log(item)
+            this.style_info = {
+                fab_inspection_id: '',
+                stl_id: '',
+                po_id: '',
+                index: ''
+            },
+
+                this.fields = item;
+            this.style_info.fab_inspection_id = item.id;
+            this.style_info.stl_id = item.stl_id;
+            this.style_info.po_id = item.po_id;
+            this.style_info.index = key;
+
+
+            $("#inspectionStyleDialog").modal('show');
+        },
+        inputOnChangeFirst(item, type) {
+            let beforeType = item['before_wash_' + type] !== '' ? parseFloat(item['before_wash_' + type]) : 0;
+
+            let actWidth = item.act_width !== null ? parseFloat(item.act_width) : 0;
+
+            item[type + '_2'] = item[type + '_1'];
+            item[type + '_3'] = item[type + '_1'];
+
+            let type1 = item[type + '_1'] != null ? parseFloat(item[type + '_1']) : 0;
+            let type2 = item[type + '_2'] != null ? parseFloat(item[type + '_2']) : 0;
+            let type3 = item[type + '_3'] != null ? parseFloat(item[type + '_3']) : 0;
+
+            let typeSum = parseFloat(parseFloat(type1) + parseFloat(type2) + parseFloat(type3));
+            let avg = 0;
+            if (parseFloat(typeSum) > 0) {
+                avg = parseFloat(typeSum / 3).toFixed(2);
+            }
+
+            item['avg_' + type] = avg;
+
+            let shrinkage = parseFloat(avg) - parseFloat(actWidth);
+
+            let shrinkageGroup = 0;
+
+            if (parseFloat(avg) !== 0) {
+                shrinkageGroup = (((parseFloat(avg) - parseFloat(beforeType)) / parseFloat(beforeType)) * 100);
+            }
+            item['shrinkage_' + type] = parseFloat(shrinkageGroup).toFixed(2) + ' %';
+
+        },
+        inputOnChange(item, type) {
+            let beforeType = item['before_wash_' + type] !== '' ? parseFloat(item['before_wash_' + type]) : 0;
+
+            let actWidth = item.act_width !== null ? parseFloat(item.act_width) : 0;
+            let type1 = item[type + '_1'] != null ? parseFloat(item[type + '_1']) : 0;
+            let type2 = item[type + '_2'] != null ? parseFloat(item[type + '_2']) : 0;
+            let type3 = item[type + '_3'] != null ? parseFloat(item[type + '_3']) : 0;
+
+            let typeSum = parseFloat(parseFloat(type1) + parseFloat(type2) + parseFloat(type3));
+            let avg = 0;
+            if (parseFloat(typeSum) > 0) {
+                avg = parseFloat(typeSum / 3).toFixed(2);
+            }
+
+            item['avg_' + type] = avg;
+
+            let shrinkage = parseFloat(avg) - parseFloat(actWidth);
+
+            let shrinkageGroup = 0;
+
+            if (parseFloat(avg) !== 0) {
+                shrinkageGroup = ((parseFloat(avg) - parseFloat(beforeType)) / parseFloat(beforeType)) * 100;
+            }
+            item['shrinkage_' + type] = parseFloat(shrinkageGroup).toFixed(2) + ' %';
+
         }
     },
 };
@@ -1200,4 +1650,33 @@ export default {
     height: 238px;
     overflow: auto;
 }
+
+.has-search .form-control-feedback {
+    position: absolute;
+    z-index: 2;
+    display: block;
+    width: 2.375rem;
+    height: 2.375rem;
+    line-height: 2.2rem;
+    text-align: center;
+    pointer-events: none;
+    color: #aaa;
+}
+
+.has-search .form-control-clear {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 27.375rem;
+    height: 0;
+    text-align: center;
+    pointer-events: none;
+    color: #aaa;
+}
+
+.search-input {
+    border-radius: 20px !important;
+    padding-left: 30px !important;
+}
+
 </style>

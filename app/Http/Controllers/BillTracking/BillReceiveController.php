@@ -33,10 +33,9 @@ class BillReceiveController extends Controller
     {
         $this->commService = $commService;
     }
+
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\View\View
      */
     public function index()
     {
@@ -219,8 +218,10 @@ class BillReceiveController extends Controller
 
     public function list(Request $request)
     {
+//        dd(DB::connection('oracle')->table('acc_head')->get()->toArray());
+
         $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null?auth()->user()->employee->as_department_id:'';
-        $query = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice');
+        $query = BillReceive::query()->with('truck_no','bill_receive_history','supplier','bill_receive_file','acc_head','transport_name','invoice','com_invoice');
 
         if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
             $query->where('department_id', $departmentId);

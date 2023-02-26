@@ -8,7 +8,8 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
 class QueryBuilderBaseDataTableCollection extends JsonResource
 {
     public $actions;
-    public function __construct($resource, array $actions)
+
+    public function __construct($resource, array $actions = [])
     {
         parent::__construct($resource);
         $this->actions = $actions;
@@ -29,7 +30,7 @@ class QueryBuilderBaseDataTableCollection extends JsonResource
             ],
             'meta' => [
                 'current_page' => $this->currentPage(),
-                'from' => $request->per_page == 'All' ? 1 : ($per_page+1),
+                'from' => $request->per_page == 'All' ? 1 : ($per_page + 1),
                 'last_page' => $this->lastPage(),
                 'path' => $this->path(),
                 'per_page' => $request->get('per_page'),
@@ -41,29 +42,29 @@ class QueryBuilderBaseDataTableCollection extends JsonResource
 
     public function firstPath(): string
     {
-        return $this->path().'?page=1';
+        return $this->path() . '?page=1';
     }
 
     public function lastPath()
     {
-        return $this->path().'?page='.$this->lastPage();
+        return $this->path() . '?page=' . $this->lastPage();
     }
 
     public function prevPath()
     {
-        if ($this->currentPage() == 1){
+        if ($this->currentPage() == 1) {
             return null;
-        }else{
-           return $this->path().'?page='.($this->currentPage() - 1);
+        } else {
+            return $this->path() . '?page=' . ($this->currentPage() - 1);
         }
     }
 
     public function nextPath()
     {
-        if ($this->currentPage() == $this->lastPage()){
+        if ($this->currentPage() == $this->lastPage()) {
             return null;
-        }else{
-           return $this->path().'?page='.($this->currentPage() + 1);
+        } else {
+            return $this->path() . '?page=' . ($this->currentPage() + 1);
         }
     }
 
@@ -71,8 +72,8 @@ class QueryBuilderBaseDataTableCollection extends JsonResource
     {
         return collect(collect($this->resource)['data'])->map(function ($item) {
             $link_data['actions'] = [];
-            foreach ($this->actions ?? [] as $action_name => $action_url){
-                $link_data['actions'][$action_name] =  route($action_url, $item->as_id);
+            foreach ($this->actions ?? [] as $action_name => $action_url) {
+                $link_data['actions'][$action_name] = route($action_url, $item->as_id);
             }
             return array_merge((array)$item, $link_data);
         });
@@ -82,70 +83,68 @@ class QueryBuilderBaseDataTableCollection extends JsonResource
     {
         $links = [];
 
-        if ($this->lastPage() > 10)
-        {
-            if ($this->currentPage() >= 10)
-            {
-                for ($i = 1; $i <= 2; $i++){
+        if ($this->lastPage() > 10) {
+            if ($this->currentPage() >= 10) {
+                for ($i = 1; $i <= 2; $i++) {
                     $links[] = [
-                        "url" => $this->path().'?page='.$i,
+                        "url" => $this->path() . '?page=' . $i,
                         "label" => $i,
                         "active" => $this->currentPage() == $i ? true : false
                     ];
                 }
 
-                if ($this->currentPage() > ($this->lastPage() - 10)){
+                if ($this->currentPage() > ($this->lastPage() - 10)) {
 
-                    for ($i = ($this->lastPage() - 10); $i <= $this->lastPage(); $i++){
+                    for ($i = ($this->lastPage() - 10); $i <= $this->lastPage(); $i++) {
                         $links[] = [
-                            "url" => ($this->lastPage() - 10) == $i ? null : $this->path().'?page='.$i,
+                            "url" => ($this->lastPage() - 10) == $i ? null : $this->path() . '?page=' . $i,
                             "label" => ($this->lastPage() - 10) == $i ? '...' : $i,
                             "active" => $this->currentPage() == $i ? true : false
                         ];
                     }
 
-                }else{
-                    for ($i = ($this->currentPage() - 4); $i <= ($this->currentPage() + 4); $i++){
+                } else {
+                    for ($i = ($this->currentPage() - 4); $i <= ($this->currentPage() + 4); $i++) {
                         $links[] = [
-                            "url" => $i == ($this->currentPage() - 4) || $i == ($this->currentPage() + 4) ? null : $this->path().'?page='.$i,
-                            "label" => $i == ($this->currentPage() - 4) || $i == ($this->currentPage() + 4) ? '...' :$i,
+                            "url" => $i == ($this->currentPage() - 4) || $i == ($this->currentPage() + 4) ? null : $this->path() . '?page=' . $i,
+                            "label" => $i == ($this->currentPage() - 4) || $i == ($this->currentPage() + 4) ? '...' : $i,
                             "active" => $this->currentPage() == $i ? true : false
                         ];
                     }
 
-                    for ($i = ($this->lastPage() - 2); $i < $this->lastPage(); $i++){
+                    for ($i = ($this->lastPage() - 2); $i < $this->lastPage(); $i++) {
                         $links[] = [
-                            "url" => $this->path().'?page='.$i,
+                            "url" => $this->path() . '?page=' . $i,
                             "label" => $i,
                             "active" => $this->currentPage() == $i ? true : false
                         ];
                     }
                 }
 
-            }else{
+            } else {
 
-                for ($i = 1; $i <= 11; $i++){
+                for ($i = 1; $i <= 11; $i++) {
                     $links[] = [
-                        "url" => $i == 11 ? null : $this->path().'?page='.$i,
-                        "label" => $i == 11 ? '...' :$i,
-                        "active" =>  $this->currentPage() == $i ? true : false
+                        "url" => $i == 11 ? null : $this->path() . '?page=' . $i,
+                        "label" => $i == 11 ? '...' : $i,
+                        "active" => $this->currentPage() == $i ? true : false
                     ];
                 }
 
-                for ($i = ($this->lastPage() - 1); $i <= $this->lastPage(); $i++){
+                for ($i = ($this->lastPage() - 1); $i <= $this->lastPage(); $i++) {
                     $links[] = [
-                        "url" => $this->path().'?page='.$i,
+                        "url" => $this->path() . '?page=' . $i,
                         "label" => $i,
                         "active" => $this->currentPage() == $i ? true : false
                     ];
                 }
             }
 
-        }else{
+        } else {
 
-            for ($i = 1; $i <= $this->lastPage(); $i++){
+            for ($i = 1; $i <= $this->lastPage(); $i++) {
                 $links[] = [
-                    "url" => $this->path().'?page='.$i,
+                    "url" => $this->path() . '?page=' . $i,
                     "label" => $i,
                     "active" => $this->currentPage() == $i ? true : false
                 ];

@@ -964,7 +964,7 @@ class ReportBuilderController extends Controller
                 'bank' => optional(optional($import_data->btb_master)->bank)->short_code,
                 'lc_number' => optional($import_data->btb_master)->lc_number,
                 'supplier' => optional(optional($import_data->btb_master)->supplier)->sup_name,
-                'consignment_value' => $import_data->fab_value,
+                'consignment_value' => $import_data->pkg_value,
                 'item' => $item,
                 'pkg' => $import_data->package .' '.optional($import_data->uom)->measurement_short_name,
                 'mother_vessel' => $import_data->transp_doc_no1,
@@ -1028,7 +1028,7 @@ class ReportBuilderController extends Controller
                     'import_l_c_number' => optional($import_data->btb_master)->lc_number,
                     'epz' => optional($import_data->epz)->name,
                     'supplier_name' => optional(optional($import_data->btb_master)->supplier)->sup_name,
-                    'consignment_value' => $import_data->fab_value,
+                    'consignment_value' => $import_data->pkg_value,
                     'container' => $import_data->import_container->toArray(),
                     'master_bl' => $import_data->transp_doc_no1,
                     'house_bl' => $import_data->transp_doc_no2,
@@ -1087,7 +1087,7 @@ class ReportBuilderController extends Controller
                     'import_l_c_number' => optional($import_data->btb_master)->lc_number,
                     'epz' => optional($import_data->epz)->name,
                     'supplier_name' => optional(optional($import_data->btb_master)->supplier)->sup_name,
-                    'consignment_value' => $import_data->fab_value,
+                    'consignment_value' => $import_data->pkg_value,
                     'container' => $import_data->import_container->toArray(),
                     'master_bl' => $import_data->transp_doc_no1,
                     'house_bl' => $import_data->transp_doc_no2,
@@ -2346,7 +2346,7 @@ class ReportBuilderController extends Controller
             $buyers = buyer_by_id();
             $from_start_date = '2022-10-01';
             $oracleDB = oracle_db();
-
+            
             $bf_data = BudgetForcastingDetail::where([['start_date',$from_date],['end_date',$to_date]])->first();
             if($bf_data)
             {
@@ -3030,8 +3030,7 @@ class ReportBuilderController extends Controller
                 $merchandise_po = $oracleDB->table('order_po_info as po')
                 ->select('po.*','o.gdd AS order_delivery_date','o.fno','o.erp_id','b.ageing','o.byr',
                 DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') AS po_delivery_date"),
-                // DB::raw("to_char(po.po_gdd + 10 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_date")
-                DB::raw("(CASE WHEN o.byr = 'LVI' AND (LOWER(po.country) = LOWER('TURKEY')
+                 DB::raw("(CASE WHEN o.byr = 'LVI' AND (LOWER(po.country) = LOWER('TURKEY')
                 OR LOWER(po.country) = LOWER('INDIA')
                 OR LOWER(po.country) = LOWER('PAKISTAN')
                 OR LOWER(po.country) = LOWER('BRAZIL')
@@ -4027,6 +4026,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
             ->leftJoin('mr_buyer_notify_parties as n','a.notify_party_id','=','n.id')
             ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
+            ->leftJoin('mr_port as j','a.mr_port_id','=','j.id')
             ->select(
                 'a.cm_sales_contract_id',
                 'a.invoice_no',
@@ -4051,10 +4051,14 @@ class ReportBuilderController extends Controller
                 'b.hr_unit_id',
                 'b.mr_buyer_b_id',
                 'n.address',
-                'dc.dc_code'
+                'dc.dc_code',
+                'j.port_name as discharge_port'
             )
             ->where('a.id', $id)
             ->first();
+        $data->invoice_date= isset($data->invoice_date)?date('d-M-Y',strtotime($data->invoice_date)):null;
+        $data->contract_issue_date= isset($data->contract_issue_date)?date('d-M-Y',strtotime($data->contract_issue_date)):null;
+        $data->bl_date= isset($data->bl_date)?date('d-M-Y',strtotime($data->bl_date)):null;
         //$data->country_id = 384;//99;
         $warehouseName = DB::table('mbmcomm.cm_warehouse_address')->where('id', $data->warehouse_address_id)->pluck('warehouse_address')->first()??'';
 
@@ -4081,6 +4085,7 @@ class ReportBuilderController extends Controller
                 'a.garment_description',
                 'a.value as po_value',
                 'a.net_weight',
+                'a.clr_code',
                 'c.stl_no as material',
                 'd.po_no',
                 )
@@ -4097,13 +4102,13 @@ class ReportBuilderController extends Controller
             ->select('id', 'hs_code')
             ->orderBy('id', 'asc')
             ->get();
-        $export_po = collect($export_po)->map(function($q, $k)use($buyerId){
+        $export_po = collect($export_po)->map(function($q, $k)use($buyerId, $getHsCode){
             if($buyerId == 47){
                 $q->po_no = str_replace('-', '/', $q->po_no);
             }
             $q->hs_code = "";
             if ($q->hs_code_id) {
-                $hs_codes = collect(DB::table('mbmcomm.garment_hs_code')->whereIn('id', explode(',', $q->hs_code_id))->get())->pluck('hs_code')->all();
+                $hs_codes = collect($getHsCode->whereIn('id', explode(',', $q->hs_code_id)))->pluck('hs_code')->all();
                 $q->hs_code = rtrim(implode(', ', $hs_codes), ',');
             }
             $sl = (int)$k+1;
@@ -4119,7 +4124,7 @@ class ReportBuilderController extends Controller
         $data->total_carton_qty = $export_po->sum('carton_qty')??null;
         $data->garment_descriptions = $export_po->where('garment_description', '!=', null)->pluck('garment_description')->unique()??null;
         $data->po_nos = $export_po->where('po_no', '!=', null)->pluck('po_no')->unique()??null;
-        $data->clr_names = $export_po->where('clr_name', '!=', null)->pluck('clr_name')->unique()??null;
+        $data->clr_names = $export_po->where('clr_code', '!=', null)->pluck('clr_code')->unique()??null;
         return $data;
     }
     public function getchiles_certificate_of_originReport($input){

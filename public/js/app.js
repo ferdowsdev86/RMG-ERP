@@ -7665,15 +7665,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             return item === null || item === void 0 ? void 0 : item.hr_unit_short_name;
           },
           isVisible: true,
-          orderable: true,
-          orderBy: 'unit.hr_unit_short_name'
+          orderable: true
         }, {
           title: 'GRN No',
           type: 'text',
           key: 'id',
           isVisible: true,
-          orderable: true,
-          orderBy: 'id'
+          orderable: true
         }, {
           title: 'Bill Type',
           type: 'object',
@@ -7691,8 +7689,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             return item === null || item === void 0 ? void 0 : item.head_name;
           },
           isVisible: true,
-          orderable: true,
-          orderBy: 'acc_head.head_name'
+          orderable: true
         }, {
           title: 'Cost Center',
           type: 'object',
@@ -7701,15 +7698,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             return item === null || item === void 0 ? void 0 : item.hr_department_name;
           },
           isVisible: true,
-          orderable: true,
-          orderBy: 'costcenter.hr_department_name'
+          orderable: true
         }, {
           title: 'Amount',
           type: 'text',
           key: 'amount',
           isVisible: true,
-          orderable: true,
-          orderBy: 'amount'
+          orderable: true
         }, {
           title: 'Status',
           type: 'component',
@@ -8156,13 +8151,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     orderable: function orderable(column) {
       if (this.defaultOrder === '') {
         this.defaultOrder = 'desc';
-        this.setOrderable(column.orderBy, this.defaultOrder);
+        this.setOrderable(column.key, this.defaultOrder);
       } else if (this.defaultOrder === 'desc') {
         this.defaultOrder = 'asc';
-        this.setOrderable(column.orderBy, this.defaultOrder);
+        this.setOrderable(column.key, this.defaultOrder);
       } else {
         this.defaultOrder = '';
-        this.setOrderable(column.orderBy, this.defaultOrder);
+        this.setOrderable(column.key, this.defaultOrder);
       }
     },
     inspectionAction: function inspectionAction(item, key) {

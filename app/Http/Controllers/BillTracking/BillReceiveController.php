@@ -221,7 +221,7 @@ class BillReceiveController extends Controller
 //        dd(DB::connection('oracle')->table('acc_head')->get()->toArray());
 
         $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null?auth()->user()->employee->as_department_id:'';
-        $query = BillReceive::query()->with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','acc_head','transport_name','costcenter','invoice','com_invoice');
+        $query = BillReceive::query()->with('truck_no','bill_receive_history','supplier','bill_receive_file','acc_head','transport_name','invoice','com_invoice');
 
         if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
             $query->where('department_id', $departmentId);

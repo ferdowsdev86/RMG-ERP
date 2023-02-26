@@ -119601,9 +119601,13 @@ var render = function render() {
     staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col"
-  }, [_c("p", [_c("b", [_vm._v("Date: " + _vm._s(_vm.currentDate()))])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm._m(1), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Attention")]), _vm._v(" "), _c("p", [_vm._v("Documentation Team")]), _vm._v(" "), _vm._m(3), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  }, [_c("p", [_c("b", [_vm._v("Date: ")]), _c("b", {
+    staticStyle: {
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v(_vm._s(_vm.currentDate()))])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm._m(1), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Attention")]), _vm._v(" "), _c("p", [_vm._v("Documentation Team")]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("p", [_vm._v("\n                                                Dear Sir,"), _c("br"), _vm._v("\n                                                We would like to inform you that we are pleased to submit here with the following C&F Certificate of " + _vm._s(_vm.item[0] ? _vm.item[0].b_shortname : "N/A") + " shipments.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered subject"
-  }, [_c("tbody", [_vm._m(5), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
+  }, [_c("tbody", [_vm._m(4), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -119640,7 +119644,7 @@ var render = function render() {
     staticClass: "row footer-address-section"
   }, [_c("div", {
     staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                    Factory: " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_address : "") + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_telephone : "") + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(6)])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_vm._v("\n                                                    Factory: " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_address : "") + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_telephone : "") + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(5)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -119701,11 +119705,6 @@ var staticRenderFns = [function () {
       "vertical-align": "top"
     }
   }, [_c("b", [_vm._v("Submission of C&F certificate")])])])])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("p", [_vm._v("\n                                                Dear Sir,"), _c("br"), _vm._v("\n                                                We would like to inform you that we are pleased to submit here with the following C&F Certificate of Levi's shipments.\n                                            ")]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -119946,7 +119945,19 @@ var render = function render() {
     staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col mt-3"
-  }, [_c("p", [_c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].hr_unit_short_name : "") + "/" + _vm._s(_vm.item[0] ? _vm.item[0].file_no : ""))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_c("b", [_vm._v(_vm._s(_vm.currentDate()))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].lc_issue_bank : ""))])]), _vm._v(" "), _c("p", [_c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].buyer_bank_branch_address : ""))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(0), _vm._v(" "), _c("p", [_vm._v("\n                                                Kindly issue the CIF/CPT certificate against following EXP Form:\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  }, [_c("p", [_c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].hr_unit_short_name : "") + "/" + _vm._s(_vm.item[0] ? _vm.item[0].file_no : ""))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_c("b", {
+    staticStyle: {
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v(_vm._s(_vm.currentDate()))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_c("b", {
+    staticStyle: {
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].negotiating_bank : ""))])]), _vm._v(" "), _c("p", [_c("b", {
+    staticStyle: {
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].lc_bank_branch_address : ""))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(0), _vm._v(" "), _c("p", [_vm._v("\n                                                Kindly issue the CIF/CPT certificate against following EXP Form:\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject"
   }, [_c("tbody", [_vm._m(1), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
     return _c("tr", {
@@ -119966,7 +119977,11 @@ var render = function render() {
         colspan: "4"
       }
     }, [_vm._v(_vm._s(inv.exp_no) + " dated " + _vm._s(inv.exp_date))])]);
-  })], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Kindly acknowledge receipt")]), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours truly,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_c("b", [_vm._v(" For " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_name : ""))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  })], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Kindly acknowledge receipt")]), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours truly,")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "margin-top": "5px"
+    }
+  }, [_c("b", [_vm._v(" For " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_name : ""))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticClass: "bt-1"
   }, [_vm._v("\n                                                (Authorized Signature)\n                                            ")])])]), _vm._v(" "), _c("div", {
     staticClass: "content-footer-part"
@@ -120025,7 +120040,7 @@ var staticRenderFns = [function () {
       "vertical-align": "top",
       "text-decoration": "underline"
     }
-  }, [_c("b", [_vm._v("Issue the CIF/CPT Certificate")])])])])]);
+  }, [_c("b", [_vm._v(" Issue the CIF/CPT Certificate")])])])])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -120385,7 +120400,7 @@ var render = function render() {
   }) : _vm._e()])])]), _vm._v(" "), _c("tbody", [_vm._l(_vm.totalData, function (inv, index) {
     return _vm.totalData.length != 0 ? _c("tr", {
       key: index
-    }, [_c("td", [_vm._v(_vm._s(inv.b_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(inv.lc_issue_bank))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(inv.invoice_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(inv.exp_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(inv.exp_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(inv.shipping_mode_name))]), _vm._v(" "), _c("td", [_c("input", {
+    }, [_c("td", [_vm._v(_vm._s(inv.b_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(inv.negotiating_bank))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(inv.invoice_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(inv.exp_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(inv.exp_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(inv.shipping_mode_name))]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",

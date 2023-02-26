@@ -64,7 +64,6 @@ class UnitSetupController extends Controller
                 "bgmea_reg_no" => "required",
                 "bin_no" => "required",
                 "rex_no" => "required",
-               
             ]);
     
             if ($validator->fails()) {
@@ -92,6 +91,8 @@ class UnitSetupController extends Controller
                     $unitSetup->irc_no = $request->irc_no;
                     $unitSetup->irc_date = $request->irc_date;
                     $unitSetup->lrc_renewal = $request->lrc_renewal;
+                    $unitSetup->tin_no = $request->tin_no;
+                    $unitSetup->issue_bank_bin_no = $request->issue_bank_bin_no;
                     $unitSetup->created_by = auth()->user()->id;
                     $unitSetup->save();
     

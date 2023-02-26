@@ -44,6 +44,11 @@
                 <a href="{{ url('/store_inventory') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Store</span></a>
             </li>
         @endif
+        @if(auth()->user()->module_permission('Finance'))
+            <li>
+                <a href="{{ url('/finance') }}" class="iq-waves-effect"><i class="las la-money-check-alt"></i><span>Finance</span></a>
+            </li>
+        @endif
 
          @if(auth()->user()->module_permission('Store'))
          <li>
@@ -64,11 +69,13 @@
          </li>
          @endif
 
+          @if(auth()->user()->module_permission('Production-Tracking'))
           <li>
               <a href="{{ route('production-tracking.dashboard') }}" class="iq-waves-effect" data-toggle="tooltip"
                  data-placement="top" title="Production Tracking"
                  data-original-title="Production Tracking"><i class="las la-clipboard-list"></i><span>Production Tracking</span></a>
           </li>
+          @endif
 
 
         @if(auth()->user()->module_permission('Bill-Tracking'))

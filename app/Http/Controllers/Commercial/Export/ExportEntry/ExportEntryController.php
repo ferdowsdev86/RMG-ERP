@@ -270,7 +270,7 @@ class ExportEntryController extends Controller
             ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
             ->leftjoin('bank as b', 'sc.lc_open_bank_id', '=', 'b.id')
             ->join('mr_buyer as byr', 'sc.mr_buyer_b_id', '=', 'byr.b_id')
-            ->where([['sc.file_no_id', $export_invoice->file_id], ['po.export_status', '<>', 1], ['sc.id', $export_invoice->cm_sales_contract_id],['po.sent_commercial',1]])
+            ->where([['sc.file_no_id', $export_invoice->file_id], ['po.export_status', 3], ['sc.id', $export_invoice->cm_sales_contract_id],['po.sent_commercial',1]])
             ->whereNotIn('po.po_id', $data->checked_po_list)
             ->orderBy('o.mr_order_entry_order_id', 'asc')
             ->select(
@@ -1780,11 +1780,15 @@ class ExportEntryController extends Controller
 
     public function po_list(string $search_text)
     {
-        $po = DB::table('mr_purchase_order')
-            ->select('po_id', 'po_no')
-            ->where('po_no', "LIKE", "%{$search_text}%")
-            ->where([['export_status', '<>', 1],['sent_commercial',1]])
-            ->orderBy('po_id', 'asc')
+        $po = DB::table('mr_purchase_order as po')
+            ->join('mr_order_entry as ord', 'po.mr_order_entry_order_id', '=', 'ord.order_id')
+            ->join('mr_style as st', 'ord.mr_style_stl_id', '=', 'st.stl_id')
+            ->select('po.po_id', DB::raw("CONCAT(po.po_no,' / ',st.stl_no) as po_no"))
+            ->where(function($q) use ($search_text){
+                $q->where('po.po_no', "LIKE", "%{$search_text}%")->orWhere('st.stl_no', "LIKE", "%{$search_text}%");
+            })
+            ->where([['po.export_status', 3],['po.sent_commercial',1]])
+            ->orderBy('po.po_id', 'asc')
             ->get();
         return response()->json($po);
     }
@@ -1811,7 +1815,7 @@ class ExportEntryController extends Controller
                 ->leftjoin('bank as b', 'sc.lc_open_bank_id', '=', 'b.id')
                 ->leftjoin('bank as bb', 'sc.btb_bank_id', '=', 'bb.id')
                 ->join('mr_buyer as byr', 'sc.mr_buyer_b_id', '=', 'byr.b_id')
-                ->where([['sc.id', $po_data->sales_contract_id], ['po.export_status', '<>', 1],['po.sent_commercial',1]])
+                ->where([['sc.id', $po_data->sales_contract_id], ['po.export_status', 3],['po.sent_commercial',1]])
                 ->orderBy('o.mr_order_entry_order_id', 'asc')
                 ->select('f.id as file_id', 'f.file_no','u.hr_unit_short_name as unit_name',
                     'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', DB::raw('(IFNULL(po.po_qty,0) - IFNULL(po.export_qty,0)) AS po_qty'),
@@ -2005,7 +2009,7 @@ class ExportEntryController extends Controller
             ->leftjoin('bank as b', 'sc.lc_open_bank_id', '=', 'b.id')
             ->leftjoin('bank as bb', 'sc.btb_bank_id', '=', 'bb.id')
             ->join('mr_buyer as byr', 'sc.mr_buyer_b_id', '=', 'byr.b_id')
-            ->where([['sc.file_no_id', $file_id], ['po.export_status', '<>', 1],['po.sent_commercial',1]])
+            ->where([['sc.file_no_id', $file_id], ['po.export_status', 3],['po.sent_commercial',1]])
             ->orderBy('o.mr_order_entry_order_id', 'asc')
             ->select(
                 'f.file_no','u.hr_unit_short_name as unit_name','po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', DB::raw('(IFNULL(po.po_qty,0) - IFNULL(po.export_qty,0)) AS po_qty'),

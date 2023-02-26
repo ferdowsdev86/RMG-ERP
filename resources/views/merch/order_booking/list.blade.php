@@ -9,6 +9,7 @@
                     <th width="10%">Article</th>
                     <th width="10%">Consumption</th>
                     <th width="10%">UOM</th>
+                    <th width="10%">Depends</th>
                     <th width="10%">Unit Price</th>
                     <th width="10%">Total Price</th>
                     <th width="10%">Booking Status</th>
@@ -32,6 +33,7 @@
                     <td>{{ $item->unit_consumption }}</td>
                     <td>{{ $item->unit_of_measurement != null?$item->unit_of_measurement->measurement_name:'' }}</td>
                     <td> {{ $item->precost_unit_price }}</td>
+                    <td> {{ $item->depends_on }}</td>
                     <td> {{ $item->total }}</td>
                     <td> 
                         @if(isset($getBooking[$item->mr_cat_item_id]))
@@ -52,7 +54,7 @@
                 @endforeach
                 @if(count($trims) > 0)
                 <tr class="type-active">
-                    <td colspan="9"> 
+                    <td colspan="10"> 
                         <h4 class="capilize">Trims</h4> 
                     </td>
                 </tr>
@@ -66,6 +68,7 @@
                     <td>{{ $item->unit_consumption }}</td>
                     <td>{{ $item->unit_of_measurement != null?$item->unit_of_measurement->measurement_name:'' }}</td>
                     <td> {{ $item->precost_unit_price }}</td>
+                    <td> {{ $item->depends_on }}</td>
                     <td> {{ $item->total }}</td>
                     <td> 
                         @if(isset($getBooking[$item->mr_cat_item_id]))

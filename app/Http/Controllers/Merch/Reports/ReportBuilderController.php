@@ -1582,8 +1582,12 @@ class ReportBuilderController extends Controller
                 ->when(isset($input['po_no']) && $input['po_no'] != '', function ($q) use ($input) {
                     $q->where('a.po_no', $input['po_no']);
                 })
-                ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
-                    $q->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
+                ->when($from_date && $to_date, function ($q) use ($from_date, $to_date, $input) {
+                    if(isset($input['range_type']) && $input['range_type'] == 'order'){
+                        $q->whereBetween('b.order_delivery_date', [$from_date, $to_date]);
+                    }else{
+                        $q->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
+                    }
                 })
                 //  ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
                 //     $q->whereBetween('b.order_delivery_date', [$from_date, $to_date]);

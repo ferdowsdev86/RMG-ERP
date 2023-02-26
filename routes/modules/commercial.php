@@ -33,6 +33,7 @@ Route::group(['prefix' => 'commercial'], function () {
     // BTB Entry
 
     Route::get('import/btb_list', 'Commercial\Import\BTB\BTBController@index');
+    Route::get('import/btb_list/amendment_letter/{btb_id}', 'Commercial\Import\BTB\BTBController@amendment_letter');
 
     Route::group(['prefix' => 'import/btb', 'namespace' => 'Commercial\Import\BTB'], function () {
         Route::get('file_list/{search_text}', 'BTBController@file_list');
@@ -277,6 +278,16 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
 
     });
+    //
+    Route::group(['namespace' => 'CifCpt'], function () {
+        Route::get('cif_cpt_certificate/{id}/view', 'CifCptController@view');
+        Route::get('cif_cpt_certificate/get_data', 'CifCptController@getData');
+        Route::get('cif_cpt_certificate/view_data', 'CifCptController@viewData');
+        Route::get('cf_certificate', 'CifCptController@cfCertificateData');
+        Route::get('cf_certificate/view_data', 'CifCptController@cfCertificateviewData');
+        Route::resource('cif_cpt_certificate', CifCptController::class);
+    });
+
     Route::post('export-document-update/{id}', 'ExportDocument\ExportDocumentController@update');
     // Route::group(['namespace' => 'Packing'], function(){
     //     Route::resource('packing', PackingController::class);

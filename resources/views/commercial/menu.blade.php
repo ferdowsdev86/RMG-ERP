@@ -119,6 +119,22 @@ $segment5 = request()->segment(5);
                     </a>
                 </li>
                 @endif
+                @if (auth()->user()->canany(['CIF CPT Certificate List']))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'cif_cpt_certificate') active @endif">
+                    <a href="{{ url('commercial/export/cif_cpt_certificate') }}">
+                        <i class="las la-folder-plus"></i>
+                        CIF/CPT Certificate
+                    </a>
+                </li>
+                @endif
+                 @if (auth()->user()->canany(['CF Certificate List']))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'cf_certificate') active @endif">
+                    <a href="{{ url('commercial/export/cf_certificate') }}">
+                        <i class="las la-folder-plus"></i>
+                        C&F Certificate
+                    </a>
+                </li>
+                @endif
 				@if (auth()->user()->canany(['Mother Vessel List']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'export-document') active @endif">
                     <a href="{{ url('commercial/export/export-document') }}">

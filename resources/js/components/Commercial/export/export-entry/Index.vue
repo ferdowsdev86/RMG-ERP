@@ -349,16 +349,15 @@
                                                         <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
                                                             <div class="form-group has-float-label">
                                                                 <input type="text" id="elc_no" class="form-control"
-                                                                    :style="
+                                                                    :style="parseInt(fields.buyer_id) !== 51 &&
                                                                         lc_list.length &&
                                                                         modalType ===
                                                                             'Add'
-                                                                            ? 'background: #e9ecef;cursor:pointer;'
+                                                                            ? 'background: #e9ecef;'
                                                                             : ''
-                                                                    " @click="lcDataModal = (modalType === 'Add' && lc_list.length) ? true : false" v-model="fields.elc_no"
+                                                                    "  v-model="fields.elc_no"
                                                                      autocomplete="off" :readonly="parseInt(fields.buyer_id) === 51 ? false : true" />
-                                                                <label for="elc_no">ELC/Contract
-                                                                    No.</label>
+                                                                <label for="elc_no">ELC/Contract No. <i @click="lcDataModal = (modalType === 'Add' && lc_list.length) ? true : false" v-if="lc_list.length" class="text-primary fa fa-th-list" style="cursor:pointer;" title="Show List"></i></label>
                                                                 <small v-if="
                                                                         errors.elc_no
                                                                     " class="text-danger">{{
@@ -2439,6 +2438,7 @@ export default {
             this.checkedParty = "";
             this.po_size_group={};
             this.po_index="";
+            this.po_id = "";
             this.fields = {
                 id: "",
                 file_id: "",
@@ -2697,14 +2697,18 @@ export default {
 
         save() {
             let count = 0;
-            if (this.fields.po_list.length > 0) {
-                Object.values(this.fields.po_list).forEach((item) => {
-                    if(!item.unit_id)
-                    {
-                        count++;
-                    }
-                });
+            if(parseInt(this.fields.buyer_id) !== 51)
+            {
+                if (this.fields.po_list.length > 0) {
+                    Object.values(this.fields.po_list).forEach((item) => {
+                        if(!item.unit_id)
+                        {
+                            count++;
+                        }
+                    });
+                }
             }
+
             if(parseInt(count) === 0)
             {
                 axios

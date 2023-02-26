@@ -963,7 +963,7 @@ class StyleService
             $oracleStyle = $oracleDB
                 ->table('style_information')
                 ->whereNotNull('erp_id')
-                ->whereNull('garment_type')
+                // ->whereNull('garment_type')
                 ->get()
                 ->keyBy('erp_id');
             // dd($oracleStyle);
@@ -986,20 +986,20 @@ class StyleService
                     $style->GARMENT_TYPE = $garmentType[$style->GARMENT_TYPE]->gmt_name??'';
                     if(!isset($oracleStyle[$style->ERP_ID])){
                         
-                        /*$style->AUTO_CODE = $this->getAutoCodeFromOracle();
+                        $style->AUTO_CODE = $this->getAutoCodeFromOracle();
                         
                         $style = (array)$style;
                         $created[] = $style['ERP_ID'];
-                        dd($style);
+                        // dd($style);
                         $oracleDB->table('style_information')
                             ->insert($style);
                         $sewOpr = $stlOpr[$style['ERP_ID']]??'';
                         if($sewOpr != ''){
                             $this->sewOprStore($oracleDB, $sewOpr,$style['SMV'], $style['AUTO_CODE'],$getSew, $style['ERP_ID']);
-                        }*/
+                        }
                     }elseif(isset($oracleStyle[$style->ERP_ID])){
-                        $style = (array)$style;
-                        $updated[] = $style['ERP_ID'];
+                        // $style = (array)$style;
+                        // $updated[] = $style['ERP_ID'];
                         // $oracleDB->table('style_information')
                         //     ->where(['ERP_ID' => $style['ERP_ID']])
                         //     ->update([
@@ -1031,6 +1031,86 @@ class StyleService
             dd($e->getMessage());
             // DB::table('error')->
             DB::table('error')->insert(['msg'=> 'Oracle Style Create/Update issue '.$e->getMessage()]);
+            return $e->getMessage();
+        }
+    }
+
+    public function styleOrcSyn()
+    {
+        try {
+            $garmentType = garment_type_by_id();
+            $stlId = [];
+            /*$getStyle = DB::table('mr_style as a')
+                ->select('a.stl_id as ERP_ID', 'a.stl_no as BYR_STYLE', 'a.prd_type_id as PRODUCT_ID', 'a.gender as GENDER', 'a.mr_brand_br_id as BRAND', DB::raw("CASE WHEN b.b_shortname = 'LEVIS' THEN 'LVI'
+                            WHEN b.b_shortname = 'H&M' THEN 'HNM'
+                            WHEN b.b_shortname = 'G-STAR' THEN 'GST'
+                            WHEN b.b_shortname = 'TOPTEN' THEN 'TEN'
+                            WHEN b.b_shortname = 'SANMAR' THEN 'SMR'
+                            WHEN b.b_shortname = 'JAAGO' THEN 'JGO'
+                            WHEN b.b_shortname = 'Arav' THEN 'ArF'
+                             ELSE b.b_shortname END AS BYR"), 'a.stl_description as STL_DSC', 'a.stl_smv as SMV', 'd.se_name as SESS', 'a.created_at as INPUTDT','a.local_agent as AGENT_ID','u.wash_cm as WSH', 'us.cm as CM', 'a.gmt_id AS GARMENT_TYPE')
+                ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
+                ->join('mr_season as d', 'a.mr_season_se_id', '=', 'd.se_id')
+                ->leftjoin('v_style_other_cost as u','u.mr_style_stl_id', '=','a.stl_id')
+                ->leftjoin('mr_stl_bom_other_costing as us','us.mr_style_stl_id', '=','a.stl_id')
+                ->orderBy('a.stl_id','asc')
+                ->get();*/
+            
+            $brand = DB::table('mr_brand')
+            ->get()->keyBy('br_id')->toArray();
+            
+            $stlOpr = DB::table('mr_style_operation_smv')->get()->groupBy('mr_style_stl_id', true);
+            
+            $oracleDB = oracle_db();
+            $oracleStyle = $oracleDB
+                ->table('style_information')
+                ->whereNotNull('erp_id')
+                ->pluck('erp_id');
+            $getStl = DB::table('mr_style as a')
+                ->select('a.stl_id as ERP_ID', 'a.stl_no as BYR_STYLE', 'a.prd_type_id as PRODUCT_ID', 'a.gender as GENDER', 'a.mr_brand_br_id as BRAND', DB::raw("CASE WHEN b.b_shortname = 'LEVIS' THEN 'LVI'
+                            WHEN b.b_shortname = 'H&M' THEN 'HNM'
+                            WHEN b.b_shortname = 'G-STAR' THEN 'GST'
+                            WHEN b.b_shortname = 'TOPTEN' THEN 'TEN'
+                            WHEN b.b_shortname = 'SANMAR' THEN 'SMR'
+                            WHEN b.b_shortname = 'JAAGO' THEN 'JGO'
+                            WHEN b.b_shortname = 'Arav' THEN 'ArF'
+                             ELSE b.b_shortname END AS BYR"), 'a.stl_description as STL_DSC', 'a.stl_smv as SMV', 'd.se_name as SESS', 'a.created_at as INPUTDT','a.local_agent as AGENT_ID','u.wash_cm as WSH', 'us.cm as CM', 'a.gmt_id AS GARMENT_TYPE')
+                ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
+                ->join('mr_season as d', 'a.mr_season_se_id', '=', 'd.se_id')
+                ->leftjoin('v_style_other_cost as u','u.mr_style_stl_id', '=','a.stl_id')
+                ->leftjoin('mr_stl_bom_other_costing as us','us.mr_style_stl_id', '=','a.stl_id')
+                ->whereNotIn('a.stl_id', $oracleStyle)
+                ->orderBy('a.stl_id','asc')
+                ->get();
+            
+            $getSew = $oracleDB
+            ->table('SEW_OPERATION')
+            ->get()
+            ->keyBy('auto_code');
+
+            foreach ($getStl as $key => $style) {
+                $newStyle[] = $style;
+                $style->PRODUCT_ID = str_pad(($style->PRODUCT_ID), 3, "80", STR_PAD_LEFT);
+                if($style->BRAND != ''){
+                    $style->BRAND = $brand[$style->BRAND]->br_name??'';
+                }
+                $style->GARMENT_TYPE = $garmentType[$style->GARMENT_TYPE]->gmt_name??'';
+                if(!isset($oracleStyle[$style->ERP_ID])){
+                    $style->AUTO_CODE = $this->getAutoCodeFromOracle();
+                    $style = (array)$style;
+                    $created[] = $style['ERP_ID'];
+                    // dd($style);
+                    $oracleDB->table('style_information')
+                        ->insert($style);
+                    $sewOpr = $stlOpr[$style['ERP_ID']]??'';
+                    if($sewOpr != ''){
+                        $this->sewOprStore($oracleDB, $sewOpr,$style['SMV'], $style['AUTO_CODE'],$getSew, $style['ERP_ID']);
+                    }
+                }
+            }
+            return "success";
+        } catch (\Exception $e) {
+            DB::table('error')->insert(['msg'=> 'Oracle Style auto Create '.$e->getMessage()]);
             return $e->getMessage();
         }
     }

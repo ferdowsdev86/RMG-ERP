@@ -4,14 +4,14 @@
             <div class="row">
                 <div class='col-sm-2'>
                     <div class="form-group has-float-label">
-                        <input type="text" class="form-control" id="order-no" :value="singleBom.order_code"
+                        <input type="text" class="form-control" :id="`order-no-${singleBom.id}-${index}`" :value="singleBom.order_code"
                                placeholder="Order No" autocomplete="off" readonly>
                         <label for="order-no">Order No</label>
                     </div>
                 </div>
                 <div class='col-sm-2'>
                     <div class="form-group has-float-label">
-                        <input type="text" class="form-control" id="item-name" :value="singleBom.item_name"
+                        <input type="text" class="form-control" :id="`item-name-${singleBom.id}-${index}`" :value="singleBom.item_name"
                                placeholder="Item Name" readonly>
                         <label for="item-name">Item Name</label>
                     </div>
@@ -19,7 +19,7 @@
 
                 <div class='col-sm-4'>
                     <div class="form-group has-float-label">
-                        <input type="text" class="form-control" id="article" :value="singleBom.article_name"
+                        <input type="text" class="form-control" :id="`article-${singleBom.id}-${index}`" :value="singleBom.article_name"
                                placeholder="Article" readonly>
                         <label for="article">Article </label>
                     </div>
@@ -42,12 +42,12 @@
                                             type="checkbox"
                                             v-model="color.checked"
                                             @change="availableColorHandeler(singleBom.orderDetails[index].orderPo)"
-                                            :id="'top-' + color.clr_id"
+                                            :id="`available-color-${singleBom.id}-${index}-${color.clr_id}`"
                                             checked="checked"
                                             class="custom-control-input bg-primary sta"
                                         />
                                         <label
-                                            :for="'top-' + color.clr_id"
+                                            :for="`available-color-${singleBom.id}-${index}-${color.clr_id}`"
                                             class="custom-control-label capitalize"
                                         >{{ color.color_name }} | {{ color.remarks }} | {{
                                                 color.additional_color
@@ -61,14 +61,14 @@
                 </div>
             </div>
             <div class='row'>
-                <table class="table table-bordered table-fixed table-head table-quick" id="itemList">
+                <table class="table table-bordered table-fixed table-head table-quick" :id="`itemList-${singleBom.id}-${index}`">
 
                     <tbody class="xyz-body" v-for="(orderDeta, k) in singleBom.orderDetails" style="position:relative;">
                     <tr class="active">
                         <td class="sticky-heading table-warning" style="width:200px;">
                             <v-select v-model="singleBom.brand" :options="thread_brands" label="name"
                                       :reduce="(brand) => brand.id" @input="setTexBrand(singleBom,orderDeta)"
-                                      placeholder="Choose Brand..." id="item-thread-brand"
+                                      placeholder="Choose Brand..." :id="`item-thread-brand-${singleBom.id}-${index}-${k}`"
                                       style="width:200px;background:white;">
 
                             </v-select>
@@ -140,14 +140,14 @@
                                         <v-select v-model="s.shade_id" :disabled="!d.qty" :options="shades"
                                                   @input="d.clr_id ? getShadeTexPreviousConsumption(singleBom,d,s) : getAdditionalShadeTexPreviousConsumption(singleBom, index,d,s)"
                                                   label="shade_name" :reduce="shade => shade.id"
-                                                  placeholder="Choose Shade..." :id="`item-thread-shade-${k}`"
+                                                  placeholder="Choose Shade..." :id="`item-thread-shade-${singleBom.id}-${index}-${dIndx}`"
                                                   style="width:150px;background:white;">
 
                                         </v-select>
                                     </td>
                                     <td v-if="mIndx == 0" :rowspan="texCountArray.length">
                                         <input type="text" v-model="s.remarks" class="form-control text-left bg-white"
-                                               :id="`remarks_${k}`" style="width:150px;">
+                                               :id="`remarks_${singleBom.id}-${index}-${k}`" style="width:150px;">
                                     </td>
                                     <template v-if="mIndx == 0">
                                         <template v-for="(t, tIndx) in s.tex">
@@ -216,7 +216,7 @@
                                                                                           label="name"
                                                                                           :reduce="(_brand) => _brand.id"
                                                                                           placeholder="Choose Brand..."
-                                                                                          id="item-thread-brand"
+                                                                                          :id="`item-thread-brand-${singleBom.id}-${index}-${tIndx}`"
                                                                                           class="bg-white">
 
                                                                                 </v-select>
@@ -358,7 +358,7 @@
             </div>
             <div class="col-xs-12 col-sm-2">
                 <div class="form-group has-float-label has-required mb-0">
-                    <input type="date" class="form-control" id="piDate" placeholder=" Shipment Date"
+                    <input type="date" class="form-control" id="piDate" placeholder="Shipment Date"
                            v-model="bookingInfo.shipment_date" required/>
                     <label for="piDate"> Shipment Date</label>
                 </div>

@@ -1165,7 +1165,7 @@ class OrderController extends Controller
                         $data->order_id .
                         '" data-orderid="' .
                         $data->order_id .
-                        '" ><i class="las la-fighter-jet icon-action"></i> Order Quick View</a>';
+                        '" data-ordercode="'.$data->order_code.'" ><i class="las la-fighter-jet icon-action"></i> Order Quick View</a>';
                 }
                 $editClass = "disabled-color";
                 $editDisble = "disabled";
@@ -1177,7 +1177,7 @@ class OrderController extends Controller
                     $return .=
                         '<a href="#" data-type="Order Edit" data-orderid="' .
                         $data->order_id .
-                        '" class="dropdown-item btn btn-md iq-header popover-text add-new ' .
+                        '" data-ordercode="'.$data->order_code.'" class="dropdown-item btn btn-md iq-header popover-text add-new ' .
                         $editClass .
                         '"' .
                         $editDisble .
@@ -1187,7 +1187,7 @@ class OrderController extends Controller
                     $return .=
                         '<a href="' .
                         url("merch/order-costing/$data->order_id") .
-                        '" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-dollar-sign icon-action"></i> Order Costing</a>';
+                        '" data-ordercode="'.$data->order_code.'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-dollar-sign icon-action"></i> Order Costing</a>';
                 }
                 $poClass = "disabled-color";
                 $poDisble = "disabled";
@@ -1200,7 +1200,7 @@ class OrderController extends Controller
                     $return .=
                         '<a href="' .
                         url("merch/po-order?order_id=$data->order_id") .
-                        '" class="dropdown-item btn btn-md iq-header popover-text ' .
+                        '" data-ordercode="'.$data->order_code.'" class="dropdown-item btn btn-md iq-header popover-text ' .
                         $poClass .
                         '"' .
                         $poDisble .
@@ -1210,7 +1210,7 @@ class OrderController extends Controller
                     $return .=
                         '<a href="' .
                         url("merch/order/orderSingleview/$data->order_id") .
-                        '" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-file-invoice icon-action"></i> Order BOM View</a>';
+                        '" data-ordercode="'.$data->order_code.'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-file-invoice icon-action"></i> Order BOM View</a>';
                 }
                 if ($order_view) {
                     $return .=
@@ -1234,7 +1234,7 @@ class OrderController extends Controller
                     $return .=
                         '<a href="#" data-type="PO List" data-orderid="' .
                         $data->order_id .
-                        '" class="dropdown-item btn btn-md iq-header popover-text add-new ' .
+                        '" data-ordercode="'.$data->order_code.'" class="dropdown-item btn btn-md iq-header popover-text add-new ' .
                         $poliClass .
                         '"' .
                         $poliDisble .
@@ -1244,7 +1244,7 @@ class OrderController extends Controller
                     $return .=
                         '<a href="#" data-type="Booking Report" data-orderid="' .
                         $data->order_id .
-                        '" class="dropdown-item btn btn-md iq-header popover-text add-new"><i class="ace-icon las la-file-invoice icon-color-edit bigger-120"></i>  Booking Report</a>';
+                        '" data-ordercode="'.$data->order_code.'" class="dropdown-item btn btn-md iq-header popover-text add-new"><i class="ace-icon las la-file-invoice icon-color-edit bigger-120"></i>  Booking Report</a>';
                 }
                 $unlClass = "disabled-color";
                 $unlDisble = "disabled";

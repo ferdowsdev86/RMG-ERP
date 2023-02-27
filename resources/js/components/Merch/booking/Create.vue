@@ -198,17 +198,17 @@
                                                 <td class="text-center">
                                                     <template v-if="item.item_name === 'Thread' || item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'">
                                                         <div v-if="item.item_name === 'Thread'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input :disabled="parseInt(item.depends_on) === 0" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
+                                                            <input :disabled="parseInt(item.depends_on) === 0" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked" @change="itemOnChange(item, $event)">
                                                             <label class="custom-control-label control-labelbox" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
                                                         </div>
                                                         <div v-if="item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input :disabled="parseInt(item.depends_on) !== 3" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
+                                                            <input :disabled="parseInt(item.depends_on) !== 3" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked" @change="itemOnChange(item, $event)">
                                                             <label class="custom-control-label control-labelbox" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
                                                         </div>
                                                     </template>
                                                     <template v-else>
                                                         <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
+                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked" @change="itemOnChange(item, $event)">
                                                             <label class="custom-control-label control-labelbox" :for="'item-'+item.id"></label>
                                                         </div>
                                                     </template>
@@ -260,8 +260,8 @@
                 <div class="modal-footer">
                     <div style="display: flex; justify-content: center;">
                         <div class="info-box1 has-float-text">
-                            <!-- <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Garments Qty"  class="number fwb">{{ check_garment_qty }}</a>
-                            <p><b>Garments Qty</b></p> -->
+                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Garments Qty"  class="number fwb">{{ check_garment_qty }}</a>
+                            <p><b>Garments Qty</b></p>
                         </div>
                     </div>
                   <div class="inner_buttons">
@@ -893,16 +893,15 @@
 
                     for (let i = 0; i < Object.values(this.orderList).length; i++)
                     {
-                      if(document.getElementById('item-'+this.orderList[i].id).disabled== false && document.getElementById('item-'+this.orderList[i].id).checked == false)
-                      {
-                         document.getElementById('item-'+this.orderList[i].id).checked = true;
-                         this.selectedItems.push(this.orderList[i]);
-                         this.check_garment_qty += parseInt(this.orderList[i].garments_qty);
-                      }
+                        this.check_garment_qty += parseInt(this.orderList[i].garments_qty);
+                        if(document.getElementById('item-'+this.orderList[i].id).disabled== false && document.getElementById('item-'+this.orderList[i].id).checked == false)
+                        {
+                            document.getElementById('item-'+this.orderList[i].id).checked = true;
+                            this.selectedItems.push(this.orderList[i]);
+                        }
                     }
                 }
                 if (document.getElementById('itemAll').checked==false) {
-
                     for (let i = 0; i < Object.values(this.orderList).length; i++)
                     {
                       if(document.getElementById('item-'+this.orderList[i].id).disabled== false)
@@ -1235,7 +1234,6 @@
             allItemChecked()
             {
                 let self = this;
-                this.check_garment_qty = 0;
                 let checkAll = false;
                 Object.values(this.orderList).forEach(function callback(value, index) {
                     let x = 'item-'+value.id;
@@ -1267,6 +1265,14 @@
                 /*Object.values(self.selectedItems).forEach((item) => {
                     this.check_garment_qty += parseInt(item.garments_qty);
                 });*/
+            },
+            itemOnChange(item, event){
+                let qty = item.garments_qty;
+                if(event.target.checked){
+                    this.check_garment_qty += parseInt(qty);
+                }else{
+                    this.check_garment_qty -= parseInt(qty);
+                }
             },
             changeBookingCategory(){
                 if(this.fields.booking_category === 'Assort'){

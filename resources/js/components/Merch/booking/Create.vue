@@ -61,14 +61,7 @@
                                 <label for="booking-category">Category </label>
                             </div>
                         </div>
-                        <!-- <div class='col-sm-105 pr-0' v-if="bookingPoFlag">
-                            <div class="form-group has-float-label has-required mb-0 capitalize">
-                                <v-select v-model="fields.po_status" :options="getBookingPo" placeholder="Choose PO Exists..." id="booking-category">
-
-                                </v-select>
-                                <label for="po-status">PO Exists </label>
-                            </div>
-                        </div> -->
+                        
                         <div class="col-sm-1">
                             <button type="button" class="btn btn-outline-success btn-md" @click="bookingFilter()"><i class="fa fa-search"></i> </button>
                         </div>
@@ -102,19 +95,19 @@
                     </div>
                 </div>
                 <div class="modal-body" style="padding-top: 0;">
-                    <div class="col-12 h-min-400">
+                    <div class="h-min-400">
                       <div class="modal-content-result" id="content-result-common">
                         <div v-if="itemLoading" class="animationLoading">
                             <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
                         </div>
                         <div v-else class="item_section">
                             <div class="panel">
-                                <div class="panel-body">
+                                <div class="panel-body pl-0 pr-0">
                                     <table class="table table-borderless "  style= "width:100%;">
                                     <tr>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="orderSearch" type="text" class="text form-control " placeholder="Order" v-model="searchOrder" @input="allItemChecked" >
+                                            <input id="orderSearch" type="text" class="text form-control " placeholder="Order" v-model="searchOrder" @input="allItemChecked" autocomplete="off">
                                             <label for="orderSearch" >Order: </label>
                                         </div>
                                         </td>
@@ -126,38 +119,38 @@
                                         </td>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="searchStyle" type="text" class="text form-control " placeholder="Style" v-model="searchStyle" @input="allItemChecked" >
+                                            <input id="searchStyle" type="text" class="text form-control " placeholder="Style" v-model="searchStyle" @input="allItemChecked" autocomplete="off">
                                             <label for="searchStyle" >Style: </label>
                                         </div>
                                         </td>
 
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="seasonSearch" type="text" class="text form-control" placeholder="Season" v-model="searchSeason" @input="allItemChecked" >
+                                            <input id="seasonSearch" type="text" class="text form-control" placeholder="Season" v-model="searchSeason" @input="allItemChecked" autocomplete="off">
                                             <label for="seasonSearch" >Season: </label>
                                         </div>
                                         </td>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="searchItem" type="text" class="text form-control" placeholder="Item" v-model="searchItem" @input="allItemChecked" >
+                                            <input id="searchItem" type="text" class="text form-control" placeholder="Item" v-model="searchItem" @input="allItemChecked" autocomplete="off">
                                             <label for="searchItem" >Item: </label>
                                         </div>
                                         </td>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="searchArticle" type="text" class="text form-control" placeholder="Article" v-model="searchArticle" @input="allItemChecked" >
+                                            <input id="searchArticle" type="text" class="text form-control" placeholder="Article" v-model="searchArticle" @input="allItemChecked" autocomplete="off">
                                             <label for="searchArticle" >Article: </label>
                                         </div>
                                         </td>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="searchSalesContract" type="text" class="text form-control" placeholder="Sales Contract" v-model="searchSalesContract" @input="allItemChecked" >
+                                            <input id="searchSalesContract" type="text" class="text form-control" placeholder="Sales Contract" v-model="searchSalesContract" @input="allItemChecked" autocomplete="off">
                                             <label for="searchSalesContract" >Sales Contract: </label>
                                         </div>
                                         </td>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="searchOrderType" type="text" class="text form-control" placeholder="Order Type" v-model="searchOrderType" @input="allItemChecked" >
+                                            <input id="searchOrderType" type="text" class="text form-control" placeholder="Order Type" v-model="searchOrderType" @input="allItemChecked" autocomplete="off">
                                             <label for="searchOrderType" >Order Type: </label>
                                         </div>
                                         </td>
@@ -175,7 +168,7 @@
                                                 <th style= " width:2% !important">
                                                     <div class="custom-control custom-checkbox custom-control-inline move-checkbox" >
                                                         <input type="checkbox" class="custom-control-input" :id="'itemAll'" v-model="fields.all_checked" @input="allChecked()">
-                                                        <label class="custom-control-label" :for="'itemAll'" ></label>
+                                                        <label class="custom-control-label control-labelbox" :for="'itemAll'" ></label>
                                                     </div>
                                                </th>
                                                 <th class="vertical-align" style= " width:6% !important">Order No </th>
@@ -183,18 +176,19 @@
                                                 <th class="vertical-align" style= " width:6% !important">Style</th>
                                                 <th class="vertical-align" style= " width:6% !important">Season </th>
                                                 <th class="vertical-align" style= " width:6% !important">Item </th>
-                                                <th class="vertical-align" style= " width:6% !important">Item Description </th>
+                                                <!-- <th class="vertical-align" style= " width:6% !important">Item Description </th> -->
                                                 <th class="vertical-align" style= " width:6% !important">Supplier</th>
                                                 <th class="vertical-align" style= " width:6% !important">Article</th>
                                                 <!-- <th class="vertical-align">Color</th> -->
                                                 <th class="vertical-align" style= " width:6% !important">Depends On</th>
                                                 <th class="vertical-align" style= " width:6% !important">Unit Consumption</th>
                                                 <th class="vertical-align" style= " width:6% !important">UOM</th>
+                                                <th class="vertical-align" style= " width:6% !important">Garment Qty</th>
+                                                <th class="vertical-align" style= " width:6% !important">Required Qty</th>
                                                 <th class="vertical-align" style= " width:6% !important">Order Type</th>
                                                 <th class="vertical-align" style= " width:6% !important">Sales Contract</th>
                                                 <!-- <th class="vertical-align">Currency</th> -->
                                                 <th class="vertical-align" style= " width:6% !important">Unit Price</th>
-                                                <th class="vertical-align" style= " width:6% !important">Required Qty</th>
 
                                             </tr>
                                         </thead>
@@ -204,18 +198,18 @@
                                                 <td class="text-center">
                                                     <template v-if="item.item_name === 'Thread' || item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'">
                                                         <div v-if="item.item_name === 'Thread'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input :disabled="parseInt(item.depends_on) === 0" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
-                                                            <label class="custom-control-label" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
+                                                            <input :disabled="parseInt(item.depends_on) === 0" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked" @change="itemOnChange(item, $event)">
+                                                            <label class="custom-control-label control-labelbox" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
                                                         </div>
                                                         <div v-if="item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input :disabled="parseInt(item.depends_on) !== 3" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
-                                                            <label class="custom-control-label" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
+                                                            <input :disabled="parseInt(item.depends_on) !== 3" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked" @change="itemOnChange(item, $event)">
+                                                            <label class="custom-control-label control-labelbox" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
                                                         </div>
                                                     </template>
                                                     <template v-else>
                                                         <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
-                                                            <label class="custom-control-label" :for="'item-'+item.id"></label>
+                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked" @change="itemOnChange(item, $event)">
+                                                            <label class="custom-control-label control-labelbox" :for="'item-'+item.id"></label>
                                                         </div>
                                                     </template>
 
@@ -225,11 +219,11 @@
                                                 <td> {{ item.stl_no }} </td>
                                                 <td> {{ item.season_name }} </td>
                                                 <td> {{ item.item_name }}</td>
-                                                <td>
+                                                <!-- <td>
                                                     {{ item .item_description }}
                                                     <br>
                                                     {{ item.composition }}, {{ item.construction }}
-                                                </td>
+                                                </td> -->
                                                 <td> {{ item.supplier_name }} </td>
                                                 <td> {{ item.article_name }}</td>
                                                 <td class="text-center">
@@ -239,19 +233,16 @@
                                                      <span v-if="parseInt(item.depends_on) === 3">Color & Size</span>
                                                     <span v-if="parseInt(item.depends_on) === 4">Country</span>
                                                     <span v-if="parseInt(item.depends_on) === 5">PO</span>
+                                                    <span v-if="parseInt(item.depends_on) === 6">Waist</span>
                                                 </td>
                                                 <!-- <td> {{ item.color_name }}</td> -->
                                                 <td> {{ item.unit_consumption }}</td>
                                                 <td> {{ item.uom }}</td>
-                                                <!-- <td>
-                                                    {{ item.tex_count }} - <br>
-                                                    {{ item.size }}
-                                                </td> -->
-                                                <!-- <td> {{ item.currency }}</td> -->
+                                                <td> {{ item.garments_qty }} </td>
+                                                <td> {{ item.precost_req_qty }}</td>
                                                 <td> {{ item.order_type_data}}</td>
                                                 <td> {{ item.lc_contract_no}}</td>
                                                 <td> {{ item.precost_unit_price }}</td>
-                                                <td> {{ item.precost_req_qty }}</td>
 
                                             </tr>
                                             <tr v-if="orderList.length === 0" >
@@ -267,7 +258,14 @@
                     </div>
                 </div>
                 <div class="modal-footer">
+                    <div style="display: flex; justify-content: center;">
+                        <div class="info-box1 has-float-text">
+                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Garments Qty"  class="number fwb">{{ check_garment_qty }}</a>
+                            <p><b>Garments Qty</b></p>
+                        </div>
+                    </div>
                   <div class="inner_buttons">
+                    
                     <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="selectedOk">
                      <i class="las la-check"></i> Done
                     </button>
@@ -662,6 +660,7 @@
                     total_booking_qty: 0,
                     total_booking_value: 0,
                 },
+                check_garment_qty:0,
                 getdata:[],
                 getThreadBrand: ['Astra', 'Dual Duty', 'Epic', 'PPC'],
                 getBookingCategory: ['Greige', 'Assort'],
@@ -889,19 +888,20 @@
                 })
             },
             allChecked() {
+                this.check_garment_qty = 0;
                 if ( document.getElementById('itemAll').checked==true) {
 
                     for (let i = 0; i < Object.values(this.orderList).length; i++)
                     {
-                      if(document.getElementById('item-'+this.orderList[i].id).disabled== false && document.getElementById('item-'+this.orderList[i].id).checked == false)
-                      {
-                         document.getElementById('item-'+this.orderList[i].id).checked = true;
-                         this.selectedItems.push(this.orderList[i]);
-                      }
+                        this.check_garment_qty += parseInt(this.orderList[i].garments_qty);
+                        if(document.getElementById('item-'+this.orderList[i].id).disabled== false && document.getElementById('item-'+this.orderList[i].id).checked == false)
+                        {
+                            document.getElementById('item-'+this.orderList[i].id).checked = true;
+                            this.selectedItems.push(this.orderList[i]);
+                        }
                     }
                 }
                 if (document.getElementById('itemAll').checked==false) {
-
                     for (let i = 0; i < Object.values(this.orderList).length; i++)
                     {
                       if(document.getElementById('item-'+this.orderList[i].id).disabled== false)
@@ -918,7 +918,7 @@
 
                         }
                     }
-
+                    this.check_garment_qty = 0;
                    // this.selectedItems=[];
                 }
             },
@@ -999,7 +999,7 @@
             allCheckedReset()
             {
 
-
+                this.check_garment_qty = 0;
               // console.log(this.chooseItem);
                 Object.values(this.chooseItem).forEach(function callback(value, index) {
                     let x = 'item-'+value.id;
@@ -1233,19 +1233,19 @@
             },
             allItemChecked()
             {
+                let self = this;
                 let checkAll = false;
                 Object.values(this.orderList).forEach(function callback(value, index) {
                     let x = 'item-'+value.id;
                     // console.log(x,document.getElementById(x));
-
+                    
                     if(document.getElementById(x) != null)
                     {
-                    if(document.getElementById(x).checked == false && document.getElementById(x).disabled == false)
-                    {
-                      checkAll = true;
+                        if(document.getElementById(x).checked == false && document.getElementById(x).disabled == false)
+                        {
+                            checkAll = true;
+                        }
                     }
-                    }
-                    // console.log(x);
                 });
 
                 if(checkAll)
@@ -1261,7 +1261,19 @@
                 {
                     document.getElementById('itemAll').checked = false;
                 }
-             },
+                
+                /*Object.values(self.selectedItems).forEach((item) => {
+                    this.check_garment_qty += parseInt(item.garments_qty);
+                });*/
+            },
+            itemOnChange(item, event){
+                let qty = item.garments_qty;
+                if(event.target.checked){
+                    this.check_garment_qty += parseInt(qty);
+                }else{
+                    this.check_garment_qty -= parseInt(qty);
+                }
+            },
             changeBookingCategory(){
                 if(this.fields.booking_category === 'Assort'){
                     this.bookingPoFlag = true;
@@ -1276,6 +1288,9 @@
     }
 </script>
 <style scoped>
+    .has-float-text p {
+        top: 10px;
+    }
     .form-control { line-height: 20px;}
     .fixed_making{
         height: calc(45vh);
@@ -1337,5 +1352,8 @@
     }
     .disable-color::after{
         background-color: #c8c8c8;
+    }
+    .control-labelbox{
+        min-width: 10px !important;
     }
 </style>

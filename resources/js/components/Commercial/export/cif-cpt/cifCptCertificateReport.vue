@@ -33,11 +33,11 @@
                                                 <br />
 
                                                 <p>
-                                                    <b>{{currentDate()}}</b>
+                                                    <b style="text-transform: uppercase;">{{currentDate()}}</b>
                                                 </p>
                                                 <br />
-                                                <p><b>{{item[0]?item[0].lc_issue_bank:''}}</b></p>
-                                                <p><b>{{item[0]?item[0].buyer_bank_branch_address:''}}</b></p>
+                                                <p><b style="text-transform: uppercase;">{{item[0]?item[0].negotiating_bank:''}}</b></p>
+                                                <p><b style="text-transform: uppercase;">{{item[0]?item[0].lc_bank_branch_address:''}}</b></p>
 
                                                 <br />
                                                 <br />
@@ -45,7 +45,7 @@
                                                     <tbody>
                                                         <tr>
                                                             <td width="50px;padding:0;vertical-align: top;"><b>Subject: </b></td>
-                                                            <td style="vertical-align: top; text-decoration: underline;"><b>Issue the CIF/CPT Certificate</b></td>
+                                                            <td style="vertical-align: top; text-decoration: underline;"><b> Issue the CIF/CPT Certificate</b></td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
@@ -70,15 +70,14 @@
                                                 <br />
                                                 <br />
                                                 <br />
-                                               
+
                                                 <p>Kindly acknowledge receipt</p>
                                                 <p>Thanking you,</p>
                                                 <br />
                                                 <br />
-                                               
+
                                                 <p>Yours truly,</p>
-                                                <br />
-                                                <p><b> For {{ item[0]?item[0].hr_unit_name:'' }}</b></p>
+                                                <p style="margin-top: 5px;"><b> For {{ item[0]?item[0].hr_unit_name:'' }}</b></p>
                                                 <br />
                                                 <br />
                                                 <br />

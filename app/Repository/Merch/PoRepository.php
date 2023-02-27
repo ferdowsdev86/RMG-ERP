@@ -472,7 +472,7 @@ class PoRepository implements PoInterface
             return 'success';
         } catch (\Exception $e) {
             $poNo = $po->po_no??'';
-            DB::table('error')->insert(['msg'=> 'Oracle auto po Create/Update issue '.$poNo.' '.$e->getMessage()]);
+            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle auto po Create/Update issue '.$poNo.' '.$e->getMessage()]);
             return 'error';
         }
     }

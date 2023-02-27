@@ -9,8 +9,7 @@
                         <i class="las la-chevron-left"></i>
                     </a>
                     <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
-                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal"
-                        aria-label="Close">
+                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -107,9 +106,8 @@
                                                         আনু দ্রব্যাদি
                                                     </span>
                                                     )এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য
-                                                    {{ item.value }} মার্কিন ডলার
-                                                    <span
-                                                        v-if="item.item_type == 'fab' || item.item_type == 'fab_and_acc'">
+                                                    {{ item.value }} {{ item.currency_bangla_name }}
+                                                    <span v-if="item.item_type == 'fab' || item.item_type == 'fab_and_acc'">
                                                         এবং মোট কাপড়ের পরিমান {{ item.quantity }} {{
                                                             item.quantity_uom
                                                         }}

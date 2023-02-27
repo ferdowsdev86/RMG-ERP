@@ -1598,11 +1598,10 @@ export default {
                         { sl: 4, name: "file_no" },
                         { sl: 5, name: "supplier_name" },
                         { sl: 6, name: "item" },
-                        { sl: 7, name: "item" },
-                        { sl: 8, name: "lc_value" },
-                        { sl: 9, name: "fabric_qty" },
-                        { sl: 10, name: "consignment_value" },
-                        { sl: 11, name: "acceptance_value" },
+                        { sl: 7, name: "lc_value" },
+                        { sl: 8, name: "fabric_qty" },
+                        { sl: 9, name: "consignment_value" },
+                        { sl: 10, name: "acceptance_value" },
                     ];
                 this.fields.columns = this.availableColumn;
             }

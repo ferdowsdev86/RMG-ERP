@@ -434,16 +434,16 @@ class UDController extends Controller
             'mpi.order_id','mpi.mr_cat_item_mcat_id','mpi.consumption','mpi.garments_qty',
             DB::raw("REPLACE(FORMAT(mpi.pi_value, 2), ',', '') AS imp_value"),
             'um.measurement_short_name as uom_name','pi.pi_no','i.item_name',DB::raw("CASE WHEN mpi.mr_cat_item_mcat_id = '1' THEN 'Fabric'
-             ELSE 'Accessories' END AS category"),DB::raw('true as checked'))
+             ELSE 'Accessories' END AS category"),DB::raw('false as checked'))
              ->orderBy('cpi.btb_master_id','asc')
             ->get();
 
             $pi_data = collect($pi_data)->map(function($q) use ($sales_contact_info){
                 $q->sales_contract_id = isset($sales_contact_info[$q->order_id]) ? $sales_contact_info[$q->order_id]->cm_sales_contract_id : "";
-                if(!empty($q->sales_contract_id)){
-                    return $q;
-                }
-                return null;
+                // if(!empty($q->sales_contract_id)){
+                //     return $q;
+                // }
+                return $q;
             })->filter()->values();
 
             if($request->has('amend_id'))
@@ -459,7 +459,7 @@ class UDController extends Controller
                     ->select('uap.*','btb.lc_number','sup.sup_name',
                     'um.measurement_short_name as uom_name','pi.pi_no','i.item_name',
                     DB::raw("CASE WHEN uap.mr_cat_item_mcat_id = '1' THEN 'Fabric'
-                    ELSE 'Accessories' END AS category"))
+                    ELSE 'Accessories' END AS category"),DB::raw('true as checked'))
                     ->where('uap.ud_amend_id',$request->amend_id)
                     ->get();
                     $pi_data = $pi_data->merge($ud_amend_pi)->sortBy('btb_master_id');
@@ -600,7 +600,7 @@ class UDController extends Controller
                     DB::raw("(SELECT measurement_short_name FROM uom WHERE measurement_name = h.uom) AS uom_name"),DB::raw("(SELECT id FROM uom WHERE measurement_name = h.uom) AS uom_id"),
                     'a.booking_consumption as consumption',DB::raw("(REPLACE(FORMAT(SUM(a.import_qty * a.booking_unit_price), 2), ',', '')) AS imp_value"),
                     DB::raw("CASE WHEN a.mr_cat_item_mcat_id = '1' THEN 'Fabric'
-             ELSE 'Accessories' END AS category"),DB::raw('true as checked')
+             ELSE 'Accessories' END AS category"),DB::raw('false as checked')
                 )
                 ->where([['a.import_foc_id', $foc_id],['a.ud_status','0']])
                 ->get();
@@ -614,7 +614,7 @@ class UDController extends Controller
                     ->leftJoin('mr_cat_item as e', 'a.mr_cat_item_id', 'e.id')
                     ->leftJoin('uom AS um', 'a.uom_id', 'um.id')
                     ->select('a.*','b.invoice_no','e.item_name','um.measurement_short_name as uom_name',
-                    DB::raw("CASE WHEN a.mr_cat_item_mcat_id = '1' THEN 'Fabric' ELSE 'Accessories' END AS category"))
+                    DB::raw("CASE WHEN a.mr_cat_item_mcat_id = '1' THEN 'Fabric' ELSE 'Accessories' END AS category"),DB::raw('true as checked'))
                     ->where('a.ud_amend_id',$request->amend_id)
                     ->get();
                     $foc_child_info = collect($foc_child_info)->merge($ud_amend_foc);

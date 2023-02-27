@@ -44,6 +44,7 @@ Vue.component('export-entry', require('./../components/Commercial/export/export-
 Vue.component('export-document-info', require('./../components/Commercial/export/export-document/Index.vue').default);
 Vue.component('export-bank-submission', require('./../components/Commercial/export/export-bank-submission/bank-submission.vue').default);
 Vue.component('vessel-setup', require('./../components/Commercial/Setup/Vessel.vue').default);
+Vue.component('export-forwarder-setup', require('./../components/Commercial/Setup/ExportForwarder.vue').default);
 Vue.component('shipping-company', require('./../components/Commercial/Setup/ShippingCompany.vue').default);
 Vue.component('shipping-list', require('./../components/Commercial/export/shipping/Index.vue').default);
 Vue.component('packing-list', require('./../components/Commercial/export/packing/list.vue').default);
@@ -73,4 +74,6 @@ Vue.component('consignment-action', require('./../components/Commercial/import/c
 //Cif_Cpt
 Vue.component('cif-cpt', require('./../components/Commercial/export/cif-cpt/index.vue').default);
 Vue.component('cf-certificate', require('./../components/Commercial/export/cf-certificate/index.vue').default);
+//Export Shipping Document
+Vue.component('export-shipping-document', require('./../components/Commercial/export/export-shipping-document/index.vue').default);
 

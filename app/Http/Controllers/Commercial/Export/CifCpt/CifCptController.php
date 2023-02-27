@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Commercial\Export\CifCpt;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use DB;
 use App\Models\Commercial\Export\CifCptMaster;
 use App\Models\Commercial\ExportMaster;
+use DB;
 
 class CifCptController extends Controller
 {

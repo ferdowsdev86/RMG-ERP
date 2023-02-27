@@ -383,7 +383,7 @@
                                 <div class='col-sm-2 pr-0'>
                                     <div class="form-group has-float-label has-required mb-0">
                                         <input type="number" step="any" class="form-control" id="total-qty" placeholder="Total Qty" v-model="cal_summary.qty" required readonly>
-                                        <label for="total-qty"> Total Qty</label>
+                                        <label for="total-qty"> Total Booking Qty</label>
                                     </div>
                                 </div>
                                 <div class='col-sm-2 pr-0'>

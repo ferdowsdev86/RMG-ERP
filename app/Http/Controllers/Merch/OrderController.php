@@ -2151,7 +2151,7 @@ class OrderController extends Controller
                             ->table('mbm_order')->insert($order);
                     }
                 } else {
-                    DB::table('error')->insert(['msg' => 'Oracle order Create/Update issue ' . $orderId . ' ' . $e->getMessage()]);
+                    DB::table('error_ora_syn')->insert(['msg' => 'Oracle order Create/Update issue ' . $orderId . ' ' . $e->getMessage()]);
                 }
             } else {
             }
@@ -2278,7 +2278,7 @@ class OrderController extends Controller
             return "success";
         } catch (\Exception $e) {
             dd($e->getMessage());
-            DB::table('error')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
+            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
             return 'error';
         }
     }

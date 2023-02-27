@@ -9,8 +9,7 @@
                         <i class="las la-chevron-left"></i>
                     </a>
                     <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
-                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal"
-                        aria-label="Close">
+                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -23,8 +22,8 @@
                                         <div class="row">
                                             <div class="col">
                                                 <div style="
-                                                        text-align: right !important;
-                                                    ">
+                                                                text-align: right !important;
+                                                            ">
                                                     <img class="" :src="image_src" alt="Image Not Found"
                                                         style="max-height: 70px" />
                                                 </div>
@@ -122,7 +121,7 @@
                                                     এলসি ব্যতিরেকে আমদানি করেছে যাহার সর্বমোট মূল্য {{
                                                         item.value
                                                     }}
-                                                    মার্কিন ডলার <span
+                                                    {{ item.currency_bangla_name }} <span
                                                         v-if="item.item_type == 'fab' || item.item_type == 'fab_and_acc'">
                                                         এবং মোট কাপড়ের পরিমান {{ item.quantity }} {{
                                                             item.quantity_uom

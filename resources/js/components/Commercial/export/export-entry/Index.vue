@@ -2438,6 +2438,7 @@ export default {
             this.checkedParty = "";
             this.po_size_group={};
             this.po_index="";
+            this.po_id = "";
             this.fields = {
                 id: "",
                 file_id: "",

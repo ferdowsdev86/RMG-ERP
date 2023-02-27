@@ -29,7 +29,7 @@ class CifCptController extends Controller
         )
         ->get();
 
-        $collection = $collection->map(function ($item, $key) { 
+        $collection = $collection->map(function ($item, $key) {
 
         $invoiceArray = DB::table('mbmcomm.export_master')
         ->where('cif_cpt_master_id', $item->id)
@@ -37,7 +37,7 @@ class CifCptController extends Controller
         ->unique()
         ->filter()
         ->all();
-        
+
         $item->invoice = implode(",", $invoiceArray);
         return $item;
         });
@@ -49,8 +49,8 @@ class CifCptController extends Controller
             ->orderBy('file_no', 'asc')
             ->get();
 
-         $data['cif_cpt'] = $collection;   
-     
+         $data['cif_cpt'] = $collection;
+
     return view('commercial.export.cif_cpt.index', compact('data'));
     }
 
@@ -83,11 +83,11 @@ class CifCptController extends Controller
                 'created_at'=>date('Y-m-d H:i:s'),
              ]);
 
-        foreach($request->all() as $x => $val) 
+        foreach($request->all() as $x => $val)
         {
             $exportMaster = ExportMaster::find($val['id']);
             $exportMaster->cif_cpt_master_id = $cifCptMaster->id;
-            $exportMaster->save(); 
+            $exportMaster->save();
         }
 
         $collection = DB::table('mbmcomm.cif_cpt_master as e')
@@ -158,7 +158,7 @@ class CifCptController extends Controller
         $input = $request->all();
         $data['status'] = false;
 
-       
+
         DB::beginTransaction();
         try {
 
@@ -180,18 +180,18 @@ class CifCptController extends Controller
 
             $selectDiffArray = array_diff($exportMasterArray,$selectInvoiceArray);
 
-          foreach($request->select_invoice_data as $x => $val) 
+          foreach($request->select_invoice_data as $x => $val)
           {
             $exportMaster = ExportMaster::find($val['id']);
             $exportMaster->cif_cpt_master_id = $request->id;
-            $exportMaster->save(); 
+            $exportMaster->save();
           }
 
-          foreach($selectDiffArray as $x => $val) 
+          foreach($selectDiffArray as $x => $val)
           {
            $exportMaster = ExportMaster::find($val);
            $exportMaster->cif_cpt_master_id = null;
-           $exportMaster->save(); 
+           $exportMaster->save();
          }
 
         $collection = DB::table('mbmcomm.cif_cpt_master as e')
@@ -214,7 +214,7 @@ class CifCptController extends Controller
         ->all();
 
         $collection->invoice = implode(",", $invoiceArray);
-      
+
         $data['status'] = true;
         $data['message'] = 'Data Updated Successfully';
         $data["value"] = $collection;
@@ -240,12 +240,12 @@ class CifCptController extends Controller
     public function getData(Request $request)
     {
         //
-     
+
         try {
             $file = $request->file;
             $type = $request->type;
             $cifCptMasterId = [$request->masterId,null];
-         
+
             $totalData = DB::table('mbmcomm.export_master as a')
             ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
             ->join('cm_file as fi', 'b.file_no_id', '=', 'fi.id')
@@ -308,7 +308,7 @@ class CifCptController extends Controller
                 'j.port_name',
                 'it.name as incoterm',
                 'btb_bnk.bank_name as lc_issue_bank',
-                'btb_bnk.id as bank_id',
+                'lean_bnk.id as bank_id',
                 'lean_bnk.bank_name as negotiating_bank',
                 'np.name as np_name',
                 'np.contact_no as np_contact_no',
@@ -329,14 +329,14 @@ class CifCptController extends Controller
             })
             ->get();
 
-           
+
 
             // ->when($type=='add', function($q) use ($brand){
             //     $q->whereNull('a.cif_cpt_master_id');
             // })
 
-           
-         
+
+
             $data['value'] = $totalData;
             $data['type'] = 'success';
             return $data;
@@ -350,10 +350,10 @@ class CifCptController extends Controller
     public function viewData(Request $request)
     {
         //
-    
+
         try {
             $cifCptMasterId = $request->cifCptMasterId;
-         
+
             $totalData = DB::table('mbmcomm.export_master as a')
             ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
             ->join('cm_file as fi', 'b.file_no_id', '=', 'fi.id')
@@ -432,8 +432,8 @@ class CifCptController extends Controller
             )
             ->where('a.cif_cpt_master_id', $cifCptMasterId)
             ->get();
-           
-           
+
+
             $data['value'] = $totalData;
             $data['type'] = 'success';
             return $data;
@@ -457,7 +457,7 @@ class CifCptController extends Controller
         )
         ->get();
 
-        $collection = $collection->map(function ($item, $key) { 
+        $collection = $collection->map(function ($item, $key) {
 
         $invoiceArray = DB::table('mbmcomm.export_master')
         ->where('cif_cpt_master_id', $item->id)
@@ -465,7 +465,7 @@ class CifCptController extends Controller
         ->unique()
         ->filter()
         ->all();
-        
+
         $item->invoice = implode(",", $invoiceArray);
         return $item;
         });
@@ -477,8 +477,8 @@ class CifCptController extends Controller
             ->orderBy('file_no', 'asc')
             ->get();
 
-         $data['cif_cpt'] = $collection;   
-     
+         $data['cif_cpt'] = $collection;
+
     return view('commercial.export.cf_certificate.index', compact('data'));
     }
 
@@ -487,7 +487,7 @@ class CifCptController extends Controller
 
         try {
             $cifCptMasterId = $request->cifCptMasterId;
-         
+
             $totalData = DB::table('mbmcomm.export_master as a')
             ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
             ->join('cm_file as fi', 'b.file_no_id', '=', 'fi.id')
@@ -542,7 +542,7 @@ class CifCptController extends Controller
                 'c.hr_unit_logo',
                 'c.hr_unit_telephone',
                 'e.ship_company_name',
-                'g.b_name',
+                'g.b_name','g.b_shortname',
                 'b.mr_buyer_b_id',
                 'h.cnt_name',
                 'f.road',
@@ -569,11 +569,11 @@ class CifCptController extends Controller
 
             $exportMaster = CifCptMaster::find($cifCptMasterId);
             $exportMaster->status= 1;
-            $exportMaster->save(); 
+            $exportMaster->save();
 
 
-           
-           
+
+
             $data['value'] = $totalData;
             $data['type'] = 'success';
             return $data;
@@ -583,5 +583,5 @@ class CifCptController extends Controller
             return $e;
         }
     }
-    
+
 }

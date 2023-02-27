@@ -14,8 +14,9 @@ class TestController extends Controller
     {
         // return $this->poSizeIssue();
         // return $this->orderPoQtyCheck();
-        // $this->update_bom_id_booking();
-        // $data = $this->garment_qty_update();
+        // $this->check_res_id_and_update();
+        // $this->check_mismatched_res_id_with_order();
+        // $data = $this->check_res_id_and_update();
         //  $this->garment_qty_update();
         // dd($data);
         // return view("merch.test", compact("data"));
@@ -66,9 +67,7 @@ class TestController extends Controller
     public function check_res_id_and_update(){
 
         $miss_match_order_id = DB::table('mr_order_entry')
-        ->where('mr_buyer_b_id',68)
-        ->where('order_month',1)
-        ->where('order_year',2023)
+        // ->where('mr_buyer_b_id',51)
         ->pluck('order_id');
 
         
@@ -77,42 +76,68 @@ class TestController extends Controller
         ->leftJoin('mr_capacity_reservation as r','a.res_id','r.id')
         ->whereIn('order_id', $miss_match_order_id)
         ->select('a.order_id','a.unit_id','a.order_code','a.order_qty','a.res_id','a.order_month',
-        'a.order_year', 'r.res_month', 'r.res_year','a.mr_buyer_b_id','s.prd_type_id',
+        'a.order_year', 'r.res_month', 'r.res_year','a.mr_buyer_b_id','s.prd_type_id','r.prd_type_id as res_prd_id',
         DB::raw("CONCAT_WS('-', res_year, res_month) AS resMonthYear"))
         ->get();
-        
+        // dd($orders);
         $d = [];
         foreach($orders as $o){
             if(strlen($o->order_month) == 1){
               $o->order_month = '0'.$o->order_month; 
             }
             $orderMonthYear = $o->order_year.'-'.$o->order_month;
-            if($o->resMonthYear != $orderMonthYear){
+            // if($o->resMonthYear != $orderMonthYear || $o->prd_type_id != $o->res_prd_id){
+            //     $d[] = $o;
+            // }
+            if($o->prd_type_id != $o->res_prd_id){
                 $d[] = $o;
             }
         }
         // dd($d);
-        for($i = 0;$i<sizeof($d);$i++){
-            $reservation = Reservation::where([
-                'hr_unit_id' => $d[$i]->unit_id,
-                'b_id' => $d[$i]->mr_buyer_b_id,
-                'res_month' => $d[$i]->order_month,
+        // for($i = 0;$i<sizeof($d);$i++){
+        //     $reservation = Reservation::where([
+        //         'hr_unit_id' => $d[$i]->unit_id,
+        //         'b_id' => $d[$i]->mr_buyer_b_id,
+        //         'res_month' => $d[$i]->order_month,
                
-                'res_year' => $d[$i]->order_year,
-                'prd_type_id' => $d[$i]->prd_type_id,
-            ])->first();
+        //         'res_year' => $d[$i]->order_year,
+        //         'prd_type_id' => $d[$i]->prd_type_id,
+        //     ])->first();
             
-            if($reservation != null){
+        //     if($reservation != null){
                 
-                DB::table('mr_order_entry')
-              ->where('order_id', $d[$i]->order_id)
-              ->update(['res_id' => $reservation->id]);
-            }
+        //         DB::table('mr_order_entry')
+        //       ->where('order_id', $d[$i]->order_id)
+        //       ->update(['res_id' => $reservation->id]);
+        //     }
             
             
-        }
+        // }
         return $d;   
     }
+
+    // public function check_mismatched_res_id_with_order(){
+
+    //     $order_info = DB::table('mr_order_entry as mo')
+    //     ->select('mo.*','ms.prd_type_id')
+    //     ->leftJoin('mr_style as ms','ms.stl_id','mo.mr_style_stl_id')
+    //     ->where('mo.mr_buyer_b_id',68)
+    //     ->get();
+
+    //     $res_info = DB::table('mr_capacity_reservation')
+    //     ->where('b_id',68)
+    //     ->get();
+
+
+    //     $order_info = collect($order_info)->map(function($q) use($res_info){
+            
+    //         return $q;
+    //     });
+
+        
+    //     return $d;   
+    // }
+    
     public function check_res_id_for_order(){
 
         $activity_data = DB::table('activity_log')

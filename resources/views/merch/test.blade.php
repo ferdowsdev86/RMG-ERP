@@ -44,21 +44,22 @@
         <div class="panel panel-success">
             <div class="panel-body pb-2">
             	<div class="row">
-		            <table class="table">
+		            <table class="table table-bordered">
                         <thead>
                           <tr>
-                            <th scope="col">Serial</th>
-                            <th scope="col">Unir ID</th>
-                            <th scope="col">Order ID</th>
-                            <th scope="col">Order Code</th>
-                            <th scope="col">Order Qty</th>
-                            <th scope="col">Res ID</th>
-                            <th scope="col">Order Month</th>
-                            <th scope="col">order Year</th>
-                            <th scope="col">res Month</th>
-                            <th scope="col">res Year</th>
-                            <th scope="col">buyer id</th>
-                            <th scope="col">prod id<th>
+                            <th>Serial</th>
+                            <th>Unit ID</th>
+                            <th>Order ID</th>
+                            <th>Order Code</th>
+                            <th>Order Qty</th>
+                            <th>Res ID</th>
+                            <th>Order Month</th>
+                            <th>order Year</th>
+                            <th>res Month</th>
+                            <th>res Year</th>
+                            <th>buyer id</th>
+                            <th>prod id</th>
+                            <th>res prod id</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -76,6 +77,7 @@
                             <td>{{$item->res_year}}</td>
                             <td>{{$item->mr_buyer_b_id}}</td>
                             <td>{{$item->prd_type_id}}</td>
+                            <td>{{$item->res_prd_id}}</td>
                           </tr>
                           @endforeach
                           

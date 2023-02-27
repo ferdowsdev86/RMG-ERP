@@ -436,7 +436,7 @@ class POController extends Controller
      */
     public function store(Request $request)
     {
-      //  dd($request->all() , $request->file("attached_file"));
+       // dd($request->all());
         $input = $request->all();
         $data["type"] = "error";
         $data["value"] = [];
@@ -449,7 +449,21 @@ class POController extends Controller
                 $data["message"] = "PO Already Exists";
                 return $data;
             }
-            // dd($getPo);
+            // check order qty < po qty
+            $getOrd = DB::table('mr_order_entry')
+            ->select('order_id', 'mr_buyer_b_id', 'order_qty')
+            ->where('order_id', $input['order_id'])
+            ->first();
+            $getOrdPo = DB::table('mr_purchase_order')
+            ->where('mr_order_entry_order_id', $input['order_id'])
+            ->sum('po_qty')??0;
+            $poSum = (int)$getOrdPo + (int)$input['po_qty'];
+
+            if((int)$poSum > (int)$getOrd->order_qty){
+                $result['message'] = "Total PO Qty Can't be exists Order Qty! Order Qty - $getOrd->order_qty, Total PO Qty - $poSum";
+                DB::rollback();
+                return $result;
+            }
             // Order BOM other costing
             $orderOtherCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting(
                 $input["order_id"]

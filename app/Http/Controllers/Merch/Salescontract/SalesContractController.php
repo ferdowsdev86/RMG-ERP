@@ -2710,6 +2710,7 @@ class SalesContractController extends Controller
                 ->orderBy("order_exfactory_date", "ASC")
                 ->where("cm_sales_contract_id", $id)
                 ->where("cm_sales_contract_amend_id", $first_amend_id)
+                ->where("order_type",'!=', 2)
                 ->get();
 
             $po_list = array_column($sales_order_info->toArray(), "po_info");
@@ -2789,6 +2790,7 @@ class SalesContractController extends Controller
             ->orderBy("order_exfactory_date", "ASC")
             ->where("cm_sales_contract_id", $id)
             ->where("cm_sales_contract_amend_id", $last_amend_id)
+            ->where("order_type",'!=', 2)
             ->get();
 
             $amend_info = DB::table("cm_sales_contract_amend")
@@ -2878,6 +2880,7 @@ class SalesContractController extends Controller
             ->orderBy("order_exfactory_date", "ASC")
             ->where("cm_sales_contract_id", $id)
             ->where("cm_sales_contract_amend_id",$last_amend_id)
+            ->where("order_type",'!=', 2)
             ->get();
 
             $amend_info = DB::table("cm_sales_contract_amend")
@@ -2988,6 +2991,7 @@ class SalesContractController extends Controller
             ->orderBy("order_exfactory_date", "ASC")
             ->where("cm_sales_contract_id", $id)
             ->where("cm_sales_contract_amend_id",$last_amend_id)
+            ->where("order_type",'!=', 2)
             ->get();
 
             $amend_info = DB::table("cm_sales_contract_amend")
@@ -3129,10 +3133,11 @@ class SalesContractController extends Controller
                 ->orderBy("co.cm_sales_contract_amend_id", "ASC")
                 ->where("cm_sales_contract_id", $id)
                 ->where("cm_sales_contract_amend_id", $last_amend_id)
+                // ->where("co.order_type","<>",2)
                 ->whereNotNull("m.po_no")
                 ->groupBy("m.po_no")
                 ->get();
-
+                // dd($sales_order);
                $amend_info = DB::table("cm_sales_contract_amend")
                ->where("id",$last_amend_id)
                ->first();
@@ -3201,6 +3206,7 @@ class SalesContractController extends Controller
                 ->orderBy("order_exfactory_date", "ASC")
                 ->where("cm_sales_contract_id", $id)
                 ->where("cm_sales_contract_amend_id", $last_amend_id)
+                ->where("order_type",'!=', 2)
                 ->get();
         } else {
             $sales_order = DB::table("cm_sales_contract_order AS co")
@@ -3209,6 +3215,7 @@ class SalesContractController extends Controller
                 ->orderBy("order_exfactory_date", "ASC")
                 ->where("cm_sales_contract_id", $id)
                 ->where("cm_sales_contract_amend_id", $last_amend_id)
+                ->where("order_type",'!=', 2)
                 ->get();
         }
         

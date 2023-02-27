@@ -1554,20 +1554,22 @@ class OrderBookingController extends Controller
             $itemDetails = json_decode(json_encode($request->items), FALSE);
             $itemDetails = collect($itemDetails)->sortBy('category_name');
             $getItemNames = collect($itemDetails)->pluck('item_name')->unique()->toArray();
+            $getOrderIds = collect($itemDetails)->pluck('order_id')->unique();
             $purchaseOrder = DB::table('mr_purchase_order')
                 ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'po_delivery_country', 'remarks')
-                ->get()
-                ->groupBy('mr_order_entry_order_id', true);
-            collect($purchaseOrder)->map(function ($q) use ($countries) {
+                ->whereIn('mr_order_entry_order_id', $getOrderIds)
+                ->get();
+            $getPoIds = collect($purchaseOrder)->pluck('po_id')->unique();
+            $purchaseOrder = collect($purchaseOrder)->groupBy('mr_order_entry_order_id', true)->map(function ($q) use ($countries) {
                 collect($q)->map(function ($r) use ($countries) {
                     $r->po_delivery_country_name = $countries[$r->po_delivery_country]->cnt_name ?? null;
                     return $r;
                 });
                 return $q;
             });
-
             $poSizes = DB::table('mr_po_size_qty')
                 ->select('id', 'po_id', 'mr_product_size_id', 'qty')
+                ->whereIn('po_id', $getPoIds)
                 ->get();
 
             $size_measurements = DB::table('mr_size_measurements')->orderByDesc('id')->get();
@@ -1695,6 +1697,9 @@ class OrderBookingController extends Controller
 
                     $b->orderDetails = collect($s)->map(function ($bd) use ($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount, $size_measurements, $b, $booking_supplier_id, $booking_buyer_id, $bookCategory, $styleColor, $byrItems, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades, $getBooking) {
 
+                        /*if($bd->order_type != 1){
+                            $bd->booked = $this->getItemBooked($bd);
+                        }*/
                         // $mr_costing_booking = MrBooking::where(['mr_order_bom_costing_booking_id' => $bd->id, 'booking_status' => 3]);
                         $mr_costing_booking = $getBooking[$bd->id]??collect([]);
                         if (in_array($bd->item_name, ['Thread', 'D-CORE'])) {
@@ -2167,7 +2172,7 @@ class OrderBookingController extends Controller
                                 }
                                 return $cs;
                             })->sortBy('size_name')->values();
-                            // dd($bd_data->orderPo);
+                            // dd($bd_data);
                             $bd_data->total_garments = collect($bd_data->orderPo)->sum('qty');
                             $totalBookingConsumption = collect($bd_data->orderPo)->sum('booking_consumption') ?? 0;
                             $bd_data->total_book_consum = $totalBookingConsumption > 0 ? number_format((float)($totalBookingConsumption / collect($bd_data->orderPo)->count()), 4, '.', '') : 0.0000;
@@ -2216,6 +2221,11 @@ class OrderBookingController extends Controller
             return $res;
         }
     }
+
+    /*public function getItemBooked($value)
+    {
+        $this->bookingPiRepository->($value->id);
+    }*/
 
     public function poSizeGroupWise($poSizeData, $bd, $size_measurements, $b, $booking_supplier_id, $byrItems, $cs = null)
     {

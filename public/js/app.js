@@ -49131,10 +49131,11 @@ __webpack_require__.r(__webpack_exports__);
 
       if (document.getElementById('itemAll').checked == true) {
         for (var i = 0; i < Object.values(this.orderList).length; i++) {
+          this.check_garment_qty += parseInt(this.orderList[i].garments_qty);
+
           if (document.getElementById('item-' + this.orderList[i].id).disabled == false && document.getElementById('item-' + this.orderList[i].id).checked == false) {
             document.getElementById('item-' + this.orderList[i].id).checked = true;
             this.selectedItems.push(this.orderList[i]);
-            this.check_garment_qty += parseInt(this.orderList[i].garments_qty);
           }
         }
       }
@@ -49457,7 +49458,6 @@ __webpack_require__.r(__webpack_exports__);
     },
     allItemChecked: function allItemChecked() {
       var self = this;
-      this.check_garment_qty = 0;
       var checkAll = false;
       Object.values(this.orderList).forEach(function callback(value, index) {
         var x = 'item-' + value.id; // console.log(x,document.getElementById(x));
@@ -49482,6 +49482,15 @@ __webpack_require__.r(__webpack_exports__);
           this.check_garment_qty += parseInt(item.garments_qty);
       });*/
 
+    },
+    itemOnChange: function itemOnChange(item, event) {
+      var qty = item.garments_qty;
+
+      if (event.target.checked) {
+        this.check_garment_qty += parseInt(qty);
+      } else {
+        this.check_garment_qty -= parseInt(qty);
+      }
     },
     changeBookingCategory: function changeBookingCategory() {
       if (this.fields.booking_category === 'Assort') {
@@ -210188,7 +210197,7 @@ var render = function render() {
     attrs: {
       "for": "total-qty"
     }
-  }, [_vm._v(" Total Qty")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(" Total Booking Qty")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-2 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required mb-0"
@@ -213830,7 +213839,7 @@ var render = function render() {
       },
       on: {
         input: _vm.allItemChecked,
-        change: function change($event) {
+        change: [function ($event) {
           var $$a = _vm.selectedItems,
               $$el = $event.target,
               $$c = $$el.checked ? true : false;
@@ -213847,7 +213856,9 @@ var render = function render() {
           } else {
             _vm.selectedItems = $$c;
           }
-        }
+        }, function ($event) {
+          return _vm.itemOnChange(item, $event);
+        }]
       }
     }), _vm._v(" "), _c("label", {
       staticClass: "custom-control-label control-labelbox",
@@ -213876,7 +213887,7 @@ var render = function render() {
       },
       on: {
         input: _vm.allItemChecked,
-        change: function change($event) {
+        change: [function ($event) {
           var $$a = _vm.selectedItems,
               $$el = $event.target,
               $$c = $$el.checked ? true : false;
@@ -213893,7 +213904,9 @@ var render = function render() {
           } else {
             _vm.selectedItems = $$c;
           }
-        }
+        }, function ($event) {
+          return _vm.itemOnChange(item, $event);
+        }]
       }
     }), _vm._v(" "), _c("label", {
       staticClass: "custom-control-label control-labelbox",
@@ -213921,7 +213934,7 @@ var render = function render() {
       },
       on: {
         input: _vm.allItemChecked,
-        change: function change($event) {
+        change: [function ($event) {
           var $$a = _vm.selectedItems,
               $$el = $event.target,
               $$c = $$el.checked ? true : false;
@@ -213938,7 +213951,9 @@ var render = function render() {
           } else {
             _vm.selectedItems = $$c;
           }
-        }
+        }, function ($event) {
+          return _vm.itemOnChange(item, $event);
+        }]
       }
     }), _vm._v(" "), _c("label", {
       staticClass: "custom-control-label control-labelbox",
@@ -213950,7 +213965,22 @@ var render = function render() {
     }, [parseInt(item.depends_on) === 0 ? _c("span", [_vm._v("None")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 1 ? _c("span", [_vm._v("Color")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 2 ? _c("span", [_vm._v("Size")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 3 ? _c("span", [_vm._v("Color & Size")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 4 ? _c("span", [_vm._v("Country")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 5 ? _c("span", [_vm._v("PO")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 6 ? _c("span", [_vm._v("Waist")]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.unit_consumption))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.uom))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.garments_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.precost_req_qty))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.order_type_data))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.lc_contract_no))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.precost_unit_price))])]);
   }), _vm._v(" "), _vm.orderList.length === 0 ? _c("tr", [_vm._m(1)]) : _vm._e()], 2)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
-  }, [_vm._m(2), _vm._v(" "), _c("div", {
+  }, [_c("div", {
+    staticStyle: {
+      display: "flex",
+      "justify-content": "center"
+    }
+  }, [_c("div", {
+    staticClass: "info-box1 has-float-text"
+  }, [_c("a", {
+    staticClass: "number fwb",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Total Garments Qty"
+    }
+  }, [_vm._v(_vm._s(_vm.check_garment_qty))]), _vm._v(" "), _vm._m(2)])]), _vm._v(" "), _c("div", {
     staticClass: "inner_buttons"
   }, [_c("button", {
     staticClass: "btn btn-sm btn-outline-success confirm-disbursed",
@@ -214670,14 +214700,7 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("div", {
-    staticStyle: {
-      display: "flex",
-      "justify-content": "center"
-    }
-  }, [_c("div", {
-    staticClass: "info-box1 has-float-text"
-  })]);
+  return _c("p", [_c("b", [_vm._v("Garments Qty")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

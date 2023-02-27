@@ -2148,6 +2148,16 @@ export default {
                     class: "font12",
                 },
                 {
+                    text: "Invoice Qty",
+                    value: "total_invoice_qty",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    // class:"hidden-print"
+                    class: "font12",
+                },
+                {
                     text: "Invoice Value",
                     value: "total_invoice_value",
                     align: "right",

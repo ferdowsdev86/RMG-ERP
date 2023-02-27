@@ -34778,7 +34778,7 @@ __webpack_require__.r(__webpack_exports__);
         }).then(function (response) {
           _this7.foc_data = response.data.foc_child_info;
 
-          _this7.checkFocAll();
+          _this7.checkPrevFocAll();
 
           _this7.foc_search_loading = false;
           _this7.pi_select_dialog = false;
@@ -34810,7 +34810,7 @@ __webpack_require__.r(__webpack_exports__);
           _this8.pi_search_loading = false;
           _this8.piData = Object.values(response.data.pi_data);
 
-          _this8.checkPIAll();
+          _this8.checkPrevPIAll();
 
           _this8.pi_dialog = false;
           _this8.foc_dialog = false;
@@ -34899,6 +34899,52 @@ __webpack_require__.r(__webpack_exports__);
         this.amend_summary();
       } else {
         $.notify('Please checked at least one data', 'error');
+      }
+    },
+    checkPrevPIAll: function checkPrevPIAll() {
+      this.pi_all_check = false;
+      var count = 0;
+
+      if (this.piData.length > 0) {
+        Object.values(this.piData).forEach(function (item) {
+          if (parseInt(item.checked) === 1) {
+            item.checked = true;
+            count++;
+          } else {
+            item.checked = false;
+          }
+        });
+
+        if (this.piData.length === count) {
+          this.pi_all_check = true;
+        }
+      } else {
+        Object.values(this.piData).forEach(function (item) {
+          item.checked = false;
+        });
+      }
+    },
+    checkPrevFocAll: function checkPrevFocAll() {
+      this.foc_all_check = false;
+      var count = 0;
+
+      if (this.foc_data.length > 0) {
+        Object.values(this.foc_data).forEach(function (item) {
+          if (parseInt(item.checked) === 1) {
+            item.checked = true;
+            count++;
+          } else {
+            item.checked = false;
+          }
+        });
+
+        if (this.foc_data.length === count) {
+          this.foc_all_check = true;
+        }
+      } else {
+        Object.values(this.foc_data).forEach(function (item) {
+          item.checked = false;
+        });
       }
     },
     checkPIAll: function checkPIAll() {

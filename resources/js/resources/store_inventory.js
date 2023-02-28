@@ -51,3 +51,5 @@ Vue.component("all-roll-slip-print",require("../components/Store-Inventory/Initi
 Vue.component("roll-action",require("../components/Store-Inventory/InitialInventory/RollAction.vue").default);
 Vue.component("gate-in-action",require("../components/Store-Inventory/InitialInventory/GateInAction.vue").default);
 Vue.component("final-inventory-action",require("../components/Store-Inventory/final_inventory/action.vue").default);
+
+Vue.component('store-pi-forwarding-list', require('../components/Store-Inventory/Pi/Index.vue').default);

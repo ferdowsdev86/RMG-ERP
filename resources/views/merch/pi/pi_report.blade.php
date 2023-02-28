@@ -1,6 +1,14 @@
+@php
+    if ($view_type == 'commercial_view'){
+        $layout = 'commercial.layout';
+    }elseif ($view_type == 'store_view'){
+        $layout = 'store_inventory.layout';
+    }else{
+        $layout = 'merch.layout';
+    }
+@endphp
 
-
-@extends($view_type == 'commercial_view' ? 'commercial.layout' : 'merch.layout')
+@extends($layout)
 
 @section('title', 'Pi Report')
 

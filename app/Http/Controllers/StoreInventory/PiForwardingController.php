@@ -1,0 +1,249 @@
+<?php
+
+namespace App\Http\Controllers\StoreInventory;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Notifications\Commercial\PiReturn;
+use App\Models\Commercial\CmPiMaster;
+use App\Notifications\Merch\NotifyWithEmail;
+use App\User;
+use DB, Auth;
+
+class PiForwardingController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        try {
+            $data = DB::table('cm_pi_master as a')
+                ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
+                ->leftJoin('mbmcomm.setup_shipping_mode as sm', 'a.ship_mode', '=', 'sm.id')
+                ->select([
+                    'a.id',
+                    'a.pi_no',
+                    'a.mr_supplier_sup_id',
+                    'a.total_pi_qty',
+                    'a.total_pi_value',
+                    'a.pi_category',
+                    'sm.shipping_mode_name as ship_mode',
+                    'a.pi_date',
+                    'a.pi_status',
+                    'a.status',
+                    'b.sup_name as supplier'
+                ])
+                ->where('a.status', 3)
+                ->orderBy('a.id', 'DESC')
+                ->get();
+
+            $piFile = DB::table('mr_file')->whereIn('subject_type', ['PI', 'PI-REVISED'])->groupBy('subject_id')->get();
+
+            $order_ids = DB::table("cm_pi_details")
+                ->select("order_id", "pi_id")
+                ->get();
+            $order_ids = collect($order_ids)
+                ->groupBy("pi_id", true)
+                ->map(function ($q) {
+                    return collect($q)->first()->order_id;
+                });
+
+            $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+                ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+                ->orderBy('a.amend_no', 'desc')
+                ->get();
+            $sales_contact_amend = collect($sales_contact_amend)
+                ->groupBy('cm_sales_contract_id', true)
+                ->map(function ($q) {
+                    return $q->pluck('id')->first();
+                });
+
+            $file_info = DB::table('cm_file')->get()->pluck('file_no', 'id');
+
+            $sales_contact_info = DB::table('cm_sales_contract_order as a')
+                ->leftJoin('cm_sales_contract as c', 'a.cm_sales_contract_id', 'c.id')
+                ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
+                ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+                ->get();
+            $sales_contract = collect($sales_contact_info)
+                ->groupBy('mr_order_entry_order_id', true)
+                ->map(function ($q) use ($file_info) {
+                    $p = $q->first();
+                    $p->file_no = isset($file_info[$p->file_no_id]) ? $file_info[$p->file_no_id] : '';
+                    return $p;
+                });
+
+            $data = collect($data)->map(function ($q) use ($piFile, $order_ids, $sales_contract) {
+
+                $q->file_exists = false;
+                if ($piFile->where('subject_id', $q->id)->first()) {
+                    $q->file_exists = true;
+                }
+                $order_id = $order_ids[$q->id] ?? "";
+                $q->sales_contract_no  = isset($sales_contract[$order_id]->lc_contract_no) ? $sales_contract[$order_id]->lc_contract_no : '';
+
+                $q->btb_status = DB::table('mbmcomm.btb_child_pi')->where('cm_pi_master_id', $q->id)->exists() ? true : false;
+
+                return $q;
+            });
+            return view('store_inventory.pi.pi_forwarding_list', compact('data'));
+        } catch (\Exception $e) {
+            toastr()->error($e->getMessage());
+            return back();
+        }
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        //
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+    public function returnToMerch(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            $user = Auth::user();
+            DB::table('mbmcomm.return_history')->insert([
+                'master_id' => $request->selected_pi_id,
+                'type' => 'pi',
+                'comment' => $request->comment,
+                'returned_by' => $user->id,
+            ]);
+            DB::table('cm_pi_master')->where('id', $request->selected_pi_id)->update(['status' => 4]);
+
+            $userName = $user->name;
+            // Notification
+            $pi_information = DB::table('cm_pi_master')->where('id', $request->selected_pi_id)->first();
+            $sent_by = $pi_information->sent_by ?? null;
+
+            if ($sent_by) {
+                $return_to = User::where('id', $sent_by)->first();
+                if ($return_to) {
+                    $notification_data = [];
+                    $notification_data['url'] = url('/merch/proforma_invoice/pi_report/' . $request->selected_pi_id);
+                    $notification_data['title'] = 'PI#' . $pi_information->pi_no . ' return from Store ' . $userName . ' for this reason- ' . $request->comment;
+
+                    $return_to->notify((new PiReturn($notification_data))->delay(now()->addSeconds(2)));
+                }
+            }
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully Return to Merchandiser';
+
+            return response($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
+    }
+
+    public function sentToCommercial(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            $id = $request->id;
+            $pi_master = CmPiMaster::findOrFail($id);
+            $pi_master->update([
+                "status" => 1,
+                "sent_by" => auth()->user()->id,
+                "sent_date" => date("Y-m-d"),
+            ]);
+            DB::commit();
+            $data["type"] = "error";
+            if ($pi_master->status == 1 && !auth()->user()->hasRole('Data Entry')) {
+                $data["btn_link"] = url("commercial/import/pi/view/" . $id."?view_type=commercial_view");
+                
+                $data["subject"] = "New Proforma Invoice No. $pi_master->pi_no";
+                $data['body'] = 'This is to inform you that a new Proforma Invoice No. <b>"' . $pi_master->pi_no . '"</b> has been sent by <b>' . auth()->user()->name . '</b>.';
+                $users = User::permission("PI Created Notification")->get();
+                
+                if (!$users->isEmpty()) {
+                    foreach ($users as $user) {
+                        $user->notify(
+                            (new NotifyWithEmail($data))->delay(
+                                now()->addSeconds(2)
+                            )
+                        );
+                    }
+                }
+                $data["type"] = "success";
+                $data["message"] = "PI No. $pi_master->pi_no Successfully sent to commercial";
+            } else {
+                $data["message"] = "Failed To Transfer PI. Try Again!";
+            }
+
+            DB::commit();
+
+            return response($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
+    }
+}

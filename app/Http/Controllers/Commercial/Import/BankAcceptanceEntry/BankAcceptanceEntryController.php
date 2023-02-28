@@ -28,7 +28,6 @@ class BankAcceptanceEntryController extends Controller
             $data['bank_acceptance'] = collect(DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
             ->select('acc.*','f.file_no','b.bank_name',
             's.sup_name','btb.lc_number',DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
-            // ->join('mbmcomm.import_master as im','acc.cm_imp_data_entry_id','=','im.id')
             ->join('mbmcomm.btb_master as btb','acc.btb_master_id','=','btb.id')
             ->join('bank as b','btb.bank_id','=','b.id')
             ->join('cm_file as f','btb.file_id','=','f.id')
@@ -191,32 +190,35 @@ class BankAcceptanceEntryController extends Controller
             return$data;
         }
     }
+
     public function bill_payment_store(Request $request)
     {
         DB::beginTransaction();
         try{
-            $amount = $request->amount <= 0 ? $request->amount : -$request->amount ;
 
-            $cm_bank_acpt = DB::table('mbmcomm.cm_bank_acceptance_imp as a')
-            ->leftJoin('mbmcomm.import_master as b','a.cm_imp_data_entry_id', 'b.id')
-            ->leftJoin('mbmcomm.btb_master as c','b.btb_master_id', 'c.id')
-            ->leftJoin('cm_file as d','c.file_id', 'd.id')
-            ->select('a.*','b.imp_code','c.file_id','c.bank_id','d.file_no')
-            ->where('a.id', $request->selected_imp_bank_acpt_id)->first();
-            $cm_imp_data_entry_id = $cm_bank_acpt->cm_imp_data_entry_id??null;
+
+            $cm_bank_acpt = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
+            ->select('acc.*','f.file_no','b.bank_name','btb.file_id','btb.bank_id',
+            's.sup_name','btb.lc_number',DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
+            ->join('mbmcomm.btb_master as btb','acc.btb_master_id','=','btb.id')
+            ->join('bank as b','btb.bank_id','=','b.id')
+            ->join('cm_file as f','btb.file_id','=','f.id')
+            ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+            ->where('acc.id', $request->selected_imp_bank_acpt_id)->first();
+
             DB::table('mbmcomm.cm_dad')
-            ->updateOrInsert( ['bank_acceptance_id' => $request->selected_imp_bank_acpt_id, 'import_master_id'=>$cm_imp_data_entry_id],
+            ->updateOrInsert( ['bank_acceptance_id' => $request->selected_imp_bank_acpt_id],
             [
                 'transaction_date' => $request->date,
                 'days_of_int' => $request->int_days,
-                'amount' => $amount,
+                'amount' => $request->amount <= 0 ? $request->amount : -$request->amount ,
                 'currency_id' => $request->currency_id,
                 'int_rate' => $request->int_rate,
                 'ex_rate' =>$request->ex_rate,
-                'particular' =>$cm_bank_acpt->file_no.' '.$cm_bank_acpt->bank_bill_no.'[IBPV '.abs($amount+$request->int_rate).'+ Int '.$request->int_rate.' for days '.$request->int_days.' @ '.$request->ex_rate.']',
+                'particular' =>$cm_bank_acpt->file_no.' '.$cm_bank_acpt->lc_number.' [IBPV '.($request->amount - ($request->int_rate ?? 0)).'+ Int '.($request->int_rate ?? 0.00).' for days '.$request->int_days.' @ '.($request->ex_rate ?? 0).']',
                 'file_id' => $cm_bank_acpt->file_id??null,
                 'bank_id' => $cm_bank_acpt->bank_id??null,
-                'invoice_id' => $cm_bank_acpt->cm_imp_data_entry_id??null,
+                'invoice_id' => $request->selected_imp_bank_acpt_id,
                 'invoice_type'=>1,
             ]);
             DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id', $request->selected_imp_bank_acpt_id)->update([

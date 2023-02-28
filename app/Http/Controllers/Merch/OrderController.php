@@ -628,7 +628,6 @@ class OrderController extends Controller
                 $order_qty_changed = true;
             }
             $old_qty = $ordId->order_qty;
-
             $reservation = Reservation::where([
                 'hr_unit_id' => $input['hr_unit_id'],
                 'b_id' => $ordId->style->mr_buyer_b_id,
@@ -655,12 +654,14 @@ class OrderController extends Controller
             // dd($id);
             $this->logFileWrite("Order Data Updated", $ordId->order_id);
 
-
             if ($order_qty_changed = true) {
-
                 $order_bom_costings = DB::table('mr_order_bom_costing_booking')->where(['order_id' => $request->order_id])->get();
                 if (!$order_bom_costings->isEmpty()) {
                     foreach ($order_bom_costings as $key => $costing) {
+                        $bookingStatus = $costing->booking_status;
+                        if($costing->booking_ref_id != null && $request->order_qty > $old_qty){
+                            $bookingStatus = 2;
+                        }
                         DB::table("mr_order_bom_costing_booking")
                             ->where("id", $costing->id)
                             ->update([
@@ -680,10 +681,11 @@ class OrderController extends Controller
                                     ".",
                                     ""
                                 ),
+                                'booking_status' => $bookingStatus
                             ]);
                     }
 
-                    if ($request->order_qty > $old_qty) {
+                    /*if ($request->order_qty > $old_qty) {
                         $mr_bookings = DB::table('mr_booking as mb')
                             ->leftJoin('mr_booking_masters as mbm', 'mb.mr_booking_id', 'mbm.mr_booking_id')
                             ->select('mb.id', 'mb.mr_booking_id')
@@ -696,10 +698,9 @@ class OrderController extends Controller
                             DB::table('mr_booking')->whereIn('mr_booking_id', $mr_booking_ids)->update(['booking_status' => 3]);
                             DB::table('mr_booking_masters')->whereIn('mr_booking_id', $mr_booking_ids)->update(['booking_status' => 3]);
                         }
-                    }
+                    }*/
                 }
             }
-
             if ($ordId->unit_change_status == 1) {
                 $getProcess = OrderEntry::getProcess();
                 $getBuyer = buyer_by_id();

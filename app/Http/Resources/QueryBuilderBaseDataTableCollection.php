@@ -149,9 +149,7 @@ class QueryBuilderBaseDataTableCollection extends JsonResource
                     "active" => $this->currentPage() == $i ? true : false
                 ];
             }
-
         }
-
         return $links;
     }
 

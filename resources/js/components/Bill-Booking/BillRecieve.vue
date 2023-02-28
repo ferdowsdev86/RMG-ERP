@@ -404,53 +404,7 @@
                     <!-- delete modal -->
                     <v-dialog v-model="dialogDelete" max-width="500px">
                         <v-card>
-                            <form id="sampleModal">
-                                <div class="modal-body" style="padding: 0px 15px;">
-                                    <div class="container">
-                                        <div class="row" v-for="(invoice_information,i) in fields.invoice_information"
-                                             :key="i">
-                                            <div class="col">
-                                                <div class="form-group has-float-label has-required"
-                                                     style="margin-bottom: 0px;">
-                                                    <input type="text" class="form-control" :id="'invoice-'+i"
-                                                           v-model="invoice_information.invoice" placeholder="Invoice"
-                                                           autocomplete="off" required/>
-
-                                                    <label :for="'invoice-'+i">Invoice</label>
-                                                </div>
-                                            </div>
-                                            <div class="col">
-                                                <div class="form-group has-float-label has-required"
-                                                     style="margin-bottom: 0px;">
-                                                    <input type="date" class="form-control" :id="'invoice_date-'+i"
-                                                           v-model="invoice_information.invoice_date"
-                                                           placeholder="Invoice Date" autocomplete="off" required/>
-                                                    <label :for="'invoice_date-'+i">Invoice Date</label>
-                                                </div>
-                                            </div>
-                                            <div class="col-1">
-                                                <button v-if="i !== 0" type="button"
-                                                        class="btn btn-xs btn-danger text-white"
-                                                        @click="removeBillRecieveRow(i)">
-                                                    <i class="ace-icon fa fa-trash"></i>
-                                                </button>
-
-                                                <button type="button" v-if="i == 0"
-                                                        class="btn btn-xs btn-success text-white"
-                                                        @click="addBillRecieveRow">
-                                                    <i class="ace-icon fa fa-plus"></i>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="modal-footer text-right">
-                                    <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
-                                       data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
-                                </div>
-                            </form>
-                            <v-card-title class="font-weight-bold text-center">Are you sure you want to delete
-                                {{ fieldsEdit.invoice }}?
+                            <v-card-title class="font-weight-bold text-center">Are you sure you want to delete?
                             </v-card-title>
                             <v-card-actions>
                                 <v-spacer></v-spacer>
@@ -685,7 +639,7 @@
                         <div class="modal-footer text-right">
                             <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
                                data-original-title="Back" class="btn btn-success btn-sm"
-                               @click="statusChange(item, tableData.indexOf(item))">Confirm</a>
+                               @click="statusChange()">Confirm</a>
 
                             <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
                                data-original-title="Back" class="btn btn-danger btn-sm" @click="confirmDialog = false">Close</a>
@@ -933,75 +887,6 @@ export default {
                 items: [],
             },
             search: "",
-            headers: [
-                {
-                    text: "SL",
-                    align: "center",
-                    sortable: false,
-                    value: "index",
-                    divider: true,
-                    class: "custom-header",
-                },
-                {
-                    text: "Unit",
-                    value: "unit.hr_unit_short_name",
-                    align: "center",
-                    //   width: "20%",
-                    filterable: true,
-                    divider: true,
-                    sortable: false,
-                },
-                {
-                    text: "GRN No",
-                    value: "id",
-                    align: "center",
-                    filterable: true,
-                    divider: true,
-                    sortable: false,
-                },
-                {
-                    text: "Bill Type",
-                    value: "bill.bill_type",
-                    align: "center",
-                    filterable: true,
-                    divider: true,
-                    sortable: false,
-                },
-                {
-                    text: "Expense Head",
-                    value: "acc_head.head_name",
-                    align: "center",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Cost Center",
-                    value: "costcenter.hr_department_name",
-                    align: "center",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Amount",
-                    value: "amount",
-                    align: "center",
-                    divider: true,
-                },
-                {
-                    text: "Status",
-                    value: "status",
-                    align: "center",
-                    divider: true,
-                },
-
-                {
-                    text: "Actions",
-                    value: "actions",
-                    align: "center",
-                    divider: true,
-                },
-            ],
-            tableData: [],
             billType: [],
             transportNameList: [],
             unitList: [],
@@ -1097,10 +982,10 @@ export default {
                     orderDir: ""
                 },
                 exports: {
-                    csv: '/store_inventory/inspection/export-csv-fabric-inspection-roll',
-                    excel: '/store_inventory/inspection/export-excel-fabric-inspection-roll',
-                    pdf: '/store_inventory/inspection/export-pdf-fabric-inspection-roll',
-                    print: '/store_inventory/inspection/export-print-fabric-inspection-roll',
+                    csv: '/bill-receive/export-csv',
+                    excel: '/bill-receive/export-excel',
+                    pdf: '/bill-receive/export-pdf',
+                    print: '/bill-receive/export-print',
                 },
                 filter: {},
             },
@@ -1131,24 +1016,16 @@ export default {
         'options.request.search': function () {
             clearTimeout(this.timer)
             this.timer = setTimeout(() => {
+                this.options.request = {
+                    per_page: 10,
+                    search: this.options.request.search,
+                    orderBy: "",
+                    orderDir: ""
+                }
                 this.getDataLoad()
             }, 400)
 
         }
-    },
-    computed: {
-        filteredData() {
-            let conditions = [];
-
-            if (conditions.length > 0) {
-                return this.tableData.filter((data) => {
-                    return conditions.every((condition) => {
-                        return condition(data);
-                    });
-                });
-            }
-            return this.tableData;
-        },
     },
     methods: {
         getDataLoad() {
@@ -1227,14 +1104,14 @@ export default {
         },
         expenseCostChange() {
             axios.patch("/bill-receive/expenseCostChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
-                console.log(this.filteredData[this.fieldsConfirm.id]);
+                console.log(this.options.responseData[this.fieldsConfirm.id]);
 
                 if (response.data.status == "success") {
-                    this.filteredData[this.fieldsConfirm.index].expense_head = response.data.value.expense_head;
-                    this.filteredData[this.fieldsConfirm.index].cost_center = response.data.value.cost_center;
+                    this.options.responseData[this.fieldsConfirm.index].expense_head = response.data.value.expense_head;
+                    this.options.responseData[this.fieldsConfirm.index].cost_center = response.data.value.cost_center;
                     $.notify("Successfully Done!", "success");
                 } else {
-                    this.filteredData.splice(this.fieldsConfirm.index, 1);
+                    this.options.responseData.splice(this.fieldsConfirm.index, 1);
                     $.notify("Something Wrong !", "error");
                 }
 
@@ -1291,7 +1168,7 @@ export default {
                 axios.delete("/bill-receive/" + this.fieldsEdit.id).then((response) => {
                     if (response.data.type === "success") {
                         var k = this.fieldsEdit.index;
-                        this.filteredData.splice(k, 1);
+                        this.options.responseData.splice(k, 1);
                         this.dialogDelete = false;
                     }
 
@@ -1305,24 +1182,29 @@ export default {
         statusChange() {
             this.confirmDialog = false;
             axios.patch("/bill-receive/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
-                console.log(response.data);
-                this.filteredData[this.fieldsConfirm.index].bill_receive_history = response.data.value.bill_receive_history;
-                this.filteredData[this.fieldsConfirm.index].status = response.data.value.status;
+                this.options.responseData[this.fieldsConfirm.index].bill_receive_history = response.data.value.bill_receive_history;
+                this.options.responseData[this.fieldsConfirm.index].status = response.data.value.status;
                 $.notify("Bill Send To Approval Successfully", "success");
             });
         },
 
         editbillReceive(data, k) {
-            console.log('editbillReceive : ', k)
+            // console.log('editbillReceive : ', data)
             const edit_truck_no = [];
             const edit_commercial_invoice = [];
 
-            for (let i = 0; i < Object.values(data.truck_no).length; i++) {
-                edit_truck_no.push(data.truck_no[i].truck_no);
+            if (Object.values(data.truck_no).length) {
+                for (let i = 0; i < Object.values(data.truck_no).length; i++) {
+                    edit_truck_no.push({text: data.truck_no[i].truck_no});
+                }
             }
-            for (let i = 0; i < Object.values(data.com_invoice).length; i++) {
-                edit_commercial_invoice.push(data.com_invoice[i].commercial_invoice);
+
+            if (Object.values(data.com_invoice).length) {
+                for (let i = 0; i < Object.values(data.com_invoice).length; i++) {
+                    edit_commercial_invoice.push({text: data.com_invoice[i].commercial_invoice});
+                }
             }
+
 
             this.fields.id = data.id;
             this.fields.bill_receive_type = parseInt(data.bill_receive_type);
@@ -1346,7 +1228,6 @@ export default {
         update() {
             this.fields.truck_no = this.truck_no;
             this.fields.commercial_invoice = this.commercial_invoice;
-            console.log(this.fields.truck_no);
             try {
                 const config = {
                     headers: {
@@ -1369,21 +1250,21 @@ export default {
                 formData.append("fields", JSON.stringify(this.fields));
                 axios.post("/bill-receive/" + this.fields.id, formData, config).then((response) => {
                     if (response.data.status === true) {
-                        var k = this.fields.index;
-                        this.filteredData[k].invoice = response.data.value.invoice;
-                        this.filteredData[k].bill_receive_type = response.data.value.bill_receive_type;
-                        this.filteredData[k].amount = response.data.value.amount;
-                        this.filteredData[k].remarks = response.data.value.remarks;
-                        this.filteredData[k].file_path = response.data.value.file_path;
-                        this.filteredData[k].truck_no = response.data.value.truck_no;
-                        this.filteredData[k].com_invoice = response.data.value.com_invoice;
-                        this.filteredData[k].unit = response.data.value.unit;
-                        this.filteredData[k].unit_id = response.data.value.unit_id;
-                        this.filteredData[k].supplier_id = response.data.value.supplier_id;
-                        this.filteredData[k].supplier = response.data.value.supplier;
-                        this.filteredData[k].bill = response.data.value.bill;
-                        this.filteredData[k].currency = response.data.value.currency;
-                        this.filteredData[k].bill_receive_file = response.data.value.bill_receive_file;
+                        const k = this.fields.index;
+                        this.options.responseData[k].invoice = response.data.value.invoice;
+                        this.options.responseData[k].bill_receive_type = response.data.value.bill_receive_type;
+                        this.options.responseData[k].amount = response.data.value.amount;
+                        this.options.responseData[k].remarks = response.data.value.remarks;
+                        this.options.responseData[k].file_path = response.data.value.file_path;
+                        this.options.responseData[k].truck_no = response.data.value.truck_no;
+                        this.options.responseData[k].com_invoice = response.data.value.com_invoice;
+                        this.options.responseData[k].unit = response.data.value.unit;
+                        this.options.responseData[k].unit_id = response.data.value.unit_id;
+                        this.options.responseData[k].supplier_id = response.data.value.supplier_id;
+                        this.options.responseData[k].supplier = response.data.value.supplier;
+                        this.options.responseData[k].bill = response.data.value.bill;
+                        this.options.responseData[k].currency = response.data.value.currency;
+                        this.options.responseData[k].bill_receive_file = response.data.value.bill_receive_file;
 
                         this.fields = {
                             id: "",
@@ -1409,14 +1290,11 @@ export default {
                         this.billReceiveDialog = false;
                         $(".close").click();
                     }
-
                     $.notify(response.data.message, response.data.status === true ? "success" : "error");
                 });
             } catch (e) {
                 console.log(e);
             }
-        },
-        journalReport() {
         },
         save(e) {
             this.fields.truck_no = this.truck_no;
@@ -1438,7 +1316,7 @@ export default {
             formData.append("fields", JSON.stringify(this.fields));
             axios.post("bill-receive", formData, config).then((response) => {
                 if (response.data.status === true) {
-                    this.filteredData.unshift(response.data.value);
+                    this.options.responseData.unshift(response.data.value);
                     this.billReceiveDialog = false;
                     $(".close").click();
                     this.truck_no = [];
@@ -1526,94 +1404,6 @@ export default {
                 this.setOrderable(column.key, this.defaultOrder)
             }
         },
-
-        inspectionAction(item, key) {
-            //console.log(item)
-            this.fields = item;
-
-            if (this.fields.before_wash_length == null) {
-                this.fields.before_wash_length = 50;
-            }
-            if (this.fields.before_wash_width == null) {
-                this.fields.before_wash_width = 50;
-            }
-
-            $("#inspectionDialog").modal('show');
-        },
-        inspectionStyleAction(item, key) {
-            //console.log(item)
-            this.style_info = {
-                fab_inspection_id: '',
-                stl_id: '',
-                po_id: '',
-                index: ''
-            },
-
-                this.fields = item;
-            this.style_info.fab_inspection_id = item.id;
-            this.style_info.stl_id = item.stl_id;
-            this.style_info.po_id = item.po_id;
-            this.style_info.index = key;
-
-
-            $("#inspectionStyleDialog").modal('show');
-        },
-        inputOnChangeFirst(item, type) {
-            let beforeType = item['before_wash_' + type] !== '' ? parseFloat(item['before_wash_' + type]) : 0;
-
-            let actWidth = item.act_width !== null ? parseFloat(item.act_width) : 0;
-
-            item[type + '_2'] = item[type + '_1'];
-            item[type + '_3'] = item[type + '_1'];
-
-            let type1 = item[type + '_1'] != null ? parseFloat(item[type + '_1']) : 0;
-            let type2 = item[type + '_2'] != null ? parseFloat(item[type + '_2']) : 0;
-            let type3 = item[type + '_3'] != null ? parseFloat(item[type + '_3']) : 0;
-
-            let typeSum = parseFloat(parseFloat(type1) + parseFloat(type2) + parseFloat(type3));
-            let avg = 0;
-            if (parseFloat(typeSum) > 0) {
-                avg = parseFloat(typeSum / 3).toFixed(2);
-            }
-
-            item['avg_' + type] = avg;
-
-            let shrinkage = parseFloat(avg) - parseFloat(actWidth);
-
-            let shrinkageGroup = 0;
-
-            if (parseFloat(avg) !== 0) {
-                shrinkageGroup = (((parseFloat(avg) - parseFloat(beforeType)) / parseFloat(beforeType)) * 100);
-            }
-            item['shrinkage_' + type] = parseFloat(shrinkageGroup).toFixed(2) + ' %';
-
-        },
-        inputOnChange(item, type) {
-            let beforeType = item['before_wash_' + type] !== '' ? parseFloat(item['before_wash_' + type]) : 0;
-
-            let actWidth = item.act_width !== null ? parseFloat(item.act_width) : 0;
-            let type1 = item[type + '_1'] != null ? parseFloat(item[type + '_1']) : 0;
-            let type2 = item[type + '_2'] != null ? parseFloat(item[type + '_2']) : 0;
-            let type3 = item[type + '_3'] != null ? parseFloat(item[type + '_3']) : 0;
-
-            let typeSum = parseFloat(parseFloat(type1) + parseFloat(type2) + parseFloat(type3));
-            let avg = 0;
-            if (parseFloat(typeSum) > 0) {
-                avg = parseFloat(typeSum / 3).toFixed(2);
-            }
-
-            item['avg_' + type] = avg;
-
-            let shrinkage = parseFloat(avg) - parseFloat(actWidth);
-
-            let shrinkageGroup = 0;
-
-            if (parseFloat(avg) !== 0) {
-                shrinkageGroup = ((parseFloat(avg) - parseFloat(beforeType)) / parseFloat(beforeType)) * 100;
-            }
-            item['shrinkage_' + type] = parseFloat(shrinkageGroup).toFixed(2) + ' %';
-
-        }
     },
 };
 </script>

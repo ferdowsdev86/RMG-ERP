@@ -649,7 +649,7 @@ export default {
         },
         addToProductionList(style_info, po) {
             let payload = {
-                'stl_id': this.styleWiseObject.stl_id,
+                'stl_id': style_info.style.stl_id,
                 'order_id': style_info.order_id,
                 'po_id': po.po_id,
                 'clr_id': po.clr_id,
@@ -661,7 +661,6 @@ export default {
 
             axios.post(`/production-tracking/colors-qty`, payload)
                 .then(response => {
-                    console.log(style_info)
                     let styleInfo = this.$parent.fields.style_info_details[this.styleWiseObject.index];
                     styleInfo.clr_id = po.clr_id;
                     styleInfo.clr_qty = response.data.clr_qty;
@@ -677,8 +676,7 @@ export default {
                     styleInfo.purchase_order = {po_id: po.po_id, po_no: po.po_no};
                     styleInfo.remainQty = parseInt(response.data.clr_qty) - parseInt(response.data.totalProdQty);
                     styleInfo.status = this.styleWiseObject.status;
-                    styleInfo.stl_id = this.styleWiseObject.stl_id;
-                    styleInfo.status = this.styleWiseObject.status;
+                    styleInfo.stl_id = style_info.style.stl_id;
                     styleInfo.style = {
                         stl_id: style_info.style.stl_id,
                         stl_no: style_info.style.stl_no

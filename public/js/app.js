@@ -74469,7 +74469,7 @@ __webpack_require__.r(__webpack_exports__);
     addToProductionList: function addToProductionList(style_info, po) {
       var _this4 = this;
       var payload = {
-        'stl_id': this.styleWiseObject.stl_id,
+        'stl_id': style_info.style.stl_id,
         'order_id': style_info.order_id,
         'po_id': po.po_id,
         'clr_id': po.clr_id,
@@ -74479,7 +74479,6 @@ __webpack_require__.r(__webpack_exports__);
         'unit_id': this.$parent.fields.unit_id
       };
       axios.post("/production-tracking/colors-qty", payload).then(function (response) {
-        console.log(style_info);
         var styleInfo = _this4.$parent.fields.style_info_details[_this4.styleWiseObject.index];
         styleInfo.clr_id = po.clr_id;
         styleInfo.clr_qty = response.data.clr_qty;
@@ -74501,8 +74500,7 @@ __webpack_require__.r(__webpack_exports__);
         };
         styleInfo.remainQty = parseInt(response.data.clr_qty) - parseInt(response.data.totalProdQty);
         styleInfo.status = _this4.styleWiseObject.status;
-        styleInfo.stl_id = _this4.styleWiseObject.stl_id;
-        styleInfo.status = _this4.styleWiseObject.status;
+        styleInfo.stl_id = style_info.style.stl_id;
         styleInfo.style = {
           stl_id: style_info.style.stl_id,
           stl_no: style_info.style.stl_no

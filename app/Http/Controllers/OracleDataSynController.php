@@ -32,7 +32,7 @@ class OracleDataSynController extends Controller
 
     public function po()
     {
-        $this->poService->poOrcMultiStoreUpdate()
+        $this->poService->poOrcMultiStoreUpdate();
     }
 
     public function orderDataSyn()

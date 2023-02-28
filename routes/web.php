@@ -95,34 +95,34 @@ Route::group(['middleware' => 'auth'], function(){
 
 
 
-// Administrator
-Route::group(['prefix' => 'adminstrator','namespace' => 'Adminstrator'], function(){
-	Route::get('users', 'UserController@index');
-	Route::post('user/list', 'UserController@getUserList');
-	Route::get('user/create', 'UserController@create');
+	// Administrator
+	Route::group(['prefix' => 'adminstrator','namespace' => 'Adminstrator'], function(){
+		Route::get('users', 'UserController@index');
+		Route::post('user/list', 'UserController@getUserList');
+		Route::get('user/create', 'UserController@create');
 
-	Route::get('get_emp_as_pic', 'UserController@getEmpAsPic');
-	Route::post('user/store', 'UserController@store');
-	Route::get('user/edit/{id}', 'UserController@edit');
-	Route::post('user/update/{id}', 'UserController@update');
-	Route::get('user/delete/{id}', 'UserController@destroy');
-	Route::get('user/permission-assign', 'UserController@permissionAssign');
-	Route::get('user/get-permission', 'UserController@getPermission');
-	Route::get('user/sync-permission', 'UserController@syncPermission');
+		Route::get('get_emp_as_pic', 'UserController@getEmpAsPic');
+		Route::post('user/store', 'UserController@store');
+		Route::get('user/edit/{id}', 'UserController@edit');
+		Route::post('user/update/{id}', 'UserController@update');
+		Route::get('user/delete/{id}', 'UserController@destroy');
+		Route::get('user/permission-assign', 'UserController@permissionAssign');
+		Route::get('user/get-permission', 'UserController@getPermission');
+		Route::get('user/sync-permission', 'UserController@syncPermission');
 
-	Route::get('employee/search', 'UserController@employeeSearch');
-	Route::get('all-employee/search', 'UserController@allEmployeeSearch');
-	Route::get('employee/female-associates', 'UserController@femaleSearch');
-	Route::get('user/search', 'UserController@userSearch');
+		Route::get('employee/search', 'UserController@employeeSearch');
+		Route::get('all-employee/search', 'UserController@allEmployeeSearch');
+		Route::get('employee/female-associates', 'UserController@femaleSearch');
+		Route::get('user/search', 'UserController@userSearch');
 
-	Route::get('roles', 'RolesController@index');
-	Route::get('role/create', 'RolesController@create');
-	Route::post('role/store', 'RolesController@store');
-	Route::get('role/edit/{id}', 'RolesController@edit');
-	Route::post('role/edit/{id}', 'RolesController@update');
-	Route::get('role/delete/{id}', 'RolesController@destroy');
-	Route::get('role/sync-permission', 'RolesController@syncPermission');
-});
+		Route::get('roles', 'RolesController@index');
+		Route::get('role/create', 'RolesController@create');
+		Route::post('role/store', 'RolesController@store');
+		Route::get('role/edit/{id}', 'RolesController@edit');
+		Route::post('role/edit/{id}', 'RolesController@update');
+		Route::get('role/delete/{id}', 'RolesController@destroy');
+		Route::get('role/sync-permission', 'RolesController@syncPermission');
+	});
 
 
     Route::get('/datatable', [\App\Http\Controllers\DataTableController::class, 'datatable']);
@@ -148,6 +148,9 @@ Route::group(['prefix' => 'mkt/style-sample','namespace' => 'MKT'], function(){
 	    Route::delete('/delete/{id}', 'StyleInfoSampleController@delete');
 	});
 });
+
+Route::get('oracle-style-order-syn', 'OracleDataSynController@stlOrd');
+Route::get('oracle-po-syn', 'OracleDataSynController@po');
 
 
 

@@ -59,10 +59,7 @@ class OrderController extends Controller
         $buyerList = collect($buyerList)->pluck("b_shortname", "b_id");
 
         $brandList = brand_by_id();
-        return view(
-            "merch.order.list",
-            compact("unitList", "buyerList", "brandList")
-        );
+        return view("merch.order.list",compact("unitList", "buyerList", "brandList"));
     }
 
     /**
@@ -584,8 +581,7 @@ class OrderController extends Controller
                 return $q;
             });
 
-            return view(
-                "merch.order.edit",
+            return view("merch.order.edit",
                 compact(
                     "order",
                     "unitList",
@@ -632,15 +628,14 @@ class OrderController extends Controller
                 $order_qty_changed = true;
             }
             $old_qty = $ordId->order_qty;
-
             $reservation = Reservation::where([
                 'hr_unit_id' => $input['hr_unit_id'],
                 'b_id' => $ordId->style->mr_buyer_b_id,
                 'res_month' => date("m", strtotime($input['order_year'] . '-' . $input['order_month'])),
                 'res_year' => $input['order_year'],
-                // 'prd_type_id' => $ordId->style->prd_type_id,
+                'prd_type_id' => $ordId->style->prd_type_id,
             ])->first();
-            // dd($reservation);
+
             $ordId->update([
                 "order_month" => $input["order_month"],
                 "res_id" => $reservation->id,
@@ -659,12 +654,14 @@ class OrderController extends Controller
             // dd($id);
             $this->logFileWrite("Order Data Updated", $ordId->order_id);
 
-
             if ($order_qty_changed = true) {
-
                 $order_bom_costings = DB::table('mr_order_bom_costing_booking')->where(['order_id' => $request->order_id])->get();
                 if (!$order_bom_costings->isEmpty()) {
                     foreach ($order_bom_costings as $key => $costing) {
+                        $bookingStatus = $costing->booking_status;
+                        if($costing->booking_ref_id != null && $request->order_qty > $old_qty){
+                            $bookingStatus = 2;
+                        }
                         DB::table("mr_order_bom_costing_booking")
                             ->where("id", $costing->id)
                             ->update([
@@ -684,10 +681,11 @@ class OrderController extends Controller
                                     ".",
                                     ""
                                 ),
+                                'booking_status' => $bookingStatus
                             ]);
                     }
 
-                    if ($request->order_qty > $old_qty) {
+                    /*if ($request->order_qty > $old_qty) {
                         $mr_bookings = DB::table('mr_booking as mb')
                             ->leftJoin('mr_booking_masters as mbm', 'mb.mr_booking_id', 'mbm.mr_booking_id')
                             ->select('mb.id', 'mb.mr_booking_id')
@@ -700,10 +698,9 @@ class OrderController extends Controller
                             DB::table('mr_booking')->whereIn('mr_booking_id', $mr_booking_ids)->update(['booking_status' => 3]);
                             DB::table('mr_booking_masters')->whereIn('mr_booking_id', $mr_booking_ids)->update(['booking_status' => 3]);
                         }
-                    }
+                    }*/
                 }
             }
-
             if ($ordId->unit_change_status == 1) {
                 $getProcess = OrderEntry::getProcess();
                 $getBuyer = buyer_by_id();
@@ -1169,7 +1166,7 @@ class OrderController extends Controller
                         $data->order_id .
                         '" data-orderid="' .
                         $data->order_id .
-                        '" ><i class="las la-fighter-jet icon-action"></i> Order Quick View</a>';
+                        '" data-ordercode="'.$data->order_code.'" ><i class="las la-fighter-jet icon-action"></i> Order Quick View</a>';
                 }
                 $editClass = "disabled-color";
                 $editDisble = "disabled";
@@ -1181,7 +1178,7 @@ class OrderController extends Controller
                     $return .=
                         '<a href="#" data-type="Order Edit" data-orderid="' .
                         $data->order_id .
-                        '" class="dropdown-item btn btn-md iq-header popover-text add-new ' .
+                        '" data-ordercode="'.$data->order_code.'" class="dropdown-item btn btn-md iq-header popover-text add-new ' .
                         $editClass .
                         '"' .
                         $editDisble .
@@ -1191,7 +1188,7 @@ class OrderController extends Controller
                     $return .=
                         '<a href="' .
                         url("merch/order-costing/$data->order_id") .
-                        '" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-dollar-sign icon-action"></i> Order Costing</a>';
+                        '" data-ordercode="'.$data->order_code.'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-dollar-sign icon-action"></i> Order Costing</a>';
                 }
                 $poClass = "disabled-color";
                 $poDisble = "disabled";
@@ -1204,7 +1201,7 @@ class OrderController extends Controller
                     $return .=
                         '<a href="' .
                         url("merch/po-order?order_id=$data->order_id") .
-                        '" class="dropdown-item btn btn-md iq-header popover-text ' .
+                        '" data-ordercode="'.$data->order_code.'" class="dropdown-item btn btn-md iq-header popover-text ' .
                         $poClass .
                         '"' .
                         $poDisble .
@@ -1214,7 +1211,7 @@ class OrderController extends Controller
                     $return .=
                         '<a href="' .
                         url("merch/order/orderSingleview/$data->order_id") .
-                        '" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-file-invoice icon-action"></i> Order BOM View</a>';
+                        '" data-ordercode="'.$data->order_code.'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-file-invoice icon-action"></i> Order BOM View</a>';
                 }
                 if ($order_view) {
                     $return .=
@@ -1238,7 +1235,7 @@ class OrderController extends Controller
                     $return .=
                         '<a href="#" data-type="PO List" data-orderid="' .
                         $data->order_id .
-                        '" class="dropdown-item btn btn-md iq-header popover-text add-new ' .
+                        '" data-ordercode="'.$data->order_code.'" class="dropdown-item btn btn-md iq-header popover-text add-new ' .
                         $poliClass .
                         '"' .
                         $poliDisble .
@@ -1248,7 +1245,7 @@ class OrderController extends Controller
                     $return .=
                         '<a href="#" data-type="Booking Report" data-orderid="' .
                         $data->order_id .
-                        '" class="dropdown-item btn btn-md iq-header popover-text add-new"><i class="ace-icon las la-file-invoice icon-color-edit bigger-120"></i>  Booking Report</a>';
+                        '" data-ordercode="'.$data->order_code.'" class="dropdown-item btn btn-md iq-header popover-text add-new"><i class="ace-icon las la-file-invoice icon-color-edit bigger-120"></i>  Booking Report</a>';
                 }
                 $unlClass = "disabled-color";
                 $unlDisble = "disabled";
@@ -2155,7 +2152,7 @@ class OrderController extends Controller
                             ->table('mbm_order')->insert($order);
                     }
                 } else {
-                    DB::table('error')->insert(['msg' => 'Oracle order Create/Update issue ' . $orderId . ' ' . $e->getMessage()]);
+                    DB::table('error_ora_syn')->insert(['msg' => 'Oracle order Create/Update issue ' . $orderId . ' ' . $e->getMessage()]);
                 }
             } else {
             }
@@ -2282,7 +2279,7 @@ class OrderController extends Controller
             return "success";
         } catch (\Exception $e) {
             dd($e->getMessage());
-            DB::table('error')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
+            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
             return 'error';
         }
     }

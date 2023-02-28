@@ -275,7 +275,9 @@ class BookingPiService
             $total_pi_qty = $input->total_pi_qty ?? $total_pi_qty;
             $total_pi_value = $input->total_pi_value ?? $total_pi_value;
             $total_bk_qty = $input->total_booking_qty ?? $total_bk_qty;
-
+            if(isset($input->pi_no)){
+                $input->pi_no = trim($input->pi_no);
+            }
             $pi_master = collect($input)->only([
                 "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks",
             ])->merge(["total_pi_qty" => $total_pi_qty,
@@ -612,6 +614,9 @@ class BookingPiService
             //     }
             // }
             // dd($input->data);
+            if(isset($input->pi_no)){
+                $input->pi_no = trim($input->pi_no);
+            }
             $pi_master = collect($input)->only([
                 "pi_no","ship_mode","pi_date","pi_category","remarks",
             ])->merge(["total_pi_qty" => $total_pi_qty,
@@ -1148,12 +1153,12 @@ class BookingPiService
                 ->get();
                 // ->groupBy('po_id', true);
 
-            $getTexCount = DB::table('mr_tex_count')
-                ->select('id', 'supplier_id', 'tex_name', 'length', 'price',  DB::raw("'' as brand"),
-                DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
-                DB::raw("'0' as booking_price"),DB::raw("'' as price_difference"),DB::raw("'0' as total_value"))
-                ->get()
-                ->groupBy('supplier_id', true);
+            // $getTexCount = DB::table('mr_tex_count')
+            //     ->select('id', 'supplier_id', 'tex_name', 'length', 'price',  DB::raw("'' as brand"),
+            //     DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
+            //     DB::raw("'0' as booking_price"),DB::raw("'' as price_difference"),DB::raw("'0' as total_value"))
+            //     ->get()
+            //     ->groupBy('supplier_id', true);
             $size_measurements = DB::table('mr_size_measurements')->get();
 
             $getPoCosting = [];
@@ -1173,7 +1178,7 @@ class BookingPiService
             $booking_supplier_id = $booking_master->booking_supplier_id;
             $getColor = $color;
             $bookItems = collect($itemDetails)->groupBy('item_group', true)
-            ->map(function($s)use($booking_details,$zipper_details,$purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount,$size_measurements,$booking_supplier_id, $booking_master, $styleColor, $byrItems){
+            ->map(function($s)use($booking_details,$zipper_details,$purchaseOrder, $poSizes, $getSize, $getColor, $size_measurements,$booking_supplier_id, $booking_master, $styleColor, $byrItems){
 
                 $b = (object)[];
                 $x = array_values($s->toArray());
@@ -1188,6 +1193,19 @@ class BookingPiService
                 $b->booking_qty = $b->precost_req_qty;
                 $b->total_booking_value = 0;
                 $b->total_booking_qty = 0;
+
+                $getTexCount = (object)[];
+                if (in_array($b->item_name, ['Thread', 'D-CORE'])) {
+                    $tex_type = $b->thread_brand == "D-CORE" ? 'D-CORE' : 'Thread';
+                    $getTexCount = DB::table('mr_tex_count')
+                        ->select('id', 'supplier_id','b_id', 'tex_name', 'length', 'price', DB::raw("'' as brand"),
+                            DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
+                            DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"))
+                        ->where('tex_type', $tex_type)
+                        ->where('b_id', $booking_master->mr_buyer_b_id)
+                        ->get()
+                        ->groupBy('supplier_id', true);
+                }
 
                 unset($b->item_group);
 

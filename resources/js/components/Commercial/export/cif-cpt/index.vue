@@ -108,7 +108,7 @@
                                                                             <tbody>
                                                                                 <tr v-if="totalData.length != 0" v-for="( inv, index ) in totalData" :key="index">
                                                                                     <td>{{ inv.b_name }}</td>
-                                                                                    <td>{{ inv.lc_issue_bank }}</td>
+                                                                                    <td>{{ inv.negotiating_bank }}</td>
                                                                                     <td>{{ inv.invoice_no}}</td>
                                                                                     <td>{{ inv.exp_no }}</td>
                                                                                     <td>{{ inv.exp_date }}</td>

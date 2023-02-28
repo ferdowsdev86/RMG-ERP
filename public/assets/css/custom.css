@@ -882,7 +882,7 @@ div#choice_2_div {
     position: fixed;
     height: 100vh;
     background: #000;
-    z-index: 1000;
+    z-index: 9999;
     width: 100%;
     top: 0;
     opacity: 0.6;

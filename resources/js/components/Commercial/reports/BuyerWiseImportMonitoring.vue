@@ -277,9 +277,9 @@ export default {
             }
         },
         calculateTotalValue(report_data){
-            let total_consignment_value = (report_data.map(item => parseFloat(item.consignment_value)).reduce((prev, next) => prev + next)).toFixed(2)
-            let total_cmb = (report_data.map(item => parseFloat(item.cbm)).reduce((prev, next) => prev + next)).toFixed(2)
-            let total_weight = (report_data.map(item => parseFloat(item.weight)).reduce((prev, next) => prev + next)).toFixed(2)
+            let total_consignment_value = (report_data.map(item => item.consignment_value !== null ? parseFloat(item.consignment_value) : 0).reduce((prev, next) => prev + next)).toFixed(2)
+            let total_cmb = (report_data.map(item => item.cbm !== null ? parseFloat(item.cbm) : 0).reduce((prev, next) => prev + next)).toFixed(2)
+            let total_weight = (report_data.map(item => item.weight !== null ? parseFloat(item.weight) : 0).reduce((prev, next) => prev + next)).toFixed(2)
             return {
                 total_consignment_value,
                 total_cmb,

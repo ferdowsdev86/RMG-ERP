@@ -27,6 +27,17 @@ class ReportBuilderController extends Controller
         // dd($oracleDB->table('acc_vou_m')->where('from_head','021566')->get(),$oracleDB->table('acc_vou')->where(function($q){
         //     $q->where('from_head','021566')->orWhere('to_head','021566');
         // })->take(5)->get());
+        // dd($oracleDB->select(DB::raw("SELECT ALL a.V_NO, a.V_DT, a.UNIT, a.CHQNO, a.CHQDATE, b.NAR,  b.FNO AS fno , b.REF_CODE AS lc,
+        // DECODE(b.TO_HEAD, :p_head, b.FROM_HEAD, b.TO_HEAD) acc_head,
+        // DECODE(A.FROM_HEAD || A.child_CODE, :p_head||:CHC, b.TAMNT) dr_amt,
+        // b.CHILD_CODE,a.child_code AS m_code
+        // FROM ACC_VOU_M AS a, ACC_VOU AS b
+        // WHERE ( (b.TO_HEAD || b.child_code=:p_head||:CHC or A.FROM_HEAD ||a.CHILD_CODE=:p_head||:CHC) AND a.V_DT BETWEEN to_date(:XX,'DD-MM-RR') AND to_date(:YY,'DD-MM-RR'))
+        //  AND ((a.V_NO = b.V_NO)
+        //  AND (a.V_DT = b.V_DT)
+        //  AND (a.UNIT = b.UNIT)
+        //  AND DECODE(b.TO_HEAD, :p_head, b.FROM_HEAD, b.TO_HEAD)=:p_head)
+        // ORDER BY a.V_DT")));
         return view('finance.reports.index', compact('data'));
     }
 

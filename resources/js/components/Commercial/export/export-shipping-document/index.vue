@@ -53,69 +53,87 @@
                         <div class="modal-body" style="padding-top: 0;">
                             <div class="modal-body" style="padding: 20px 0 0 0;">
                                 <div class="container-fluid pt-3">
-                                    <div class="row">
+                                    <div class="row" v-if="loader">
                                         <div class="col">
-                                            <form enctype="multipart/form-data">
-                                                <div class="row ml-4">
-                                                    <div class="col-3">
-                                                        <div class="form-group has-float-label has-required">
-                                                            <v-select
-                                                                id="exportForwarderId"
-                                                                class="select-data"
-                                                                v-model="fields.export_forwarder_id"
-                                                                :options="Object.values(exportForwarderList)"
-                                                                label="name"
-                                                                :reduce="
-                                                                (forwarder) =>
-                                                                forwarder.id"
-                                                                placeholder="Select Forwarder..."
-                                                               
-                                                            ></v-select>
-                                                            <label for="exportForwarderId">Export Forwarder</label>
+                                            <div class="panel">
+                                                <div class="panel-body pt-5">
+                                                    <div class="pageload report-section-fixed">
+                                                        <div class="animationLoading">
+                                                            <div id="container-loader">
+                                                                <div id="one"></div>
+                                                                <div id="two"></div>
+                                                                <div id="three"></div>
+                                                            </div>
+                                                            <div id="four"></div>
+                                                            <div id="five"></div>
+                                                            <div id="six"></div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </form>
-                                            <div class="row">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row" v-else>
+                                        <div class="col">
+                                            <div class="row mx-2" style="display: flex;justify-content: space-between;">
+                                                <div class="col-3 pb-0">
+                                                    <div class="form-group has-float-label has-required">
+                                                        <v-select
+                                                            id="exportForwarderId"
+                                                            class="select-data"
+                                                            v-model="fields.export_forwarder_id"
+                                                            :options="Object.values(exportForwarderList)"
+                                                            label="name"
+                                                            :reduce="
+                                                            (forwarder) =>
+                                                            forwarder.id"
+                                                            placeholder="Select Forwarder..."
+
+                                                        ></v-select>
+                                                        <label for="exportForwarderId">Export Forwarder</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-3 pb-0">
+                                                    <input v-model="searchValue" type="text" name="filter" id="filter_no" class="form-control" autocomplete="off" placeholder="Search" />
+                                                </div>
+                                            </div>
+                                            <div class="row mt-0">
                                                 <div class="col-12">
                                                     <div class="panel panel-info">
-                                                        <div class="panel-heading" style="padding-top: 0px;"></div>
                                                         <div class="panel-body">
                                                             <div class="row">
                                                                 <div class="col-12 border-right border-info">
-                                                                    <div class="d-flex justify-content-between" style="align-items: center; padding-bottom: 5px;">
-                                                                        <div></div>
-                                                                        <div>
-                                                                            <input v-model="searchValue" type="text" name="filter" id="filter_no" class="form-control" autocomplete="off" placeholder="Search" />
-                                                                        </div>
-                                                                    </div>
                                                                     <div class="table-responsive" style="height: 250px; padding-bottom: 0px; margin-bottom: 0px;">
                                                                         <table class="table table-sm table-bordered table-hover text-center">
                                                                             <thead>
-                                                                                <tr class="sticky-top">
-                                                                                    <th scope="col" style="background-color: #e5faff;">File No</th>
-                                                                                    <th scope="col" style="background-color: #e5faff;">Buyer</th>
-                                                                                    <th scope="col" style="background-color: #e5faff;">Invoice No</th>
-                                                                                    <th scope="col" style="background-color: #e5faff;">Destination</th>
-                                                                                    <th scope="col" style="background-color: #e5faff;">BL No</th>
-                                                                                    <th scope="col" style="background-color: #e5faff;">Export Qty(Ctns)</th>
-                                                                                    <th scope="col" style="width: 5% !important; background-color: #e5faff;">
+                                                                                <tr class="sticky-top bg-primary">
+                                                                                    <th scope="col" class="bg-primary" style="width: 5% !important;padding: 0;">
                                                                                         <input v-if="totalData.length != 0" type="checkbox" v-model="invoice_all_check" @change="checkAll()" :id="'checkAll'" />
                                                                                     </th>
+                                                                                    <th scope="col" class="bg-primary">File No</th>
+                                                                                    <th scope="col" class="bg-primary">Buyer</th>
+                                                                                    <th scope="col" class="bg-primary">Invoice No</th>
+                                                                                    <th scope="col" class="bg-primary">Destination</th>
+                                                                                    <th scope="col" class="bg-primary">BL No</th>
+                                                                                    <th scope="col" class="bg-primary">Export Qty(Ctns)</th>
+
                                                                                 </tr>
                                                                             </thead>
                                                                             <tbody>
-                                                                                <tr v-if="totalData.length != 0" v-for="( inv, index ) in filteredInvoiceData" :key="index">
-                                                                                    <td>{{ inv.file_no }}</td>
-                                                                                    <td>{{ inv.b_name }}</td>
-                                                                                    <td>{{ inv.invoice_no}}</td>
-                                                                                    <td>{{ inv.destination }}</td>
-                                                                                    <td>{{ inv.bl_no }}</td>
-                                                                                    <td>{{ inv.export_qty}}</td>
-                                                                                    <td>
-                                                                                        <input type="checkbox" v-model="select_invoice_data" :id="'inv-'+index" :value="inv" @change="selectedInvoice()" />
-                                                                                    </td>
-                                                                                </tr>
+                                                                                <template v-if="totalData.length != 0">
+                                                                                    <tr v-for="( inv, index ) in filteredInvoiceData" :key="index">
+                                                                                        <td>
+                                                                                            <input type="checkbox" v-model="select_invoice_data" :id="'inv-'+index" :value="inv.id" @change="selectedInvoice()" />
+                                                                                        </td>
+                                                                                        <td>{{ inv.file_no }}</td>
+                                                                                        <td>{{ inv.b_name }}</td>
+                                                                                        <td>{{ inv.invoice_no}}</td>
+                                                                                        <td>{{ inv.destination }}</td>
+                                                                                        <td>{{ inv.bl_no }}</td>
+                                                                                        <td>{{ inv.export_qty}}</td>
+                                                                                    </tr>
+                                                                                </template>
+
                                                                                 <tr v-if="totalData.length == 0">
                                                                                     <td colspan="8">No Record Found</td>
                                                                                 </tr>
@@ -123,28 +141,49 @@
                                                                         </table>
                                                                     </div>
                                                                     <br />
-                                                                    <div class="table-responsive">
-                                                                        <h4 style="padding: 5px; font-weight: bold;">Document Heading List :</h4>
-                                                                        <table class="table table-sm table-borderless table-hover text-center" style="width: 40%;">
-                                                                            <tbody>
-                                                                                <tr v-if="documentsHeadingList.length != 0" v-for="( heading, index ) in documentsHeadingList" :key="index">
-                                                                                    <td style="width: 5%;">
-                                                                                        <input type="checkbox" v-model="select_heading_data" :id="'heading-'+index" :value="heading" />
-                                                                                    </td>
+                                                                    <div class="row mb-2" style="display: flex;justify-content: space-between;">
+                                                                        <div class="col-3"><h4 style="padding: 5px; font-weight: bold;">Document Heading List :</h4></div>
+                                                                        <div class="col-3">
+                                                                            <input v-model="filterDocument" type="text" name="filter" id="filter_no" class="form-control" autocomplete="off" placeholder="Search" />
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="table-responsive" style="height: 250px; padding-bottom: 0px; margin-bottom: 0px;overflow-x: hidden;">
 
-                                                                                    <td style="width: 95%; text-align: left;">{{heading.name }}</td>
+
+                                                                        <table class="table table-sm table-bordered table-hover text-center" style="width: 100%;">
+                                                                            <thead>
+                                                                                <tr class="sticky-heading">
+                                                                                    <th class="bg-primary"></th>
+                                                                                    <th class="bg-primary">Heading</th>
+                                                                                    <th class="bg-primary">Copies</th>
                                                                                 </tr>
+                                                                            </thead>
+                                                                            <tbody>
+                                                                                <template v-if="documentsHeadingList.length != 0" >
+                                                                                    <tr v-for="( heading, index ) in documentsHeadingsList" :key="index">
+                                                                                        <td style="width: 5%;">
+                                                                                            <input type="checkbox" v-model="heading.checked" :id="'heading-'+index"  />
+                                                                                        </td>
+
+                                                                                        <td style="width: 65%; text-align: left;">
+                                                                                            <input type="text" class="form-control" :readonly="heading.id ? true : false" v-model="heading.name" :id="'heading-'+index" style="margin:0 auto;" />
+                                                                                        </td>
+                                                                                        <td style="width: 30%; text-align: left;">
+                                                                                            <input type="text" class="form-control" v-model="heading.copies" :id="'copies-'+index" style="margin:0 auto;" />
+                                                                                        </td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td class="text-center"><button type="button" @click="addMoreHeading" class="btn btn-success btn-sm"> <i class="fa fa-plus-circle"></i> </button></td>
+                                                                                        <td colspan="2"></td>
+                                                                                    </tr>
+                                                                                </template>
+
                                                                                 <tr v-if="documentsHeadingList.length == 0">
-                                                                                    <td colspan="8">No Record Found</td>
+                                                                                    <td>No Record Found</td>
+
                                                                                 </tr>
                                                                             </tbody>
                                                                         </table>
-                                                                    </div>
-
-                                                                    <div class="form-group text-center pull-right">
-                                                                        <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white" @click="modalType === 'Add' ? save() : update()">
-                                                                            <i class="fa fa-floppy-o"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}
-                                                                        </button>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -154,6 +193,11 @@
                                             </div>
                                         </div>
                                     </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white" @click="modalType === 'Add' ? save() : update()">
+                                        <i v-if="save_btn_loading" class="fa fa-spinner fa-spin"></i> <i class="fa fa-floppy-o"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -181,6 +225,8 @@
                 shippingDocumentReportData: {},
                 shippingDocumentReportModal: false,
                 dialog: false,
+                loader:false,
+                save_btn_loading:false,
                 modalType: "Add",
                 modalTitle: "",
                 fields: {
@@ -189,6 +235,7 @@
                     select_heading_data: [],
                 },
                 searchValue: "",
+                filterDocument: "",
                 search: "",
                 headers: [
                     {
@@ -248,7 +295,7 @@
         computed: {
             filteredInvoiceData: function () {
                 let filteredPo = this.totalData;
-                if (this.searchValue && this.searchValue.lenght != 0) {
+                if (this.searchValue.length != 0) {
                     filteredPo = filteredPo.filter((value) => {
                         return (
                             value.file_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
@@ -260,6 +307,18 @@
                     });
                 }
                 return filteredPo;
+            },
+            documentsHeadingsList()
+            {
+                let filterData = this.documentsHeadingList;
+                if (this.filterDocument.length != 0) {
+                    filterData = filterData.filter((value) => {
+                        return (
+                            value.name?.toLowerCase().includes(this.filterDocument.toLowerCase().trim())
+                        );
+                    });
+                }
+                return filterData;
             },
             filteredData() {
                 let conditions = [];
@@ -275,6 +334,20 @@
         },
 
         methods: {
+            addMoreHeading(){
+                this.documentsHeadingList.push({id:"",name:"",checked:false,copies:""});
+            },
+            setHeading()
+            {
+                this.fields.select_heading_data = [];
+                Object.values(this.documentsHeadingList).forEach((item) => {
+                    if(item.checked === true)
+                    {
+                        this.fields.select_heading_data.push(item);
+                    }
+
+                });
+            },
             shippingDocumentReport(item) {
                 this.shippingDocumentReportData = {};
 
@@ -299,7 +372,7 @@
                     this.select_invoice_data = [];
                     Object.values(this.totalData).forEach((item) => {
                         item.checked = "1";
-                        this.select_invoice_data.push(item);
+                        this.select_invoice_data.push(item.id);
                     });
                 } else {
                     Object.values(this.totalData).forEach((item) => {
@@ -317,10 +390,15 @@
             },
 
             addShippingDocument() {
+                this.loader = true;
+                this.save_btn_loading = false;
                 this.select_invoice_data = [];
                 this.select_heading_data = [];
 
                 this.invoice_all_check = false;
+                this.modalType = "Add";
+                this.modalTitle = `Add Shipping Document`;
+                this.dialog = true;
                 axios
                     .get("/commercial/export/export_shipping_document/get_data", {
                         params: {
@@ -330,30 +408,32 @@
 
                     .then((response) => {
                         if (response.data.type === "success") {
-                            console.log(response.data.value);
+                            this.loader = false;
                             this.totalData = response.data.value;
                             this.documentsHeadingList = response.data.documents_heading;
-                            (this.fields = {
+                            this.fields = {
                                 export_forwarder_id: "",
                                 select_invoice_data: [],
                                 select_heading_data: [],
-                            }),
-                                (this.modalType = "Add");
-                            this.modalTitle = `Add Shipping Document`;
-                            this.dialog = true;
-
+                            }
                             if (response.data.value.length == 0) {
-                                $.notify("No Record Find", "error");
+                                $.notify("No Record Found", "error");
                             }
                         } else {
                         }
                     });
             },
             editShippingDocument(data, k) {
+                this.loader = true;
+                this.save_btn_loading = false;
                 this.select_invoice_data = [];
                 this.select_heading_data = [];
                 this.invoice_all_check = false;
                 this.documentsHeadingList = [];
+                this.fields.index = k;
+                this.modalType = "Update";
+                this.modalTitle = `Edit Shipping Document`;
+                this.dialog = true;
                 axios
                     .get("/commercial/export/export_shipping_document/get_data", {
                         params: {
@@ -363,7 +443,7 @@
                     })
                     .then((response) => {
                         if (response.data.type === "success") {
-                            console.log(response.data.value);
+                            this.loader = false;
                             this.totalData = response.data.value;
                             this.documentsHeadingList = response.data.documents_heading;
                             if (response.data.value.length == 0) {
@@ -374,27 +454,24 @@
                                 Object.values(this.totalData).forEach((item) => {
                                     if (item.export_forwarder_id != null) {
                                         item.checked = "1";
-                                        this.select_invoice_data.push(item);
+                                        this.select_invoice_data.push(item.id);
                                     } else {
                                         item.checked = "0";
                                     }
                                 });
 
-                                Object.values(this.documentsHeadingList).forEach((item) => {
-                                    if (item.selected == "1") 
-                                    {
-                                        this.select_heading_data.push(item);
-                                        item.checked = "1";
-                                    } 
-                                    else {
-                                        item.checked = "0";
-                                    }
-                                });
+                                // Object.values(this.documentsHeadingList).forEach((item) => {
+                                //     if (item.selected == "1")
+                                //     {
+                                //         this.select_heading_data.push(item);
+                                //         item.checked = "1";
+                                //     }
+                                //     else {
+                                //         item.checked = "0";
+                                //     }
+                                // });
                                 this.selectedInvoice();
-                                this.fields.index = k;
-                                this.modalType = "Update";
-                                this.modalTitle = `Edit Shipping Document`;
-                                this.dialog = true;
+
                             }
                         } else {
                             $.notify("Something Worng", "error");
@@ -403,39 +480,56 @@
             },
 
             update() {
-              
-               this.fields.select_invoice_data = this.select_invoice_data;
-               this.fields.select_heading_data = this.select_heading_data;
+                if(!this.fields.export_forwarder_id){
+                    $.notify('Please select forwarder','error');
+                }else if( this.select_invoice_data.length === 0)
+                {
+                    $.notify('Please select at least one invoice','error');
+                }else{
+                    this.save_btn_loading = true;
+                    this.setHeading();
+                    this.fields.select_invoice_data = this.select_invoice_data;
 
-                try {
-                    axios.patch("/commercial/export/export_shipping_document/" + this.fields.id, this.fields).then((response) => {
-                        if (response.data.status === true) {
-                            var k = this.fields.index;
-                            this.filteredData[k].export_forwarder_id = response.data.value.export_forwarder_id;
-                            this.filteredData[k].name = response.data.value.name;
-                            this.filteredData[k].code = response.data.value.code;
-                            this.filteredData[k].invoice = response.data.value.invoice;
-                        }
-                        this.closeModel();
-                        $.notify(response.data.message, response.data.status === true ? "success" : "error");
-                    });
-                } catch (e) {
-                    console.log(e);
+                    try {
+                        axios.patch("/commercial/export/export_shipping_document/" + this.fields.id, this.fields).then((response) => {
+                            if (response.data.status === true) {
+                                var k = this.fields.index;
+                                this.filteredData[k].export_forwarder_id = response.data.value.export_forwarder_id;
+                                this.filteredData[k].name = response.data.value.name;
+                                this.filteredData[k].code = response.data.value.code;
+                                this.filteredData[k].invoice = response.data.value.invoice;
+                            }
+                            this.closeModel();
+                            $.notify(response.data.message, response.data.status === true ? "success" : "error");
+                        });
+                    } catch (e) {
+                        console.log(e);
+                    }
                 }
             },
 
             save() {
-                this.fields.select_invoice_data = this.select_invoice_data;
-                this.fields.select_heading_data = this.select_heading_data;
 
-                axios.post("/commercial/export/export_shipping_document", this.fields).then((response) => {
-                    if (response.data.status === true) {
-                        this.closeModel();
-                        this.filteredData.unshift(response.data.value);
-                    }
+                if(!this.fields.export_forwarder_id){
+                    $.notify('Please select forwarder','error');
+                }else if( this.select_invoice_data.length === 0)
+                {
+                    $.notify('Please select at least one invoice','error');
+                }else{
+                    this.save_btn_loading = true;
+                    this.setHeading();
+                    this.fields.select_invoice_data = this.select_invoice_data;
+                    axios.post("/commercial/export/export_shipping_document", this.fields).then((response) => {
+                        this.save_btn_loading = false;
+                        if (response.data.status === true) {
+                            this.closeModel();
+                            this.filteredData.unshift(response.data.value);
+                        }
 
-                    $.notify(response.data.message, response.data.status === true ? "success" : "error");
-                });
+                        $.notify(response.data.message, response.data.status === true ? "success" : "error");
+                    });
+                }
+
             },
             closeModel() {
                 (this.fields = {
@@ -458,6 +552,11 @@
         border-radius: 6px !important;
         height: auto !important;
     }
+    .sticky-heading{
+    position:sticky;
+    top:0;
+    background: #fff;
+}
     .vs__search,
     .vs__search:focus {
         -webkit-appearance: none;
@@ -479,4 +578,24 @@
         z-index: 1;
         height: 20px;
     }
+    .modal-footer {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  width:100%;
+  background-color: inherit;
+  z-index: 1055;
+  background: #fff;
+}
+.modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.75rem;
+  border-top: 1px solid #dee2e6;
+  border-bottom-right-radius: calc(0.3rem - 1px);
+  border-bottom-left-radius: calc(0.3rem - 1px);
+  z-index: 99999;
+}
 </style>

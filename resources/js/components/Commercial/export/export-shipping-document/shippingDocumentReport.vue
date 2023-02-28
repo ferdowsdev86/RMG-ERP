@@ -36,7 +36,6 @@
                                                 <p><b v-html="item[0].forwarder_address"></b></p>
 
                                                 <br />
-                                                <br />
 
                                                 <p>Documentation</p>
                                                 <table class="table table-borderless subject">
@@ -49,7 +48,7 @@
                                                 </table>
                                                 <p>
                                                     Dear Sir,<br />
-                                                    We would like to inform you that we are pleased to submit here with the following shipping documents, of which goods already sailed {{item[0]?item[0].shipping_mode_name:''}} thought
+                                                    We would like to inform you that we are pleased to submit here with the following shipping documents, of which goods already sailed Sea/Air thought
                                                     carrier.
                                                 </p>
                                                 <br />
@@ -64,7 +63,7 @@
                                                             <td style="font-size: 12px !important; text-align: center !important;"><b>Export Qty(Ctns)</b></td>
                                                         </tr>
                                                         <tr v-for="(inv,i) in item" :key="i">
-                                                            <td style="font-size: 12px !important; text-align: center !important;">{{i=i+1 }}</td>
+                                                            <td style="font-size: 12px !important; text-align: center !important;">{{ i+1 }}</td>
                                                             <td style="font-size: 12px !important; text-align: center !important;">{{inv.invoice_no}}</td>
                                                             <td style="font-size: 12px !important; text-align: center !important;">{{inv.destination }}</td>
                                                             <td style="font-size: 12px !important; text-align: center !important;">{{inv.bl_no }}</td>
@@ -75,9 +74,8 @@
                                                 <br />
                                                 <p>Related export documents are furnished as below:</p>
                                                 <p v-for="(heading,k) in item[0].documents_heading" :key="k">
-                                                    {{ k+1 }}.&nbsp;&nbsp;{{heading.name}}
+                                                    {{ k+1 }}.&nbsp;&nbsp;{{heading.name}} {{ heading.copies ? (parseInt(heading.copies) === 1 ? `(${heading.copies} copy)` : `(${heading.copies} copies)`) : '' }}
                                                 </p>
-                                                <br />
                                                 <br />
                                                 <br />
                                                 <p>Kindly acknowledge receipt.</p>
@@ -87,7 +85,6 @@
                                                 <p>
                                                     For {{ item[0]?item[0].hr_unit_name:'' }}
                                                 </p>
-                                                <br />
                                                 <br />
                                                 <br />
                                                 <br />
@@ -216,8 +213,8 @@
     }
 
     .fixed-a4-height {
-        height: 800px !important;
-        min-height: 800px !important;
+        /* height: 800px !important;
+        min-height: 800px !important; */
     }
 
     .modal-footer {

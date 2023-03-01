@@ -600,7 +600,7 @@
 
                                         </div>
 
-                                        <div class="content-footer-part">
+                                        <div class="content-footer-part" style="page-break-after: always;">
                                             <div
                                                 class="row bb-2"
                                                 style="font-style: italic"
@@ -644,8 +644,392 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        <div class="row fixed-a4-height">
+                                            <div class="col">
+                                                <h3 class="text-center" style="font-weight: bold !important;">{{item.hr_unit_name }}</h3>
+                                                <p class="text-center">{{item.hr_unit_address}}</p>
+                                                <br />
+                                                <table class="table table-borderless" width="100%">
+                                                    <tbody>
+                                                        <tr><td><img :src="image_src+'/assets/commercial/images/gruppo-coin-logo.png'" alt="GRUPPOCOIN" style="width:150px;"></td></tr>
+                                                    </tbody>
+                                                </table>
+                                                <table class="table table-bordered table-sm" id="chemical-report" width="100%">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td style="font-size:7px;border-top: 1px solid white;border-left: 1px solid white;border-bottom: 1px solid white;border-right: 1px solid white;"></td>
+                                                            <td style="font-size:7px;border-top: 1px solid white;border-left: 1px solid white;border-bottom: 1px solid white;border-right: 1px solid white;"></td>
+                                                            <td style="font-size:7px;border-top: 1px solid white;border-left: 1px solid white;border-bottom: 1px solid white;"></td>
+                                                            <td style="text-align: center;font-size:7px;">Rev 11</td>
+                                                            <td style="text-align: center;font-size:7px;">30/09/2010</td>
+                                                            <td style="font-size:7px;border-top: 1px solid white;border-right: 1px solid white;border-bottom: 1px solid white;"></td>
+                                                            <td style="font-size:7px;border-top: 1px solid white;border-right: 1px solid white;border-bottom: 1px solid white;"></td>
+                                                            <td style="font-size:7px;border-top: 1px solid white;border-right: 1px solid white;border-bottom: 1px solid white;"></td>
+                                                            <td style="font-size:7px;border-top: 1px solid white;border-right: 1px solid white;border-bottom: 1px solid white;"></td>
+                                                            <td style="font-size:7px;border-top: 1px solid white;border-right: 1px solid white;border-bottom: 1px solid white;"></td>
+                                                            <td style="font-size:7px;border-top: 1px solid white;border-right: 1px solid white;border-bottom: 1px solid white;"></td>
+                                                        </tr>
 
-                                        <div class="row fixed-a4-height hidden-print" style="margin-top: 100px;">
+                                                        <tr>
+                                                            <td colspan="6"  style="font-size:7px;border: 1px solid white;height: 40px;"></td>
+                                                            <td colspan="5" style="font-size:7px;border-top: 1px solid white;border-left: 1px solid white;border-right:1px solid white;height: 40px;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="6"  style="font-size:7px;border-top: 1px solid white;border-left: 1px solid white;"></td>
+                                                            <td colspan="5" style="font-size:7px;text-align: center;">Applicability</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Requirements Description</td>
+                                                            <td style="font-size:7px;text-align: center;">Reference</td>
+                                                            <td style="font-size:7px;text-align: center;">Test Method &amp; <br>Technical details</td>
+                                                            <td style="font-size:7px;text-align: center;">U.M.</td>
+                                                            <td style="font-size:7px;text-align: center;">Requirement</td>
+                                                            <td style="font-size:7px;text-align: center;">Notes</td>
+                                                            <td style="font-size:7px;text-align: center;">Children <br>Garment &amp; <br>Accessories</td>
+                                                            <td style="font-size:7px;text-align: center;">Adult Garment &amp; <br>Accessories</td>
+                                                            <td style="font-size:7px;text-align: center;">Children <br>Footwear</td>
+                                                            <td style="font-size:7px;text-align: center;">Adult <br>Footwear</td>
+                                                            <td style="font-size:7px;text-align: center;">Home <br>Textile</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Banned AZO dyes ( See attached List <span class="circle">1</span>)</td>
+                                                            <td style="font-size:7px;text-align: center;">Reg.(CE) 1902 "REACH" GB 17592</td>
+                                                            <td style="font-size:7px;text-align: center;">EN 14362-1/2 LFGE5 82 02</td>
+                                                            <td style="font-size:7px;text-align: center;">ppm</td>
+                                                            <td style="font-size:7px;text-align: center;">≤ 20</td>
+                                                            <td style="font-size:7px;text-align: center;">1 / 1b</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Pesticides ( See attached List <span class="circle">2</span>)</td>
+                                                            <td style="font-size:7px;text-align: center;">Reg.(CE) 1907 "REACH"</td>
+                                                            <td style="font-size:7px;text-align: center;">GC-MS</td>
+                                                            <td style="font-size:7px;text-align: center;">ppm</td>
+                                                            <td style="font-size:7px;text-align: center;">≤ 0.50</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Chlorinated Phenols( See attached List <span class="circle">6</span>)</td>
+                                                            <td style="font-size:7px;text-align: center;">Reg.(CE) 1907 "REACH"</td>
+                                                            <td style="font-size:7px;text-align: center;">GC-MS / GS-ECD</td>
+                                                            <td style="font-size:7px;text-align: center;">ppm</td>
+                                                            <td style="font-size:7px;text-align: center;">≤ 0.05</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Heavy Metals ( Extractable ) ( See attached List <span class="circle">10</span>)</td>
+                                                            <td style="font-size:7px;text-align: center;">Reg.(CE) 1907 "REACH"</td>
+                                                            <td style="font-size:7px;text-align: center;">ISO 105-E04 AAS/ICP</td>
+                                                            <td style="font-size:7px;text-align: center;">ppm</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;">2/3</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Heavy Metals ( Migrable )</td>
+                                                            <td style="font-size:7px;text-align: center;">GPSD - EN 71 part 3</td>
+                                                            <td style="font-size:7px;text-align: center;">EN71 part 3</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Chromium VI ( Cr<sup>+6</sup> )</td>
+                                                            <td style="font-size:7px;text-align: center;">ISO 17075</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;">ppm</td>
+                                                            <td style="font-size:7px;text-align: center;">UDL</td>
+                                                            <td style="font-size:7px;text-align: center;">7</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Total Cadmium content</td>
+                                                            <td style="font-size:7px;text-align: center;">Reg.(CE) 1907 "REACH"</td>
+                                                            <td style="font-size:7px;text-align: center;">EN 1122</td>
+                                                            <td style="font-size:7px;text-align: center;">%</td>
+                                                            <td style="font-size:7px;text-align: center;">0.01</td>
+                                                            <td style="font-size:7px;text-align: center;">10</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Organotin compounds ( See attached List B)</td>
+                                                            <td style="font-size:7px;text-align: center;">GPSD</td>
+                                                            <td style="font-size:7px;text-align: center;">GC - MS</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;">See List B</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Formaldehyde - Free and Released</td>
+                                                            <td style="font-size:7px;text-align: center;">Reg (CE) 1907 "REACH"</td>
+                                                            <td style="font-size:7px;text-align: center;">ISO 14184-112</td>
+                                                            <td style="font-size:7px;text-align: center;">ppm</td>
+                                                            <td style="font-size:7px;text-align: center;">≤ 20</td>
+                                                            <td style="font-size:7px;text-align: center;">11</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Nickel released</td>
+                                                            <td style="font-size:7px;text-align: center;">Reg.(CE) 1907 "REACH"</td>
+                                                            <td style="font-size:7px;text-align: center;">EN 1811 EN 12472</td>
+                                                            <td style="font-size:7px;text-align: center;">pg/cm<sup>2</sup>/week</td>
+                                                            <td style="font-size:7px;text-align: center;">≤ 0.5</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Plastics Plasticizers ( Phthalates ) ( See attached List <span class="circle">3</span>)</td>
+                                                            <td style="font-size:7px;text-align: center;">Reg.(CE) 1907 "REACH"</td>
+                                                            <td style="font-size:7px;text-align: center;">GC - MS</td>
+                                                            <td style="font-size:7px;text-align: center;">%</td>
+                                                            <td style="font-size:7px;text-align: center;">≤ 0.1</td>
+                                                            <td style="font-size:7px;text-align: center;">12</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Allergenic dyes (See attached list <span class="circle">4</span>)</td>
+                                                            <td style="font-size:7px;text-align: center;">Reg.(CE) 1907 "REACH"</td>
+                                                            <td style="font-size:7px;text-align: center;">GC - MS</td>
+                                                            <td style="font-size:7px;text-align: center;">ppm</td>
+                                                            <td style="font-size:7px;text-align: center;">UDL</td>
+                                                            <td style="font-size:7px;text-align: center;">4</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Carcinogens dyes ( See attached List <span class="circle">5</span>)</td>
+                                                            <td style="font-size:7px;text-align: center;">Reg.(CE) 1907 "REACH" Dir 67/584/EC Dir 91/325/EC</td>
+                                                            <td style="font-size:7px;text-align: center;">GC - MS</td>
+                                                            <td style="font-size:7px;text-align: center;">ppm</td>
+                                                            <td style="font-size:7px;text-align: center;">UDL</td>
+                                                            <td style="font-size:7px;text-align: center;">4</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Carcirogenic Asylamines ( See attached List <span class="circle">8</span>)</td>
+                                                            <td style="font-size:7px;text-align: center;">Reg.(CE) 1907 "REACH"</td>
+                                                            <td style="font-size:7px;text-align: center;">GC - MS</td>
+                                                            <td style="font-size:7px;text-align: center;">ppm</td>
+                                                            <td style="font-size:7px;text-align: center;">UDL</td>
+                                                            <td style="font-size:7px;text-align: center;">4</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Asbestos</td>
+                                                            <td style="font-size:7px;text-align: center;">Reg.(CE) 1907 "REACH"</td>
+                                                            <td style="font-size:7px;text-align: center;">SEM</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;">Not Allowed</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Flame Retardant ( See Attached List <span class="circle">7</span>)</td>
+                                                            <td style="font-size:7px;text-align: center;">Reg.(CE) 1907 "REACH"</td>
+                                                            <td style="font-size:7px;text-align: center;">GC-MS</td>
+                                                            <td style="font-size:7px;text-align: center;">ppm</td>
+                                                            <td style="font-size:7px;text-align: center;">UDL</td>
+                                                            <td style="font-size:7px;text-align: center;">13</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Volatiles Compounds ( See attached List A)</td>
+                                                            <td style="font-size:7px;text-align: center;">GPSO</td>
+                                                            <td style="font-size:7px;text-align: center;">GC-MS</td>
+                                                            <td style="font-size:7px;text-align: center;">mg/m<sup>3</sup></td>
+                                                            <td style="font-size:7px;text-align: center;">See List A</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Nonyl-Phenol</td>
+                                                            <td style="font-size:7px;text-align: center;">Dir. 2003/53/CE</td>
+                                                            <td style="font-size:7px;text-align: center;">GC - MS</td>
+                                                            <td style="font-size:7px;text-align: center;">%</td>
+                                                            <td style="font-size:7px;text-align: center;">0.1</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Determination of the pH of the acqueous extract</td>
+                                                            <td style="font-size:7px;text-align: center;">GPSD</td>
+                                                            <td style="font-size:7px;text-align: center;">ISO 3071/KCI solution</td>
+                                                            <td style="font-size:7px;text-align: center;">pH value</td>
+                                                            <td style="font-size:7px;text-align: center;">4.0 - 7.5</td>
+                                                            <td style="font-size:7px;text-align: center;">6</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Odour</td>
+                                                            <td style="font-size:7px;text-align: center;">GB 18401 + GPSD</td>
+                                                            <td style="font-size:7px;text-align: center;">Gruppo COIN - IHTM</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;">Absent</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Dymethil Fumarate ( CAS n. 624-49-7 )</td>
+                                                            <td style="font-size:7px;text-align: center;">Dec. 251/2009/CE</td>
+                                                            <td style="font-size:7px;text-align: center;">GC-MS / GS-ECD</td>
+                                                            <td style="font-size:7px;text-align: center;">ppm</td>
+                                                            <td style="font-size:7px;text-align: center;">UDL</td>
+                                                            <td style="font-size:7px;text-align: center;">5/8</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:7px;">Substances &amp; Chemicals included in the SVHC ( See attached List <span class="circle">9</span>)</td>
+                                                            <td style="font-size:7px;text-align: center;">Reg.(CE) 1907 "REACH"</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;">%</td>
+                                                            <td style="font-size:7px;text-align: center;">0.1</td>
+                                                            <td style="font-size:7px;text-align: center;"></td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                            <td style="font-size:7px;text-align: center;font-weight: bold !important;">✓</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="padding-top: 30px !important;border:1px solid white;" colspan="2"></td>
+                                                            <td style="font-size:7px;text-align: center;padding-top: 30px !important;border:1px solid white;">
+                                                                <b>Notes</b>
+                                                            </td>
+                                                            <td colspan="8" style="border:1px solid white"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border:1px solid white"></td>
+                                                            <td colspan="10" style="font-size:6px;border:1px solid white;">
+                                                                1 In case 22nd Arnmine (2.4 Xylldine) is found LMGB method have to be applied after authorization given by Gruppo COIN O.A.U.( giordano.artuzzi@gruppocoir lb Optical brigthner have to be considered as dyestuff<br>
+                                                                2 Extraction with ISO 105 E04 solution<br>
+                                                                3 Minimum Detection limit for Chromium VI 3 ppm<br>
+                                                                4 Detection limit : 20 ppm<br>
+                                                                5 Minimum Detection Limit : 0.01 ppm<br>
+                                                                6 For all item in contact with skin and for Children<br>
+                                                                7 For Leather items : Apparel ( Garments 8 Accessories ). Footwear ( materials 8 finished prod 7a EN ISO 4044 for sample preparation<br>
+                                                                6 Applicable to essicant materials to be included in packaging of products<br>
+                                                                9 Requirement for Piercing and Jewellery items Is ≤ 0.2 pg/cm<sup>2</sup>/week<br>
+                                                                10 Only for Plastic accessories<br>
+                                                                11 For Leather (Garment and Footwear ) material refere to ISO 17226 .<br>
+                                                                12 Single Compound and count of the sum<br>
+                                                                13 Detection Limit : 10 ppm<br>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border:1px solid white" colspan="2"></td>
+                                                            <td style="font-size:7px;text-align: center;border:1px solid white;">
+                                                                <b>Legends</b>
+                                                            </td>
+                                                            <td colspan="8" style="border:1px solid white"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border:1px solid white"></td>
+                                                            <td colspan="5" style="font-size:6px;border:1px solid white;vertical-align: top !important;">
+                                                                <b style="font-size:7px;">UDL</b> Under detection limit<br>
+                                                                <b style="font-size:7px;">ppm</b> Part per Milian<br>
+                                                                <b style="font-size:7px;">GC - MS</b> Gaschromatografy - Mass<br>
+                                                                <b style="font-size:7px;">GC - ECD</b> Gaschromatografy - Electron Capture Detector<br>
+                                                                <b style="font-size:7px;">GPSD</b> General Product Safety Directive<br>
+                                                                <b style="font-size:7px;">µg</b> micro grams<br>
+
+                                                            </td>
+                                                            <td colspan="5" style="border:1px solid white;">
+                                                                <img :src="image_src+'/assets/commercial/images/signature/ovs-s.jpeg'" width="280" height="90" style="margin-top: 20px !im
+                                                                ;" alt="No Image" />
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div class="row fixed-a4-height hidden-print" style="margin-top: 380px;">
                                             <div class="col-12">
                                                 <table class="table table-striped table-bordered table-head download-table table-sm">
                                                     <thead>
@@ -897,5 +1281,13 @@
     }
     .c-table td{
         white-space:nowrap;
+    }
+    .circle {
+        border-radius: 50%;
+        padding: 0px 3px;
+        border: 1px solid #000;
+        color: #000;
+        text-align: center;
+        font-size: 6px;
     }
 </style>

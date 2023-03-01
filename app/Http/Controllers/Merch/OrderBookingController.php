@@ -444,12 +444,6 @@ class OrderBookingController extends Controller
                 ->get();
             // ->groupBy('po_id', true);
 
-            $getTexCount = DB::table('mr_tex_count')
-                ->select('id', 'supplier_id', 'tex_name', 'length', 'price', DB::raw("'' as brand"),
-                    DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
-                    DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"))
-                ->get()
-                ->groupBy('supplier_id', true);
             $size_measurements = DB::table('mr_size_measurements')->get();
 
             $getPoCosting = [];
@@ -472,7 +466,7 @@ class OrderBookingController extends Controller
             $byrItems = DB::table('mr_buyer_items')->select('item_id', 'qty_seg')->whereNotNull('qty_seg')->where('buyer_id', $booking_master->mr_buyer_b_id)->get()->keyBy('item_id');
 
             $bookItems = collect($itemDetails)->groupBy('item_group', true)
-                ->map(function ($s) use ($booking_details, $zipper_details, $purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount, $size_measurements, $booking_supplier_id, $booking_master, $styleColor, $byrItems, $booking_buyer_id) {
+                ->map(function ($s) use ($booking_details, $zipper_details, $purchaseOrder, $poSizes, $getSize, $getColor,  $size_measurements, $booking_supplier_id, $booking_master, $styleColor, $byrItems, $booking_buyer_id) {
 
                     $b = (object)[];
                     $x = array_values($s->toArray());
@@ -485,7 +479,18 @@ class OrderBookingController extends Controller
                     } else if ($b->uom == 'Yard' && $booking_buyer_id == '68') {
                         $b->precost_req_qty = floor($b->precost_req_qty);
                     }
-
+                    $getTexCount = (object)[];
+                    if (in_array($b->item_name, ['Thread', 'D-CORE'])) {
+                        $tex_type = $b->thread_brand == "D-CORE" ? 'D-CORE' : 'Thread';
+                        $getTexCount = DB::table('mr_tex_count')
+                            ->select('id', 'supplier_id','b_id', 'tex_name', 'length', 'price', DB::raw("'' as brand"),
+                                DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
+                                DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"))
+                            ->where('tex_type', $tex_type)
+                            ->where('b_id', $booking_master->mr_buyer_b_id)
+                            ->get()
+                            ->groupBy('supplier_id', true);
+                    }
                     $mr_costing_booking = MrBooking::where(['mr_order_bom_costing_booking_id' => $s->first()->id, 'booking_status' => 4]);
 
                     if ($mr_costing_booking->count() > 0) {
@@ -1549,20 +1554,22 @@ class OrderBookingController extends Controller
             $itemDetails = json_decode(json_encode($request->items), FALSE);
             $itemDetails = collect($itemDetails)->sortBy('category_name');
             $getItemNames = collect($itemDetails)->pluck('item_name')->unique()->toArray();
+            $getOrderIds = collect($itemDetails)->pluck('order_id')->unique();
             $purchaseOrder = DB::table('mr_purchase_order')
                 ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'po_delivery_country', 'remarks')
-                ->get()
-                ->groupBy('mr_order_entry_order_id', true);
-            collect($purchaseOrder)->map(function ($q) use ($countries) {
+                ->whereIn('mr_order_entry_order_id', $getOrderIds)
+                ->get();
+            $getPoIds = collect($purchaseOrder)->pluck('po_id')->unique();
+            $purchaseOrder = collect($purchaseOrder)->groupBy('mr_order_entry_order_id', true)->map(function ($q) use ($countries) {
                 collect($q)->map(function ($r) use ($countries) {
                     $r->po_delivery_country_name = $countries[$r->po_delivery_country]->cnt_name ?? null;
                     return $r;
                 });
                 return $q;
             });
-
             $poSizes = DB::table('mr_po_size_qty')
                 ->select('id', 'po_id', 'mr_product_size_id', 'qty')
+                ->whereIn('po_id', $getPoIds)
                 ->get();
 
             $size_measurements = DB::table('mr_size_measurements')->orderByDesc('id')->get();
@@ -1657,10 +1664,13 @@ class OrderBookingController extends Controller
                     if (in_array($b->item_name, ['Thread', 'D-CORE'])) {
                         $tex_type = $b->thread_brand == "D-CORE" ? 'D-CORE' : 'Thread';
                         $getTexCount = DB::table('mr_tex_count')
-                            ->select('id', 'supplier_id', 'tex_name', 'length', 'price', 'tex_type', DB::raw("'' as brand"),
+                            ->select('id', 'supplier_id', 'b_id','tex_name', 'length', 'price', 'tex_type', DB::raw("'' as brand"),
                                 DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
                                 DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"))
-                            ->where('tex_type', $tex_type)->get()->groupBy('supplier_id', true);
+                            ->where('tex_type', $tex_type)
+                            ->where('b_id', $booking_buyer_id)
+                            ->get()
+                            ->groupBy('supplier_id', true);
 
                         // $mr_costing_booking = MrBooking::where(['mr_order_bom_costing_booking_id' => $s->first()->id, 'booking_status' => 3]);
                         $mr_costing_booking = $getBooking[$s->first()->id]??collect([]);
@@ -1686,7 +1696,10 @@ class OrderBookingController extends Controller
                     // $b->details = $s;
 
                     $b->orderDetails = collect($s)->map(function ($bd) use ($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount, $size_measurements, $b, $booking_supplier_id, $booking_buyer_id, $bookCategory, $styleColor, $byrItems, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades, $getBooking) {
-                        
+
+                        /*if($bd->order_type != 1){
+                            $bd->booked = $this->getItemBooked($bd);
+                        }*/
                         // $mr_costing_booking = MrBooking::where(['mr_order_bom_costing_booking_id' => $bd->id, 'booking_status' => 3]);
                         $mr_costing_booking = $getBooking[$bd->id]??collect([]);
                         if (in_array($bd->item_name, ['Thread', 'D-CORE'])) {
@@ -2159,7 +2172,7 @@ class OrderBookingController extends Controller
                                 }
                                 return $cs;
                             })->sortBy('size_name')->values();
-                            // dd($bd_data->orderPo);
+                            // dd($bd_data);
                             $bd_data->total_garments = collect($bd_data->orderPo)->sum('qty');
                             $totalBookingConsumption = collect($bd_data->orderPo)->sum('booking_consumption') ?? 0;
                             $bd_data->total_book_consum = $totalBookingConsumption > 0 ? number_format((float)($totalBookingConsumption / collect($bd_data->orderPo)->count()), 4, '.', '') : 0.0000;
@@ -2208,6 +2221,11 @@ class OrderBookingController extends Controller
             return $res;
         }
     }
+
+    /*public function getItemBooked($value)
+    {
+        $this->bookingPiRepository->($value->id);
+    }*/
 
     public function poSizeGroupWise($poSizeData, $bd, $size_measurements, $b, $booking_supplier_id, $byrItems, $cs = null)
     {
@@ -3779,12 +3797,12 @@ class OrderBookingController extends Controller
             ->get();
         // ->groupBy('po_id', true);
 
-        $getTexCount = DB::table('mr_tex_count')
-            ->select('id', 'supplier_id', 'tex_name', 'length', 'price', DB::raw("'' as brand"),
-                DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
-                DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"))
-            ->get()
-            ->groupBy('supplier_id', true);
+        // $getTexCount = DB::table('mr_tex_count')
+        //     ->select('id', 'supplier_id', 'tex_name', 'length', 'price', DB::raw("'' as brand"),
+        //         DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
+        //         DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"))
+        //     ->get()
+        //     ->groupBy('supplier_id', true);
         $size_measurements = DB::table('mr_size_measurements')->get();
 
         $getPoCosting = [];
@@ -3805,7 +3823,7 @@ class OrderBookingController extends Controller
         $getColor = $color;
         $byrItems = DB::table('mr_buyer_items')->select('item_id', 'qty_seg')->whereNotNull('qty_seg')->where('buyer_id', $booking_master->mr_buyer_b_id)->get()->keyBy('item_id');
         $bookItems = collect($itemDetails)->groupBy('item_group', true)
-            ->map(function ($s) use ($booking_details, $zipper_details, $purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount, $size_measurements, $booking_supplier_id, $booking_master, $styleColor, $byrItems) {
+            ->map(function ($s) use ($booking_details, $zipper_details, $purchaseOrder, $poSizes, $getSize, $getColor, $size_measurements, $booking_supplier_id, $booking_master, $styleColor, $byrItems) {
 
                 $b = (object)[];
                 $x = array_values($s->toArray());
@@ -3820,6 +3838,19 @@ class OrderBookingController extends Controller
                 $b->booking_qty = $b->precost_req_qty;
                 $b->total_booking_value = 0;//Arman
                 $b->total_booking_qty = 0;//Arman
+
+                $getTexCount = (object)[];
+                if (in_array($b->item_name, ['Thread', 'D-CORE'])) {
+                    $tex_type = $b->thread_brand == "D-CORE" ? 'D-CORE' : 'Thread';
+                    $getTexCount = DB::table('mr_tex_count')
+                        ->select('id', 'supplier_id','b_id', 'tex_name', 'length', 'price', DB::raw("'' as brand"),
+                            DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
+                            DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"))
+                        ->where('tex_type', $tex_type)
+                        ->where('b_id', $booking_master->mr_buyer_b_id)
+                        ->get()
+                        ->groupBy('supplier_id', true);
+                }
 
                 unset($b->item_group);
                 // $b->details = $s;

@@ -119,6 +119,14 @@ $segment5 = request()->segment(5);
                     </a>
                 </li>
                 @endif
+                @if (auth()->user()->canany(['Mother Vessel List']))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'export-document') active @endif">
+                    <a href="{{ url('commercial/export/export-document') }}">
+                        <i class="las la-ship"></i>
+                        Export Document
+                    </a>
+                </li>
+                @endif
                 @if (auth()->user()->canany(['CIF CPT Certificate List']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'cif_cpt_certificate') active @endif">
                     <a href="{{ url('commercial/export/cif_cpt_certificate') }}">
@@ -135,14 +143,15 @@ $segment5 = request()->segment(5);
                     </a>
                 </li>
                 @endif
-				@if (auth()->user()->canany(['Mother Vessel List']))
-                <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'export-document') active @endif">
-                    <a href="{{ url('commercial/export/export-document') }}">
-                        <i class="las la-ship"></i>
-                        Export Document
+                 @if (auth()->user()->canany(['Shipping Document List']))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'export_shipping_document') active @endif">
+                    <a href="{{ url('commercial/export/export_shipping_document') }}">
+                        <i class="las la-folder-plus"></i>
+                       Shipping Document
                     </a>
                 </li>
                 @endif
+
 				@if (auth()->user()->canany(['Commercial Bank Submission']))
                 <li class="@if ($segment2 == 'export' && $segment3 == 'bank_submission') active @endif">
                     <a href="{{ url('commercial/export/bank_submission') }}"><i class="fa fa-university"></i>Bank Document Submission</a>
@@ -354,6 +363,11 @@ $segment5 = request()->segment(5);
                 @if (auth()->user()->canany(['Stuffing Location']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'export_delivery_address') active @endif">
                     <a href="{{ url('commercial/setup/stuffing-location') }}"><i class="las la-folder-plus"></i>Stuffing Location</a>
+                </li>
+				@endif
+                 @if (auth()->user()->canany(['Export Forwarder']))
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'export_forwarder') active @endif">
+                    <a href="{{ url('commercial/setup/export_forwarder') }}"><i class="las la-folder-plus"></i>Export Forwarder</a>
                 </li>
 				@endif
 

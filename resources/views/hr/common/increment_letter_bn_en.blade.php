@@ -155,7 +155,7 @@
                     <p><u>
                         @if($inc->employee->as_unit_id == 2 && $inc->employee->as_emp_type_id == 3)
                         উপ-মহাব্যবস্থাপক
-                        @elseif($inc->employee->as_unit_id == 3 && $inc->employee->as_emp_type_id == 3)
+                        @elseif(($inc->employee->as_unit_id == 3 || $inc->employee->as_unit_id == 8) && $inc->employee->as_emp_type_id == 3)
                         সহঃ মহাব্যবস্থাপক
                         @else
                         ব্যবস্থাপক 

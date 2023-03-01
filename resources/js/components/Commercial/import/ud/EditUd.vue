@@ -894,7 +894,7 @@
                 .post("/commercial/import/ud/get_child_foc_info" ,{foc_id:this.foc_id,amend_id:this.fields.amends[this.amend_index].id})
                     .then((response) => {
                         this.foc_data = response.data.foc_child_info;
-                        this.checkFocAll();
+                        this.checkPrevFocAll();
                         this.foc_search_loading = false;
                         this.pi_select_dialog = false;
                         this.pi_dialog = false;
@@ -922,7 +922,7 @@
                     .then((response) => {
                         this.pi_search_loading = false;
                         this.piData = Object.values(response.data.pi_data);
-                        this.checkPIAll();
+                        this.checkPrevPIAll();
                         this.pi_dialog = false;
                         this.foc_dialog = false;
                         this.pi_select_dialog = true;
@@ -1021,6 +1021,53 @@
 
         },
 
+        checkPrevPIAll() {
+            this.pi_all_check = false;
+            let count = 0;
+            if (this.piData.length > 0) {
+                Object.values(this.piData).forEach((item) => {
+                    if(parseInt(item.checked) === 1)
+                    {
+                        item.checked = true;
+                        count++;
+                    }else{
+                        item.checked = false;
+                    }
+                });
+                if(this.piData.length === count)
+                {
+                    this.pi_all_check = true;
+                }
+            } else {
+                Object.values(this.piData).forEach((item) => {
+                    item.checked = false;
+                });
+            }
+        },
+
+        checkPrevFocAll() {
+            this.foc_all_check = false;
+            let count = 0;
+            if (this.foc_data.length > 0) {
+                Object.values(this.foc_data).forEach((item) => {
+                    if(parseInt(item.checked) === 1)
+                    {
+                        item.checked = true;
+                        count++;
+                    }else{
+                        item.checked = false;
+                    }
+                });
+                if(this.foc_data.length === count)
+                {
+                    this.foc_all_check = true;
+                }
+            } else {
+                Object.values(this.foc_data).forEach((item) => {
+                item.checked = false;
+                });
+            }
+        },
         checkPIAll() {
             this.pi_all_check = !this.pi_all_check;
             if (this.piData.length > 0 && this.pi_all_check === true) {

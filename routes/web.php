@@ -150,6 +150,7 @@ Route::group(['prefix' => 'mkt/style-sample','namespace' => 'MKT'], function(){
 });
 
 Route::get('oracle-style-order-syn', 'OracleDataSynController@stlOrd');
+Route::get('oracle-po-syn', 'OracleDataSynController@po');
 
 
 

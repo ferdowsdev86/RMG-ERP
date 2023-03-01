@@ -4,6 +4,7 @@ namespace App\Http\Controllers\BillTracking;
 
 use App\Exports\BillReceive\BillReceiveReportExport;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\BillTracking\BillReceiveDataTableCollection;
 use App\Models\BillTracking\BillReceive;
 use App\Models\BillTracking\BillReceiveHistory;
 use App\Models\BillTracking\BillTrackingTruck;
@@ -16,13 +17,14 @@ use Illuminate\Support\Facades\File;
 use App\Models\Hr\Unit;
 use App\User;
 use Barryvdh\DomPDF\Facade as PDF;
-use DB,Validator,Excel,ZipArchive;
+use DB, Validator, Excel, ZipArchive;
 use Illuminate\Http\Request;
 use App\Models\BillTracking\AccountHead;
 use App\Models\BillTracking\ChildAccountHead;
 use App\Models\BillTracking\accountJournal;
 use App\Models\BillTracking\BtInvoice;
 use App\Models\BillTracking\BtCommercialInvoice;
+use Illuminate\Database\Eloquent\Builder;
 
 
 class BillReceiveController extends Controller
@@ -39,9 +41,9 @@ class BillReceiveController extends Controller
      */
     public function index()
     {
-        $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null?auth()->user()->employee->as_department_id:'';
+        $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null ? auth()->user()->employee->as_department_id : '';
         $billType = BillType::select('id', 'bill_type', 'department_id');
-        if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
+        if (!auth()->user()->hasRole('Super Admin') && $departmentId != '') {
             $billType->where('department_id', $departmentId);
         }
         $data['billType'] = $billType->get();
@@ -135,8 +137,9 @@ class BillReceiveController extends Controller
 
         // $data['billReceive'] = BillReceive::with('truck_no','bill_receive_history','supplier')->orderBy('id', 'desc')->get();
         $data['billReceive'] = [];
-        return view('bill-tracking.bill_recieve',compact('data'));
+        return view('bill-tracking.bill_recieve', compact('data'));
     }
+
     public function transportInfo()
     {
         $transportSupplierData = [
@@ -218,19 +221,55 @@ class BillReceiveController extends Controller
 
     public function list(Request $request)
     {
-//        dd(DB::connection('oracle')->table('acc_head')->get()->toArray());
 
-        $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null?auth()->user()->employee->as_department_id:'';
-        $query = BillReceive::query()->with('truck_no','bill_receive_history','supplier','bill_receive_file','acc_head','transport_name','invoice','com_invoice');
+        $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null ? auth()->user()->employee->as_department_id : '';
+        $query = BillReceive::query()->with('truck_no', 'bill_receive_history', 'supplier', 'bill_receive_file', 'transport_name', 'invoice', 'com_invoice');
 
-        if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
+        if (!auth()->user()->hasRole('Super Admin') && $departmentId != '') {
             $query->where('department_id', $departmentId);
         }
-        if($request->has('status')){
+        if ($request->has('status')) {
             $query->whereIn('status', $request->get('status'));
         }
 
-        return $this->commService->sortPaginate($query, $request);
+        if ($request->has('search') && trim($request->get('search')) != '') {
+            $searchKey = trim($request->get('search'));
+
+            $accountHead = AccountHead::query()->where('head_name', 'LIKE', "%{$searchKey}%")->pluck('head_code');
+            $query = $query->orWhere('amount', $searchKey)
+                ->orWhereHas('unit', function (Builder $unit_builder) use ($searchKey) {
+                    $unit_builder->where('hr_unit_short_name', 'LIKE', "%{$searchKey}%");
+                })->orWhereHas('bill', function (Builder $builder) use ($searchKey) {
+                    $builder->where('bill_type', 'LIKE', "%{$searchKey}%");
+                })
+                ->orWhereIn('expense_head', $accountHead)
+                ->orWhereHas('costcenter', function (Builder $builder) use ($searchKey) {
+                    $builder->where('hr_department_name', 'LIKE', "%{$searchKey}%");
+                });
+        }
+
+        if ($request->filled('orderBy') && $request->filled('orderDir')) {
+            if ($request->get('orderBy') === 'unit') $query->with(['unit' => fn($unit) => $unit->orderBy('hr_unit_short_name', request('orderDir'))]);
+            if ($request->get('orderBy') === 'bill') $query->with(['bill' => fn($bill) => $bill->orderBy('bill_type', request('orderDir'))]);
+            if ($request->get('orderBy') === 'acc_head') $query->with(['acc_head' => fn($acc_head) => $acc_head->orderBy('head_name', request('orderDir'))]);
+            if ($request->get('orderBy') === 'costcenter') $query->with(['costcenter' => fn($costcenter) => $costcenter->orderBy('hr_department_name', request('orderDir'))]);
+            if ($request->get('orderBy') === 'amount') $query->orderBy('amount', request('orderDir'));
+            if ($request->get('orderBy') === 'id') $query->orderBy('id', request('orderDir'));
+
+            $relation = array_filter(['unit', 'bill', 'costcenter', 'acc_head'], fn($item) => $item != request('orderBy'));
+            $query->with($relation);
+        } else {
+            $query->with(['unit', 'bill', 'costcenter', 'acc_head'])->orderBy('id', 'desc');
+        }
+        $itemsPerPage = 10;
+        if ($request->has('per_page')) {
+            $itemsPerPage = $request->get('per_page');
+            if ($itemsPerPage == -1) {
+                $itemsPerPage = $query->count();
+            }
+        }
+
+        return new BillReceiveDataTableCollection($query->paginate($itemsPerPage), []);
     }
 
     /**
@@ -247,7 +286,7 @@ class BillReceiveController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
@@ -288,14 +327,14 @@ class BillReceiveController extends Controller
             $billReceive->cost_center = $billType->cost_center;
             $billReceive->unit_id = $input->unit_id;
             $billReceive->supplier_id = $input->supplier_id;
-            $billReceive->file_path = $request->hasFile("files")?1:null;
+            $billReceive->file_path = $request->hasFile("files") ? 1 : null;
             $billReceive->bill_of_date = date('Y-m-d');
             $billReceive->status = 0;
             $billReceive->created_by = auth()->user()->id;
             $billReceive->save();
 
-            $billReceiveHistory =  new  BillReceiveHistory();
-            $billReceiveHistory->bill_recieve_id =$billReceive->id;
+            $billReceiveHistory = new  BillReceiveHistory();
+            $billReceiveHistory->bill_recieve_id = $billReceive->id;
             $billReceiveHistory->status = 0;
             $billReceiveHistory->receive_status = 0;
             $billReceiveHistory->comment = 'Create New Bill';
@@ -305,22 +344,18 @@ class BillReceiveController extends Controller
             $billReceiveHistory->save();
 
 
-            if(count($input->truck_no) != 0)
-            {
-                foreach($input->truck_no as $x => $val)
-                {
+            if (count($input->truck_no) != 0) {
+                foreach ($input->truck_no as $x => $val) {
                     $billTrackingTruck = new BillTrackingTruck();
                     $billTrackingTruck->bill_recieve_id = $billReceive->id;
                     $billTrackingTruck->truck_no = $val->text;
                     $billTrackingTruck->created_by = auth()->user()->id;
                     $billTrackingTruck->save();
-                 }
+                }
             }
 
-            if(count($input->commercial_invoice) != 0)
-            {
-                foreach($input->commercial_invoice as $x => $val)
-                {
+            if (count($input->commercial_invoice) != 0) {
+                foreach ($input->commercial_invoice as $x => $val) {
                     $commercialInvoice = new BtCommercialInvoice();
                     $commercialInvoice->bill_recieve_id = $billReceive->id;
                     $commercialInvoice->commercial_invoice = $val->text;
@@ -329,21 +364,18 @@ class BillReceiveController extends Controller
                 }
             }
 
-            if(count($input->invoice_information) != 0)
-            {
-                foreach($input->invoice_information as $x => $val)
-                {
+            if (count($input->invoice_information) != 0) {
+                foreach ($input->invoice_information as $x => $val) {
                     $invoice = new BtInvoice();
                     $invoice->bill_recieve_id = $billReceive->id;
                     $invoice->invoice = $val->invoice;
                     $invoice->invoice_date = $val->invoice_date;
                     $invoice->created_by = auth()->user()->id;
                     $invoice->save();
-                 }
+                }
             }
 
-            if ($request->hasFile("files"))
-            {
+            if ($request->hasFile("files")) {
                 foreach ($request->files as $files) {
 
                     $bill_receive_file = [];
@@ -352,7 +384,7 @@ class BillReceiveController extends Controller
 
                         $filename = time() . "-" . $file->getClientOriginalName();
 
-                        $directory = 'assets/files/BillTracking/BillReceive/'.date('ymdHis').'/';
+                        $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
                         if (!is_dir($directory)) {
                             mkdir($directory, 0755, true);
                         }
@@ -363,7 +395,7 @@ class BillReceiveController extends Controller
 
 
                         $bill_receive_file[] = [
-                            'bill_receive_id' =>$billReceive->id,
+                            'bill_receive_id' => $billReceive->id,
                             'file_path' => $dir,
                             'file_name' => $file->getClientOriginalName(),
                             'extension' => $file->getClientOriginalExtension()
@@ -377,14 +409,14 @@ class BillReceiveController extends Controller
             }
 
 
-                 $data['status'] = true;
+            $data['status'] = true;
 
 
-                 $data['message'] = 'Data Saved Successfully';
+            $data['message'] = 'Data Saved Successfully';
 
 
-            $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')
-            ->findOrFail($billReceive->id);
+            $data["value"] = BillReceive::with('unit', 'truck_no', 'bill_receive_history', 'supplier', 'bill', 'bill_receive_file', 'transport_name', 'acc_head', 'costcenter', 'invoice', 'com_invoice')
+                ->findOrFail($billReceive->id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -396,7 +428,7 @@ class BillReceiveController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  int  $id
+     * @param int $id
      * @return \Illuminate\Http\Response
      */
     public function show($id)
@@ -406,7 +438,7 @@ class BillReceiveController extends Controller
 
     public function statusChange(Request $request, $id)
     {
-        $billReceiveHistory =  new  BillReceiveHistory();
+        $billReceiveHistory = new  BillReceiveHistory();
         $billReceiveHistory->bill_recieve_id = $id;
         $billReceiveHistory->status = 6;
         $billReceiveHistory->receive_status = 4;
@@ -420,8 +452,8 @@ class BillReceiveController extends Controller
         $billReceive->status = 6;
         $billReceive->save();
 
-         $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')->findOrFail($id);
-         return response()->json($data);
+        $data["value"] = BillReceive::with('unit', 'truck_no', 'bill_receive_history', 'supplier', 'bill', 'bill_receive_file', 'transport_name', 'acc_head', 'costcenter', 'invoice', 'com_invoice')->findOrFail($id);
+        return response()->json($data);
     }
 
     public function expenseCostChange(Request $request, $id)
@@ -432,15 +464,16 @@ class BillReceiveController extends Controller
         $billReceive->cost_center = $request->cost_center;
         $billReceive->save();
 
-         $data["status"]='success';
-         $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')->findOrFail($id);
-         return response()->json($data);
+        $data["status"] = 'success';
+        $data["value"] = BillReceive::with('unit', 'truck_no', 'bill_receive_history', 'supplier', 'bill', 'bill_receive_file', 'transport_name', 'acc_head', 'costcenter', 'invoice', 'com_invoice')->findOrFail($id);
+        return response()->json($data);
 
     }
+
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  int  $id
+     * @param int $id
      * @return \Illuminate\Http\Response
      */
     public function edit($id)
@@ -451,8 +484,8 @@ class BillReceiveController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
+     * @param \Illuminate\Http\Request $request
+     * @param int $id
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
@@ -494,59 +527,48 @@ class BillReceiveController extends Controller
             $billReceive->save();
 
 
-            $truck_no_length = DB::table('mbm_bt.bill_tracking_truck')->where([['bill_recieve_id',$id]])->count();
-            $commercial_invoice_length = DB::table('mbm_bt.bt_commercial_invoice')->where([['bill_recieve_id',$id]])->count();
+            $truck_no_length = DB::table('mbm_bt.bill_tracking_truck')->where([['bill_recieve_id', $id]])->count();
+            $commercial_invoice_length = DB::table('mbm_bt.bt_commercial_invoice')->where([['bill_recieve_id', $id]])->count();
 
 
-
-
-            if(count($input->truck_no) != 0 && count($input->truck_no) != $truck_no_length)
-            {
+            if (count($input->truck_no) != 0 && count($input->truck_no) != $truck_no_length) {
                 DB::table('mbm_bt.bill_tracking_truck')->where('bill_recieve_id', $id)->delete();
-                foreach($input->truck_no as $x => $val)
-                 {
-                        $billTrackingTruck = new BillTrackingTruck();
-                        $billTrackingTruck->bill_recieve_id = $billReceive->id;
-                        $billTrackingTruck->truck_no = $val->text;
-                        $billTrackingTruck->created_by = auth()->user()->id;
-                        $billTrackingTruck->save();
+                foreach ($input->truck_no as $x => $val) {
+                    $billTrackingTruck = new BillTrackingTruck();
+                    $billTrackingTruck->bill_recieve_id = $billReceive->id;
+                    $billTrackingTruck->truck_no = $val->text;
+                    $billTrackingTruck->created_by = auth()->user()->id;
+                    $billTrackingTruck->save();
                 }
             }
 
 
-
-            if(count($input->commercial_invoice) != 0 && count($input->commercial_invoice) != $commercial_invoice_length)
-            {
+            if (count($input->commercial_invoice) != 0 && count($input->commercial_invoice) != $commercial_invoice_length) {
                 DB::table('mbm_bt.bt_commercial_invoice')->where('bill_recieve_id', $id)->delete();
-                foreach($input->commercial_invoice as $x => $val)
-                 {
-                        $commercialInvoice = new BtCommercialInvoice();
-                        $commercialInvoice->bill_recieve_id = $billReceive->id;
-                        $commercialInvoice->commercial_invoice = $val->text;
-                        $commercialInvoice->created_by = auth()->user()->id;
-                        $commercialInvoice->save();
+                foreach ($input->commercial_invoice as $x => $val) {
+                    $commercialInvoice = new BtCommercialInvoice();
+                    $commercialInvoice->bill_recieve_id = $billReceive->id;
+                    $commercialInvoice->commercial_invoice = $val->text;
+                    $commercialInvoice->created_by = auth()->user()->id;
+                    $commercialInvoice->save();
 
                 }
             }
 
 
-
-            if(count($input->invoice_information) != 0)
-            {
+            if (count($input->invoice_information) != 0) {
                 DB::table('mbm_bt.bt_invoice')->where('bill_recieve_id', $id)->delete();
-                foreach($input->invoice_information as $x => $val)
-                {
-                        $invoice = new BtInvoice();
-                        $invoice->bill_recieve_id = $billReceive->id;
-                        $invoice->invoice = $val->invoice;
-                        $invoice->invoice_date = $val->invoice_date;
-                        $invoice->created_by = auth()->user()->id;
-                        $invoice->save();
-                 }
+                foreach ($input->invoice_information as $x => $val) {
+                    $invoice = new BtInvoice();
+                    $invoice->bill_recieve_id = $billReceive->id;
+                    $invoice->invoice = $val->invoice;
+                    $invoice->invoice_date = $val->invoice_date;
+                    $invoice->created_by = auth()->user()->id;
+                    $invoice->save();
+                }
             }
 
-            if ($request->hasFile("files"))
-            {
+            if ($request->hasFile("files")) {
                 foreach ($request->files as $files) {
 
                     $bill_receive_file = [];
@@ -555,7 +577,7 @@ class BillReceiveController extends Controller
 
                         $filename = time() . "-" . $file->getClientOriginalName();
 
-                        $directory = 'assets/files/BillTracking/BillReceive/'.date('ymdHis').'/';
+                        $directory = 'assets/files/BillTracking/BillReceive/' . date('ymdHis') . '/';
                         if (!is_dir($directory)) {
                             mkdir($directory, 0755, true);
                         }
@@ -566,7 +588,7 @@ class BillReceiveController extends Controller
 
 
                         $bill_receive_file[] = [
-                            'bill_receive_id' =>$billReceive->id,
+                            'bill_receive_id' => $billReceive->id,
                             'file_path' => $dir,
                             'file_name' => $file->getClientOriginalName(),
                             'extension' => $file->getClientOriginalExtension()
@@ -583,8 +605,8 @@ class BillReceiveController extends Controller
             $data['message'] = 'Data Update Successfully';
 
 
-            $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')
-            ->findOrFail($id);
+            $data["value"] = BillReceive::with('unit', 'truck_no', 'bill_receive_history', 'supplier', 'bill', 'bill_receive_file', 'transport_name', 'acc_head', 'costcenter', 'invoice', 'com_invoice')
+                ->findOrFail($id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -597,7 +619,7 @@ class BillReceiveController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  int  $id
+     * @param int $id
      * @return \Illuminate\Http\Response
      */
     public function destroy($id)
@@ -607,7 +629,7 @@ class BillReceiveController extends Controller
         try {
             $billReceive = BillReceive::findOrFail($id);
             $billReceive->delete();
-            $billReceiveFile = BillReceiveFile::where('bill_receive_id',$id);
+            $billReceiveFile = BillReceiveFile::where('bill_receive_id', $id);
             $billReceiveFile->delete();
 
             $billReceive["type"] = "success";
@@ -620,24 +642,20 @@ class BillReceiveController extends Controller
     }
 
 
-
     public function downloadFile($type, Request $request)
     {
 
-        if($type == 'excel')
-         {
-            $data['billReceive'] = BillReceive::with('truck_no','bill_receive_history','supplier', 'bill')->orderBy('id', 'desc')->get();
+        if ($type == 'excel') {
+            $data['billReceive'] = BillReceive::with('truck_no', 'bill_receive_history', 'supplier', 'bill')->orderBy('id', 'desc')->get();
             $filename = 'BillReceiveReport.xlsx';
             return Excel::download(new BillReceiveReportExport($data), $filename);
         }
-        if($type == 'pdf')
-        {
-            $billReceive = BillReceive::with('truck_no','bill_receive_history','supplier', 'bill')->orderBy('id', 'desc')->get();
+        if ($type == 'pdf') {
+            $billReceive = BillReceive::with('truck_no', 'bill_receive_history', 'supplier', 'bill')->orderBy('id', 'desc')->get();
             $pdf = PDF::loadView('bill-tracking.reports.bill-recieve-report_pdf', compact('billReceive'));
             return $pdf->stream('BillReceiveReport.pdf');
         }
-        if($type == 'journal')
-        {
+        if ($type == 'journal') {
             $pdf = PDF::loadView('bill-tracking.reports.journal_report_pdf');
             return $pdf->stream('JournalReport.pdf');
         }
@@ -645,18 +663,19 @@ class BillReceiveController extends Controller
 
     public function journalReport($id)
     {
-       // return $id;
-        $journal = accountJournal::where('bill_recieve_id',$id)->orderBy('id', 'desc')->get();
+        // return $id;
+        $journal = accountJournal::where('bill_recieve_id', $id)->orderBy('id', 'desc')->get();
         $pdf = PDF::loadView('bill-tracking.reports.journal_report_pdf', compact('journal'));
         return $pdf->stream('JournalReport.pdf');
 
     }
 
-    public function downloadZipFile($id){
+    public function downloadZipFile($id)
+    {
 
-        $billReceiveFiles=DB::table('mbm_bt.bill_receive_file')->where('bill_receive_id',$id)->get();
+        $billReceiveFiles = DB::table('mbm_bt.bill_receive_file')->where('bill_receive_id', $id)->get();
 
-        $fileName = 'assets/files/billReceiveZip/'.$id.'.zip';
+        $fileName = 'assets/files/billReceiveZip/' . $id . '.zip';
         if (File::exists(public_path($fileName))) {
             File::delete(public_path($fileName));
         }
@@ -664,19 +683,19 @@ class BillReceiveController extends Controller
         $zip = new ZipArchive;
 
         if ($zip->open(public_path($fileName), ZipArchive::CREATE) == true) {
-            foreach($billReceiveFiles as $key => $billReceiveFile){
+            foreach ($billReceiveFiles as $key => $billReceiveFile) {
                 $filepath = public_path($billReceiveFile->file_path);
-                if(File::exists($filepath)){
+                if (File::exists($filepath)) {
                     $zip->addFile($filepath, $billReceiveFile->file_name);
                 }
             }
             $zip->close();
         }
-       if(File::exists(public_path($fileName))){
+        if (File::exists(public_path($fileName))) {
             return response()->download(public_path($fileName));
-       }
+        }
 
-       return response()->json(['messages'=>'No File Found!']);
+        return response()->json(['messages' => 'No File Found!']);
     }
 
 }

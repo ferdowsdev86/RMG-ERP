@@ -29,9 +29,16 @@ class PoRepository implements PoInterface
     {
         $result['type'] = 'error';
         // check buyer
-        $buyerId = DB::table('mr_order_entry')
+        $getOrd = DB::table('mr_order_entry')
+            ->select('order_id', 'mr_buyer_b_id', 'order_qty')
             ->where('order_id', $params['summery']['order_id'])
-            ->pluck('mr_buyer_b_id')->first();
+            ->first();
+
+        $buyerId = $getOrd->mr_buyer_b_id;
+
+        /*$buyerId = DB::table('mr_order_entry')
+            ->where('order_id', $params['summery']['order_id'])
+            ->pluck('mr_buyer_b_id')->first();*/
         if((int)$buyerId == 49){
             $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);
         }else{
@@ -99,7 +106,6 @@ class PoRepository implements PoInterface
             $totalPoQty = 0;
             $sizeIssue = [];
             foreach ($params['value'] as $key => $value) {
-
                 $sizeId = $getSize[$key] ?? '';
                 // $value = (float) str_replace(',', '', $value);
                 $value = (float) str_replace( array('-', '_', ',', '.'), '', $value);
@@ -118,7 +124,16 @@ class PoRepository implements PoInterface
                     $totalPoQty += $value;
                 }
             }
-
+            // check order qty < po qty
+            $getOrdPo = DB::table('mr_purchase_order')
+            ->where('mr_order_entry_order_id', $params['summery']['order_id'])
+            ->sum('po_qty')??0;
+            $poSum = (int)$getOrdPo + (int)$totalPoQty;
+            if((int)$poSum > (int)$getOrd->order_qty){
+                $result['message'] = "Total PO Qty Can't be exists Order Qty! Order Qty - $getOrd->order_qty, Total PO Qty - $poSum";
+                DB::rollback();
+                return $result;
+            }
             if (count($sizeIssue) > 0) {
                 $result['message'] = $sizeIssue;
                 DB::rollback();
@@ -472,7 +487,7 @@ class PoRepository implements PoInterface
             return 'success';
         } catch (\Exception $e) {
             $poNo = $po->po_no??'';
-            DB::table('error')->insert(['msg'=> 'Oracle auto po Create/Update issue '.$poNo.' '.$e->getMessage()]);
+            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle auto po Create/Update issue '.$poNo.' '.$e->getMessage()]);
             return 'error';
         }
     }

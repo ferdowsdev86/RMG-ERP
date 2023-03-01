@@ -1817,7 +1817,7 @@ class PoService
             return "success";
         } catch (\Exception $e) {
             // dd($e->getMessage());
-            DB::table('error')->insert(['msg'=> 'Oracle po Create/Update issue '.$poNo.' '.$e->getMessage()]);
+            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle po Create/Update issue '.$poNo.' '.$e->getMessage()]);
             return 'error';
         }
 
@@ -1853,7 +1853,7 @@ class PoService
             }
             return 'success';
         } catch (\Exception $e) {
-            DB::table('error')->insert(['msg'=> 'Oracle purchase order Create/Update issue '.$poId.' '.$e->getMessage()]);
+            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle purchase order Create/Update issue '.$poId.' '.$e->getMessage()]);
             return 'error';
         }
 
@@ -1867,7 +1867,7 @@ class PoService
             ->where('PO_ID', $poId)->delete();
             return 'success';
         } catch (\Exception $e) {
-            DB::table('error')->insert(['msg'=> 'Oracle purchase order Delete issue '.$poId.' '.$e->getMessage()]);
+            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle purchase order Delete issue '.$poId.' '.$e->getMessage()]);
             return 'error';
         }
 
@@ -1890,7 +1890,7 @@ class PoService
             return "success";
         } catch (\Exception $e) {
             // dd($e->getMessage());
-            DB::table('error')->insert(['msg'=> 'Oracle po delete issue '.$orderNo.' '.$e->getMessage()]);
+            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle po delete issue '.$orderNo.' '.$e->getMessage()]);
             return 'error';
         }
 
@@ -2028,7 +2028,7 @@ class PoService
             return "success";
         } catch (\Exception $e) {
             dd($e->getMessage());
-            DB::table('error')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
+            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
             return 'error';
         }
     }
@@ -2203,64 +2203,74 @@ class PoService
 
     public function poOrcMultiStoreUpdate()
     {
-        $getColor = material_color_by_id();
-        $getCountry = country_by_id();
-        $getPurchase = DB::table('mr_purchase_order as p')
-            ->select('p.po_id as PO_ID', 'o.order_code as MR_ORDER_ENTRY_ORDER_ID', 'p.po_no as PO_NO', 'p.po_qty as PO_QTY', 'p.po_ex_fty as PO_EX_FTY', 'p.po_delivery_country as PO_DELIVERY_COUNTRY', 'p.clr_id as COLOR')
-            ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
-            ->where('o.order_delivery_date', '>=', '2022-07-01')
-            // ->where('p.po_delivery_country', 99)
-            ->get();
+        try {
+            $getColor = material_color_by_id();
+            $getCountry = country_by_id();
+            $getPurchase = DB::table('mr_purchase_order as p')
+                ->select('p.po_id as PO_ID', 'o.order_code as MR_ORDER_ENTRY_ORDER_ID', 'p.po_no as PO_NO', 'p.po_qty as PO_QTY', 'p.po_ex_fty as PO_EX_FTY', 'p.po_delivery_country as PO_DELIVERY_COUNTRY', 'p.clr_id as COLOR')
+                ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                ->where('o.order_delivery_date', '>=', '2022-07-01')
+                ->get();
 
-        $getOraPo = DB::connection('oracle')
-            ->table('PURCHASE_ORDER')
-            ->get()
-            ->keyBy('po_id');
-        // DB::connection('oracle')
-        //     ->table('PURCHASE_ORDER')
-        //     ->delete();
-        // dd("HI");
-        // dd($getPurchase, $getOraPo);
-        $insert = [];
-        foreach ($getPurchase as $key => $value) {
-            if(!isset($getOraPo[$value->PO_ID])){
-                $value->PO_DELIVERY_COUNTRY = $getCountry[$value->PO_DELIVERY_COUNTRY]->cnt_name??'';
-                $color = $getColor[$value->COLOR]->clr_name??'';
-                $value->COLOR = preg_replace( "/<br>|\n/", " ", $color);
-                $po = (array)$value;
-                $insert[] = $po;
+            $getOraPo = DB::connection('oracle')
+                ->table('PURCHASE_ORDER')
+                ->get()
+                ->keyBy('po_id');
+            
+            $insert = [];
+            $update = [];
+            $delete = [];
+            foreach ($getPurchase as $key => $value) {
+                if(!isset($getOraPo[$value->PO_ID])){
+                    $value->PO_DELIVERY_COUNTRY = $getCountry[$value->PO_DELIVERY_COUNTRY]->cnt_name??'';
+                    $color = $getColor[$value->COLOR]->clr_name??'';
+                    $value->COLOR = preg_replace( "/<br>|\n/", " ", $color);
+                    $po = (array)$value;
+                    $insert[] = $po;
+                }elseif(isset($getOraPo[$value->PO_ID])){
+                    $oraPo = $getOraPo[$value->PO_ID];
+                    $value->PO_DELIVERY_COUNTRY = $getCountry[$value->PO_DELIVERY_COUNTRY]->cnt_name??'';
+                    $color = $getColor[$value->COLOR]->clr_name??'';
+                    $value->COLOR = preg_replace( "/<br>|\n/", " ", $color);
+                    if($value->MR_ORDER_ENTRY_ORDER_ID != $oraPo->mr_order_entry_order_id || $value->PO_NO != $oraPo->po_no || $value->PO_QTY != $oraPo->po_qty || $value->PO_DELIVERY_COUNTRY != $oraPo->po_delivery_country || $value->COLOR != $oraPo->color || date('Y-m-d', strtotime($value->PO_EX_FTY)) != date('Y-m-d', strtotime($oraPo->po_ex_fty))){
+                        $update[] = $value;
+                    }
+                }
             }
-            /*$value->PO_DELIVERY_COUNTRY = $getCountry[$value->PO_DELIVERY_COUNTRY]->cnt_name??'';
-            $color = $getColor[$value->COLOR]->clr_name??'';
-            $value->COLOR = preg_replace( "/<br>|\n/", " ", $color);
-            $po = (array)$value;
+            // dd($update, $insert);
+            if(count($insert) > 0){
+                $chunk = collect($insert)->chunk(50);
+                foreach ($chunk as $key => $n) {   
+                    DB::connection('oracle')
+                    ->table('PURCHASE_ORDER')->insert(collect($n)->toArray());
+                }
+            }
 
-            // DB::connection('oracle')
-            //     ->table('PURCHASE_ORDER')
-            //     ->insert($po);
-            if(DB::connection('oracle')
-            ->table('PURCHASE_ORDER')
-            ->where('PO_ID', $po['PO_ID'])->exists())
-            {
-                DB::connection('oracle')
-                ->table('PURCHASE_ORDER')
-                ->where('PO_ID', $po['PO_ID'])
-                ->update($po);
-            }else{
-                DB::connection('oracle')
-                ->table('PURCHASE_ORDER')
-                ->insert($po);
-            }*/
-        }
-        // dd($insert);
-        if(count($insert) > 0){
-            $chunk = collect($insert)->chunk(500);
-            foreach ($chunk as $key => $n) {
-                // dd($n);
-                DB::connection('oracle')
-                ->table('PURCHASE_ORDER')->insert(collect($n)->toArray());
+            if(count($update) > 0){
+                foreach ($update as $n) {   
+                    $po = (array)$n; 
+                    DB::connection('oracle')
+                    ->table('PURCHASE_ORDER')
+                    ->where('po_id', $po['PO_ID'])
+                    ->update($po);
+                }
             }
+            // delete po
+            $erpPo = collect($getPurchase)->pluck('PO_ID');
+            $oraPo = collect($getOraPo)->pluck('po_id');
+            $oraPoDiff = array_diff($oraPo->toArray(), $erpPo->toArray());
+            // dd($erpPo, $oraPo, $oraPoDiff);
+            if(count($oraPoDiff) > 0){
+                DB::connection('oracle')
+                    ->table('PURCHASE_ORDER')
+                    ->whereIn('po_id', $oraPoDiff)
+                    ->delete();
+            }
+            return 'success';
+        } catch (\Exception $e) {
+            // dd($e->getMessage());
+            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle purchase order Create/Update issue '.$e->getMessage()]);
+            return 'error';
         }
-        dd('hi');
     }
 }

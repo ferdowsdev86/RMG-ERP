@@ -10,7 +10,7 @@
                 <li class="top-nav-btn">
                     <a href="javascript:void(0)" class="btn btn-sm btn-primary" title="Add New Daily Line Target Setup"
                        @click="addNew(true)">
-                        <i class="fa fa-plus"></i> Add New Sewing Daily Line Target
+                        <i class="fa fa-plus"></i> Add New Daily Line Target
                     </a>
                 </li>
             </ul>
@@ -237,8 +237,8 @@
                  aria-modal="true" role="dialog">
                 <form
                     @submit.prevent="isEditMode ? updateDailyLineTarget() :(isTarget ? saveDailyLineTarget() : storeStyleInfo())">
-                    <div role="document" class="modal-dialog modal-dialog-right-full">
-                        <div class="modal-content" style="padding-right: 160px">
+                    <div role="document" class="modal-dialog modal-dialog-right-full" :style="!isEditMode ? 'min-width : 90%' : ''">
+                        <div class="modal-content"  style="padding-right: 160px;">
                             <div class="modal-header">
                                 <a class="view prev_btn-job" @click="" data-toggle="tooltip" data-dismiss="modal"
                                    data-placement="top" title="" data-original-title="Back to BTB List">
@@ -456,7 +456,6 @@ export default {
     },
     created() {
         this.hr_units = this.data.hr_units
-        this.mr_styles = this.data.mr_styles
         this.operation_types = this.data.operation_types
         this.tableData = this.data.daily_line_targets;
     },
@@ -561,8 +560,8 @@ export default {
                 style_info_details: [],
                 totalQty: 0,
             }
-            this.$refs.AddDailyTargetSetupComponent.getFloors();
-            this.$refs.AddDailyTargetSetupComponent.getFloorLines();
+            this.getFloors();
+            this.getFloorLines();
             this.itemLoading = false
         },
         async updateDailyLineTarget() {
@@ -739,6 +738,32 @@ export default {
         },
         showHideColumn(text) {
             return this.headers.find(header => header.text == text).checked
+        },
+        getFloors() {
+            this.fields.unit_id ?  this.errors.unit_id = [] : null;
+            let unit_id =  this.fields.unit_id;
+            this.floors = [];
+            if (unit_id !== null) {
+                axios.get('/production-tracking/floors?unit_id=' + unit_id)
+                    .then(response => {
+                        this.floors = response.data
+                    })
+                    .catch(err => {
+                        console.error(err)
+                    })
+            }
+        },
+        getFloorLines() {
+            this.fields.floor_id ?  this.errors.floor_id = [] : null
+            let floor_id = this.fields.floor_id;
+            this.lines = [];
+            axios.get('/production-tracking/floor-lines?floor_id=' + floor_id)
+                .then(response => {
+                    this.lines = response.data
+                })
+                .catch(err => {
+                    console.error(err)
+                })
         },
     }
 }

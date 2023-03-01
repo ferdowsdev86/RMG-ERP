@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->incrementEntryManual();
+        // return $this->afterLeftSalaryCheck();
         return "";
     }
 
@@ -3635,13 +3635,13 @@ class TestXYZController extends Controller
 
     public function afterLeftSalaryCheck($value='')
     {
-        $yearMonth = '2022-12';
+        $yearMonth = '2023-01';
         $yearMonthExp = explode('-', $yearMonth);
         $year = $yearMonthExp[0];
         $month = $yearMonthExp[1];
 
-        $currentYear = '2022';
-        $currentMonth = '12';
+        $currentYear = '2023';
+        $currentMonth = '02';
 
         $getEmployee = DB::table('hr_as_basic_info')
         ->where(DB::raw('DATE_FORMAT(as_status_date, "%Y-%m")'), $yearMonth)
@@ -3651,17 +3651,17 @@ class TestXYZController extends Controller
         // status change
         
         // $getEmployee = DB::table('hr_as_basic_info')
-        // ->where('as_status_date','<=', '2022-12-01')
+        // ->where('as_status_date','<=', '2023-02-01')
         // ->whereIn('as_status', [2,5,6])
         // ->pluck('associate_id');
         // //return $getEmployee;
         // if(count($getEmployee) > 0){
         //     $d = DB::table('hr_monthly_salary')
         //         ->whereIn('as_id', $getEmployee)
-        //         ->where('month', '12')
-        //         ->where('year', 2022)
+        //         ->where('month', '02')
+        //         ->where('year', 2023)
         //         //->where('unit_id', 3)
-        //         //->where('emp_status', '!=', 1)
+        //         ->where('emp_status', '=', 1)
         //         //->pluck('as_id');
         //         ->get();
         //     return $d;
@@ -3671,7 +3671,7 @@ class TestXYZController extends Controller
         $getSalary = DB::table('hr_monthly_salary')
         ->select('id', 'as_id', 'emp_status', 'month', 'year', 'unit_id')
         ->where('year', $currentYear)
-        ->where('month', '11')
+        ->where('month', '01')
         ->whereNotIn('emp_status', [1,6])
         ->pluck('as_id');
         //return $getSalary;

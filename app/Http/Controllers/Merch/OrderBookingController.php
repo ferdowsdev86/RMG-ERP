@@ -346,6 +346,8 @@ class OrderBookingController extends Controller
                 ->where([['b.mr_booking_id', $id], ['b.booking_type', 'order_costing']])
                 ->orderBy('b.mr_cat_item_mcat_id', 'asc')
                 ->get();
+
+
             $po_wise_orders = DB::table('mr_booking as b')
                 ->select('b.id as booking_id', 'b.mr_cat_item_mcat_id', 'b.mr_material_color_id', 'b.size',
                     'b.qty as booking_gatments_qty', 'b.req_qty', 'b.booking_qty as booking_quantity', 'b.booking_value',
@@ -1552,34 +1554,7 @@ class OrderBookingController extends Controller
             $itemDetails = json_decode(json_encode($request->items), FALSE);
             $itemDetails = collect($itemDetails)->sortBy('category_name');
             $getItemNames = collect($itemDetails)->pluck('item_name')->unique()->toArray();
-            $purchaseOrder = DB::table('mr_purchase_order')
-                ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'po_delivery_country', 'remarks')
-                ->get()
-                ->groupBy('mr_order_entry_order_id', true);
-            collect($purchaseOrder)->map(function ($q) use ($countries) {
-                collect($q)->map(function ($r) use ($countries) {
-                    $r->po_delivery_country_name = $countries[$r->po_delivery_country]->cnt_name ?? null;
-                    return $r;
-                });
-                return $q;
-            });
-
-            $poSizes = DB::table('mr_po_size_qty')
-                ->select('id', 'po_id', 'mr_product_size_id', 'qty')
-                ->get();
-
-            $size_measurements = DB::table('mr_size_measurements')->orderByDesc('id')->get();
-
-            $booking_supplier_id = json_decode(json_encode($request->booking_supplier_id), FALSE);
-            $booking_buyer_id = json_decode(json_encode($request->buyer_id), FALSE);
-            if(in_array('Thread', $getItemNames) || in_array('D-CORE', $getItemNames)){
-                $color_shades = DB::table('thread_tex_consumption_master as bd')
-                    ->select('bd.clr_id', 'bd.shade_id', 'bd.type', 'bd.remarks', 'ss.shade_name')
-                    ->leftJoin('mr_supplier_shades as ss', 'bd.shade_id', 'ss.id')
-                    ->where('ss.supplier_id', $booking_supplier_id)
-                    ->orderBy('bd.id', 'asc')->get();
-
-                $color_shades_texes = DB::table('thread_t            $getOrderIds = collect($itemDetails)->pluck('order_id')->unique();
+            $getOrderIds = collect($itemDetails)->pluck('order_id')->unique();
             $purchaseOrder = DB::table('mr_purchase_order')
                 ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'po_delivery_country', 'remarks')
                 ->whereIn('mr_order_entry_order_id', $getOrderIds)
@@ -1697,11 +1672,9 @@ class OrderBookingController extends Controller
                             ->get()
                             ->groupBy('supplier_id', true);
 
-                        // $mr_costin
-                        /*if($bd->order_type != 1){
-                            $bd->booked = $this->getItemBooked($bd);
-                        }*/
-($mr_costing_booking->count()) {
+                        // $mr_costing_booking = MrBooking::where(['mr_order_bom_costing_booking_id' => $s->first()->id, 'booking_status' => 3]);
+                        $mr_costing_booking = $getBooking[$s->first()->id]??collect([]);
+                        if ($mr_costing_booking->count()) {
                             $qty = $mr_costing_booking->first()->qty;
                             if ((int)$s->first()->garments_qty < (int)$qty) {
                                 throw new \Exception("Booking quantity is grater than Garment quantity. Please contact with IT Team.");
@@ -1723,13 +1696,10 @@ class OrderBookingController extends Controller
                     // $b->details = $s;
 
                     $b->orderDetails = collect($s)->map(function ($bd) use ($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount, $size_measurements, $b, $booking_supplier_id, $booking_buyer_id, $bookCategory, $styleColor, $byrItems, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades, $getBooking) {
-<<<<<<< HEAD
 
-=======
                         /*if($bd->order_type != 1){
                             $bd->booked = $this->getItemBooked($bd);
                         }*/
->>>>>>> 0409fc0593fa45ddcfd3d875fe4b4ea1692c814c
                         // $mr_costing_booking = MrBooking::where(['mr_order_bom_costing_booking_id' => $bd->id, 'booking_status' => 3]);
                         $mr_costing_booking = $getBooking[$bd->id]??collect([]);
                         if (in_array($bd->item_name, ['Thread', 'D-CORE'])) {
@@ -2256,7 +2226,39 @@ class OrderBookingController extends Controller
     {
         $this->bookingPiRepository->($value->id);
     }*/
-irst() : '';
+
+    public function poSizeGroupWise($poSizeData, $bd, $size_measurements, $b, $booking_supplier_id, $byrItems, $cs = null)
+    {
+        if ($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper' || $bd->item_name == 'Drawcord') {
+            $size_list = collect($poSizeData)->groupBy('size_name', true)->map(function ($q, $k) use ($bd, $size_measurements, $b, $booking_supplier_id, $byrItems) {
+                $ps = (object)[];
+                $pzs = array_values($q->toArray());
+                $ps->size_name = $k;
+
+                if (!$size_measurements->isEmpty()) {
+                    $style_reference = DB::table('mr_style')->where('stl_id', $bd->mr_style_stl_id)->value('stl_product_name');
+                    $size = preg_split("/(\/| \?|=|X|x|-)/", $k)[0];
+                    $check_size = preg_split("/(\/| \?|=|X|x|-)/", $k);
+                    $check_size_integer = end($check_size);
+
+                    if (!is_numeric($check_size_integer)) {
+                        $size = $k;
+                    }
+
+                    // dd($size,$check_size,$check_size_integer);
+                    // dd($style_reference,$size,$size_measurements);
+                    if ($style_reference) {
+                        $measurement = $k || $k == '0' ? collect($size_measurements)->where('style_reference', $style_reference)->where('size', $size)->first() : '';
+                        // if($size == '3XL')
+                        // {
+                        // dd($style_reference,$size,$measurement,collect($size_measurements)->where('style_reference',$style_reference),$size_measurements);
+                        // // dd(collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first());
+                        // }
+                        if (!$measurement) {
+                            $measurement = $k || $k == '0' ? collect($size_measurements)->where('style_id', $bd->mr_style_stl_id)->where('size', $size)->first() : '';
+                        }
+                        if (!$measurement) {
+                            $measurement = $k || $k == '0' ? collect($size_measurements)->where('supplier_id', $booking_supplier_id)->where('size', $size)->first() : '';
                         }
 
                         if ($bd->item_name == 'Hidden Zipper') {

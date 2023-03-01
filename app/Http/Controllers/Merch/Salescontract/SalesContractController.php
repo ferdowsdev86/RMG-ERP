@@ -1196,7 +1196,8 @@ class SalesContractController extends Controller
                                     "port_id",
                                     "clr_id",
                                     "mr_order_entry_order_id",
-                                    "entry_status"
+                                    "entry_status",
+                                    "country_address"
                                 )
                                 ->get()
                                 ->groupBy("mr_order_entry_order_id", true);
@@ -1908,7 +1909,8 @@ class SalesContractController extends Controller
                                         "port_id",
                                         "clr_id",
                                         "mr_order_entry_order_id",
-                                        "entry_status"
+                                        "entry_status",
+                                        "country_address"
                                     )
                                     ->get()
                                     ->groupBy("mr_order_entry_order_id", true);
@@ -2133,7 +2135,8 @@ class SalesContractController extends Controller
                                             "port_id",
                                             "clr_id",
                                             "mr_order_entry_order_id",
-                                            "entry_status"
+                                            "entry_status",
+                                            "country_address"
                                         )
                                         ->get()
                                         ->groupBy(

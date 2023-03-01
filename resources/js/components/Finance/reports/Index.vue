@@ -49,7 +49,7 @@
                             <div class="form-group has-float-label select-search-group"
                                 v-if="fields.report_type === 'cash_point'">
                                 <v-select
-                                    v-model="fields.child_code"
+                                    v-model="fields.child_code" multiple
                                     :options="Object.values(attributes.acc_child_heads)"
                                     label="child_name"
                                     :reduce="(child) => child.child_code"
@@ -193,7 +193,7 @@ export default {
                 from_date: "",
                 to_date: "",
                 head_code:"",
-                child_code: "",
+                child_code: [],
                 columns: [],
 
             },
@@ -273,6 +273,7 @@ export default {
                     name: "filterFinanceReport",
                     params: { report_type: data },
                 });
+
             }
         },
         //On Change Report Type Show Available Columns Checked According to Report Types

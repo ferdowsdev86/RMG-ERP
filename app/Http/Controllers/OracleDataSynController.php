@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Hr\Unit;
+use App\Services\Merch\PoService;
 use App\Services\Merch\StyleService;
 use DB;
 use Illuminate\Http\Request;
@@ -11,11 +12,13 @@ use Illuminate\Http\Request;
 class OracleDataSynController extends Controller
 {
     protected $styleService;
+    protected $poService;
 
-    public function __construct(StyleService $styleService)
+    public function __construct(StyleService $styleService, PoService $poService)
     {
         ini_set("zlib.output_compression", 1);
         $this->styleService = $styleService;
+        $this->poService = $poService;
     }
 
 
@@ -25,6 +28,11 @@ class OracleDataSynController extends Controller
         $this->styleService->styleOrcSynUpdate();
         $this->orderDataSyn();
         $this->orderDataSynUpdate();
+    }
+
+    public function po()
+    {
+        $this->poService->poOrcMultiStoreUpdate();
     }
 
     public function orderDataSyn()

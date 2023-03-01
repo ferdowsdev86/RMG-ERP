@@ -49,7 +49,6 @@ class DailyLineTargetSetupController extends Controller
         try {
             $data = [
                 'hr_units' => Unit::query()->whereIn('hr_unit_id', explode(",", auth()->user()->unit_permissions))->select('hr_unit_id', 'hr_unit_short_name')->orderBy('hr_unit_id', 'desc')->get(),
-                'mr_styles' => Style::query()->select('stl_id', 'stl_no')->orderBy('stl_id', 'desc')->get(),
                 'operation_types' => Operation::query()->select('opr_id', 'opr_name')->get(),
                 'daily_line_targets' => [],
                 'attributes' => [
@@ -102,118 +101,17 @@ class DailyLineTargetSetupController extends Controller
     public function floorLines(Request $request)
     {
         try {
-
             return Line::query()
                 ->where('hr_line_floor_id', $request->floor_id)
                 ->select('hr_line_id', 'hr_line_name')
                 ->get();
 
         } catch (\Exception $exception) {
-
             return response($exception->getMessage());
         }
 
     }
 
-
-    public function styleOrdersColors(Request $request)
-    {
-        try {
-            $po = PurchaseOrder::query()
-                ->where('mr_order_entry_order_id', $request->order_id)
-                ->select('clr_id', 'po_qty')
-                ->first();
-            $colors = [];
-            if ($po) {
-                $colors = MaterialColor::query()
-                    ->where('clr_id', $po->clr_id)
-                    ->select('clr_id', 'clr_name')
-                    ->get();
-            }
-
-            return [
-                'colors' => $colors ?? [],
-            ];
-
-        } catch (\Exception $exception) {
-
-            return response($exception->getMessage());
-        }
-    }
-
-
-    public function orderPo(Request $request)
-    {
-        $orders = MrOrderEntry::query()->where('mr_style_stl_id', $request->stl_id);
-        try {
-            $po = PurchaseOrder::query()
-                ->whereIn('mr_order_entry_order_id', $orders->get()->pluck('order_id'))
-                ->select('po_id', 'po_no')
-                ->orderBy('po_id', 'desc')
-                ->get();
-
-            return [
-                'po' => $po,
-                'orders' => $orders->select('order_id', 'order_code')->get()
-            ];
-
-        } catch (\Exception $exception) {
-
-            return response($exception->getMessage());
-        }
-    }
-
-    /**
-     * @param Request $request
-     * @return array|Application|ResponseFactory|Response
-     */
-    public function poColors(Request $request)
-    {
-        try {
-            $po = PurchaseOrder::query()
-                ->where('po_id', $request->po_id)
-                ->select('clr_id', 'po_qty')
-                ->first();
-
-            $colors = MaterialColor::query()
-                ->where('clr_id', $po->clr_id)
-                ->select('clr_id', 'clr_name')
-                ->get();
-
-
-            return [
-                'colors' => $colors,
-            ];
-
-        } catch (\Exception $exception) {
-
-            return response($exception->getMessage());
-        }
-    }
-
-//    public function ordersColors(Request $request)
-//    {
-//        try {
-//            $po = PurchaseOrder::query()
-//                ->where('mr_order_entry_order_id', $request->order_id)
-//                ->select('clr_id', 'po_qty')
-//                ->first();
-//
-//            $colors = MaterialColor::query()
-//                ->where('clr_id', $po->clr_id)
-//                ->select('clr_id', 'clr_name')
-//                ->get();
-//
-//
-//            return [
-//                'colors' => $colors,
-//            ];
-//
-//        } catch (\Exception $exception) {
-//
-//            return response($exception->getMessage());
-//        }
-//    }
 
     public function getPoQtyColorWise(Request $request)
     {
@@ -225,6 +123,7 @@ class DailyLineTargetSetupController extends Controller
                 ->first();
 
             $operation = Operation::query()->where('opr_id', $request->mr_operation_type_id)->first();
+
             $totalProdQty = DailyProduction::where([
                 'hr_unit_id' => $request->unit_id,
                 'stl_id' => $request->stl_id,
@@ -242,8 +141,10 @@ class DailyLineTargetSetupController extends Controller
             ];
 
         } catch (\Exception $exception) {
-
-            return response($exception->getMessage());
+            return \response([
+                'success' => false,
+                'message' => $exception->getMessage()
+            ]);
         }
     }
 
@@ -330,7 +231,6 @@ class DailyLineTargetSetupController extends Controller
     public function destroy($id)
     {
         try {
-
             $dailyLinetarget = DailyLineTarget::query()->find($id);
             if ($dailyLinetarget) {
                 $dailyLinetarget->dailyProductions()->delete();
@@ -345,6 +245,54 @@ class DailyLineTargetSetupController extends Controller
                     'message' => 'Daily Line target not found.'
                 ]);
             }
+
+        } catch (\Exception $exception) {
+            return \response([
+                'success' => false,
+                'message' => $exception->getMessage()
+            ]);
+        }
+    }
+
+    public function getStyles($id)
+    {
+        try {
+
+            $poWiseStyleIds = MrOrderEntry::query()->where('unit_id', $id)->select('order_id', 'mr_style_stl_id')
+                ->whereHas('purchaseOrder', function ($po) {
+                    $po->where('po_ex_fty', '>=', now()->format('Y-m-d'));
+                })->get()->pluck('mr_style_stl_id');
+            return Style::query()->whereIn('stl_id', $poWiseStyleIds)->select('stl_id', 'stl_no')->orderBy('stl_id', 'desc')->get();
+        } catch (\Exception $exception) {
+            return \response([
+                'success' => false,
+                'message' => $exception->getMessage()
+            ]);
+        }
+
+    }
+
+    public function styleWiseColorInfo(Request $request, $id)
+    {
+        try {
+
+            $mrOrderEntry = MrOrderEntry::query()->where('unit_id', $id);
+            if ($request->filled('stl_id')) {
+                $mrOrderEntry = $mrOrderEntry->where('mr_style_stl_id', (string)$request->stl_id);
+            }
+            if ($request->filled('from_date') && $request->filled('to_date')) {
+                $mrOrderEntry = $mrOrderEntry->whereHas('purchaseOrder', function ($po) {
+                    $po->whereBetween('po_ex_fty', [request('from_date'), request('to_date')]);
+                });
+            } else {
+                $mrOrderEntry = $mrOrderEntry->whereHas('purchaseOrder', function ($po) {
+                    $po->where('po_ex_fty', '>=', now()->format('Y-m-d'));
+                });
+            }
+
+            return $mrOrderEntry->with('style:stl_id,stl_no', 'purchaseOrder:po_id,po_no,po_qty,clr_id,mr_order_entry_order_id', 'purchaseOrder.materialColor:clr_id,clr_name')
+                ->select('order_id', 'order_code', 'mr_style_stl_id')
+                ->get();
 
         } catch (\Exception $exception) {
             return \response([

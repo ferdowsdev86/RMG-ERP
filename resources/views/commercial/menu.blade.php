@@ -119,6 +119,14 @@ $segment5 = request()->segment(5);
                     </a>
                 </li>
                 @endif
+                @if (auth()->user()->canany(['Mother Vessel List']))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'export-document') active @endif">
+                    <a href="{{ url('commercial/export/export-document') }}">
+                        <i class="las la-ship"></i>
+                        Export Document
+                    </a>
+                </li>
+                @endif
                 @if (auth()->user()->canany(['CIF CPT Certificate List']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'cif_cpt_certificate') active @endif">
                     <a href="{{ url('commercial/export/cif_cpt_certificate') }}">
@@ -143,17 +151,15 @@ $segment5 = request()->segment(5);
                     </a>
                 </li>
                 @endif
-				@if (auth()->user()->canany(['Mother Vessel List']))
-                <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'export-document') active @endif">
-                    <a href="{{ url('commercial/export/export-document') }}">
-                        <i class="las la-ship"></i>
-                        Export Document
-                    </a>
+
+				@if (auth()->user()->canany(['Commercial Bank Document Submission']))
+                <li class="@if ($segment2 == 'export' && $segment3 == 'bank_document_submission') active @endif">
+                    <a href="{{ url('commercial/export/bank_document_submission') }}"><i class="fa fa-university"></i>Bank Doc. Submission</a>
                 </li>
                 @endif
 				@if (auth()->user()->canany(['Commercial Bank Submission']))
                 <li class="@if ($segment2 == 'export' && $segment3 == 'bank_submission') active @endif">
-                    <a href="{{ url('commercial/export/bank_submission') }}"><i class="fa fa-university"></i>Bank Document Submission</a>
+                    <a href="{{ url('commercial/export/bank_submission') }}"><i class="fa fa-university"></i>Bank Submission</a>
                 </li>
                 @endif
 				@if (auth()->user()->canany(['Vessel Booking']))

@@ -2219,6 +2219,7 @@ class PoService
             
             $insert = [];
             $update = [];
+            $delete = [];
             foreach ($getPurchase as $key => $value) {
                 if(!isset($getOraPo[$value->PO_ID])){
                     $value->PO_DELIVERY_COUNTRY = $getCountry[$value->PO_DELIVERY_COUNTRY]->cnt_name??'';
@@ -2245,7 +2246,6 @@ class PoService
                 }
             }
 
-
             if(count($update) > 0){
                 foreach ($update as $n) {   
                     $po = (array)$n; 
@@ -2255,8 +2255,20 @@ class PoService
                     ->update($po);
                 }
             }
+            // delete po
+            $erpPo = collect($getPurchase)->pluck('PO_ID');
+            $oraPo = collect($getOraPo)->pluck('po_id');
+            $oraPoDiff = array_diff($oraPo->toArray(), $erpPo->toArray());
+            // dd($erpPo, $oraPo, $oraPoDiff);
+            if(count($oraPoDiff) > 0){
+                DB::connection('oracle')
+                    ->table('PURCHASE_ORDER')
+                    ->whereIn('po_id', $oraPoDiff)
+                    ->delete();
+            }
             return 'success';
         } catch (\Exception $e) {
+            // dd($e->getMessage());
             DB::table('error_ora_syn')->insert(['msg'=> 'Oracle purchase order Create/Update issue '.$e->getMessage()]);
             return 'error';
         }

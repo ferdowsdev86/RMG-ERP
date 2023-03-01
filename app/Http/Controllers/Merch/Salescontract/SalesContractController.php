@@ -3095,49 +3095,59 @@ class SalesContractController extends Controller
 
         }
         elseif ($sales->mr_buyer_b_id == 49) {
-            $sales_order = DB::table("cm_sales_contract_order AS co")
+            // $sales_order = DB::table("cm_sales_contract_order AS co")
+            //     ->select([
+            //         "co.*",
+            //         "m.po_no as order_code",
+            //         "m.country_address as country_address",
+            //         "m.mr_order_entry_order_id as order_id",
+            //         "m.po_ex_fty as order_delivery_date",
+            //         "b.agent_fob",
+            //         "s.stl_no",
+            //         "s.stl_garment_description as stl_description",
+            //     ])
+            //     ->leftJoin(
+            //         "mr_purchase_order AS m",
+            //         "m.mr_order_entry_order_id",
+            //         "=",
+            //         "co.mr_order_entry_order_id"
+            //     )
+            //     ->leftJoin(
+            //         "mr_order_entry AS o",
+            //         "o.order_id",
+            //         "=",
+            //         "co.mr_order_entry_order_id"
+            //     )
+            //     ->leftJoin(
+            //         "mr_order_bom_other_costing AS b",
+            //         "b.mr_order_entry_order_id",
+            //         "=",
+            //         "o.order_id"
+            //     )
+            //     ->leftJoin(
+            //         "mr_style AS s",
+            //         "o.mr_style_stl_id",
+            //         "=",
+            //         "s.stl_id"
+            //     )
+            //     ->orderBy("co.cm_sales_contract_amend_id", "ASC")
+            //     ->where("cm_sales_contract_id", $id)
+            //     ->where("cm_sales_contract_amend_id", $last_amend_id)
+            //     ->where("co.order_type","<>",'2')
+            //     ->groupBy("m.po_no")
+            //     ->get();
+
+                $sales_order = DB::table("cm_sales_contract_order AS co")
                 ->select([
                     "co.*",
-                    "m.po_no as order_code",
-                    "m.country_address as country_address",
-                    "m.mr_order_entry_order_id as order_id",
-                    "m.po_ex_fty as order_delivery_date",
-                    "b.agent_fob",
-                    "s.stl_no",
-                    "s.stl_garment_description as stl_description",
                 ])
-                ->leftJoin(
-                    "mr_purchase_order AS m",
-                    "m.mr_order_entry_order_id",
-                    "=",
-                    "co.mr_order_entry_order_id"
-                )
-                ->leftJoin(
-                    "mr_order_entry AS o",
-                    "o.order_id",
-                    "=",
-                    "co.mr_order_entry_order_id"
-                )
-                ->leftJoin(
-                    "mr_order_bom_other_costing AS b",
-                    "b.mr_order_entry_order_id",
-                    "=",
-                    "o.order_id"
-                )
-                ->leftJoin(
-                    "mr_style AS s",
-                    "o.mr_style_stl_id",
-                    "=",
-                    "s.stl_id"
-                )
                 ->orderBy("co.cm_sales_contract_amend_id", "ASC")
                 ->where("cm_sales_contract_id", $id)
                 ->where("cm_sales_contract_amend_id", $last_amend_id)
-                // ->where("co.order_type","<>",2)
-                // ->whereNotNull("m.po_no")
-                // ->groupBy("m.po_no")
+                ->where("order_type","<>",'2')
+
                 ->get();
-                // dd($sales_order);
+
                $amend_info = DB::table("cm_sales_contract_amend")
                ->where("id",$last_amend_id)
                ->first();
@@ -3192,6 +3202,7 @@ class SalesContractController extends Controller
                 return $p;
             })
             ->sortBy("id");
+
 
            $sales->amndment_no = $amend_info->amend_no;
            $sales->amndment_date = $amend_info->elc_amend_date;
@@ -3426,7 +3437,7 @@ class SalesContractController extends Controller
         } 
         elseif ($sales->mr_buyer->b_id == 49)
          {
-            dd($sales,$sales_order);
+            // dd($sales,$sales_order);
             $pdf = PDF::loadView( "merch.salescontract.report-pdf-gstar",compact("sales", "sales_order") );
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
         } 

@@ -1,0 +1,254 @@
+<?php
+
+namespace App\Http\Controllers\Commercial\Export\BankSubmission;
+
+use DB,Validator;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Models\Commercial\ExportMaster;
+use App\Models\Commercial\BankDocSubmission;
+
+class BankDocSubmissionController extends Controller
+{
+    public function index()
+    {
+        $exports = DB::table('mbmcomm.export_master')
+        ->select('invoice_no','bank_doc_sub_id')
+        ->whereNotNull('bank_doc_sub_id')
+        ->get()
+        ->groupBy('bank_doc_sub_id');
+
+        $data['doc_submissions'] = collect(DB::table('mbmcomm.bank_doc_submission as a')
+        ->leftJoin('bank as b','a.bank_id','=','b.id')
+        ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
+        ->select('a.*','np.name as np_name','b.bank_name')
+        ->orderByDesc('a.id')
+        ->get())->map(function($q) use ($exports){
+            $export = isset($exports[$q->id]) ? $exports[$q->id]  : "";
+            $q->invoice_no = collect($export)->count() > 0 ? implode(', ',collect($export)->pluck('invoice_no')->all()) : "";
+            return $q;
+        });
+
+        $data['doc_headings'] = collect(DB::table('mbmcomm.bank_doc_headings')
+        ->select('id','name','copies')
+        ->get())->map(function($q){
+            $q->checked = false;
+            return $q;
+        });
+        $data['date'] = date('Y-m-d');
+       return view('commercial.export.export_bank_submission.export_bank_doc_submission', compact('data'));
+    }
+
+    public function store(Request $request)
+    {
+        $data['status'] = false;
+        DB::beginTransaction();
+        try {
+            $heading_data = [];
+            if(count($request->heading_data)  > 0)
+            {
+                foreach ($request->heading_data as $key => $value) {
+                    if(empty($value['id']))
+                    {
+                        $value['id'] = DB::table('mbmcomm.bank_doc_headings')->insertGetId([
+                            'name' => $value['name'],'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')
+                        ]);
+                    }else{
+                        $value['id'] = (int) $value['id'];
+                    }
+                    $heading_data[] = collect($value)->except(['checked'])->all();
+
+                }
+            }
+            $invoice = collect($request->invoices)->first();
+            $doc_submission = BankDocSubmission::create([
+                'code' => date('ymdHis'),
+                'date'=> $request->date,
+                'bank_id' => $invoice['lc_open_bank_id'],
+                'hr_unit_id' => $invoice['unit_id'],
+                'bank_branch_id' => $invoice['bank_branch_id'],
+                'notify_party_id' => $invoice['notify_party_id'],
+                'documents_headings' => json_encode($heading_data),
+                'created_by'=>auth()->user()->id,
+                'created_at'=>date('Y-m-d H:i:s'),
+            ]);
+
+            if($doc_submission)
+            {
+                ExportMaster::whereIn('id',collect($request->invoices)->pluck('id')->all())->update(['bank_doc_sub_id'=>$doc_submission->id]);
+            }
+            $exports = DB::table('mbmcomm.export_master')
+            ->select('invoice_no','bank_doc_sub_id')
+            ->where('bank_doc_sub_id', $doc_submission->id)
+            ->get();
+
+            $collection = DB::table('mbmcomm.bank_doc_submission as a')
+            ->leftJoin('bank as b','a.bank_id','=','b.id')
+            ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
+            ->select('a.*','np.name as np_name','b.bank_name')
+            ->where('a.id', $doc_submission->id)
+            ->first();
+            $collection->invoice_no = collect($exports)->count() > 0 ? implode(', ',collect($exports)->pluck('invoice_no')->all()) : "";
+
+            $data['status'] = true;
+            $data['message'] = 'Data Saved Successfully';
+            $data["value"] = $collection;
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+    public function update(Request $request)
+    {
+        $data['status'] = false;
+        DB::beginTransaction();
+        try {
+            ExportMaster::where('bank_doc_sub_id',$request->id)->update(['bank_doc_sub_id' => NULL]);
+            $heading_data = [];
+            if(count($request->heading_data)  > 0)
+            {
+                foreach ($request->heading_data as $key => $value) {
+                    if(empty($value['id']))
+                    {
+                        $value['id'] = DB::table('mbmcomm.bank_doc_headings')->insertGetId([
+                            'name' => $value['name'],'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')
+                        ]);
+                    }else{
+                        $value['id'] = (int) $value['id'];
+                    }
+                    $heading_data[] = collect($value)->except(['checked'])->all();
+
+                }
+            }
+            $invoice = collect($request->invoices)->first();
+            $doc_submission = BankDocSubmission::find($request->id)->update([
+                'date'=> $request->date,
+                'bank_id' => $invoice['lc_open_bank_id'],
+                'hr_unit_id' => $invoice['unit_id'],
+                'bank_branch_id' => $invoice['bank_branch_id'],
+                'notify_party_id' => $invoice['notify_party_id'],
+                'documents_headings' => json_encode($heading_data),
+                'updated_by'=>auth()->user()->id,
+                'updated_at'=>date('Y-m-d H:i:s'),
+            ]);
+
+            if($doc_submission)
+            {
+                ExportMaster::whereIn('id',collect($request->invoices)->pluck('id')->all())->update(['bank_doc_sub_id'=>$request->id]);
+            }
+            $exports = DB::table('mbmcomm.export_master')
+            ->select('invoice_no','bank_doc_sub_id')
+            ->where('bank_doc_sub_id', $request->id)
+            ->get();
+
+            $collection = DB::table('mbmcomm.bank_doc_submission as a')
+            ->leftJoin('bank as b','a.bank_id','=','b.id')
+            ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
+            ->select('a.*','np.name as np_name','b.bank_name')
+            ->where('a.id', $request->id)
+            ->first();
+            $collection->invoice_no = collect($exports)->count() > 0 ? implode(', ',collect($exports)->pluck('invoice_no')->all()) : "";
+
+            $data['status'] = true;
+            $data['message'] = 'Data Saved Successfully';
+            $data["value"] = $collection;
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function edit(int $id)
+    {
+        $invoices = DB::table('mbmcomm.export_master as a')
+        ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
+        ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
+        ->leftJoin('cm_file as f', 'b.file_no_id', '=', 'f.id')
+        ->leftJoin('mr_country as des', 'a.country_id', '=', 'des.cnt_id')
+        ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
+        ->select(
+            'a.id',
+            'a.staffing_date',
+            'a.invoice_no', DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
+            'a.exp_no', DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),'b.lc_bank_branch_id as bank_branch_id',
+            'a.notify_party_id',
+            'a.total_invoice_qty',
+            'a.total_invoice_value',
+            'f.hr_unit as unit_id',
+            'b.mr_buyer_b_id',
+            'b.lc_open_bank_id',
+            'lean_bnk.bank_name',
+            'np.name as np_name', 'des.cnt_name as destination','f.file_no'
+        )
+        ->where('a.bank_doc_sub_id', $id)
+        ->orderBy('a.invoice_no', 'asc')
+        ->get();
+        return response()->json($invoices);
+    }
+
+    public function view(int $id)
+    {
+        $data = DB::table('mbmcomm.bank_doc_submission as a')
+            ->leftJoin('bank as b','a.bank_id','=','b.id')
+            ->leftJoin('bank_branch as bb', 'a.bank_branch_id', '=', 'bb.id')
+            ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
+            ->leftJoin('hr_unit as c', 'a.hr_unit_id', '=', 'c.hr_unit_id')
+            ->select('a.*','np.name as np_name','b.bank_name','bb.address as bank_address',DB::raw('DATE_FORMAT(a.date,"%d-%b-%y") as date'), 'c.hr_unit_name',
+            'c.hr_unit_address',
+            'c.hr_unit_logo',
+            'c.hr_unit_telephone')
+            ->where('a.id', $id)
+            ->first();
+        $data->date = strtoupper($data->date);
+        $exports = DB::table('mbmcomm.export_master')
+        ->select('invoice_no',DB::raw('DATE_FORMAT(invoice_date,"%d-%b-%y") as invoice_date'),
+        'exp_no', DB::raw('DATE_FORMAT(exp_date,"%d-%b-%y") as exp_date'),'total_invoice_value')
+        ->where('bank_doc_sub_id',$id)
+        ->get();
+        $invoices = $exp_no = "";
+        $total_value = 0;
+        foreach ($exports as $value) {
+            $invoices .= $value->invoice_no.', ';
+            $exp_no .= $value->exp_no.' dated '.strtoupper($value->exp_date).', ';
+            $total_value += $value->total_invoice_value;
+        }
+        $data->invoice = rtrim($invoices,', ');
+        $data->exp_no = rtrim($exp_no,', ');
+        $data->total_value = number_format($total_value,2,'.',',');
+
+        return response()->json($data);
+    }
+
+    public function invoice_list(string $search_text)
+    {
+        $invoices = DB::table('mbmcomm.export_master as a')
+        ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
+        ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
+        ->leftJoin('cm_file as f', 'b.file_no_id', '=', 'f.id')
+        ->leftJoin('mr_country as des', 'a.country_id', '=', 'des.cnt_id')
+        ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
+        ->select(
+            'a.id',
+            'a.staffing_date',
+            'a.invoice_no', DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
+            'a.exp_no', DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),'b.lc_bank_branch_id as bank_branch_id',
+            'a.notify_party_id',
+            'a.total_invoice_qty',
+            'a.total_invoice_value',
+            'f.hr_unit as unit_id',
+            'b.mr_buyer_b_id',
+            'b.lc_open_bank_id',
+            'lean_bnk.bank_name',
+            'np.name as np_name', 'des.cnt_name as destination','f.file_no'
+        )
+        ->where('a.invoice_no', "LIKE", "%{$search_text}%")
+        ->whereNull('bank_doc_sub_id')
+        ->orderBy('a.invoice_no', 'asc')
+        ->get();
+        return response()->json($invoices);
+    }
+}

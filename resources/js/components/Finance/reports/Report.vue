@@ -44,15 +44,65 @@
                     </div>
                 </div>
                 <div v-else class="row">
-                    <div class="col-sm-12" id="printarea">
+                    <div class="col-sm-12" id="printCashPointArea">
                         <div class="panel">
                             <div class="panel-body" id="report-section">
                                 <div class="headline">
-
+                                    <table class="table table-borderless table-sm" width="100%">
+                                        <tr>
+                                            <td width="15%">
+                                                <button
+                                                type="button"
+                                                class="btn btn-sm btn-primary hidden-print"
+                                                @click="printCashPoint()"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Print Report"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="las la-print hidden-print"></i>
+                                            </button>
+                                            </td>
+                                            <td width="70%" style="text-align:center;"><h3 style="font-weight:bold;">ADVANCE TO CASH POINT</h3></td>
+                                            <td width="15%"></td>
+                                        </tr>
+                                        <tr><td></td><td style="text-align:center;"><b>Date: </b>{{ this.getData.date_range }}</td><td></td></tr>
+                                    </table>
 
                                 </div>
                                 <div class="report-section-fixed" v-on:scroll="onScroll">
-
+                                    <div class="col-md-12">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <table class="table table-bordered table-sm" width="100%">
+                                                    <tbody>
+                                                        <template v-for="(treansaction,i) in resultData.transactions">
+                                                            <tr :key="i+'_1'">
+                                                                <td rowspan="4"><b>{{ treansaction.child_name }}</b></td>
+                                                                <td>Opening Balance</td>
+                                                                <td style="text-align: right;">{{ treansaction.opening_balance }}</td>
+                                                            </tr>
+                                                            <tr :key="i+'_2'"><td>Received</td><td style="text-align: right;">{{ treansaction.total_received }}</td></tr>
+                                                            <tr :key="i+'_3'"><td>Paid</td><td style="text-align: right;">{{ treansaction.total_paid }}</td></tr>
+                                                            <tr :key="i+'_4'"><td><b>Closing Balance</b></td><td style="text-align: right;"><b>{{ treansaction.closing_balance }}</b></td></tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <table class="table table-bordered table-sm" width="100%">
+                                                    <tbody>
+                                                        <tr><td colspan="3" style="text-align:center;"><b>Summary</b></td></tr>
+                                                        <tr><td>Opening Balance</td><td style="text-align: right;">{{ resultData.opening_balance }}</td></tr>
+                                                        <tr><td>Received</td><td style="text-align: right;">{{ resultData.total_received }}</td></tr>
+                                                        <tr><td>Paid</td><td style="text-align: right;">{{ resultData.total_paid }}</td></tr>
+                                                        <tr><td><b>Closing Balance</b></td><td style="text-align: right;"><b>{{ resultData.closing_balance }}</b></td></tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -411,6 +461,7 @@ export default {
 
     methods: {
         reportPreview() {
+            console.log('report');
             $("html, body").animate(
                 {
                     scrollTop: $("#report-section-container").offset().top,
@@ -522,10 +573,23 @@ export default {
 
             return true;
         },
+        printCashPoint()
+        {
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url +
+                        "/assets/css/print/finance/cash-point-report.css",
+                ],
+            });
 
+            print.render(document.getElementById("printCashPointArea"));
+        }
     },
     mounted() {
         this.loader = true;
+        this.reportPreview();
     },
 };
 </script>

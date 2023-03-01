@@ -54,12 +54,16 @@
                             <th>Order Qty</th>
                             <th>Res ID</th>
                             <th>Order Month</th>
-                            <th>order Year</th>
                             <th>res Month</th>
+                            <th>order Year</th>
                             <th>res Year</th>
                             <th>buyer id</th>
                             <th>prod id</th>
                             <th>res prod id</th>
+                            <th>prod id</th>
+                            <th>res prod id</th>
+                            <th>stl id</th>
+                            <th>stl no</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -72,12 +76,16 @@
                             <td>{{$item->order_qty}}</td>
                             <td>{{$item->res_id}}</td>
                             <td>{{$item->order_month}}</td>
-                            <td>{{$item->order_year}}</td>
                             <td>{{$item->res_month}}</td>
+                            <td>{{$item->order_year}}</td>
                             <td>{{$item->res_year}}</td>
                             <td>{{$item->mr_buyer_b_id}}</td>
+                            <td>{{$item->prd_name}}</td>
+                            <td>{{$item->res_prd_name}}</td>
                             <td>{{$item->prd_type_id}}</td>
                             <td>{{$item->res_prd_id}}</td>
+                            <td>{{$item->stl_id}}</td>
+                            <td>{{$item->stl_no}}</td>
                           </tr>
                           @endforeach
                           

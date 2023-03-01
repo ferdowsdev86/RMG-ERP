@@ -30,14 +30,23 @@
             </div>
 
             <!-- Modal body -->
-            <div class="modal-body" id="tableData">
-
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-12">
+                        <div id="tableData"></div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <button type="button" class="btn btn-danger float-right" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
             </div>
 
             <!-- Modal footer -->
-            <div class="modal-footer">
+<!--            <div class="modal-footer">
                 <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
-            </div>
+            </div>-->
 
         </div>
     </div>
@@ -55,7 +64,7 @@
             </div>
             <!-- Modal body -->
             <div class="modal-body">
-            
+
             </div>
         </div>
     </div>
@@ -73,7 +82,7 @@
             </div>
             <!-- Modal body -->
             <div class="modal-body">
-            
+
             </div>
         </div>
     </div>
@@ -128,7 +137,7 @@
 
     })(jQuery);
 
- 
+
     function purchaseOrderDetails(element) {
         $.ajax({
             url: element.attr('data-src'),

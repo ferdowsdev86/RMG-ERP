@@ -4264,11 +4264,11 @@ Docs & License: https://fullcalendar.io/
                 }
             }
             else {
-                failureCallback('Rfp failed', xhr);
+                failureCallback('Request failed', xhr);
             }
         };
         xhr.onerror = function () {
-            failureCallback('Rfp failed', xhr);
+            failureCallback('Request failed', xhr);
         };
         xhr.send(body);
     }

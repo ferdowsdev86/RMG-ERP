@@ -32,7 +32,7 @@
                             <div class="col-md-2">
                                 <div class="form-group">
                                     <div class="form-line">
-                                        {!! Form::label('request_date', 'Date', array('class' => 'mb-1 font-weight-bold')) !!}<strong><span class="text-danger">&nbsp;*</span></strong> 
+                                        {!! Form::label('request_date', 'Date', array('class' => 'mb-1 font-weight-bold')) !!}<strong><span class="text-danger">&nbsp;*</span></strong>
                                         {!! Form::text('request_date',request()->old('request_date')?request()->old('request_date'):date('d-m-Y'),['id'=>'request_date','class' => 'form-control rounded air-datepicker','placeholder'=>'','readonly'=>'readonly']) !!}
 
                                     </div>
@@ -52,7 +52,7 @@
                                     <div class="form-line">
                                         {!! Form::label('supplier_id', 'Select Supplier', array('class' => 'mb-1 font-weight-bold')) !!} <strong><span class="text-danger">&nbsp;*</span></strong>
                                         <select name="supplier_id[]" id="supplier_id" multiple required class="form-control rounded select2 select2-tags">
-                                            
+
                                         </select>
                                     </div>
                                 </div>
@@ -179,10 +179,10 @@
     getRequestProposalCombineInfo();
     function getRequestProposalCombineInfo() {
         $('#supplier_id').html('');
-        
+
         var products = [];
-        $.each($("input.element_first:checked"), function (key, value) {    
-            products.push(value.value);        
+        $.each($("input.element_first:checked"), function (key, value) {
+            products.push(value.value);
         });
 
         $.ajax({

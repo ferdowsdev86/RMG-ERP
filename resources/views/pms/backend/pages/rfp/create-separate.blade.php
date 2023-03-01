@@ -54,7 +54,7 @@
                                     <div class="form-line">
                                         {!! Form::label('supplier_id', 'Select Supplier', array('class' => 'mb-1 font-weight-bold')) !!} <strong><span class="text-danger">&nbsp;*</span></strong>
                                         <select name="supplier_id[]" id="supplier_id" multiple required class="form-control rounded select2 select2-tags">
-                                            
+
                                         </select>
                                     </div>
                                 </div>
@@ -112,14 +112,14 @@
                                     <tr>
                                         @if($rsl == 1)
                                         <td class="text-center" rowspan="{{ $requisition->requisitionItems->where('is_send','no')->count()}}">
-                                            {{$key + 1}} 
+                                            {{$key + 1}}
                                         </td>
                                         <td rowspan="{{ $requisition->requisitionItems->where('is_send','no')->count()}}">
-                                           
+
                                             <a href="javascript:void(0)" data-src="{{route('pms.requisition.list.view.show',$requisition->id)}}" class="btn btn-link requisition m-1 rounded showRequistionDetails">{{ $requisition->reference_no }}</a>
                                         </td>
                                         @endif
-                                        
+
                                         <td>
                                             {{isset($values->product->name)?$values->product->name:''}} {{ getProductAttributesFaster($values->product) }}
                                         </td>
@@ -145,15 +145,15 @@
                                     @endif
                                     @endforeach
                                     @endif
-                                    
+
                                     <tr>
                                         <td colspan="3">Total:</td>
-                                        
+
                                         <td class="text-center" id="request_qty"></td>
                                         <td></td>
                                         <td></td>
                                     </tr>
-                                    
+
                                 </tbody>
                             </table>
                         </div>
@@ -189,11 +189,22 @@
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
             <!-- Modal body -->
-            <div class="modal-body" id="tableData"></div>
-            <!-- Modal footer -->
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-12">
+                        <div id="tableData"></div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <button type="button" class="btn btn-danger pull-right" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
             </div>
+            <!-- Modal footer -->
+<!--            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>-->
         </div>
     </div>
 </div>
@@ -203,10 +214,10 @@
     getRequestProposalCombineInfo();
     function getRequestProposalCombineInfo() {
         $('#supplier_id').html('');
-        
+
         var items = [];
-        $.each($("input.element_first:checked"), function (key, value) {    
-            items.push(value.value);        
+        $.each($("input.element_first:checked"), function (key, value) {
+            items.push(value.value);
         });
 
         $.ajax({

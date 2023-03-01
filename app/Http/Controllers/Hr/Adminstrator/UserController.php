@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers\Hr\Adminstrator;
 
+use App\Models\Hr\Department;
+use App\Models\Hr\Section;
+use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\PmsModels\Warehouses;
 use App\User;
 use App\Models\Hr\Unit;
 use App\Models\Employee;
 use App\Models\Hr\Location;
 use App\Models\Merch\Buyer;
+use App\UserPriority;
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\Controller;
@@ -45,7 +50,18 @@ class UserController extends Controller
         $units = Unit::get();
         $locations = Location::where('hr_location_status', 1)->get();
         $buyers = DB::table('mr_buyer')->get();
-        return view('hr.adminstrator.add-user', compact('roles', 'units', 'locations','buyers'));
+        $departments = Department::query()->pluck('hr_department_name', 'hr_department_id');
+        $warehouses = Warehouses::query()->pluck('name', 'id');
+        $cost_center = CostCentre::query()->pluck('name', 'id');
+        return view('hr.adminstrator.add-user', compact('roles', 'units', 'locations','buyers', 'departments', 'warehouses', 'cost_center'));
+    }
+
+    public function departmentSections()
+    {
+        return Section::query()
+            ->with('department')
+            ->whereIn('hr_section_department_id', \request()->get('departments'))
+            ->get(['hr_section_name', 'hr_section_department_id', 'hr_section_id']);
     }
 
     /**
@@ -66,7 +82,7 @@ class UserController extends Controller
         ]);
 
         $input = $request->all();
-        // dd($request->all());
+//         dd($request->all());
         DB::beginTransaction();
         try {
             $input['unit_permissions'] = implode(",", $request->input("unit_permissions"));
@@ -92,8 +108,28 @@ class UserController extends Controller
                 $user->user_team()->sync($teams);
             }
             // roles assign
-            $roles = $request->input('role') ? [$request->input('role')] : [];
+            /*$roles = $request->input('role') ? [$request->input('role')] : [];*/
+            $roles = $request->has('role') ? $request->input('role') : [];
             $user->assignRole($roles);
+            if(!empty($request->warehouses)){
+                $user->relUsersWarehouse()->sync($request->warehouses);
+            }
+
+            if(isset($request->unit_permissions[0])){
+                foreach($request->unit_permissions as $key => $hr_unit_id){
+                    if(isset($request->sections[0])){
+                        foreach($request->sections as $key => $hr_section_id){
+                            UserPriority::create([
+                                'user_id' => $user->id,
+                                'hr_unit_id' => $hr_unit_id,
+                                'hr_department_id' => Section::find($hr_section_id)->hr_section_department_id,
+                                'hr_section_id' => $hr_section_id,
+                            ]);
+                        }
+                    }
+                }
+            }
+
             Cache::forget('team_permission');
             DB::commit();
             toastr()->success('User created successfully');
@@ -373,7 +409,8 @@ class UserController extends Controller
             $teams = DB::table('mr_teams')->whereIn('id',explode(',',$user->buyer_permissions))->pluck('team_name','id');
         }
         $locations = Location::where('hr_location_status', 1)->get();
-        $role = $user->roles()->first()->name??'';
+        /*$role = $user->roles()->first()->name??'';*/
+        $role = $user->roles()->pluck('name')??'';
         return view('hr.adminstrator.edit-user', compact('user','roles', 'units','role','locations','buyers','teams'));
     }
 
@@ -412,7 +449,8 @@ class UserController extends Controller
             $user->update($input);
 
             if(isset($request->role)){
-                $roles = $request->input('role') ? [$request->input('role')] : [];
+                /*$roles = $request->input('role') ? [$request->input('role')] : [];*/
+                $roles = $request->has('role') ? $request->input('role') : [];
                 $user->syncRoles($roles);
             }
 

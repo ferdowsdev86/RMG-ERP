@@ -57,7 +57,7 @@
                         </a>
                     </td>
                     <td class="text-center"> {{$value->relDeliveryItems->sum('delivery_qty')}}</td>
-                    <td> {{$value->relDeliveryBy->name}}</td>
+                    <td> {{optional($value->relDeliveryBy)->name}}</td>
                 </tr>
                 @empty
                 @endforelse
@@ -79,12 +79,21 @@
            <h4 class="modal-title">Requisition Details</h4>
            <button type="button" class="close" data-dismiss="modal">&times;</button>
        </div>
-       <div class="modal-body" id="tableData">
-
+       <div class="modal-body">
+            <div class="row">
+                <div class="col-12">
+                    <div id="tableData"></div>
+                </div>
+            </div>
+           <div class="row">
+               <div class="col-12">
+                   <button type="button" class="btn btn-danger float-right" data-dismiss="modal">Close</button>
+               </div>
+           </div>
        </div>
-       <div class="modal-footer">
+<!--       <div class="modal-footer">
            <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
-       </div>
+       </div>-->
 
    </div>
 </div>
@@ -96,11 +105,21 @@
                 <h4 class="modal-title">Delivery Details</h4>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
-            <div class="modal-body" id="detailTable">
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-12">
+                        <div id="detailTable"></div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <button type="button" class="btn btn-danger pull-right" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
             </div>
-            <div class="modal-footer">
+<!--            <div class="modal-footer">
                 <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
-            </div>
+            </div>-->
         </div>
     </div>
 </div>

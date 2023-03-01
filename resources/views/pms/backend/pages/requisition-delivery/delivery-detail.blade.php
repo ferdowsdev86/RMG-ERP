@@ -42,7 +42,7 @@
                     @endphp
                     @foreach($requisitionDelivery->relDeliveryItems as $key=>$item)
                     @php
-                        $stockQty = collect($item->product->relInventoryDetails)->where('hr_unit_id',auth()->user()->employee->as_unit_id)->sum('qty');
+                        $stockQty = collect($item->product->relInventoryDetails)->where('hr_unit_id',optional(auth()->user()->employee)->as_unit_id)->sum('qty');
                     @endphp
                     <tr>
                         <td class="text-center">{{$key+1}}</td>

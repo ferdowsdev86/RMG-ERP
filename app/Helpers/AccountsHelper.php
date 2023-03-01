@@ -34,11 +34,12 @@ function getCostCentres(){
 
 function accountDefaultSettings(){
     $settings = AccountDefaultSettings::find(1);
-    $array = \Schema::getColumnListing('account_default_settings');
+    /*$array = \Schema::getColumnListing('pms.account_default_settings');*/
+    $array = array_keys($settings->getOriginal());
     $data = [];
     foreach($array as $key => $value){
         if(!in_array($value, ['id', 'created_by', 'updated_by', 'created_at', 'updated_at'])){
-            $data[$value] = isset($settings->$value) ? $settings->$value : 0;
+            $data[$value] = isset($settings->{$value}) ? $settings->{$value} : 0;
         }
     }
     return $data;
@@ -57,7 +58,7 @@ function coaLevels($groups, $levels = -2, $step = 0, $all = []){
     if($step == 0){
         $groups = $all['groups']->where('parent_id', 0)->sortBy('code');
     }
-    
+
     if($groups->count() > 0){
         foreach ($groups as $key => $group) {
             $childrenGroups = $all['groups']->where('parent_id', $group->id);
@@ -102,19 +103,19 @@ function accountGroups($groups = 0, $step = 0, $actions = true, $level = 1, $all
                     if(auth()->user()->can('account-groups-edit')){
                         $data .= '<a class="btn btn-xs btn-primary" href="'.url('accounting/account-groups/'.$group->id.'/edit').'"><i class="la la-edit"></i></a>&nbsp;';
                     }
-                                    
+
                     if($delete && auth()->user()->can('account-groups-delete')){
                         $data .= '<a class="btn btn-xs btn-danger" onclick="deleteMe($(this))" data-src="'.route('accounting.account-groups.destroy', $group->id).'" data-row-class="group-'.$group->id.'"><i class="la la-trash"></i></a>&nbsp;';
                     }
-                
+
                     $data .= $approval.'      </td>';
                 }
-                                
+
                 $data .= '</tr>';
 
                 if($accounts->count() > 0){
                     foreach($accounts as $key => $account){
-                        $approval = ($group->is_approved == 'approved' ? view('accounting.backend.pages.approval',['object' => $account, 'table' => 'chart_of_accounts'])->render() : '');
+                        $approval = ($group->is_approved == 'approved' ? view('accounting.backend.pages.approval',['object' => $account, 'table' => 'pms.chart_of_accounts'])->render() : '');
                         $data .= '<tr class="account-'.$account->id.' levels level-'.($step+1).'">
                                     <td>'.spaces($step, 1).$account->code.'</td>
                                     <td>'.spaces($step, 1).$account->name.'</td>
@@ -131,11 +132,11 @@ function accountGroups($groups = 0, $step = 0, $actions = true, $level = 1, $all
                             if(auth()->user()->can('chart-of-accounts-delete')){
                                 $data .= '<a class="btn btn-xs btn-danger" onclick="deleteMe($(this))" data-src="'.route('accounting.chart-of-accounts.destroy', $account->id).'" data-row-class="account-'.$account->id.'"><i class="la la-trash"></i></a>&nbsp;';
                             }
-                                            
-                                            
+
+
                             $data .= $approval.'  </td>';
                         }
-                                    
+
                         $data .= '</tr>';
                     }
                 }
@@ -168,13 +169,13 @@ function accountGroupTree($groups = 0, $step = 0, $actions = true, $level = 1, $
                 if(isset($group->parent->id) && $group->parent->is_approved != 'approved'){
                     $approval = '';
                 }
-                
+
                 $data .= '<li>['.$group->code.'] '.$group->name;
 
                 if($accounts->count() > 0){
                     $data .= '<ul>';
                     foreach($accounts as $key => $account){
-                        $approval = ($group->is_approved == 'approved' ? view('accounting.backend.pages.approval',['object' => $account, 'table' => 'chart_of_accounts'])->render() : '');
+                        $approval = ($group->is_approved == 'approved' ? view('accounting.backend.pages.approval',['object' => $account, 'table' => 'pms.chart_of_accounts'])->render() : '');
                         $data .= '<li>['.$account->code.'] '.$account->name.'</li>';
                     }
                     $data .= '</ul>';
@@ -249,7 +250,7 @@ function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = []){
     if($groups->count() > 0){
         foreach ($groups as $key => $group) {
             $data .= '<option disabled style="color: black !important">'.spaces($step).'['.$group->code.'] '.$group->name.'</option>';
-            
+
             $accounts = $all['accounts']->where('account_group_id', $group->id);
             if($accounts->count() > 0){
                 foreach($accounts as $key => $account){
@@ -357,7 +358,7 @@ function getGroupAmount($group, $accounts, $type, $positive, $currency_id, $exch
         return $group->accountClass->is_debit_positive == $positive;
     });
     $array->all();
-    
+
     $array = $array->filter(function ($entity, $key) use($currency_id) {
         return $entity->exchangeRate->currency_id == $currency_id;
     });
@@ -385,7 +386,7 @@ function getGroupExchangeRateAmount($group, $accounts, $type, $positive, $curren
     if($exchangeRates->count() > 0){
         foreach ($exchangeRates as $key => $exchangeRate) {
             $rate = (isset(json_decode($exchangeRate->rates, true)[$currency_id]['rate']) ? json_decode($exchangeRate->rates, true)[$currency_id]['rate'] : 1);
-            
+
             $array = $all['accounts']->whereIn('id', $accounts)
             ->where('type', $type)
             ->where('exchange_rate_id', $exchangeRate->id);
@@ -433,7 +434,7 @@ function getAllAccounts($account_group_id, $accounts = [], $all = []){
 }
 
 function groupBalance($group, $type, $from = false, $to = false, $currency_id = 1, $accounts = [], $exchangeRates = [], $entryItems = [], $all = []){
-    
+
     $items = $entryItems->whereIn('chart_of_account_id', $accounts)->where('debit_credit', $type);
     $items = $items->filter(function ($entity, $key) use($currency_id) {
         return isset($entity->entry->exchangeRate->currency_id) && $entity->entry->exchangeRate->currency_id == $currency_id;
@@ -547,7 +548,7 @@ function balanceSheet($group, $from, $to, $currency_id = 1, $step = 0, $link = t
                             <td style="text-align: right"><strong>'.systemMoneyFormat(groupClosingBalance($group, $from, $to, $currency_id, [], $exchangeRates, $entryItems, $all)['balance']).'</strong></td>
                        </tr>';
 
-            
+
             if($chartOfAccounts->count() > 0){
                 foreach($chartOfAccounts as $key => $account){
                     $data .= '<tr class="account-'.$account->id.'">
@@ -566,7 +567,7 @@ function balanceSheet($group, $from, $to, $currency_id = 1, $step = 0, $link = t
             }
         }
     }
-    
+
     return $data;
 }
 
@@ -679,7 +680,7 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
             $entryType = \App\Models\PmsModels\Accounts\EntryType::findOrFail($entry_type_id);
             $fiscalYear = \App\Models\PmsModels\Accounts\FiscalYear::where('closed', 0)->orderBy('id', 'desc')->first();
             $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'entries', 'code');
-            
+
             $entry = \App\Models\PmsModels\Accounts\Entry::create([
                 'code' => $code,
                 'fiscal_year_id' => $fiscalYear->id,
@@ -768,7 +769,7 @@ function saveGLForObjects($parent, $object, $request, $field, $account_group_id)
         }else{
             $object = ChartOfAccount::create([
                 'account_group_id' => $account_group_id,
-                'code' => uniqueCodeWithoutPrefix(4,'chart_of_accounts','code'),
+                'code' => uniqueCodeWithoutPrefix(4,'pms.chart_of_accounts','code'),
                 'name' => $request->ledger_name[$field],
                 'type' => $request->ledger_type[$field],
                 'exchange_rate_id' => getExchangeRates(systemCurrency()->id, date('Y-m-d'), date('H:i:s'))['rate']->id,
@@ -797,7 +798,7 @@ function calculateDepreciationAmount($item, $from, $to){
     $date1 = new \DateTime($from);
     $date2 = new \DateTime($to);
     $days  = $date2->diff($date1)->format('%a');
-    
+
     $amount = $days*$perDay;
 
     $due = $price-$depriciatedAmount;
@@ -902,7 +903,7 @@ function systemCurrency($currency_id = 0, $accountDefaultSettings = false){
     if(!$accountDefaultSettings){
         $accountDefaultSettings = accountDefaultSettings();
     }
-    
+
     if($currency_id == 0){
         $currency_id = $accountDefaultSettings['currency_id'];
     }

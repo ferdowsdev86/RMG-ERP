@@ -29,16 +29,16 @@ use DB,Validator, Str, DataTables;
 use Carbon\Carbon;
 
 class RequisitionController extends Controller
-{   
+{
 
     public function headerColumns($value='')
     {
         $row= array(
-            ['SL', 'SL'], 
+            ['SL', 'SL'],
             ['reference_no', 'reference_no', 'text-center'],
             ['requisition_date', 'requisition_date', 'text-center'],
             ['product_category', 'product_category', 'text-center'],
-            ['status', 'status', 'text-center'], 
+            ['status', 'status', 'text-center'],
             ['attachment', 'attachment', 'text-center'],
             ['actions', 'actions', 'text-center','width:15%']
         );
@@ -57,7 +57,7 @@ class RequisitionController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index()
-    {   
+    {
         try {
 
             $status = request()->has('status') ? request()->get('status') : -1;
@@ -67,7 +67,7 @@ class RequisitionController extends Controller
             $categoryIds = CategoryDepartment::when(isset(auth()->user()->employee->as_department_id), function($query){
                 return $query->where('hr_department_id', auth()->user()->employee->as_department_id);
             })->pluck('category_id')->toArray();
-            
+
             $categories = Category::doesntHave('category')
             ->whereIn('id', $categoryIds)
             ->get();
@@ -159,7 +159,7 @@ class RequisitionController extends Controller
                             $attachment.='<a href="'. url($requisition->attachment) .'" target="_blank" class="btn btn-xs btn-primary"><i class="las la-paperclip"></i>Attachment</a>';
                         }
                     }
-                    
+
                     return $attachment;
                 })
                 ->addColumn('actions', function($requisition){
@@ -183,7 +183,7 @@ class RequisitionController extends Controller
                         <a href="javascript:void(0)" data-role="delete" data-src="'. route('pms.requisition.requisition.destroy', $requisition->id) .'" class="text-danger deleteBtn requisition-delete" onclick="deleteBtn($(this))"><i class="las la-trash"></i>&nbsp;Delete</a>
                         </li>';
                     }
-                    
+
                     $actions .= '<li><a target="__blank" href="'.route('pms.requisition.history',$requisition->id).'"><i class="la la-history" title="Requisition History"></i>Requisition History</a></li</a></li>';
 
                     $actions.='<li><a href="javascript:void(0)" title="Tracking Requisition" class="trackingRequistionStatus" onclick="trackingRequistionStatus($(this))" data-id="'.$requisition->id.'"><i class="la la-map"></i>Track Progress</a></li></ul></div>';
@@ -206,14 +206,14 @@ class RequisitionController extends Controller
         try {
 
             $title = 'Halt Requisitions';
-            
+
             $from = request()->has('from') ? request()->get('from') : date('Y-m-01');
             $to = request()->has('to') ? request()->get('to') : date('Y-m-t');
             $category_id = request()->has('category_id') ? request()->get('category_id') : 0;
             $categoryIds = CategoryDepartment::when(isset(auth()->user()->employee->as_department_id), function($query){
                 return $query->where('hr_department_id', auth()->user()->employee->as_department_id);
             })->pluck('category_id')->toArray();
-            
+
             $categories = Category::doesntHave('category')
             ->whereIn('id', $categoryIds)
             ->get();
@@ -350,7 +350,7 @@ class RequisitionController extends Controller
             $categoryId = CategoryDepartment::when(isset(auth()->user()->employee->as_department_id), function($query){
                 return $query->where('hr_department_id', auth()->user()->employee->as_department_id);
             })->pluck('category_id')->toArray();
-            
+
             $categories = Category::doesntHave('category')
             ->with(['subCategory'])
             ->whereIn('id', $categoryId)
@@ -380,7 +380,7 @@ class RequisitionController extends Controller
             $requisition = null;
 
             $prefix = 'RQ-'.date('y', strtotime(date('Y-m-d'))).'-'.auth()->user()->employee->unit->hr_unit_short_name.'-';
-            $refNo = uniqueCode(16,$prefix,'requisitions','id');
+            $refNo = uniqueCode(16,$prefix,'pms.requisitions','id');
 
             $projects = [];
             $tasks = ProjectTask::with([
@@ -475,7 +475,7 @@ class RequisitionController extends Controller
 
         return $response;
     }
-    
+
     public function loadCategoryWiseSubcategory($categoryId){
         $response = '';
         $subCategory=Category::when(!empty($categoryId), function($query) use($categoryId){
@@ -490,7 +490,7 @@ class RequisitionController extends Controller
         }else{
             $response .= "<option value=''>No Category Found!!</option>";
         }
-        
+
         return $response;
     }
 
@@ -508,7 +508,7 @@ class RequisitionController extends Controller
             'product_id' => 'required',
             'product_id.*' => 'required',
         ]);
-        
+
         if($request->hasFile('file')){
             $this->validate($request, [
                 'file' => ['max:10000'],
@@ -594,7 +594,7 @@ class RequisitionController extends Controller
                 if(isset($request->where_to_go) && $request->where_to_go == 'back'){
                     return $this->backWithSuccess('Requisition has been successfully applied');
                 }
-                
+
                 return $this->redirectBackWithSuccess('Requisition has been successfully applied','pms.requisition.requisition.index');
             }else{
                 return $requisition;
@@ -648,7 +648,7 @@ class RequisitionController extends Controller
             if (request()->has('view')) {
                 return $contents;
             }
-            
+
             return response()->json($contents);
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -662,7 +662,7 @@ class RequisitionController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function edit($id)
-    {   
+    {
         $requisition = Requisition::with([
             'requisitionItems.product'
         ])
@@ -825,7 +825,7 @@ class RequisitionController extends Controller
             }else{
                 return $this->redirectBackWithSuccess('Requisition has been successfully Updated','pms.requisition.requisition.index');
             }
-            
+
         }
         catch (\Throwable $th){
             DB::rollback();
@@ -855,7 +855,7 @@ class RequisitionController extends Controller
             if(!empty($requisition->attachment) && file_exists(public_path($requisition->attachment))){
                 unlink(public_path($requisition->attachment));
             }
-            
+
             return response()->json([
                 'success' => true,
             ]);
@@ -887,14 +887,14 @@ class RequisitionController extends Controller
     public function userHeaderColumns($value='')
     {
         $row= array(
-            ['SL', 'SL'], 
+            ['SL', 'SL'],
             ['reference_no', 'reference_no', 'text-center'],
             ['requisition_date', 'requisition_date', 'text-center'],
             ['product_category', 'product_category', 'text-center'],
-            ['requisition_by', 'requisition_by', 'text-center'], 
-            ['unit', 'unit', 'text-center'], 
+            ['requisition_by', 'requisition_by', 'text-center'],
+            ['unit', 'unit', 'text-center'],
             ['attachment', 'attachment', 'text-center'],
-            ['status', 'status', 'text-center'], 
+            ['status', 'status', 'text-center'],
             ['actions', 'actions', 'text-center']
         );
         return $row;
@@ -1161,10 +1161,10 @@ class RequisitionController extends Controller
             if ($newStatus == 0) {
                 RequisitionTracking::storeRequisitionTracking($requisition->id,'pending');
                 $message= '<span class="notification-links" data-src="'.route('pms.requisition.list.view.show',$requisition->id).'" data-title="Requisition Details">Reference No:'.$requisition->reference_no.'. Watting for approval.</span>';
-                
+
                 $receiver = getDepartmentHead($requisition->author_id);
                 $receiver_slug = 'send-to-department-head';
-                
+
                 if(auth()->user()->hasRole('Department-Head')){
                     $receiver = getManagerInfo('SBU Head', auth()->user()->employee->as_unit_id);
                     $receiver_slug = 'send-to-sbu-head';
@@ -1174,7 +1174,7 @@ class RequisitionController extends Controller
                     $receiver = getManagerInfo('Management');
                     $receiver_slug = 'send-to-managment';
                 }
-                
+
                 CreateOrUpdateNotification('', $receiver,$message, 'unread', $receiver_slug, '');
             }
 
@@ -1201,7 +1201,7 @@ class RequisitionController extends Controller
     public function haltRequisitionStatus(Requests\Pms\RequisitionRequest $request){
 
         //Find requistion
-        $requisition = Requisition::findOrFail($request->id);   
+        $requisition = Requisition::findOrFail($request->id);
         try{
             //If find then update
             $requisition->update([
@@ -1250,7 +1250,7 @@ class RequisitionController extends Controller
     public  function notificationHeaderColumns($value='')
     {
        $row = array(
-        ['SL', 'SL'], 
+        ['SL', 'SL'],
         ['date', 'created_at', 'text-center','width:15%'],
         ['messages', 'messages', 'text-left'],
         ['status', 'type', 'text-center'],
@@ -1416,7 +1416,7 @@ public function markAsReadAll(Request $request)
 public function dHeaderColumns($value='')
 {
     $row= array(
-        ['SL', 'SL'], 
+        ['SL', 'SL'],
         ['reference_no', 'reference_no', 'text-center'],
         ['requisition_date', 'requisition_date', 'text-center'],
         ['delivered_ref_no', 'delivered_ref_no', 'text-center'],
@@ -1549,7 +1549,7 @@ public function deliveredRequisitionList()
                 $actions.='<div class="btn-group">
                 <button class="btn dropdown-toggle" data-toggle="dropdown">
                 <span id="statusName'.$values->id.'">
-                '.ucfirst($values->status).' 
+                '.ucfirst($values->status).'
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots-vertical" viewBox="0 0 16 16">
                 <path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
                 </svg>
@@ -1585,7 +1585,7 @@ public function deliveredRequisitionList()
 }
 }
 
-public function deliveredRequisitionAck(Request $request){   
+public function deliveredRequisitionAck(Request $request){
 
     $response=[];
 
@@ -1721,7 +1721,7 @@ public function deliveredRequisitionAck(Request $request){
 
                 return view('pms.backend.pages.requisitions.history',compact('title','requisition'));
             }
-            
+
         }catch(\Throwable $th){
             return $this->backWithWarning($th->getMessage());
         }

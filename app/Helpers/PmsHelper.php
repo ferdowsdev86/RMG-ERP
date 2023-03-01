@@ -80,7 +80,7 @@ function QualityEnsureList($type)
 
 function spaces($value, $extra = 0){
 	$spaces = '';
-	for ($i=0; $i < ($value+$extra)*6; $i++) { 
+	for ($i=0; $i < ($value+$extra)*6; $i++) {
 		$spaces .= "&nbsp;";
 	}
 	return $spaces;
@@ -203,7 +203,7 @@ function CreateOrUpdateNotification($item_id=null, $user_id=null, $messages, $ty
 
 		return $model;
 	}
-	
+
 	return false;
 }
 
@@ -211,7 +211,7 @@ function checkPoAttachment($po_id, $bill_type=null, $grn_id=null){
 	$po = \App\Models\PmsModels\Purchase\PurchaseOrder::findOrFail($po_id);
 	if($po->is_closed == 0){
 		$nonBilled = \App\Models\PmsModels\Grn\GoodsReceivedNote::whereDoesntHave('relPoAttachment', function($query){
-			return $query->whereIn('status', ['approved'])->where('bill_type','po'); 
+			return $query->whereIn('status', ['approved'])->where('bill_type','po');
 		})
 		->where('purchase_order_id', $po_id)
 		->count();
@@ -427,7 +427,7 @@ function uniqueCodeWithoutPrefix($length,$table,$field){
 	$new=(int)($max);
 	$new++;
 	$number_of_zero=$length-strlen($new);
-	$zero=str_repeat("0", $number_of_zero);
+	$zero=str_repeat("0", abs($number_of_zero));
 	$made_id=$zero.$new;
 	return $made_id;
 }
@@ -442,7 +442,7 @@ function uniqueStringGenerator(){
 	$spc = str_shuffle($spc);
 	$num = '0123456789';
 	$num = str_shuffle($num);
-	return $num.substr($spc,0,1).str_shuffle(substr($l,0,2).substr($s,0,2)).time();  
+	return $num.substr($spc,0,1).str_shuffle(substr($l,0,2).substr($s,0,2)).time();
 }
 
 function ratingGenerate($totalScore='',$totalCount='',$isPdf=false)
@@ -477,7 +477,7 @@ function ratingGenerate($totalScore='',$totalCount='',$isPdf=false)
 	for($j=1; $j <=$blankStar;$j++){
 		$printRating .=($isPdf)? '&#9734;':'<i class="fa fa-star"></i>';
 	}
-	
+
 	return $star_list.''.$halfStart.''.$printRating;
 }
 
@@ -589,12 +589,12 @@ function deliverableWiseBudget($project_id, $deliverable_id)
 	$cdr = [];
 	//$requisitions = Requisition::where(['project_id' => $project_id, 'deliverable_id' => $deliverable_id])->get();
 
-	$requisitions = Requisition::whereHas('projectTask.subDeliverable.deliverable', function($query) 
-		use($project_id){ 
+	$requisitions = Requisition::whereHas('projectTask.subDeliverable.deliverable', function($query)
+		use($project_id){
 			return $query->where('project_id', $project_id);
         })
-		->whereHas('projectTask.subDeliverable.deliverable', function($query) 
-		use($deliverable_id){ 
+		->whereHas('projectTask.subDeliverable.deliverable', function($query)
+		use($deliverable_id){
 			return $query->where('id', $deliverable_id);
         })->get();
 
@@ -616,8 +616,8 @@ function consumedBudget($project_id)
 	$cdr = [];
 
 	//$requisitions = Requisition::where('project_id', $project_id)->get();
-	$requisitions = Requisition::whereHas('projectTask.subDeliverable.deliverable', function($query) 
-		use($project_id){ 
+	$requisitions = Requisition::whereHas('projectTask.subDeliverable.deliverable', function($query)
+		use($project_id){
 			return $query->where('project_id', $project_id);
         })->get();
 
@@ -679,7 +679,7 @@ function getManagerInfo($roles_name,$unit_id=null)
 			});
 		})->get();
 	}
-	
+
 	$heads = [];
 	if(isset($users[0])){
 		foreach($users as $user){
@@ -690,7 +690,7 @@ function getManagerInfo($roles_name,$unit_id=null)
 	}
 
 	$userData=User::whereIn('id', $heads)->first();
-	
+
 	return isset($userData->id) ? $userData->id : 0;
 }
 
@@ -702,7 +702,7 @@ function getDepartmentHeadInfo($unit_id, $department_id)
 				'as_department_id' => $department_id,
 			]);
 	})->get();
-	
+
 	$heads = [];
 	if(isset($users[0])){
 		foreach($users as $user){
@@ -713,7 +713,7 @@ function getDepartmentHeadInfo($unit_id, $department_id)
 	}
 
 	$userData = User::whereIn('id', $heads)->first();
-	
+
 	return isset($userData->id) ? $userData->id : 0;
 }
 
@@ -828,9 +828,9 @@ function inWord($number) {
     return ucfirst($string);
 }
 
-function inWordBn($number, $taka = true, $currency = 'taka', $currency_hundreds = 'paisa') 
-{ 
-    if (($number < 0) || ($number > 999999999999)) { 
+function inWordBn($number, $taka = true, $currency = 'taka', $currency_hundreds = 'paisa')
+{
+    if (($number < 0) || ($number > 999999999999)) {
     	return '';
     }
 
@@ -843,64 +843,64 @@ function inWordBn($number, $taka = true, $currency = 'taka', $currency_hundreds 
     $number -= $bl * 10000000;
     $Kt = floor($number / 10000000); /* Koti */
     $number -= $Kt * 10000000;
-    $Gn = floor($number / 100000);  /* lakh  */ 
-    $number -= $Gn * 100000; 
-    $kn = floor($number / 1000);     /* Thousands (kilo) */ 
-    $number -= $kn * 1000; 
-    $Hn = floor($number / 100);      /* Hundreds (hecto) */ 
-    $number -= $Hn * 100; 
-    $Dn = floor($number / 10);       /* Tens (deca) */ 
+    $Gn = floor($number / 100000);  /* lakh  */
+    $number -= $Gn * 100000;
+    $kn = floor($number / 1000);     /* Thousands (kilo) */
+    $number -= $kn * 1000;
+    $Hn = floor($number / 100);      /* Hundreds (hecto) */
+    $number -= $Hn * 100;
+    $Dn = floor($number / 10);       /* Tens (deca) */
     $n = $number % 10;               /* Ones */
 
-    $res = ""; 
+    $res = "";
 
-    if ($bl) { 
-        $res .= inWordBn($bl, false, $currency, $currency_hundreds) . " billion "; 
-    } 
+    if ($bl) {
+        $res .= inWordBn($bl, false, $currency, $currency_hundreds) . " billion ";
+    }
 
-    if ($Kt) { 
-        $res .= inWordBn($Kt, false, $currency, $currency_hundreds) . " core "; 
-    } 
+    if ($Kt) {
+        $res .= inWordBn($Kt, false, $currency, $currency_hundreds) . " core ";
+    }
 
-    if ($Gn) { 
-        $res .= inWordBn($Gn, false, $currency, $currency_hundreds) . " lac"; 
-    } 
+    if ($Gn) {
+        $res .= inWordBn($Gn, false, $currency, $currency_hundreds) . " lac";
+    }
 
-    if ($kn) { 
-        $res .= (empty($res) ? "" : " ") . 
-            inWordBn($kn, false, $currency, $currency_hundreds) . " Thousand"; 
-    } 
+    if ($kn) {
+        $res .= (empty($res) ? "" : " ") .
+            inWordBn($kn, false, $currency, $currency_hundreds) . " Thousand";
+    }
 
-    if ($Hn) { 
-        $res .= (empty($res) ? "" : " ") . 
-            inWordBn($Hn, false, $currency, $currency_hundreds) . " Hundred"; 
-    } 
+    if ($Hn) {
+        $res .= (empty($res) ? "" : " ") .
+            inWordBn($Hn, false, $currency, $currency_hundreds) . " Hundred";
+    }
 
-    $ones = array("", "One", "Two", "Three", "Four", "Five", "Six", 
-        "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", 
-        "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eightteen", 
-        "Nineteen"); 
-    $tens = array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty", 
-        "Seventy", "Eigthy", "Ninety"); 
+    $ones = array("", "One", "Two", "Three", "Four", "Five", "Six",
+        "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen",
+        "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eightteen",
+        "Nineteen");
+    $tens = array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty",
+        "Seventy", "Eigthy", "Ninety");
 
-    if ($Dn || $n) { 
-        if (!empty($res)) { 
-            $res .= " "; 
-        } 
+    if ($Dn || $n) {
+        if (!empty($res)) {
+            $res .= " ";
+        }
 
-        if ($Dn < 2) { 
-            $res .= $ones[$Dn * 10 + $n]; 
-        } else { 
-            $res .= $tens[$Dn]; 
-            if ($n) { 
-                $res .= "-" . $ones[$n]; 
-            } 
-        } 
-    } 
+        if ($Dn < 2) {
+            $res .= $ones[$Dn * 10 + $n];
+        } else {
+            $res .= $tens[$Dn];
+            if ($n) {
+                $res .= "-" . $ones[$n];
+            }
+        }
+    }
 
-    if (empty($res)){ 
-        $res = "zero"; 
-    } 
+    if (empty($res)){
+        $res = "zero";
+    }
 
     if($taka){
     	$res .= ' '.$currency.' ';
@@ -915,7 +915,7 @@ function inWordBn($number, $taka = true, $currency = 'taka', $currency_hundreds 
     	}
     }
 
-    return ucwords(str_replace('-', ' ', $res)); 
+    return ucwords(str_replace('-', ' ', $res));
 }
 
 function viewMPDF($view, $data, $title, $filename, $format = 'a4', $orientation = 'P'){
@@ -993,7 +993,7 @@ function requisitionHasStock($requisition_id){
 	if(!isset($requisition->id)){
 		return false;
 	}
-	
+
 	if($requisition->is_send_to_rfp == 'yes'){
 		$stocks = \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn::whereHas('relPurchaseOrder.purchaseOrderRequisitions', function($query) use($requisition){
 			return $query->where('requisition_id', $requisition->id);
@@ -1063,7 +1063,7 @@ function getProgressFaster($tasks, $needles = [0, 0, 0, 0]){
 		$tasks = $tasks->filter(function ($task, $key) use($needles) {
 		    return $task->subDeliverable->deliverable->project_id == $needles[0];
 		});
-		 
+
 		$tasks->all();
 	}
 
@@ -1071,7 +1071,7 @@ function getProgressFaster($tasks, $needles = [0, 0, 0, 0]){
 		$tasks = $tasks->filter(function ($task, $key) use($needles) {
 		    return $task->subDeliverable->deliverable_id == $needles[1];
 		});
-		 
+
 		$tasks->all();
 	}
 
@@ -1079,7 +1079,7 @@ function getProgressFaster($tasks, $needles = [0, 0, 0, 0]){
 		$tasks = $tasks->filter(function ($task, $key) use($needles) {
 		    return $task->sub_deliverable_id == $needles[2];
 		});
-		 
+
 		$tasks->all();
 	}
 
@@ -1087,10 +1087,10 @@ function getProgressFaster($tasks, $needles = [0, 0, 0, 0]){
 		$tasks = $tasks->filter(function ($task, $key) use($needles) {
 		    return $task->id == $needles[3];
 		});
-		 
+
 		$tasks->all();
 	}
-	
+
     $totalTasks = $tasks->count();
     $completedTasks = $tasks->where('status', 'done')->count();
 
@@ -1134,7 +1134,7 @@ function projectStatusList($status = false){
 			'background' => 'rgb(239,117,70,0.4)',
 			'show' => auth()->user()->hasAnyRole(['Super Admin', 'Management', "PMO",'Sponsor','Project-Board']),
 		],
-		
+
 		'planned' => [
 			'name' => 'Planned',
 			'background' => 'rgb(95,173,232,0.4)',
@@ -1162,7 +1162,7 @@ function randomColor() {
 
 function formatBytes($size, $precision = 2){
     $base = log($size, 1024);
-    $suffixes = array('', 'KB', 'MB', 'GB', 'TB');   
+    $suffixes = array('', 'KB', 'MB', 'GB', 'TB');
 
     return round(pow(1024, $base - floor($base)), $precision) .' '. $suffixes[floor($base)];
 }
@@ -1216,7 +1216,7 @@ function projectHolidays($project, $from = false, $to = false){
 			array_push($days, $date);
 		}
 	}
-	
+
 	return $days;
 }
 
@@ -1251,7 +1251,7 @@ function poAdvance($po_id){
 	if($gross_price > 0 && $advance > 0){
 		$percentage = (($advance*100)/$gross_price);
 	}
-	
+
 	return [
 		'gross_price' => $gross_price,
 		'percentage' => $percentage,
@@ -1286,14 +1286,14 @@ function getCostCenterUsers($costCenterId)
 	$costCenter = CostCentre::find($costCenterId);
 
 	return User::whereHas('employee',function ($query) use($costCenter)
-	{	
+	{
 		return $query->where('as_unit_id',$costCenter->hr_unit_id)
 					 ->where('as_department_id',$costCenter->hr_department_id);
 	})->get(['id']);
 }
 
 function checkTotalWeightage($portfolio_id,$weightage,$id='')
-{	
+{
 	if ($id !=null) {
 		$current_weightage = Program::whereNotIn('id',[$id])->where('portfolio_id',$portfolio_id)->sum('weightage');
 	}else{
@@ -1301,7 +1301,7 @@ function checkTotalWeightage($portfolio_id,$weightage,$id='')
 	}
 
 	$total_weightage = $current_weightage+$weightage;
-	
+
 	if ($total_weightage > 100) {
 		return true;
 	}
@@ -1499,7 +1499,7 @@ function getProjectProgress($object, $type){
 		$start_date = $object->initiate_time_line;
 		$end_date = $object->end_time_line;
 	}
-	
+
 	$weightage = getChartColor($object, $start_date, $end_date , $type, 'done');
 	$parent_weightage = (isset($object->sponsor_id) ? 100 : $object->weightage);
 	return systemDoubleValue(($weightage > 0 && $parent_weightage > 0 ? 100*($weightage/$parent_weightage) : 0), 2);
@@ -1510,7 +1510,7 @@ function getColor($value){
     	'background' => '#38c172',
     	'color' => 'white',
     ];
-    
+
     if($value == "upcoming"){
         $colors['background'] = '#3490dc';
     }
@@ -1523,7 +1523,7 @@ function getColor($value){
     if($value == "delay"){
         $colors['background'] = '#e3342f';
     }
-        
+
     return $colors;
 }
 
@@ -1573,7 +1573,7 @@ function getChartColor($object, $start_date, $end_date, $type = 'project', $cond
 	}elseif($type == 'task'){
 		$percentage = 0;
 		if($condition == 'done'){
-			
+
 			$percentage = ($object->status == 'done' ? ($object->weightage) : 0);
 
 		}elseif($condition == 'delay' && $object->status != 'done'){

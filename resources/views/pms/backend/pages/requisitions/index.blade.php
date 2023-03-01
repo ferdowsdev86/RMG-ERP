@@ -26,11 +26,11 @@
               <li class="active">{{__($title)}} List</li>
 
               @can('requisition-create')
-              @if(!auth()->user()->hasRole('Super Admin'))
+{{--              @if(!auth()->user()->hasRole('Super Admin'))--}}
               <li class="top-nav-btn">
                 <a href="{{route('pms.requisition.requisition.create')}}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Add New Requisition" id="addProductBtn"> <i class="las la-plus"></i>Add</a>
             </li>
-            @endif
+{{--            @endif--}}
             @endcan
         </ul>
     </div>
@@ -100,14 +100,14 @@
                             <input type="date" name="to" id="to" value="{{ $to }}" class="form-control">
                         </div>
                     </div>
-                    
+
                     <div class="col-md-1 pt-1 pl-0 mt-4">
                         <button class="btn btn-sm btn-block btn-success report-button" type="submit"><i class="la la-search"></i>&nbsp;Search</button>
                     </div>
                     <div class="col-md-1 pt-1 pl-0 mt-4">
                         <a class="btn btn-sm btn-block btn-danger" href="{{ url('pms/requisition/requisition') }}"><i class="la la-times"></i>&nbsp;Clear</a>
                     </div>
-                    
+
                 </div>
             </form>
         </div>

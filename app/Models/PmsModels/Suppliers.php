@@ -119,7 +119,7 @@ class Suppliers extends Model
 
     public function currencies()
     {
-        return $this->belongsToMany(\App\Models\PmsModels\Accounts\Currency::class, 'supplier_currencies', 'supplier_id', 'currency_id');
+        return $this->belongsToMany(\App\Models\PmsModels\Accounts\Currency::class, 'pms.supplier_currencies', 'supplier_id', 'currency_id');
     }
 
     public function suppleierCurrencies()

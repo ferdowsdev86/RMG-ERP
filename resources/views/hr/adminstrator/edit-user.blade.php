@@ -21,7 +21,7 @@
    <div class="breadcrumbs ace-save-state" id="breadcrumbs">
 	  <ul class="breadcrumb">
 		  <li>
-			 <a href="/"><i class="ace-icon fa fa-home home-icon"></i>Human Resource</a> 
+			 <a href="/"><i class="ace-icon fa fa-home home-icon"></i>Human Resource</a>
 		  </li>
 		  <li>
 			  <a href="#">Administrator</a>
@@ -33,10 +33,10 @@
 		  <li class="top-nav-btn">
 			  <a href="{{url('hr/adminstrator/user/create')}}" class="btn btn-sm btn-primary pull-right"> Add User</a>
 		  </li>
-	  </ul><!-- /.breadcrumb --> 
+	  </ul><!-- /.breadcrumb -->
   </div>
-  @include('inc/message')  
-	
+  @include('inc/message')
+
 
 	<div class="row">
 		<div class="col-md-12">
@@ -45,7 +45,7 @@
 
 					<form class="needs-validation" novalidate method="post" action="{{url('hr/adminstrator/user/update/'.$user->id)}}">
 						<div class="panel">
-							<div class="panel-body" style="height: 140px;"> 
+							<div class="panel-body" style="height: 140px;">
 								<div class="user-details-block" style="top: -85px;position: relative;">
 									<div class=" text-center mt-0" >
 										@if($user->employee)
@@ -58,14 +58,14 @@
 									<h4><b id="emp-name">{{ $user->name }}</b></h4>
 									<p class="mb-0" id="designation">
 										{{ $user->email }}</p>
-									
+
 									</div>
 								</div>
 							</div>
 						</div>
 					</form>
 				</div>
-				
+
 				<div class="col-sm-3 pl-0 pr-0">
 					<form class="needs-validation" novalidate method="post" action="{{url('hr/adminstrator/user/update/'.$user->id)}}">
 						@csrf
@@ -73,7 +73,7 @@
 							<div class="panel-heading text-center">
 								<h6>Info</h6>
 							</div>
-							<div class="panel-body"> 
+							<div class="panel-body">
 							<div class="form-group has-float-label select-search-group">
 								@if($user->associate_id)
 								<input name="associate_id" type="text" class="form-control"  value="{{ $user->associate_id }}" readonly>
@@ -100,7 +100,7 @@
 							</div>
 						</div>
 						<div class="form-group has-float-label select-search-group has-required">
-							{!! Form::select('role', $roles, $role, ['class' => 'form-control', 'required' => 'required','placeholder' => 'Select a role']) !!}
+							{!! Form::select('role[]', $roles, $role, ['class' => 'form-control', 'required' => 'required', 'multiple']) !!}
 							<label  for="role"> Role </label>
 							<div class="invalid-feedback pt-40">
 								Please select a role!
@@ -118,8 +118,8 @@
 						</div>
 					</div>
 					</form>
-				
-				
+
+
 				</div>
 
 				<div class="col-sm-3 " style="margin-top: 85px;">
@@ -129,7 +129,7 @@
 							<div class="panel-heading text-center">
 								<h6>Password</h6>
 							</div>
-							<div class="panel-body"> 
+							<div class="panel-body">
 								<div class="form-group has-float-label">
 										<label  for="password">Reset Password<span class="text-danger">*</span></label>
 										<input type="text" id="password" name="password" placeholder="Change Password"  class="form-control" required  />
@@ -156,12 +156,12 @@
 						<h6>Permission</h6>
 					</div>
 					<div class="panel-body">
-						<div class="row"> 
+						<div class="row">
 							<div class="col-sm-2 pr-0">
 							  <div class="form-group ">
 								 <label  for="roles" ><b>Unit</b> </label>
 								 <br>
-								 @php 
+								 @php
 									$unit_permission = [];
 									if($user->unit_permissions){
 									   $unit_permission =  explode(",",$user->unit_permissions);
@@ -176,15 +176,15 @@
 								 </div>
 								 @endforeach
 							  </div>
-		  
+
 							</div>
 							<div class="col-sm-2">
-							  
-							  
+
+
 							  <div class="form-group ">
 								 <label  for="roles" ><b>Location</b> </label>
 								 <br>
-								 @php 
+								 @php
 									$location_permission = [];
 									if($user->location_permission){
 									   $location_permission =  explode(",",$user->location_permission);
@@ -211,7 +211,7 @@
 										</div>
 									</div>
 									<div class="card card-body px-0 pt-0 mt-0" style="height: 260px;overflow:scroll;">
-										@php 
+										@php
 											$buyer_permissions = [];
 											if($user->buyer_permissions){
 											$buyer_permissions =  explode(",",$user->buyer_permissions);
@@ -282,24 +282,24 @@
 		</div>
 	</div>
 
-	 
+
 @endsection
 
 @push('js')
 <script type="text/javascript">
 
-$(document).on('change', '.user_role', function(){ 
+$(document).on('change', '.user_role', function(){
    if($(this).val() === 'Super Admin')
    {
-      $('.unit_permissions,.location_permission').prop('checked',true); 
-      $('#select_all').prop('checked',true); 
+      $('.unit_permissions,.location_permission').prop('checked',true);
+      $('#select_all').prop('checked',true);
    }else{
-      $('.unit_permissions,.location_permission').prop('checked',false); 
-      $('#select_all').prop('checked',false); 
+      $('.unit_permissions,.location_permission').prop('checked',false);
+      $('#select_all').prop('checked',false);
    }
    check_all();
 });
-$(document).on('change', '#team', function(){ 
+$(document).on('change', '#team', function(){
 	const teams = $('#team').val();
 	const data = teams_data.filter(function(value){
 	return teams.includes(value.id);
@@ -309,7 +309,7 @@ $(document).on('change', '#team', function(){
 });
 function check_all() {
     if($('#select_all:checked').length == 1){
-        $('.select_data').prop('checked',true); 
+        $('.select_data').prop('checked',true);
     }else{
         $('.select_data').prop('checked',false);
     }

@@ -96,6 +96,7 @@ Route::group(['middleware' => 'auth'], function(){
     include('modules/accounting.php');
 
 
+    Route::get('/department-sections', 'Hr\Adminstrator\UserController@departmentSections')->name('department-sections');
 
 	// Administrator
 	Route::group(['prefix' => 'adminstrator','namespace' => 'Adminstrator'], function(){

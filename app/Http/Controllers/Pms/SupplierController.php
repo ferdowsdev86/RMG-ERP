@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Schema;
 use DB, View, DataTables;
 
 class SupplierController extends Controller
-{   
+{
 
     public function headerColumns($value='')
     {
@@ -33,19 +33,19 @@ class SupplierController extends Controller
             ['code', 'code'],
             ['name', 'name'],
             ['product_categories', 'product_categories', 'text-center'],
-            ['corporate_address', 'corporate_address', 'text-left'], 
+            ['corporate_address', 'corporate_address', 'text-left'],
             ['contact_person_name', 'contact_person_name', 'text-left'],
-            ['mobile_no', 'mobile_no', 'text-left'], 
+            ['mobile_no', 'mobile_no', 'text-left'],
             ['closing_balance', 'closing_balance', 'text-center'],
             ['approval', 'approval', 'text-center purchase-actions'],
-            ['status', 'status', 'text-center management-actions'], 
+            ['status', 'status', 'text-center management-actions'],
             ['actions', 'actions', 'text-center']
         );
 
         if (!request()->has('products')) {
             unset($rows[7]);
         }
-        
+
         if (auth()->user()->hasRole('Accounts')) {
             unset($rows[8]);
             unset($rows[9]);
@@ -85,7 +85,7 @@ class SupplierController extends Controller
         if(request()->has('update-products-for-internal-job-order')){
             updateSupplierProducts(12);
         }
-        */ 
+        */
 
         try {
             $options = [
@@ -143,7 +143,7 @@ class SupplierController extends Controller
                      if(isset($corporateAddress[0]->id)){
                         $address .= $corporateAddress[0]->village.' '.$corporateAddress[0]->road.', '.$corporateAddress[0]->city.'-'.$corporateAddress[0]->zip.', '.$corporateAddress[0]->country .'<br>'. $corporateAddress[0]->address;
                      }
-                     
+
                     return  $address;
                 })
                 ->filterColumn('corporate_address', function ($query, $keyword) {
@@ -166,7 +166,7 @@ class SupplierController extends Controller
                     if(isset($contactPersonSales[0]->id)){
                         $contactPerson .= $contactPersonSales[0]->name;
                     }
-                     
+
                     return  $contactPerson;
                 })
                 ->filterColumn('contact_person_name', function ($query, $keyword) {
@@ -182,7 +182,7 @@ class SupplierController extends Controller
                     if(isset($contactPersonSales[0]->id)){
                         $contactPerson .= $contactPersonSales[0]->mobile;
                     }
-                     
+
                     return  $contactPerson;
                 })
                 ->filterColumn('mobile_no', function ($query, $keyword) {
@@ -502,6 +502,7 @@ class SupplierController extends Controller
             $supplier->products()->sync($request->products);
             $supplier->currencies()->sync($request->currencies);
 
+
             if (isset($request->payment_term_id[0])) {
                 foreach ($request->payment_term_id as $key => $payment_term_id){
                     $parent = SupplierPaymentTerm::where([
@@ -615,7 +616,7 @@ class SupplierController extends Controller
                 'bankAccount' => SupplierBankAccount::where(['supplier_id' => $id])->first(),
                 'subCategories' => Category::with('category')->has('category')->orderBy('name', 'asc')->get(),
                 'selectedSubCategories' => Category::whereHas('products', function($query) use($supplier){
-                    return $query->whereIn('id', \DB::table('products_supplier')->where('supplier_id', $supplier->id)->pluck('product_id')->toArray());
+                    return $query->whereIn('id', \DB::table('pms.products_supplier')->where('supplier_id', $supplier->id)->pluck('product_id')->toArray());
                 })->orderBy('name', 'asc')->pluck('id')->toArray(),
                 'products' => Product::with([
                     'productUnit',
@@ -645,7 +646,7 @@ class SupplierController extends Controller
                     'name' => ['required', 'string', 'max:255'],
                 ]);
             }
-            
+
             $request->validate([
                 'email' => ['nullable', 'string', 'max:255', 'email'],
                 'phone' => ['nullable', 'string', 'max:14', 'regex:/^([0-9\s\-\+\(\)]*)$/'],
@@ -668,7 +669,7 @@ class SupplierController extends Controller
                     'auth_person_letter_file' => ['mimes:pdf,png', 'max:2048'],
                 ]);
             }
-            
+
             if($request->hasFile('owner_photo_file')){
                 $request->validate([
                     'owner_photo_file' => ['mimes:jpeg,jpg,png,gif', 'max:3072'],
@@ -821,7 +822,7 @@ class SupplierController extends Controller
                     'city' => $request->corporate_city,
                     'country' => $request->corporate_country,
                     'zip' => $request->corporate_zip,
-                    'address' => $request->corporate_address 
+                    'address' => $request->corporate_address
                 ]);
 
                 SupplierAddress::updateOrCreate([
@@ -833,7 +834,7 @@ class SupplierController extends Controller
                     'city' => $request->factory_city,
                     'country' => $request->factory_country,
                     'zip' => $request->factory_zip,
-                    'address' => $request->factory_address 
+                    'address' => $request->factory_address
                 ]);
 
                 DB::commit();
@@ -992,7 +993,7 @@ class SupplierController extends Controller
                     'message' => $supplier->name." (".$supplier->code.") Cannot be deleted!"
                 ]);
             }
-            
+
             $bankAccount = SupplierBankAccount::where('supplier_id', $supplier->id)->first();
             if(isset($bankAccount->id) && !empty($bankAccount->security_check) && file_exists(public_path($bankAccount->security_check))){
                 unlink(public_path($bankAccount->security_check));
@@ -1080,7 +1081,7 @@ class SupplierController extends Controller
         // if ($grn->is_supplier_rating=='yes'){
         //     return $this->redirectBackWithWarning('Supplier Rating Already Submit','pms.stockin.grn.list');
         // }
-        
+
         if ($totalScore<=0){
             return $this->backWithWarning('Rating is empty');
         }
@@ -1157,7 +1158,7 @@ public function toggle($id)
     $supplierStatus = supplierStatus($supplier);
     $approval_button = '<a class="btn btn-xs btn-'.$supplierStatus['approved_class'].'" data-approved-by="'.$supplier->approved_by.'" data-status="'.$supplier->status.'"  data-which="approval" data-supplier-id="'.$supplier->id.'" '.(($supplierStatus['approval'] && (auth()->user()->hasRole('Purchase-Department') || auth()->user()->hasRole('Management'))) ? 'onclick="toggleSupplierStatus($(this))"' : '').'><i class="'.$supplierStatus['approved_icon'].'"></i>&nbsp;'.$supplierStatus['approved_text'].'</a>';
     $status_button = '<a class="btn btn-'.($supplier->status == "Active" ? "success" : "danger").' btn-block btn-xs" data-approved-by="'.$supplier->approved_by.'" data-status="'.$supplier->status.'" data-which="status" data-supplier-id="'.$supplier->id.'" '.(auth()->user()->hasRole('Management') && $supplier->approved_by == "management-approved" ? 'onclick="toggleSupplierStatus($(this))"' : '').'><i class="'.($supplier->status == "Active" ? "lar la-check-circle" : "la la-ban").'"></i>&nbsp;'.($supplier->status == "Active" ? "Active" : "Pending").'</a>';
-    
+
 
     return response()->json([
         'message' => "Supplier has been ".(request()->get('value') == "confirm" ? "Approved" : "Declined")." successfully",

@@ -1,4 +1,4 @@
-Version 1.2.1 Release Notes
+ersion 1.2.1 Release Notes
 --------------------
 1. Employee Hierarchy List
 2. Education New level added as Others

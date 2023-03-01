@@ -333,7 +333,6 @@ Index Of Script
             tags: true
         });
         jQuery('select').select2({
-            allowClear: true
         });
 
         jQuery(document).on('select2:open', () => {

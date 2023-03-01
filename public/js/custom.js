@@ -80,54 +80,6 @@ $(function() {
             cache: true
         }
     });
-    $('select.po-no').select2({
-        placeholder: 'Select PO Number',
-        ajax: {
-            url: baseurl+'merch/search/po-no',
-            dataType: 'json',
-            delay: 250,
-            data: function (params) {
-                return { 
-                    keyword: params.term
-                }; 
-            },
-            processResults: function (data) { 
-                return {
-                    results:  $.map(data, function (item) {
-                        return {
-                            text: item.po_no,
-                            id: item.po_id
-                        }
-                    }) 
-                };
-            },
-            cache: true
-        }
-    });
-    $('select.group-po-no').select2({
-        placeholder: 'Select PO Number',
-        ajax: {
-            url: baseurl+'merch/search/group-po-no',
-            dataType: 'json',
-            delay: 250,
-            data: function (params) {
-                return { 
-                    keyword: params.term
-                }; 
-            },
-            processResults: function (data) { 
-                return {
-                    results:  $.map(data, function (item) {
-                        return {
-                            text: item.po_no+'-'+item.order_code,
-                            id: item.po_no+'¿'+item.order_id,
-                        }
-                    }) 
-                };
-            },
-            cache: true
-        }
-    });
     $('select.mbm-order-no').select2({
         placeholder: 'Select MBM Order No - Style No',
         ajax: {
@@ -167,7 +119,7 @@ $(function() {
                 return {
                     results:  $.map(data, function (item) {
                         return {
-                            text: item.stl_no+' - '+item.se_name+'-'+item.stl_year,
+                            text: item.stl_no,
                             id: item.stl_id
                         }
                     }) 
@@ -442,18 +394,6 @@ function printDiv(divName)
     var myWindow=window.open('','','width=800,height=800');
     myWindow.document.write('<html><head><title></title>');
     myWindow.document.write('<style>h4{font-size: 9pt;}div,p,td,span,strong,th,b{line-height: 110%;padding: 0;margin: 0;font-size: 8pt;}p{padding: 0;margin: 0;}@import url(https://fonts.googleapis.com/css?family=Poppins:200,200i,300,400,500,600,700,800,900&amp;display=swap);body {font-family: Poppins,sans-serif;}.table{width: 100%;}a{text-decoration: none;}.table-bordered {border-collapse: collapse;}.table-bordered th,.table-bordered td {border: 1px solid #777 !important;padding:5px;}.no-border td, .no-border th{border:0 !important;vertical-align: top;}.f-16 th,.f-16 td, .f-16 td b{font-size: 16px !important;}</style>');
-    myWindow.document.write('</head><body>');
-    myWindow.document.write(document.getElementById(divName).innerHTML); 
-    myWindow.document.close();
-    myWindow.focus();
-    myWindow.print();
-    myWindow.close();
-}
-function performanceApprisal(divName)
-{ 
-    var myWindow=window.open('','','width=800,height=800');
-    myWindow.document.write('<html><head><title></title>');
-    myWindow.document.write('<style></style>');
     myWindow.document.write('</head><body>');
     myWindow.document.write(document.getElementById(divName).innerHTML); 
     myWindow.document.close();

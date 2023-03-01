@@ -94,6 +94,12 @@
          </li>
          @endif
 
+          <li>
+              <a href="{{ url('/pms') }}" class="iq-waves-effect" data-toggle="tooltip"
+                 data-placement="top" title="PMS"
+                 data-original-title="PMS"><i class="las la-luggage-cart"></i><span>PMS</span></a>
+          </li>
+
 
          @if($user->hasRole('Super Admin') || auth()->user()->can('Bank Setup'))
          <li class="menu-level @if($segment1 == 'global_setting') active @endif">

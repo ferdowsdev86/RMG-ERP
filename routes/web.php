@@ -92,6 +92,8 @@ Route::group(['middleware' => 'auth'], function(){
 	include('modules/indent_tracking.php');
 	include('modules/production_tracking.php');
 	include('modules/finance.php');
+    include('modules/pms.php');
+    include('modules/accounting.php');
 
 
 

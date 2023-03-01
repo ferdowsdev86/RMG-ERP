@@ -87,7 +87,7 @@ class UserController extends Controller
                     {
                         $teams[$value['team_id']] = ['team_lead' => $value['team_lead']];
                     }
-                    
+
                 }
                 $user->user_team()->sync($teams);
             }
@@ -388,7 +388,7 @@ class UserController extends Controller
     {
         try{
             // dd($request->all());
-            
+
             $input = $request->all();
             $user = User::with('user_team')->findOrFail($id);
             if(isset($request->name)){
@@ -424,7 +424,7 @@ class UserController extends Controller
                     {
                         $teams[$value['team_id']] = ['team_lead' => $value['team_lead']];
                     }
-                    
+
                 }
                 $user->user_team()->sync($teams);
             }
@@ -576,10 +576,10 @@ class UserController extends Controller
             return '"'.$request->permission.'" revoked from';
 
         }else if($request->type == 'assign'){
-            $user->givePermissionTo($request->permission); 
+            $user->givePermissionTo($request->permission);
             log_file_write("Permission ".$request->permission." assigned to ".$request->id, '');
 
-            return '"'.$request->permission.'" assigned to';            
+            return '"'.$request->permission.'" assigned to';
         }
 
     }
@@ -587,7 +587,7 @@ class UserController extends Controller
 
     public function employeeSearch(Request $request)
     {
-        $data = []; 
+        $data = [];
         if($request->has('keyword')){
             $search = $request->keyword;
             $data = Employee::select("associate_id", DB::raw('CONCAT_WS(" - ", associate_id, as_name) AS user_name'), 'as_designation_id')
@@ -611,7 +611,7 @@ class UserController extends Controller
 
     public function allEmployeeSearch(Request $request)
     {
-        $data = []; 
+        $data = [];
         if($request->has('keyword')){
             $search = $request->keyword;
             $data = Employee::select("associate_id", DB::raw('CONCAT_WS(" - ", associate_id, as_name) AS user_name'))
@@ -632,7 +632,7 @@ class UserController extends Controller
 
     public function femaleSearch(Request $request)
     {
-        $data = []; 
+        $data = [];
         if($request->has('keyword')){
             $search = $request->keyword;
             $data = Employee::select("associate_id", DB::raw('CONCAT_WS(" - ", associate_id, as_name) AS user_name'))
@@ -655,7 +655,7 @@ class UserController extends Controller
 
     public function userSearch(Request $request)
     {
-        $data = []; 
+        $data = [];
         if($request->has('keyword')){
             $search = $request->keyword;
             $data = User::select("associate_id", DB::raw('CONCAT_WS(" - ", associate_id, name) AS user_name'))
@@ -684,7 +684,7 @@ class UserController extends Controller
                 $gradeSequence = $getGrade[$designationGrade]->grade_sequence??0;
                 $gradeName = $getGrade[$designationGrade]->grade_name??'';
             }
-            
+
             $q->grade_sequence = $gradeSequence;
             $q->grade_name = $gradeName;
             return $q;
@@ -700,12 +700,12 @@ class UserController extends Controller
       // $data['permissions'] = Permission::orderBy('module','asc')->get();
        $data['permissions'] = [];
        $data['module'] = Permission::groupBy('module')->get();
-       
+
        return view('hr.adminstrator.add-permission', compact('data'));
     }
     public function excelDataUpload(Request $request)
     {
-        
+
         $data['status'] = false;
         DB::beginTransaction();
         try {
@@ -717,12 +717,12 @@ class UserController extends Controller
                     $data["message"] = "Only .xls or .xlsx file supported!";
                     return $data;
                 }
-              
+
                }
-             
+
 
                if ($extension=='xlsx' || $extension=='xls')
-               { 
+               {
 
                 $TC = Excel::toArray(new addPermissionImport, request()->file('excelDataFile'));
 
@@ -746,7 +746,7 @@ class UserController extends Controller
                             $getId[] = $permission->id;
 
                         }
-                        } 
+                        }
 			            }
                 else
                 {
@@ -771,27 +771,27 @@ class UserController extends Controller
         public function addPermission(Request $request)
         {
             //
-           
+
                 $data['status'] = false;
-        
+
                 $validator = Validator::make($request->all(), [
                     "name" => "required",
                     "module" => "required",
                 ]);
-        
+
                 if ($validator->fails()) {
                     foreach ($validator->errors()->all() as $message) {
                         $data["message"][] = $message;
                     }
                     return $data;
                 }
-    
-              
-        
+
+
+
                 DB::beginTransaction();
                 try {
 
-                    foreach($request->groupList as $x => $val) 
+                    foreach($request->groupList as $x => $val)
                     {
                         if(DB::table('permissions')->where([['name',$request->name],['module',$request->module],['groups',$val['groups']]])->exists())
                         {
@@ -802,7 +802,7 @@ class UserController extends Controller
                             $validator = Validator::make($val,[
                                 "groups" => 'required'
                             ]);
-                    
+
                             if ($validator->fails()) {
                                 foreach ($validator->errors()->all() as $message) {
                                     $data["message"][] = $message;
@@ -816,13 +816,13 @@ class UserController extends Controller
                         $permission->groups = $val['groups'];
                         $permission->created_at = date('Y-m-d H:i:s');
                         $permission->save();
-                       
+
                       }
-                      
-        
+
+
                     $data['status'] = true;
                     $data['message'] = 'Data Saved Successfully';
-                    
+
                     DB::commit();
                 } catch (\Throwable $th) {
                     DB::rollback();
@@ -836,14 +836,14 @@ class UserController extends Controller
               //
               $input = $request->all();
               $data['status'] = false;
-      
+
               $validator = Validator::make($request->all(), [
                 "name" => "required",
                 "module" => "required",
                 "groups" => "required"
-               
+
               ]);
-      
+
               if ($validator->fails()) {
                   foreach ($validator->errors()->all() as $message) {
                       $data["message"][] = $message;
@@ -857,19 +857,19 @@ class UserController extends Controller
                       return $data;
                   }
               }
-      
-            
+
+
               DB::beginTransaction();
               try {
-      
+
                   $permission = Permission::find($id);
                   $permission->update(collect($request->all())->except(['id','index'])->merge([
                       'updated_by'=>auth()->user()->id
                   ])->all());
-      
+
                   $data['status'] = true;
                   $data['message'] = 'Data Update Successfully';
-                  
+
                   $data["value"] = Permission::findOrFail($id);
                   DB::commit();
               } catch (\Throwable $th) {
@@ -881,9 +881,9 @@ class UserController extends Controller
 
         public function list(Request $request)
         {
-            
+
             $query = Permission::select('id','name','guard_name','module','groups','created_at','updated_at');
-            
+
             return $this->commService->sortPaginate($query, $request);
         }
 }

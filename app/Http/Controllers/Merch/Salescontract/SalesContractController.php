@@ -1806,6 +1806,7 @@ class SalesContractController extends Controller
                 }
 
                 $p->order_type_text = $order_type;
+                $p->po_status = $p->po_info == '[]'? 'PO Empty': 'Po ok';
                 
                 return $p;
             });

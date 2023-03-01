@@ -306,6 +306,7 @@
                                                         <th class="text-center" width="15%">Qty</th>
                                                         <th class="text-center" width="15%">Value</th>
                                                         <th class="text-center" width="15%">Order Type</th>
+                                                        <th class="text-center" width="15%">Po Status</th>
                                                       <tr>
                                                   </thead>
                                               <tbody id="">
@@ -325,6 +326,7 @@
                                                           <td class="text-center" width="10%">{{$data->order_qty??0}}</td>
                                                           <td class="text-center" width="10%">{{$order_value=$data->contract_fob*$data->order_qty}}</td>
                                                           <td class="text-center" width="10%">{{$data->order_type_text}}</td>
+                                                          <td class="text-center" width="10%">{{$data->po_status}}</td>
                                                         </tr>
 
                                                         <?php
@@ -343,11 +345,11 @@
                                                     @if ($sales['mr_buyer_b_id'] == 68)
                                                       <th width="20%" class="text-right" colspan="6" ><b>Total :</b></th>
                                                       <th class="text-center" >{{$amend_qty}}</th>
-                                                      <th class="text-center" width="20%" colspan="2">{{$amend_order_val}}</th>
+                                                      <th class="text-center" width="20%" colspan="3">{{$amend_order_val}}</th>
                                                     @else
                                                       <th width="20%" class="text-right" colspan="3" ><b>Total :</b></th>
                                                       <th class="text-center" >{{$amend_qty}}</th>
-                                                      <th class="text-center" width="20%" colspan="2">{{$amend_order_val}}</th>
+                                                      <th class="text-center" width="20%" colspan="3">{{$amend_order_val}}</th>
                                                     @endif
 
 

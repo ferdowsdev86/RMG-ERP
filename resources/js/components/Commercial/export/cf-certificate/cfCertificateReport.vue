@@ -28,7 +28,7 @@
                                         <div class="row fixed-a4-height">
                                             <div class="col">
                                                 <p>
-                                                    <b>Date: {{currentDate()}}</b>
+                                                    <b>Date: </b><b style="text-transform: uppercase;">{{currentDate()}}</b>
                                                 </p>
                                                 <br />
                                                 <p><b>BANGLA TRIDENT FORWARDING</b></p>
@@ -49,7 +49,7 @@
                                                 </table>
                                                 <p>
                                                     Dear Sir,<br />
-                                                    We would like to inform you that we are pleased to submit here with the following C&F Certificate of Levi's shipments.
+                                                    We would like to inform you that we are pleased to submit here with the following C&F Certificate of {{ item[0] ? item[0].b_shortname : 'N/A' }} shipments.
                                                 </p>
                                                 <br />
 

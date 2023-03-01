@@ -682,6 +682,7 @@ class FocController extends Controller
                 'h.hr_unit_telephone',
                 's.sup_name',
                 'c.currency_name',
+                'c.currency_bangla_name',
                 'c.currency_symbol',
                 'b.bank_name',
                 'ssm.shipping_mode_name'

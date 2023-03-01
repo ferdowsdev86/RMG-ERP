@@ -50,6 +50,10 @@
                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="viewBankTermsConditions(item)"><i class="text-primary fa fa-eye bigger-120"></i> <span class="text-black">Bank Terms &amp; Conditions</span>
                                                 </a>
+                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="Shipping Guarantee Latter" @click="amendmentLetterModal = true; amendmentLetterData = item">
+                                                    <i class="text-warning fa fa-file bigger-120"></i> 
+                                                    <span class="text-black">Amendment Letter</span> 
+                                                </a>
 
                                                 <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="viewODCFromBank(item)"><i class="text-warning fa fa-file bigger-120"></i> <span class="text-black">ODC</span>
@@ -797,6 +801,8 @@
                 </div>
             </div>
         </div>
+        <AmendmentLetterModal v-if="amendmentLetterModal" :item="amendmentLetterData"
+                                    @hideModal="amendmentLetterModal = false" />
     </div><!-- /.page-content -->
 </template>
 
@@ -806,6 +812,7 @@ import ViewModal from './ViewModal';
 import ODCFromBankModal from './ODCFromBankModal';
 import ODCCopyFromBankModal from './ODCCopyFromBankModal';
 import EditModal from './EditModal';
+import AmendmentLetterModal from "./AmendmentLetterModal";
 export default {
     name: "BTB",
     components: {
@@ -813,9 +820,12 @@ export default {
         EditModal,
         ODCFromBankModal,
         ODCCopyFromBankModal,
+        AmendmentLetterModal
     },
     data() {
         return {
+            amendmentLetterData: [],
+            amendmentLetterModal: false,
             filterLCNumberInput: "",
             dialogDelete: false,
             dialog: false,

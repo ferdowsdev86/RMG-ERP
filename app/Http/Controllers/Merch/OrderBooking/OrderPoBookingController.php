@@ -95,8 +95,8 @@ class OrderPoBookingController extends Controller
         $delete_booking = auth()->user()->can("Delete Booking");
         $new_booking_po = auth()->user()->can("New Booking");
         $create_pi = auth()->user()->can("Create PI Booking");
-
-
+        $userId = auth()->user()->id;
+        $superAdmin = auth()->user()->hasRole("Super Admin");
         $team = login_user_team();
         $supplier = supplier_by_id();
         $buyer = buyer_by_id();
@@ -115,7 +115,6 @@ class OrderPoBookingController extends Controller
         if (!auth()->user()->hasRole('Super Admin')) {
             // $queryBooking->where("o.order_type", 1);
             $queryBooking->where('b.tracking_status', 0);
-
         }
 
         $bookingDetails = $queryBooking->get()
@@ -123,7 +122,7 @@ class OrderPoBookingController extends Controller
         // dd($bookingDetails);
         $data = DB::table('mr_booking_masters')
             ->select('mr_booking_id', 'delivery_date as order_delivery_date', 'total_booking_qty as booking_qty', 'ref_date', 'category', 'booking_ref_id',
-                'mr_buyer_b_id', 'booking_supplier_id', 'created_at', 'status', 'booking_status', 'pi_status')
+                'mr_buyer_b_id', 'booking_supplier_id', 'created_at', 'status', 'booking_status', 'pi_status', 'created_by')
             ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
         // if (!login_user_team()->isEmpty()) {
         //     $data->where(function ($q) {
@@ -221,7 +220,7 @@ class OrderPoBookingController extends Controller
                 $delete_booking,
                 $new_booking_po,
                 $edit_booking,
-                $create_pi
+                $create_pi, $superAdmin
             ) {
                 $action_buttons = "<center><div class=\"btn-group \">
                     <a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
@@ -265,13 +264,13 @@ class OrderPoBookingController extends Controller
                     <center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center></a>";
                 }
 
-                if (auth()->user()->hasRole("Super Admin") || $delete_sales_contract) {
+                /*if ($superAdmin || $delete_sales_contract) {
                     $action_buttons .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" id=\"delete_booking_$data->mr_booking_id\" title=\"Delete Booking\" data-booking_no=\"$data->mr_booking_id\" onClick='rollBackBooking(\"$data->mr_booking_id\")'>
                     <center>
                     <i class=\"ace-icon fa fa-trash bigger-120 icon-color-delete\"></i>
                     </center>
                         </a></div></div></center>";
-                }
+                }*/
                 return $action_buttons;
             })
             ->addColumn("hidden_action", function ($data) use (
@@ -281,7 +280,7 @@ class OrderPoBookingController extends Controller
                 $delete_booking,
                 $new_booking_po,
                 $create_pi,
-                $view_booking
+                $view_booking, $userId, $superAdmin
             ) {
                 $return = '';
                 if ($new_booking_po) {
@@ -299,7 +298,6 @@ class OrderPoBookingController extends Controller
 
                     $return = '<a href="' . url("merch/$url/$data->mr_booking_id") . '" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> Book Remaining Quantity</a>';
                 }
-
 
                 $editClass = 'disabled-color';
                 $editDisble = 'disabled';
@@ -319,7 +317,6 @@ class OrderPoBookingController extends Controller
 
                 }
 
-
                 if (
                     $data->category == "Greige" &&
                     $data->booking_ref_id == null &&
@@ -329,7 +326,6 @@ class OrderPoBookingController extends Controller
                         url("merch/order-assort-booking/$data->mr_booking_id") .
                         '" class="dropdown-item btn btn-md iq-header popover-text "><i class="las la-shopping-cart icon-action"></i> Create Assort Booking</a>';
                 }
-
 
                 if ($data->pi_status == 2) {
                     $return .= '<a href="' . url("merch/pi-partial-create/$data->mr_booking_id") . '" class="dropdown-item btn btn-md iq-header popover-text"><i class="ace-icon fa fa-plus icon-color-edit bigger-120"></i>  Book PI Remaining Qty</a>';
@@ -358,8 +354,14 @@ class OrderPoBookingController extends Controller
                         url(
                             "merch/order_po_booking/booking_report/$data->mr_booking_id"
                         ) .
-                        '" class="dropdown-item btn btn-md popover-text"><i class="las la-eye icon-action"></i> Booking View</a>';
+                        '" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-eye icon-action"></i> Booking View</a>';
                 }
+                if ($data->status == 0 && ($userId == $data->created_by || $superAdmin)) {
+                    $return .= '<a class="dropdown-item btn btn-md popover-text btn-dropdown-icon data-toggle="tooltip" id="delete_booking_$data->mr_booking_id" title="Delete Booking" data-booking_no="$data->mr_booking_id" onClick="rollBackBooking('.$data->mr_booking_id.')"><i class="ace-icon fa fa-trash-o icon-color-delete bigger-120"></i>  Booking Delete</a>';
+                }else{
+                    $return .= '<a class="dropdown-item btn btn-md popover-text btn-dropdown-icon disabled-color" disabled data-toggle="tooltip" id="delete_booking_$data->mr_booking_id" title="Delete Booking" data-booking_no="$data->mr_booking_id"><i class="ace-icon fa fa-trash-o icon-color-delete bigger-120"></i>  Booking Delete</a>';
+                }
+                
                 return $return;
             })
             ->rawColumns([

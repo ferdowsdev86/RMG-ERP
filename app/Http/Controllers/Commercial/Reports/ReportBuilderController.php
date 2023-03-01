@@ -1845,7 +1845,7 @@ class ReportBuilderController extends Controller
                 OR EXPORT123.dest = 'MONACO'
                 OR EXPORT123.dest = 'CHINA'
                 OR EXPORT123.dest = 'ALGERIA'
-                OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                OR EXPORT123.dest = 'UAE'
                 OR EXPORT123.dest = 'SAUDI ARABIA'
                 OR EXPORT123.dest = 'GUAM'
                 OR EXPORT123.dest = 'LYBIA'
@@ -1884,7 +1884,7 @@ class ReportBuilderController extends Controller
             OR EXPORT123.dest = 'MONACO'
             OR EXPORT123.dest = 'CHINA'
             OR EXPORT123.dest = 'ALGERIA'
-            OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+            OR EXPORT123.dest = 'UAE'
             OR EXPORT123.dest = 'SAUDI ARABIA'
             OR EXPORT123.dest = 'GUAM'
             OR EXPORT123.dest = 'LYBIA'
@@ -1912,7 +1912,7 @@ class ReportBuilderController extends Controller
                 OR EXPORT123.dest = 'MONACO'
                 OR EXPORT123.dest = 'CHINA'
                 OR EXPORT123.dest = 'ALGERIA'
-                OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                OR EXPORT123.dest = 'UAE'
                 OR EXPORT123.dest = 'SAUDI ARABIA'
                 OR EXPORT123.dest = 'GUAM'
                 OR EXPORT123.dest = 'LYBIA'
@@ -1945,7 +1945,7 @@ class ReportBuilderController extends Controller
             OR EXPORT123.dest = 'MONACO'
             OR EXPORT123.dest = 'CHINA'
             OR EXPORT123.dest = 'ALGERIA'
-            OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+            OR EXPORT123.dest = 'UAE'
             OR EXPORT123.dest = 'SAUDI ARABIA'
             OR EXPORT123.dest = 'GUAM'
             OR EXPORT123.dest = 'LYBIA'
@@ -1979,7 +1979,7 @@ class ReportBuilderController extends Controller
             OR EXPORT123.dest = 'MONACO'
             OR EXPORT123.dest = 'CHINA'
             OR EXPORT123.dest = 'ALGERIA'
-            OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+            OR EXPORT123.dest = 'UAE'
             OR EXPORT123.dest = 'SAUDI ARABIA'
             OR EXPORT123.dest = 'GUAM'
             OR EXPORT123.dest = 'LYBIA'
@@ -2007,7 +2007,7 @@ class ReportBuilderController extends Controller
                 OR EXPORT123.dest = 'MONACO'
                 OR EXPORT123.dest = 'CHINA'
                 OR EXPORT123.dest = 'ALGERIA'
-                OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                OR EXPORT123.dest = 'UAE'
                 OR EXPORT123.dest = 'SAUDI ARABIA'
                 OR EXPORT123.dest = 'GUAM'
                 OR EXPORT123.dest = 'LYBIA'
@@ -2039,7 +2039,7 @@ class ReportBuilderController extends Controller
             OR EXPORT123.dest = 'MONACO'
             OR EXPORT123.dest = 'CHINA'
             OR EXPORT123.dest = 'ALGERIA'
-            OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+            OR EXPORT123.dest = 'UAE'
             OR EXPORT123.dest = 'SAUDI ARABIA'
             OR EXPORT123.dest = 'GUAM'
             OR EXPORT123.dest = 'LYBIA'
@@ -2083,7 +2083,7 @@ class ReportBuilderController extends Controller
             OR EXPORT123.dest = 'MONACO'
             OR EXPORT123.dest = 'CHINA'
             OR EXPORT123.dest = 'ALGERIA'
-            OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+            OR EXPORT123.dest = 'UAE'
             OR EXPORT123.dest = 'SAUDI ARABIA'
             OR EXPORT123.dest = 'GUAM'
             OR EXPORT123.dest = 'LYBIA'
@@ -2116,7 +2116,7 @@ class ReportBuilderController extends Controller
             OR EXPORT123.dest = 'MONACO'
             OR EXPORT123.dest = 'CHINA'
             OR EXPORT123.dest = 'ALGERIA'
-            OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+            OR EXPORT123.dest = 'UAE'
             OR EXPORT123.dest = 'SAUDI ARABIA'
             OR EXPORT123.dest = 'GUAM'
             OR EXPORT123.dest = 'LYBIA'
@@ -2154,7 +2154,7 @@ class ReportBuilderController extends Controller
             OR LOWER(po.country) = LOWER('MONACO')
             OR LOWER(po.country) = LOWER('CHINA')
             OR LOWER(po.country) = LOWER('ALGERIA')
-            OR LOWER(po.country) = LOWER('UNITED ARAB EMIRATES')
+            OR LOWER(po.country) = LOWER('UAE')
             OR LOWER(po.country) = LOWER('SAUDI ARABIA')
             OR LOWER(po.country) = LOWER('GUAM')
             OR LOWER(po.country) = LOWER('LYBIA')
@@ -2185,7 +2185,7 @@ class ReportBuilderController extends Controller
             OR LOWER(po.country) = LOWER('MONACO')
             OR LOWER(po.country) = LOWER('CHINA')
             OR LOWER(po.country) = LOWER('ALGERIA')
-            OR LOWER(po.country) = LOWER('UNITED ARAB EMIRATES')
+            OR LOWER(po.country) = LOWER('UAE')
             OR LOWER(po.country) = LOWER('SAUDI ARABIA')
             OR LOWER(po.country) = LOWER('GUAM')
             OR LOWER(po.country) = LOWER('LYBIA')
@@ -2346,7 +2346,7 @@ class ReportBuilderController extends Controller
             $buyers = buyer_by_id();
             $from_start_date = '2022-10-01';
             $oracleDB = oracle_db();
-            
+
             $bf_data = BudgetForcastingDetail::where([['start_date',$from_date],['end_date',$to_date]])->first();
             if($bf_data)
             {
@@ -2369,7 +2369,7 @@ class ReportBuilderController extends Controller
                 OR EXPORT123.dest = 'MONACO'
                 OR EXPORT123.dest = 'CHINA'
                 OR EXPORT123.dest = 'ALGERIA'
-                OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                OR EXPORT123.dest = 'UAE'
                 OR EXPORT123.dest = 'SAUDI ARABIA'
                 OR EXPORT123.dest = 'GUAM'
                 OR EXPORT123.dest = 'LYBIA'
@@ -2448,7 +2448,7 @@ class ReportBuilderController extends Controller
                 OR EXPORT123.dest = 'MONACO'
                 OR EXPORT123.dest = 'CHINA'
                 OR EXPORT123.dest = 'ALGERIA'
-                OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                OR EXPORT123.dest = 'UAE'
                 OR EXPORT123.dest = 'SAUDI ARABIA'
                 OR EXPORT123.dest = 'GUAM'
                 OR EXPORT123.dest = 'LYBIA'
@@ -2476,7 +2476,7 @@ class ReportBuilderController extends Controller
                 OR EXPORT123.dest = 'MONACO'
                 OR EXPORT123.dest = 'CHINA'
                 OR EXPORT123.dest = 'ALGERIA'
-                OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                OR EXPORT123.dest = 'UAE'
                 OR EXPORT123.dest = 'SAUDI ARABIA'
                 OR EXPORT123.dest = 'GUAM'
                 OR EXPORT123.dest = 'LYBIA'
@@ -2508,7 +2508,7 @@ class ReportBuilderController extends Controller
                     OR EXPORT123.dest = 'MONACO'
                     OR EXPORT123.dest = 'CHINA'
                     OR EXPORT123.dest = 'ALGERIA'
-                    OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                    OR EXPORT123.dest = 'UAE'
                     OR EXPORT123.dest = 'SAUDI ARABIA'
                     OR EXPORT123.dest = 'GUAM'
                     OR EXPORT123.dest = 'LYBIA'
@@ -2549,7 +2549,7 @@ class ReportBuilderController extends Controller
                     OR EXPORT123.dest = 'MONACO'
                     OR EXPORT123.dest = 'CHINA'
                     OR EXPORT123.dest = 'ALGERIA'
-                    OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                    OR EXPORT123.dest = 'UAE'
                     OR EXPORT123.dest = 'SAUDI ARABIA'
                     OR EXPORT123.dest = 'GUAM'
                     OR EXPORT123.dest = 'LYBIA'
@@ -2577,7 +2577,7 @@ class ReportBuilderController extends Controller
                     OR EXPORT123.dest = 'MONACO'
                     OR EXPORT123.dest = 'CHINA'
                     OR EXPORT123.dest = 'ALGERIA'
-                    OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                    OR EXPORT123.dest = 'UAE'
                     OR EXPORT123.dest = 'SAUDI ARABIA'
                     OR EXPORT123.dest = 'GUAM'
                     OR EXPORT123.dest = 'LYBIA'
@@ -2610,7 +2610,7 @@ class ReportBuilderController extends Controller
                     OR EXPORT123.dest = 'MONACO'
                     OR EXPORT123.dest = 'CHINA'
                     OR EXPORT123.dest = 'ALGERIA'
-                    OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                    OR EXPORT123.dest = 'UAE'
                     OR EXPORT123.dest = 'SAUDI ARABIA'
                     OR EXPORT123.dest = 'GUAM'
                     OR EXPORT123.dest = 'LYBIA'
@@ -2668,7 +2668,7 @@ class ReportBuilderController extends Controller
                     OR EXPORT123.dest = 'MONACO'
                     OR EXPORT123.dest = 'CHINA'
                     OR EXPORT123.dest = 'ALGERIA'
-                    OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                    OR EXPORT123.dest = 'UAE'
                     OR EXPORT123.dest = 'SAUDI ARABIA'
                     OR EXPORT123.dest = 'GUAM'
                     OR EXPORT123.dest = 'LYBIA'
@@ -2696,7 +2696,7 @@ class ReportBuilderController extends Controller
                     OR EXPORT123.dest = 'MONACO'
                     OR EXPORT123.dest = 'CHINA'
                     OR EXPORT123.dest = 'ALGERIA'
-                    OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                    OR EXPORT123.dest = 'UAE'
                     OR EXPORT123.dest = 'SAUDI ARABIA'
                     OR EXPORT123.dest = 'GUAM'
                     OR EXPORT123.dest = 'LYBIA'
@@ -2729,7 +2729,7 @@ class ReportBuilderController extends Controller
                         OR EXPORT123.dest = 'MONACO'
                         OR EXPORT123.dest = 'CHINA'
                         OR EXPORT123.dest = 'ALGERIA'
-                        OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                        OR EXPORT123.dest = 'UAE'
                         OR EXPORT123.dest = 'SAUDI ARABIA'
                         OR EXPORT123.dest = 'GUAM'
                         OR EXPORT123.dest = 'LYBIA'
@@ -2770,7 +2770,7 @@ class ReportBuilderController extends Controller
                         OR EXPORT123.dest = 'MONACO'
                         OR EXPORT123.dest = 'CHINA'
                         OR EXPORT123.dest = 'ALGERIA'
-                        OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                        OR EXPORT123.dest = 'UAE'
                         OR EXPORT123.dest = 'SAUDI ARABIA'
                         OR EXPORT123.dest = 'GUAM'
                         OR EXPORT123.dest = 'LYBIA'
@@ -2798,7 +2798,7 @@ class ReportBuilderController extends Controller
                         OR EXPORT123.dest = 'MONACO'
                         OR EXPORT123.dest = 'CHINA'
                         OR EXPORT123.dest = 'ALGERIA'
-                        OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                        OR EXPORT123.dest = 'UAE'
                         OR EXPORT123.dest = 'SAUDI ARABIA'
                         OR EXPORT123.dest = 'GUAM'
                         OR EXPORT123.dest = 'LYBIA'
@@ -2832,7 +2832,7 @@ class ReportBuilderController extends Controller
                             OR EXPORT123.dest = 'MONACO'
                             OR EXPORT123.dest = 'CHINA'
                             OR EXPORT123.dest = 'ALGERIA'
-                            OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                            OR EXPORT123.dest = 'UAE'
                             OR EXPORT123.dest = 'SAUDI ARABIA'
                             OR EXPORT123.dest = 'GUAM'
                             OR EXPORT123.dest = 'LYBIA'
@@ -2886,7 +2886,7 @@ class ReportBuilderController extends Controller
                 OR EXPORT123.dest = 'MONACO'
                 OR EXPORT123.dest = 'CHINA'
                 OR EXPORT123.dest = 'ALGERIA'
-                OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                OR EXPORT123.dest = 'UAE'
                 OR EXPORT123.dest = 'SAUDI ARABIA'
                 OR EXPORT123.dest = 'GUAM'
                 OR EXPORT123.dest = 'LYBIA'
@@ -2919,7 +2919,7 @@ class ReportBuilderController extends Controller
                 OR EXPORT123.dest = 'MONACO'
                 OR EXPORT123.dest = 'CHINA'
                 OR EXPORT123.dest = 'ALGERIA'
-                OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                OR EXPORT123.dest = 'UAE'
                 OR EXPORT123.dest = 'SAUDI ARABIA'
                 OR EXPORT123.dest = 'GUAM'
                 OR EXPORT123.dest = 'LYBIA'
@@ -2961,7 +2961,7 @@ class ReportBuilderController extends Controller
                     OR EXPORT123.dest = 'MONACO'
                     OR EXPORT123.dest = 'CHINA'
                     OR EXPORT123.dest = 'ALGERIA'
-                    OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                    OR EXPORT123.dest = 'UAE'
                     OR EXPORT123.dest = 'SAUDI ARABIA'
                     OR EXPORT123.dest = 'GUAM'
                     OR EXPORT123.dest = 'LYBIA'
@@ -2995,7 +2995,7 @@ class ReportBuilderController extends Controller
                     OR EXPORT123.dest = 'MONACO'
                     OR EXPORT123.dest = 'CHINA'
                     OR EXPORT123.dest = 'ALGERIA'
-                    OR EXPORT123.dest = 'UNITED ARAB EMIRATES'
+                    OR EXPORT123.dest = 'UAE'
                     OR EXPORT123.dest = 'SAUDI ARABIA'
                     OR EXPORT123.dest = 'GUAM'
                     OR EXPORT123.dest = 'LYBIA'
@@ -3039,7 +3039,7 @@ class ReportBuilderController extends Controller
                 OR LOWER(po.country) = LOWER('MONACO')
                 OR LOWER(po.country) = LOWER('CHINA')
                 OR LOWER(po.country) = LOWER('ALGERIA')
-                OR LOWER(po.country) = LOWER('UNITED ARAB EMIRATES')
+                OR LOWER(po.country) = LOWER('UAE')
                 OR LOWER(po.country) = LOWER('SAUDI ARABIA')
                 OR LOWER(po.country) = LOWER('GUAM')
                 OR LOWER(po.country) = LOWER('LYBIA')
@@ -3071,7 +3071,7 @@ class ReportBuilderController extends Controller
                 OR LOWER(po.country) = LOWER('MONACO')
                 OR LOWER(po.country) = LOWER('CHINA')
                 OR LOWER(po.country) = LOWER('ALGERIA')
-                OR LOWER(po.country) = LOWER('UNITED ARAB EMIRATES')
+                OR LOWER(po.country) = LOWER('UAE')
                 OR LOWER(po.country) = LOWER('SAUDI ARABIA')
                 OR LOWER(po.country) = LOWER('GUAM')
                 OR LOWER(po.country) = LOWER('LYBIA')
@@ -3849,7 +3849,7 @@ class ReportBuilderController extends Controller
 
                 return $q;
             });
-// dd($data);
+
 
             return $data;
     }

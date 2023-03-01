@@ -33,6 +33,7 @@ Route::group(['prefix' => 'commercial'], function () {
     // BTB Entry
 
     Route::get('import/btb_list', 'Commercial\Import\BTB\BTBController@index');
+    Route::get('import/btb_list/amendment_letter/{btb_id}', 'Commercial\Import\BTB\BTBController@amendment_letter');
 
     Route::group(['prefix' => 'import/btb', 'namespace' => 'Commercial\Import\BTB'], function () {
         Route::get('file_list/{search_text}', 'BTBController@file_list');
@@ -287,6 +288,13 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::resource('cif_cpt_certificate', CifCptController::class);
     });
 
+    Route::group(['namespace' => 'ExportShippingDocument'], function () {
+        Route::get('export_shipping_document/{id}/view', 'ExportShippingDocumentController@view');
+        Route::get('export_shipping_document/get_data', 'ExportShippingDocumentController@getData');
+        Route::get('export_shipping_document/view_data', 'ExportShippingDocumentController@viewData');
+        Route::resource('export_shipping_document', ExportShippingDocumentController::class);
+    });
+
     Route::post('export-document-update/{id}', 'ExportDocument\ExportDocumentController@update');
     // Route::group(['namespace' => 'Packing'], function(){
     //     Route::resource('packing', PackingController::class);
@@ -453,4 +461,6 @@ Route::post('commercial/setup/export_delivery_address/update_check', 'Commercial
 Route::resource('commercial/setup/stuffing-location', 'Commercial\Setup\ExportStuffingLocationController');
 Route::get('commercial/setup/stuffing-location-list', 'Commercial\Setup\ExportStuffingLocationController@list');
 Route::resource('commercial/setup/incentive-port', 'Commercial\Setup\IncentivePortController');
+Route::resource('commercial/setup/export_forwarder', 'Commercial\Setup\ExportForwarderController');
+Route::get('commercial/setup/export_forwarder_list', 'Commercial\Setup\ExportForwarderController@list');
 // });

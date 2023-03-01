@@ -7639,64 +7639,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         items: []
       },
       search: "",
-      headers: [{
-        text: "SL",
-        align: "center",
-        sortable: false,
-        value: "index",
-        divider: true,
-        "class": "custom-header"
-      }, {
-        text: "Unit",
-        value: "unit.hr_unit_short_name",
-        align: "center",
-        //   width: "20%",
-        filterable: true,
-        divider: true,
-        sortable: false
-      }, {
-        text: "GRN No",
-        value: "id",
-        align: "center",
-        filterable: true,
-        divider: true,
-        sortable: false
-      }, {
-        text: "Bill Type",
-        value: "bill.bill_type",
-        align: "center",
-        filterable: true,
-        divider: true,
-        sortable: false
-      }, {
-        text: "Expense Head",
-        value: "acc_head.head_name",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Cost Center",
-        value: "costcenter.hr_department_name",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Amount",
-        value: "amount",
-        align: "center",
-        divider: true
-      }, {
-        text: "Status",
-        value: "status",
-        align: "center",
-        divider: true
-      }, {
-        text: "Actions",
-        value: "actions",
-        align: "center",
-        divider: true
-      }],
-      tableData: [],
       billType: [],
       transportNameList: [],
       unitList: [],
@@ -7786,10 +7728,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderDir: ""
         },
         exports: {
-          csv: '/store_inventory/inspection/export-csv-fabric-inspection-roll',
-          excel: '/store_inventory/inspection/export-excel-fabric-inspection-roll',
-          pdf: '/store_inventory/inspection/export-pdf-fabric-inspection-roll',
-          print: '/store_inventory/inspection/export-print-fabric-inspection-roll'
+          csv: '/bill-receive/export-csv',
+          excel: '/bill-receive/export-excel',
+          pdf: '/bill-receive/export-pdf',
+          print: '/bill-receive/export-print'
         },
         filter: {}
       },
@@ -7820,23 +7762,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
 
       clearTimeout(this.timer);
       this.timer = setTimeout(function () {
+        _this.options.request = {
+          per_page: 10,
+          search: _this.options.request.search,
+          orderBy: "",
+          orderDir: ""
+        };
+
         _this.getDataLoad();
       }, 400);
-    }
-  },
-  computed: {
-    filteredData: function filteredData() {
-      var conditions = [];
-
-      if (conditions.length > 0) {
-        return this.tableData.filter(function (data) {
-          return conditions.every(function (condition) {
-            return condition(data);
-          });
-        });
-      }
-
-      return this.tableData;
     }
   },
   methods: {
@@ -7922,14 +7856,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       var _this3 = this;
 
       axios.patch("/bill-receive/expenseCostChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then(function (response) {
-        console.log(_this3.filteredData[_this3.fieldsConfirm.id]);
+        console.log(_this3.options.responseData[_this3.fieldsConfirm.id]);
 
         if (response.data.status == "success") {
-          _this3.filteredData[_this3.fieldsConfirm.index].expense_head = response.data.value.expense_head;
-          _this3.filteredData[_this3.fieldsConfirm.index].cost_center = response.data.value.cost_center;
+          _this3.options.responseData[_this3.fieldsConfirm.index].expense_head = response.data.value.expense_head;
+          _this3.options.responseData[_this3.fieldsConfirm.index].cost_center = response.data.value.cost_center;
           $.notify("Successfully Done!", "success");
         } else {
-          _this3.filteredData.splice(_this3.fieldsConfirm.index, 1);
+          _this3.options.responseData.splice(_this3.fieldsConfirm.index, 1);
 
           $.notify("Something Wrong !", "error");
         }
@@ -7990,7 +7924,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           if (response.data.type === "success") {
             var k = _this4.fieldsEdit.index;
 
-            _this4.filteredData.splice(k, 1);
+            _this4.options.responseData.splice(k, 1);
 
             _this4.dialogDelete = false;
           }
@@ -8006,23 +7940,30 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
 
       this.confirmDialog = false;
       axios.patch("/bill-receive/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then(function (response) {
-        console.log(response.data);
-        _this5.filteredData[_this5.fieldsConfirm.index].bill_receive_history = response.data.value.bill_receive_history;
-        _this5.filteredData[_this5.fieldsConfirm.index].status = response.data.value.status;
+        _this5.options.responseData[_this5.fieldsConfirm.index].bill_receive_history = response.data.value.bill_receive_history;
+        _this5.options.responseData[_this5.fieldsConfirm.index].status = response.data.value.status;
         $.notify("Bill Send To Approval Successfully", "success");
       });
     },
     editbillReceive: function editbillReceive(data, k) {
-      console.log('editbillReceive : ', k);
+      // console.log('editbillReceive : ', data)
       var edit_truck_no = [];
       var edit_commercial_invoice = [];
 
-      for (var i = 0; i < Object.values(data.truck_no).length; i++) {
-        edit_truck_no.push(data.truck_no[i].truck_no);
+      if (Object.values(data.truck_no).length) {
+        for (var i = 0; i < Object.values(data.truck_no).length; i++) {
+          edit_truck_no.push({
+            text: data.truck_no[i].truck_no
+          });
+        }
       }
 
-      for (var _i = 0; _i < Object.values(data.com_invoice).length; _i++) {
-        edit_commercial_invoice.push(data.com_invoice[_i].commercial_invoice);
+      if (Object.values(data.com_invoice).length) {
+        for (var _i = 0; _i < Object.values(data.com_invoice).length; _i++) {
+          edit_commercial_invoice.push({
+            text: data.com_invoice[_i].commercial_invoice
+          });
+        }
       }
 
       this.fields.id = data.id;
@@ -8048,7 +7989,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
 
       this.fields.truck_no = this.truck_no;
       this.fields.commercial_invoice = this.commercial_invoice;
-      console.log(this.fields.truck_no);
 
       try {
         var config = {
@@ -8071,20 +8011,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         axios.post("/bill-receive/" + this.fields.id, formData, config).then(function (response) {
           if (response.data.status === true) {
             var k = _this6.fields.index;
-            _this6.filteredData[k].invoice = response.data.value.invoice;
-            _this6.filteredData[k].bill_receive_type = response.data.value.bill_receive_type;
-            _this6.filteredData[k].amount = response.data.value.amount;
-            _this6.filteredData[k].remarks = response.data.value.remarks;
-            _this6.filteredData[k].file_path = response.data.value.file_path;
-            _this6.filteredData[k].truck_no = response.data.value.truck_no;
-            _this6.filteredData[k].com_invoice = response.data.value.com_invoice;
-            _this6.filteredData[k].unit = response.data.value.unit;
-            _this6.filteredData[k].unit_id = response.data.value.unit_id;
-            _this6.filteredData[k].supplier_id = response.data.value.supplier_id;
-            _this6.filteredData[k].supplier = response.data.value.supplier;
-            _this6.filteredData[k].bill = response.data.value.bill;
-            _this6.filteredData[k].currency = response.data.value.currency;
-            _this6.filteredData[k].bill_receive_file = response.data.value.bill_receive_file;
+            _this6.options.responseData[k].invoice = response.data.value.invoice;
+            _this6.options.responseData[k].bill_receive_type = response.data.value.bill_receive_type;
+            _this6.options.responseData[k].amount = response.data.value.amount;
+            _this6.options.responseData[k].remarks = response.data.value.remarks;
+            _this6.options.responseData[k].file_path = response.data.value.file_path;
+            _this6.options.responseData[k].truck_no = response.data.value.truck_no;
+            _this6.options.responseData[k].com_invoice = response.data.value.com_invoice;
+            _this6.options.responseData[k].unit = response.data.value.unit;
+            _this6.options.responseData[k].unit_id = response.data.value.unit_id;
+            _this6.options.responseData[k].supplier_id = response.data.value.supplier_id;
+            _this6.options.responseData[k].supplier = response.data.value.supplier;
+            _this6.options.responseData[k].bill = response.data.value.bill;
+            _this6.options.responseData[k].currency = response.data.value.currency;
+            _this6.options.responseData[k].bill_receive_file = response.data.value.bill_receive_file;
             _this6.fields = {
               id: "",
               invoice: "",
@@ -8117,7 +8057,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         console.log(e);
       }
     },
-    journalReport: function journalReport() {},
     save: function save(e) {
       var _this7 = this;
 
@@ -8140,7 +8079,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       formData.append("fields", JSON.stringify(this.fields));
       axios.post("bill-receive", formData, config).then(function (response) {
         if (response.data.status === true) {
-          _this7.filteredData.unshift(response.data.value);
+          _this7.options.responseData.unshift(response.data.value);
 
           _this7.billReceiveDialog = false;
           $(".close").click();
@@ -8246,82 +8185,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         this.defaultOrder = '';
         this.setOrderable(column.key, this.defaultOrder);
       }
-    },
-    inspectionAction: function inspectionAction(item, key) {
-      //console.log(item)
-      this.fields = item;
-
-      if (this.fields.before_wash_length == null) {
-        this.fields.before_wash_length = 50;
-      }
-
-      if (this.fields.before_wash_width == null) {
-        this.fields.before_wash_width = 50;
-      }
-
-      $("#inspectionDialog").modal('show');
-    },
-    inspectionStyleAction: function inspectionStyleAction(item, key) {
-      //console.log(item)
-      this.style_info = {
-        fab_inspection_id: '',
-        stl_id: '',
-        po_id: '',
-        index: ''
-      }, this.fields = item;
-      this.style_info.fab_inspection_id = item.id;
-      this.style_info.stl_id = item.stl_id;
-      this.style_info.po_id = item.po_id;
-      this.style_info.index = key;
-      $("#inspectionStyleDialog").modal('show');
-    },
-    inputOnChangeFirst: function inputOnChangeFirst(item, type) {
-      var beforeType = item['before_wash_' + type] !== '' ? parseFloat(item['before_wash_' + type]) : 0;
-      var actWidth = item.act_width !== null ? parseFloat(item.act_width) : 0;
-      item[type + '_2'] = item[type + '_1'];
-      item[type + '_3'] = item[type + '_1'];
-      var type1 = item[type + '_1'] != null ? parseFloat(item[type + '_1']) : 0;
-      var type2 = item[type + '_2'] != null ? parseFloat(item[type + '_2']) : 0;
-      var type3 = item[type + '_3'] != null ? parseFloat(item[type + '_3']) : 0;
-      var typeSum = parseFloat(parseFloat(type1) + parseFloat(type2) + parseFloat(type3));
-      var avg = 0;
-
-      if (parseFloat(typeSum) > 0) {
-        avg = parseFloat(typeSum / 3).toFixed(2);
-      }
-
-      item['avg_' + type] = avg;
-      var shrinkage = parseFloat(avg) - parseFloat(actWidth);
-      var shrinkageGroup = 0;
-
-      if (parseFloat(avg) !== 0) {
-        shrinkageGroup = (parseFloat(avg) - parseFloat(beforeType)) / parseFloat(beforeType) * 100;
-      }
-
-      item['shrinkage_' + type] = parseFloat(shrinkageGroup).toFixed(2) + ' %';
-    },
-    inputOnChange: function inputOnChange(item, type) {
-      var beforeType = item['before_wash_' + type] !== '' ? parseFloat(item['before_wash_' + type]) : 0;
-      var actWidth = item.act_width !== null ? parseFloat(item.act_width) : 0;
-      var type1 = item[type + '_1'] != null ? parseFloat(item[type + '_1']) : 0;
-      var type2 = item[type + '_2'] != null ? parseFloat(item[type + '_2']) : 0;
-      var type3 = item[type + '_3'] != null ? parseFloat(item[type + '_3']) : 0;
-      var typeSum = parseFloat(parseFloat(type1) + parseFloat(type2) + parseFloat(type3));
-      var avg = 0;
-
-      if (parseFloat(typeSum) > 0) {
-        avg = parseFloat(typeSum / 3).toFixed(2);
-      }
-
-      item['avg_' + type] = avg;
-      var shrinkage = parseFloat(avg) - parseFloat(actWidth);
-      var shrinkageGroup = 0;
-
-      if (parseFloat(avg) !== 0) {
-        shrinkageGroup = (parseFloat(avg) - parseFloat(beforeType)) / parseFloat(beforeType) * 100;
-      }
-
-      item['shrinkage_' + type] = parseFloat(shrinkageGroup).toFixed(2) + ' %';
     }
   }
 });
@@ -55539,17 +55402,16 @@ __webpack_require__.r(__webpack_exports__);
         }
       });
       itemSum.total_garments = garmentQty;
-
-      if (parseFloat(garmentQty) > parseFloat(req)) {
-        $.notify("The garment qty can't exceed the costing garment qty!", 'error');
-        this.garmentFlag = false;
-        item.garment_qty_status = 'table-danger';
-      } else {
-        this.garmentFlag = true;
-        $.each(items, function (index, val) {
-          val.garment_qty_status = 'table-warning';
-        });
-      }
+      /*if(parseFloat(garmentQty) > parseFloat(req)){
+          $.notify("The garment qty can't exceed the costing garment qty!", 'error');
+          this.garmentFlag = false;
+          item.garment_qty_status = 'table-danger';
+      }else{
+          this.garmentFlag = true;
+          $.each(items, function(index, val){
+              val.garment_qty_status = 'table-warning';
+          });
+      }*/
 
       this.changeConsumption(key, items, req, itemSum);
       this.summaryCalChange();
@@ -55594,17 +55456,17 @@ __webpack_require__.r(__webpack_exports__);
       if (parseFloat(total) > 0) {
         itemSum.total_book_consum = parseFloat(parseFloat(total) / itemCount).toFixed(4);
       }
+      /*if(parseFloat(itemSum.total_book_consum) > parseFloat(req)){
+          $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+          this.comsumptionFlag = false;
+          item.consumption_status = 'table-danger';
+      }else{
+          this.comsumptionFlag = true;
+          $.each(items, function(index, val){
+              val.consumption_status = 'table-warning';
+          });
+      }*/
 
-      if (parseFloat(itemSum.total_book_consum) > parseFloat(req)) {
-        $.notify("The booking consumption can't exceed the unit consumption!", 'error');
-        this.comsumptionFlag = false;
-        item.consumption_status = 'table-danger';
-      } else {
-        this.comsumptionFlag = true;
-        $.each(items, function (index, val) {
-          val.consumption_status = 'table-warning';
-        });
-      }
 
       if (parseFloat(totalPrice) > 0) {
         itemSum.total_book_price = parseFloat(totalPrice / itemCount).toFixed(4);
@@ -55654,17 +55516,17 @@ __webpack_require__.r(__webpack_exports__);
         itemSum.total_book_price = parseFloat(parseFloat(totalPrice) / itemCount).toFixed(4);
         itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price - itemSum.total_book_price).toFixed(4);
       }
+      /*if(parseFloat(itemSum.total_book_price) > parseFloat(req)){
+          $.notify("The booking price can't exceed the unit price!", 'error');
+          this.priceFlag = false;
+          item.price_status = 'table-danger';
+      }else{
+          this.priceFlag = true;
+          $.each(items, function(index, val){
+              val.price_status = 'table-warning';
+          });
+      }*/
 
-      if (parseFloat(itemSum.total_book_price) > parseFloat(req)) {
-        $.notify("The booking price can't exceed the unit price!", 'error');
-        this.priceFlag = false;
-        item.price_status = 'table-danger';
-      } else {
-        this.priceFlag = true;
-        $.each(items, function (index, val) {
-          val.price_status = 'table-warning';
-        });
-      }
 
       if (parseFloat(total) > 0) {
         itemSum.booking_unit_price = parseFloat(total / itemCount).toFixed(4);
@@ -55680,11 +55542,10 @@ __webpack_require__.r(__webpack_exports__);
     },
     changeQty: function changeQty(key, items, req, itemSum) {
       var item = items[key];
-
-      if (parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)) {
-        $.notify("The booking qty can't exceed the booking required qty!", 'error');
-        item.booking_qty = item.booking_max_qty;
-      }
+      /*if(parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)){
+          $.notify("The booking qty can't exceed the booking required qty!", 'error');
+          item.booking_qty = item.booking_max_qty;
+      }*/
 
       item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(4);
       var bookingQty = 0;
@@ -55745,19 +55606,19 @@ __webpack_require__.r(__webpack_exports__);
       if (parseFloat(total) > 0) {
         itemSum.total_book_consum = parseFloat(parseFloat(total) / itemCount).toFixed(4);
       }
-
-      if (parseFloat(itemSum.total_book_consum) > parseFloat(req)) {
-        $.notify("The booking consumption can't exceed the unit consumption!", 'error');
-        this.comsumptionFlag = false;
-        item.consumption_status = 'table-danger';
-      } else {
-        this.comsumptionFlag = true;
-        $.each(multiItems, function (i, mitem) {
-          $.each(mitem.poSize, function (index, val) {
-            val.consumption_status = 'table-warning';
+      /*if(parseFloat(itemSum.total_book_consum) > parseFloat(req)){
+          $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+          this.comsumptionFlag = false;
+          item.consumption_status = 'table-danger';
+      }else{
+          this.comsumptionFlag = true;
+          $.each(multiItems, function(i, mitem){
+              $.each(mitem.poSize, function(index, val){
+                  val.consumption_status = 'table-warning';
+              });
           });
-        });
-      }
+      }*/
+
 
       if (parseFloat(totalPrice) > 0) {
         itemSum.total_book_price = parseFloat(totalPrice / itemCount).toFixed(4);
@@ -55806,19 +55667,19 @@ __webpack_require__.r(__webpack_exports__);
         itemSum.total_book_price = parseFloat(parseFloat(totalPrice) / itemCount).toFixed(4);
         itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price - itemSum.total_book_price).toFixed(4);
       }
-
-      if (parseFloat(itemSum.total_book_price) > parseFloat(req)) {
-        $.notify("The booking price can't exceed the unit price!", 'error');
-        this.priceFlag = false;
-        item.price_status = 'table-danger';
-      } else {
-        this.priceFlag = true;
-        $.each(multiItems, function (i, mitem) {
-          $.each(mitem.poSize, function (index, val) {
-            val.price_status = 'table-warning';
+      /*if(parseFloat(itemSum.total_book_price) > parseFloat(req)){
+          $.notify("The booking price can't exceed the unit price!", 'error');
+          this.priceFlag = false;
+          item.price_status = 'table-danger';
+      }else{
+          this.priceFlag = true;
+          $.each(multiItems, function(i, mitem){
+              $.each(mitem.poSize, function(index, val){
+                  val.price_status = 'table-warning';
+              });
           });
-        });
-      }
+      }*/
+
 
       if (parseFloat(total) > 0) {
         itemSum.booking_unit_price = parseFloat(total / itemCount).toFixed(4);
@@ -55834,11 +55695,10 @@ __webpack_require__.r(__webpack_exports__);
     },
     changeMultiQty: function changeMultiQty(key, multiItems, items, req, itemSum) {
       var item = items[key];
-
-      if (parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)) {
-        $.notify("The booking qty can't exceed the booking required qty!", 'error');
-        item.booking_qty = item.booking_max_qty;
-      }
+      /*if(parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)){
+          $.notify("The booking qty can't exceed the booking required qty!", 'error');
+          item.booking_qty = item.booking_max_qty;
+      }*/
 
       item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(4);
       var bookingQty = 0;
@@ -55882,11 +55742,10 @@ __webpack_require__.r(__webpack_exports__);
       this.summaryCalChange();
     },
     changeSinConsumption: function changeSinConsumption(item) {
-      if (parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)) {
-        $.notify("The booking consumption can't exceed the unit consumption!", 'error');
-        item.total_booking_consumption = item.unit_consumption;
-      }
-
+      /*if(parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)){
+          $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+          item.total_booking_consumption = item.unit_consumption;
+      }*/
       if (item.uom === 'Gross') {
         item.total_booking_require_qty = parseFloat(item.total_booking_consumption * item.garments_qty / 144).toFixed(2);
       } else if (item.uom === 'Dozen') {
@@ -55899,21 +55758,19 @@ __webpack_require__.r(__webpack_exports__);
       this.changeSummary(item);
     },
     changeSinPrice: function changeSinPrice(item) {
-      if (parseFloat(item.booking_unit_price) > parseFloat(item.precost_unit_price)) {
-        $.notify("The booking price can't exceed the unit price!", 'error');
-        item.booking_unit_price = item.precost_unit_price;
-      }
-
+      /*if(parseFloat(item.booking_unit_price) > parseFloat(item.precost_unit_price)){
+          $.notify("The booking price can't exceed the unit price!", 'error');
+          item.booking_unit_price = item.precost_unit_price;
+      }*/
       item.total_booking_price = parseFloat(item.total_booking_consumption * item.booking_unit_price).toFixed(4);
       item.total_price_variation = parseFloat(item.total_price - item.total_booking_price).toFixed(4);
       this.changeSummary(item);
     },
     changeSinQty: function changeSinQty(item) {
-      if (parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)) {
-        $.notify("The booking qty can't exceed the booking required qty!", 'error');
-        item.booking_qty = Math.round(item.total_booking_require_qty);
-      }
-
+      /*if(parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)){
+          $.notify("The booking qty can't exceed the booking required qty!", 'error');
+          item.booking_qty = Math.round(item.total_booking_require_qty);
+      }*/
       this.changeSummary(item);
     },
     formSubmit: function formSubmit() {
@@ -77621,7 +77478,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   },
   created: function created() {
     this.hr_units = this.data.hr_units;
-    this.mr_styles = this.data.mr_styles;
     this.operation_types = this.data.operation_types;
     this.tableData = this.data.daily_line_targets;
   },
@@ -77770,9 +77626,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   totalQty: 0
                 };
 
-                _this3.$refs.AddDailyTargetSetupComponent.getFloors();
+                _this3.getFloors();
 
-                _this3.$refs.AddDailyTargetSetupComponent.getFloorLines();
+                _this3.getFloorLines();
 
                 _this3.itemLoading = false;
 
@@ -78006,6 +77862,33 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       return this.headers.find(function (header) {
         return header.text == text;
       }).checked;
+    },
+    getFloors: function getFloors() {
+      var _this8 = this;
+
+      this.fields.unit_id ? this.errors.unit_id = [] : null;
+      var unit_id = this.fields.unit_id;
+      this.floors = [];
+
+      if (unit_id !== null) {
+        axios.get('/production-tracking/floors?unit_id=' + unit_id).then(function (response) {
+          _this8.floors = response.data;
+        })["catch"](function (err) {
+          console.error(err);
+        });
+      }
+    },
+    getFloorLines: function getFloorLines() {
+      var _this9 = this;
+
+      this.fields.floor_id ? this.errors.floor_id = [] : null;
+      var floor_id = this.fields.floor_id;
+      this.lines = [];
+      axios.get('/production-tracking/floor-lines?floor_id=' + floor_id).then(function (response) {
+        _this9.lines = response.data;
+      })["catch"](function (err) {
+        console.error(err);
+      });
     }
   }
 });
@@ -78330,18 +78213,24 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
-
-function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return generator._invoke = function (innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; }(innerFn, self, context), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; this._invoke = function (method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); }; } function maybeInvokeDelegate(delegate, context) { var method = delegate.iterator[context.method]; if (undefined === method) { if (context.delegate = null, "throw" === context.method) { if (delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method)) return ContinueSentinel; context.method = "throw", context.arg = new TypeError("The iterator does not provide a 'throw' method"); } return ContinueSentinel; } var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) { if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; } return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, define(Gp, "constructor", GeneratorFunctionPrototype), define(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (object) { var keys = []; for (var key in object) { keys.push(key); } return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) { "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); } }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
-
-function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
-
-function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
-
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "AddDailyProduction",
+  data: function data() {
+    return {
+      showStyleModal: false,
+      styleWiseObject: {},
+      styleWiseData: [],
+      filter: {
+        from_date: "",
+        to_date: ""
+      },
+      mr_styles: []
+    };
+  },
   methods: {
     setWashingType: function setWashingType(style_info, index) {
+      var _this = this;
+
       this.$parent.errors["style_info_details.".concat(index, ".mr_operation_type_id")] = [];
       style_info.washing_status = style_info.status == 'In' ? 'Received' : 'Send';
 
@@ -78349,20 +78238,23 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         return ot.opr_id == style_info.mr_operation_type_id;
       }).opr_name == 'Cutting' && style_info.status == 'Out') {
         $.notify("You don't need to store Cutting Out.", 'error');
-      } // if (this.$parent.operation_types.find(ot => ot.opr_id == style_info.mr_operation_type_id).opr_name == 'Finishing' && style_info.status == 'In') {
-      //     $.notify(`You don't need to store Finishing In.`, 'error');
-      // }
+      }
 
+      this.$parent.fields.style_info_details.map(function (style_info_detail) {
+        style_info_detail.mr_operation_type_id = _this.$parent.fields.style_info_details[0].mr_operation_type_id;
+        style_info_detail.washing_status = _this.checkIsWash(_this.$parent.fields.style_info_details[0]) ? _this.$parent.fields.style_info_details[0].status === 'In' ? 'Received' : 'Send' : '';
+        return style_info_detail;
+      });
     },
     addNewStyleDetails: function addNewStyleDetails() {
       this.$parent.fields.style_info_details.push({
         stl_id: "",
-        mr_operation_type_id: "",
+        mr_operation_type_id: this.$parent.fields.style_info_details.length ? this.$parent.fields.style_info_details[0].mr_operation_type_id : '',
         status: this.$parent.fields.style_info_details.length ? this.$parent.fields.style_info_details[0].status : 'In',
         order_id: "",
         po_id: "",
         clr_id: "",
-        prod_qty: "",
+        prod_qty: 0,
         clr_qty: 0,
         remainQty: 0,
         totalProdQty: 0,
@@ -78370,11 +78262,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         orders: [],
         purchase_orders: [],
         colors: [],
-        washing_status: ""
+        washing_status: this.checkIsWash(this.$parent.fields.style_info_details[0]) ? this.$parent.fields.style_info_details[0].status === 'In' ? 'Received' : 'Send' : ''
       });
+      var index = this.$parent.fields.style_info_details.length - 1;
+      this.styleModalOpen(this.$parent.fields.style_info_details[index], index);
     },
     removeAddNewStyleDetails: function removeAddNewStyleDetails(style_info, index) {
-      var _this = this;
+      var _this2 = this;
 
       var status = style_info.status;
 
@@ -78383,7 +78277,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           if (res.data.success === true) {
             $.notify(res.data.message, 'success');
 
-            _this.$parent.getDataLoad();
+            _this2.$parent.getDataLoad();
           } else {
             $.notify('Something went wrong.', 'error');
           }
@@ -78406,113 +78300,100 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }).opr_name === 'Wash';
       } else return false;
     },
-    getPO: function getPO(style_info, index) {
-      var _this2 = this;
-
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        return _regeneratorRuntime().wrap(function _callee$(_context) {
-          while (1) {
-            switch (_context.prev = _context.next) {
-              case 0:
-                style_info.po_id = "";
-                _this2.$parent.errors["style_info_details.".concat(index, ".stl_id")] = [];
-                _context.next = 4;
-                return axios.get('/production-tracking/po?stl_id=' + style_info.stl_id).then(function (response) {
-                  style_info.purchase_orders = response.data.po;
-                  style_info.orders = response.data.orders;
-
-                  if (response.data.orders.length) {
-                    style_info.order_id = response.data.orders[0].order_id;
-                  }
-                })["catch"](function (err) {
-                  console.error(err);
-                });
-
-              case 4:
-              case "end":
-                return _context.stop();
-            }
-          }
-        }, _callee);
-      }))();
-    },
-    getColorsPOWise: function getColorsPOWise(style_info, index) {
-      var _this3 = this;
-
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
-          while (1) {
-            switch (_context2.prev = _context2.next) {
-              case 0:
-                style_info.clr_id = "";
-                _this3.$parent.errors["style_info_details.".concat(index, ".po_id")] = [];
-                _context2.next = 4;
-                return axios.get('/production-tracking/colors?po_id=' + style_info.po_id).then(function (response) {
-                  style_info.colors = response.data.colors;
-
-                  if (response.data.colors.length) {
-                    style_info.clr_id = response.data.colors[0].clr_id;
-
-                    _this3.getPoQtyColorWise(style_info, index);
-                  }
-                })["catch"](function (err) {
-                  console.error(err);
-                });
-
-              case 4:
-              case "end":
-                return _context2.stop();
-            }
-          }
-        }, _callee2);
-      }))();
-    },
-    getColorOrderWise: function getColorOrderWise(style_info, index) {
-      var _this4 = this;
-
-      return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
-        return _regeneratorRuntime().wrap(function _callee3$(_context3) {
-          while (1) {
-            switch (_context3.prev = _context3.next) {
-              case 0:
-                style_info.clr_id = "";
-                _this4.$parent.errors["style_info_details.".concat(index, ".order_id")] = [];
-                _context3.next = 4;
-                return axios.get('/production-tracking/orders?order_id=' + style_info.order_id).then(function (response) {
-                  style_info.colors = response.data.colors;
-
-                  if (response.data.colors.length) {
-                    style_info.clr_id = response.data.colors[0].clr_id;
-
-                    _this4.getPoQtyColorWise(style_info, index);
-                  }
-                })["catch"](function (err) {
-                  console.error(err);
-                });
-
-              case 4:
-              case "end":
-                return _context3.stop();
-            }
-          }
-        }, _callee3);
-      }))();
-    },
-    getPoQtyColorWise: function getPoQtyColorWise(style_info, index) {
-      style_info.unit_id = this.$parent.fields.unit_id;
-      this.$parent.errors["style_info_details.".concat(index, ".clr_id")] = [];
-      axios.post("/production-tracking/colors-qty", style_info).then(function (response) {
-        style_info.clr_qty = response.data.clr_qty;
-        style_info.totalProdQty = parseInt(response.data.totalProdQty);
-        style_info.remainQty = parseInt(style_info.clr_qty) - parseInt(response.data.totalProdQty);
-      })["catch"](function (err) {
-        console.error(err);
-      });
-    },
     remainQtyCalculation: function remainQtyCalculation(style_info, index) {
       this.$parent.errors["style_info_details.".concat(index, ".prod_qty")] = [];
       var remainQty = parseInt(style_info.clr_qty) - parseInt(style_info.totalProdQty);
-      style_info.remainQty = parseInt(style_info.prod_qty_duplicate) - parseInt(style_info.prod_qty) + remainQty;
+      style_info.remainQty = style_info.prod_qty ? parseInt(style_info.prod_qty_duplicate) - parseInt(style_info.prod_qty) + remainQty : 0;
+    },
+    styleModalOpen: function styleModalOpen(style_info, index) {
+      this.styleWiseObject = style_info;
+      this.styleWiseObject.index = index;
+      this.showStyleModal = true;
+      this.getStyles();
+      this.getStyleWiseColorInfo(style_info, index);
+    },
+    dateFilter: function dateFilter() {
+      if (this.filter.from_date && this.filter.to_date) {
+        this.getStyleWiseColorInfo();
+      }
+    },
+    getStyleWiseColorInfo: function getStyleWiseColorInfo() {
+      var _this3 = this;
+
+      axios.get('/production-tracking/style-wise-color/' + this.$parent.fields.unit_id, {
+        params: {
+          stl_id: this.styleWiseObject.stl_id,
+          from_date: this.filter.from_date,
+          to_date: this.filter.to_date
+        }
+      }).then(function (response) {
+        _this3.styleWiseData = response.data;
+      })["catch"](function (err) {
+        $.notify(err.response.data.message, 'error');
+      });
+    },
+    addToProductionList: function addToProductionList(style_info, po) {
+      var _this4 = this;
+
+      var payload = {
+        'stl_id': style_info.style.stl_id,
+        'order_id': style_info.order_id,
+        'po_id': po.po_id,
+        'clr_id': po.clr_id,
+        'mr_operation_type_id': this.styleWiseObject.mr_operation_type_id,
+        'status': this.styleWiseObject.status,
+        'washing_status': this.$parent.fields.style_info_details[0].washing_status,
+        'unit_id': this.$parent.fields.unit_id
+      };
+      axios.post("/production-tracking/colors-qty", payload).then(function (response) {
+        var styleInfo = _this4.$parent.fields.style_info_details[_this4.styleWiseObject.index];
+        styleInfo.clr_id = po.clr_id;
+        styleInfo.clr_qty = response.data.clr_qty;
+        styleInfo.hr_unit_id = _this4.$parent.fields.unit_id;
+        styleInfo.material_color = po.material_color;
+        styleInfo.mr_operation_type_id = _this4.styleWiseObject.mr_operation_type_id;
+        styleInfo.order = {
+          order_id: style_info.order_id,
+          order_code: style_info.order_code
+        };
+        styleInfo.order_id = style_info.order_id;
+        styleInfo.po_id = po.po_id;
+        styleInfo.prod_qty = 0;
+        styleInfo.prod_qty_duplicate = 0;
+        styleInfo.pt_daily_line_target_id = _this4.$parent.fields.pt_daily_line_target_id;
+        styleInfo.purchase_order = {
+          po_id: po.po_id,
+          po_no: po.po_no
+        };
+        styleInfo.remainQty = parseInt(response.data.clr_qty) - parseInt(response.data.totalProdQty);
+        styleInfo.status = _this4.styleWiseObject.status;
+        styleInfo.stl_id = style_info.style.stl_id;
+        styleInfo.style = {
+          stl_id: style_info.style.stl_id,
+          stl_no: style_info.style.stl_no
+        };
+        styleInfo.totalProdQty = parseInt(response.data.totalProdQty);
+        styleInfo.washing_status = _this4.$parent.fields.style_info_details[0].washing_status;
+        _this4.showStyleModal = false;
+      })["catch"](function (err) {
+        console.log(err);
+        $.notify(err.response.data.message, 'error');
+      });
+    },
+    resetFilter: function resetFilter() {
+      this.filter.from_date = "";
+      this.filter.to_date = "";
+      this.styleWiseObject.stl_id = "";
+      this.getStyleWiseColorInfo();
+    },
+    getStyles: function getStyles() {
+      var _this5 = this;
+
+      axios.get('/production-tracking/style/' + this.$parent.fields.unit_id).then(function (response) {
+        _this5.mr_styles = response.data;
+      })["catch"](function (err) {
+        $.notify(err.response.data.message, 'error');
+      });
     }
   },
   computed: {
@@ -78536,36 +78417,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "AddDailyTargetSetup",
-  methods: {
-    getFloors: function getFloors() {
-      var _this = this;
-
-      this.$parent.fields.unit_id ? this.$parent.errors.unit_id = [] : null;
-      var unit_id = this.$parent.fields.unit_id;
-      this.$parent.floors = [];
-
-      if (unit_id !== null) {
-        axios.get('/production-tracking/floors?unit_id=' + unit_id).then(function (response) {
-          _this.$parent.floors = response.data;
-        })["catch"](function (err) {
-          console.error(err);
-        });
-      }
-    },
-    getFloorLines: function getFloorLines() {
-      var _this2 = this;
-
-      this.$parent.fields.floor_id ? this.$parent.errors.floor_id = [] : null;
-      var floor_id = this.$parent.fields.floor_id;
-      this.$parent.lines = [];
-      axios.get('/production-tracking/floor-lines?floor_id=' + floor_id).then(function (response) {
-        _this2.$parent.lines = response.data;
-      })["catch"](function (err) {
-        console.error(err);
-      });
-    }
-  }
+  name: "AddDailyTargetSetup"
 });
 
 /***/ }),
@@ -94584,135 +94436,9 @@ var render = function render() {
       },
       expression: "dialogDelete"
     }
-  }, [_c("v-card", [_c("form", {
-    attrs: {
-      id: "sampleModal"
-    }
-  }, [_c("div", {
-    staticClass: "modal-body",
-    staticStyle: {
-      padding: "0px 15px"
-    }
-  }, [_c("div", {
-    staticClass: "container"
-  }, _vm._l(_vm.fields.invoice_information, function (invoice_information, i) {
-    return _c("div", {
-      key: i,
-      staticClass: "row"
-    }, [_c("div", {
-      staticClass: "col"
-    }, [_c("div", {
-      staticClass: "form-group has-float-label has-required",
-      staticStyle: {
-        "margin-bottom": "0px"
-      }
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: invoice_information.invoice,
-        expression: "invoice_information.invoice"
-      }],
-      staticClass: "form-control",
-      attrs: {
-        type: "text",
-        id: "invoice-" + i,
-        placeholder: "Invoice",
-        autocomplete: "off",
-        required: ""
-      },
-      domProps: {
-        value: invoice_information.invoice
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-
-          _vm.$set(invoice_information, "invoice", $event.target.value);
-        }
-      }
-    }), _vm._v(" "), _c("label", {
-      attrs: {
-        "for": "invoice-" + i
-      }
-    }, [_vm._v("Invoice")])])]), _vm._v(" "), _c("div", {
-      staticClass: "col"
-    }, [_c("div", {
-      staticClass: "form-group has-float-label has-required",
-      staticStyle: {
-        "margin-bottom": "0px"
-      }
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: invoice_information.invoice_date,
-        expression: "invoice_information.invoice_date"
-      }],
-      staticClass: "form-control",
-      attrs: {
-        type: "date",
-        id: "invoice_date-" + i,
-        placeholder: "Invoice Date",
-        autocomplete: "off",
-        required: ""
-      },
-      domProps: {
-        value: invoice_information.invoice_date
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-
-          _vm.$set(invoice_information, "invoice_date", $event.target.value);
-        }
-      }
-    }), _vm._v(" "), _c("label", {
-      attrs: {
-        "for": "invoice_date-" + i
-      }
-    }, [_vm._v("Invoice Date")])])]), _vm._v(" "), _c("div", {
-      staticClass: "col-1"
-    }, [i !== 0 ? _c("button", {
-      staticClass: "btn btn-xs btn-danger text-white",
-      attrs: {
-        type: "button"
-      },
-      on: {
-        click: function click($event) {
-          return _vm.removeBillRecieveRow(i);
-        }
-      }
-    }, [_c("i", {
-      staticClass: "ace-icon fa fa-trash"
-    })]) : _vm._e(), _vm._v(" "), i == 0 ? _c("button", {
-      staticClass: "btn btn-xs btn-success text-white",
-      attrs: {
-        type: "button"
-      },
-      on: {
-        click: _vm.addBillRecieveRow
-      }
-    }, [_c("i", {
-      staticClass: "ace-icon fa fa-plus"
-    })]) : _vm._e()])]);
-  }), 0)]), _vm._v(" "), _c("div", {
-    staticClass: "modal-footer text-right"
-  }, [_c("a", {
-    staticClass: "btn btn-danger btn-sm",
-    attrs: {
-      "data-toggle": "tooltip",
-      "data-dismiss": "modal",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "Back"
-    },
-    on: {
-      click: _vm.closeButton
-    }
-  }, [_vm._v("Close")])])]), _vm._v(" "), _c("v-card-title", {
+  }, [_c("v-card", [_c("v-card-title", {
     staticClass: "font-weight-bold text-center"
-  }, [_vm._v("Are you sure you want to delete\n                            " + _vm._s(_vm.fieldsEdit.invoice) + "?\n                        ")]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+  }, [_vm._v("Are you sure you want to delete?\n                        ")]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
       text: ""
@@ -95272,7 +94998,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        _vm.statusChange(_vm.item, _vm.tableData.indexOf(_vm.item));
+        return _vm.statusChange();
       }
     }
   }, [_vm._v("Confirm")]), _vm._v(" "), _c("a", {
@@ -279944,7 +279670,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-plus"
-  }), _vm._v(" Add New Sewing Daily Line Target\n                ")])])])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" Add New Daily Line Target\n                ")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12 col-md-12"
@@ -280360,6 +280086,7 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "modal-dialog modal-dialog-right-full",
+    style: !_vm.isEditMode ? "min-width : 90%" : "",
     attrs: {
       role: "document"
     }
@@ -281370,394 +281097,212 @@ var render = function render() {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("div", {}, [_vm._l(_vm.$parent.fields.style_info_details, function (style_info, index) {
-    return _c("div", {
-      key: index,
-      staticClass: "row mt-3 border-bottom"
-    }, [_c("div", {
-      staticClass: "col-sm-12 col-md-11"
-    }, [_c("div", {
-      staticClass: "row"
-    }, [_c("div", {
-      staticClass: "col-sm-12 col-md-6 px-1"
-    }, [_c("div", {
-      staticClass: "form-group m-0 has-float-label select-search-group"
-    }, [_c("v-select", {
+  return _c("div", {}, [_c("div", {
+    staticClass: "row mt-3 border-bottom"
+  }, [_c("div", {
+    staticClass: "col-sm-12"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "row my-auto border-bottom"
+  }, [_c("div", {
+    staticClass: "col-sm-12 col-md-4 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.$parent.operation_types,
+      label: "opr_name",
+      reduce: function reduce(operation_type) {
+        return operation_type.opr_id;
+      },
+      id: "mr_operation_type_id",
+      placeholder: "Type to search type ...",
+      required: ""
+    },
+    on: {
+      input: function input($event) {
+        return _vm.setWashingType(_vm.$parent.fields.style_info_details[0], 0);
+      }
+    },
+    model: {
+      value: _vm.$parent.fields.style_info_details[0].mr_operation_type_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.$parent.fields.style_info_details[0], "mr_operation_type_id", $$v);
+      },
+      expression: "$parent.fields.style_info_details[0].mr_operation_type_id"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                        Type to search type ...\n                                    ")])], 2), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm.$parent.errors["style_info_details.".concat(0, ".mr_operation_type_id")] ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.$parent.errors["style_info_details.".concat(0, ".mr_operation_type_id")][0]))]) : _vm._e()], 1)]), _vm._v(" "), _vm.checkIsWash(_vm.$parent.fields.style_info_details[0]) ? _c("div", {
+    staticClass: "col-sm-12 col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group d-flex"
+  }, [_c("label", [_vm._v("Washing Status : ")]), _vm._v(" "), _c("div", {
+    staticClass: "ml-3"
+  }, [_c("div", {
+    staticClass: "form-check form-check-inline"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.fields.style_info_details[0].washing_status,
+      expression: "$parent.fields.style_info_details[0].washing_status"
+    }],
+    staticClass: "form-check-input",
+    staticStyle: {
+      "pointer-events": "none"
+    },
+    attrs: {
+      type: "radio",
+      id: "Send",
+      value: "Send",
+      checked: ""
+    },
+    domProps: {
+      checked: _vm._q(_vm.$parent.fields.style_info_details[0].washing_status, "Send")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.$parent.fields.style_info_details[0], "washing_status", "Send");
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "form-check-label"
+  }, [_vm._v("Send")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-check form-check-inline"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.fields.style_info_details[0].washing_status,
+      expression: "$parent.fields.style_info_details[0].washing_status"
+    }],
+    staticClass: "form-check-input",
+    staticStyle: {
+      "pointer-events": "none"
+    },
+    attrs: {
+      type: "radio",
+      id: "Received",
+      value: "Received"
+    },
+    domProps: {
+      checked: _vm._q(_vm.$parent.fields.style_info_details[0].washing_status, "Received")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.$parent.fields.style_info_details[0], "washing_status", "Received");
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "form-check-label"
+  }, [_vm._v("Received")])])]), _vm._v(" "), _vm.$parent.errors["style_info_details.".concat(0, ".washing_status")] ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.$parent.errors["style_info_details.".concat(0, ".washing_status")][0]))]) : _vm._e()])]) : _c("div", {
+    staticClass: "col-sm-12 col-md-6 my-auto"
+  }, [_c("div", {
+    staticClass: "form-group d-flex my-auto"
+  }, [_c("label", [_vm._v("Status : ")]), _vm._v(" "), _c("div", {
+    staticClass: "ml-3"
+  }, [_c("div", {
+    staticClass: "form-check form-check-inline"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.fields.style_info_details[0].status,
+      expression: "$parent.fields.style_info_details[0].status"
+    }],
+    staticClass: "form-check-input",
+    staticStyle: {
+      "pointer-events": "none"
+    },
+    attrs: {
+      type: "radio",
+      id: "In",
+      value: "In"
+    },
+    domProps: {
+      checked: _vm._q(_vm.$parent.fields.style_info_details[0].status, "In")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.$parent.fields.style_info_details[0], "status", "In");
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "form-check-label"
+  }, [_vm._v("In")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-check form-check-inline"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.fields.style_info_details[0].status,
+      expression: "$parent.fields.style_info_details[0].status"
+    }],
+    staticClass: "form-check-input",
+    staticStyle: {
+      "pointer-events": "none"
+    },
+    attrs: {
+      type: "radio",
+      id: "Out",
+      value: "Out"
+    },
+    domProps: {
+      checked: _vm._q(_vm.$parent.fields.style_info_details[0].status, "Out")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.$parent.fields.style_info_details[0], "status", "Out");
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "form-check-label"
+  }, [_vm._v("Out")])])]), _vm._v(" "), _vm.$parent.errors["style_info_details.".concat(0, ".washing_status")] ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.$parent.errors["style_info_details.".concat(0, ".washing_status")][0]))]) : _vm._e()])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-12"
+  }, [_c("table", {
+    staticClass: "table table-striped"
+  }, [_vm._m(1), _vm._v(" "), _c("tbody", _vm._l(_vm.$parent.fields.style_info_details, function (style_info, index) {
+    return _c("tr", {
+      key: index
+    }, [_c("td", [style_info.style && style_info.style.stl_id ? _c("a", {
       attrs: {
-        options: _vm.$parent.operation_types,
-        label: "opr_name",
-        reduce: function reduce(operation_type) {
-          return operation_type.opr_id;
-        },
-        id: "mr_operation_type_id",
-        placeholder: "Type to search type ...",
-        required: ""
+        href: "javascript:void(0)"
       },
       on: {
-        input: function input($event) {
-          return _vm.setWashingType(style_info, index);
+        click: function click($event) {
+          return _vm.styleModalOpen(style_info, index);
         }
-      },
-      model: {
-        value: style_info.mr_operation_type_id,
-        callback: function callback($$v) {
-          _vm.$set(style_info, "mr_operation_type_id", $$v);
-        },
-        expression: "style_info.mr_operation_type_id"
       }
-    }, [_c("template", {
-      slot: "no-options"
-    }, [_vm._v("\n                                Type to search type ...\n                            ")])], 2), _vm._v(" "), _vm._m(0, true), _vm._v(" "), _vm.$parent.errors["style_info_details.".concat(index, ".mr_operation_type_id")] ? _c("small", {
-      staticClass: "text-danger"
-    }, [_vm._v(_vm._s(_vm.$parent.errors["style_info_details.".concat(index, ".mr_operation_type_id")][0]))]) : _vm._e()], 1)]), _vm._v(" "), _vm.checkIsWash(style_info) ? _c("div", {
-      staticClass: "col-sm-12 col-md-6 my-auto"
-    }, [_c("div", {
-      staticClass: "form-group d-flex my-auto"
-    }, [_c("label", [_vm._v("Washing Status : ")]), _vm._v(" "), _c("div", {
-      staticClass: "ml-3"
-    }, [_c("div", {
-      staticClass: "form-check form-check-inline"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: style_info.washing_status,
-        expression: "style_info.washing_status"
-      }],
-      staticClass: "form-check-input",
-      staticStyle: {
-        "pointer-events": "none"
-      },
+    }, [_vm._v(_vm._s(style_info.style ? style_info.style.stl_no : ""))]) : _c("button", {
+      staticClass: "btn btn-sm btn-primary",
       attrs: {
-        type: "radio",
-        id: "Send",
-        value: "Send",
-        checked: ""
-      },
-      domProps: {
-        checked: _vm._q(style_info.washing_status, "Send")
+        type: "button",
+        disabled: !_vm.$parent.fields.style_info_details[0].mr_operation_type_id
       },
       on: {
-        change: function change($event) {
-          return _vm.$set(style_info, "washing_status", "Send");
+        click: function click($event) {
+          return _vm.styleModalOpen(style_info, index);
         }
       }
-    }), _vm._v(" "), _c("label", {
-      staticClass: "form-check-label"
-    }, [_vm._v("Send")])]), _vm._v(" "), _c("div", {
-      staticClass: "form-check form-check-inline"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: style_info.washing_status,
-        expression: "style_info.washing_status"
-      }],
-      staticClass: "form-check-input",
-      staticStyle: {
-        "pointer-events": "none"
-      },
-      attrs: {
-        type: "radio",
-        id: "Received",
-        value: "Received"
-      },
-      domProps: {
-        checked: _vm._q(style_info.washing_status, "Received")
-      },
-      on: {
-        change: function change($event) {
-          return _vm.$set(style_info, "washing_status", "Received");
-        }
-      }
-    }), _vm._v(" "), _c("label", {
-      staticClass: "form-check-label"
-    }, [_vm._v("Received")])])]), _vm._v(" "), _vm.$parent.errors["style_info_details.".concat(index, ".washing_status")] ? _c("small", {
-      staticClass: "text-danger"
-    }, [_vm._v(_vm._s(_vm.$parent.errors["style_info_details.".concat(index, ".washing_status")][0]))]) : _vm._e()])]) : _c("div", {
-      staticClass: "col-sm-12 col-md-6 my-auto"
-    }, [_c("div", {
-      staticClass: "form-group d-flex my-auto"
-    }, [_c("label", [_vm._v("Status : ")]), _vm._v(" "), _c("div", {
-      staticClass: "ml-3"
-    }, [_c("div", {
-      staticClass: "form-check form-check-inline"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: style_info.status,
-        expression: "style_info.status"
-      }],
-      staticClass: "form-check-input",
-      staticStyle: {
-        "pointer-events": "none"
-      },
-      attrs: {
-        type: "radio",
-        id: "In",
-        value: "In"
-      },
-      domProps: {
-        checked: _vm._q(style_info.status, "In")
-      },
-      on: {
-        change: function change($event) {
-          return _vm.$set(style_info, "status", "In");
-        }
-      }
-    }), _vm._v(" "), _c("label", {
-      staticClass: "form-check-label"
-    }, [_vm._v("In")])]), _vm._v(" "), _c("div", {
-      staticClass: "form-check form-check-inline"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: style_info.status,
-        expression: "style_info.status"
-      }],
-      staticClass: "form-check-input",
-      staticStyle: {
-        "pointer-events": "none"
-      },
-      attrs: {
-        type: "radio",
-        id: "Out",
-        value: "Out"
-      },
-      domProps: {
-        checked: _vm._q(style_info.status, "Out")
-      },
-      on: {
-        change: function change($event) {
-          return _vm.$set(style_info, "status", "Out");
-        }
-      }
-    }), _vm._v(" "), _c("label", {
-      staticClass: "form-check-label"
-    }, [_vm._v("Out")])])]), _vm._v(" "), _vm.$parent.errors["style_info_details.".concat(index, ".washing_status")] ? _c("small", {
-      staticClass: "text-danger"
-    }, [_vm._v(_vm._s(_vm.$parent.errors["style_info_details.".concat(index, ".washing_status")][0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-      staticClass: "col-sm-12 col-md-6 px-1"
-    }, [_c("div", {
-      staticClass: "form-group m-0 has-float-label select-search-group"
-    }, [_c("v-select", {
-      attrs: {
-        options: _vm.$parent.mr_styles,
-        label: "stl_no",
-        reduce: function reduce(mr_style) {
-          return mr_style.stl_id;
-        },
-        id: "stl_id",
-        placeholder: "Type to search style ...",
-        required: "",
-        disabled: !style_info.mr_operation_type_id
-      },
-      on: {
-        input: function input($event) {
-          return _vm.getPO(style_info, index);
-        }
-      },
-      model: {
-        value: style_info.stl_id,
-        callback: function callback($$v) {
-          _vm.$set(style_info, "stl_id", typeof $$v === "string" ? $$v.trim() : $$v);
-        },
-        expression: "style_info.stl_id"
-      }
-    }, [_c("template", {
-      slot: "no-options"
-    }, [_vm._v("\n                                Type to search style ...\n                            ")])], 2), _vm._v(" "), _vm._m(1, true), _vm._v(" "), _vm.$parent.errors["style_info_details.".concat(index, ".stl_id")] ? _c("small", {
-      staticClass: "text-danger"
-    }, [_vm._v(_vm._s(_vm.$parent.errors["style_info_details.".concat(index, ".stl_id")][0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-      staticClass: "col-sm-12 col-md-6 px-1"
-    }, [_c("div", {
-      staticClass: "form-group m-0 has-float-label select-search-group"
-    }, [_c("v-select", {
-      attrs: {
-        disabled: style_info.purchase_orders.length === 0,
-        options: style_info.purchase_orders,
-        label: "po_no",
-        reduce: function reduce(purchase_order) {
-          return purchase_order.po_id;
-        },
-        id: "orders",
-        placeholder: "Type to po ...",
-        required: ""
-      },
-      on: {
-        input: function input($event) {
-          return _vm.getColorsPOWise(style_info, index);
-        }
-      },
-      model: {
-        value: style_info.po_id,
-        callback: function callback($$v) {
-          _vm.$set(style_info, "po_id", typeof $$v === "string" ? $$v.trim() : $$v);
-        },
-        expression: "style_info.po_id"
-      }
-    }, [_c("template", {
-      slot: "no-options"
-    }, [_vm._v("\n                                Type to search po ...\n                            ")])], 2), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm.$parent.errors["style_info_details.".concat(index, ".po_id")] ? _c("small", {
-      staticClass: "text-danger"
-    }, [_vm._v(_vm._s(_vm.$parent.errors["style_info_details.".concat(index, ".po_id")][0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-      staticClass: "col-sm-12 col-md-6 px-1"
-    }, [_c("div", {
-      staticClass: "form-group m-0 has-float-label select-search-group"
-    }, [_c("v-select", {
-      attrs: {
-        disabled: style_info.orders.length === 0,
-        options: style_info.orders,
-        label: "order_code",
-        reduce: function reduce(order) {
-          return order.order_id;
-        },
-        id: "orders",
-        placeholder: "Type to order ...",
-        required: ""
-      },
-      on: {
-        input: function input($event) {
-          return _vm.getColorOrderWise(style_info, index);
-        }
-      },
-      model: {
-        value: style_info.order_id,
-        callback: function callback($$v) {
-          _vm.$set(style_info, "order_id", $$v);
-        },
-        expression: "style_info.order_id"
-      }
-    }, [_c("template", {
-      slot: "no-options"
-    }, [_vm._v("\n                                Type to search order ...\n                            ")])], 2), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _vm.$parent.errors["style_info_details.".concat(index, ".order_id")] ? _c("small", {
-      staticClass: "text-danger"
-    }, [_vm._v(_vm._s(_vm.$parent.errors["style_info_details.".concat(index, ".order_id")][0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-      staticClass: "col-sm-12 col-md-6 px-1"
-    }, [_c("div", {
-      staticClass: "form-group m-0 has-float-label select-search-group"
-    }, [_c("v-select", {
-      attrs: {
-        disabled: style_info.colors.length === 0,
-        options: style_info.colors,
-        label: "clr_name",
-        reduce: function reduce(material_color) {
-          return material_color.clr_id;
-        },
-        id: "colors",
-        placeholder: "Type to color ...",
-        required: ""
-      },
-      on: {
-        input: function input($event) {
-          return _vm.getPoQtyColorWise(style_info, index);
-        }
-      },
-      model: {
-        value: style_info.clr_id,
-        callback: function callback($$v) {
-          _vm.$set(style_info, "clr_id", $$v);
-        },
-        expression: "style_info.clr_id"
-      }
-    }, [_c("template", {
-      slot: "no-options"
-    }, [_vm._v("\n                                Type to search color ...\n                            ")])], 2), _vm._v(" "), _vm._m(4, true), _vm._v(" "), _vm.$parent.errors["style_info_details.".concat(index, ".clr_id")] ? _c("small", {
-      staticClass: "text-danger"
-    }, [_vm._v(_vm._s(_vm.$parent.errors["style_info_details.".concat(index, ".clr_id")][0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-      staticClass: "col-sm-12 col-md-6 px-1"
-    }, [_c("div", {
-      staticClass: "form-group m-0 has-float-label"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: style_info.clr_qty,
-        expression: "style_info.clr_qty"
-      }],
-      staticClass: "form-control",
-      attrs: {
-        disabled: "",
-        type: "text",
-        id: "clr_qty-".concat(index)
-      },
-      domProps: {
-        value: style_info.clr_qty
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-
-          _vm.$set(style_info, "clr_qty", $event.target.value);
-        }
-      }
-    }), _vm._v(" "), _c("label", {
-      attrs: {
-        "for": "clr_qty-".concat(index)
-      }
-    }, [_vm._v("Color Quantity"), _c("span", {
-      staticClass: "text-danger"
-    }, [_vm._v("*")])])])]), _vm._v(" "), _c("div", {
-      staticClass: "col-sm-12 col-md-6 px-1"
-    }, [_c("div", {
-      staticClass: "form-group m-0 has-float-label"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: style_info.totalProdQty,
-        expression: "style_info.totalProdQty"
-      }],
-      staticClass: "form-control",
-      attrs: {
-        disabled: "",
-        type: "number",
-        id: "totalProdQty-".concat(index),
-        min: "1"
-      },
-      domProps: {
-        value: style_info.totalProdQty
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-
-          _vm.$set(style_info, "totalProdQty", $event.target.value);
-        }
-      }
-    }), _vm._v(" "), _c("label", {
-      attrs: {
-        title: "Total Production Quantity",
-        "for": "totalProdQty-".concat(index)
-      }
-    }, [_vm._v("Total\n                            Production Quantity")])])]), _vm._v(" "), _c("div", {
-      staticClass: "col-sm-12 col-md-6 px-1"
-    }, [_c("div", {
-      staticClass: "form-group m-0 has-float-label"
-    }, [_c("input", {
-      staticClass: "form-control",
-      "class": style_info.remainQty < 0 ? "text-danger" : "",
-      attrs: {
-        disabled: "",
-        type: "number",
-        id: "remainQty-".concat(index)
-      },
-      domProps: {
-        value: style_info.remainQty
-      }
-    }), _vm._v(" "), _c("label", {
-      attrs: {
-        "for": "remainQty-".concat(index)
-      }
-    }, [_c("span", {
+    }, [_c("i", {
+      staticClass: "fa fa-plus"
+    })])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(style_info.po_id ? style_info.purchase_order.po_no : "") + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(style_info.order_id ? style_info.order.order_code : "") + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(style_info.clr_id ? style_info.material_color.clr_name : "") + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(style_info.clr_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(style_info.totalProdQty))]), _vm._v(" "), _c("td", {
       "class": style_info.remainQty < 0 ? "text-danger" : ""
-    }, [_vm._v("Remain Quantity ")]), _c("span", {
-      staticClass: "text-danger"
-    }, [_vm._v("*")])])])]), _vm._v(" "), _c("div", {
-      staticClass: "col-sm-12 col-md-6 px-1"
-    }, [_c("div", {
+    }, [_vm._v("\n                                        " + _vm._s(style_info.remainQty) + "\n                                    ")]), _vm._v(" "), _c("td", [_c("div", {
       staticClass: "form-group m-0 has-float-label"
     }, [_c("input", {
       directives: [{
@@ -281770,7 +281315,7 @@ var render = function render() {
       "class": style_info.remainQty < 0 ? "text-danger" : "",
       attrs: {
         type: "number",
-        id: "prod_qty-".concat(index),
+        id: "prod_qty-".concat(_vm.$parent.fields.style_info_details.length, "-").concat(index),
         min: "1",
         required: ""
       },
@@ -281786,32 +281331,10 @@ var render = function render() {
           return _vm.remainQtyCalculation(style_info, index);
         }]
       }
-    }), _vm._v(" "), _c("label", {
-      attrs: {
-        "for": "prod_qty-".concat(index)
-      }
-    }, [_c("span", {
-      "class": style_info.remainQty < 0 ? "text-danger" : ""
-    }, [_vm._v("Production Quantity")]), _vm._v(" "), _c("span", {
+    }), _vm._v(" "), _vm.$parent.errors["style_info_details.".concat(index, ".prod_qty")] ? _c("small", {
       staticClass: "text-danger"
-    }, [_vm._v("*")])]), _vm._v(" "), _vm.$parent.errors["style_info_details.".concat(index, ".prod_qty")] ? _c("small", {
-      staticClass: "text-danger"
-    }, [_vm._v(_vm._s(_vm.$parent.errors["style_info_details.".concat(index, ".prod_qty")][0]))]) : _vm._e()])])])]), _vm._v(" "), _c("div", {
-      staticClass: "col-sm-12 col-md-1"
-    }, [_c("button", {
-      staticClass: "btn btn-sm btn-outline-primary pull-right mb-3",
-      attrs: {
-        type: "button"
-      },
-      on: {
-        click: function click($event) {
-          return _vm.addNewStyleDetails();
-        }
-      }
-    }, [_c("i", {
-      staticClass: "fa fa-plus"
-    })]), _vm._v(" "), _c("button", {
-      staticClass: "btn btn-sm btn-outline-danger pull-right",
+    }, [_vm._v(_vm._s(_vm.$parent.errors["style_info_details.".concat(index, ".prod_qty")][0]))]) : _vm._e()])]), _vm._v(" "), _c("td", [_c("button", {
+      staticClass: "btn btn-sm btn-outline-danger",
       attrs: {
         type: "button"
       },
@@ -281821,17 +281344,241 @@ var render = function render() {
         }
       }
     }, [_c("i", {
-      staticClass: "fa fa-times"
+      staticClass: "fa fa-trash"
     })])])]);
-  }), _vm._v(" "), _c("div", {
+  }), 0)]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-12 pl-0"
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-outline-primary",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.addNewStyleDetails();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-plus"
+  }), _vm._v(" Add\n                                ")])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-11"
+    staticClass: "col-12"
   }, [_c("div", {
     staticClass: "row"
-  }, [_vm._m(5), _vm._v(" "), _c("div", {
-    staticClass: "col-6"
-  }, [_c("h5", [_vm._v(_vm._s(_vm.totalQty))])])])])])], 2);
+  }, [_vm._m(2), _vm._v(" "), _c("div", {
+    staticClass: "col-4"
+  }, [_c("b", [_vm._v(_vm._s(_vm.totalQty))])])])])]), _vm._v(" "), _vm.showStyleModal ? _c("div", {
+    staticClass: "modal fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0, 0, 0, 0.5)"
+    },
+    attrs: {
+      id: "select-style-modal",
+      role: "dialog",
+      "aria-labelledby": "sizeLabel",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg modal-dialog-scrollable",
+    staticStyle: {
+      "min-width": "90%"
+    },
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("h4", {
+    staticClass: "modal-title text-primary"
+  }, [_vm._v("Select Style wise Color")]), _vm._v(" "), _c("button", {
+    staticClass: "close",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        _vm.showStyleModal = false;
+      }
+    }
+  }, [_c("span", {
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }, [_vm._v("×")])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-body"
+  }, [_c("div", {
+    staticClass: "col-sm-12 px-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-2"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.filter.from_date,
+      expression: "filter.from_date"
+    }],
+    staticClass: "form-control font-weight-bolder",
+    staticStyle: {
+      "min-width": "200px",
+      "max-width": "200px"
+    },
+    attrs: {
+      type: "text",
+      placeholder: "From Production Date",
+      autocomplete: "off",
+      onfocus: "(this.type='date')",
+      onblur: "(this.type='text')",
+      id: "from-production-date"
+    },
+    domProps: {
+      value: _vm.filter.from_date
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.filter, "from_date", $event.target.value);
+      }, function ($event) {
+        return _vm.dateFilter();
+      }]
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "from-production-date"
+    }
+  }, [_vm._v("From Ex-Factory Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.filter.to_date,
+      expression: "filter.to_date"
+    }],
+    staticClass: "form-control font-weight-bolder",
+    staticStyle: {
+      "min-width": "200px",
+      "max-width": "200px"
+    },
+    attrs: {
+      type: "text",
+      placeholder: "To Production Date",
+      autocomplete: "off",
+      onfocus: "(this.type='date')",
+      onblur: "(this.type='text')",
+      id: "to-production-date"
+    },
+    domProps: {
+      value: _vm.filter.to_date
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.filter, "to_date", $event.target.value);
+      }, function ($event) {
+        return _vm.dateFilter();
+      }]
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "to-production-date"
+    }
+  }, [_vm._v("To Ex-Factory Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.mr_styles,
+      label: "stl_no",
+      reduce: function reduce(mr_style) {
+        return mr_style.stl_id;
+      },
+      id: "stl_id",
+      placeholder: "Type to search style ...",
+      required: ""
+    },
+    on: {
+      input: function input($event) {
+        return _vm.getStyleWiseColorInfo(_vm.styleWiseObject, _vm.styleWiseObject.index);
+      }
+    },
+    model: {
+      value: _vm.styleWiseObject.stl_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.styleWiseObject, "stl_id", $$v);
+      },
+      expression: "styleWiseObject.stl_id"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                            Type to search style ...\n                                        ")])], 2), _vm._v(" "), _vm._m(3)], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-1"
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-outline-success ml-md-4",
+    attrs: {
+      type: "reset"
+    },
+    on: {
+      click: _vm.resetFilter
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-refresh"
+  })])])])]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      height: "100%",
+      "overflow-y": "auto"
+    }
+  }, [_c("table", {
+    staticClass: "table table-striped"
+  }, [_vm._m(4), _vm._v(" "), _c("tbody", [_vm._l(_vm.styleWiseData, function (style_info, index) {
+    return _vm._l(style_info.purchase_order, function (po, poIndex) {
+      return _c("tr", [_c("td", [_vm._v("\n                                        " + _vm._s(style_info.mr_style_stl_id ? style_info.style.stl_no : "") + "\n\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(style_info.order_id ? style_info.order_code : "") + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_id ? po.po_no : "") + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.material_color ? po.material_color.clr_name : "") + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_qty))]), _vm._v(" "), _c("td", [_c("button", {
+        staticClass: "btn btn-sm btn-outline-success",
+        attrs: {
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.addToProductionList(style_info, po);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "fa fa-check"
+      }), _vm._v(" Select\n                                        ")])])]);
+    });
+  }), _vm._v(" "), _vm.styleWiseData.length === 0 || _vm.styleWiseData[0].purchase_order.length === 0 ? _c("tr", [_c("td", {
+    staticClass: "text-center",
+    attrs: {
+      colspan: "6"
+    }
+  }, [_vm._v("No data found...")])]) : _vm._e()], 2)])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer"
+  }, [_c("button", {
+    staticClass: "btn btn-danger",
+    attrs: {
+      type: "reset"
+    },
+    on: {
+      click: function click($event) {
+        _vm.showStyleModal = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-close"
+  }), _vm._v(" Close\n                    ")])])])])]) : _vm._e()]);
 };
 
 var staticRenderFns = [function () {
@@ -281849,6 +281596,56 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
+  return _c("thead", {
+    staticClass: "thead-dark"
+  }, [_c("tr", [_c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("PO")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Order")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Color Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Total Prod Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Remain Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Production Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Action")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "col-8 text-right"
+  }, [_c("b", [_vm._v("Total Quantity : ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
   return _c("label", {
     attrs: {
       "for": "stl_id"
@@ -281860,42 +281657,33 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("label", {
+  return _c("thead", {
+    staticClass: "thead-light"
+  }, [_c("tr", [_c("th", {
     attrs: {
-      "for": "orders"
+      scope: "col"
     }
-  }, [_vm._v("PO "), _c("span", {
-    staticClass: "text-danger"
-  }, [_vm._v("*")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("label", {
+  }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
     attrs: {
-      "for": "orders"
+      scope: "col"
     }
-  }, [_vm._v("Orders "), _c("span", {
-    staticClass: "text-danger"
-  }, [_vm._v("*")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("label", {
+  }, [_vm._v("Order")]), _vm._v(" "), _c("th", {
     attrs: {
-      "for": "colors"
+      scope: "col"
     }
-  }, [_vm._v("Colors "), _c("span", {
-    staticClass: "text-danger"
-  }, [_vm._v("*")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("div", {
-    staticClass: "col-6 text-right"
-  }, [_c("h5", [_vm._v("Total Quantity : ")])]);
+  }, [_vm._v("PO")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Color Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Action")])])]);
 }];
 render._withStripped = true;
 
@@ -281969,7 +281757,7 @@ var render = function render() {
       placeholder: "Type to search unit ..."
     },
     on: {
-      input: _vm.getFloors
+      input: _vm.$parent.getFloors
     },
     model: {
       value: _vm.$parent.fields.unit_id,
@@ -281998,7 +281786,7 @@ var render = function render() {
       placeholder: "Type to search unit floor ..."
     },
     on: {
-      input: _vm.getFloorLines
+      input: _vm.$parent.getFloorLines
     },
     model: {
       value: _vm.$parent.fields.floor_id,

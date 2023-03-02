@@ -111,6 +111,7 @@ class TransferShipmentScheduleController extends Controller
                     'a.rfid_requirement',
                     'a.comments',
                     'a.created_by',
+                    'a.buyer_contract',
                     'b.order_id',
                     DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
                     DB::raw('(CASE 
@@ -425,6 +426,7 @@ class TransferShipmentScheduleController extends Controller
                'a.rfid_requirement',
                'b.order_id',
                'a.comments',
+               'a.buyer_contract',
                DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
                DB::raw('(CASE 
                WHEN a.selling_fob < "0" THEN a.country_fob 

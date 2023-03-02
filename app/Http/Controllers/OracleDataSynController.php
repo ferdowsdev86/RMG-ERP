@@ -52,6 +52,7 @@ class OracleDataSynController extends Controller
                 ->get();
             
             $oracleDB = oracle_db();
+            $created = [];
             foreach ($getOrder as $key => $order) {
                 if (!isset($getOrcOrder[$order->ERP_ID])) {
                     $stlId = $order->stl_id;
@@ -61,6 +62,7 @@ class OracleDataSynController extends Controller
                         ->first();
 
                     if ($getOrcSty != null) {
+                        $created[] = $order;
                         $order->MON = date('M', strtotime('2022-' . $order->MON . '-01'));
                         $order->YR = date('y', strtotime($order->YR . '-01-01'));
                         $order->COMPANY = $unit[$order->COMPANY]['hr_unit_short_name'];
@@ -85,9 +87,10 @@ class OracleDataSynController extends Controller
                     }
                 }
             }
+            // dd($created);
             return "success";
         } catch (\Exception $e) {
-            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle order Create auto issue '.$orderId.' '.$e->getMessage()]);
+            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle order Create auto issue '.$e->getMessage()]);
             return 'error';
         }
     }
@@ -153,6 +156,7 @@ class OracleDataSynController extends Controller
                     }
                 }
             }
+            // dd($update);
             $getUpdate = collect($update)->take(20);
             // dd($getUpdate);
             foreach ($getUpdate as $key => $value) {
@@ -164,7 +168,7 @@ class OracleDataSynController extends Controller
             }
             return "success";
         } catch (\Exception $e) {
-            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle order Update auto issue '.$orderId.' '.$e->getMessage()]);
+            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle order Update auto issue '.$e->getMessage()]);
             return 'error';
         }
     }

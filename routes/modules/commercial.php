@@ -228,6 +228,14 @@ Route::resource('commercial/export/bank_submission', 'Commercial\Export\BankSubm
 //--EXPORT-LC Entry
 
 //--EXPORT-Data Entry
+Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export\BankSubmission'], function () {
+    Route::get('bank_document_submission', 'BankDocSubmissionController@index');
+    Route::get('bank_document_submission/invoice_list/{search_text}', 'BankDocSubmissionController@invoice_list');
+    Route::post('bank_document_submission/store', 'BankDocSubmissionController@store');
+    Route::post('bank_document_submission/update', 'BankDocSubmissionController@update');
+    Route::get('bank_document_submission/view/{id}', 'BankDocSubmissionController@view');
+    Route::get('bank_document_submission/edit/{id}', 'BankDocSubmissionController@edit');
+});
 Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export'], function () {
     Route::get('export-entry', 'ExportEntry\ExportEntryController@index');
     Route::group(['namespace' => 'Shipping'], function () {

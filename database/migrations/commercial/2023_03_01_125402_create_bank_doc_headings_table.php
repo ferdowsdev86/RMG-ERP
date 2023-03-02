@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateGarmentHsCodeTable extends Migration
+class CreateBankDocHeadingsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,13 +13,12 @@ class CreateGarmentHsCodeTable extends Migration
      */
     public function up()
     {
-        if(!Schema::hasTable('mbmcomm.garment_hs_code'))
+        if(!Schema::hasTable('mbmcomm.bank_doc_headings'))
         {
-            Schema::create('mbmcomm.garment_hs_code', function (Blueprint $table) {
+            Schema::create('mbmcomm.bank_doc_headings', function (Blueprint $table) {
                 $table->id();
-                $table->string('hs_code')->unique();
-                $table->string('product_code')->nullable();
-                $table->unsignedBigInteger('created_by')->nullable();
+                $table->string('name')->nullable();
+                $table->unsignedBigInteger('created_by');
                 $table->unsignedBigInteger('updated_by')->nullable();
                 $table->timestamps();
             });
@@ -33,6 +32,6 @@ class CreateGarmentHsCodeTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('garment_hs_code');
+        Schema::dropIfExists('bank_doc_submission');
     }
 }

@@ -93,6 +93,7 @@ class UserController extends Controller
 
             }
             $input['created_by'] = auth()->user()->id;
+            $input['cost_centre_id'] = $request->cost_center;
 
             $user = User::create($input);
             if($request->has('team_data') && count($request->team_data) > 0)
@@ -398,7 +399,7 @@ class UserController extends Controller
      */
     public function edit($id)
     {
-        $user = User::with('employee','user_team')->findOrFail($id);
+        $user = User::with('employee','user_team', 'priorities')->findOrFail($id);
         $roles = Role::get()->pluck('name', 'name');
         $units = Unit::get();
         $buyers = DB::table('mr_buyer')->get();
@@ -411,7 +412,19 @@ class UserController extends Controller
         $locations = Location::where('hr_location_status', 1)->get();
         /*$role = $user->roles()->first()->name??'';*/
         $role = $user->roles()->pluck('name')??'';
-        return view('hr.adminstrator.edit-user', compact('user','roles', 'units','role','locations','buyers','teams'));
+        $departments = Department::query()->pluck('hr_department_name', 'hr_department_id');
+        $warehouses = Warehouses::query()->pluck('name', 'id');
+        $cost_center = CostCentre::query()->pluck('name', 'id');
+
+        $user_assign_departments = $user->priorities->pluck('hr_department_id') ?? [];
+
+        $user_sections = Section::query()->whereIn('hr_section_department_id', $user->priorities->pluck('hr_department_id'))->pluck('hr_section_name', 'hr_section_id') ?? [];
+        $user_assign_sections = $user->priorities->pluck('hr_section_id') ?? [];
+
+        $user_assign_warehouse = $user->relUsersWarehouse->pluck('id');
+
+        return view('hr.adminstrator.edit-user', compact('user','roles', 'units','role','locations','buyers','teams',
+            'departments', 'warehouses', 'cost_center', 'user_assign_departments', 'user_sections', 'user_assign_sections', 'user_assign_warehouse'));
     }
 
     /**
@@ -445,6 +458,9 @@ class UserController extends Controller
             if(isset($request->password)){
                 $input['password'] = Hash::make($request->password);
             }
+            if (isset($request->cost_center)){
+                $input['cost_centre_id'] = $request->cost_center;
+            }
 
             $user->update($input);
 
@@ -470,11 +486,38 @@ class UserController extends Controller
                 Employee::where('associate_id', $request->associate_id)->update(['reporting_to' => $request->reporting_to]);
             }
 
+            if(!empty($request->warehouses)){
+                $user->relUsersWarehouse()->sync($request->warehouses);
+            }
+
+            if (!isset($request->password)){
+                $this->updateUserPriority($user, $request);
+            }
+
             toastr()->success('User information updated successfully.');
             return redirect()->back();
         }catch( \Exception $e){
             toastr()->error($e->getMessage());
             return redirect()->back();
+        }
+    }
+
+    public function updateUserPriority($user, $request)
+    {
+        UserPriority::where('user_id', $user->id)->delete();
+        if(isset($request->unit_permissions[0])){
+            foreach($request->unit_permissions as $key => $hr_unit_id){
+                if(isset($request->sections[0])){
+                    foreach($request->sections as $key => $hr_section_id){
+                        UserPriority::create([
+                            'user_id' => $user->id,
+                            'hr_unit_id' => $hr_unit_id,
+                            'hr_department_id' => Section::find($hr_section_id)->hr_section_department_id,
+                            'hr_section_id' => $hr_section_id,
+                        ]);
+                    }
+                }
+            }
         }
     }
 

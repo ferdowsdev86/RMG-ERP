@@ -40,7 +40,8 @@
 
 	<div class="row">
 		<div class="col-md-12">
-			<div class="row justify-content-center">
+<!--			<div class="row justify-content-center">-->
+			<div class="row">
 				<div class="col-sm-3 " style="margin-top: 85px;">
 
 					<form class="needs-validation" novalidate method="post" action="{{url('hr/adminstrator/user/update/'.$user->id)}}">
@@ -66,7 +67,7 @@
 					</form>
 				</div>
 
-				<div class="col-sm-3 pl-0 pr-0">
+				<div class="col-sm-6 pl-0 pr-0">
 					<form class="needs-validation" novalidate method="post" action="{{url('hr/adminstrator/user/update/'.$user->id)}}">
 						@csrf
 						<div class="panel" style="min-height: 315px;">
@@ -74,49 +75,105 @@
 								<h6>Info</h6>
 							</div>
 							<div class="panel-body">
-							<div class="form-group has-float-label select-search-group">
-								@if($user->associate_id)
-								<input name="associate_id" type="text" class="form-control"  value="{{ $user->associate_id }}" readonly>
-								@else
-								{{ Form::select('associate_id', [], null, ['placeholder'=>'Select Associate ID', 'id'=>'associate_id', 'class'=> 'associates form-control']) }}
-								@endif
-								<label  for="associate_id"> Associate's ID </label>
-								<div class="invalid-feedback">
-								Please select associate id!
-								</div>
-							</div>
-						<div class="form-group has-float-label has-required">
-							<label  for="name"> Name</label>
-							<input type="text" id="name" name="name" placeholder="Enter name" class="form-control"  value="{{ $user->name }}" required>
-							<div class="invalid-feedback">
-								Please enter name!
-							</div>
-						</div>
-						<div class="form-group has-float-label has-required">
-							<label  for="associate_id"> Email</label>
-							<input type="text" id="email" name="email" placeholder="Email Address"  value="{{ $user->email }}" class="form-control" required  />
-							<div class="invalid-feedback">
-								Please enter email address!
-							</div>
-						</div>
-						<div class="form-group has-float-label select-search-group has-required">
-							{!! Form::select('role[]', $roles, $role, ['class' => 'form-control', 'required' => 'required', 'multiple']) !!}
-							<label  for="role"> Role </label>
-							<div class="invalid-feedback pt-40">
-								Please select a role!
-							</div>
-						</div>
-						@if(isset($user->employee->reporting_to))
-						<div class="form-group has-float-label select-search-group has-required">
-							{{ Form::select('reporting_to', [$user->employee->reporting_to=>$user->employee->reporting_to], $user->employee->reporting_to, ['placeholder'=>'Select Associate\'s ID', 'id'=>'reporting', 'class'=> 'associates form-control', 'required'=>'required']) }}
-							<label  for="reporting"> Reporting Supervisor </label>
-						</div>
-						@endif
-						<div class="form-group text-center">
-							<button class="btn btn btn-special btn-100" type="submit">Update</button>
-						</div>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div class="form-group has-float-label select-search-group">
+                                            @if($user->associate_id)
+                                                <input name="associate_id" type="text" class="form-control"  value="{{ $user->associate_id }}" readonly>
+                                            @else
+                                                {{ Form::select('associate_id', [], null, ['placeholder'=>'Select Associate ID', 'id'=>'associate_id', 'class'=> 'associates form-control']) }}
+                                            @endif
+                                            <label  for="associate_id"> Associate's ID </label>
+                                            <div class="invalid-feedback">
+                                                Please select associate id!
+                                            </div>
+                                        </div>
+                                        <div class="form-group has-float-label has-required">
+                                            <label  for="name"> Name</label>
+                                            <input type="text" id="name" name="name" placeholder="Enter name" class="form-control"  value="{{ $user->name }}" required>
+                                            <div class="invalid-feedback">
+                                                Please enter name!
+                                            </div>
+                                        </div>
+                                        <div class="form-group has-float-label has-required">
+                                            <label  for="associate_id"> Email</label>
+                                            <input type="text" id="email" name="email" placeholder="Email Address"  value="{{ $user->email }}" class="form-control" required  />
+                                            <div class="invalid-feedback">
+                                                Please enter email address!
+                                            </div>
+                                        </div>
+                                        <div class="form-group has-float-label select-search-group has-required">
+                                            {!! Form::select('role[]', $roles, $role, ['class' => 'form-control', 'required' => 'required', 'multiple']) !!}
+                                            <label  for="role"> Role </label>
+                                            <div class="invalid-feedback pt-40">
+                                                Please select a role!
+                                            </div>
+                                        </div>
+                                        @if(isset($user->employee->reporting_to))
+                                            <div class="form-group has-float-label select-search-group has-required">
+                                                {{ Form::select('reporting_to', [$user->employee->reporting_to=>$user->employee->reporting_to], $user->employee->reporting_to, ['placeholder'=>'Select Associate\'s ID', 'id'=>'reporting', 'class'=> 'associates form-control', 'required'=>'required']) }}
+                                                <label  for="reporting"> Reporting Supervisor </label>
+                                            </div>
+                                        @endif
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="form-group has-float-label select-search-group">
+                                            {!! Form::select('departments[]', $departments, $user_assign_departments, ['class' => 'form-control department', 'id' => 'departments', 'required' => 'required', 'multiple']) !!}
+                                            <label  for="department"> Departments</label>
+                                            <div class="invalid-feedback pt-40">
+                                                Please select a Departments!
+                                            </div>
+                                        </div>
+                                        <div class="form-group has-float-label select-search-group">
+                                            {!! Form::select('sections[]', $user_sections, $user_assign_sections, ['class' => 'form-control sections', 'id' => 'sections', 'required' => 'required', 'multiple']) !!}
+                                            <label  for="sections"> Sections</label>
+                                            <div class="invalid-feedback pt-40">
+                                                Please select a Sections!
+                                            </div>
+                                        </div>
+                                        <div class="form-group has-float-label select-search-group">
+                                            {!! Form::select('warehouses[]', $warehouses, $user_assign_warehouse, ['class' => 'form-control warehouses', 'required' => 'required', 'multiple']) !!}
+                                            <label  for="warehouses"> Warehouses</label>
+                                            <div class="invalid-feedback pt-40">
+                                                Please select a warehouses!
+                                            </div>
+                                        </div>
+                                        <div class="form-group has-float-label select-search-group">
+                                            {!! Form::select('cost_center', $cost_center, $user->cost_centre_id, ['class' => 'form-control cost_center', 'required' => 'required', 'placeholder' => 'Select Cost Center']) !!}
+                                            <label  for="cost_center"> Cost Center</label>
+                                            <div class="invalid-feedback pt-40">
+                                                Please select a cost center!
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                        <div class="form-group text-center">
+                                            <button class="btn btn btn-special btn-100" type="submit">Update</button>
+                                        </div>
+                                    </div>
+                                </div>
 						</div>
 					</div>
+                        <div class="form-group " style="display: none">
+                            <label  for="roles" ><b>Unit</b> </label>
+                            <br>
+                            @php
+                                $unit_permission = [];
+                                if($user->unit_permissions){
+                                   $unit_permission =  explode(",",$user->unit_permissions);
+                                }
+                            @endphp
+                            @foreach($units as $key => $unit)
+                                <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                    <input class="custom-control-input bg-success" type="checkbox" value="{{ $unit->hr_unit_id }}" name="unit_permissions[]"  @if(in_array($unit->hr_unit_id, $unit_permission)) checked  @endif>
+                                    <label class="custom-control-label">
+                                        {{ $unit->hr_unit_short_name }}
+                                    </label>
+                                </div>
+                            @endforeach
+                        </div>
 					</form>
 
 
@@ -151,6 +208,13 @@
 		<div class="col-md-12 " style="padding-right: 15px;">
 			<form class="needs-validation" novalidate method="post" action="{{url('hr/adminstrator/user/update/'.$user->id)}}">
 				@csrf
+                <div class="form-group has-float-label select-search-group" style="display: none">
+                    {!! Form::select('sections[]', $user_sections, $user_assign_sections, ['multiple']) !!}
+                    <label  for="sections"> Sections</label>
+                    <div class="invalid-feedback pt-40">
+                        Please select a Sections!
+                    </div>
+                </div>
 				<div class="panel" style="min-height: 400px;">
 					<div class="panel-heading text-center">
 						<h6>Permission</h6>
@@ -378,5 +442,16 @@ function team_data(teams_data)
       $('#team_data_table tbody').empty().html(team_html);
    }
 }
+$("#departments").on("change", function (){
+    let departments = $(this).val()
+    $.get("{{ route('department-sections') }}", {'departments': departments}, function (response){
+        let options = ''
+        response.forEach(item => {
+            options += `<option value="${item.hr_section_id}">${item.department.hr_department_name} - ${item.hr_section_name}</option>`
+        })
+        $("#sections").html(options)
+    })
+})
+
 </script>
 @endpush

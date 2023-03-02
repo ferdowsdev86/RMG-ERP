@@ -109,7 +109,7 @@
                               </div>
                           </div>
                           <div class="form-group has-float-label select-search-group">
-                              {!! Form::select('cost_center[]', $cost_center, old('cost_center'), ['class' => 'form-control cost_center', 'required' => 'required', 'placeholder' => 'Select Cost Center']) !!}
+                              {!! Form::select('cost_center', $cost_center, old('cost_center'), ['class' => 'form-control cost_center', 'required' => 'required', 'placeholder' => 'Select Cost Center']) !!}
                               <label  for="cost_center"> Cost Center</label>
                               <div class="invalid-feedback pt-40">
                                   Please select a cost center!
@@ -327,16 +327,16 @@ function team_data(teams_data)
    }
 }
 
-$("#departments").on("change", function (){
-    let departments = $(this).val()
-    $.get("{{ route('department-sections') }}", {'departments': departments}, function (response){
-        let options = ''
-        response.forEach(item => {
-            options += `<option value="${item.hr_section_id}">${item.department.hr_department_name} - ${item.hr_section_name}</option>`
+    $("#departments").on("change", function (){
+        let departments = $(this).val()
+        $.get("{{ route('department-sections') }}", {'departments': departments}, function (response){
+            let options = ''
+            response.forEach(item => {
+                options += `<option value="${item.hr_section_id}">${item.department.hr_department_name} - ${item.hr_section_name}</option>`
+            })
+            $("#sections").html(options)
         })
-        $("#sections").html(options)
     })
-})
 
 
 </script>

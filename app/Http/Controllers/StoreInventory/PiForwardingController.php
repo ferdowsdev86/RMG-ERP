@@ -36,7 +36,7 @@ class PiForwardingController extends Controller
                     'a.status',
                     'b.sup_name as supplier'
                 ])
-                ->where('a.status', 3)
+                ->whereIn('a.status', [3, 5])
                 ->orderBy('a.id', 'DESC')
                 ->get();
 
@@ -216,12 +216,12 @@ class PiForwardingController extends Controller
             DB::commit();
             $data["type"] = "error";
             if ($pi_master->status == 1 && !auth()->user()->hasRole('Data Entry')) {
-                $data["btn_link"] = url("commercial/import/pi/view/" . $id."?view_type=commercial_view");
-                
+                $data["btn_link"] = url("commercial/import/pi/view/" . $id . "?view_type=commercial_view");
+
                 $data["subject"] = "New Proforma Invoice No. $pi_master->pi_no";
                 $data['body'] = 'This is to inform you that a new Proforma Invoice No. <b>"' . $pi_master->pi_no . '"</b> has been sent by <b>' . auth()->user()->name . '</b>.';
                 $users = User::permission("PI Created Notification")->get();
-                
+
                 if (!$users->isEmpty()) {
                     foreach ($users as $user) {
                         $user->notify(

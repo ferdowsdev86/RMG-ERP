@@ -152,7 +152,7 @@ class SalesContractController extends Controller
             $q->order_type_text = $order_type;
             
             return $q;
-        });
+        })->unique('order_code');
 
         // dd($orderList);
         $list = view("merch.salescontract.sales_contract_order_list",compact("orderList", "contractOrderIds"))->render();
@@ -182,9 +182,9 @@ class SalesContractController extends Controller
         }
 
         $amendOderList = collect($amendOderInfo)
-            ->pluck("mr_order_entry_order_id")
+            ->pluck("mr_order_entry_order_id")->unique()
             ->toArray();
-        // dd($amendOderList);
+        
 
         $contractOderInfo = DB::table("cm_sales_contract_order")
             ->where("cm_sales_contract_id", $contract_id)
@@ -375,7 +375,8 @@ class SalesContractController extends Controller
                 $q->order_type_text = $order_type;
 
                 return $q;
-            });
+            })->unique('order_code');
+            // dd($orderList);
             $list = view(
                 "merch.salescontract.order_list_amend",
                 compact("orderList", "amendOderList", "common_destination")
@@ -550,7 +551,7 @@ class SalesContractController extends Controller
                 $q->order_type_text = $order_type;
 
                 return $q;
-            });
+            })->unique('order_code');
 
             $list = view(
                 "merch.salescontract.sales_contract_order_list",
@@ -664,7 +665,7 @@ class SalesContractController extends Controller
             $q->order_type_text = $order_type;
 
             return $q;
-        });
+        })->unique('order_code');
 
         $list = view(
             "merch.salescontract.sales_contract_order_list",
@@ -695,7 +696,7 @@ class SalesContractController extends Controller
         }
 
         $amendOderList = collect($amendOderInfo)
-            ->pluck("mr_order_entry_order_id")
+            ->pluck("mr_order_entry_order_id")->unique()
             ->toArray();
 
         $contractOderInfo = DB::table("cm_sales_contract_order")
@@ -894,7 +895,7 @@ class SalesContractController extends Controller
                 $q->order_type_text = $order_type;
 
                 return $q;
-            });
+            })->unique('order_code');
 
             $list = view(
                 "merch.salescontract.order_list_amend",
@@ -1072,7 +1073,7 @@ class SalesContractController extends Controller
                 $q->order_type_text = $order_type;
 
                 return $q;
-            });
+            })->unique('order_code');
 
             $list = view(
                 "merch.salescontract.sales_contract_order_list",

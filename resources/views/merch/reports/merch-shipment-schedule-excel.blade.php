@@ -47,6 +47,7 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Mill&nbsp;Name</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Article</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Mill&nbsp;Country</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Buyer&nbsp;Contract</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Season&nbsp;Code</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">RFID&nbsp;Requirement</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Sales&nbsp;Contract</th>
@@ -88,6 +89,7 @@
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->sup_name  }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->article }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->cnt_name }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->buyer_contract }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->season_code }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->rfid_requirement }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->lc_contract_no }}</td>

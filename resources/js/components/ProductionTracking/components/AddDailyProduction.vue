@@ -473,12 +473,24 @@
                             </div>
                         </div>
                         <div style="height: 100%;overflow-y: auto">
-                            <table class="table table-striped">
+                            <div v-if="showStyleLoader" class="animationLoading">
+                                <div id="container-loader">
+                                    <div id="one"></div>
+                                    <div id="two"></div>
+                                    <div id="three"></div>
+                                </div>
+                                <div id="four"></div>
+                                <div id="five"></div>
+                                <div id="six"></div>
+                                <div id="seven"></div>
+                            </div>  
+                            <table v-else class="table table-striped">
                                 <thead class="thead-light">
                                 <tr>
                                     <th scope="col">Style</th>
                                     <th scope="col">Order</th>
                                     <th scope="col">PO</th>
+                                    <th scope="col">Country</th>
                                     <th scope="col">Color</th>
                                     <th scope="col">Color Qty</th>
                                     <th scope="col">Action</th>
@@ -501,7 +513,9 @@
                                                 po.po_id ? po.po_no : ''
                                             }}
                                         </td>
-
+                                        <td>
+                                            
+                                        </td>
                                         <td>{{
                                                 po.material_color ? po.material_color.clr_name : ''
                                             }}
@@ -546,17 +560,23 @@ export default {
                 from_date: "",
                 to_date: ""
             },
-            mr_styles : []
-
+            mr_styles : [],
+            showStyleLoader: true
         }
+    },
+    props:['fields'],
+    computed: {
+        totalQty() {
+            return this.$parent.fields.style_info_details.reduce((total, style_info_detail) => parseInt(total) + parseInt(style_info_detail.prod_qty ? style_info_detail.prod_qty : 0), 0)
+        },
     },
     methods: {
         setWashingType(style_info, index) {
             this.$parent.errors[`style_info_details.${index}.mr_operation_type_id`] = [];
             style_info.washing_status = style_info.status == 'In' ? 'Received' : 'Send';
 
-            if (this.$parent.operation_types.find(ot => ot.opr_id == style_info.mr_operation_type_id).opr_name == 'Cutting' && style_info.status == 'Out') {
-                $.notify(`You don't need to store Cutting Out.`, 'error');
+            if (this.$parent.operation_types.find(ot => ot.opr_id == style_info.mr_operation_type_id).opr_name == 'Cutting' && style_info.status == 'In') {
+                $.notify(`You don't need to store Cutting In.`, 'error');
             }
 
             this.$parent.fields.style_info_details.map(style_info_detail => {
@@ -641,7 +661,9 @@ export default {
                     }
                 })
                 .then(response => {
+                    console.log(response.data)
                     this.styleWiseData = response.data
+                    this.showStyleLoader = false;
                 })
                 .catch(err => {
                     $.notify(err.response.data.message, 'error');
@@ -708,10 +730,8 @@ export default {
                 })
         }
     },
-    computed: {
-        totalQty() {
-            return this.$parent.fields.style_info_details.reduce((total, style_info_detail) => parseInt(total) + parseInt(style_info_detail.prod_qty ? style_info_detail.prod_qty : 0), 0)
-        },
+    mounted(){
+        // console.log(this.fields.item);
     }
 }
 </script>

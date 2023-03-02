@@ -53,9 +53,7 @@
             <tbody>
             @php
                 $i =1;
-                $totalBooking = 0;
-                $totalPiPrice = 0;
-                $totalPiValue = 0;
+                
             @endphp
 
             @foreach($getDetails as $gkey =>$getDetail)
@@ -123,11 +121,7 @@
 
 
                             </tr>
-                            @php
-                                $totalBooking += $details->pi_qty;
-                                $totalPiPrice += $details->pi_price;
-                                $totalPiValue += $details->pi_value;
-                            @endphp
+                           
                         @endforeach
                     @endforeach
                 @endforeach
@@ -150,13 +144,13 @@
                 @if ($buyer_id == 47)
                     <td colspan="7" class="text-right">Total</td>
                     <td>{{ $pIMaster->first()->total_pi_qty??'' }}</td>
-                    <td>{{number_format($totalPiPrice,2)}}</td>
+                    <td></td>
                     <td>{{isset($pIMaster->first()->total_pi_value)? number_format($pIMaster->first()->total_pi_value ,2):''}}</td>
                     <td></td>
                 @else
                     <td colspan="8" class="text-right">Total</td>
                     <td>{{ $pIMaster->first()->total_pi_qty??'' }}</td>
-                    <td>{{number_format($totalPiPrice,2)}}</td>
+                    <td></td>
                     <td>{{isset($pIMaster->first()->total_pi_value)? number_format($pIMaster->first()->total_pi_value ,2):''}}</td>
                     <td></td>
                     <td></td>

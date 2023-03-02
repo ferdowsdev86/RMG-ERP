@@ -267,7 +267,7 @@ class ExportShippingDocumentController extends Controller
                 'fi.file_no as file_no', 'des.cnt_name as destination',
                 'a.ship_mode',
                 DB::raw('DATE_FORMAT(a.vessel_sail,"%d-%m-%Y") as vessel_sail'),
-                'a.invoice_value',
+                'a.invoice_value','a.export_forwarder_id',
                 'a.bl_no', DB::raw('DATE_FORMAT(a.bl_date,"%d-%m-%Y") as bl_date'),'a.elc_no',DB::raw('DATE_FORMAT(a.elc_date,"%d-%m-%Y") as elc_date'),
                 DB::raw("(SELECT SUM(carton_qty) FROM mbmcomm.export_child_po_info AS exp_child WHERE exp_child.export_master_id = a.id) export_qty")
             )
@@ -278,6 +278,7 @@ class ExportShippingDocumentController extends Controller
                 $q->whereNull('a.export_forwarder_id')
                   ->orWhereIn('a.export_forwarder_id', $shippingDocumentMasterId);
             })
+            ->orderBy('a.invoice_no')
             ->get();
 
 
@@ -394,10 +395,6 @@ class ExportShippingDocumentController extends Controller
                 $item->forwarder_address = $exportShippingDocument->address;
                 return $item;
                 });
-
-
-
-
 
             $data['value'] = $collection;
             $data['type'] = 'success';

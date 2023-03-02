@@ -19431,6 +19431,12 @@ __webpack_require__.r(__webpack_exports__);
       this.modalType = "Add";
       this.modalTitle = "Add Bank Document Submission";
       this.dialog = true;
+      var headings = [1, 2, 3, 4];
+      Object.values(this.doc_headings).forEach(function (item) {
+        if (headings.includes(parseInt(item.id))) {
+          item.checked = true;
+        }
+      });
     },
     edit: function edit(data, k) {
       var _this5 = this;
@@ -22595,12 +22601,15 @@ __webpack_require__.r(__webpack_exports__);
           } else {
             _this7.fields.id = data.id;
             _this7.fields.export_forwarder_id = parseInt(data.export_forwarder_id);
+            console.log(_this7.totalData);
             Object.values(_this7.totalData).forEach(function (item) {
-              if (item.export_forwarder_id != null) {
+              if (item.export_forwarder_id) {
+                console.log('ok');
                 item.checked = "1";
 
                 _this7.select_invoice_data.push(item.id);
               } else {
+                console.log('else');
                 item.checked = "0";
               }
             }); // Object.values(this.documentsHeadingList).forEach((item) => {
@@ -122404,7 +122413,11 @@ var render = function render() {
       "vertical-align": "top",
       "text-decoration": "underline"
     }
-  }, [_c("b", [_vm._v("Submission of documents against EXP Form no. " + _vm._s(_vm.item.exp_no) + " for US$ " + _vm._s(_vm.item.total_value))])])])])]), _vm._v(" "), _c("p", [_vm._v("\n                                                We got certified of EXP form no. "), _c("b", [_vm._v(_vm._s(_vm.item.exp_no))]), _vm._v(". Payment "), _c("b", [_vm._v("will be received")]), _vm._v(" by T.T. for "), _c("b", [_vm._v("US$ " + _vm._s(_vm.item.total_value))]), _vm._v(", Now we are submitting herewith the following shipping docs against T.T. payment, kindly update your record accordingly.\n\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  }, [_c("b", [_vm._v("Submission of documents against EXP Form no. " + _vm._s(_vm.item.exp_no) + " for US$ " + _vm._s(_vm.item.total_value))])])])])]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "margin-bottom": "10px"
+    }
+  }, [_vm._v("\n                                                We got certified of EXP form no. "), _c("b", [_vm._v(_vm._s(_vm.item.exp_no))]), _vm._v(". Payment "), _c("b", [_vm._v("will be received")]), _vm._v(" by T.T. for "), _c("b", [_vm._v("US$ " + _vm._s(_vm.item.total_value))]), _vm._v(", Now we are submitting herewith the following shipping docs against T.T. payment, kindly update your record accordingly.\n\n                                            ")]), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject"
   }, [_c("tbody", _vm._l(JSON.parse(_vm.item.documents_headings), function (heading, i) {
     return _c("tr", {
@@ -122425,7 +122438,11 @@ var render = function render() {
         width: "25%"
       }
     }, [_vm._v(_vm._s(heading.copies))])]);
-  }), 0)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("As per requirement of the buyer we are required to endorse the subject B/L in favor of "), _c("br"), _vm._v(" "), _c("b", {
+  }), 0)]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "margin-top": "10px"
+    }
+  }, [_vm._v("As per requirement of the buyer we are required to endorse the subject B/L in favor of "), _c("br"), _vm._v(" "), _c("b", {
     staticStyle: {
       "text-decoration": "underline"
     },
@@ -197112,68 +197129,107 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-md-6"
+    "class": _vm.fields.child_code.length > 0 ? "col-md-8 offset-md-2" : "col-md-6"
   }, [_c("table", {
     staticClass: "table table-bordered table-sm",
     attrs: {
       width: "100%"
     }
   }, [_c("tbody", [_vm._l(_vm.resultData.transactions, function (treansaction, i) {
-    return [_c("tr", {
-      key: i + "_1"
-    }, [_c("td", {
+    return [_c("tr", [_c("td", {
+      staticClass: "bg-primary",
       attrs: {
-        rowspan: "4"
+        colspan: "3"
       }
-    }, [_c("b", [_vm._v(_vm._s(treansaction.child_name))])]), _vm._v(" "), _c("td", [_vm._v("Opening Balance")]), _vm._v(" "), _c("td", {
-      staticStyle: {
-        "text-align": "right"
-      }
-    }, [_vm._v(_vm._s(treansaction.opening_balance))])]), _vm._v(" "), _c("tr", {
-      key: i + "_2"
-    }, [_c("td", [_vm._v("Received")]), _c("td", {
-      staticStyle: {
-        "text-align": "right"
-      }
-    }, [_vm._v(_vm._s(treansaction.total_received))])]), _vm._v(" "), _c("tr", {
-      key: i + "_3"
-    }, [_c("td", [_vm._v("Paid")]), _c("td", {
-      staticStyle: {
-        "text-align": "right"
-      }
-    }, [_vm._v(_vm._s(treansaction.total_paid))])]), _vm._v(" "), _c("tr", {
-      key: i + "_4"
+    }, [_c("b", [_vm._v(_vm._s(treansaction.child_name))])])]), _vm._v(" "), _c("tr", {
+      key: i + "_1"
     }, [_vm._m(3, true), _c("td", {
       staticStyle: {
         "text-align": "right"
       }
-    }, [_c("b", [_vm._v(_vm._s(treansaction.closing_balance))])])])];
+    }, [_c("b", [_vm._v(_vm._s(treansaction.opening_balance))])])]), _vm._v(" "), _c("tr", {
+      key: i + "_2"
+    }, [_c("td", [_vm._v("+ Total Cash Receipts")]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right"
+      }
+    }, [_vm._v(_vm._s(treansaction.total_received))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right"
+      }
+    }, [_vm._v("Number: " + _vm._s(treansaction.total_received_count))])]), _vm._v(" "), _c("tr", {
+      key: i + "_3"
+    }, [_c("td", {
+      staticStyle: {
+        "border-bottom": "2px solid black"
+      }
+    }, [_vm._v("- Total Cash Payments")]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right",
+        "border-bottom": "2px solid black"
+      }
+    }, [_vm._v(_vm._s(treansaction.total_paid))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right"
+      }
+    }, [_vm._v("Number: " + _vm._s(treansaction.total_paid_count))])]), _vm._v(" "), _c("tr", {
+      key: i + "_4"
+    }, [_vm._m(4, true), _c("td", {
+      staticStyle: {
+        "text-align": "right"
+      }
+    }, [_c("b", [_vm._v(_vm._s(treansaction.closing_balance))])])]), _vm._v(" "), _c("tr", {
+      key: i + "_5"
+    }, [_c("td", {
+      staticStyle: {
+        height: "25px",
+        "border-left": "1px solid white",
+        "border-right": "1px solid white"
+      },
+      style: _vm.resultData.transactions.length - 1 === i ? "border-bottom:1px solid white;" : "",
+      attrs: {
+        colspan: "3"
+      }
+    })])];
   })], 2)])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-6"
+    "class": _vm.fields.child_code.length > 0 ? "d-none" : "col-md-6"
   }, [_c("table", {
     staticClass: "table table-bordered table-sm",
     attrs: {
       width: "100%"
     }
-  }, [_c("tbody", [_vm._m(4), _vm._v(" "), _c("tr", [_c("td", [_vm._v("Opening Balance")]), _c("td", {
+  }, [_c("tbody", [_vm._m(5), _vm._v(" "), _c("tr", [_vm._m(6), _c("td", {
     staticStyle: {
       "text-align": "right"
     }
-  }, [_vm._v(_vm._s(_vm.resultData.opening_balance))])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("Received")]), _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.resultData.opening_balance))])])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("+ Total Cash Receipts")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "right"
     }
-  }, [_vm._v(_vm._s(_vm.resultData.total_received))])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("Paid")]), _c("td", {
+  }, [_vm._v(_vm._s(_vm.resultData.total_received))]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "right"
     }
-  }, [_vm._v(_vm._s(_vm.resultData.total_paid))])]), _vm._v(" "), _c("tr", [_vm._m(5), _c("td", {
+  }, [_vm._v("Number: " + _vm._s(_vm.resultData.total_received_count))])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "border-bottom": "2px solid black"
+    }
+  }, [_vm._v("- Total Cash Payments")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right",
+      "border-bottom": "2px solid black"
+    }
+  }, [_vm._v(_vm._s(_vm.resultData.total_paid))]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right"
+    }
+  }, [_vm._v("Number: " + _vm._s(_vm.resultData.total_paid_count))])]), _vm._v(" "), _c("tr", [_vm._m(7), _c("td", {
     staticStyle: {
       "text-align": "right"
     }
   }, [_c("b", [_vm._v(_vm._s(_vm.resultData.closing_balance))])])])])])])])])])])])])])]) : _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(6)]) : _c("div", {
+  }, [_vm._m(8)]) : _c("div", {
     staticClass: "row"
   }, [_vm.availableColumnSection ? _c("div", {
     staticClass: "pr-0",
@@ -197187,7 +197243,7 @@ var render = function render() {
     staticClass: "panel-body"
   }, [_c("div", {
     staticClass: "form-group mb-2 report-section-fixed"
-  }, [_vm._m(7), _vm._v(" "), _c("hr", {
+  }, [_vm._m(9), _vm._v(" "), _c("hr", {
     staticClass: "mt-2"
   }), _vm._v(" "), _vm._l(_vm.availcolumn, function (column) {
     return _c("div", {
@@ -197277,7 +197333,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-bars"
-  })]), _vm._v(" "), _vm._m(8), _vm._v(" "), _c("a", {
+  })]), _vm._v(" "), _vm._m(10), _vm._v(" "), _c("a", {
     staticClass: "btn btn-sm btn-info hidden-print",
     attrs: {
       href: _vm.urldata,
@@ -197517,15 +197573,18 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("td", [_c("b", [_vm._v("Closing Balance")])]);
+  return _c("td", [_c("b", [_vm._v("Opening Balance")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", [_c("b", [_vm._v("= Closing Balance")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
 
   return _c("tr", [_c("td", {
-    staticStyle: {
-      "text-align": "center"
-    },
+    staticClass: "bg-primary",
     attrs: {
       colspan: "3"
     }
@@ -197534,7 +197593,12 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("td", [_c("b", [_vm._v("Closing Balance")])]);
+  return _c("td", [_c("b", [_vm._v("Opening Balance")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", [_c("b", [_vm._v("= Closing Balance")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

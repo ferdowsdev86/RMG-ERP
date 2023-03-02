@@ -326,7 +326,13 @@
                                                           <td class="text-center" width="10%">{{$data->order_qty??0}}</td>
                                                           <td class="text-center" width="10%">{{$order_value=$data->contract_fob*$data->order_qty}}</td>
                                                           <td class="text-center" width="10%">{{$data->order_type_text}}</td>
-                                                          <td class="text-center" width="10%">{{$data->po_status}}</td>
+                                                          <td class="text-center" width="10%"> 
+                                                            @if ($data->po_info == '[]')
+                                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Not Entry"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>
+                                                            @else
+                                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Ok"><i class="las la-check-circle text-green f-25"></i></a>
+                                                            @endif
+                                                          </td>
                                                         </tr>
 
                                                         <?php

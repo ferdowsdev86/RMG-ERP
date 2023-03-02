@@ -2027,7 +2027,6 @@ class ExportEntryController extends Controller
             });
         }
 
-
         $data = new stdClass;
         $data->invoice_no = date('ymHs') . rand(11, 99);
         $data->invoice_date = date('Y-m-d');

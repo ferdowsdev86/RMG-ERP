@@ -1,5 +1,5 @@
 @extends('commercial.layout')
-@section('title', 'Shipping Document List')
+@section('title', 'Shipping Document Forward')
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
@@ -13,7 +13,7 @@
                 <li>
                     <a href="#"> Export </a>
                 </li>
-                <li class="active">Shipping Document List</li>
+                <li class="active">Shipping Document Forward</li>
             </ul><!-- /.breadcrumb -->
         </div>
 

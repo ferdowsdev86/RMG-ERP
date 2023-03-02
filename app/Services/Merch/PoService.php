@@ -984,6 +984,7 @@ class PoService
         $multiPo = [];
         $summeryValue = [];
         $totalPoQty = 0;
+        $buyer_contract = '';
         foreach ($pages as $key => $sheets) {
             $colorWise = [];
             $multiSheets = array_filter($sheets);
@@ -996,6 +997,7 @@ class PoService
             $exFactory = '';
             $styleValue = '';
             $ship_mode = '';
+            $inco_term = '';
             $rfid_requirement = '';
             foreach ($multiSheets as $key => $row) {
                 if ($row[0] == 'Order #') {
@@ -1026,7 +1028,13 @@ class PoService
                         }else{
                             $ship_mode = 'Air';
                         }
+                        $inco_term = 'FOB';
                     }
+                }
+
+                // buyer contract
+                if (in_array('Contract #', $row) && $buyer_contract == '') {
+                    $buyer_contract = $row[20]??'';
                 }
 
                 if ($itemFlag == 1) {
@@ -1129,6 +1137,8 @@ class PoService
                                 'vendor_code' => '764761',
                                 'season_code' => $request->season_code??'',
                                 'ship_mode' => $ship_mode,
+                                'inco_term' => $inco_term,
+                                'buyer_contract' => $buyer_contract,
                                 'rfid_requirement' => $rfid_requirement
                             ];
                             $sizeQty = [];

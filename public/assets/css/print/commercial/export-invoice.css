@@ -30,6 +30,9 @@
     .pt-6{
         font-size: 7pt !important;
     }
+    .custom-address p,.custom-address b{
+        margin: 0 !important;
+    }
 }
 
 @page{

@@ -147,7 +147,7 @@ $segment5 = request()->segment(5);
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'export_shipping_document') active @endif">
                     <a href="{{ url('commercial/export/export_shipping_document') }}">
                         <i class="las la-folder-plus"></i>
-                       Shipping Document
+                       Shipping Doc. Forward
                     </a>
                 </li>
                 @endif

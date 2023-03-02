@@ -10,7 +10,7 @@
                 <li class="top-nav-btn">
                     <a href="javascript:void(0)" class="btn btn-sm btn-primary" title="Add New Daily Line Target Setup"
                        @click="addNew(true)">
-                        <i class="fa fa-plus"></i> Add New Sewing Daily Line Target
+                        <i class="fa fa-plus"></i> Add New Daily Line Target
                     </a>
                 </li>
             </ul>
@@ -237,8 +237,8 @@
                  aria-modal="true" role="dialog">
                 <form
                     @submit.prevent="isEditMode ? updateDailyLineTarget() :(isTarget ? saveDailyLineTarget() : storeStyleInfo())">
-                    <div role="document" class="modal-dialog modal-dialog-right-full">
-                        <div class="modal-content" style="padding-right: 160px">
+                    <div role="document" class="modal-dialog modal-dialog-right-full" :style="!isEditMode ? 'min-width : 90%' : ''">
+                        <div class="modal-content"  style="padding-right: 160px;">
                             <div class="modal-header">
                                 <a class="view prev_btn-job" @click="" data-toggle="tooltip" data-dismiss="modal"
                                    data-placement="top" title="" data-original-title="Back to BTB List">
@@ -268,7 +268,7 @@
                                 <div v-else id="content-result" class="modal-content-result row px-2">
                                     <div class="col-md-12 p-4">
                                         <AddDailyTargetSetup ref="AddDailyTargetSetupComponent" v-if="isTarget"/>
-                                        <AddDailyProduction v-else/>
+                                        <AddDailyProduction :fields="fields" v-else/>
                                     </div>
                                 </div>
                             </div>
@@ -337,6 +337,7 @@ export default {
                         washing_status: "",
                     }
                 ],
+                item:{},
                 totalQty: 0,
             },
             search: "",
@@ -456,7 +457,6 @@ export default {
     },
     created() {
         this.hr_units = this.data.hr_units
-        this.mr_styles = this.data.mr_styles
         this.operation_types = this.data.operation_types
         this.tableData = this.data.daily_line_targets;
     },
@@ -561,8 +561,8 @@ export default {
                 style_info_details: [],
                 totalQty: 0,
             }
-            this.$refs.AddDailyTargetSetupComponent.getFloors();
-            this.$refs.AddDailyTargetSetupComponent.getFloorLines();
+            this.getFloors();
+            this.getFloorLines();
             this.itemLoading = false
         },
         async updateDailyLineTarget() {
@@ -696,49 +696,95 @@ export default {
                 })
         },
         setTargetSetup(item, status) {
-            this.isEditMode = false;
-            this.itemLoading = true;
-            this.isTarget = false;
-            $("#addNewItemModal").modal('show');
-            axios.get(`/production-tracking/daily-line-target-setup/${item.id}?status=${status}`)
-                .then(async (response) => {
-                    let dailyLineTarget = response.data.dailyLineTarget
-                    this.fields.pt_daily_line_target_id = parseInt(item.id)
-                    this.fields.unit_id = parseInt(dailyLineTarget.hr_unit_id)
-                    this.fields.target_qty = dailyLineTarget.target_qty
-                    this.fields.floor_id = parseInt(dailyLineTarget.hr_floor_id)
-                    this.fields.line_id = parseInt(dailyLineTarget.hr_line_id)
-                    this.fields.hour = dailyLineTarget.hour
-                    this.fields.production_date = dailyLineTarget.production_date
-                    if (response.data.target_details.length) {
-                        this.fields.style_info_details = response.data.target_details
-                    } else {
-                        this.fields.style_info_details = [
-                            {
-                                stl_id: "",
-                                mr_operation_type_id: "",
-                                status: status,
-                                order_id: "",
-                                po_id: "",
-                                clr_id: "",
-                                clr_qty: 0,
-                                remainQty: 0,
-                                totalProdQty: 0,
-                                prod_qty_duplicate: 0,
-                                orders: [],
-                                purchase_orders: [],
-                                colors: [],
-                                washing_status: "",
-                                prod_qty: 0,
-                            }
-                        ]
-                    }
-                    this.itemLoading = false;
-                })
-
+            // console.log(item, status)
+            let flag = 0;
+            let oprId = '';
+            if(typeof item.line.hr_line_name === 'undefined'){
+                flag = 1;
+                $.notify('Please select line at first!', 'error');
+            }
+            let lineName = item.line.hr_line_name.toLowerCase();
+            if(lineName.includes('cut')){
+                oprId = '1';
+                if(status === 'In'){
+                    flag = 1;
+                    $.notify(`You don't need to store Cutting In.`, 'error');
+                } 
+            }else if(lineName.includes('sew')){
+                oprId = '2';
+            }
+            if(flag === 0){
+                this.isEditMode = false;
+                this.itemLoading = true;
+                this.isTarget = false;
+                $("#addNewItemModal").modal('show');
+                axios.get(`/production-tracking/daily-line-target-setup/${item.id}?status=${status}`)
+                    .then(async (response) => {
+                        // console.log(response.data)
+                        let dailyLineTarget = response.data.dailyLineTarget
+                        this.fields.item = item;
+                        this.fields.pt_daily_line_target_id = parseInt(item.id)
+                        this.fields.unit_id = parseInt(dailyLineTarget.hr_unit_id)
+                        this.fields.target_qty = dailyLineTarget.target_qty
+                        this.fields.floor_id = parseInt(dailyLineTarget.hr_floor_id)
+                        this.fields.line_id = parseInt(dailyLineTarget.hr_line_id)
+                        this.fields.hour = dailyLineTarget.hour
+                        this.fields.production_date = dailyLineTarget.production_date
+                        if (response.data.target_details.length) {
+                            this.fields.style_info_details = response.data.target_details
+                        } else {
+                            this.fields.style_info_details = [
+                                {
+                                    stl_id: "",
+                                    mr_operation_type_id: oprId,
+                                    status: status,
+                                    order_id: "",
+                                    po_id: "",
+                                    clr_id: "",
+                                    clr_qty: 0,
+                                    remainQty: 0,
+                                    totalProdQty: 0,
+                                    prod_qty_duplicate: 0,
+                                    orders: [],
+                                    purchase_orders: [],
+                                    colors: [],
+                                    washing_status: "",
+                                    prod_qty: 0,
+                                }
+                            ]
+                        }
+                        this.itemLoading = false;
+                    })
+            }
         },
         showHideColumn(text) {
             return this.headers.find(header => header.text == text).checked
+        },
+        getFloors() {
+            this.fields.unit_id ?  this.errors.unit_id = [] : null;
+            let unit_id =  this.fields.unit_id;
+            this.floors = [];
+            if (unit_id !== null) {
+                axios.get('/production-tracking/floors?unit_id=' + unit_id)
+                    .then(response => {
+                        this.floors = response.data
+                    })
+                    .catch(err => {
+                        console.error(err)
+                    })
+            }
+        },
+        getFloorLines() {
+            this.fields.floor_id ?  this.errors.floor_id = [] : null
+            let floor_id = this.fields.floor_id;
+            this.lines = [];
+            axios.get('/production-tracking/floor-lines?floor_id=' + floor_id)
+                .then(response => {
+                    this.lines = response.data
+                })
+                .catch(err => {
+                    console.error(err)
+                })
         },
     }
 }

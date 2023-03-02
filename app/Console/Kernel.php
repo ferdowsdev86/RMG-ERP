@@ -6,6 +6,8 @@ use App\Console\Commands\AttDeviceToDataSyn;
 use App\Console\Commands\DailyStockReport;
 use App\Console\Commands\OrderChangeLog;
 use App\Jobs\ProcessDailyActivity;
+use App\Jobs\ProcessOraSynPo;
+use App\Jobs\ProcessOraSynStlOrd;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -52,9 +54,13 @@ class Kernel extends ConsoleKernel
 
         // // dispatch daily activity job
         $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('3:00');
+
+        // // dispatch daily oracle data syn job
+        $schedule->job((new ProcessOraSynStlOrd())->onQueue('default'))->twiceDaily(7, 13);
+        $schedule->job((new ProcessOraSynPo())->onQueue('default'))->twiceDaily(7, 13, 12);
         // device syn
         $schedule->command('attendance:device_syn')
-                 ->everyTwoMinutes();
+                 ->everyMinute();
 
 
         // $schedule->command('oracle:import-production-infos')

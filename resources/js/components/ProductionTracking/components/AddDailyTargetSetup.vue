@@ -24,7 +24,7 @@
         <div class="col-sm-12 col-md-6 px-1">
             <div class="form-group m-0 has-float-label select-search-group">
                 <v-select required v-model="$parent.fields.unit_id" :options="$parent.hr_units"
-                          label="hr_unit_short_name" @input="getFloors"
+                          label="hr_unit_short_name" @input="$parent.getFloors"
                           :reduce="unit=>unit.hr_unit_id" id="unit_id"
                           placeholder="Type to search unit ...">
                     <template slot="no-options">
@@ -41,7 +41,7 @@
         <div class="col-sm-12 col-md-6 px-1">
             <div class="form-group m-0 has-float-label select-search-group">
                 <v-select required v-model="$parent.fields.floor_id" :options="$parent.floors"
-                          label="hr_floor_name" @input="getFloorLines"
+                          label="hr_floor_name" @input="$parent.getFloorLines"
                           :reduce="floor=>floor.hr_floor_id" id="unit_floor"
                           placeholder="Type to search unit floor ...">
                     <template slot="no-options">
@@ -115,34 +115,7 @@
 <script>
 export default {
     name: "AddDailyTargetSetup",
-    methods : {
-         getFloors() {
-            this.$parent.fields.unit_id ?  this.$parent.errors.unit_id = [] : null;
-            let unit_id =  this.$parent.fields.unit_id;
-            this.$parent.floors = [];
-            if (unit_id !== null) {
-                 axios.get('/production-tracking/floors?unit_id=' + unit_id)
-                    .then(response => {
-                        this.$parent.floors = response.data
-                    })
-                    .catch(err => {
-                        console.error(err)
-                    })
-            }
-        },
-         getFloorLines() {
-            this.$parent.fields.floor_id ?  this.$parent.errors.floor_id = [] : null
-            let floor_id = this.$parent.fields.floor_id;
-            this.$parent.lines = [];
-             axios.get('/production-tracking/floor-lines?floor_id=' + floor_id)
-                .then(response => {
-                    this.$parent.lines = response.data
-                })
-                .catch(err => {
-                    console.error(err)
-                })
-        },
-    }
+
 }
 </script>
 

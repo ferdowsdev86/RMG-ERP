@@ -52,104 +52,6 @@ class ProformaInvoiceController extends Controller
         }
     }
 
-    // public function getPIListData()
-    // {
-    // 	//dd('00');exit;
-    // 	if(auth()->user()->hasRole('merchandiser')){
-    // 		$lead_asid = DB::table('hr_as_basic_info as b')
-    // 			 ->where('associate_id',auth()->user()->associate_id)
-    // 			 ->pluck('as_id');
-    // 	 $team_members = DB::table('hr_as_basic_info as b')
-    // 			->where('associate_id',auth()->user()->associate_id)
-    // 			->leftJoin('mr_excecutive_team','b.as_id','mr_excecutive_team.team_lead_id')
-    // 			->leftJoin('mr_excecutive_team_members','mr_excecutive_team.id','mr_excecutive_team_members.mr_excecutive_team_id')
-    // 			->pluck('member_id');
-    // 	 $team = array_merge($team_members->toArray(),$lead_asid->toArray());
-    //  }elseif (auth()->user()->hasRole('merchandising_executive')) {
-    // 	 $executive_associateId[] = auth()->user()->associate_id;
-
-    // 	 $teamid = DB::table('hr_as_basic_info as b')
-    // 			->where('associate_id',auth()->user()->associate_id)
-    // 			->leftJoin('mr_excecutive_team_members','b.as_id','mr_excecutive_team_members.member_id')
-    // 			->pluck('mr_excecutive_team_id');
-    // 	$team_lead = DB::table('mr_excecutive_team')
-    // 				 ->whereIn('id',$teamid)
-    // 				 ->leftJoin('hr_as_basic_info as b','mr_excecutive_team.team_lead_id','b.as_id')
-    // 				 ->pluck('associate_id');
-    // 	$team_members_associateId = DB::table('mr_excecutive_team_members')
-    // 																		->whereIn('mr_excecutive_team_id',$teamid)
-    // 																		->leftJoin('hr_as_basic_info as b','mr_excecutive_team_members.member_id','b.as_id')
-    // 																	 ->pluck('associate_id');
-    // 																	 //dd($team_members_associateId);exit;
-    // $team = array_merge($team_members_associateId->toArray(),$team_lead->toArray());
-    // 	}else{
-    // 	 $team =[];
-    // 	}
-    // 	if(!empty($team)){
-    // 		$data = CmPiMaster::where('total_pi_qty','>',0)
-    // 		                  ->leftJoin('cm_pi_bom','cm_pi_master.id','cm_pi_bom.cm_pi_master_id')
-    // 											->leftJoin('mr_order_entry','cm_pi_bom.mr_order_entry_order_id','mr_order_entry.order_id')
-    // 											->whereIn('mr_order_entry.created_by', $team)
-    // 		                  ->orderBy('cm_pi_master.id','DESC')
-    // 											->groupBy('cm_pi_master.id')
-    // 											->get();
-    // 	}else{
-    // 		$data = CmPiMaster::where('total_pi_qty','>',0)
-    // 		                  ->leftJoin('cm_pi_bom','cm_pi_master.id','cm_pi_bom.cm_pi_master_id')
-    // 											->leftJoin('mr_order_entry','cm_pi_bom.mr_order_entry_order_id','mr_order_entry.order_id')
-    // 		                  ->orderBy('cm_pi_master.id','DESC')
-    // 											->groupBy('cm_pi_master.id')
-    // 											->get();
-    // 	}
-
-    // 	return DataTables::of($data)->addIndexColumn()
-    // 			->addColumn('supplier', function($data){
-    // 				return Supplier::where('sup_id',$data->mr_supplier_sup_id)->first()->sup_name??'';
-    // 			})
-    // 			->addColumn('booking', function($data){
-    // 				$poDetails = PoBookingPi::where('mr_po_booking_pi.cm_pi_master_id',$data->cm_pi_master_id)
-    // 				->leftJoin('mr_po_booking As pb','pb.id','mr_po_booking_pi.mr_po_booking_id')
-    // 				->pluck('booking_ref_no');
-    // 				$poText = '';
-    // 				foreach($poDetails as $po) {
-    // 					$poText .= '<span class="label label-info arrowed-right arrowed-in">'.$po.'</span> <br>';
-    // 				}
-    // 				return $poText;
-    // 			})
-    // 			->addColumn('action', function($data){
-    // 				$action_buttons=" <center><div class=\"btn-group \">
-
-    // 									<a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
-    // 									<i class=\"las la-cog icon-action action-icon-group\"></i>
-    // 									</a>
-
-    // 								<div class=\"dropdown-menu \">
-
-    // 									<a href=".url('merch/proforma_invoice/edit/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
-    // 									<center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
-
-    // 									</a>
-
-    // 									<a href=".url('merch/proforma_invoice/view/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
-    // 									<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
-
-    // 									</a>
-
-    // 									<a href=".url('merch/proforma_invoice/delete/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
-    // 									<center><i class=\"ace-icon fa fa-trash icon-color-costing\"></i></center>
-
-    // 									</a>
-
-    // 								</div>
-
-    // 							</div></center>";
-    // 				return $action_buttons;
-
-    // 			})
-    // 			->rawColumns(['action','supplier','booking'])
-    // 			->toJson();
-    // }
-
     public function getPIListData()
     {
         $edit_pi = auth()->user()->can("Edit PI");
@@ -160,7 +62,8 @@ class ProformaInvoiceController extends Controller
         $view_booking = auth()->user()->can("View Booking");
         $order_list = auth()->user()->can("Order List");
         $delete_pi = auth()->user()->can("Delete PI");
-
+        $userId = auth()->user()->id;
+        $superAdmin = auth()->user()->hasRole("Super Admin");
         $data = DB::table("cm_pi_master as a")
             ->leftJoin(
                 "mbmcomm.setup_shipping_mode as sm",
@@ -178,6 +81,7 @@ class ProformaInvoiceController extends Controller
                 "sm.shipping_mode_name as ship_mode",
                 "a.pi_date",
                 "a.status",
+                'a.created_by',
                 DB::raw("(SELECT b.mr_booking_id FROM cm_pi_details AS pid LEFT JOIN mr_booking AS b ON pid.booking_id=b.id
                      WHERE pid.pi_id = a.id ORDER BY pid.id ASC LIMIT 1) AS booking_no"),
                 DB::raw("(SELECT mbmcomm.btb_child_pi.id FROM mbmcomm.btb_child_pi
@@ -367,7 +271,7 @@ class ProformaInvoiceController extends Controller
                 $view_sales_contract,
                 $view_booking,
                 $order_list,
-                $delete_pi
+                $delete_pi,$userId, $superAdmin
             ) {
                 $return = '';
                 $order_id = $order_ids[$data->id] ?? [];
@@ -424,28 +328,12 @@ class ProformaInvoiceController extends Controller
                         $data->id .
                         ')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  Order List</a>';
                 }
-                $piDClass = "disabled-color";
-                $piDDisble = "disabled";
-                if ($delete_pi && $data->status != 1
-                ) {
-                    $piDClass = "";
-                    $piDDisble = "";
-                    $return .=
-                        '<a class="dropdown-item btn btn-md popover-text ' .
-                        $piDClass .
-                        '"' .
-                        $piDDisble .
-                        ' data-toggle="tooltip" id="delete_pi_' .
-                        $data->id .
-                        '" title="Delete PI" data-pi="' .
-                        $data->pi_no .
-                        '" onClick="rollBackPI(' .
-                        $data->id .
-                        ')" style="border-top:1px solid #ccc"><i class="fa fa-trash-o icon-action"></i> PI Delete</a>';
+                if (($delete_pi || $superAdmin || ($userId == $data->created_by)) && $data->status != 1) {
+                    $return .= '<a class="dropdown-item btn btn-md popover-text" data-toggle="tooltip" id="delete_pi_' . $data->id .'" title="Delete PI" data-pi="' .$data->pi_no .'" onClick="rollBackPI(' .$data->id .')" style="border-top:1px solid #ccc"><i class="fa fa-trash-o icon-action"></i> PI Delete</a>';
+                }else{
+                    $return .= '<a class="dropdown-item btn btn-md popover-text disabled-color" data-toggle="tooltip" id="delete_pi_' . $data->id .'" title="Delete PI" data-pi="' .$data->pi_no .'" disabled style="border-top:1px solid #ccc"><i class="fa fa-trash-o icon-action"></i> PI Delete</a>';
                 }
-                // $return .= '<a onClick="showPOList('.$data->id.')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  PO List</a>';
-
-
+                
                 return $return;
             })
             ->rawColumns(['pi_no', 'booking_no', 'action', 'supplier', 'btb_status', 'consignment_status', 'status', 'hidden_action'])

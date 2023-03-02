@@ -1068,7 +1068,7 @@ class StyleService
             ->table('SEW_OPERATION')
             ->get()
             ->keyBy('auto_code');
-
+            $created = [];
             foreach ($getStl as $key => $style) {
                 $newStyle[] = $style;
                 $style->PRODUCT_ID = str_pad(($style->PRODUCT_ID), 3, "80", STR_PAD_LEFT);
@@ -1089,7 +1089,7 @@ class StyleService
                     }
                 }
             }
-            // dd($newStyle);
+            // dd($created);
             return "success";
         } catch (\Exception $e) {
             DB::table('error_ora_syn')->insert(['msg'=> 'Oracle Style auto Create '.$e->getMessage()]);

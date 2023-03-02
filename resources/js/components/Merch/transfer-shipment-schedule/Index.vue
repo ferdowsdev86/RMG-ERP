@@ -411,6 +411,7 @@
                                         <th class="capitalize cursor-pointer text-center">Mill&nbsp;Name</th>
                                         <th class="capitalize cursor-pointer text-center">Article</th>
                                         <th class="capitalize cursor-pointer text-center">Mill&nbsp;Country</th>
+                                        <th class="capitalize cursor-pointer text-center">buyer contract</th>
                                         <th class="capitalize cursor-pointer text-center">Season&nbsp;Code</th>
                                         <th class="capitalize cursor-pointer text-center">RFID&nbsp;Requirement</th>
                                         <th class="capitalize cursor-pointer text-center">Sales&nbsp;Contract</th>
@@ -435,6 +436,7 @@
                                             </td>
                                             <td class="text-center">{{ item.unit }}</td>
                                             <td class="text-center">{{ item.order_no }}</td>
+                                            
                                             <td class="text-center">{{ item.buyer }}</td>
                                             <td class="text-center">{{ item.brand }}</td>
                                             <td class="text-center">{{ item.style }}</td>
@@ -463,6 +465,7 @@
                                             <td class="text-center">{{item.sup_name }}</td>
                                             <td class="text-center">{{item.article}}</td>
                                             <td class="text-center">{{item.cnt_name}}</td>
+                                            <td class="text-center">{{ item.buyer_contract }}</td>
                                             <td class="text-center">{{item.season_code }}</td>
                                             <td class="text-center">{{ item.rfid_requirement }}</td>
                                             <td class="text-center">{{item.lc_contract_no}}</td>
@@ -479,7 +482,7 @@
                                 </tbody>
                                 <tfoot v-if="tableData.length">
                                     <tr class="tsticky-bottom">
-                                        <td colspan="8"><h5 class="text-right">Total PO Qty</h5></td>
+                                        <td colspan="9"><h5 class="text-right">Total PO Qty</h5></td>
                                         <td><h5 class="text-right">{{ total_qty }}</h5></td>
                                         <td colspan="26"></td>
                                     </tr>

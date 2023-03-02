@@ -172,15 +172,15 @@
                 @if (!$sales_order->isEmpty())
                     @foreach ($sales_order as $item)
                     <tr>
-                        <td style="border:1px solid black;">{{ $item['order_code']}}</td>
+                        <td style="border:1px solid black;">{{ $item['po_no']}}</td>
                         <td style="border:1px solid black;">{{ $item['stl_no']}}</td>
-                        <td style="border:1px solid black;">{{ $item['stl_description'] }}</td>
-                        <td style="border:1px solid black; text-align:right;">{{ $item['order_qty'] }}</td>
+                        <td style="border:1px solid black;">{{ $item['stl_garment_description'] }}</td>
+                        <td style="border:1px solid black; text-align:right;">{{ $item['total_po_qty'] }}</td>
                         <td style="border:1px solid black;text-align:center;">${{ $item['contract_fob'] }}</td>
                         <td style="border:1px solid black;text-align:center">${{number_format($item['contract_value'],2,'.',',') }}</td>
-                        <td style="border:1px solid black;text-align:center">{{$item['country_address']?explode(", ", $item['country_address'])[0]:''}}</td>
-                        <td style="border:1px solid black;text-align:center">{{$item['country_address']?explode(", ", $item['country_address'])[1]:''}}</td>
-                        <td style="border:1px solid black;">{{date('F j, Y',strtotime($item['order_delivery_date']))}}</td>
+                        <td style="border:1px solid black;text-align:center">{{isset($item['country_address'])?explode(", ", $item['country_address'])[0]:''}}</td>
+                        <td style="border:1px solid black;text-align:center">{{isset($item['country_address'])?explode(", ", $item['country_address'])[1]:''}}</td>
+                        <td style="border:1px solid black;">{{date('F j, Y',strtotime($item['order_exfactory_date']))}}</td>
                     </tr>
                     @endforeach
                 @else

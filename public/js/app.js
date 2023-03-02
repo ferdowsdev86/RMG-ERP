@@ -77380,6 +77380,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           colors: [],
           washing_status: ""
         }],
+        item: {},
         totalQty: 0
       },
       search: "",
@@ -77810,62 +77811,88 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     setTargetSetup: function setTargetSetup(item, status) {
       var _this7 = this;
 
-      this.isEditMode = false;
-      this.itemLoading = true;
-      this.isTarget = false;
-      $("#addNewItemModal").modal('show');
-      axios.get("/production-tracking/daily-line-target-setup/".concat(item.id, "?status=").concat(status)).then( /*#__PURE__*/function () {
-        var _ref = _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6(response) {
-          var dailyLineTarget;
-          return _regeneratorRuntime().wrap(function _callee6$(_context6) {
-            while (1) {
-              switch (_context6.prev = _context6.next) {
-                case 0:
-                  dailyLineTarget = response.data.dailyLineTarget;
-                  _this7.fields.pt_daily_line_target_id = parseInt(item.id);
-                  _this7.fields.unit_id = parseInt(dailyLineTarget.hr_unit_id);
-                  _this7.fields.target_qty = dailyLineTarget.target_qty;
-                  _this7.fields.floor_id = parseInt(dailyLineTarget.hr_floor_id);
-                  _this7.fields.line_id = parseInt(dailyLineTarget.hr_line_id);
-                  _this7.fields.hour = dailyLineTarget.hour;
-                  _this7.fields.production_date = dailyLineTarget.production_date;
+      // console.log(item, status)
+      var flag = 0;
+      var oprId = '';
 
-                  if (response.data.target_details.length) {
-                    _this7.fields.style_info_details = response.data.target_details;
-                  } else {
-                    _this7.fields.style_info_details = [{
-                      stl_id: "",
-                      mr_operation_type_id: "",
-                      status: status,
-                      order_id: "",
-                      po_id: "",
-                      clr_id: "",
-                      clr_qty: 0,
-                      remainQty: 0,
-                      totalProdQty: 0,
-                      prod_qty_duplicate: 0,
-                      orders: [],
-                      purchase_orders: [],
-                      colors: [],
-                      washing_status: "",
-                      prod_qty: 0
-                    }];
-                  }
+      if (typeof item.line.hr_line_name === 'undefined') {
+        flag = 1;
+        $.notify('Please select line at first!', 'error');
+      }
 
-                  _this7.itemLoading = false;
+      var lineName = item.line.hr_line_name.toLowerCase();
 
-                case 10:
-                case "end":
-                  return _context6.stop();
+      if (lineName.includes('cut')) {
+        oprId = '1';
+
+        if (status === 'In') {
+          flag = 1;
+          $.notify("You don't need to store Cutting In.", 'error');
+        }
+      } else if (lineName.includes('sew')) {
+        oprId = '2';
+      }
+
+      if (flag === 0) {
+        this.isEditMode = false;
+        this.itemLoading = true;
+        this.isTarget = false;
+        $("#addNewItemModal").modal('show');
+        axios.get("/production-tracking/daily-line-target-setup/".concat(item.id, "?status=").concat(status)).then( /*#__PURE__*/function () {
+          var _ref = _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee6(response) {
+            var dailyLineTarget;
+            return _regeneratorRuntime().wrap(function _callee6$(_context6) {
+              while (1) {
+                switch (_context6.prev = _context6.next) {
+                  case 0:
+                    // console.log(response.data)
+                    dailyLineTarget = response.data.dailyLineTarget;
+                    _this7.fields.item = item;
+                    _this7.fields.pt_daily_line_target_id = parseInt(item.id);
+                    _this7.fields.unit_id = parseInt(dailyLineTarget.hr_unit_id);
+                    _this7.fields.target_qty = dailyLineTarget.target_qty;
+                    _this7.fields.floor_id = parseInt(dailyLineTarget.hr_floor_id);
+                    _this7.fields.line_id = parseInt(dailyLineTarget.hr_line_id);
+                    _this7.fields.hour = dailyLineTarget.hour;
+                    _this7.fields.production_date = dailyLineTarget.production_date;
+
+                    if (response.data.target_details.length) {
+                      _this7.fields.style_info_details = response.data.target_details;
+                    } else {
+                      _this7.fields.style_info_details = [{
+                        stl_id: "",
+                        mr_operation_type_id: oprId,
+                        status: status,
+                        order_id: "",
+                        po_id: "",
+                        clr_id: "",
+                        clr_qty: 0,
+                        remainQty: 0,
+                        totalProdQty: 0,
+                        prod_qty_duplicate: 0,
+                        orders: [],
+                        purchase_orders: [],
+                        colors: [],
+                        washing_status: "",
+                        prod_qty: 0
+                      }];
+                    }
+
+                    _this7.itemLoading = false;
+
+                  case 11:
+                  case "end":
+                    return _context6.stop();
+                }
               }
-            }
-          }, _callee6);
-        }));
+            }, _callee6);
+          }));
 
-        return function (_x) {
-          return _ref.apply(this, arguments);
-        };
-      }());
+          return function (_x) {
+            return _ref.apply(this, arguments);
+          };
+        }());
+      }
     },
     showHideColumn: function showHideColumn(text) {
       return this.headers.find(function (header) {
@@ -78233,8 +78260,17 @@ __webpack_require__.r(__webpack_exports__);
         from_date: "",
         to_date: ""
       },
-      mr_styles: []
+      mr_styles: [],
+      showStyleLoader: true
     };
+  },
+  props: ['fields'],
+  computed: {
+    totalQty: function totalQty() {
+      return this.$parent.fields.style_info_details.reduce(function (total, style_info_detail) {
+        return parseInt(total) + parseInt(style_info_detail.prod_qty ? style_info_detail.prod_qty : 0);
+      }, 0);
+    }
   },
   methods: {
     setWashingType: function setWashingType(style_info, index) {
@@ -78245,8 +78281,8 @@ __webpack_require__.r(__webpack_exports__);
 
       if (this.$parent.operation_types.find(function (ot) {
         return ot.opr_id == style_info.mr_operation_type_id;
-      }).opr_name == 'Cutting' && style_info.status == 'Out') {
-        $.notify("You don't need to store Cutting Out.", 'error');
+      }).opr_name == 'Cutting' && style_info.status == 'In') {
+        $.notify("You don't need to store Cutting In.", 'error');
       }
 
       this.$parent.fields.style_info_details.map(function (style_info_detail) {
@@ -78336,7 +78372,9 @@ __webpack_require__.r(__webpack_exports__);
           to_date: this.filter.to_date
         }
       }).then(function (response) {
+        console.log(response.data);
         _this3.styleWiseData = response.data;
+        _this3.showStyleLoader = false;
       })["catch"](function (err) {
         $.notify(err.response.data.message, 'error');
       });
@@ -78405,12 +78443,7 @@ __webpack_require__.r(__webpack_exports__);
       });
     }
   },
-  computed: {
-    totalQty: function totalQty() {
-      return this.$parent.fields.style_info_details.reduce(function (total, style_info_detail) {
-        return parseInt(total) + parseInt(style_info_detail.prod_qty ? style_info_detail.prod_qty : 0);
-      }, 0);
-    }
+  mounted: function mounted() {// console.log(this.fields.item);
   }
 });
 
@@ -270607,6 +270640,8 @@ var render = function render() {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Mill Country")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
+  }, [_vm._v("buyer contract")]), _vm._v(" "), _c("th", {
+    staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Season Code")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("RFID Requirement")]), _vm._v(" "), _c("th", {
@@ -270790,6 +270825,8 @@ var render = function render() {
     }, [_vm._v(_vm._s(item.article))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.cnt_name))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.buyer_contract))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.season_code))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -271029,7 +271066,7 @@ var staticRenderFns = [function () {
 
   return _c("td", {
     attrs: {
-      colspan: "8"
+      colspan: "9"
     }
   }, [_c("h5", {
     staticClass: "text-right"
@@ -280209,7 +280246,11 @@ var render = function render() {
     staticClass: "col-md-12 p-4"
   }, [_vm.isTarget ? _c("AddDailyTargetSetup", {
     ref: "AddDailyTargetSetupComponent"
-  }) : _c("AddDailyProduction")], 1)])]), _vm._v(" "), _c("div", {
+  }) : _c("AddDailyProduction", {
+    attrs: {
+      fields: _vm.fields
+    }
+  })], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_vm._m(3), _vm._v(" "), _c("button", {
     staticClass: "btn btn-primary",
@@ -281605,11 +281646,29 @@ var render = function render() {
       height: "100%",
       "overflow-y": "auto"
     }
-  }, [_c("table", {
+  }, [_vm.showStyleLoader ? _c("div", {
+    staticClass: "animationLoading"
+  }, [_vm._m(4), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "seven"
+    }
+  })]) : _c("table", {
     staticClass: "table table-striped"
-  }, [_vm._m(4), _vm._v(" "), _c("tbody", [_vm._l(_vm.styleWiseData, function (style_info, index) {
+  }, [_vm._m(5), _vm._v(" "), _c("tbody", [_vm._l(_vm.styleWiseData, function (style_info, index) {
     return _vm._l(style_info.purchase_order, function (po, poIndex) {
-      return _c("tr", [_c("td", [_vm._v("\n                                        " + _vm._s(style_info.mr_style_stl_id ? style_info.style.stl_no : "") + "\n\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(style_info.order_id ? style_info.order_code : "") + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_id ? po.po_no : "") + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.material_color ? po.material_color.clr_name : "") + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_qty))]), _vm._v(" "), _c("td", [_c("button", {
+      return _c("tr", [_c("td", [_vm._v("\n                                        " + _vm._s(style_info.mr_style_stl_id ? style_info.style.stl_no : "") + "\n\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(style_info.order_id ? style_info.order_code : "") + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_id ? po.po_no : "") + "\n                                    ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.material_color ? po.material_color.clr_name : "") + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_qty))]), _vm._v(" "), _c("td", [_c("button", {
         staticClass: "btn btn-sm btn-outline-success",
         attrs: {
           type: "button"
@@ -281721,6 +281780,27 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
+  return _c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
   return _c("thead", {
     staticClass: "thead-light"
   }, [_c("tr", [_c("th", {
@@ -281736,6 +281816,10 @@ var staticRenderFns = [function () {
       scope: "col"
     }
   }, [_vm._v("PO")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Country")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }

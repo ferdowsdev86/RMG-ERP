@@ -451,11 +451,14 @@
                             } else {
                                 this.fields.id = data.id;
                                 this.fields.export_forwarder_id = parseInt(data.export_forwarder_id);
+                                console.log(this.totalData);
                                 Object.values(this.totalData).forEach((item) => {
-                                    if (item.export_forwarder_id != null) {
+                                    if (item.export_forwarder_id) {
+                                        console.log('ok');
                                         item.checked = "1";
                                         this.select_invoice_data.push(item.id);
                                     } else {
+                                        console.log('else');
                                         item.checked = "0";
                                     }
                                 });

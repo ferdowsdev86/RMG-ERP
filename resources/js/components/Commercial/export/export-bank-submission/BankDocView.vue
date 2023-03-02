@@ -43,11 +43,10 @@
                                                         </tr>
                                                     </tbody>
                                                 </table>
-                                                <p>
+                                                <p style="margin-bottom: 10px;">
                                                     We got certified of EXP form no. <b>{{ item.exp_no }}</b>. Payment <b>will be received</b> by T.T. for <b>US$ {{ item.total_value }}</b>, Now we are submitting herewith the following shipping docs against T.T. payment, kindly update your record accordingly.
 
                                                 </p>
-                                                <br />
 
                                                 <table class="table table-borderless subject">
                                                     <tbody>
@@ -57,8 +56,7 @@
                                                         </tr>
                                                     </tbody>
                                                 </table>
-                                                <br />
-                                                <p>As per requirement of the buyer we are required to endorse the subject B/L in favor of <br> <b style="text-decoration: underline;" v-html="item.np_name"></b></p>
+                                                <p style="margin-top:10px;">As per requirement of the buyer we are required to endorse the subject B/L in favor of <br> <b style="text-decoration: underline;" v-html="item.np_name"></b></p>
                                                 <p style="margin-top:10px;">And also issue the <b>no objection certificate</b> for release of the shipment.</p>
                                                 <br />
                                                 <br />

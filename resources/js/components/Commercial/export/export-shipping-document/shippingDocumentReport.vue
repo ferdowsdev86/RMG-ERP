@@ -34,9 +34,8 @@
                                                 <p><b>To</b></p>
                                                 <p><b>{{item[0]?item[0].forwarder_name:''}}</b></p>
                                                 <p><b v-html="item[0].forwarder_address"></b></p>
-
-                                                <br />
-
+                                                <br>
+                                                <div style="width:100%;text-align: center;"><p v-if="item[0].attention">Attention: <b>{{item[0]?item[0].attention:''}}</b></p><br></div>
                                                 <p>Documentation</p>
                                                 <table class="table table-borderless subject">
                                                     <tbody>

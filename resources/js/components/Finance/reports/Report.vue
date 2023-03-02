@@ -74,30 +74,44 @@
                                 <div class="report-section-fixed" v-on:scroll="onScroll">
                                     <div class="col-md-12">
                                         <div class="row">
-                                            <div class="col-md-6">
+                                            <div :class="fields.child_code.length > 0 ? 'col-md-8 offset-md-2' : 'col-md-6'">
                                                 <table class="table table-bordered table-sm" width="100%">
                                                     <tbody>
                                                         <template v-for="(treansaction,i) in resultData.transactions">
-                                                            <tr :key="i+'_1'">
-                                                                <td rowspan="4"><b>{{ treansaction.child_name }}</b></td>
-                                                                <td>Opening Balance</td>
-                                                                <td style="text-align: right;">{{ treansaction.opening_balance }}</td>
+                                                            <tr><td colspan="3" class="bg-primary"><b>{{ treansaction.child_name }}</b></td></tr>
+                                                            <tr :key="i+'_1'"><td><b>Opening Balance</b></td><td style="text-align: right;"><b>{{ treansaction.opening_balance }}</b></td></tr>
+                                                            <tr :key="i+'_2'">
+                                                                <td>+ Total Cash Receipts</td>
+                                                                <td style="text-align: right;">{{ treansaction.total_received }}</td>
+                                                                <td style="text-align: right;">Number: {{ treansaction.total_received_count }}</td>
                                                             </tr>
-                                                            <tr :key="i+'_2'"><td>Received</td><td style="text-align: right;">{{ treansaction.total_received }}</td></tr>
-                                                            <tr :key="i+'_3'"><td>Paid</td><td style="text-align: right;">{{ treansaction.total_paid }}</td></tr>
-                                                            <tr :key="i+'_4'"><td><b>Closing Balance</b></td><td style="text-align: right;"><b>{{ treansaction.closing_balance }}</b></td></tr>
+                                                            <tr :key="i+'_3'">
+                                                                <td style="border-bottom: 2px solid black;">- Total Cash Payments</td>
+                                                                <td style="text-align: right;border-bottom: 2px solid black;">{{ treansaction.total_paid }}</td>
+                                                                <td style="text-align: right;">Number: {{ treansaction.total_paid_count }}</td>
+                                                            </tr>
+                                                            <tr :key="i+'_4'"><td><b>= Closing Balance</b></td><td style="text-align: right;"><b>{{ treansaction.closing_balance }}</b></td></tr>
+                                                            <tr :key="i+'_5'"><td colspan="3" :style="(resultData.transactions.length - 1) === i ? 'border-bottom:1px solid white;' : ''" style="height:25px;border-left:1px solid white;border-right:1px solid white;"></td></tr>
                                                         </template>
                                                     </tbody>
                                                 </table>
                                             </div>
-                                            <div class="col-md-6">
+                                            <div :class="fields.child_code.length > 0 ? 'd-none' : 'col-md-6'">
                                                 <table class="table table-bordered table-sm" width="100%">
                                                     <tbody>
-                                                        <tr><td colspan="3" style="text-align:center;"><b>Summary</b></td></tr>
-                                                        <tr><td>Opening Balance</td><td style="text-align: right;">{{ resultData.opening_balance }}</td></tr>
-                                                        <tr><td>Received</td><td style="text-align: right;">{{ resultData.total_received }}</td></tr>
-                                                        <tr><td>Paid</td><td style="text-align: right;">{{ resultData.total_paid }}</td></tr>
-                                                        <tr><td><b>Closing Balance</b></td><td style="text-align: right;"><b>{{ resultData.closing_balance }}</b></td></tr>
+                                                        <tr><td colspan="3" class="bg-primary"><b>Summary</b></td></tr>
+                                                        <tr><td><b>Opening Balance</b></td><td style="text-align: right;"><b>{{ resultData.opening_balance }}</b></td></tr>
+                                                        <tr>
+                                                            <td>+ Total Cash Receipts</td>
+                                                            <td style="text-align: right;">{{ resultData.total_received }}</td>
+                                                            <td style="text-align: right;">Number: {{ resultData.total_received_count }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border-bottom: 2px solid black;">- Total Cash Payments</td>
+                                                            <td style="text-align: right;border-bottom: 2px solid black;">{{ resultData.total_paid }}</td>
+                                                            <td style="text-align: right;">Number: {{ resultData.total_paid_count }}</td>
+                                                        </tr>
+                                                        <tr><td><b>= Closing Balance</b></td><td style="text-align: right;"><b>{{ resultData.closing_balance }}</b></td></tr>
                                                     </tbody>
                                                 </table>
                                             </div>

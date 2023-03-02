@@ -356,13 +356,19 @@
                 }
             },
 
-
             add() {
                 this.doc_headings = this.attributes.doc_headings;
                 this.save_btn_loading = false;
                 this.modalType = "Add";
                 this.modalTitle = `Add Bank Document Submission`;
                 this.dialog = true;
+                const headings = [1,2,3,4];
+                Object.values(this.doc_headings).forEach((item) => {
+                    if(headings.includes(parseInt(item.id)))
+                    {
+                        item.checked = true;
+                    }
+                });
             },
             edit(data, k) {
                 this.fields =  {

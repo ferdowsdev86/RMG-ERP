@@ -22378,6 +22378,7 @@ __webpack_require__.r(__webpack_exports__);
       modalTitle: "",
       fields: {
         export_forwarder_id: "",
+        attention: "",
         select_invoice_data: [],
         select_heading_data: []
       },
@@ -22562,6 +22563,7 @@ __webpack_require__.r(__webpack_exports__);
           _this6.documentsHeadingList = response.data.documents_heading;
           _this6.fields = {
             export_forwarder_id: "",
+            attention: "",
             select_invoice_data: [],
             select_heading_data: []
           };
@@ -22577,11 +22579,17 @@ __webpack_require__.r(__webpack_exports__);
 
       this.loader = true;
       this.save_btn_loading = false;
+      this.fields = {
+        index: k,
+        export_forwarder_id: "",
+        attention: "",
+        select_invoice_data: [],
+        select_heading_data: []
+      };
       this.select_invoice_data = [];
       this.select_heading_data = [];
       this.invoice_all_check = false;
       this.documentsHeadingList = [];
-      this.fields.index = k;
       this.modalType = "Update";
       this.modalTitle = "Edit Shipping Document";
       this.dialog = true;
@@ -22601,6 +22609,7 @@ __webpack_require__.r(__webpack_exports__);
           } else {
             _this7.fields.id = data.id;
             _this7.fields.export_forwarder_id = parseInt(data.export_forwarder_id);
+            _this7.fields.attention = data.attention;
             console.log(_this7.totalData);
             Object.values(_this7.totalData).forEach(function (item) {
               if (item.export_forwarder_id) {
@@ -22649,6 +22658,7 @@ __webpack_require__.r(__webpack_exports__);
               _this8.filteredData[k].export_forwarder_id = response.data.value.export_forwarder_id;
               _this8.filteredData[k].name = response.data.value.name;
               _this8.filteredData[k].code = response.data.value.code;
+              _this8.filteredData[k].attention = response.data.value.attention;
               _this8.filteredData[k].invoice = response.data.value.invoice;
             }
 
@@ -134343,6 +134353,33 @@ var render = function render() {
       "for": "exportForwarderId"
     }
   }, [_vm._v("Export Forwarder")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-5 pb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.attention,
+      expression: "fields.attention"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      name: "filter",
+      id: "attention",
+      autocomplete: "off",
+      placeholder: "Attention"
+    },
+    domProps: {
+      value: _vm.fields.attention
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "attention", $event.target.value);
+      }
+    }
+  })]), _vm._v(" "), _c("div", {
     staticClass: "col-3 pb-0"
   }, [_c("input", {
     directives: [{
@@ -134896,7 +134933,12 @@ var render = function render() {
     domProps: {
       innerHTML: _vm._s(_vm.item[0].forwarder_address)
     }
-  })]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Documentation")]), _vm._v(" "), _vm._m(1), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  })]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+    staticStyle: {
+      width: "100%",
+      "text-align": "center"
+    }
+  }, [_vm.item[0].attention ? _c("p", [_vm._v("Attention: "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].attention : ""))])]) : _vm._e(), _c("br")]), _vm._v(" "), _c("p", [_vm._v("Documentation")]), _vm._v(" "), _vm._m(1), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered subject"
   }, [_c("tbody", [_vm._m(3), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
     return _c("tr", {

@@ -410,17 +410,17 @@ class QuotationController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-     public function quotationGenerate($proposal_id){  
+     public function quotationGenerate($proposal_id){
         $title = 'Quotation Generate';
-        
+
         $requestProposal = RequestProposal::where('id',$proposal_id)
         ->with([
             'requestProposalRequisition.relRequisition.Unit',
             'defineToSupplier.supplier.suppleierCurrencies',
             'createdBy',
-            'requestProposalDetails.product.category.category', 
-            'requestProposalDetails.product.productUnit', 
-            'requestProposalDetails.product.attributes.attributeOption.attribute', 
+            'requestProposalDetails.product.category.category',
+            'requestProposalDetails.product.productUnit',
+            'requestProposalDetails.product.attributes.attributeOption.attribute',
         ])
         ->first();
 
@@ -431,7 +431,7 @@ class QuotationController extends Controller
         }
 
         $prefix = 'QG-'.date('y', strtotime(date('Y-m-d'))).'-'.$clue.'-';
-        $refNo = uniqueCode(15,$prefix,'quotations','id');
+        $refNo = uniqueCode(15,$prefix,'pms.quotations','id');
         try {
 
             $supplierPaymentTerms = supplierPaymentTerm();
@@ -465,15 +465,15 @@ class QuotationController extends Controller
      */
 
     public function store(Request $request)
-    {   
+    {
         $request->validate([
             'currency_id' => ['required'],
             'quotation_date' => ['required', 'date'],
-            'reference_no' => 'required|max:15|unique:quotations',
+            'reference_no' => 'required|max:15|unique:pms.quotations',
             "supplier_id"    => "required",
-            "supplier_id.*"  => "exists:suppliers,id",
+            "supplier_id.*"  => "exists:pms.suppliers,id",
             "request_proposal_id"    => "required",
-            "request_proposal_id.*"  => "exists:request_proposals,id",
+            "request_proposal_id.*"  => "exists:pms.request_proposals,id",
             'sum_of_subtoal' => 'required',
             'discount' => 'nullable',
             'vat' => 'nullable',
@@ -669,7 +669,7 @@ class QuotationController extends Controller
                     $modal->save();
                 }
             }
-            
+
             //Notification
             if(auth()->user()->hasRole('Purchase-Employee')){
                 $message = '<span class="notification-links" data-src="'.url('pms/quotation/cs-compare-view-notification/'.$request->request_proposal_id).'" data-title="Quotation CS">Reference No:'.$modal->reference_no.'. Watting for Purchase Approval.</span>';
@@ -708,7 +708,7 @@ class QuotationController extends Controller
     public function approvalHeaderColumns($value='')
     {
         return array(
-            ['SL', 'SL'], 
+            ['SL', 'SL'],
             ['request_proposal', 'request_proposal', 'text-center'],
             ['supplier', 'supplier', 'text-left'],
             ['status', 'status', 'text-center'],
@@ -768,7 +768,7 @@ class QuotationController extends Controller
                             $data.='<button class="btn btn-sm btn-xs m-1 '.($supplier->is_approved=='halt'?' btn-warning':'btn-success').'">'.$supplier->relSuppliers->name.' ('.$supplier->relSuppliers->code.')</button>';
                         }
                     }
-                    
+
                     return $data;
                 })
                 ->filterColumn('supplier', function ($query, $keyword) {
@@ -817,7 +817,7 @@ class QuotationController extends Controller
                     }
 
                     $actions.='<a target="_blank" href="'.route('pms.quotation.cs.history',$values->request_proposal_id).'" class="btn btn-warning btn-xs ml-1" title="CS History"><i class="las la-history"></i></a>';
-                    
+
                     return $actions;
                 })
                 ->rawColumns(['request_proposal','supplier','status','actions'])
@@ -888,7 +888,7 @@ class QuotationController extends Controller
                             $data.='<button class="btn btn-sm btn-xs mr-1 '.($supplier->is_approved=='halt'?' btn-warning':'btn-success').'">'.$supplier->relSuppliers->name.' ('.$supplier->relSuppliers->code.')</button>';
                         }
                     }
-                    
+
                     return $data;
                 })
                 ->filterColumn('supplier', function ($query, $keyword) {
@@ -936,7 +936,7 @@ class QuotationController extends Controller
                     }
 
                     $actions.='<a target="__blank" href="'.route('pms.quotation.cs.history',$values->request_proposal_id).'" class="btn btn-warning btn-xs ml-1" title=" CS History"><i class="las la-history"></i></a>';
-                    
+
                     return $actions;
                 })
                 ->rawColumns(['request_proposal','supplier','status','actions'])
@@ -1009,7 +1009,7 @@ class QuotationController extends Controller
             ])
             ->whereNotIn('is_approved',['pending'])
             ->orderby('gross_price','asc')->get();
-            
+
             $systemCurrency = systemCurrency();
 
             return view('pms.backend.pages.quotation._compare_view_list_notification', compact('quotations', 'systemCurrency'));
@@ -1039,7 +1039,7 @@ class QuotationController extends Controller
             ])
             ->whereNotIn('is_approved',['pending'])
             ->orderby('gross_price','asc')->get();
-            
+
             $systemCurrency = systemCurrency();
             $title="CS View";
             $purchaseOrderId=$id;
@@ -1065,7 +1065,7 @@ class QuotationController extends Controller
      * @return \Illuminate\Http\Response
      */
 
-    public function approved(Request $request){  
+    public function approved(Request $request){
         DB::beginTransaction();
         try {
             $proposal = RequestProposal::with([
@@ -1140,7 +1140,7 @@ class QuotationController extends Controller
 
 
     public function rejectAll($id)
-    {  
+    {
 
         $type = (request()->has('type'))?request()->get('type'):'';
 
@@ -1164,7 +1164,7 @@ class QuotationController extends Controller
             $proposal = RequestProposal::findOrFail($id);
 
             $message = '<span class="notification-links" data-src="'.url('pms/quotation/cs-compare-view-notification/'.$id).'" data-title="Quotation CS">Reference No:'.$proposal->reference_no.'. Rejected All By Management.</span>';
-            
+
             CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'),$message,'unread','sent-to-purchase','');
 
             DB::commit();
@@ -1179,7 +1179,7 @@ class QuotationController extends Controller
         DB::rollback();
         return $this->backWithError($th->getMessage());
     }
-}   
+}
 
     /**
      * Display a listing of the resource.
@@ -1188,7 +1188,7 @@ class QuotationController extends Controller
      */
 
     public function directPurchaseStore($quotation)
-    {   
+    {
         $requisition = isset($quotation->relRequestProposal->requestProposalRequisition[0])?$quotation->relRequestProposal->requestProposalRequisition[0]->relRequisition:false;
 
         if($requisition){
@@ -1225,9 +1225,9 @@ class QuotationController extends Controller
                     $poGrossTotal += $grossTotal;
 
                     $po_items = new PurchaseOrderItem();
-                    $po_items->po_id = $po_data->id; 
-                    $po_items->product_id = $values->product_id; 
-                    $po_items->unit_price = $unit_price; 
+                    $po_items->po_id = $po_data->id;
+                    $po_items->product_id = $values->product_id;
+                    $po_items->unit_price = $unit_price;
                     $po_items->qty = $poQty;
                     $po_items->sub_total_price = $subTotal;
                     $po_items->discount_percentage = 0;
@@ -1248,7 +1248,7 @@ class QuotationController extends Controller
                 'vat' => $poVat,
                 'gross_price' => $poGrossTotal,
             ]);
-            
+
             if($quotation->relSupplierPaymentTerm->type == 'paid'){
                 //Add Supplier Pyaments
                 $pay_amount = ($quotation->relSupplierPaymentTerm->payment_percent > 0 ? ($poGrossTotal*($quotation->relSupplierPaymentTerm->payment_percent/100)) : 0);
@@ -1272,7 +1272,7 @@ class QuotationController extends Controller
                     CreateOrUpdateNotification('',getManagerInfo('Accounts'),$message,'unread','send-to-accounts','');
                 }
             }
-            
+
             //Update requisition
             $requisition->items()->whereIn('product_id', $collectProductId)->where('is_send','yes')
             ->where('po_generate','no')
@@ -1294,7 +1294,7 @@ class QuotationController extends Controller
 
             //Requisition tracking with requisiton id
             RequisitionTracking::storeRequisitionTracking($requisition->id,'PO-Issue');
-            
+
             return $po_data;
         }
 
@@ -1427,7 +1427,7 @@ class QuotationController extends Controller
     public function gpListHeaderColumns($value='')
     {
         return array(
-            ['SL', 'SL'], 
+            ['SL', 'SL'],
             ['date', 'quotation_date', 'text-center'],
             ['delivery_date', 'delivery_date', 'text-center'],
             ['request_proposal', 'request_proposal', 'text-center'],
@@ -1527,7 +1527,7 @@ class QuotationController extends Controller
                 })
                 ->addColumn('actions', function($values) use($options){
                     $actions = '';
-                    
+
                     $actions.='<div class="btn-group"><button class="btn dropdown-toggle" data-toggle="dropdown"><span id="statusName'.$values->id.'">'.ucfirst($values->is_approved).'</span></button><ul class="dropdown-menu">';
 
                     $actions.='<li><a href="javascript:void(0)" onclick="openModal('.$values->id.')">Show</a></li>';
@@ -1644,7 +1644,7 @@ class QuotationController extends Controller
                             $data.='<button class="btn btn-sm btn-xs mr-1 '.($supplier->is_approved=='halt'?' btn-warning':'btn-success').'">'.$supplier->relSuppliers->name.' ('.$supplier->relSuppliers->code.')</button>';
                         }
                     }
-                    
+
                     return $data;
                 })
                 ->filterColumn('supplier', function ($query, $keyword) {
@@ -1660,7 +1660,7 @@ class QuotationController extends Controller
                 })
                 ->addColumn('actions', function($values) use($options){
                     $actions = '';
-                    
+
                     $actions.='<div class="btn-group"><button class="btn dropdown-toggle" data-toggle="dropdown"><span id="statusName'.$values->id.'">'.ucfirst($values->is_approved).'</span></button><ul class="dropdown-menu">';
 
                     $actions.='<li><a target="__blank" href="'.url('pms/quotation/cs-compare-view-pdf/'.$values->request_proposal_id).'" data-title="Quotation CS">CS View</a></li>';
@@ -1718,7 +1718,7 @@ class QuotationController extends Controller
                 $options = [
                     'quotation-halt' => auth()->user()->hasPermissionTo('quotation-halt')
                 ];
-                
+
                 return DataTables::of($quotationList)
                 ->addIndexColumn()
                 ->addColumn('date', function($values){
@@ -1881,7 +1881,7 @@ class QuotationController extends Controller
                 'delivery_status' => 'rfp',
                 'approved_id' => 1,
                 'status' => 1,
-            ]) 
+            ])
             ->whereHas('requisitionItems', function($query) use($productIds) {
                 return $query->where('is_send','yes')
                 ->where('po_generate','no')
@@ -1905,7 +1905,7 @@ class QuotationController extends Controller
                 'is_send_to_rfp' => 'yes',
                 'request_status' => 'send_rfp',
                 'delivery_status' => 'partial-delivered',
-            ]) 
+            ])
             ->whereHas('requisitionItems', function($query) use($productIds) {
                 return $query->where('is_send','yes')
                 ->where('po_generate','no')
@@ -1966,7 +1966,7 @@ class QuotationController extends Controller
         }
     }
 
-    public function generatePoStore(Request $request){   
+    public function generatePoStore(Request $request){
         $this->validate($request, [
             'quotation_id' => ['required'],
             'po_qty' => ['required'],
@@ -1982,7 +1982,7 @@ class QuotationController extends Controller
 
         $modal = Quotations::where('id',$request->quotation_id)->first();
         $prefix = 'PO-'.date('y', strtotime(date('Y-m-d'))).'-'.unitName($request->hr_unit_id)->hr_unit_short_name.'-';
-        $refNo = uniqueCode(16,$prefix,'purchase_orders','id');
+        $refNo = uniqueCode(16,$prefix,'pms.purchase_orders','id');
 
         DB::beginTransaction();
         try{
@@ -2014,9 +2014,9 @@ class QuotationController extends Controller
                 $poGrossTotal += $grossTotal;
 
                 $po_items = new PurchaseOrderItem();
-                $po_items->po_id = $po_data->id; 
-                $po_items->product_id = $values->product_id; 
-                $po_items->unit_price = $unit_price; 
+                $po_items->po_id = $po_data->id;
+                $po_items->product_id = $values->product_id;
+                $po_items->unit_price = $unit_price;
                 $po_items->qty = $poQty;
                 $po_items->sub_total_price = $subTotal;
                 $po_items->discount_percentage = 0;
@@ -2061,7 +2061,7 @@ class QuotationController extends Controller
                     CreateOrUpdateNotification('',getManagerInfo('Accounts'),$message,'unread','send-to-accounts','');
                 }
             }
-            
+
             //Update requisition
             RequisitionItem::whereIn('requisition_id', $request->requisition_id)
             ->whereIn('product_id', $collectProductId)
@@ -2104,7 +2104,7 @@ class QuotationController extends Controller
                                     if($po_qty>0){
                                         $this_po_qty = round(($percentage > 0 ? ($requisitionItem->qty*($percentage/100)) : 0));
                                         $this_po_qty = ($this_po_qty > $po_qty ? $po_qty : $this_po_qty);
-                                        
+
                                         $requisitionItem->purchase_qty = $this_po_qty;
                                         $requisitionItem->save();
 
@@ -2196,7 +2196,7 @@ class QuotationController extends Controller
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
         }
-    }  
+    }
 
     /**
      * Display the specified resource.
@@ -2239,7 +2239,7 @@ class QuotationController extends Controller
             }else{
                 $billManage='';
             }
-            
+
             return view('pms.backend.pages.rfp.rfp-history',compact('title','purchaseOrder','proposals','billManage'));
         }catch(\Throwable $th){
             return $this->backWithWarning($th->getMessage());

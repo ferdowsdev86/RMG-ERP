@@ -168,6 +168,26 @@ return [
                 PDO::ATTR_EMULATE_PREPARES => true,
             ]) : [],
         ],
+        'pms' => [
+            'driver' => 'mysql',
+            'url' => env('DATABASE_URL'),
+            'host' => env('DB_HOST_PMS', '172.16.101.72'),
+            'port' => env('DB_PORT_PMS', '3306'),
+            'database' => env('DB_DATABASE_PMS', 'pms'),
+            'username' => env('DB_USERNAME_PMS', 'root'),
+            'password' => env('DB_PASSWORD_PMS', 'Mbm_12345'),
+            'unix_socket' => env('DB_SOCKET', ''),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => false,
+            'engine' => null,
+            'options' => extension_loaded('pdo_mysql') ? array_filter([
+                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                PDO::ATTR_EMULATE_PREPARES => true,
+            ]) : [],
+        ],
         'mysql_commercial' => [
             'driver' => 'mysql',
             'url' => env('DATABASE_URL'),
@@ -175,7 +195,7 @@ return [
             'port' => env('DB_PORT10', '3336'),
              /*'host' => env('DB_HOST10', '172.16.101.72'),
              'port' => env('DB_PORT10', '3306'),*/
-             
+
             'database' => env('DB_DATABASE10', 'mbmcomm'),
             'username' => env('DB_USERNAME10', 'dbadmin'),
             'password' => env('DB_PASSWORD10', '6QjYxHk4mkDpFngKmV'),

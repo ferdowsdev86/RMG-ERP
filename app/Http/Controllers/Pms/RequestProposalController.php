@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\Mail;
 use PDF,URL, DataTables;
 
 class RequestProposalController extends Controller
-{   
+{
 
      public function headerColumns($value='')
     {
@@ -38,11 +38,11 @@ class RequestProposalController extends Controller
             ['reference_no', 'reference_no', 'text-center'],
             ['requisition_date', 'request_date', 'text-center'],
             ['type', 'type', 'text-center'],
-            ['created_by', 'created_by', 'text-center'], 
+            ['created_by', 'created_by', 'text-center'],
             ['actions', 'actions', 'text-center']
         );
     }
-    
+
     /**
      * Display a listing of the resource.
      *
@@ -129,7 +129,7 @@ class RequestProposalController extends Controller
                             $actions .='<li><a href="javascript:void(0)" onclick="completeQG($(this))" class="completeQG" data-src="'.route('pms.rfp.generate.complete').'" data-id='.$requestProposal->id.'><i class="las la-check-circle"></i> Complete</a></li>';
                         }
                     }
-                    
+
                     // else{
                     //     $actions .='<li><a target="__blank" href="'.route('pms.rfp.request-proposal.edit',$requestProposal->id).'"><i class="las la-edit"></i> RFP Revise</a></li>';
                     // }
@@ -162,19 +162,19 @@ class RequestProposalController extends Controller
     public function reqHeaderColumns($value='')
     {
         $row = array(
-            ['SL', 'SL','','width:5%'], 
+            ['SL', 'SL','','width:5%'],
             ['reference_no', 'reference_no', 'text-center','width:20%'],
             ['requisition_date', 'requisition_date', 'text-center'],
             ['product_category', 'product_category', 'text-center'],
-            ['unit', 'unit', 'text-center'], 
+            ['unit', 'unit', 'text-center'],
             ['department', 'department', 'text-center'],
-            ['requisition_by', 'requisition_by', 'text-center'],  
-            ['attachment', 'attachment', 'text-center'],  
+            ['requisition_by', 'requisition_by', 'text-center'],
+            ['attachment', 'attachment', 'text-center'],
             ['actions', 'actions', 'text-center','width:15%']
         );
 
         if(auth()->user()->hasRole('Employee') || auth()->user()->hasRole('Department-Head') || auth()->user()->hasRole('Purchase-Department')) {
-            
+
         }else{
             unset($row[7]);
         }
@@ -346,7 +346,7 @@ class RequestProposalController extends Controller
                                 $attachment.='<a href="'. url($values->attachment) .'" target="_blank" class="btn btn-xs btn-primary"><i class="las la-paperclip"></i>Attachment</a>';
                             }
                         }
-                        
+
                         return $attachment;
                     })
                 ->addColumn('actions', function($values){
@@ -373,7 +373,7 @@ class RequestProposalController extends Controller
                 'categories' => $categories,
                 'headerColumns' => $this->reqHeaderColumns(),
             ];
-            
+
             return view('pms.backend.pages.rfp.deft-requisition-index',$data);
 
         }catch (\Throwable $th){
@@ -440,7 +440,7 @@ class RequestProposalController extends Controller
             }, '=', count($products))
             ->get();
         }
-        
+
         return response()->json([
             'reference_no' => uniqueCode(15, ('RP-'.date('y', strtotime(date('Y-m-d'))).'-GRP-'), 'request_proposals', 'id'),
             'suppliers' => $suppliers,
@@ -448,10 +448,10 @@ class RequestProposalController extends Controller
     }
 
     public function create()
-    {   
+    {
         $title = 'Create RFP';
         try {
-            
+
             $requisitionIds = getMergedRequisisionID([
                 'is_po_generate' => 'no',
                 'is_send_to_rfp' => 'yes',
@@ -508,7 +508,7 @@ class RequestProposalController extends Controller
         if($units->count() == 1){
             $clue = $units[0]->hr_unit_short_name;
         }
-        
+
         return response()->json([
             'reference_no' => uniqueCode(15, ('RP-'.date('y', strtotime(date('Y-m-d'))).'-'.$clue.'-'), 'request_proposals', 'id'),
             'suppliers' => $suppliers,
@@ -540,7 +540,7 @@ class RequestProposalController extends Controller
                 'status' => 1,
                 'request_status' => 'send_rfp',
             ]);
-            
+
             $requisitions=Requisition::whereIn('id', $requisitionIds)
             ->with([
                 'requisitionItems',
@@ -638,7 +638,7 @@ class RequestProposalController extends Controller
                             if($supplier->products->where('id', $product->id)->count() == 0){
                                 $error_count++;
                                 $array[$supplier->id]++;
-                                $supplier_messages .= '<strong>'.$product->name.' '.getProductAttributesFaster($product).'</strong>, '; 
+                                $supplier_messages .= '<strong>'.$product->name.' '.getProductAttributesFaster($product).'</strong>, ';
                             }
                         }
                     }
@@ -749,9 +749,9 @@ class RequestProposalController extends Controller
     public function storeSeparate(Request $request){
         $this->validate($request, [
             'request_date' => ['required', 'date'],
-            'reference_no' => ['required','max:15','unique:request_proposals'],
+            'reference_no' => ['required','max:15','unique:pms.request_proposals'],
             'supplier_id' => ['required'],
-            "supplier_id.*"  => "exists:suppliers,id",
+            "supplier_id.*"  => "exists:pms.suppliers,id",
             "requisition_item_id"    => "required|min:1",
         ]);
 
@@ -785,7 +785,7 @@ class RequestProposalController extends Controller
                             if($supplier->products->where('id', $requisitionItem->product_id)->count() == 0){
                                 $error_count++;
                                 $array[$supplier->id]++;
-                                $supplier_messages .= '<strong>'.$requisitionItem->product->name.' '.getProductAttributesFaster($requisitionItem->product).'</strong>, '; 
+                                $supplier_messages .= '<strong>'.$requisitionItem->product->name.' '.getProductAttributesFaster($requisitionItem->product).'</strong>, ';
                             }
                         }
                     }
@@ -816,7 +816,7 @@ class RequestProposalController extends Controller
                     $requestProposalDefine[]=[
                         'request_proposal_id'=>$requestProposal->id,
                         'supplier_id'=>$supplier_id,
-                    ]; 
+                    ];
                 }
             }
 
@@ -886,7 +886,7 @@ class RequestProposalController extends Controller
             //Mail send to supplier
 
             //$this->mailSendToSuppliers($requestProposal->id,$request->supplier_id,$proposalType);
-            
+
             //DB Commit
             DB::commit();
 
@@ -1035,7 +1035,7 @@ class RequestProposalController extends Controller
     *
     * @return \Illuminate\Http\Response
     */
-    public function sendToPurchaseSubmit(Request $request){  
+    public function sendToPurchaseSubmit(Request $request){
         $this->validate($request, [
             'request_date' => ['required', 'date'],
             'reference_no' => ['required','max:15','unique:request_proposals'],
@@ -1044,7 +1044,7 @@ class RequestProposalController extends Controller
             "product_id"    => "required|min:1",
         ]);
 
-    
+
         // Transaction Start Here
         DB::beginTransaction();
         try {
@@ -1120,14 +1120,14 @@ class RequestProposalController extends Controller
                 ]);
             }
 
-            //For update column (Is_Send) on requisition items table 
+            //For update column (Is_Send) on requisition items table
             RequisitionItem::where('requisition_id',$request->requisition_id)->whereIn('product_id',$request->product_id)->where('is_send','no')->update(['is_send'=>'yes']);
 
             RequestProposalRequisitions::create([
                 'requisition_id' => $request->requisition_id,
                 'request_proposal_id' => $requestProposal->id,
             ]);
-            
+
             RequestProposalDefineSupplier::insert([
                 'request_proposal_id'=>$requestProposal->id,
                 'supplier_id'=>$request->supplier_id,
@@ -1136,7 +1136,7 @@ class RequestProposalController extends Controller
             RequestProposalDetails::insert($requestProposalDetailsInput);
             //Add quotation items data
             QuotationsItems::insert($quotationItemsInput);
-            
+
             //Notification
             if(auth()->user()->hasRole('Purchase-Employee')){
                 $message= '<span class="notification-links" data-src="'.route('pms.quotation.quotations.cs.proposal.details',$requestProposal->id).'" data-ttile="Request Proposal Details">Reference No:'.$requestProposal->reference_no.'.Watting for purchase approval.</span>';
@@ -1249,7 +1249,7 @@ class RequestProposalController extends Controller
             }else{
                 $billManage='';
             }
-            
+
             return view('pms.backend.pages.rfp.rfp-history',compact('title','purchaseOrder','proposals','billManage'));
         }catch(\Throwable $th){
             return $this->backWithWarning($th->getMessage());

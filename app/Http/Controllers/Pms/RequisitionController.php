@@ -503,6 +503,7 @@ class RequisitionController extends Controller
 
     public function store(Request $request, $edit = false)
     {
+//        dd($request->all(), Auth::user()->id);
         $request->validate([
             'remarks' => 'required',
             'product_id' => 'required',

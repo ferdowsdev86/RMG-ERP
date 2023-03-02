@@ -50,7 +50,7 @@ use Illuminate\Support\Facades\Request;
 
 
 <div class="modal" id="requestProposalDetailModal">
-    <div class="modal-dialog modal-lg" style="width: 80%">
+    <div class="modal-dialog modal-lg" style="width: 100%">
         <div class="modal-content">
             <!-- Modal Header -->
             <div class="modal-header">
@@ -115,6 +115,6 @@ use Illuminate\Support\Facades\Request;
         });
     }
 
-  
+
 </script>
 @endsection

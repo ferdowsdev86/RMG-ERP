@@ -40,21 +40,21 @@ class StoreController extends Controller
     public function headerColumns($value='')
     {
         $row= array(
-            ['SL', 'SL'], 
+            ['SL', 'SL'],
             ['reference_no', 'reference_no', 'text-center'],
             ['requisition_date', 'requisition_date', 'text-center'],
             ['department', 'department', 'text-center'],
             ['product_category', 'product_category', 'text-center'],
-            ['approved_by', 'approved_by', 'text-left'], 
-            ['requisition_by', 'requisition_by', 'text-left'],  
-            ['delivery', 'delivery', 'text-left'],  
+            ['approved_by', 'approved_by', 'text-left'],
+            ['requisition_by', 'requisition_by', 'text-left'],
+            ['delivery', 'delivery', 'text-left'],
             ['actions', 'actions', 'text-center','width:15%']
         );
         return $row;
     }
 
     public function index($deliveryStatus=null)
-    {   
+    {
         try {
             $headerColumns=$this->headerColumns();
 
@@ -69,7 +69,7 @@ class StoreController extends Controller
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('reference_no', 'desc');
             });
-            
+
             $options=[
                 'confirm-delivery'=>auth()->user()->hasPermissionTo('confirm-delivery'),
                 'send-to-rfp'=>auth()->user()->hasPermissionTo('send-to-rfp')
@@ -191,12 +191,12 @@ class StoreController extends Controller
     public function storeHeaderColumns($value='')
     {
         $row = array(
-            ['SL', 'SL'], 
+            ['SL', 'SL'],
             ['reference_no', 'reference_no', 'text-center'],
             ['requisition_date', 'requisition_date', 'text-center'],
             ['department', 'department', 'text-center'],
             ['product_category', 'product_category', 'text-center'],
-            ['approved_by', 'approved_by', 'text-left'], 
+            ['approved_by', 'approved_by', 'text-left'],
             ['actions', 'actions', 'text-center','width:15%']
         );
         return $row;
@@ -624,7 +624,7 @@ class StoreController extends Controller
 
                 if($stockQty > 0 && requisitionHasStock($values->id)){
                     if($options['confirm-delivery']){
-                       
+
                         $nonNotified = $values->items()->doesntHave('notification')->count();
 
                         if($nonNotified > 0){
@@ -787,7 +787,7 @@ class StoreController extends Controller
 
             return $this->backWithError($th->getMessage());
         }
-    }   
+    }
 
     /**
     * Send notification to users.
@@ -815,7 +815,7 @@ class StoreController extends Controller
                 ->first();
 
                 if(!empty($requisitionItem))
-                {  
+                {
                     $notification = new Notification();
                     $notification->user_id = $requisitionItem->requisition->author_id;
                     $notification->requisition_item_id = $item;
@@ -893,7 +893,7 @@ class StoreController extends Controller
 
         //Make prefix for confirm delivery.
         $prefix='CD-'.date('y', strtotime(date('Y-m-d'))).'-MBM-';
-        $refNo=uniqueCode(14,$prefix,'requisition_deliveries','id');
+        $refNo=uniqueCode(14,$prefix,'pms.requisition_deliveries','id');
 
         $userUnits = auth()->user()->priorities->pluck('hr_unit_id')->toArray();
         $userDepartments = auth()->user()->priorities->pluck('hr_department_id')->toArray();
@@ -972,7 +972,7 @@ class StoreController extends Controller
         $this->validate($request, [
             'delivery_qty'  => "required|array|min:1",
             'delivery_date' => 'required|date',
-            'reference_no'  => "required|unique:requisition_deliveries|max:100",
+            'reference_no'  => "required|unique:pms.requisition_deliveries|max:100",
         ]);
 
         $countDeliveryItems = count(array_filter($request->delivery_qty,function ($deliveryQty){
@@ -1058,7 +1058,7 @@ class StoreController extends Controller
                     $result = $this->updateInventoryAndLog($request, $product, $deliveryQty, $request->warehouse_id[$productId], $requisitionDelivery->reference_no);
 
                     // check delivery qty and warehouse wise product qty
-                    if ($result === false){ 
+                    if ($result === false){
                         return $this->backWithWarning('Delivery qty may not grater than store qty for product '.$product->name);
                     }
 
@@ -1079,7 +1079,7 @@ class StoreController extends Controller
                     //Notification
 
                     if(!empty($requisitionItem))
-                    {  
+                    {
                         $notification = new Notification();
                         $notification->user_id = $requisitionItem->requisition->author_id;
                         $notification->requisition_item_id = $requisitionItem->id;
@@ -1152,7 +1152,7 @@ class StoreController extends Controller
                 $entry = saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Product Delivery', $ledgerItems, 3);
                 savePOEntry($entry, $purchaseOrder->id, 'product-delivery');
             }
-            
+
             DB::commit();
 
             return $this->backWithSuccess('Requisition Delivery Successfully');
@@ -1198,7 +1198,7 @@ class StoreController extends Controller
         $InventorySummary->total_price = $totalPrice;
         $InventorySummary->status = 'active';
         $InventorySummary->save();
-        
+
         //Update Inventory details
         $InventoryDetails = InventoryDetails::where([
             'category_id'=>$product->category_id,
@@ -1334,17 +1334,17 @@ class StoreController extends Controller
     public function deliveredListHeaderColumns($value='')
     {
         return array(
-            ['SL', 'SL'], 
+            ['SL', 'SL'],
             ['unit', 'unit', 'text-center'],
             ['department', 'department', 'text-center'],
             ['requisition_date', 'requisition_date', 'text-center'],
             ['delivered_date', 'delivered_date', 'text-center'],
             ['requisition_reference', 'requisition_reference', 'text-center'],
             ['delivered_reference', 'delivered_reference', 'text-center'],
-            ['category', 'category', 'text-left'], 
-            ['sub_category', 'sub_category', 'text-left'], 
-            ['product', 'product', 'text-left'],  
-            ['qty', 'qty', 'text-left'],  
+            ['category', 'category', 'text-left'],
+            ['sub_category', 'sub_category', 'text-left'],
+            ['product', 'product', 'text-left'],
+            ['qty', 'qty', 'text-left'],
             ['options', 'options', 'text-center','width:15%']
         );
     }
@@ -1502,7 +1502,7 @@ class StoreController extends Controller
 
         $response=[];
         $warehouseIds=Auth::user()->relUsersWarehouse->pluck('id')->all();
-        
+
         $deliveredRequisition = RequisitionDeliveryItem::whereIn('warehouse_id',$warehouseIds)
         ->whereNotIn('status',['delivered'])
         ->where('id',$request->id)
@@ -1566,7 +1566,7 @@ class StoreController extends Controller
             {
                 $body = View::make('pms.backend.pages.store.store-delivered-requisition-search',
                     ['deliveredRequisition'=> $deliveredRequisition]);
-                
+
                 $response['result'] = 'success';
                 $response['body'] = $body->render();
             }else{

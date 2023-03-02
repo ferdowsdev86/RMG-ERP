@@ -82,7 +82,7 @@ class QualityEnsureController extends Controller
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('received_date', 'desc');
             });
-                
+
             if (request()->ajax()) {
                 return DataTables::of($items)
                     ->addIndexColumn()
@@ -199,7 +199,7 @@ class QualityEnsureController extends Controller
             ])
             ->where('id',$id)
             ->first();
-            
+
             $grn->rel_goods_received_items = $grn->relGoodsReceivedItems->whereIn('quality_ensure',['pending']);
             $wareHouses = Warehouses::select('name','id')->get();
             $faqs = Faq::where('status','active')->get();
@@ -242,7 +242,7 @@ class QualityEnsureController extends Controller
 
             DB::beginTransaction();
             try{
-                
+
                 $newText = 'Approved';
                 $update=$model->update([
                     'quality_ensure' => $request->quality_ensure,
@@ -254,7 +254,7 @@ class QualityEnsureController extends Controller
                 $model = GoodsReceivedItem::findOrFail($request->id);
 
                 $prefix='QE-AP-'.date('y', strtotime(date('Y-m-d'))).'-'.(auth()->user()->employee->unit->hr_unit_short_name).'-';
-                $refNo=uniqueCode(18,$prefix,'goods_received_items_stock_in','id');
+                $refNo=uniqueCode(18,$prefix,'pms.goods_received_items_stock_in','id');
 
                 $GRItemsStockIn = new GoodsReceivedItemStockIn();
                 $GRItemsStockIn->purchase_order_id = $model->relGoodsReceivedNote->purchase_order_id;
@@ -385,7 +385,7 @@ class QualityEnsureController extends Controller
                         }
                     }
                 }
-                
+
                 $message = '<span class="notification-links" data-src="'.route('pms.grn.grn-process.show',$model->relGoodsReceivedNote->id).'?view" data-title="Gate-In Details">Reference No:'.$model->relGoodsReceivedNote->reference_no.'. Waiting for the GRN.</span>';
 
                 CreateOrUpdateNotification('',getManagerInfo('Store-Manager',$model->relGoodsReceivedNote->relPurchaseOrder->hr_unit_id),$message,'unread','send-to-store');
@@ -435,7 +435,7 @@ class QualityEnsureController extends Controller
                         //     'r' => $requisitionItem->qty,
                         //     'q' => $this_qc_qty
                         // ]);
-                        
+
                         $requisitionItem->qc_qty = $this_qc_qty;
                         $requisitionItem->save();
 
@@ -604,7 +604,7 @@ class QualityEnsureController extends Controller
                         $returnedCount = PurchaseReturn::whereHas('relGoodsReceivedItems', function($query) use($grn){
                             return $query->where('goods_received_note_id', $grn->id);
                         })->where('status', 'return')->count();
-                        
+
                         $approved = PurchaseReturn::whereHas('relGoodsReceivedItems', function($query) use($grn){
                             return $query->where('goods_received_note_id', $grn->id);
                         })->where('status', 'return')->sum('received_qty');
@@ -613,7 +613,7 @@ class QualityEnsureController extends Controller
                             $options .= '<a href="'.route('pms.quality.ensure.return.single.list',$grn->id).'" class="btn btn-xs btn-info">Items ('.$returnedCount.')</a>';
                             $options .= '&nbsp;&nbsp;<a target="__blank" href="'.route('pms.quality.return.item.print',['id'=>$grn->id,'type'=>'return']).'" class="btn btn-xs btn-warning" title="Return List"><i class="las la-print"></i></a>';
                         }
-                            
+
                         if($approved > 0){
                             $options .= '&nbsp;&nbsp;<a target="__blank" href="'.route('pms.quality.return.item.print',['id'=>$grn->id,'type'=>'return-approved-list']).'" class="btn btn-xs btn-success" title="Return Approved List"><i class="las la-print"></i></a>';
                         }
@@ -779,7 +779,7 @@ class QualityEnsureController extends Controller
                         $returnedCount = PurchaseReturn::whereHas('relGoodsReceivedItems', function($query) use($grn){
                             return $query->where('goods_received_note_id', $grn->id);
                         })->where('status', 'return-change')->count();
-                        
+
                         $approved = PurchaseReturn::whereHas('relGoodsReceivedItems', function($query) use($grn){
                             return $query->where('goods_received_note_id', $grn->id);
                         })->where('status', 'return-change')->sum('received_qty');
@@ -795,12 +795,12 @@ class QualityEnsureController extends Controller
                         if($returned > 0){
                             $options .= '&nbsp;&nbsp;<a target="__blank" href="'.route('pms.quality.return.replace.item.print',['id'=>$grn->id,'type'=>'return-change-list']).'" title="Return Replace List" class="btn btn-xs btn-warning"><i class="las la-print"></i></a>';
                         }
-                        
+
 
                         if($approved > 0){
                             $options .= '&nbsp;&nbsp;<a target="__blank" href="'.route('pms.quality.return.replace.item.print',['id'=>$grn->id,'type'=>'return-change']).'" title="Return Replace Approved List" class="btn btn-xs btn-success"><i class="las la-print"></i></a>';
                         }
-                        
+
                         return $options;
                     })
                     ->rawColumns(['PO_reference', 'gate_in_reference', 'received_status', 'options'])
@@ -856,7 +856,7 @@ class QualityEnsureController extends Controller
                 'approval_list' => $approval_list,
                 'quotation' => $quotation
             ], $title, $title);
-            
+
             return view('pms.backend.pages.quality.approved-item-print-view',compact('title','approval_list','quotation'));
 
         }catch(\Throwable $th){
@@ -881,7 +881,7 @@ class QualityEnsureController extends Controller
 
             if ($type=='return-approved-list') {
                 $approved = GoodsReceivedItemStockIn::whereIn('goods_received_item_id',$goodsReceivedItemId)->get();
-                
+
                 $data = [
                     'title' => $title,
                     'quotation' => $quotation,
@@ -904,7 +904,7 @@ class QualityEnsureController extends Controller
 
                 //return view('pms.backend.pages.quality.return-item-print-view', $data);
             }
-            
+
 
         }catch(\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -934,7 +934,7 @@ class QualityEnsureController extends Controller
                     'code' => $code,
                 ];
                 return viewMPDF('pms.backend.pages.quality.return-replace-return-item-print-view-pdf', $data, $title, $title);
-                
+
                 //return view('pms.backend.pages.quality.return-replace-return-item-print-view',compact('title','returnChangeList','quotation', 'code'));
             }else{
 
@@ -945,7 +945,7 @@ class QualityEnsureController extends Controller
             return $this->backWithError($th->getMessage());
         }
     }
-    
+
     /**
      * Store a newly created resource in storage.
      *
@@ -953,7 +953,7 @@ class QualityEnsureController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function returnChangeReceived(Request $request)
-    {    
+    {
 
         try{
 

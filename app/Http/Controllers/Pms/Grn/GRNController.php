@@ -201,21 +201,21 @@ class GRNController extends Controller
         //     ->whereHas('relGoodReceiveNote',function ($query){
         //         $query->whereRaw('purchase_orders.id=goods_received_notes.purchase_order_id');
         //     });
-            
+
         //  if (isset($request->po_id)){
         //      $single=$model->where('id',$request->po_id)->first();
         //      $title.=" for P.O. Reference: $single->reference_no";
 
         //      $model->where('id',$request->po_id);
         //  }
-        
+
         //  $purchaseOrder=$model->paginate(30);
     }
 
     public function grnProcessSearch(Request $request)
     {
         $response = [];
-       
+
         $from_date=date('Y-m-d', strtotime($request->from_date));
         $to_date=date('Y-m-d', strtotime($request->to_date));
         $received_status=$request->received_status;
@@ -301,7 +301,7 @@ class GRNController extends Controller
             // return view('pms.backend.pages.grn.po-index',compact('title','data'));
 
             $title="Gate In/Out";
-            
+
             return view('pms.backend.pages.grn.scan',compact('title'));
 
         }catch(\Throwable $th){
@@ -332,7 +332,7 @@ class GRNController extends Controller
             return $this->backWithError('Return/Replace Data not found!');
         }
     }
-    
+
     /**
      * Show the form for creating a new resource.
      *
@@ -355,7 +355,7 @@ class GRNController extends Controller
                 'is_send' => 'yes'
             ])
             ->first();
-            
+
 
             if(!isset($purchaseOrder->id)){
                 return $this->backWithWarning("No Available Data Found!");
@@ -398,7 +398,7 @@ class GRNController extends Controller
 
             $title = "Gate-In Recieve";
             $prefix = 'GATE-IN-'.date('y', strtotime(date('Y-m-d'))).'-'.$purchaseOrder->Unit->hr_unit_short_name.'-';
-            $refNo = uniqueCode(20,$prefix,'goods_received_notes','id');
+            $refNo = uniqueCode(20,$prefix,'pms.goods_received_notes','id');
             return view('pms.backend.pages.grn.create',compact('title','purchaseOrder','refNo', 'gateOuts'));
 
         }catch(Throwable $th){
@@ -422,10 +422,10 @@ class GRNController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
-    {   
+    {
         $this->validate($request, [
             'received_date' => 'required|date',
-            'reference_no'  => "required|unique:goods_received_notes|max:100",
+            'reference_no'  => "required|unique:pms.goods_received_notes|max:100",
             'challan'  => "required|max:100",
             'delivery_by'  => "nullable|max:200",
             'note'  => "nullable|max:500",
@@ -453,7 +453,7 @@ class GRNController extends Controller
             }
 
             $prefix='GRN-'.date('y', strtotime(date('Y-m-d'))).'-MBM-';
-            $grnReferenceNo=uniqueCode(16,$prefix,'goods_received_notes','id');
+            $grnReferenceNo=uniqueCode(16,$prefix,'pms.goods_received_notes','id');
             $goodsReceivedNote=GoodsReceivedNote::create(
                 [
                     'purchase_order_id'=>$request->purchase_order_id,

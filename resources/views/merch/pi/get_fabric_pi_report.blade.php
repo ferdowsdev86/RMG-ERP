@@ -1,32 +1,6 @@
 @php
 $i =1;
-$totalBookingDetails = 0;
-$totalBooking = 0;
-$totalPiPrice = 0;
-$totalPiValue = 0;
 @endphp
-@foreach ($piDetails as $pi )
-                    @php
-                        if($pi->qty != ''){
-                            $totalBookingDetails += $pi->qty;
-                        }else{
-                            $totalBookingDetails += $pi->pi_qty;
-                        }
-
-                        if($pi->price != ''){
-                            $totalPiPrice += $pi->price;
-                        }else{
-                            $totalPiPrice += $pi->greige_unit_price;
-                        }
-
-                        if($pi->pi_value != ''){
-                            $totalPiValue += $pi->pi_value;
-                        }else{
-                            $totalPiValue += $pi->greige_pi_value;
-                        }
-                    @endphp
-            @endforeach
-
 <div class="row fs-10">
     <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100%;">
@@ -134,14 +108,8 @@ $totalPiValue = 0;
                 </td>
                
                     <td>{{$pIMaster->first()->total_pi_qty??''}}</td>
-                    <td>{{number_format($totalPiPrice,2)}}</td>
+                    <td></td>
                     <td>{{isset($pIMaster->first()->total_pi_value)? number_format($pIMaster->first()->total_pi_value ,2):''}}</td>
-                
-                
-                    
-                
-
-
                 
             </tr>
 

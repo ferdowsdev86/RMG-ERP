@@ -85,8 +85,8 @@ class UserController extends Controller
 //         dd($request->all());
         DB::beginTransaction();
         try {
-            $input['unit_permissions'] = implode(",", $request->input("unit_permissions"));
-            $input['location_permission'] = implode(",", $request->input("location_permission"));
+            $input['unit_permissions'] = $request->input("unit_permissions") ? implode(",", $request->input("unit_permissions")) : '';
+            $input['location_permission'] = $request->input("location_permission") ? implode(",", $request->input("location_permission")) : '';
             $input['buyer_permissions'] = null;
             if($request->input("buyer_permissions")){
                 $input['buyer_permissions'] = implode(",", $request->input("buyer_permissions"));

@@ -1194,7 +1194,7 @@ class QuotationController extends Controller
         if($requisition){
 
             $prefix = 'IJO-'.date('y', strtotime(date('Y-m-d'))).'-'.unitName($requisition->hr_unit_id)->hr_unit_short_name.'-';
-            $refNo = uniqueCode(17,$prefix,'purchase_orders','id');
+            $refNo = uniqueCode(17,$prefix,'pms.purchase_orders','id');
 
             $po_data = new PurchaseOrder();
             $po_data->quotation_id = $quotation->id;
@@ -2229,7 +2229,7 @@ class QuotationController extends Controller
                 ])
                 ->where('is_send','yes')
                 ->whereHas('relGoodReceiveNote',function ($query){
-                    $query->whereRaw('purchase_orders.id=goods_received_notes.purchase_order_id');
+                    $query->whereRaw('pms.purchase_orders.id=goods_received_notes.purchase_order_id');
                 })
                 ->whereHas('relGoodsReceivedItemStockIn', function($query){
                     return $query->where('is_grn_complete','yes')->where('total_amount', '>', 0);

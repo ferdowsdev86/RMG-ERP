@@ -88,21 +88,21 @@
                      </div>
                       <div class="col-sm-3 mt-5">
                           <div class="form-group has-float-label select-search-group">
-                              {!! Form::select('departments[]', $departments, old('departments'), ['class' => 'form-control department', 'id' => 'departments', 'required' => 'required', 'multiple']) !!}
+                              {!! Form::select('departments[]', $departments, old('departments'), ['class' => 'form-control department', 'id' => 'departments', 'multiple']) !!}
                               <label  for="department"> Departments</label>
                               <div class="invalid-feedback pt-40">
                                   Please select a Departments!
                               </div>
                           </div>
                           <div class="form-group has-float-label select-search-group">
-                              {!! Form::select('sections[]', $departments, old('sections'), ['class' => 'form-control sections', 'id' => 'sections', 'required' => 'required', 'multiple']) !!}
+                              {!! Form::select('sections[]', $departments, old('sections'), ['class' => 'form-control sections', 'id' => 'sections', 'multiple']) !!}
                               <label  for="sections"> Sections</label>
                               <div class="invalid-feedback pt-40">
                                   Please select a Sections!
                               </div>
                           </div>
                           <div class="form-group has-float-label select-search-group">
-                              {!! Form::select('warehouses[]', $warehouses, old('warehouses'), ['class' => 'form-control warehouses', 'required' => 'required', 'multiple']) !!}
+                              {!! Form::select('warehouses[]', $warehouses, old('warehouses'), ['class' => 'form-control warehouses', 'multiple']) !!}
                               <label  for="warehouses"> Warehouses</label>
                               <div class="invalid-feedback pt-40">
                                   Please select a warehouses!

@@ -966,7 +966,7 @@ class RequestProposalController extends Controller
         $req = Requisition::find($req_id);
         $title = 'Estimate Prepartion';
         $prefix='RP-'.date('y', strtotime(date('Y-m-d'))).'-'.$req->relUsersList->employee->unit->hr_unit_short_name.'-';
-        $refNo=uniqueCode(14,$prefix,'request_proposals','id');
+        $refNo=uniqueCode(14,$prefix,'pms.request_proposals','id');
 
         try {
 
@@ -1003,7 +1003,7 @@ class RequestProposalController extends Controller
                 array_push($getProductIds,$data->product_id);
             }
 
-            $selectSupplierIds=DB::table('products_supplier')
+            $selectSupplierIds=DB::table('pms.products_supplier')
             ->whereIn('product_id',$getProductIds)
             ->groupBy('supplier_id')
             ->get(['supplier_id']);
@@ -1038,9 +1038,9 @@ class RequestProposalController extends Controller
     public function sendToPurchaseSubmit(Request $request){
         $this->validate($request, [
             'request_date' => ['required', 'date'],
-            'reference_no' => ['required','max:15','unique:request_proposals'],
+            'reference_no' => ['required','max:15','unique:pms.request_proposals'],
             'supplier_id' => ['required'],
-            "supplier_id.*"  => "exists:suppliers,id",
+            "supplier_id.*"  => "exists:pms.suppliers,id",
             "product_id"    => "required|min:1",
         ]);
 
@@ -1063,7 +1063,7 @@ class RequestProposalController extends Controller
 
             //Generate Quotation
             $prefix='EST-'.date('y', strtotime(date('Y-m-d'))).'-'.$requisition->relUsersList->employee->unit->hr_unit_short_name.'-';
-            $refNo=uniqueCode(15,$prefix,'quotations','id');
+            $refNo=uniqueCode(15,$prefix,'pms.quotations','id');
 
             $quotationFilePath='';
             if ($request->hasFile('quotation_file'))

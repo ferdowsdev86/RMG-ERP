@@ -102,6 +102,7 @@ class ExportShippingDocumentController extends Controller
             $exportShippingDocument = ExportShippingDocument::create([
                 'code' => date('ymdHis'),
                 'export_forwarder_id' => $request->export_forwarder_id,
+                'attention' => $request->attention,
                 'documents_heading' => json_encode($heading_data),
                 'created_by'=>auth()->user()->id,
                 'created_at'=>date('Y-m-d H:i:s'),
@@ -172,6 +173,7 @@ class ExportShippingDocumentController extends Controller
 
             $exportShippingDocument = ExportShippingDocument::find($request->id)->update([
                 'export_forwarder_id' => $request->export_forwarder_id,
+                'attention' => $request->attention,
                 'documents_heading' => json_encode($heading_data),
                 'updated_by'=>auth()->user()->id,
                 'updated_at'=>date('Y-m-d H:i:s'),
@@ -267,7 +269,7 @@ class ExportShippingDocumentController extends Controller
                 'fi.file_no as file_no', 'des.cnt_name as destination',
                 'a.ship_mode',
                 DB::raw('DATE_FORMAT(a.vessel_sail,"%d-%m-%Y") as vessel_sail'),
-                'a.invoice_value',
+                'a.invoice_value','a.export_forwarder_id',
                 'a.bl_no', DB::raw('DATE_FORMAT(a.bl_date,"%d-%m-%Y") as bl_date'),'a.elc_no',DB::raw('DATE_FORMAT(a.elc_date,"%d-%m-%Y") as elc_date'),
                 DB::raw("(SELECT SUM(carton_qty) FROM mbmcomm.export_child_po_info AS exp_child WHERE exp_child.export_master_id = a.id) export_qty")
             )
@@ -278,6 +280,7 @@ class ExportShippingDocumentController extends Controller
                 $q->whereNull('a.export_forwarder_id')
                   ->orWhereIn('a.export_forwarder_id', $shippingDocumentMasterId);
             })
+            ->orderBy('a.invoice_no')
             ->get();
 
 
@@ -392,12 +395,9 @@ class ExportShippingDocumentController extends Controller
                 $item->documents_heading = $documents_heading;
                 $item->forwarder_name = $exportShippingDocument->name;
                 $item->forwarder_address = $exportShippingDocument->address;
+                $item->attention = $exportShippingDocument->attention;
                 return $item;
                 });
-
-
-
-
 
             $data['value'] = $collection;
             $data['type'] = 'success';

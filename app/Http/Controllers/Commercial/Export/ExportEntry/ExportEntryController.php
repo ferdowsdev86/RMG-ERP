@@ -861,12 +861,15 @@ class ExportEntryController extends Controller
                         $packing_list = (object)[];
                         $packing_list->style = $pk;
                         $packing_list->list = collect($p)->sortBy('gender_sorting')->groupBy('gender')->map(function($s,$sk){
+                            $description = collect(explode(' ',str_replace("'",'',collect($s)->first()->description)))->filter()->values()->all();
+                            $composition = collect($s)->first()->fabric_description.' '.$description[1];
+                            unset($description[1]);
                             $d = (object)[];
                             $d->gender = $sk;
                             $d->qty = collect($s)->sum('qty');
                             $d->unit_price = collect($s)->first()->unit_price;
-                            $d->description = collect($s)->first()->description;
-                            $d->composition = collect($s)->first()->fabric_description;
+                            $d->description = implode(' ',$description);
+                            $d->composition = $composition;
                             $d->value = number_format($d->qty * $d->unit_price,2,'.','');
                             $d->carton = round(collect($s)->sum('total_carton'));
                             $d->net_weight = collect($s)->sum('net_weight');
@@ -874,7 +877,7 @@ class ExportEntryController extends Controller
                             $d->cbm = collect($s)->sum('cbm');
                             return $d;
                         })->values();
-                        $packing_list->composition = collect($p)->groupBy('gender')->first()[0]->fabric_description;
+                        $packing_list->composition = collect($packing_list->list)->first()->composition;
                         $packing_list->rowspan = collect($p)->groupBy('gender')->count();
                         $packing_list->value = collect($packing_list->list)->sum('value');
                         $packing_list->carton = collect($packing_list->list)->sum('carton');
@@ -2026,7 +2029,6 @@ class ExportEntryController extends Controller
                 return collect($q)->first();
             });
         }
-
 
         $data = new stdClass;
         $data->invoice_no = date('ymHs') . rand(11, 99);

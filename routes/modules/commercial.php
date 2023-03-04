@@ -236,6 +236,25 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     Route::get('bank_document_submission/view/{id}', 'BankDocSubmissionController@view');
     Route::get('bank_document_submission/edit/{id}', 'BankDocSubmissionController@edit');
 });
+
+Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export\CfCertificate'], function () {
+    Route::get('cf_certificate', 'CfCertificateController@index');
+    Route::get('cf_certificate/invoice_list/{search_text}', 'CfCertificateController@invoice_list');
+    Route::post('cf_certificate/store', 'CfCertificateController@store');
+    Route::post('cf_certificate/update', 'CfCertificateController@update');
+    Route::get('cf_certificate/view/{id}', 'CfCertificateController@view');
+    Route::get('cf_certificate/edit/{id}', 'CfCertificateController@edit');
+});
+
+Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export\CifCpt'], function () {
+    Route::get('cif_cpt_certificate', 'CifCptController@index');
+    Route::get('cif_cpt_certificate/invoice_list/{search_text}', 'CifCptController@invoice_list');
+    Route::post('cif_cpt_certificate/store', 'CifCptController@store');
+    Route::post('cif_cpt_certificate/update', 'CifCptController@update');
+    Route::get('cif_cpt_certificate/view/{id}', 'CifCptController@view');
+    Route::get('cif_cpt_certificate/edit/{id}', 'CifCptController@edit');
+});
+
 Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export'], function () {
     Route::get('export-entry', 'ExportEntry\ExportEntryController@index');
     Route::group(['namespace' => 'Shipping'], function () {
@@ -286,16 +305,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
 
     });
-    //
-    Route::group(['namespace' => 'CifCpt'], function () {
-        Route::get('cif_cpt_certificate/{id}/view', 'CifCptController@view');
-        Route::get('cif_cpt_certificate/get_data', 'CifCptController@getData');
-        Route::get('cif_cpt_certificate/view_data', 'CifCptController@viewData');
-        Route::get('cf_certificate', 'CifCptController@cfCertificateData');
-        Route::get('cf_certificate/view_data', 'CifCptController@cfCertificateviewData');
-        Route::resource('cif_cpt_certificate', CifCptController::class);
-    });
-
+    
     Route::group(['namespace' => 'ExportShippingDocument'], function () {
         Route::get('export_shipping_document/{id}/view', 'ExportShippingDocumentController@view');
         Route::get('export_shipping_document/get_data', 'ExportShippingDocumentController@getData');

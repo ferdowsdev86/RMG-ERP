@@ -150,13 +150,24 @@
                     @endforeach
                 @endforeach
                 <tr class="font-bold text-center">
-                    <td colspan="8" class="text-right">Sub Total</td>
+                    <td 
+                        @if ($buyer_id == 47)
+                        colspan="8"
+                        @else 
+                        colspan="8"
+                        @endif class="text-right">Sub Total</td>
                     <td>{{ $booking->booking_qty }}</td>
                     <td></td>
                     <td></td>
+                    @if ($buyer_id != 47)
                     <td></td>
                     <td></td>
                     <td></td>
+                        
+                    @endif
+                    
+
+
                 </tr>
             @endforeach
 

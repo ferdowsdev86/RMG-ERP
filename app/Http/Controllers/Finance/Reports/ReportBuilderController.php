@@ -27,6 +27,15 @@ class ReportBuilderController extends Controller
         // dd($oracleDB->table('acc_vou_m')->where('from_head','021566')->get(),$oracleDB->table('acc_vou')->where(function($q){
         //     $q->where('from_head','021566')->orWhere('to_head','021566');
         // })->take(5)->get());
+        //Opening
+        // dd($oracleDB->select(DB::raw("SELECT sum(amnt) AS op_bal FROM MBMACC.trial_balance WHERE head='021566'
+        // AND child_code='021566001'")));
+    //     dd($oracleDB->select(DB::raw("SELECT sum(amnt) op_bal
+    //     FROM MBMACC.trial_balance
+    //   WHERE unit = 'MBM'
+    //   AND to_char(v_dt,'yyyy-mm-dd') < '2023-03-02'
+    //   AND head='021566'
+    //   AND child_code='021566001'")));
         //Payment
         // dd($oracleDB->select(DB::raw("SELECT ALL a.V_NO, a.V_DT, a.UNIT, a.CHQNO, a.CHQDATE, b.NAR,  b.FNO fno , b.REF_CODE lc,
         // DECODE(b.TO_HEAD, '021566', b.FROM_HEAD, b.TO_HEAD) acc_head,
@@ -113,7 +122,8 @@ class ReportBuilderController extends Controller
         $oracleDB           = oracle_db();
         $acc_child_heads    = $oracleDB->table('child_acc_head')->select('child_code','child_name')->where('head_code','021566')->get();
         $data               = [];
-        $total_opening = $total_received = $total_paid = 0;
+        $total_opening = $total_received = $total_paid = $total_received_count = $total_paid_count = 0;
+
         $transactions = [];
         if(!empty($master_code))
         {
@@ -121,6 +131,16 @@ class ReportBuilderController extends Controller
             foreach ($acc_child_heads as $child_head) {
                 if(count($child_code) == 0 || in_array($child_head->child_code,$child_code))
                 {
+
+                    $sql = "SELECT sum(amnt) op_bal FROM MBMACC.trial_balance
+                    WHERE unit = '".$child_names[$child_head->child_code]."'
+                    AND to_char(v_dt,'yyyy-mm-dd') < '$from_date'
+                    AND head='021566'
+                    AND child_code='$child_head->child_code'";
+
+                    $opening_transaction  = $oracleDB->select(DB::raw($sql));
+                    $child_total_opening  = collect($opening_transaction)->count() > 0 ? number_format(collect($opening_transaction)->sum('op_bal'),2,'.','') : 0;
+
                     $received_transaction = $oracleDB->select(DB::raw("SELECT ALL a.V_NO, a.V_DT, a.UNIT, a.CHQNO, a.CHQDATE, b.NAR,  b.FNO fno , b.REF_CODE lc,
                                             DECODE(b.TO_HEAD, '021566', b.FROM_HEAD, b.TO_HEAD) acc_head,
                                             DECODE(b.TO_HEAD || b.CHILD_CODE, '021566' || '$child_head->child_code', b.TAMNT) cr_amt,
@@ -145,26 +165,34 @@ class ReportBuilderController extends Controller
                       AND DECODE(b.TO_HEAD, '021566', b.FROM_HEAD, b.TO_HEAD)='021566')
                      ORDER BY a.V_DT"));
 
-                    $child_total_opening  = 0;
+
                     $child_total_received = collect($received_transaction)->count() > 0 ? number_format(collect($received_transaction)->sum('cr_amt'),2,'.','') : 0;
                     $child_total_paid     = collect($payment_transaction)->count() > 0 ?  number_format(collect($payment_transaction)->sum('dr_amt'),2,'.','') : 0;
-
+                    $received_count = collect($received_transaction)->count();
+                    $paid_count = collect($payment_transaction)->count();
+                    $total_opening += $child_total_opening;
                     $total_received += $child_total_received;
                     $total_paid     += $child_total_paid;
 
                     $transactions[$child_head->child_code]['child_name']        = $child_names[$child_head->child_code];
+                    $transactions[$child_head->child_code]['child_code']        = $child_head->child_code;
                     $transactions[$child_head->child_code]['opening_balance']   = $child_total_opening;
                     $transactions[$child_head->child_code]['total_received']    = $child_total_received;
                     $transactions[$child_head->child_code]['total_paid']        = $child_total_paid;
                     $transactions[$child_head->child_code]['closing_balance']   = number_format((($child_total_opening + $child_total_received) - $child_total_paid),2,'.','');
+                    $transactions[$child_head->child_code]['total_received_count']    = $received_count;
+                    $transactions[$child_head->child_code]['total_paid_count']        = $paid_count;
+                    $total_received_count += $received_count;
+                    $total_paid_count += $paid_count;
                 }
             }
-            $data['transactions'] = $transactions;
-            $data['opening_balance']   = number_format($total_opening,2,'.','');
-            $data['total_received']    = number_format($total_received,2,'.','');
-            $data['total_paid']        = number_format($total_paid,2,'.','');
-            $data['closing_balance']   = number_format((($total_opening+$total_received) - $total_paid),2,'.','');
-
+            $data['transactions']           = collect($transactions)->values();
+            $data['opening_balance']        = number_format($total_opening,2,'.','');
+            $data['total_received']         = number_format($total_received,2,'.','');
+            $data['total_paid']             = number_format($total_paid,2,'.','');
+            $data['closing_balance']        = number_format((($total_opening+$total_received) - $total_paid),2,'.','');
+            $data['total_received_count']   = $total_received_count;
+            $data['total_paid_count']       = $total_paid_count;
 
         }
         return $data;

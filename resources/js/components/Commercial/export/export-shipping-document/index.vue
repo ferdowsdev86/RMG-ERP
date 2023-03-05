@@ -93,6 +93,9 @@
                                                         <label for="exportForwarderId">Export Forwarder</label>
                                                     </div>
                                                 </div>
+                                                <div class="col-5 pb-0">
+                                                    <input v-model="fields.attention" type="text" name="filter" id="attention" class="form-control" autocomplete="off" placeholder="Attention" />
+                                                </div>
                                                 <div class="col-3 pb-0">
                                                     <input v-model="searchValue" type="text" name="filter" id="filter_no" class="form-control" autocomplete="off" placeholder="Search" />
                                                 </div>
@@ -231,6 +234,7 @@
                 modalTitle: "",
                 fields: {
                     export_forwarder_id: "",
+                    attention: "",
                     select_invoice_data: [],
                     select_heading_data: [],
                 },
@@ -413,6 +417,7 @@
                             this.documentsHeadingList = response.data.documents_heading;
                             this.fields = {
                                 export_forwarder_id: "",
+                                attention:"",
                                 select_invoice_data: [],
                                 select_heading_data: [],
                             }
@@ -426,14 +431,21 @@
             editShippingDocument(data, k) {
                 this.loader = true;
                 this.save_btn_loading = false;
+                this.fields = {
+                    index:k,
+                    export_forwarder_id: "",
+                    attention:"",
+                    select_invoice_data: [],
+                    select_heading_data: [],
+                }
                 this.select_invoice_data = [];
                 this.select_heading_data = [];
                 this.invoice_all_check = false;
                 this.documentsHeadingList = [];
-                this.fields.index = k;
                 this.modalType = "Update";
                 this.modalTitle = `Edit Shipping Document`;
                 this.dialog = true;
+
                 axios
                     .get("/commercial/export/export_shipping_document/get_data", {
                         params: {
@@ -451,11 +463,15 @@
                             } else {
                                 this.fields.id = data.id;
                                 this.fields.export_forwarder_id = parseInt(data.export_forwarder_id);
+                                this.fields.attention = data.attention;
+                                console.log(this.totalData);
                                 Object.values(this.totalData).forEach((item) => {
-                                    if (item.export_forwarder_id != null) {
+                                    if (item.export_forwarder_id) {
+                                        console.log('ok');
                                         item.checked = "1";
                                         this.select_invoice_data.push(item.id);
                                     } else {
+                                        console.log('else');
                                         item.checked = "0";
                                     }
                                 });
@@ -497,6 +513,7 @@
                                 this.filteredData[k].export_forwarder_id = response.data.value.export_forwarder_id;
                                 this.filteredData[k].name = response.data.value.name;
                                 this.filteredData[k].code = response.data.value.code;
+                                this.filteredData[k].attention = response.data.value.attention;
                                 this.filteredData[k].invoice = response.data.value.invoice;
                             }
                             this.closeModel();

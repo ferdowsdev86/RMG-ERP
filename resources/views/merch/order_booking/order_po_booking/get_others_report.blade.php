@@ -57,13 +57,14 @@ $totalBooking = 0;
                 @else
                 <th width="5%">Construction</th>
                 @endif
-                <th width="5%">UOM</th>
+                
                 <th width="5%">Consumption</th>
                 @endif
                 {{-- <th width="5">Price</th> --}}
                 <th width="5%">Size/Width</th>
                 <th width="5%">Color</th>
-                <th width="5%">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>
+                <th width="5%">Booking qty</th>
+                <th width="5%">UOM</th>
                 @if ($buyer_id != 47)
                 <th width="5%">Garment qty</th>
                 @endif
@@ -98,7 +99,7 @@ $totalBooking = 0;
                 @else
                <td>{{ $booking->construction??'' }}</td>
                 @endif
-                <td>{{ $booking->uom??'' }}</td>
+                
                 <td>
                     @if ($booking->details_consumption != '')
                     {{$booking->details_consumption??0 }}
@@ -161,6 +162,13 @@ $totalBooking = 0;
                         {{ $booking->booking_qty??0 }}
                     @endif
                 </td>
+                <td>
+                    @if (isset($booking->booking_uom) && $booking->booking_uom != 0)
+                        {{ $uom[$booking->booking_uom]->measurement_name??''}}
+                    @else
+                        {{ $booking->uom??'' }}
+                    @endif
+                </td>
                 @if ($buyer_id != 47)
                 <td>
                     @if ($booking->details_gmt_qty != '')
@@ -192,12 +200,13 @@ $totalBooking = 0;
 
                 @else
 
-                    <td  colspan="12"  class="text-right">Total</td>
+                    <td  colspan="11"  class="text-right">Total</td>
                     @if(count($getDetails) > 0)
                         <td>{{$totalBookingDetails}}</td>
                     @else
                         <td>{{ $totalBooking }}</td>
                     @endif
+                    <td></td>
                     <td></td>
                     <td></td>
                 @endif

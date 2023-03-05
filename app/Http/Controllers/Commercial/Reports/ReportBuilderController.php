@@ -1933,7 +1933,7 @@ class ReportBuilderController extends Controller
                 ELSE to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as exp_fty_date"),
             DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
             )
-            ->whereNotIn('EXPORT123.byr',['DBN','JCP'])
+            ->whereNotIn('EXPORT123.byr',['DBN'])
             ->whereNotNull('EXPORT123.vsl_sail')
             ->whereNull('EXPORT123.rdt')
             ->whereRaw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
@@ -1963,7 +1963,7 @@ class ReportBuilderController extends Controller
             OR EXPORT123.dest = 'KOREA'
             OR EXPORT123.dest = 'CANADA'
             ) THEN to_char(LAST_DAY(EXPORT123.vsl_sail + 63),'yyyy-mm-dd')
-            ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) < ?",[$start])
+            ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',$start])
             ->get();
 
             $transit_two = $oracleDB->table('EXPORT123')
@@ -2346,7 +2346,7 @@ class ReportBuilderController extends Controller
             $buyers = buyer_by_id();
             $from_start_date = '2022-10-01';
             $oracleDB = oracle_db();
-
+            
             $bf_data = BudgetForcastingDetail::where([['start_date',$from_date],['end_date',$to_date]])->first();
             if($bf_data)
             {
@@ -2717,7 +2717,7 @@ class ReportBuilderController extends Controller
                     ELSE to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as exp_fty_date"),
                     DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
                     )
-                    ->whereNotIn('EXPORT123.byr',['DBN','JCP'])
+                    ->whereNotIn('EXPORT123.byr',['DBN'])
                     ->whereNotNull('EXPORT123.vsl_sail')
                     ->whereNull('EXPORT123.rdt')
                     ->whereRaw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
@@ -2747,7 +2747,7 @@ class ReportBuilderController extends Controller
                         OR EXPORT123.dest = 'KOREA'
                         OR EXPORT123.dest = 'CANADA'
                         ) THEN to_char(LAST_DAY(EXPORT123.vsl_sail + 63),'yyyy-mm-dd')
-                        ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) < ?",[$start_date])
+                        ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',$start_date])
                     ->get();
                     if(auth()->user()->canany(['B&F Report PO Details'])){
                         $transit_two_po = $oracleDB->table('EXPORT123')
@@ -2820,7 +2820,7 @@ class ReportBuilderController extends Controller
                         DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
                         'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
                         )
-                        ->whereNotIn('EXPORT123.byr',['DBN','JCP'])
+                        ->whereNotIn('EXPORT123.byr',['DBN'])
                         ->whereNotNull('EXPORT123.vsl_sail')
                         ->whereNull('EXPORT123.rdt')
                         ->whereRaw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
@@ -2850,7 +2850,7 @@ class ReportBuilderController extends Controller
                             OR EXPORT123.dest = 'KOREA'
                             OR EXPORT123.dest = 'CANADA'
                             ) THEN to_char(LAST_DAY(EXPORT123.vsl_sail + 63),'yyyy-mm-dd')
-                            ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) < ?",[$start_date])
+                            ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',$start_date])
                         ->get();
                     }else{
                         $transit_two_po = [];

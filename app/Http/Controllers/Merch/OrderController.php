@@ -1602,6 +1602,8 @@ class OrderController extends Controller
                 ),
                 "res_year" => $request->year,
             ])->first();
+
+            // dd($reservation);
             $data = [];
             if (!empty($reservation)) {
                 // $changedQty = OrderEntry::getQuantityOfApprovalOrder($res_id); // quantiy of those order what is waitng for approval
@@ -1610,7 +1612,7 @@ class OrderController extends Controller
                 $getOrd = OrderEntry::getResIdWiseOrder($data["res_id"]);
                 $data["resQty"] =
                     ($reservation->res_quantity ?? 0) - $getOrd->sum;
-                // $data['resQty']
+                $data['resYarMonth'] = $reservation->res_year .'-'.$reservation->res_month;  
             } else {
                 $data["resQty"] = 0;
             }

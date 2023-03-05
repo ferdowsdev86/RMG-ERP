@@ -1,4 +1,6 @@
-
+@php
+$yearMonth = $order->order_year.'-'.$order->order_month;
+@endphp
 <div class="row">
       <div class="offset-3 col-6">
 		<form class="form-horizontal" id="itemForm" role="form" method="post" enctype="multipart/form-data">
@@ -28,9 +30,7 @@
 				    </div>
 		    	</div>
 		    </div>
-		    @php
-		    	$yearMonth = $order->order_year.'-'.$order->order_month;
-		    @endphp
+		   
 		    <div class="row">
 		    	<div class="col-sm-6">
 		    		<div class="form-group has-required has-float-label">

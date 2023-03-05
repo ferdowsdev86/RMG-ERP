@@ -122,7 +122,7 @@
                 @if ($buyer_id != 47)
                     <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Construction
                     </th>
-                    <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">UOM</th>
+                    
                     <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="20">Consumption</th>
                 @endif
 
@@ -132,9 +132,9 @@
                     <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">PC Nine</th>
                 @endif
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="20">
-                    Booking qty<br/>
-                    (in {{ $bookingDetails[0]->uom??'' }})
+                    Booking qty
                 </th>
+                <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">UOM</th>
                 @if ($buyer_id != 47)
                     <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Garment qty</th>
                 @endif
@@ -166,7 +166,7 @@
                     <td style="font-size: 11px; border: 1px solid black;">{{ $country[$booking->country_id]->cnt_name??'' }}</td>
                     @if ($buyer_id != 47)
                         <td style="font-size: 11px; border: 1px solid black;">{{ $booking->construction??'' }}</td>
-                        <td style="font-size: 11px; border: 1px solid black;">{{ $booking->uom??'' }}</td>
+                        
                         <td style="font-size: 11px; border: 1px solid black;">
                             @if ($booking->details_consumption != '')
                                 {{$booking->details_consumption??0 }}
@@ -225,6 +225,13 @@
                             {{ $booking->booking_qty??0 }}
                         @endif
                     </td>
+                    <td style="font-size: 11px; border: 1px solid black;">
+                        @if (isset($booking->booking_uom) && $booking->booking_uom != 0)
+                            {{ $uom[$booking->booking_uom]->measurement_name??''}}
+                        @else
+                            {{ $booking->uom??'' }}
+                        @endif
+                    </td>
                     @if ($buyer_id != 47)
                         <td style="font-size: 11px; border: 1px solid black;">
                             @if ($booking->details_gmt_qty != '')
@@ -244,8 +251,8 @@
                     @if ($buyer_id == 47)
                         colspan="7"
                     @elseif($buyer_id == 68)
-                        colspan="15"
-                    @else colspan="14"
+                        colspan="14"
+                    @else colspan="13"
                     @endif
                     class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;">
                     <b>Total</b></td>
@@ -256,6 +263,7 @@
                 @endif
                 <td style="font-size: 11px; border: 1px solid black;"></td>
 
+                <td style="font-size: 11px; border: 1px solid black;"></td>
                 <td style="font-size: 11px; border: 1px solid black;"></td>
 
             </tr>

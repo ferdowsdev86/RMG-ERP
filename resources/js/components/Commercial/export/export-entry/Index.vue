@@ -2500,13 +2500,6 @@ export default {
             this.loader = false;
         },
 
-        calculateTotalValue() {
-            let sum_value = 0;
-            Object.values(this.fields.btb_child).forEach((item) => {
-                sum_value += item.amount ? parseFloat(item.amount) : 0;
-            });
-            this.fields.total_amend_amount = sum_value;
-        },
         onPOSearch(search, loading) {
             if (search.length) {
                 loading(true);

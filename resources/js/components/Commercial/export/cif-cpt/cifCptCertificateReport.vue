@@ -45,12 +45,14 @@
                                                     <tbody>
                                                         <tr>
                                                             <td width="50px;padding:0;vertical-align: top;"><b>Subject: </b></td>
-                                                            <td style="vertical-align: top; text-decoration: underline;"><b> Issue the CIF/CPT Certificate</b></td>
+                                                            <td style="vertical-align: top; text-decoration: underline;">
+                                                                <b> Issue the {{item[0].shipping_mode_name=='Sea/Ship'?'CIF':''}}{{item[0].shipping_mode_name=='Air'?'CPT':''}} Certificate</b>
+                                                            </td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
                                                 <p>
-                                                    Kindly issue the CIF/CPT certificate against following EXP Form:
+                                                    Kindly issue the {{item[0].shipping_mode_name=='Sea/Ship'?'CIF':''}}{{item[0].shipping_mode_name=='Air'?'CPT':''}} certificate against following EXP Form:
                                                 </p>
                                                 <br />
                                                 <br />
@@ -153,11 +155,9 @@
         methods: {
             currentDate() {
                 const current = new Date();
-
                 let ye = new Intl.DateTimeFormat("en", { year: "numeric" }).format(current);
                 let mo = new Intl.DateTimeFormat("en", { month: "short" }).format(current);
                 let da = new Intl.DateTimeFormat("en", { day: "2-digit" }).format(current);
-
                 return `${mo} ${da}, ${ye}`;
             },
 

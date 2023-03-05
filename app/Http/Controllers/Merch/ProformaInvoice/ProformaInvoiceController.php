@@ -1694,7 +1694,7 @@ class ProformaInvoiceController extends Controller
         $pi_details_info = $data["pi_details_info"];
 
 
-//        $booking_order_id = $pi_details_info->order_id;
+
         $pIMaster = $data["piMaster"];
         $pi_no = $pIMaster->first()->pi_no;
         $piDetails = $data["piDetails"];
@@ -2162,6 +2162,7 @@ class ProformaInvoiceController extends Controller
                 break;
             default:
                 //Others
+                // dd($piDetails);
                 $reportDetails = view(
                     "merch.pi.get_pi_others_report",
                     compact(

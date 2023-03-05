@@ -1,5 +1,4 @@
-@php $i =1;   $totalBooking = 0; $totalPiPrice = 0;
-$totalPiValue = 0; @endphp
+@php $i =1;   @endphp
 
 <div class="row fs-10 print-thread">
     <div class="col-sm-12">
@@ -74,11 +73,7 @@ $totalPiValue = 0; @endphp
 
 
                                 </tr>
-                                @php
-                                    $totalBooking += $details->pi_qty;
-                                    $totalPiPrice += $details->pi_price;
-                                    $totalPiValue += $details->pi_value;
-                                @endphp
+                                
                             @endforeach
                         @endforeach
                     @endforeach
@@ -89,7 +84,7 @@ $totalPiValue = 0; @endphp
             <tr class="font-bold text-center">
                 <td colspan="7" class="text-right">Total</td>
                 <td>{{$pIMaster->first()->total_pi_qty??''}}</td>
-                <td>{{number_format($totalPiPrice,2)}}</td>
+                <td></td>
                 <td>{{isset($pIMaster->first()->total_pi_value)? number_format($pIMaster->first()->total_pi_value ,2):''}}</td>
 
 

@@ -7,6 +7,7 @@ use DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use App\Services\Commercial\ExportService;
 
 class PackingController extends Controller
 {
@@ -78,49 +79,49 @@ class PackingController extends Controller
                 // $found_master_id = false;
                 // $export_lock_status = 0;
                 // if ($export_child_po_info_id) {
-                    // $total_discount = ((float) $export_child_po_info->pli_discount) + ((float) $export_child_po_info->spl_discount);
-                    // $export_po = DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->first();
-                    // if (isset($export_po->export_master_id) && $export_po->export_master_id != '0') {
-                    //     $found_master_id = true;
-                    // }
-                    // $total_value_calc = $total_packing_qty * $export_po->unit_price ?? 0;
-                    // $total_value_calc = $total_value_calc - (($total_value_calc * $total_discount / 100) ?? 0);
+                // $total_discount = ((float) $export_child_po_info->pli_discount) + ((float) $export_child_po_info->spl_discount);
+                // $export_po = DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->first();
+                // if (isset($export_po->export_master_id) && $export_po->export_master_id != '0') {
+                //     $found_master_id = true;
+                // }
+                // $total_value_calc = $total_packing_qty * $export_po->unit_price ?? 0;
+                // $total_value_calc = $total_value_calc - (($total_value_calc * $total_discount / 100) ?? 0);
 
-                    // $export_master_data[$export_po->export_master_id]['total_export_qty'][] = $total_packing_qty;
-                    // $export_master_data[$export_po->export_master_id]['total_inv_qty'][] = $total_packing_qty;
-                    // $export_master_data[$export_po->export_master_id]['total_inv_value'][] = $total_value_calc;
+                // $export_master_data[$export_po->export_master_id]['total_export_qty'][] = $total_packing_qty;
+                // $export_master_data[$export_po->export_master_id]['total_inv_qty'][] = $total_packing_qty;
+                // $export_master_data[$export_po->export_master_id]['total_inv_value'][] = $total_value_calc;
 
-                    // DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->update([
-                    //     'cbm' => $value['carton_information']['cbm'],
-                    //     'net_weight' => $value['carton_information']['net_weight'],
-                    //     'gross_weight' => $value['carton_information']['gross_weight'],
-                    //     'net_net_weight' => $value['carton_information']['net_net_weight'],
-                    //     'inv_qty' => $total_packing_qty,
-                    //     'total_export_qty' => $total_packing_qty,
-                    //     'old_inv_qty' => $export_po->inv_qty,
-                    //     'value' => $total_value_calc,
-                    //     'carton_qty' => $value['carton_information']['carton_qty'],
-                    //     'size' => $value['carton_information']['carton_size'],
-                    //     'po_qty' => $mr_purchase_order->po_qty ?? null,
-                    //     'clr_code' => $getColor[$mr_purchase_order->clr_id] ?? null,
-                    //     'lock_status' => $export_lock_status,
-                    // ]);
+                // DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->update([
+                //     'cbm' => $value['carton_information']['cbm'],
+                //     'net_weight' => $value['carton_information']['net_weight'],
+                //     'gross_weight' => $value['carton_information']['gross_weight'],
+                //     'net_net_weight' => $value['carton_information']['net_net_weight'],
+                //     'inv_qty' => $total_packing_qty,
+                //     'total_export_qty' => $total_packing_qty,
+                //     'old_inv_qty' => $export_po->inv_qty,
+                //     'value' => $total_value_calc,
+                //     'carton_qty' => $value['carton_information']['carton_qty'],
+                //     'size' => $value['carton_information']['carton_size'],
+                //     'po_qty' => $mr_purchase_order->po_qty ?? null,
+                //     'clr_code' => $getColor[$mr_purchase_order->clr_id] ?? null,
+                //     'lock_status' => $export_lock_status,
+                // ]);
                 // } else {
-                    // $export_child_po_info_id = DB::table('mbmcomm.export_child_po_info')->insertGetId([
-                    //     'cbm' => $value['carton_information']['cbm'],
-                    //     'net_weight' => $value['carton_information']['net_weight'],
-                    //     'gross_weight' => $value['carton_information']['gross_weight'],
-                    //     'net_net_weight' => $value['carton_information']['net_net_weight'],
-                    //     'inv_qty' => $total_packing_qty,
-                    //     'total_export_qty' => $total_packing_qty,
-                    //     'carton_qty' => $value['carton_information']['carton_qty'],
-                    //     'size' => $value['carton_information']['carton_size'],
-                    //     'mr_purchase_order_id' => $key,
-                    //     'mr_order_entry_order_id' => $mr_order_entry_order_id,
-                    //     'po_qty' => $mr_purchase_order->po_qty ?? null,
-                    //     'clr_code' => $getColor[$mr_purchase_order->clr_id] ?? null,
-                    //     'lock_status' => $export_lock_status,
-                    // ]);
+                // $export_child_po_info_id = DB::table('mbmcomm.export_child_po_info')->insertGetId([
+                //     'cbm' => $value['carton_information']['cbm'],
+                //     'net_weight' => $value['carton_information']['net_weight'],
+                //     'gross_weight' => $value['carton_information']['gross_weight'],
+                //     'net_net_weight' => $value['carton_information']['net_net_weight'],
+                //     'inv_qty' => $total_packing_qty,
+                //     'total_export_qty' => $total_packing_qty,
+                //     'carton_qty' => $value['carton_information']['carton_qty'],
+                //     'size' => $value['carton_information']['carton_size'],
+                //     'mr_purchase_order_id' => $key,
+                //     'mr_order_entry_order_id' => $mr_order_entry_order_id,
+                //     'po_qty' => $mr_purchase_order->po_qty ?? null,
+                //     'clr_code' => $getColor[$mr_purchase_order->clr_id] ?? null,
+                //     'lock_status' => $export_lock_status,
+                // ]);
                 // }
 
                 $po_qty = $mr_purchase_order->po_qty ?? null;
@@ -340,56 +341,56 @@ class PackingController extends Controller
                 // $lock_status = 0;
                 // $found_master_id = false;
                 // if ($export_child_po_info_id) {
-                    // $export_po = DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->first();
-                    // $total_value_calc = $total_packing_qty * $export_po->unit_price ?? 0;
-                    // if (isset($export_po->export_master_id) && $export_po->export_master_id != '0') {
-                        // $found_master_id = true;
-                        // $export_child_po_info = DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->first();
-                        // $total_discount = ((float) $export_child_po_info->pli_discount) + ((float) $export_child_po_info->spl_discount);
+                // $export_po = DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->first();
+                // $total_value_calc = $total_packing_qty * $export_po->unit_price ?? 0;
+                // if (isset($export_po->export_master_id) && $export_po->export_master_id != '0') {
+                // $found_master_id = true;
+                // $export_child_po_info = DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->first();
+                // $total_discount = ((float) $export_child_po_info->pli_discount) + ((float) $export_child_po_info->spl_discount);
 
-                        // $total_value_calc = $total_value_calc - (($total_value_calc * $total_discount / 100) ?? 0);
+                // $total_value_calc = $total_value_calc - (($total_value_calc * $total_discount / 100) ?? 0);
 
-                        // $export_master_data[$export_po->export_master_id]['total_export_qty'][] = $total_packing_qty;
-                        // $export_master_data[$export_po->export_master_id]['total_inv_qty'][] = $total_packing_qty;
-                        // $export_master_data[$export_po->export_master_id]['total_inv_value'][] = $total_value_calc;
+                // $export_master_data[$export_po->export_master_id]['total_export_qty'][] = $total_packing_qty;
+                // $export_master_data[$export_po->export_master_id]['total_inv_qty'][] = $total_packing_qty;
+                // $export_master_data[$export_po->export_master_id]['total_inv_value'][] = $total_value_calc;
 
-                        // $lock_status = 1;
-                        // DB::table('mbm_production.pr_po_packing')
-                        //     ->where('packing_no', $id)
-                        //     ->where('po_id', $packing_info['po_id'])
-                        //     ->update(['lock_status' => $lock_status]);
-                    // }
-                    // DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->update([
-                    //     'cbm' => $packing_info['cbm'],
-                    //     'net_weight' => $packing_info['net_weight'],
-                    //     'gross_weight' => $packing_info['gross_weight'],
-                    //     'net_net_weight' => $packing_info['net_net_weight'],
-                    //     'inv_qty' => $total_packing_qty,
-                    //     'total_export_qty' => $total_packing_qty,
-                    //     'old_inv_qty' => $export_po->inv_qty,
-                    //     'value' => $total_value_calc,
-                    //     'carton_qty' => $packing_info['carton_qty'],
-                    //     'size' => $packing_info['carton_size'],
-                    //     'po_qty' => $mr_purchase_order->po_qty ?? null,
-                    //     'clr_code' => $getColor[$mr_purchase_order->clr_id] ?? null,
-                    //     'lock_status' => $lock_status,
-                    // ]);
+                // $lock_status = 1;
+                // DB::table('mbm_production.pr_po_packing')
+                //     ->where('packing_no', $id)
+                //     ->where('po_id', $packing_info['po_id'])
+                //     ->update(['lock_status' => $lock_status]);
+                // }
+                // DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->update([
+                //     'cbm' => $packing_info['cbm'],
+                //     'net_weight' => $packing_info['net_weight'],
+                //     'gross_weight' => $packing_info['gross_weight'],
+                //     'net_net_weight' => $packing_info['net_net_weight'],
+                //     'inv_qty' => $total_packing_qty,
+                //     'total_export_qty' => $total_packing_qty,
+                //     'old_inv_qty' => $export_po->inv_qty,
+                //     'value' => $total_value_calc,
+                //     'carton_qty' => $packing_info['carton_qty'],
+                //     'size' => $packing_info['carton_size'],
+                //     'po_qty' => $mr_purchase_order->po_qty ?? null,
+                //     'clr_code' => $getColor[$mr_purchase_order->clr_id] ?? null,
+                //     'lock_status' => $lock_status,
+                // ]);
                 // } else {
-                    // $export_child_po_info_id = DB::table('mbmcomm.export_child_po_info')->insertGetId([
-                    //     'cbm' => $packing_info['cbm'],
-                    //     'net_weight' => $packing_info['net_weight'],
-                    //     'gross_weight' => $packing_info['gross_weight'],
-                    //     'net_net_weight' => $packing_info['net_net_weight'],
-                    //     'inv_qty' => $total_packing_qty,
-                    //     'total_export_qty' => $total_packing_qty,
-                    //     'carton_qty' => $packing_info['carton_qty'],
-                    //     'size' => $packing_info['carton_size'],
-                    //     'mr_purchase_order_id' => $packing_info['po_id'],
-                    //     'mr_order_entry_order_id' => $mr_order_entry_order_id,
-                    //     'po_qty' => $mr_purchase_order->po_qty ?? null,
-                    //     'clr_code' => $getColor[$mr_purchase_order->clr_id] ?? null,
-                    //     'lock_status' => $lock_status,
-                    // ]);
+                // $export_child_po_info_id = DB::table('mbmcomm.export_child_po_info')->insertGetId([
+                //     'cbm' => $packing_info['cbm'],
+                //     'net_weight' => $packing_info['net_weight'],
+                //     'gross_weight' => $packing_info['gross_weight'],
+                //     'net_net_weight' => $packing_info['net_net_weight'],
+                //     'inv_qty' => $total_packing_qty,
+                //     'total_export_qty' => $total_packing_qty,
+                //     'carton_qty' => $packing_info['carton_qty'],
+                //     'size' => $packing_info['carton_size'],
+                //     'mr_purchase_order_id' => $packing_info['po_id'],
+                //     'mr_order_entry_order_id' => $mr_order_entry_order_id,
+                //     'po_qty' => $mr_purchase_order->po_qty ?? null,
+                //     'clr_code' => $getColor[$mr_purchase_order->clr_id] ?? null,
+                //     'lock_status' => $lock_status,
+                // ]);
                 // }
 
                 $po_qty = $mr_purchase_order->po_qty ?? null;
@@ -906,6 +907,9 @@ class PackingController extends Controller
                 $total_packing_qty = $packing_data->sum('packing_qty') ?? 0;
                 $found_export_master_id = false;
                 if ($export_child_po_info_data) {
+                    if ($export_child_po_info_data->lock_status == '1') {
+                        continue;
+                    }
                     $export_child_po_info_id = $export_child_po_info_data->id;
                     DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_data->id)->update([
                         'cbm' => $po_data->cbm ?? null,
@@ -978,7 +982,9 @@ class PackingController extends Controller
                     ->whereIn('id', $packing_data->pluck('id'))
                     ->update(['lock_status' => 1, 'export_child_po_info_id' => $export_child_po_info_id,]);
             }
-
+            if (!empty($export_master_ids)) {
+                ExportService::calculateExportMasterData($export_master_ids);
+            }
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Sucessfully Sent to Commercial';

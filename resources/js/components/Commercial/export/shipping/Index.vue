@@ -325,6 +325,7 @@ export default {
                     .then((response) => {
                         if (response.data.type === "success") {
                             this.shippingInfoData = response.data;
+                            this.shippingInfoData.permission = this.attributes.permission;
                             self.viewModalUpdate = true;
                         }
                     });

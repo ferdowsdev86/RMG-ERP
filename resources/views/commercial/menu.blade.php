@@ -162,6 +162,11 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/export/bank_submission') }}"><i class="fa fa-university"></i>Bank Submission</a>
                 </li>
                 @endif
+                @if (auth()->user()->canany(['C&F Export Bill']))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'cf_export_bill') active @endif">
+                    <a href="{{ url('commercial/export/cf_export_bill') }}"><i class="las la-industry"></i>C&F Export Bill List</a>
+                </li>
+                @endif
 				@if (auth()->user()->canany(['Vessel Booking']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'vessel_booking') active @endif">
                     <a href="{{ url('commercial/export/po_wise_booking') }}">

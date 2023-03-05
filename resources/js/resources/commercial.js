@@ -77,4 +77,4 @@ Vue.component('cif-cpt', require('./../components/Commercial/export/cif-cpt/inde
 Vue.component('cf-certificate', require('./../components/Commercial/export/cf-certificate/index.vue').default);
 //Export Shipping Document
 Vue.component('export-shipping-document', require('./../components/Commercial/export/export-shipping-document/index.vue').default);
-
+Vue.component('cf-export-bill', require('./../components/Commercial/export/CFExportBill/Index.vue').default);

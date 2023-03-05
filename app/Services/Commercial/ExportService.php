@@ -35,16 +35,16 @@ class ExportService
                     foreach ($export_child_po as $po) {
                         if($po->invoice_qty && $po->upx)
                         {
-                            $value                    = $discount_amount = 0;
+                            $value = $discount_amount = 0;
                             $unit_price               = $po->selling_fob;
                             $old_unit_price           = $po->upx;
                             $value                    = ($po->selling_fob ? $po->selling_fob : 0) * ($po->invoice_qty ? $po->invoice_qty : 0);
                             $discount_amount          = number_format($value * $discount,2,'.','');
-                            $value                    = number_format($value - $discount_amount,2,'.','');
+                            $inv_value                = number_format($value - $discount_amount,2,'.','');
                             $total_po_qty             += $po->po_qty;
                             $total_export_qty         += $po->total_export_qty;
                             $total_invoice_qty        += $po->invoice_qty;
-                            $total_invoice_value      += $value;
+                            $total_invoice_value      += $inv_value;
                             $invoice_value            += $value;
                             $total_discount_amount    += $discount_amount;
                             ExportChildPOInfo::findOrFail($po->id)->update([

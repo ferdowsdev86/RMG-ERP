@@ -1,0 +1,200 @@
+<template>
+  <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="row">
+                            <div class="col-md-8 text-left d-flex">
+                                <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">C&F Export Bill - {{ item.invoice_no }}</h5>
+                            </div>
+                            <div class="col-md-4 text-right">
+                                 <button
+                                    type="button"
+                                    class="btn btn-sm btn-primary hidden-print"
+                                    @click="printReport()"
+                                    data-toggle="tooltip"
+                                    data-placement="top"
+                                    title=""
+                                    data-original-title="Print Report"
+                                    style="font-size: 14px"
+                                >
+                                    <i class="las la-print"></i>
+                                </button>
+                               <!--<a :href="`/commercial/export/export-entry/download-invoice/${item.id}/excel`"
+                                    target="_blank"
+                                    class="btn btn-sm btn-info hidden-print"
+                                    data-toggle="tooltip"
+                                    data-placement="top"
+                                    title=""
+                                    data-original-title="Excel Download"
+                                    style="font-size: 14px"
+                                >
+                                    <i class="fa fa-file-excel-o"></i>
+                                </a>
+                                <a :href="`/commercial/export/export-entry/download-invoice/${item.id}/pdf`"
+                                    target="_blank"
+                                    class="btn btn-sm btn-danger hidden-print"
+                                    data-toggle="tooltip"
+                                    data-placement="top"
+                                    title=""
+                                    data-original-title="PDF Download"
+                                    style="font-size: 14px"
+                                >
+                                    <i class="fa fa-file-pdf-o"></i>
+                                </a> -->
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="modal-body">
+                        <div style="width: 65%; margin: 0 auto;"  id="printArea">
+                            <table class="table table-borderless c-table" width="100%">
+                                <tbody>
+                                    <tr>
+                                        <td style="text-transform:uppercase;text-align:center;padding-bottom:10px;">
+                                            <h5 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size: 18px;border: 2px solid black;width: 190px;margin: 0 auto;">C&F Export Bill</h5>
+                                            <p><b style="font-size: 13px;">Date : </b>{{ item.bill_date }}</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                             <table class="table table-bordered c-table" id="invoice_table" width="100%">
+                                <tbody>
+                                    <tr>
+                                        <td style="border-right: 1px solid white;"><b style="font-size: 13px;">Invoice No.: {{ item.invoice_no }}</b></td>
+                                        <td style="text-align:center;border-right: 1px solid white;"><b style="font-size: 13px;">INV Qty:{{ item.total_invoice_qty }}</b></td>
+                                        <td style="text-align:right;"><b style="font-size: 13px;">INV Value US $:{{ item.total_invoice_value }}</b></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            </br>
+                             <table class="table table-bordered c-table" id="invoice_table" width="100%">
+                                <tbody>
+                                    <tr>
+                                        <td colspan="3" style="border-top:1px solid white;border-left:1px solid white;border-right:1px solid white;"><b style="font-size: 16px;">Micellaneous</b></td>
+                                    </tr>
+                                    <template v-for="(group,i) in groups">
+                                        <template v-for="(category,j) in group">
+                                            <tr :key="i+'_'+j">
+                                                <td style="font-weight:bold;border-bottom:1px solid white;" colspan="3"><span v-if="i === 0">{{ alphabets[j] }}) </span>{{ category.cat_name }}</td>
+                                            </tr>
+                                            <tr v-for="(type,k) in category.type_list" :key="i+'_'+j+'_'+k">
+                                                <td style="border-bottom:1px solid white;border-right:1px solid white;">{{ k+1 }}. {{ type.type_name }} </td>
+                                                <td style="text-align:right;border-bottom:1px solid white;border-left:1px solid white;border-right:1px solid white;" ><span v-if="parseInt(type.calculation) === 2">(Exc.) </span>TK</td>
+                                                <td style="text-align:right;border-bottom:1px solid white;border-left:1px solid white;">
+                                                    {{parseFloat(type.amount).toFixed(2)}}
+                                                </td>
+                                            </tr>
+                                        </template>
+                                        <tr :key="i">
+                                            <td  style="text-align:right;border-right:1px solid white;" ><b style="font-size: 14px;">SUB TOTAL</b></td>
+                                            <td  style="text-align:right;border-left:1px solid white;border-right:1px solid white;" ><b style="font-size: 14px;">TK</b></td>
+                                            <td  style="text-align:right;border-left:1px solid white;" v-if="i === 0" ><b style="font-size: 14px;">{{ total_micellaneous_cost }}</b></td>
+                                            <td  style="text-align:right;border-left:1px solid white;" v-if="i === 1" ><b style="font-size: 14px;">{{ total_charge }}</b></td>
+                                        </tr>
+                                    </template>
+
+                                    <tr>
+                                        <td  style="text-align:right;border-right:1px solid white;"><b style="font-size: 14px;">GRAND TOTAL</b></td>
+                                        <td  style="text-align:right;border-left:1px solid white;border-right:1px solid white;"><b style="font-size: 14px;">TK</b></td>
+                                        <td  style="text-align:right;border-left:1px solid white;"><b style="font-size: 14px;">{{ grand_total }}</b></td>
+                                    </tr>
+
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+</template>
+
+<script>
+export default {
+    name:"ViewModal",
+    props:['item','groups'],
+    data() {
+        return {
+            total_micellaneous_cost: 0,
+            total_charge: 0,
+            grand_total: 0,
+            alphabets:['A','B','C','D','E','F','G','H','I'],
+        };
+    },
+    created(){
+       this.calculateTotal();
+    },
+    methods: {
+        calculateTotal() {
+            let total_micellaneous_cost = 0;
+            let total_charge = 0;
+            let grand_total = 0;
+
+            Object.values(this.groups).forEach((group,key) => {
+                Object.values(group).forEach((category) => {
+                    Object.values(category.type_list).forEach((type) => {
+                        let bill_child = this.item.childs[type.type_id];
+                        type.amount = bill_child ? parseFloat(bill_child.amount) : 0;
+                        type.calculation = bill_child ? bill_child.calculation : type.calculation;
+                        if(parseFloat(type.amount) > 0)
+                        {
+                            if(key === 0)
+                            {
+                                total_micellaneous_cost += parseFloat(type.amount);
+                            }else{
+                                total_charge += parseFloat(type.amount);
+                            }
+                            grand_total += parseFloat(type.amount);
+                            if(parseInt(type.calculation) === 2)
+                            {
+                                grand_total -= parseFloat(type.amount);
+                            }
+                        }
+                    });
+                });
+            });
+            this.total_micellaneous_cost = parseFloat(total_micellaneous_cost).toFixed(2);
+            this.total_charge = parseFloat(total_charge).toFixed(2);
+            this.grand_total = parseFloat(grand_total).toFixed(2);
+        },
+        printReport(){
+             var base_url = window.location.origin;
+            // console.log(base_url + "/assets/css/your.css");
+            var print = new SimplePrint({
+                styles: [
+                    // base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/commercial/cf-import-bill.css",
+                ],
+            });
+            print.render(document.getElementById("printArea"));
+        },
+        excelDownloadReport(){
+            var url =
+                    "data:application/vnd.ms-excel," +
+                    encodeURIComponent($("#printArea").html());
+                location.href = url;
+                return false;
+        },
+
+    },
+
+
+}
+</script>
+
+<style scoped>
+.modal-header {
+  position: sticky;
+  top: 0;
+  background-color: inherit;
+  z-index: 1055;
+}
+#invoice_table th,
+#invoice_table th{
+    white-space: nowrap;
+}
+</style>

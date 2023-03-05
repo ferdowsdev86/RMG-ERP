@@ -15,8 +15,13 @@ class ImportBillCategory extends Model
         'created_at', 'updated_at'
     ];
 
-    public function types()
+    public function import_types()
     {
-        return $this->hasMany(ImportBillCategoryType::class,'imp_bill_cat_id','id')->where('status','1')->orderBy('id','asc');
+        return $this->hasMany(ImportBillCategoryType::class,'imp_bill_cat_id','id')->where([['status','1'],['imp_exp',1]])->orderBy('id','asc');
+    }
+
+    public function export_types()
+    {
+        return $this->hasMany(ImportBillCategoryType::class,'imp_bill_cat_id','id')->where([['status','1'],['imp_exp',2]])->orderBy('id','asc');
     }
 }

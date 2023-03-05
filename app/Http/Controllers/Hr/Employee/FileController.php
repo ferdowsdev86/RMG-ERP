@@ -148,6 +148,7 @@ class FileController extends Controller
 
 
 		    $data['employees'] = $emp->get();
+		    // dd($data);
 			// dd($increment_details);
 	        $data['unit'] = unit_by_id();
             $data['line'] = line_by_id();
@@ -233,6 +234,7 @@ class FileController extends Controller
 
 	public function getMultiIncrement($data, $input)
 	{
+		// dd($input);
 		$getEmployee = collect($data['employees'])->keyBy('associate_id');
 		// dd($getEmployee);
 		$startDate = date('Y-m-d', strtotime($input['year_month'].'-01'));
@@ -276,7 +278,8 @@ class FileController extends Controller
 		$getIncrement = array_filter($getIncrement->toArray());
 		$data['incrementWorker'] = collect($getIncrement)->where('emp_type', 3);
 		$data['incrementStaff'] = collect($getIncrement)->whereIn('emp_type', [1,2]);
-
+		$data['print_date'] = isset($input['report_print_date'])?date('Y-m-d', strtotime($input['report_print_date'])):date('Y-m-d');
+		// dd($data);
 		return view('hr.common.increment_letter_bn_en', $data)->render();
 
 	}

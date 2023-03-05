@@ -1,4 +1,5 @@
 <?php
+Route::get('store_inventory/pi/view/{pi_id}', 'Merch\ProformaInvoice\ProformaInvoiceController@pIReport');
 Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
     Route::get('/', 'DashboardController@index');
     //Reports
@@ -11,6 +12,19 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     // search
     Route::get('get-roll/{id}', 'Inspection\FabricInspectionController@getRoll');
+    
+    Route::group(['prefix' => 'pi_forwarding_list'], function () {
+        Route::resource('/', PiForwardingController::class);
+        Route::post('/return_to_merch', 'PiForwardingController@returnToMerch');
+        Route::post('/sent_to_commercial', 'PiForwardingController@sentToCommercial');
+
+    });
+
+    Route::group(['prefix' => 'direct_gate_in'], function () {
+        Route::resource('/', DirectGateInController::class);
+        Route::get('/get_supplier_wise_pi/{sup_id}', 'DirectGateInController@getSupplierWisePiData');
+        Route::get('/get_item_wise_pi_data/{pi_id}', 'DirectGateInController@getItemWisePiData');
+    });
 
     Route::group(['prefix' => 'gate_in'], function () {
         Route::resource('/', GateInController::class);

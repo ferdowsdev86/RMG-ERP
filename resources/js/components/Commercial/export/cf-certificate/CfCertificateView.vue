@@ -27,9 +27,7 @@
 
                                         <div class="row fixed-a4-height">
                                             <div class="col">
-                                                <p>
-                                                    <b>Date: </b><b style="text-transform: uppercase;">{{currentDate()}}</b>
-                                                </p>
+                                                <p><b>Date: </b><b style="text-transform: uppercase;">{{currentDate()}}</b></p>
                                                 <br />
                                                 <p><b>BANGLA TRIDENT FORWARDING</b></p>
                                                 <p><b>5th Floor,Suvastu Imam Square</b></p>
@@ -141,7 +139,7 @@
 
 <script>
     export default {
-        name: "cifCptCertificateReport",
+        name: "cfCertificateReport",
         mounted() {
             this.image_src = window.location.origin;
         },
@@ -158,7 +156,6 @@
         methods: {
             currentDate() {
                 const current = new Date();
-
                 let ye = new Intl.DateTimeFormat("en", { year: "numeric" }).format(current);
                 let mo = new Intl.DateTimeFormat("en", { month: "short" }).format(current);
                 let da = new Intl.DateTimeFormat("en", { day: "2-digit" }).format(current);
@@ -177,7 +174,6 @@
         },
     };
 </script>
-
 <style scoped>
     .p {
         text-align: justify !important;

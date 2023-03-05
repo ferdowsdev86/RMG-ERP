@@ -20,12 +20,12 @@ class CFImportBillController extends Controller
 
     public function index()
     {
-        $data['categories'] = collect(ImportBillCategory::with('types')->where('status','1')->orderBy('id','asc')->orderBy('type','asc')->get())->map(function($q){
+        $data['categories'] = collect(ImportBillCategory::with('import_types')->where('status','1')->where('imp_exp','LIKE','%1%')->orderBy('sorting','asc')->orderBy('type','asc')->get())->map(function($q){
             return (object)[
                 'imp_bill_cat_id' => $q->id,
                 'cat_name' => $q->cat_name,
                 'type' => $q->type,
-                'type_list' => collect($q->types)->map(function($t){
+                'type_list' => collect($q->import_types)->map(function($t){
                     return (object)[
                         'type_id'     => $t->id,
                         'type_name'   => $t->type_name,

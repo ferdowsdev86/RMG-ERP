@@ -700,7 +700,7 @@ Route::post('merch/time_action/tna_generate_store', 'Merch\TimeAction\TnaOrderCo
 
 //Proforma Invoice
 Route::get('merch/proforma_invoice/', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
-Route::get('merch/proforma_invoice/transfer-to-commercial/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@transfer_to_commercial');
+Route::get('merch/proforma_invoice/transfer-to-commercial-or-store/{id}/{send}', 'Merch\ProformaInvoice\ProformaInvoiceController@transfer_to_commercial_or_store');
 Route::get('merch/proforma_invoice/show-order-list/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@show_order_list');
 Route::get('merch/proforma_invoice/show-order-po-list/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@show_order_po_list');
 Route::get('merch/proforma_invoice/form', 'Merch\ProformaInvoice\ProformaInvoiceController@showForm');

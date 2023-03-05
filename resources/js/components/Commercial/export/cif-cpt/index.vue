@@ -3,7 +3,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
-                    <button class="btn btn-primary btn-sm" @click="addCifCptCertificate"><i class="las la-plus-circle"></i> Add New</button>
+                    <button class="btn btn-primary btn-sm" @click="add"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
                 <v-app>
                     <v-main>
@@ -24,8 +24,8 @@
                                             {{ tableData.indexOf(item) +1 }}
                                         </template>
                                         <template v-slot:item.actions="{ item }">
-                                            <a class="btn btn-xs btn-info text-white" @click="editCifCptCertificate(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                            <a class="btn btn-xs btn-warning text-white" @click="cifCptCertificateReport(item)"><i class="ace-icon fa fa-file-text bigger-120"></i></a>
+                                            <a class="btn btn-xs btn-info text-white" @click="edit(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                            <a class="btn btn-xs btn-warning text-white" @click="view(item)"><i class="ace-icon fa fa-file-text bigger-120"></i></a>
                                         </template>
                                     </v-data-table>
                                 </div>
@@ -42,11 +42,11 @@
                 <div class="modal-dialog modal-lg right-modal-width" role="document">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <a class="view prev_btn-job" @click="closeModel" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                            <a class="view prev_btn-job" @click="dialog= false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="">
                                 <i class="las la-chevron-left"></i>
                             </a>
                             <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ modalTitle }}</h5>
-                            <button type="button" class="close" @click="closeModel" data-dismiss="modal" aria-label="Close">
+                            <button type="button" class="close" @click="dialog= false" data-dismiss="modal" aria-label="Close">
                                 <span aria-hidden="true">&times;</span>
                             </button>
                         </div>
@@ -55,78 +55,74 @@
                                 <div class="container-fluid pt-3">
                                     <div class="row">
                                         <div class="col">
-                                            <form enctype="multipart/form-data">
-                                                <div class="row ml-3">
-                                                    <div class="col-2">
-                                                        <div class="form-group has-float-label">
-                                                            <v-select
-                                                                id="file"
-                                                                class="select-data"
-                                                                v-model="fields.file_id"
-                                                                :options="Object.values(fileList)"
-                                                                label="file_no"
-                                                                :reduce="
-                                                                (file) =>
-                                                                file.id
-                                                            "
-                                                                placeholder="Select File..."
-                                                                @input="fileData"
-                                                                :disabled="modalType == 'Update' ? true : false"
-                                                            ></v-select>
-                                                            <label for="file">File</label>
-                                                        </div>
+                                            <div class="row mx-2" style="display: flex; justify-content: space-between;">
+                                                <div class="col-3 pb-0">
+                                                    <div class="form-group has-float-label">
+                                                        <v-select
+                                                            v-model="invoice_id"
+                                                            :filterable="false"
+                                                            @input="setInvoiceData"
+                                                            :options="invoices"
+                                                            label="invoice_no"
+                                                            :reduce="(invoice) => invoice.id"
+                                                            @search="onSearch"
+                                                            id="invoice_no"
+                                                            placeholder="Search Invoice No. ... ..."
+                                                        >
+                                                            <template slot="no-options">
+                                                                Type to search Invoice No. ...
+                                                            </template>
+                                                        </v-select>
+                                                        <label for="invoice_no">Invoice</label>
                                                     </div>
-                                                    <div class="col-2"></div>
-                                                    <div class="col-3"></div>
-                                                    <div class="col-2 text-center"></div>
-                                                    <div class="col-3"></div>
                                                 </div>
-                                            </form>
-                                            <div class="row">
+                                                <div class="col-3 pb-0"></div>
+                                            </div>
+                                            <div class="row mt-0">
                                                 <div class="col-12">
                                                     <div class="panel panel-info">
-                                                        <div class="panel-heading"></div>
                                                         <div class="panel-body">
                                                             <div class="row">
-                                                                <div class="col-12 border-info" style="height: 400px;">
-                                                                    <div class="d-flex justify-content-between" style="align-items: center; padding-bottom: 5px;"></div>
-                                                                    <div class="table-responsive" style="height: 400px;">
+                                                                <div class="col-12 border-right border-info">
+                                                                    <div class="table-responsive" style="height: 250px; padding-bottom: 0px; margin-bottom: 0px;">
                                                                         <table class="table table-sm table-bordered table-hover text-center">
                                                                             <thead>
-                                                                                <tr class="sticky-top">
-                                                                                    <th scope="col" style="background-color: #e5faff;">Buyer</th>
-                                                                                    <th scope="col" style="background-color: #e5faff;">Bank</th>
-                                                                                    <th scope="col" style="background-color: #e5faff;">Invoice No</th>
-                                                                                    <th scope="col" style="background-color: #e5faff;">Exp No</th>
-                                                                                    <th scope="col" style="background-color: #e5faff;">Exp Data</th>
-                                                                                    <th scope="col" style="background-color: #e5faff;">Shipping Mode</th>
-                                                                                    <th scope="col" style="width: 5% !important; background-color: #e5faff;">
-                                                                                        <input v-if="totalData.length != 0" type="checkbox" v-model="invoice_all_check" @change="checkAll()" :id="'checkAll'" />
-                                                                                    </th>
+                                                                                <tr class="sticky-top bg-primary">
+                                                                                    <th scope="col" class="bg-primary text-center">File No.</th>
+                                                                                    <th scope="col" class="bg-primary text-center">Bank</th>
+                                                                                    <th scope="col" class="bg-primary text-center">Invoice No</th>
+                                                                                    <th scope="col" class="bg-primary text-center">Invoice Date</th>
+                                                                                    <th scope="col" class="bg-primary text-center">Exp No.</th>
+                                                                                    <th scope="col" class="bg-primary text-center">Exp Date</th>
+                                                                                    <th scope="col" class="bg-primary text-center">Shipping Mode</th>
+                                                                                    <th scope="col" class="bg-primary text-center">Country</th>
+
+                                                                                    <th scope="col" class="bg-primary text-center"><i class="ace-icon fa fa-trash text-white"></i></th>
                                                                                 </tr>
                                                                             </thead>
                                                                             <tbody>
-                                                                                <tr v-if="totalData.length != 0" v-for="( inv, index ) in totalData" :key="index">
-                                                                                    <td>{{ inv.b_name }}</td>
-                                                                                    <td>{{ inv.negotiating_bank }}</td>
-                                                                                    <td>{{ inv.invoice_no}}</td>
-                                                                                    <td>{{ inv.exp_no }}</td>
-                                                                                    <td>{{ inv.exp_date }}</td>
-                                                                                    <td>{{ inv.shipping_mode_name}}</td>
-                                                                                    <td>
-                                                                                        <input type="checkbox" v-model="select_invoice_data" :id="'inv-'+index" :value="inv" @change="selectedInvoice()" />
-                                                                                    </td>
-                                                                                </tr>
-                                                                                <tr v-if="totalData.length == 0">
-                                                                                    <td colspan="8">No Record Found</td>
-                                                                                </tr>
+                                                                                <template v-if="fields.invoices.length > 0">
+                                                                                    <tr v-for="(invoice,i) in fields.invoices" :key="i">
+                                                                                        <td class="text-center">{{ invoice.file_no }}</td>
+                                                                                        <td>{{ invoice.negotiating_bank }}</td>
+                                                                                        <td class="text-center">{{ invoice.invoice_no }}</td>
+                                                                                        <td class="text-center">{{ invoice.invoice_date }}</td>
+                                                                                        <td class="text-center">{{ invoice.exp_no }}</td>
+                                                                                        <td class="text-center">{{ invoice.exp_date }}</td>
+                                                                                        <td class="text-center">{{ invoice.shipping_mode_name }}</td>
+                                                                                        <td class="text-center">{{ invoice.cnt_name }}</td>
+                                                                                        <td class="text-center">
+                                                                                            <button type="button" class="btn btn-danger btn-sm" @click="removeInvoice(i)"><i class="ace-icon fa fa-trash text-white"></i></button>
+                                                                                        </td>
+                                                                                    </tr>
+                                                                                </template>
+                                                                                <template v-else>
+                                                                                    <tr>
+                                                                                        <td colspan="10" class="text-center text-danger">No Record Inserted</td>
+                                                                                    </tr>
+                                                                                </template>
                                                                             </tbody>
                                                                         </table>
-                                                                        <div class="form-group text-center pull-right">
-                                                                            <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white" @click="modalType === 'Add' ? save() : update()">
-                                                                                <i class="fa fa-floppy-o"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}
-                                                                            </button>
-                                                                        </div>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -137,13 +133,18 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="modal-footer">
+                                    <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white" @click="modalType === 'Add' ? save() : update()">
+                                        <i v-if="save_btn_loading" class="fa fa-spinner fa-spin"></i> <i class="fa fa-floppy-o"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
             <!-- start add modal -->
-            <cifCptCertificateReport v-if="cifCptCertificateReportModal" :item="cifCptCertificateReportData" @hideModal="cifCptCertificateReportModal = false" />
+            <cifCptCertificateReport v-if="cifCptCertificateReport" :item="cifCptCertificateReportData" @hideModal="cifCptCertificateReport = false" />
         </div>
     </div>
 </template>
@@ -157,15 +158,15 @@
         data() {
             return {
                 url: window.location.origin,
-                invoice_all_check: false,
-                select_invoice_data: [],
                 cifCptCertificateReportData: {},
-                cifCptCertificateReportModal: false,
+                cifCptCertificateReport: false,
                 dialog: false,
+                loader: false,
+                save_btn_loading: false,
                 modalType: "Add",
                 modalTitle: "",
                 fields: {
-                    file_id: "",
+                    invoices: [],
                 },
                 search: "",
                 headers: [
@@ -187,14 +188,6 @@
                         divider: true,
                     },
                     {
-                        text: "File No",
-                        value: "file_no",
-                        align: "center",
-                        //   width: "20%",
-                        filterable: true,
-                        divider: true,
-                    },
-                    {
                         text: "Bank",
                         value: "bank_name",
                         align: "center",
@@ -203,8 +196,17 @@
                         divider: true,
                     },
                     {
+                        text: "Branch",
+                        value: "branch_name",
+                        align: "center",
+                        //   width: "20%",
+                        filterable: true,
+                        divider: true,
+                    },
+
+                    {
                         text: "Invoice No",
-                        value: "invoice",
+                        value: "invoice_no",
                         align: "center",
                         //   width: "20%",
                         filterable: true,
@@ -220,17 +222,15 @@
                     },
                 ],
                 tableData: [],
-                countryList: [],
-                buyerList: [],
-                fileList: [],
-                totalData: [],
                 errors: {},
+                invoice_id: "",
+                invoices: [],
+                doc_headings: [],
             };
         },
         props: ["attributes"],
         created() {
-            this.tableData = this.attributes.cif_cpt;
-            this.fileList = this.attributes.files;
+            this.tableData = this.attributes.cifCptCertificate;
         },
         computed: {
             filteredData() {
@@ -245,169 +245,135 @@
                 return this.tableData;
             },
         },
-
         methods: {
-            cifCptCertificateReport(item) {
+            onSearch(search, loading) {
+                this.invoices = [];
+                if (search.length) {
+                    loading(true);
+                    axios
+                        .get(`/commercial/export/cif_cpt_certificate/invoice_list/${search}`)
+                        .then((response) => {
+                            this.invoices = response.data;
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }
+            },
+            setInvoiceData() {
+                if (this.invoices.filter((invoice) => parseInt(invoice.id) === parseInt(this.invoice_id)).length > 0) {
+                    let invoice = this.invoices.filter((invoice) => {
+                        return parseInt(invoice.id) == parseInt(this.invoice_id);
+                    })[0];
+                    this.fields.invoices.push(invoice);
+                    this.invoice_id = "";
+                }
+            },
+
+            removeInvoice(i) {
+                this.fields.invoices.splice(i, 1);
+            },
+            view(item) {
                 this.cifCptCertificateReportData = {};
 
                 try {
-                    axios
-                        .get("/commercial/export/cif_cpt_certificate/view_data", {
-                            params: {
-                                cifCptMasterId: item.id,
-                            },
-                        })
-                        .then((response) => {
-                            this.cifCptCertificateReportData = response.data.value;
-                            this.cifCptCertificateReportModal = true;
-                            this.viewWeightReportModal = false;
-                        });
+                    axios.get("/commercial/export/cif_cpt_certificate/view/" + item.id).then((response) => {
+                        this.cifCptCertificateReportData = response.data;
+                        this.cifCptCertificateReport = true;
+                    });
                 } catch (e) {
                     console.log(e);
                 }
             },
-            checkAll() {
-                if (this.invoice_all_check) {
-                    this.select_invoice_data = [];
-                    Object.values(this.totalData).forEach((item) => {
-                        item.checked = "1";
-                        this.select_invoice_data.push(item);
-                    });
-                } else {
-                    Object.values(this.totalData).forEach((item) => {
-                        item.checked = "0";
-                    });
-                    this.select_invoice_data = [];
-                }
-            },
-            selectedInvoice() {
-                if (Object.values(this.totalData).length == Object.values(this.select_invoice_data).length) {
-                    this.invoice_all_check = true;
-                } else {
-                    this.invoice_all_check = false;
-                }
-            },
-            addCifCptCertificate() {
-                (this.fields = {
-                    file_id: "",
-                }),
-                    (this.modalType = "Add");
+            add() {
+                this.fields = {
+                    invoices: [],
+                };
+                this.save_btn_loading = false;
+                this.modalType = "Add";
                 this.modalTitle = `Add CIF/CPT Certificate`;
                 this.dialog = true;
             },
+            edit(data, k) {
+                this.fields = {
+                    id: data.id,
+                    invoices: [],
+                };
+                this.save_btn_loading = false;
+                this.fields.index = k;
 
-            fileData() {
-                this.select_invoice_data = [];
-                this.invoice_all_check = false;
-                axios
-                    .get("/commercial/export/cif_cpt_certificate/get_data", {
-                        params: {
-                            file: this.fields.file_id,
-                            type: "add",
-                        },
-                    })
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            console.log(response.data.value);
-                            this.totalData = response.data.value;
-                            if (response.data.value.length == 0) {
-                                $.notify("No Record Find", "error");
-                            }
-                        } else {
-                        }
-                    });
-            },
-
-            editCifCptCertificate(data, k) {
-                this.select_invoice_data = [];
-                this.invoice_all_check = false;
-                axios
-                    .get("/commercial/export/cif_cpt_certificate/get_data", {
-                        params: {
-                            file: data.file_id,
-                            type: "edit",
-                            masterId: data.id,
-                        },
-                    })
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            console.log(response.data.value);
-                            this.totalData = response.data.value;
-                            if (response.data.value.length == 0) {
-                                $.notify("No Record Find", "error");
-                            } else {
-                                this.fields.id = data.id;
-                                this.fields.file_id = data.file_id;
-                                this.fields.bank_id = parseInt(data.bank_id);
-                                this.fields.code = parseInt(data.code);
-                                Object.values(this.totalData).forEach((item) => {
-                                    if (item.cif_cpt_master_id != null) {
-                                        item.checked = "1";
-                                        this.select_invoice_data.push(item);
-                                    } else {
-                                        item.checked = "0";
-                                    }
-                                });
-                                this.selectedInvoice();
-                                this.fields.index = k;
-                                this.modalType = "Update";
-                                this.modalTitle = `Edit CIF/CPT Certificate`;
-                                this.dialog = true;
-                            }
-                        } else {
-                            $.notify("Something Worng", "error");
-                        }
-                    });
-            },
-
-            update() {
-                //console.log(this.fieldsEdit);
-                this.fields.select_invoice_data = this.select_invoice_data;
                 try {
-                    axios.patch("/commercial/export/cif_cpt_certificate/" + this.fields.id, this.fields).then((response) => {
-                        if (response.data.status === true) {
-                            var k = this.fields.index;
-
-                            this.filteredData[k].file_id = response.data.value.file_id;
-                            this.filteredData[k].bank_id = response.data.value.bank_id;
-                            this.filteredData[k].code = response.data.value.code;
-                            this.filteredData[k].invoice = response.data.value.invoice;
-                        }
-                        this.closeModel();
-                        $.notify(response.data.message, response.data.status === true ? "success" : "error");
+                    axios.get("/commercial/export/cif_cpt_certificate/edit/" + data.id).then((response) => {
+                        this.fields.invoices = response.data;
+                        this.modalType = "Update";
+                        this.modalTitle = `Edit CIF/CPT Certificate`;
+                        this.dialog = true;
                     });
                 } catch (e) {
                     console.log(e);
+                }
+            },
+
+            update() {
+                if (!this.fields.invoices.length === 0) {
+                    $.notify("Please Insert Invoice", "error");
+                } else {
+                    this.save_btn_loading = true;
+
+                    try {
+                        axios.post("/commercial/export/cif_cpt_certificate/update", this.fields).then((response) => {
+                            if (response.data.status === true) {
+                                this.dialog = false;
+                                this.save_btn_loading = false;
+                                var k = this.fields.index;
+                                this.filteredData[k].bank_name = response.data.value.bank_name;
+                                this.filteredData[k].code = response.data.value.code;
+                                this.filteredData[k].invoice_no = response.data.value.invoice_no;
+                            }
+
+                            $.notify(response.data.message, response.data.status === true ? "success" : "error");
+                        });
+                    } catch (e) {
+                        console.log(e);
+                    }
                 }
             },
 
             save() {
-                axios.post("/commercial/export/cif_cpt_certificate", this.select_invoice_data).then((response) => {
-                    if (response.data.status === true) {
-                        this.closeModel();
-                        this.filteredData.unshift(response.data.value);
-                    }
+                if (!this.fields.invoices.length === 0) {
+                    $.notify("Please Insert Invoice", "error");
+                } else {
+                    this.save_btn_loading = true;
 
-                    $.notify(response.data.message, response.data.status === true ? "success" : "error");
-                });
-            },
-            closeModel() {
-                (this.fields = {
-                    file_id: "",
-                }),
-                    (this.totalData = []),
-                    (this.select_invoice_data = []);
-                this.invoice_all_check = false;
-                this.dialog = false;
+                    axios.post("/commercial/export/cif_cpt_certificate/store", this.fields).then((response) => {
+                        this.save_btn_loading = false;
+                        if (response.data.status === true) {
+                            this.dialog = false;
+                            this.save_btn_loading = false;
+                            this.filteredData.unshift(response.data.value);
+                        }
+
+                        $.notify(response.data.message, response.data.status === true ? "success" : "error");
+                    });
+                }
             },
         },
     };
 </script>
-<style>
+<style scoped>
     .v-tag-custom-style .vue-tags-input .ti-input {
         width: 102% !important;
         border-radius: 6px !important;
         height: auto !important;
+    }
+    .sticky-heading {
+        position: sticky;
+        top: 0;
+        background: #fff;
     }
     .vs__search,
     .vs__search:focus {
@@ -429,5 +395,25 @@
         width: 0;
         z-index: 1;
         height: 20px;
+    }
+    .modal-footer {
+        position: fixed;
+        bottom: 0;
+        right: 0;
+        width: 100%;
+        background-color: inherit;
+        z-index: 1055;
+        background: #fff;
+    }
+    .modal-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 0.75rem;
+        border-top: 1px solid #dee2e6;
+        border-bottom-right-radius: calc(0.3rem - 1px);
+        border-bottom-left-radius: calc(0.3rem - 1px);
+        z-index: 99999;
     }
 </style>

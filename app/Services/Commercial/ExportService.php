@@ -3,12 +3,12 @@ namespace App\Services\Commercial;
 
 use App\Models\Commercial\ExportChildPOInfo;
 use App\Models\Commercial\ExportMaster;
-
+use DB;
 class ExportService
 {
-    public function calculateExportMasterData($data)
+    public static function calculateExportMasterData($data)
     {
-
+        $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
         if(is_array($data))
         {
             $export_masters = $data;
@@ -23,7 +23,7 @@ class ExportService
             {
                 $export_child_po = DB::table('mbmcomm.export_child_po_info as epo')
                 ->selectRaw("epo.id, epo.mr_purchase_order_id as po_id, epo.unit_price as upx,epo.po_qty,epo.total_export_qty,
-                 epo.inv_qty as invoice_qty,epo.value,po.selling_fob,'epo.old_unit_price")
+                 epo.inv_qty as invoice_qty,epo.value,po.selling_fob,epo.old_unit_price,po.clr_id")
                 ->join('mr_purchase_order as po', 'epo.mr_purchase_order_id', '=', 'po.po_id')
                 ->where('epo.export_master_id', $id)
                 ->get();
@@ -35,22 +35,23 @@ class ExportService
                     foreach ($export_child_po as $po) {
                         if($po->invoice_qty && $po->upx)
                         {
-                            $value                    = $discount_amount = 0;
+                            $value = $discount_amount = 0;
                             $unit_price               = $po->selling_fob;
                             $old_unit_price           = $po->upx;
                             $value                    = ($po->selling_fob ? $po->selling_fob : 0) * ($po->invoice_qty ? $po->invoice_qty : 0);
                             $discount_amount          = number_format($value * $discount,2,'.','');
-                            $value                    = number_format($value - $discount_amount,2,'.','');
+                            $inv_value                = number_format($value - $discount_amount,2,'.','');
                             $total_po_qty             += $po->po_qty;
                             $total_export_qty         += $po->total_export_qty;
                             $total_invoice_qty        += $po->invoice_qty;
-                            $total_invoice_value      += $value;
+                            $total_invoice_value      += $inv_value;
                             $invoice_value            += $value;
                             $total_discount_amount    += $discount_amount;
                             ExportChildPOInfo::findOrFail($po->id)->update([
                                 'unit_price' => $unit_price,
                                 'value' => $value,
-                                'old_unit_price' => $old_unit_price
+                                'old_unit_price' => $old_unit_price,
+                                'clr_code' => $getColor[$po->clr_id] ?? null,
                             ]);
                         }
 

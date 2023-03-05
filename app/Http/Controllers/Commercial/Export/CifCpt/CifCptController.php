@@ -32,7 +32,7 @@ class CifCptController extends Controller
             return $q;
         });
 
-       
+
 
 
         return view('commercial.export.cif_cpt.index', compact('data'));
@@ -152,7 +152,7 @@ class CifCptController extends Controller
         ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
         ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
         ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
-        ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
+        ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
         ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
         ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
@@ -170,7 +170,7 @@ class CifCptController extends Controller
                 'a.total_invoice_qty',
                 'a.total_invoice_value',
                 'a.cif_cpt_master_id',
-                'b.hr_unit_id',
+                'c.hr_unit_id',
                 'c.hr_unit_name',
                 'c.hr_unit_address',
                 'c.hr_unit_short_name',
@@ -204,7 +204,7 @@ class CifCptController extends Controller
             ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
             ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
             ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
-            ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
+            ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
             ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
             ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
             ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
@@ -222,7 +222,7 @@ class CifCptController extends Controller
                 'a.total_invoice_qty',
                 'a.total_invoice_value',
                 'a.cif_cpt_master_id',
-                'b.hr_unit_id',
+                'c.hr_unit_id',
                 'c.hr_unit_name',
                 'c.hr_unit_address',
                 'c.hr_unit_short_name',
@@ -257,7 +257,7 @@ class CifCptController extends Controller
         ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
         ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
         ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
-        ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
+        ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
         ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
         ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
@@ -275,7 +275,7 @@ class CifCptController extends Controller
             'a.total_invoice_qty',
             'a.total_invoice_value',
             'a.cif_cpt_master_id',
-            'b.hr_unit_id',
+            'c.hr_unit_id',
             'c.hr_unit_name',
             'c.hr_unit_address',
             'c.hr_unit_short_name',

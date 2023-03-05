@@ -35,6 +35,6 @@ class CreateBankDocSubmissionTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('bank_doc_submission');
+        Schema::dropIfExists('mbmcomm.bank_doc_submission');
     }
 }

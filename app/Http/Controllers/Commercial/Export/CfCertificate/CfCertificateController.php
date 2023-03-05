@@ -31,7 +31,7 @@ class CfCertificateController extends Controller
             $q->invoice_no = collect($export)->count() > 0 ? implode(', ',collect($export)->pluck('invoice_no')->all()) : "";
             return $q;
         });
-        
+
        return view('commercial.export.cf_certificate.index', compact('data'));
     }
 
@@ -149,7 +149,7 @@ class CfCertificateController extends Controller
         ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
         ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
         ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
-        ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
+        ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
         ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
         ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
@@ -167,7 +167,7 @@ class CfCertificateController extends Controller
             'a.total_invoice_qty',
             'a.total_invoice_value',
             'a.cif_cpt_master_id',
-            'b.hr_unit_id',
+            'c.hr_unit_id',
             'c.hr_unit_name',
             'c.hr_unit_address',
             'c.hr_unit_short_name',
@@ -201,7 +201,7 @@ class CfCertificateController extends Controller
         ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
         ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
         ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
-        ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
+        ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
         ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
         ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
@@ -219,7 +219,7 @@ class CfCertificateController extends Controller
                 'a.total_invoice_qty',
                 'a.total_invoice_value',
                 'a.cif_cpt_master_id',
-                'b.hr_unit_id',
+                'c.hr_unit_id',
                 'c.hr_unit_name',
                 'c.hr_unit_address',
                 'c.hr_unit_short_name',
@@ -254,7 +254,7 @@ class CfCertificateController extends Controller
         ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
         ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
         ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
-        ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
+        ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
         ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
         ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
@@ -272,7 +272,7 @@ class CfCertificateController extends Controller
                 'a.total_invoice_qty',
                 'a.total_invoice_value',
                 'a.cif_cpt_master_id',
-                'b.hr_unit_id',
+                'c.hr_unit_id',
                 'c.hr_unit_name',
                 'c.hr_unit_address',
                 'c.hr_unit_short_name',

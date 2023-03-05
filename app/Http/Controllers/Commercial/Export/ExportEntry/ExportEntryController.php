@@ -29,6 +29,7 @@ class ExportEntryController extends Controller
     use FileUpload;
     public function index()
     {
+        
         $data['export'] = DB::table('mbmcomm.export_master as e')
             ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
             ->leftJoin('cm_file as f', 's.file_no_id', '=', 'f.id')
@@ -38,12 +39,9 @@ class ExportEntryController extends Controller
             ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
             ->select('e.*', DB::raw("CASE WHEN s.mr_buyer_b_id='51' THEN e.elc_no ELSE s.lc_contract_no END AS elc_no"),
             DB::raw("CASE WHEN s.mr_buyer_b_id='51' THEN e.elc_date ELSE s.contract_issue_date END AS elc_date"),
-            // 's.lc_contract_no as elc_no', 's.contract_issue_date as elc_date',
-            'f.file_no', 'f.id as file_id', 'b.id as bank_id', 'b.bank_name', 'bb.bank_name as buyer_bank_name'
-                , 'byr.b_id', 'byr.b_name','c.cnt_name')
+            'f.file_no', 'f.id as file_id', 'b.id as bank_id', 'b.bank_name', 'bb.bank_name as buyer_bank_name','byr.b_id', 'byr.b_name','c.cnt_name')
             ->orderByDesc('e.id')
             ->get();
-        // $data['export'] =[];
 
         $data['banks'] = DB::table('bank')->select('id', 'bank_name')->get();
         $data['units'] = DB::table("hr_unit")->get();
@@ -861,12 +859,15 @@ class ExportEntryController extends Controller
                         $packing_list = (object)[];
                         $packing_list->style = $pk;
                         $packing_list->list = collect($p)->sortBy('gender_sorting')->groupBy('gender')->map(function($s,$sk){
+                            $description = collect(explode(' ',str_replace("'",'',collect($s)->first()->description)))->filter()->values()->all();
+                            $composition = collect($s)->first()->fabric_description.' '.$description[1];
+                            unset($description[1]);
                             $d = (object)[];
                             $d->gender = $sk;
                             $d->qty = collect($s)->sum('qty');
                             $d->unit_price = collect($s)->first()->unit_price;
-                            $d->description = collect($s)->first()->description;
-                            $d->composition = collect($s)->first()->fabric_description;
+                            $d->description = implode(' ',$description);
+                            $d->composition = $composition;
                             $d->value = number_format($d->qty * $d->unit_price,2,'.','');
                             $d->carton = round(collect($s)->sum('total_carton'));
                             $d->net_weight = collect($s)->sum('net_weight');
@@ -874,7 +875,7 @@ class ExportEntryController extends Controller
                             $d->cbm = collect($s)->sum('cbm');
                             return $d;
                         })->values();
-                        $packing_list->composition = collect($p)->groupBy('gender')->first()[0]->fabric_description;
+                        $packing_list->composition = collect($packing_list->list)->first()->composition;
                         $packing_list->rowspan = collect($p)->groupBy('gender')->count();
                         $packing_list->value = collect($packing_list->list)->sum('value');
                         $packing_list->carton = collect($packing_list->list)->sum('carton');

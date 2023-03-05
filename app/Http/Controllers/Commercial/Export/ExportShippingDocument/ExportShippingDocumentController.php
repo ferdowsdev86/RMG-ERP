@@ -102,6 +102,7 @@ class ExportShippingDocumentController extends Controller
             $exportShippingDocument = ExportShippingDocument::create([
                 'code' => date('ymdHis'),
                 'export_forwarder_id' => $request->export_forwarder_id,
+                'attention' => $request->attention,
                 'documents_heading' => json_encode($heading_data),
                 'created_by'=>auth()->user()->id,
                 'created_at'=>date('Y-m-d H:i:s'),
@@ -172,6 +173,7 @@ class ExportShippingDocumentController extends Controller
 
             $exportShippingDocument = ExportShippingDocument::find($request->id)->update([
                 'export_forwarder_id' => $request->export_forwarder_id,
+                'attention' => $request->attention,
                 'documents_heading' => json_encode($heading_data),
                 'updated_by'=>auth()->user()->id,
                 'updated_at'=>date('Y-m-d H:i:s'),
@@ -393,6 +395,7 @@ class ExportShippingDocumentController extends Controller
                 $item->documents_heading = $documents_heading;
                 $item->forwarder_name = $exportShippingDocument->name;
                 $item->forwarder_address = $exportShippingDocument->address;
+                $item->attention = $exportShippingDocument->attention;
                 return $item;
                 });
 

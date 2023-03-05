@@ -22,6 +22,16 @@
                 <a href="{{ url('store_inventory/reports/builder') }}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
             </li>
         @endif
+        @if ($user->can(['Store Inventory PI Forwarding List']))
+        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'pi_forwarding_list' ? 'active' : '' }}">
+            <a href="{{ url('/store_inventory/pi_forwarding_list') }}" class="iq-waves-effect">
+                <i class="fa fa-file-text-o" aria-hidden="true"></i>
+                <span>
+                    PI Forwarding List
+                </span>
+            </a>
+        </li>
+        @endif
 
         @if(auth()->user()->canany(['Store Inventory Requisition']))
         <li class="menu-level @if($segment2 == 'requisition') active @endif">
@@ -62,7 +72,16 @@
             </ul>
         </li>
         @endif
-
+        @if ($user->can(['Store Inventory Gate In']))
+        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'direct_gate_in' ? 'active' : '' }}">
+            <a href="{{ url('/store_inventory/direct_gate_in') }}" class="iq-waves-effect">
+                <i class="las la-people-carry"></i>
+                <span>
+                    Direct Gate In List
+                </span>
+            </a>
+        </li>
+        @endif
         @if ($user->can(['Store Inventory Gate In']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'gate_in' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/gate_in') }}" class="iq-waves-effect">

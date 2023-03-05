@@ -1963,7 +1963,7 @@ class ReportBuilderController extends Controller
             OR EXPORT123.dest = 'KOREA'
             OR EXPORT123.dest = 'CANADA'
             ) THEN to_char(LAST_DAY(EXPORT123.vsl_sail + 63),'yyyy-mm-dd')
-            ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) < ?",[$start])
+            ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',$start])
             ->get();
 
             $transit_two = $oracleDB->table('EXPORT123')
@@ -2346,7 +2346,7 @@ class ReportBuilderController extends Controller
             $buyers = buyer_by_id();
             $from_start_date = '2022-10-01';
             $oracleDB = oracle_db();
-  
+
             $bf_data = BudgetForcastingDetail::where([['start_date',$from_date],['end_date',$to_date]])->first();
             if($bf_data)
             {
@@ -2747,7 +2747,7 @@ class ReportBuilderController extends Controller
                         OR EXPORT123.dest = 'KOREA'
                         OR EXPORT123.dest = 'CANADA'
                         ) THEN to_char(LAST_DAY(EXPORT123.vsl_sail + 63),'yyyy-mm-dd')
-                        ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) < ?",[$start_date])
+                        ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',$start_date])
                     ->get();
                     if(auth()->user()->canany(['B&F Report PO Details'])){
                         $transit_two_po = $oracleDB->table('EXPORT123')
@@ -2850,7 +2850,7 @@ class ReportBuilderController extends Controller
                             OR EXPORT123.dest = 'KOREA'
                             OR EXPORT123.dest = 'CANADA'
                             ) THEN to_char(LAST_DAY(EXPORT123.vsl_sail + 63),'yyyy-mm-dd')
-                            ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) < ?",[$start_date])
+                            ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',$start_date])
                         ->get();
                     }else{
                         $transit_two_po = [];

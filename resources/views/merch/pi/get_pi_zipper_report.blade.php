@@ -126,12 +126,25 @@
                     @endforeach
                 @endforeach
                 <tr class="font-bold text-center">
-                    <td colspan="8" class="text-right">Sub Total</td>
-                    <td>{{ $pi->pi_qty }}</td>
-                    <td></td>
-                    <td>{{ $pi->greige_pi_value }}</td>
-                    <td></td>
-                    <td></td>
+
+                    @if ($buyer_id == 47)
+                        <td colspan="8" class="text-right">Sub Total</td>
+                        <td>{{ $pi->pi_qty }}</td>
+                        <td></td>
+                        
+                        
+                        <td>{{ $pi->greige_pi_value }}</td>
+                        
+                    @else 
+                        <td colspan="8" class="text-right">Sub Total</td>
+                        <td>{{ $pi->pi_qty }}</td>
+                        <td></td> 
+                        <td>{{ $pi->greige_pi_value }}</td>                       
+                        <td></td>
+                        <td></td>
+                        
+                    @endif 
+                    
                 </tr>
                 @if($pageItem > 13 && $export)
                     <div style="page-break-before : always!important"></div>
@@ -142,11 +155,12 @@
             <tr class="font-bold text-center">
 
                 @if ($buyer_id == 47)
-                    <td colspan="7" class="text-right">Total</td>
+                    <td colspan="8" class="text-right">Total</td>
                     <td>{{ $pIMaster->first()->total_pi_qty??'' }}</td>
                     <td></td>
+                   
+
                     <td>{{isset($pIMaster->first()->total_pi_value)? number_format($pIMaster->first()->total_pi_value ,2):''}}</td>
-                    <td></td>
                 @else
                     <td colspan="8" class="text-right">Total</td>
                     <td>{{ $pIMaster->first()->total_pi_qty??'' }}</td>

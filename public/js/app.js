@@ -20535,10 +20535,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _AntiMoldBagsStatement_vue__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./AntiMoldBagsStatement.vue */ "./resources/js/components/Commercial/export/export-entry/AntiMoldBagsStatement.vue");
 /* harmony import */ var _StatementOfAcceptance_vue__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./StatementOfAcceptance.vue */ "./resources/js/components/Commercial/export/export-entry/StatementOfAcceptance.vue");
 /* harmony import */ var _OvsAllReport_vue__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ./OvsAllReport.vue */ "./resources/js/components/Commercial/export/export-entry/OvsAllReport.vue");
-var _methods;
-
-function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
-
 
 
 
@@ -20827,7 +20823,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       return resultArray;
     }
   },
-  methods: (_methods = {
+  methods: {
     filterLCNumber: function filterLCNumber(item) {
       var _item$lc_number;
 
@@ -21045,13 +21041,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.errors = {};
       this.editIndex = "";
       this.loader = false;
-    },
-    calculateTotalValue: function calculateTotalValue() {
-      var sum_value = 0;
-      Object.values(this.fields.btb_child).forEach(function (item) {
-        sum_value += item.amount ? parseFloat(item.amount) : 0;
-      });
-      this.fields.total_amend_amount = sum_value;
     },
     onPOSearch: function onPOSearch(search, loading) {
       var _this12 = this;
@@ -21671,288 +21660,276 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
 
       this.calculateTotalValue();
-    }
-  }, _defineProperty(_methods, "calculateTotalValue", function calculateTotalValue() {
-    var total_po_qty = 0;
-    var total_export_qty = 0;
-    var total_invoice_qty = 0;
-    var total_invoice_value = 0;
-    var total_discount_amount = 0;
+    },
+    calculateTotalValue: function calculateTotalValue() {
+      var total_po_qty = 0;
+      var total_export_qty = 0;
+      var total_invoice_qty = 0;
+      var total_invoice_value = 0;
+      var total_discount_amount = 0;
 
-    if (this.fields.po_list.length > 0) {
-      Object.values(this.fields.po_list).forEach(function (item) {
-        total_po_qty += item.po_qty ? parseFloat(item.po_qty) : 0;
-        total_export_qty += item.total_export_qty ? parseFloat(item.total_export_qty) : 0;
-        total_invoice_qty += item.invoice_qty ? parseFloat(item.invoice_qty) : 0;
-        total_invoice_value += item.value ? parseFloat(item.value) : 0;
-        total_discount_amount += item.discount_amount ? parseFloat(item.discount_amount) : 0;
-      });
-    }
-
-    this.fields.total_po_qty = total_po_qty.toFixed(2);
-    this.fields.total_export_qty = total_export_qty.toFixed(2);
-    this.fields.total_invoice_qty = total_invoice_qty.toFixed(2);
-    this.fields.total_invoice_value = total_invoice_value.toFixed(2);
-    this.fields.invoice_value = total_invoice_value.toFixed(2);
-    this.fields.total_discount_amount = total_discount_amount.toFixed(2);
-
-    if (parseInt(this.fields.buyer_id) === 51) {
-      this.calculateInspectionCharge();
-    }
-  }), _defineProperty(_methods, "getBuyerNotifyParty", function getBuyerNotifyParty() {
-    var _this23 = this;
-
-    if (this.fields.buyer) {
-      this.ports = [];
-      this.delivery_addresses = [];
-      this.country_dccodes = [];
-      this.shipping_documents = [];
-      this.parties = [];
-      this.fields.mr_port_id = "";
-      this.fields.delivery_address_id = "";
-      this.fields.country_dccode_id = "";
-      this.fields.notify_party_id = "";
-      this.fields.notify_party_name = "";
-      this.fields.notify_party_address = "";
-
-      if (this.countries.filter(function (cnt) {
-        return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
-      })[0].ports.length > 0) {
-        this.ports = this.countries.filter(function (cnt) {
-          return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
-        })[0].ports;
+      if (this.fields.po_list.length > 0) {
+        Object.values(this.fields.po_list).forEach(function (item) {
+          total_po_qty += item.po_qty ? parseFloat(item.po_qty) : 0;
+          total_export_qty += item.total_export_qty ? parseFloat(item.total_export_qty) : 0;
+          total_invoice_qty += item.invoice_qty ? parseFloat(item.invoice_qty) : 0;
+          total_invoice_value += item.value ? parseFloat(item.value) : 0;
+          total_discount_amount += item.discount_amount ? parseFloat(item.discount_amount) : 0;
+        });
       }
 
-      if (this.countries.filter(function (cnt) {
-        return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
-      })[0].country_dccodes.length > 0) {
-        this.country_dccodes = this.countries.filter(function (cnt) {
-          return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
-        })[0].country_dccodes;
-      }
+      this.fields.total_po_qty = total_po_qty.toFixed(2);
+      this.fields.total_export_qty = total_export_qty.toFixed(2);
+      this.fields.total_invoice_qty = total_invoice_qty.toFixed(2);
+      this.fields.total_invoice_value = total_invoice_value.toFixed(2);
+      this.fields.invoice_value = total_invoice_value.toFixed(2);
+      this.fields.total_discount_amount = total_discount_amount.toFixed(2);
 
-      if (this.countries.filter(function (cnt) {
-        return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
-      })[0].shipping_documents.length > 0) {
-        this.shipping_documents = this.countries.filter(function (cnt) {
-          return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
-        })[0].shipping_documents;
+      if (parseInt(this.fields.buyer_id) === 51) {
+        this.calculateInspectionCharge();
       }
+    },
+    getBuyerNotifyParty: function getBuyerNotifyParty() {
+      var _this23 = this;
 
-      if (this.countries.filter(function (cnt) {
-        return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
-      })[0].warehouse_addresses.length > 0) {
-        this.warehouse_addresses = this.countries.filter(function (cnt) {
+      if (this.fields.buyer) {
+        this.ports = [];
+        this.delivery_addresses = [];
+        this.country_dccodes = [];
+        this.shipping_documents = [];
+        this.parties = [];
+        this.fields.mr_port_id = "";
+        this.fields.delivery_address_id = "";
+        this.fields.country_dccode_id = "";
+        this.fields.notify_party_id = "";
+        this.fields.notify_party_name = "";
+        this.fields.notify_party_address = "";
+
+        if (this.countries.filter(function (cnt) {
           return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
-        })[0].warehouse_addresses;
-      }
-
-      axios.get("/commercial/export/export-entry/notify-party-list/".concat(this.fields.country_id, "/").concat(this.fields.buyer_id)).then(function (response) {
-        if (response.data.status === true) {
-          _this23.parties = response.data.value;
+        })[0].ports.length > 0) {
+          this.ports = this.countries.filter(function (cnt) {
+            return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
+          })[0].ports;
         }
-      })["catch"](function (error) {
-        console.log(error);
-        _this23.errors = true;
-      });
-    } else {
-      this.fields.country_id = "";
-      this.fields.mr_port_id = "";
-      this.fields.delivery_address_id = "";
-      $.notify("Please select ELC first", "error");
-    }
-  }), _defineProperty(_methods, "getDeliveryAddress", function getDeliveryAddress() {
-    var _this24 = this;
 
-    if (this.fields.mr_port_id) {
-      this.delivery_addresses = [];
-      this.fields.delivery_address_id = "";
+        if (this.countries.filter(function (cnt) {
+          return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
+        })[0].country_dccodes.length > 0) {
+          this.country_dccodes = this.countries.filter(function (cnt) {
+            return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
+          })[0].country_dccodes;
+        }
 
-      if (this.ports.filter(function (port) {
-        return parseInt(port.id) == parseInt(_this24.fields.mr_port_id);
-      })[0].delivery_addresses.length > 0) {
-        this.delivery_addresses = this.ports.filter(function (port) {
+        if (this.countries.filter(function (cnt) {
+          return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
+        })[0].shipping_documents.length > 0) {
+          this.shipping_documents = this.countries.filter(function (cnt) {
+            return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
+          })[0].shipping_documents;
+        }
+
+        if (this.countries.filter(function (cnt) {
+          return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
+        })[0].warehouse_addresses.length > 0) {
+          this.warehouse_addresses = this.countries.filter(function (cnt) {
+            return parseInt(cnt.cnt_id) == parseInt(_this23.fields.country_id);
+          })[0].warehouse_addresses;
+        }
+
+        axios.get("/commercial/export/export-entry/notify-party-list/".concat(this.fields.country_id, "/").concat(this.fields.buyer_id)).then(function (response) {
+          if (response.data.status === true) {
+            _this23.parties = response.data.value;
+          }
+        })["catch"](function (error) {
+          console.log(error);
+          _this23.errors = true;
+        });
+      } else {
+        this.fields.country_id = "";
+        this.fields.mr_port_id = "";
+        this.fields.delivery_address_id = "";
+        $.notify("Please select ELC first", "error");
+      }
+    },
+    getDeliveryAddress: function getDeliveryAddress() {
+      var _this24 = this;
+
+      if (this.fields.mr_port_id) {
+        this.delivery_addresses = [];
+        this.fields.delivery_address_id = "";
+
+        if (this.ports.filter(function (port) {
           return parseInt(port.id) == parseInt(_this24.fields.mr_port_id);
-        })[0].delivery_addresses;
+        })[0].delivery_addresses.length > 0) {
+          this.delivery_addresses = this.ports.filter(function (port) {
+            return parseInt(port.id) == parseInt(_this24.fields.mr_port_id);
+          })[0].delivery_addresses;
 
-        if (this.delivery_addresses.length === 1) {
-          this.fields.delivery_address_id = this.delivery_addresses[0].id;
+          if (this.delivery_addresses.length === 1) {
+            this.fields.delivery_address_id = this.delivery_addresses[0].id;
+          }
+        }
+      } else {
+        this.fields.delivery_address_id = "";
+        $.notify("Please select port first", "error");
+      }
+    },
+    getNotifyPartyContacts: function getNotifyPartyContacts() {
+      var _this25 = this;
+
+      if (this.parties.length > 0) {
+        this.contacts = [];
+
+        if (this.parties.filter(function (party) {
+          return parseInt(party.id) == parseInt(_this25.fields.notify_party_id);
+        })[0].contacts.length > 0) {
+          this.contacts = this.parties.filter(function (party) {
+            return parseInt(party.id) == parseInt(_this25.fields.notify_party_id);
+          })[0].contacts;
         }
       }
-    } else {
-      this.fields.delivery_address_id = "";
-      $.notify("Please select port first", "error");
-    }
-  }), _defineProperty(_methods, "getNotifyPartyContacts", function getNotifyPartyContacts() {
-    var _this25 = this;
+    },
+    showUploadFileModal: function showUploadFileModal(item) {
+      this.upload_export_info = {
+        export_master_id: "",
+        invoice_no: "",
+        file_type: "",
+        old_file_delete: false
+      };
+      this.upload_file = "";
+      this.upload_export_info.export_master_id = item.id;
+      this.upload_export_info.invoice_no = item.invoice_no;
+      this.uploadFileModal = true;
+    },
+    fileChange: function fileChange(e) {
+      this.upload_file = e.target.files[0];
+    },
+    uploadFile: function uploadFile() {
+      var _this26 = this;
 
-    if (this.parties.length > 0) {
-      this.contacts = [];
-
-      if (this.parties.filter(function (party) {
-        return parseInt(party.id) == parseInt(_this25.fields.notify_party_id);
-      })[0].contacts.length > 0) {
-        this.contacts = this.parties.filter(function (party) {
-          return parseInt(party.id) == parseInt(_this25.fields.notify_party_id);
-        })[0].contacts;
-      }
-    }
-  }), _defineProperty(_methods, "showUploadFileModal", function showUploadFileModal(item) {
-    this.upload_export_info = {
-      export_master_id: "",
-      invoice_no: "",
-      file_type: "",
-      old_file_delete: false
-    };
-    this.upload_file = "";
-    this.upload_export_info.export_master_id = item.id;
-    this.upload_export_info.invoice_no = item.invoice_no;
-    this.uploadFileModal = true;
-  }), _defineProperty(_methods, "fileChange", function fileChange(e) {
-    this.upload_file = e.target.files[0];
-  }), _defineProperty(_methods, "uploadFile", function uploadFile() {
-    var _this26 = this;
-
-    try {
-      if (!this.upload_export_info.file_type) {
-        $.notify("Please select file type!", "error");
-      } else if (!this.upload_file) {
-        $.notify("Please upload file!", "error");
-      } else {
-        var config = {
-          headers: {
-            "content-type": "multipart/form-data"
-          }
-        };
-        var formData = new FormData();
-        formData.append("exp_file", this.upload_file);
-        formData.append("export_data", JSON.stringify(this.upload_export_info));
-        axios.post("/commercial/export/export-entry/file-upload", formData, config).then(function (response) {
-          if (response.data.type === "success") {
-            _this26.uploadFileModal = false;
-          }
-
-          $.notify(response.data.message, response.data.type);
-        });
-      }
-    } catch (e) {
-      console.log(e);
-    }
-  }), _defineProperty(_methods, "loadingAdviceUploadFile", function loadingAdviceUploadFile() {
-    var _this27 = this;
-
-    try {
-      if (!this.upload_file) {
-        $.notify("Please upload file!", "error");
-      } else {
-        var config = {
-          headers: {
-            "content-type": "multipart/form-data"
-          }
-        };
-        var formData = new FormData();
-        formData.append("exp_file", this.upload_file);
-        formData.append("export_data", JSON.stringify(this.upload_export_info));
-        axios.post("/commercial/export/export-entry/loding-advice-file-upload", formData, config).then(function (response) {
-          if (response.data.type === "success") {
-            _this27.lodingAdviceUploadFileModal = false;
-          }
-
-          $.notify(response.data.message, response.data.type);
-        });
-      }
-    } catch (e) {
-      console.log(e);
-    }
-  }), _defineProperty(_methods, "type_wise_file_show", function type_wise_file_show() {
-    var _this28 = this;
-
-    if (this.upload_export_info.export_master_id && this.upload_export_info.file_type) {
-      axios.post("/commercial/export/export-entry/type-wise-file-show", this.upload_export_info).then(function (response) {
-        if (response.data.type === "success") {
-          _this28.fileShow = true;
-          _this28.file.id = response.data.export_file.id;
-          _this28.file.icon = response.data.export_file.icon;
-          _this28.file.path = response.data.export_file.path;
+      try {
+        if (!this.upload_export_info.file_type) {
+          $.notify("Please select file type!", "error");
+        } else if (!this.upload_file) {
+          $.notify("Please upload file!", "error");
         } else {
-          _this28.fileShow = false;
-          _this28.file = {
+          var config = {
+            headers: {
+              "content-type": "multipart/form-data"
+            }
+          };
+          var formData = new FormData();
+          formData.append("exp_file", this.upload_file);
+          formData.append("export_data", JSON.stringify(this.upload_export_info));
+          axios.post("/commercial/export/export-entry/file-upload", formData, config).then(function (response) {
+            if (response.data.type === "success") {
+              _this26.uploadFileModal = false;
+            }
+
+            $.notify(response.data.message, response.data.type);
+          });
+        }
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    loadingAdviceUploadFile: function loadingAdviceUploadFile() {
+      var _this27 = this;
+
+      try {
+        if (!this.upload_file) {
+          $.notify("Please upload file!", "error");
+        } else {
+          var config = {
+            headers: {
+              "content-type": "multipart/form-data"
+            }
+          };
+          var formData = new FormData();
+          formData.append("exp_file", this.upload_file);
+          formData.append("export_data", JSON.stringify(this.upload_export_info));
+          axios.post("/commercial/export/export-entry/loding-advice-file-upload", formData, config).then(function (response) {
+            if (response.data.type === "success") {
+              _this27.lodingAdviceUploadFileModal = false;
+            }
+
+            $.notify(response.data.message, response.data.type);
+          });
+        }
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    type_wise_file_show: function type_wise_file_show() {
+      var _this28 = this;
+
+      if (this.upload_export_info.export_master_id && this.upload_export_info.file_type) {
+        axios.post("/commercial/export/export-entry/type-wise-file-show", this.upload_export_info).then(function (response) {
+          if (response.data.type === "success") {
+            _this28.fileShow = true;
+            _this28.file.id = response.data.export_file.id;
+            _this28.file.icon = response.data.export_file.icon;
+            _this28.file.path = response.data.export_file.path;
+          } else {
+            _this28.fileShow = false;
+            _this28.file = {
+              id: "",
+              icon: "",
+              path: ""
+            };
+          }
+        });
+      }
+    },
+    export_upload_file_delete: function export_upload_file_delete(id) {
+      var _this29 = this;
+
+      axios.get("/commercial/export/export-entry/export-file-delete/".concat(id)).then(function (response) {
+        if (response.data.type === "success") {
+          _this29.fileShow = false;
+          _this29.file = {
             id: "",
             icon: "",
             path: ""
           };
         }
-      });
-    }
-  }), _defineProperty(_methods, "export_upload_file_delete", function export_upload_file_delete(id) {
-    var _this29 = this;
-
-    axios.get("/commercial/export/export-entry/export-file-delete/".concat(id)).then(function (response) {
-      if (response.data.type === "success") {
-        _this29.fileShow = false;
-        _this29.file = {
-          id: "",
-          icon: "",
-          path: ""
-        };
-      }
-
-      $.notify(response.data.message, response.data.type);
-    });
-  }), _defineProperty(_methods, "showLockConfirmModal", function showLockConfirmModal(item, index) {
-    this.deleteItem = {
-      id: "",
-      invoice_no: "",
-      index: ""
-    };
-    this.deleteItem.id = item.id;
-    this.deleteItem.invoice_no = item.invoice_no;
-    this.deleteItem.index = index;
-    this.showLockConfirm = true;
-  }), _defineProperty(_methods, "showLodingAdviceUploadFileModal", function showLodingAdviceUploadFileModal(item) {
-    this.upload_export_info = {
-      export_master_id: "",
-      invoice_no: "",
-      file_type: "",
-      old_file_delete: false
-    };
-    this.upload_file = "";
-    this.upload_export_info.export_master_id = item.id;
-    this.upload_export_info.invoice_no = item.invoice_no;
-    this.lodingAdviceUploadFileModal = true;
-  }), _defineProperty(_methods, "lockConfirm", function lockConfirm() {
-    var _this30 = this;
-
-    try {
-      axios.get("/commercial/export/export-entry/export-file-lock/".concat(this.deleteItem.id)).then(function (response) {
-        if (response.data.type === "success") {
-          var k = _this30.deleteItem.index;
-          _this30.filteredData[k].status = 1;
-          _this30.showLockConfirm = false;
-        }
 
         $.notify(response.data.message, response.data.type);
       });
-    } catch (e) {
-      console.log(e);
-    }
-  }), _defineProperty(_methods, "unlockPo", function unlockPo(index, po) {
-    this.unlock_po_index = index;
-    this.unlock_po_id = po.id;
-    this.unlock_po_no = po.po_no;
-    this.showUnlockPOConfirm = true;
-  }), _defineProperty(_methods, "unlockConfirm", function unlockConfirm() {
-    var _this31 = this;
+    },
+    showLockConfirmModal: function showLockConfirmModal(item, index) {
+      this.deleteItem = {
+        id: "",
+        invoice_no: "",
+        index: ""
+      };
+      this.deleteItem.id = item.id;
+      this.deleteItem.invoice_no = item.invoice_no;
+      this.deleteItem.index = index;
+      this.showLockConfirm = true;
+    },
+    showLodingAdviceUploadFileModal: function showLodingAdviceUploadFileModal(item) {
+      this.upload_export_info = {
+        export_master_id: "",
+        invoice_no: "",
+        file_type: "",
+        old_file_delete: false
+      };
+      this.upload_file = "";
+      this.upload_export_info.export_master_id = item.id;
+      this.upload_export_info.invoice_no = item.invoice_no;
+      this.lodingAdviceUploadFileModal = true;
+    },
+    lockConfirm: function lockConfirm() {
+      var _this30 = this;
 
-    if (this.unlock_po_id) {
       try {
-        axios.get("/commercial/export/export-entry/export-child-po-unlock/".concat(this.unlock_po_id)).then(function (response) {
+        axios.get("/commercial/export/export-entry/export-file-lock/".concat(this.deleteItem.id)).then(function (response) {
           if (response.data.type === "success") {
-            _this31.fields.po_list[_this31.unlock_po_index].lock_status = '0';
-            _this31.showUnlockPOConfirm = false;
-            _this31.unlock_po_index = '';
-            _this31.unlock_po_id = '';
-            _this31.unlock_po_no = '';
+            var k = _this30.deleteItem.index;
+            _this30.filteredData[k].status = 1;
+            _this30.showLockConfirm = false;
           }
 
           $.notify(response.data.message, response.data.type);
@@ -21960,64 +21937,98 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       } catch (e) {
         console.log(e);
       }
-    }
-  }), _defineProperty(_methods, "setLoadingPorts", function setLoadingPorts() {
-    var _this32 = this;
+    },
+    unlockPo: function unlockPo(index, po) {
+      this.unlock_po_index = index;
+      this.unlock_po_id = po.id;
+      this.unlock_po_no = po.po_no;
+      this.showUnlockPOConfirm = true;
+    },
+    unlockConfirm: function unlockConfirm() {
+      var _this31 = this;
 
-    if (this.ship_mode.filter(function (mode) {
-      return parseInt(mode.id) == parseInt(_this32.fields.ship_mode_id);
-    })[0].ports.length > 0) {
-      this.loading_ports = this.ship_mode.filter(function (mode) {
+      if (this.unlock_po_id) {
+        try {
+          axios.get("/commercial/export/export-entry/export-child-po-unlock/".concat(this.unlock_po_id)).then(function (response) {
+            if (response.data.type === "success") {
+              _this31.fields.po_list[_this31.unlock_po_index].lock_status = '0';
+              _this31.showUnlockPOConfirm = false;
+              _this31.unlock_po_index = '';
+              _this31.unlock_po_id = '';
+              _this31.unlock_po_no = '';
+            }
+
+            $.notify(response.data.message, response.data.type);
+          });
+        } catch (e) {
+          console.log(e);
+        }
+      }
+    },
+    setLoadingPorts: function setLoadingPorts() {
+      var _this32 = this;
+
+      if (this.ship_mode.filter(function (mode) {
         return parseInt(mode.id) == parseInt(_this32.fields.ship_mode_id);
-      })[0].ports;
-    }
-  }), _defineProperty(_methods, "setGoodsDescription", function setGoodsDescription() {
-    var _this33 = this;
+      })[0].ports.length > 0) {
+        this.loading_ports = this.ship_mode.filter(function (mode) {
+          return parseInt(mode.id) == parseInt(_this32.fields.ship_mode_id);
+        })[0].ports;
+      }
+    },
+    setGoodsDescription: function setGoodsDescription() {
+      var _this33 = this;
 
-    Object.values(this.fields.po_list).forEach(function (item) {
-      item.fabric_description = _this33.fields.fabric_description;
-      item.garment_description = _this33.fields.garment_description;
-    });
-  }), _defineProperty(_methods, "poSizeGroup", function poSizeGroup(i, po_list) {
-    this.po_size_group = [];
-    this.po_index = i;
-    this.po_size_group = po_list;
-    this.poGroupSizeModal = true;
-  }), _defineProperty(_methods, "addMoreSizeGroup", function addMoreSizeGroup(po_size_group) {
-    po_size_group.size_group.push({
-      group_name: "",
-      size: []
-    });
-  }), _defineProperty(_methods, "removeSizeGroup", function removeSizeGroup(i, po_size_group) {
-    if (po_size_group.size_group.length > 1) {
-      po_size_group.size_group.splice(i, 1);
-    }
-  }), _defineProperty(_methods, "savePoSizeGroup", function savePoSizeGroup() {
-    if (this.po_size_group.size_group[0].group_name && this.po_size_group.size_group[0].size.length > 0) {
-      this.fields.size_group_status = 1;
-    } else {
-      this.fields.size_group_status = 0;
-    }
+      Object.values(this.fields.po_list).forEach(function (item) {
+        item.fabric_description = _this33.fields.fabric_description;
+        item.garment_description = _this33.fields.garment_description;
+      });
+    },
+    poSizeGroup: function poSizeGroup(i, po_list) {
+      this.po_size_group = [];
+      this.po_index = i;
+      this.po_size_group = po_list;
+      this.poGroupSizeModal = true;
+    },
+    addMoreSizeGroup: function addMoreSizeGroup(po_size_group) {
+      po_size_group.size_group.push({
+        group_name: "",
+        size: []
+      });
+    },
+    removeSizeGroup: function removeSizeGroup(i, po_size_group) {
+      if (po_size_group.size_group.length > 1) {
+        po_size_group.size_group.splice(i, 1);
+      }
+    },
+    savePoSizeGroup: function savePoSizeGroup() {
+      if (this.po_size_group.size_group[0].group_name && this.po_size_group.size_group[0].size.length > 0) {
+        this.fields.size_group_status = 1;
+      } else {
+        this.fields.size_group_status = 0;
+      }
 
-    this.fields.po_list[this.po_index].size_group = this.po_size_group.size_group;
-    this.po_size_group = [];
-    this.po_index = "";
-    this.poGroupSizeModal = false;
-  }), _defineProperty(_methods, "poPackingDetails", function poPackingDetails(po_list) {
-    this.packing_data = {};
-    this.packing_data = {
-      po_no: po_list.po_no,
-      packing_length: po_list.packing_length,
-      list: po_list.packing_data.list,
-      carton: po_list.packing_data.carton,
-      qty: po_list.packing_data.qty,
-      net_weight: po_list.packing_data.net_weight,
-      gross_weight: po_list.packing_data.gross_weight,
-      cbm: po_list.packing_data.cbm
-    }; // console.log(this.packing_data);
+      this.fields.po_list[this.po_index].size_group = this.po_size_group.size_group;
+      this.po_size_group = [];
+      this.po_index = "";
+      this.poGroupSizeModal = false;
+    },
+    poPackingDetails: function poPackingDetails(po_list) {
+      this.packing_data = {};
+      this.packing_data = {
+        po_no: po_list.po_no,
+        packing_length: po_list.packing_length,
+        list: po_list.packing_data.list,
+        carton: po_list.packing_data.carton,
+        qty: po_list.packing_data.qty,
+        net_weight: po_list.packing_data.net_weight,
+        gross_weight: po_list.packing_data.gross_weight,
+        cbm: po_list.packing_data.cbm
+      }; // console.log(this.packing_data);
 
-    this.poPackingModal = true;
-  }), _methods)
+      this.poPackingModal = true;
+    }
+  }
 });
 
 /***/ }),

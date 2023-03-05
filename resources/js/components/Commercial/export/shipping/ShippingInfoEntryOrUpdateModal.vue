@@ -49,7 +49,7 @@
                                             Export Document
                                         </button>
                                     </li>
-                                    <li class="nav-item" role="presentation">
+                                    <li class="nav-item" role="presentation" v-if="!data.permission">
                                         <button class="nav-link" id="feeder_vessel-tab" data-toggle="tab"
                                             data-target="#feeder_vessel" type="button" role="tab"
                                             aria-controls="feeder_vessel" aria-selected="false">
@@ -177,7 +177,7 @@
                                     </div>
                                     <!-- end Export Document vessel -->
                                     <!-- start feeder vessel -->
-                                    <div class="tab-pane fade" id="feeder_vessel" role="tabpanel"
+                                    <div v-if="!data.permission" class="tab-pane fade" id="feeder_vessel" role="tabpanel"
                                         aria-labelledby="feeder_vessel-tab">
                                         <div class="row">
                                             <div class="col-12 py-1">

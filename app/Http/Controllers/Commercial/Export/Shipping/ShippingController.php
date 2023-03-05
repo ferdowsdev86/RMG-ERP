@@ -39,6 +39,8 @@ class ShippingController extends Controller
                 'c.cnt_name'
             )
             ->get();
+        $data['permission'] = auth()->user()->hasRole('C&F Admin');
+
         return view('commercial.export.shipping.index', compact('data'));
     }
 

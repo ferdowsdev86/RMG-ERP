@@ -3,6 +3,7 @@
 namespace App\Models\Commercial;
 
 use App\Models\Commercial\Bank\CmFile;
+use App\Models\Commercial\ImportMaster;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Commercial\CFImportBillChild;
 

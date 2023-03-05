@@ -56,7 +56,7 @@ class ProformaInvoiceController extends Controller
     {
         $edit_pi = auth()->user()->can("Edit PI");
         $view_pi = auth()->user()->can("View PI");
-        $send_to_commercial_or_store = auth()->user()->can("Send to Commercial Or Store");
+        $send_to_commercial_or_store = auth()->user()->canany(["Send to Commercial", "Send to Commercial Or Store"]);
         $new_pi = auth()->user()->can("New PI");
         $view_sales_contract = auth()->user()->can("View Sales Contract");
         $view_booking = auth()->user()->can("View Booking");

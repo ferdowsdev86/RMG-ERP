@@ -175,8 +175,11 @@ $(document).on('click', '.add-new', function() {
     }else if(type === 'Booking Report'){
       url = '/merch/orders/order-wise-booking-list/'+id;
     }
+
     let orderCode = $(this).data('ordercode');
-    let header = type+' - '+orderCode
+    let header = type;
+
+
     if(url !== ''){
       $('#right_modal_item').modal('show');
       $('#modal-title-right').html(header);
@@ -217,10 +220,11 @@ $(document).on('change','#unit-name, #year-month, #reference-no,#order_qty, #del
   let buyer = $('#buyer-id').val();
   let styleId = $('#style-id').val();
   let yearMonth = $('#year-month').val();
-  // let oQty = $('#order_qty').val();
+  let oQty = $('#order_qty').val();
   let result = yearMonth.split('-');
   let orderYear = result[0];
   let orderMonth = result[1];
+  let resQty = 0;
   if( currentUnit !== changedUnit){
     $('#unit-change-status').val(1);
   }else{
@@ -239,9 +243,14 @@ $(document).on('change','#unit-name, #year-month, #reference-no,#order_qty, #del
       },
       dataType: 'json',
       success: function(data){
-        console.log(data)
-        if(data.resQty != 0){
-          let changedUnitResQty = parseFloat(data.resQty);
+        console.log(data,yearMonth)
+        if(yearMonth === data.resYarMonth){
+          resQty = data.resQty + oQty;
+        }else{
+          resQty = data.resQty;
+        }
+        if(resQty != 0){
+          let changedUnitResQty = parseFloat(resQty);
           $("#res-quantity").val(changedUnitResQty);
           $("#res-id").val(data.res_id);
         }else{

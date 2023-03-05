@@ -68,7 +68,7 @@
                                                         "><i class="ace-icon fa fa-pencil bigger-120"></i>
                                                         <span class="text-black">Edit</span>
                                                     </a>
-                                                    <a v-if="
+                                                    <!-- <a v-if="
                                                             parseInt(
                                                                 item.status
                                                             ) === 0
@@ -83,7 +83,7 @@
                                                             )
                                                         "><i class="text-red fa fa-lock bigger-120"></i>
                                                         <span class="text-black">Lock</span>
-                                                    </a>
+                                                    </a> -->
                                                     <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="viewItem(item)"><i
@@ -967,9 +967,7 @@
                                                                             <i class="ace-icon fa fa-trash">
                                                                             </i>
                                                                         </button>
-                                                                        <button v-if="
-                                                                                po_list.id && parseInt(po_list.lock_status) === 1
-                                                                            " type="button" data-toggle="tooltip"
+                                                                        <button v-if="parseInt(po_list.lock_status) === 1" type="button" data-toggle="tooltip"
                                                                             data-placement="top" title="Unlock PO"
                                                                             data-original-title="Unlock PO"
                                                                             class="btn btn-xs btn-warning mb-1" @click="

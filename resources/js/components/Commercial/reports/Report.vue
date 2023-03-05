@@ -1770,20 +1770,20 @@
 
                                     <div class="row port-info">
                                         <div class="col">
-                                            <p class="text-uppercase" style="margin-left: 300px !important; margin-top: -2px !important;">
+                                            <p class="text-uppercase" style="margin-left: 300px !important; margin-top: -3px !important;">
                                                 {{ resultData.cnt_name }}
                                             </p>
-                                            <p class="text-uppercase" style="margin-left: 110px !important;">
-                                                <span style="margin-top: 0px !important;">
+                                            <p class="text-uppercase" style="margin-left: 110px !important; margin-top:11px !important;">
+                                                <span style="margin-top: 10px !important;">
                                                     {{resultData.port_of_loading}} , BANGLADESH
                                                 </span>
 
-                                                <span v-if="resultData.ship_mode_id == 2" style="margin-left: 150px !important;  color: #000 !important; margin-top: -5px !important;">
+                                                <span v-if="resultData.ship_mode_id == 2" style="margin-left: 150px !important;  color: #000 !important; margin-top: 5px !important;">
                                                     {{ resultData.feeder_vessel }} {{ resultData.feeder_voyage_no }}
                                                 </span>
-                                                <span v-if="resultData.ship_mode_id == 1" style="margin-left: 200px !important; color: #000 !important; margin-top: -5px !important;">BY AIR </span>
+                                                <span v-if="resultData.ship_mode_id == 1" style="margin-left: 200px !important; color: #000 !important; margin-top: 5px !important;">BY AIR </span>
                                             </p>
-                                            <p style="margin-left: 180px !important;margin-top: 4px !important;">
+                                            <p style="margin-left: 180px !important;margin-top: 8px !important;">
                                                 {{ resultData.vessel_sail | moment("DD-MM-YYYY") }}
                                             </p>
                                         </div>

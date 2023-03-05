@@ -3,12 +3,12 @@ namespace App\Services\Commercial;
 
 use App\Models\Commercial\ExportChildPOInfo;
 use App\Models\Commercial\ExportMaster;
-
+use DB;
 class ExportService
 {
-    public function calculateExportMasterData($data)
+    public static function calculateExportMasterData($data)
     {
-
+        $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
         if(is_array($data))
         {
             $export_masters = $data;
@@ -23,7 +23,7 @@ class ExportService
             {
                 $export_child_po = DB::table('mbmcomm.export_child_po_info as epo')
                 ->selectRaw("epo.id, epo.mr_purchase_order_id as po_id, epo.unit_price as upx,epo.po_qty,epo.total_export_qty,
-                 epo.inv_qty as invoice_qty,epo.value,po.selling_fob,'epo.old_unit_price")
+                 epo.inv_qty as invoice_qty,epo.value,po.selling_fob,epo.old_unit_price,po.clr_id")
                 ->join('mr_purchase_order as po', 'epo.mr_purchase_order_id', '=', 'po.po_id')
                 ->where('epo.export_master_id', $id)
                 ->get();
@@ -50,7 +50,8 @@ class ExportService
                             ExportChildPOInfo::findOrFail($po->id)->update([
                                 'unit_price' => $unit_price,
                                 'value' => $value,
-                                'old_unit_price' => $old_unit_price
+                                'old_unit_price' => $old_unit_price,
+                                'clr_code' => $getColor[$po->clr_id] ?? null,
                             ]);
                         }
 

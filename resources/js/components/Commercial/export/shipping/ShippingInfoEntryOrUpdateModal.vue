@@ -10,7 +10,7 @@
                         <i class="las la-chevron-left"></i>
                     </a>
                     <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
-                        Shipping Info Form
+                        Shipping Info Form - {{ resultData.value.invoice_no }}
                     </h5>
                     <button type="button" data-dismiss="modal" aria-label="Close" class="close"
                         @click="$emit('hideModal', '')">
@@ -444,7 +444,17 @@
                                                         </label>
                                                     </div>
                                                 </div>
-                                                <div class="col-md-3 py-0"></div>
+                                                <div class="col-md-3 py-0">
+                                                    <div class="form-group has-float-label">
+                                                        <input type="number" id="freight_rcv_usd" placeholder="Freight Amount"
+                                                            class="form-control" v-model="
+                                                                inputField.freight_rcv_usd
+                                                            " autocomplete="off" required />
+                                                        <label for="freight_rcv_usd">
+                                                            Freight Received USD
+                                                        </label>
+                                                    </div>
+                                                </div>
                                                 <div class="col-md-3 py-0">
                                                     <div class="form-group has-float-label">
                                                         <input type="number" id="insurance_charge"
@@ -762,6 +772,7 @@ export default {
         this.inputField.etd_feeder = this.resultData.value.etd_feeder;
         this.inputField.feeder_exc_rate = this.resultData.value.feeder_exc_rate;
         this.inputField.feeder_dollar_amount = this.resultData.value.feeder_dollar_amount;
+        this.inputField.freight_rcv_usd = this.resultData.value.freight_rcv_usd;
         this.inputField.insurance_exc_rate = this.resultData.value.insurance_exc_rate;
         this.inputField.insurance_dollar_amount = this.resultData.value.insurance_dollar_amount;
         this.loader = false;

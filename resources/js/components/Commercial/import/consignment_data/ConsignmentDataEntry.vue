@@ -884,7 +884,7 @@
                         </div>
                         <!-- </v-container> -->
                     </v-card-text>
-                    <v-card-actions>
+                    <v-card-actions class="mt-5">
                         <v-spacer></v-spacer>
                         <v-btn color="blue darken-1" text @click="pi_dialog = false">
                             Close

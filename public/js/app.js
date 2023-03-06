@@ -117584,23 +117584,7 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "col"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col"
-  }, [_c("div", {
-    staticStyle: {
-      "text-align": "right !important"
-    }
-  }, [_c("img", {
-    staticStyle: {
-      "max-height": "90px"
-    },
-    attrs: {
-      src: _vm.item[0] ? _vm.image_src + _vm.item[0].hr_unit_logo : "",
-      alt: "Image Not Found"
-    }
-  })])])]), _vm._v(" "), _c("div", {
+  }, [_vm._m(0), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col mt-3"
@@ -117623,13 +117607,13 @@ var render = function render() {
     domProps: {
       innerHTML: _vm._s(_vm.item[0].forwarded_address)
     }
-  }), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(0), _vm._v(" "), _c("p", [_vm._v("\n                                                Dear Sir, "), _c("br"), _vm._v("\n                                                We would confirm that we, " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_name : "") + " have duly received our full payment against the sales proceeds of the under-notted consignments throught the bank\n                                                "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].negotiating_bank : "") + " " + _vm._s(_vm.item[0] ? _vm.item[0].bank_address : ""))]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n                                                So, you are requested to kindly accept the surrender of thr under-noted bills of Lading and delived the relevant goods directly to the consignee\n                                                "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].notify_party_name : ""))]), _vm._v(" at the erarliest.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  }), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("p", [_vm._v("\n                                                Dear Sir, "), _c("br"), _vm._v("\n                                                We would confirm that we, " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_name : "") + " have duly received our full payment against the sales proceeds of the under-notted consignments throught the bank\n                                                "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].negotiating_bank : "") + " " + _vm._s(_vm.item[0] ? _vm.item[0].bank_address : ""))]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n                                                So, you are requested to kindly accept the surrender of thr under-noted bills of Lading and delived the relevant goods directly to the consignee\n                                                "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].notify_party_name : ""))]), _vm._v(" at the erarliest.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered subject text-center",
     staticStyle: {
       padding: "-0.25rem !important",
       "font-size": "9pt !important"
     }
-  }, [_c("tbody", [_vm._m(1), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
+  }, [_c("tbody", [_vm._m(2), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -117663,24 +117647,13 @@ var render = function render() {
         "text-align": "center !important"
       }
     }, [_vm._v("Readymade Garments")])]);
-  })], 2)]), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  })], 2)]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "margin-top": "5px"
     }
   }, [_vm._v("\n                                                Thanking You, "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n                                                Yours Faithfully, "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n                                                For & on behalf of"), _c("br"), _vm._v("\n                                                " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_name : "") + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticClass: "bt-1"
-  }, [_vm._v("\n                                                " + _vm._s(_vm.item[0] ? _vm.item[0].user_name : "")), _c("br"), _vm._v("\n                                                (" + _vm._s(_vm.item[0] ? _vm.item[0].designation_name : "") + ")\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(3)])]), _vm._v(" "), _c("div", {
-    staticClass: "content-footer-part"
-  }, [_c("div", {
-    staticClass: "row bb-2",
-    staticStyle: {
-      "font-style": "italic"
-    }
-  }, [_c("p", [_vm._v("\n                                                " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_name : "") + "\n                                            ")])]), _vm._v(" "), _c("div", {
-    staticClass: "row footer-address-section"
-  }, [_c("div", {
-    staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                    Factory: " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_address : "") + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_telephone : "") + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(4)])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item[0] ? _vm.item[0].user_name : "")), _c("br"), _vm._v("\n                                                (" + _vm._s(_vm.item[0] ? _vm.item[0].designation_name : "") + ")\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(4)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -117711,6 +117684,14 @@ var render = function render() {
   }), _vm._v(" Print")])])])])]);
 };
 var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  })]);
+}, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("table", {
@@ -117767,12 +117748,6 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("p", [_vm._v("\n                                                Enclosures: "), _c("br"), _vm._v("\n                                                   1. Certificate from Bank against Sales proceeds of the goods."), _c("br"), _vm._v("\n                                                   2. Full set 3/three Original Bills of Lading.\n                                            ")]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("div", {
-    staticClass: "col"
-  }, [_c("p", [_vm._v("\n                                                    Corporate Office: Plot: # 1358, Road # 50 (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur DOHS,Dhaka, PABX: +8809611 411 411\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])]);
 }];
 render._withStripped = true;
 
@@ -118625,23 +118600,7 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "col"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col"
-  }, [_c("div", {
-    staticStyle: {
-      "text-align": "right !important"
-    }
-  }, [_c("img", {
-    staticStyle: {
-      "max-height": "90px"
-    },
-    attrs: {
-      src: _vm.item[0] ? _vm.image_src + _vm.item[0].hr_unit_logo : "",
-      alt: "Image Not Found"
-    }
-  })])])]), _vm._v(" "), _c("div", {
+  }, [_vm._m(0), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col mt-3"
@@ -118660,13 +118619,13 @@ var render = function render() {
     domProps: {
       innerHTML: _vm._s(_vm.item[0].forwarded_address)
     }
-  }), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(0), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                Dear Sir, "), _c("br"), _vm._v("\n                                                This is to certify that we have already received the Full payment against below shipment from c'nee "), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].notify_party_name : ""))])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("table", {
+  }), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                Dear Sir, "), _c("br"), _vm._v("\n                                                This is to certify that we have already received the Full payment against below shipment from c'nee "), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].notify_party_name : ""))])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered subject text-center",
     staticStyle: {
       padding: "-0.25rem !important",
       "font-size": "9pt !important"
     }
-  }, [_c("tbody", [_vm._m(2), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
+  }, [_c("tbody", [_vm._m(3), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -118690,18 +118649,7 @@ var render = function render() {
         "font-size": "9pt !important"
       }
     }, [_vm._v(_vm._s(inv.bl_date))])]);
-  })], 2)]), _vm._v(" "), _c("p", [_vm._v("\n                                                In this connection, we have no objection to surrender the original B/L and delivered the goods to c'ne "), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].notify_party_name : ""))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We also hereby declare that in the same affair if any claim arises regarding the payment then the the carrier as well as forwarder will not responsible for that.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_name : "") + "\n                                            ")])])]), _vm._v(" "), _c("div", {
-    staticClass: "content-footer-part"
-  }, [_c("div", {
-    staticClass: "row bb-2",
-    staticStyle: {
-      "font-style": "italic"
-    }
-  }, [_c("p", [_vm._v("\n                                                " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_name : "") + "\n                                            ")])]), _vm._v(" "), _c("div", {
-    staticClass: "row footer-address-section"
-  }, [_c("div", {
-    staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                    Factory: " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_address : "") + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_telephone : "") + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(3)])])])])])])])]), _vm._v(" "), _c("div", {
+  })], 2)]), _vm._v(" "), _c("p", [_vm._v("\n                                                In this connection, we have no objection to surrender the original B/L and delivered the goods to c'ne "), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].notify_party_name : ""))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We also hereby declare that in the same affair if any claim arises regarding the payment then the the carrier as well as forwarder will not responsible for that.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_name : "") + "\n                                            ")])])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -118732,6 +118680,14 @@ var render = function render() {
   }), _vm._v(" Print")])])])])]);
 };
 var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  })]);
+}, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("table", {
@@ -118778,12 +118734,6 @@ var staticRenderFns = [function () {
       "font-size": "9pt !important"
     }
   }, [_vm._v("B/L DATE")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("div", {
-    staticClass: "col"
-  }, [_c("p", [_vm._v("\n                                                    Corporate Office: Plot: # 1358, Road # 50 (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur DOHS,Dhaka, PABX: +8809611 411 411\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])]);
 }];
 render._withStripped = true;
 

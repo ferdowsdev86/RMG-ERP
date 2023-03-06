@@ -166,7 +166,7 @@ class BlSurrenderController extends Controller
         ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
         ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
-        ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
+        ->leftJoin('mr_country as h', 'a.country_id', '=', 'h.cnt_id')
         ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
         ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
         ->select(
@@ -224,7 +224,7 @@ class BlSurrenderController extends Controller
             ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
             ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
             ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
-            ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
+            ->leftJoin('mr_country as h', 'a.country_id', '=', 'h.cnt_id')
             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
             ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
             ->leftJoin('mbmcomm.export_bl_surrender as bl','a.bl_surrender_id', '=', 'bl.id')
@@ -299,7 +299,7 @@ class BlSurrenderController extends Controller
         ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
         ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
-        ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
+        ->leftJoin('mr_country as h', 'a.country_id', '=', 'h.cnt_id')
         ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
         ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
         ->select(

@@ -19,9 +19,7 @@
                                     <div class="col">
                                         <div class="row">
                                             <div class="col">
-                                                <div style="text-align: right !important;">
-                                                    <img class="" :src="item[0]?image_src+item[0].hr_unit_logo:''" alt="Image Not Found" style="max-height: 90px;" />
-                                                </div>
+                                               
                                             </div>
                                         </div>
 
@@ -87,38 +85,6 @@
                                                 <p>
                                                     {{ item[0]?item[0].hr_unit_name:'' }}
                                                 </p>
-                                            </div>
-                                        </div>
-
-                                        <div class="content-footer-part">
-                                            <div class="row bb-2" style="font-style: italic;">
-                                                <p>
-                                                    {{ item[0]?item[0].hr_unit_name:'' }}
-                                                </p>
-                                            </div>
-                                            <div class="row footer-address-section">
-                                                <div class="col br-2">
-                                                    <p>
-                                                        Factory: {{ item[0]?item[0].hr_unit_address:'' }}
-                                                    </p>
-                                                    <p>
-                                                        {{ item[0]?item[0].hr_unit_telephone:'' }}
-                                                    </p>
-                                                    <p>
-                                                        Email:mbmcomm@mbmdhaka.com
-                                                    </p>
-                                                </div>
-                                                <div class="col">
-                                                    <p>
-                                                        Corporate Office: Plot: # 1358, Road # 50 (old),9 (new)
-                                                    </p>
-                                                    <p>
-                                                        Avenue # 11, Mirpur DOHS,Dhaka, PABX: +8809611 411 411
-                                                    </p>
-                                                    <p>
-                                                        Email:info@mbmdhaka.com
-                                                    </p>
-                                                </div>
                                             </div>
                                         </div>
                                     </div>

@@ -221,7 +221,10 @@
                                                         <label for="yearMonth">Month</label>
                                                     </div>
                                                 </div>
-                                                
+                                                <div id="report_print" class="form-group has-float-label hide">
+                                                  <input type="date" class=" form-control" id="report_print_date" name="report_print_date"  value="{{date('Y-m-d')}}" autocomplete="off" />
+                                                  <label for="report_print_date">Report Print Date</label>
+                                                </div>
                                                 <div class="form-group">
                                                   <button onclick="multiple()" class="btn btn-primary nextBtn btn-lg pull-right" type="button" id="unitFromBtn"><i class="fa fa-save"></i> Preview</button>
                                                 </div>
@@ -329,9 +332,11 @@
         if(type == 'increment'){
             $("#month-section").removeClass('hide');
             $("#range-section").addClass('hide');
+            $("#report_print").removeClass('hide');
         }else{
             $("#month-section").addClass('hide');
             $("#range-section").removeClass('hide');
+            $("#report_print").addClass('hide');
         }
     });
 

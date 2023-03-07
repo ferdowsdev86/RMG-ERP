@@ -1654,7 +1654,7 @@ class BookingPiService
 
                     $bd_data->rowspan = $rowspan;
                     return $bd_data;
-                });
+                })->values();
 
                 return $b;
             });

@@ -475,11 +475,11 @@ export default {
 
         calculateAllData() {
             this.singleBoms.map((singleBom, index) => {
-                const total_booking_consumption = parseFloat(singleBom.orderDetails[index].orderBom.total_booking_consumption);
+                const total_booking_consumption = parseFloat(singleBom.orderDetails[0].orderBom.total_booking_consumption);
                 let total_pi_consumption = 0;
                 let total_pi_price = 0;
                 let total_unit_price = 0;
-                let total_booking_price = singleBom.orderDetails[index].orderBom.total_booking_price;
+                let total_booking_price = singleBom.orderDetails[0].orderBom.total_booking_price;
                 let total_item = 0;
                 let total_consumption_item = 0;
                 let total_pi_qty = 0;
@@ -487,7 +487,7 @@ export default {
                 let total_piconsumption = 0
 
 
-                Object.values(singleBom.orderDetails[index].orderPo).forEach((po) => {
+                Object.values(singleBom.orderDetails[0].orderPo).forEach((po) => {
                     Object.values(po.poSize).forEach((size) => {
                         if (size.size_length && parseFloat(size.pi_unit_consumption) > 0) {
 
@@ -512,13 +512,13 @@ export default {
                 const total_u_price = total_item > 0 ? total_unit_price / total_item : 0;
                 total_piconsumption = total_consumption_item > 0 ? total_pi_consumption / total_consumption_item : 0;
 
-                singleBom.orderDetails[index].orderBom.total_pi_price = parseFloat(total_piprice).toFixed(4);
-                singleBom.orderDetails[index].orderBom.pi_unit_price = total_pi_qty > 0 ? parseFloat((total_pi_value > 0 ? parseFloat(total_pi_value) : 0) / parseInt(Math.round(total_pi_qty))).toFixed(4) : 0;
-                singleBom.orderDetails[index].orderBom.total_pi_price_variation = (parseFloat(total_booking_price) - parseFloat(total_piprice)).toFixed(4);
+                singleBom.orderDetails[0].orderBom.total_pi_price = parseFloat(total_piprice).toFixed(4);
+                singleBom.orderDetails[0].orderBom.pi_unit_price = total_pi_qty > 0 ? parseFloat((total_pi_value > 0 ? parseFloat(total_pi_value) : 0) / parseInt(Math.round(total_pi_qty))).toFixed(4) : 0;
+                singleBom.orderDetails[0].orderBom.total_pi_price_variation = (parseFloat(total_booking_price) - parseFloat(total_piprice)).toFixed(4);
 
-                singleBom.orderDetails[index].orderBom.total_pi_qty = parseInt(Math.round(total_pi_qty));
-                singleBom.orderDetails[index].orderBom.total_pi_value = parseFloat(total_pi_value).toFixed(2);
-                singleBom.orderDetails[index].orderBom.total_pi_consumption = parseFloat(total_piconsumption).toFixed(4);
+                singleBom.orderDetails[0].orderBom.total_pi_qty = parseInt(Math.round(total_pi_qty));
+                singleBom.orderDetails[0].orderBom.total_pi_value = parseFloat(total_pi_value).toFixed(2);
+                singleBom.orderDetails[0].orderBom.total_pi_consumption = parseFloat(total_piconsumption).toFixed(4);
 
                 if (parseFloat(total_booking_price).toFixed(4) < parseFloat(total_piprice).toFixed(4)) {
                     console.log(`${parseFloat(total_booking_price).toFixed(4)} < ${parseFloat(total_piprice).toFixed(4)}`);
@@ -535,7 +535,7 @@ export default {
                 }
             })
 
-            //  if(parseFloat(singleBom.orderDetails[index].orderBom.total_booking_req_value ) < parseFloat( singleBom.orderDetails[index].orderBom.total_booking_value))
+            //  if(parseFloat(singleBom.orderDetails[0].orderBom.total_booking_req_value ) < parseFloat( singleBom.orderDetails[0].orderBom.total_booking_value))
             // {
             //     this.bookingValue = true;
             // }else{
@@ -555,14 +555,14 @@ export default {
             return parseInt(this.singleBoms.reduce((total, {garments_qty}) => total + garments_qty, 0))
         },
         totalPiQty() {
-            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[index].orderBom.total_pi_qty, 0)))
+            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[0].orderBom.total_pi_qty, 0)))
         },
         totalBookingQty() {
-            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[index].orderBom.total_booking_qty, 0)))
+            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[0].orderBom.total_booking_qty, 0)))
         },
         totalPiValue: {
             get() {
-                return this.final_total_pi_value = parseFloat(this.singleBoms.reduce((total, singleBom, index) => parseFloat(total) + parseFloat(singleBom.orderDetails[index].orderBom.total_pi_value), 0.00)).toFixed(2);
+                return this.final_total_pi_value = parseFloat(this.singleBoms.reduce((total, singleBom, index) => parseFloat(total) + parseFloat(singleBom.orderDetails[0].orderBom.total_pi_value), 0.00)).toFixed(2);
             },
             set(newValue) {
                 const new_value = parseFloat(newValue);

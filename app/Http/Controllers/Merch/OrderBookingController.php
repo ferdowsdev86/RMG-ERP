@@ -22,6 +22,7 @@ class OrderBookingController extends Controller
     {
         $this->bookingPiService = $bookingPiService;
         $this->bookingPiRepository = $bookingPiRepository;
+        // ini_set('max_execution_time', 120);
     }
 
     /**
@@ -924,7 +925,7 @@ class OrderBookingController extends Controller
 
                         $bd_data->rowspan = $rowspan;
                         return $bd_data;
-                    });
+                    })->values();
 
                     return $b;
                 });
@@ -1311,8 +1312,8 @@ class OrderBookingController extends Controller
                // 'item_description' => collect($bookItems)->first()->item_description
             ];
             $data['article_measurements'] = DB::table('mr_zipper_article_size')->get()->keyBy('mr_article_id');
-
-            // dd($data['summary']['item']);
+            // dd(collect($bookItems)->values()->all());
+            // dd(collect($bookItems)->values()->all());
             return response()->json($data);
         } catch (\Exception $e) {
             $data['type'] = 'error';
@@ -1647,7 +1648,7 @@ class OrderBookingController extends Controller
             //     return $q->sum('qty')??0;
             // });
             $data = collect($itemDetails)->groupBy('id', true)
-                ->map(function ($s) use ($purchaseOrder, $poSizes, $getSize, $getColor, $size_measurements, $booking_supplier_id, $booking_buyer_id, $bookCategory, $styleColor, $byrItems, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades, $getBooking) {
+                ->map(function ($s,$skey) use ($purchaseOrder, $poSizes, $getSize, $getColor, $size_measurements, $booking_supplier_id, $booking_buyer_id, $bookCategory, $styleColor, $byrItems, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades, $getBooking) {
                     $b = (object)[];
                     $x = array_values($s->toArray());
                     $b = clone $x[0];
@@ -2208,10 +2209,10 @@ class OrderBookingController extends Controller
                         $bd_data->rowspan = $rowspan;
 
                         return $bd_data;
-                    });
+                    })->values();
 
                     return $b;
-                });
+                })->values()->all();
             $res['type'] = 'success';
             $res['value'] = $data;
             return $res;

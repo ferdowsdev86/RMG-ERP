@@ -85,11 +85,11 @@
                                                             </td>
                                                         </tr>
                                                         <tr>
-                                                            <td width="30%" rowspan="2" style="vertical-align: top !important;padding:5px;"><b style="float: left;">S/C NO.:  {{ item.lc_contract_no }}</b><b style="float: right;">DATE: {{ item.contract_issue_date }}</b></td>
-                                                            <td width="50%" style="padding:5px;"><b style="float: left;">INV NO.: {{ item.invoice_no }}</b><b style="float:right;">DATE: {{ item.invoice_date }}</b></td>
+                                                            <td width="30%" rowspan="2" style="vertical-align: top !important;padding:5px;"><b style="float: left;">S/C NO.:  {{ item.lc_contract_no }}</b><b style="float: right;">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
+                                                            <td width="50%" style="padding:5px;"><b style="float: left;">INV NO.: {{ item.invoice_no }}</b><b style="float:right;">DATE: {{ dateFormat(item.invoice_date) }}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td width="50%" style="padding:5px;"><b style="float: left;">EXP NO.: {{ item.exp_no }}</b><b style="float: right;">DATE: {{ item.exp_date }}</b></td>
+                                                            <td width="50%" style="padding:5px;"><b style="float: left;">EXP NO.: {{ item.exp_no }}</b><b style="float: right;">DATE: {{ dateFormat(item.exp_date) }}</b></td>
                                                         </tr>
 
                                                         <tr>
@@ -228,26 +228,282 @@
                                             </div>
                                         </div>
                                         <div id="tab_bc" class="tab-pane">
-                                            <div style="width:100%" id="printBCArea" ></div>
+                                            <div style="width:100%" id="printBCArea" >
+                                                <table class="table table-borderless custom-table" width="100%">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td width="100%" style="text-transform:uppercase;text-align:center;position:relative;">
+                                                                <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size: 25px;">{{ item.hr_unit_name }}</h3>
+                                                                <h5 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:13px;">{{ item.hr_unit_address }}</h5>
+                                                                <div style="border-bottom: 1px solid black;border-top:1px solid black;height:2px;margin: 0;"></div>
+                                                            </td>
+                                                        </tr>
+
+                                                    </tbody>
+                                                </table>
+                                                <table class="table table-borderless custom-table" width="100%">
+                                                    <tbody>
+                                                        <tr><td width="100%" colspan="3" style="text-align: center;padding-top:30px;padding-bottom: 30px;"><h4 style="font-size:18px;font-weight:bold;border-bottom: 2px solid black; width: 360px;margin: 0 auto;">NON-WOOD PACKAGING DECLARATION</h4></td></tr>
+                                                        <tr>
+                                                            <td width="35%" style="padding:5px;"><b class="regular-font">INV NO.: {{ item.invoice_no }}</b></td>
+                                                            <td width="35%" style="padding:5px;text-transform: uppercase;"><b class="regular-font">DATE: {{ dateFormat(item.invoice_date) }}</b></td>
+                                                            <td width="30%" style="padding:5px;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td width="35%" style="padding:5px;"><b class="regular-font">S/C NO.: {{ item.lc_contract_no }}</b></td>
+                                                            <td width="35%" style="padding:5px;"></td>
+                                                            <td width="30%" style="padding:5px;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td width="35%" style="padding:5px;text-transform: uppercase;padding-bottom: 20px;"><b class="regular-font">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
+                                                            <td width="35%" style="padding:5px;"></td>
+                                                            <td width="30%" style="padding:5px;"></td>
+                                                        </tr>
+                                                        <template v-for="(group,i) in item.export_po_list">
+                                                            <tr :key="i+'_1'"><td width="100%" colspan="3" style="padding:5px;" class="regular-font">{{ group.description }}</td></tr>
+                                                            <tr>
+                                                                <td width="35%" style="padding:5px;text-align: center;"><b style="text-decoration: underline;" class="regular-font">PO.NO.</b></td>
+                                                                <td width="35%" style="padding:5px;text-align: center;"><b style="text-decoration: underline;" class="regular-font">STYLE NO.</b></td>
+                                                                <td width="30%" style="padding:5px;"></td>
+                                                            </tr>
+                                                            <tr v-for="(po,j) in group.po_list" :key="i+'_'+j">
+                                                                <td width="35%" style="padding:3px 5px;text-align: center;"><b class="regular-font">{{ po.po_no }}</b></td>
+                                                                <td width="35%" style="padding:3px 5px;text-align: center;"><b class="regular-font">{{ po.stl_no }}</b></td>
+                                                                <td width="30%" style="padding:5px;"></td>
+                                                            </tr>
+                                                            <tr :key="i+'_2'"><td colspan="3" style="padding:5px;"><b class="regular-font">HTS CODE # {{ group.hs_code }} CATEGORY # {{ group.cat_no }}</b></td></tr>
+                                                            <tr><td colspan="3" style="height: 10px;"></td></tr>
+                                                        </template>
+                                                        <tr>
+                                                            <td width="100%" colspan="3" style="padding:30px 5px;text-align: center;"><b class="regular-font">WE CERTIFY THAT THE SHIPMENT CONTAINS NO WOOD PACKING MATERIALS.</b></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td width="100%" colspan="3" style="padding:5px;">
+                                                                <p><b class="regular-font">Name: {{ item.user_name }}</b></p>
+                                                                <br>
+                                                                <br>
+                                                                <br>
+                                                                <br>
+                                                                <p class="bt-1" style="margin-bottom: 0;"><b class="regular-font">Signature</b></p>
+                                                                <div style="width:100%;">
+                                                                    <div style="width:70px;float:left;"><b class="regular-font">Title</b></div>
+                                                                    <div style="width:300px;float:left;"><b class="regular-font">: {{ item.designation_name }}</b></div><br>
+                                                                    <div style="width:70px;float:left;"><b class="regular-font">Address</b></div>
+                                                                    <div style="width:300px;float:left;"><b class="regular-font">: {{ item.hr_unit_name }}<br>{{ item.hr_unit_address }}</b></div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
                                         </div>
                                         <div id="tab_dc" class="tab-pane">
-                                            <div style="width:100%" id="printDCArea" ></div>
+                                            <div style="width:100%" id="printDCArea" >
+                                                <table class="table table-borderless custom-table" width="100%">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td width="100%" style="text-transform:uppercase;text-align:center;position:relative;">
+                                                                <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size: 25px;">{{ item.hr_unit_name }}</h3>
+                                                                <h5 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:13px;">{{ item.hr_unit_address }}</h5>
+                                                                <div style="border-bottom: 1px solid black;border-top:1px solid black;height:2px;margin: 0;"></div>
+                                                            </td>
+                                                        </tr>
+
+                                                    </tbody>
+                                                </table>
+                                                <table class="table table-borderless custom-table" width="100%">
+                                                    <tbody>
+                                                        <tr><td width="100%" colspan="3" style="text-align: center;padding-top:15px;padding-bottom: 15px;"><h4 style="font-size:18px;font-weight:bold;border-bottom: 2px solid black; width: 200px;margin: 0 auto;">DENIM CERTIFICATE</h4></td></tr>
+                                                        <tr>
+                                                            <td width="35%" style="padding:5px;"><b class="regular-font">INV NO.: {{ item.invoice_no }}</b></td>
+                                                            <td width="35%" style="padding:5px;text-transform: uppercase;"><b class="regular-font">DATE: {{ dateFormat(item.invoice_date) }}</b></td>
+                                                            <td width="30%" style="padding:5px;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td width="35%" style="padding:5px;"><b class="regular-font">S/C NO.: {{ item.lc_contract_no }}</b></td>
+                                                            <td width="35%" style="padding:5px;"></td>
+                                                            <td width="30%" style="padding:5px;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td width="35%" style="padding:5px;text-transform: uppercase;padding-bottom: 20px;"><b class="regular-font">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
+                                                            <td width="35%" style="padding:5px;"></td>
+                                                            <td width="30%" style="padding:5px;"></td>
+                                                        </tr>
+                                                        <template v-for="(group,i) in item.export_po_list">
+                                                            <tr :key="i+'_1'"><td width="100%" colspan="3" style="padding:5px;" class="regular-font">{{ group.description }}</td></tr>
+                                                            <tr>
+                                                                <td width="35%" style="padding:5px;text-align: center;"><b style="text-decoration: underline;" class="regular-font">PO.NO.</b></td>
+                                                                <td width="35%" style="padding:5px;text-align: center;"><b style="text-decoration: underline;" class="regular-font">STYLE NO.</b></td>
+                                                                <td width="30%" style="padding:5px;"></td>
+                                                            </tr>
+                                                            <tr v-for="(po,j) in group.po_list" :key="i+'_'+j">
+                                                                <td width="35%" style="padding:3px 5px;text-align: center;"><b class="regular-font">{{ po.po_no }}</b></td>
+                                                                <td width="35%" style="padding:3px 5px;text-align: center;"><b class="regular-font">{{ po.stl_no }}</b></td>
+                                                                <td width="30%" style="padding:5px;"></td>
+                                                            </tr>
+                                                            <tr :key="i+'_2'"><td colspan="3" style="padding:5px;"><b class="regular-font">HTS CODE # {{ group.hs_code }} CATEGORY # {{ group.cat_no }}</b></td></tr>
+                                                            <tr><td colspan="3" style="height: 10px;"></td></tr>
+                                                        </template>
+                                                        <tr>
+                                                            <td width="100%" colspan="3" style="padding:20px 5px;">
+                                                                <p class="regular-font">WE HEREBY CERTIFY THAT, THE DENIM GARMENTS AND/OR ACCESSORIES WERE NOT MADE BY A
+                                                                PROCESS IN WHICH:</p>
+                                                                <ol style="margin:0 10px;padding: 0;" class="custom-marker">
+                                                                    <li>THE DENIM GARMENTS AND/OR ACCESSORIES WERE DISPOSED IN A CHAMBER IN DRY CONTACT
+                                                                    TOGETHER WITH GRANULES OF A COARSE, PERMEABLE MATERIAL (INCLUDING WITHOUT LIMITA-
+                                                                    TION PUMICE STONES) WHICH HAVE BEEN IMPREGNATED WITH A BLEACHING AGENT (INCLUDING
+                                                                    WITHOUT LIMITATION HYPOCHLORITE BLEACH AND/OR POTASSIUM PERMANGANATE);</li>
+                                                                    <li>THE DENIM GARMENTS AND/OR ACCESSORIES WERE BLEACHED IN A DEY STATE BY TUMBLING
+                                                                    THE DENIM GARMENTS AND/OR ACCESSORIES AND THE GRANULES TOGETHER FOR A PERIOD OF
+                                                                    TIME SUFFICIENT TO RANDOMLY FADE THE DENIM GARMENTS AND/OR ACCESSORIES; AND</li>
+                                                                    <li>THE FADED DENIM GARMENTS AND/OR ACCESSORIES ARE SEPARATED FROM THE GRANULES.</li>
+                                                                </ol>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td width="100%" colspan="3" style="padding:5px;">
+                                                                <p><b class="regular-font">Name: {{ item.user_name }}</b></p>
+                                                                <br>
+                                                                <br>
+                                                                <br>
+                                                                <br>
+                                                                <p class="bt-1" style="margin-bottom: 5px;"><b class="regular-font">Signature</b></p>
+                                                                <div style="width:100%;">
+                                                                    <div style="width:70px;float:left;"><b class="regular-font">Title</b></div>
+                                                                    <div style="width:300px;float:left;"><b class="regular-font">: {{ item.designation_name }}</b></div><br>
+                                                                    <div style="width:70px;float:left;"><b class="regular-font">Address</b></div>
+                                                                    <div style="width:300px;float:left;"><b class="regular-font">: {{ item.hr_unit_name }}<br>{{ item.hr_unit_address }}</b></div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
                                         </div>
                                         <div id="tab_mcd" class="tab-pane">
-                                            <div style="width:100%" id="printMCDArea" ></div>
+                                            <div style="width:100%" id="printMCDArea" >
+
+                                            </div>
                                         </div>
                                         <div id="tab_cwm" class="tab-pane">
-                                            <div style="width:100%" id="printCWMArea" ></div>
+                                            <div style="width:100%" id="printCWMArea" >
+                                                <table class="table table-borderless custom-table" width="100%">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td width="100%" style="text-transform:uppercase;text-align:center;position:relative;">
+                                                                <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size: 25px;">{{ item.hr_unit_name }}</h3>
+                                                                <h5 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:13px;">{{ item.hr_unit_address }}</h5>
+                                                                <div style="border-bottom: 1px solid black;border-top:1px solid black;height:2px;margin: 0;"></div>
+                                                            </td>
+                                                        </tr>
+
+                                                    </tbody>
+                                                </table>
+                                                <table class="table table-borderless custom-table" width="100%">
+                                                    <tbody>
+                                                        <tr><td width="100%" colspan="3" style="text-align: center;padding-top:15px;padding-bottom: 15px;"><h4 style="font-size:18px;font-weight:bold;border-bottom: 2px solid black; width: 430px;margin: 0 auto;">CERTIFICATE OF WEIGHTS AND MEASUREMENT</h4></td></tr>
+                                                        <tr>
+                                                            <td width="35%" style="padding:5px;"><b class="regular-font">INV NO.: {{ item.invoice_no }}</b></td>
+                                                            <td width="35%" style="padding:5px;text-transform: uppercase;"><b class="regular-font">DATE: {{ dateFormat(item.invoice_date) }}</b></td>
+                                                            <td width="30%" style="padding:5px;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td width="35%" style="padding:5px;"><b class="regular-font">S/C NO.: {{ item.lc_contract_no }}</b></td>
+                                                            <td width="35%" style="padding:5px;"></td>
+                                                            <td width="30%" style="padding:5px;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td width="35%" style="padding:5px;text-transform: uppercase;padding-bottom: 20px;"><b class="regular-font">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
+                                                            <td width="35%" style="padding:5px;"></td>
+                                                            <td width="30%" style="padding:5px;"></td>
+                                                        </tr>
+                                                        <template v-for="(group,i) in item.export_po_list">
+                                                            <tr :key="i+'_1'"><td width="100%" colspan="3" style="padding:5px;" class="regular-font">{{ group.description }}</td></tr>
+                                                            <tr>
+                                                                <td width="35%" style="padding:5px;text-align: center;"><b style="text-decoration: underline;" class="regular-font">PO.NO.</b></td>
+                                                                <td width="35%" style="padding:5px;text-align: center;"><b style="text-decoration: underline;" class="regular-font">STYLE NO.</b></td>
+                                                                <td width="30%" style="padding:5px;"></td>
+                                                            </tr>
+                                                            <tr v-for="(po,j) in group.po_list" :key="i+'_'+j">
+                                                                <td width="35%" style="padding:3px 5px;text-align: center;"><b class="regular-font">{{ po.po_no }}</b></td>
+                                                                <td width="35%" style="padding:3px 5px;text-align: center;"><b class="regular-font">{{ po.stl_no }}</b></td>
+                                                                <td width="30%" style="padding:5px;"></td>
+                                                            </tr>
+                                                            <tr :key="i+'_2'"><td colspan="3" style="padding:5px;"><b class="regular-font">HTS CODE # {{ group.hs_code }} CATEGORY # {{ group.cat_no }}</b></td></tr>
+                                                            <tr><td colspan="3" style="height: 10px;"></td></tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                                <table class="table table-bordered custom-table" width="100%">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td style="text-align: center;" class="regular-font"><b class="regular-font">MEASUREMENT</b></td>
+                                                            <td style="text-align: center;" class="regular-font"><b class="regular-font">TTL CTN</b></td>
+                                                            <td style="text-align: center;" class="regular-font"><b class="regular-font">TTL QTY PCS</b></td>
+                                                            <td style="text-align: center;" class="regular-font"><b class="regular-font">TOTAL NET WT<br>(KGS)</b></td>
+                                                        </tr>
+                                                        <tr v-for="(size,i) in item.size_list" :key="i">
+                                                            <td style="text-align: center;" class="regular-font">{{ size.sname }} INCH</td>
+                                                            <td style="text-align: center;" class="regular-font">{{ size.qty }}</td>
+                                                            <td style="text-align: center;" class="regular-font">{{ size.ctn_qty }}</td>
+                                                            <td style="text-align: center;" class="regular-font">{{ size.net_weight }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><b class="regular-font">TOTAL</b></td>
+                                                            <td style="text-align: center;"><b class="regular-font">{{ parseInt(item.total_invoice_qty) }} PCS</b></td>
+                                                            <td style="text-align: center;"><b class="regular-font">{{ parseInt(item.total_ctn_qty) }} PCS</b></td>
+                                                            <td style="text-align: center;"><b class="regular-font"> {{ parseFloat(item.total_net_weight).toFixed(2) }} KGS</b></td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                                <br>
+                                                <table class="table table-bordered custom-table" style="width:50%;">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td><b class="regular-font">NET WEIGHT</b></td>
+                                                            <td><b class="regular-font">: {{ parseFloat(item.total_net_weight).toFixed(2) }} KGS</b></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><b class="regular-font">GROSS WEIGHT</b></td>
+                                                            <td><b class="regular-font">: {{ parseFloat(item.total_gross_weight).toFixed(2) }} KGS</b></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><b class="regular-font">CTN</b></td>
+                                                            <td><b class="regular-font">: {{ parseInt(item.total_ctn_qty) }} CTN</b></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><b class="regular-font">MEASUREMENT</b></td>
+                                                            <td><b class="regular-font">: {{ parseFloat(item.total_cbm).toFixed(2) }} CBM</b></td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                                <br>
+                                                <table class="table table-borderless custom-table" width="100%">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td width="100%" colspan="3" style="padding:5px;">
+                                                                <p><b class="regular-font">Name: {{ item.user_name }}</b></p>
+                                                                <br>
+                                                                <br>
+                                                                <br>
+                                                                <br>
+                                                                <p class="bt-1" style="margin-bottom: 5px;"><b class="regular-font">Signature</b></p>
+                                                                <div style="width:100%;">
+                                                                    <div style="width:70px;float:left;"><b class="regular-font">Title</b></div>
+                                                                    <div style="width:300px;float:left;"><b class="regular-font">: {{ item.designation_name }}</b></div><br>
+                                                                    <div style="width:70px;float:left;"><b class="regular-font">Address</b></div>
+                                                                    <div style="width:300px;float:left;"><b class="regular-font">: {{ item.hr_unit_name }}<br>{{ item.hr_unit_address }}</b></div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-
-
-
-
-
                     </div>
                 </div>
             </div>
@@ -268,12 +524,16 @@ export default {
     },
     methods: {
         printReport(){
-             var base_url = window.location.origin;
-            // console.log(base_url + "/assets/css/your.css");
+            let css_path = "/assets/css/print/commercial/custom-invoice.css";
+            if(this.active_report === 'printPLArea')
+            {
+                css_path = "/assets/css/print/commercial/export-invoice.css";
+            }
+            var base_url = window.location.origin;
             var print = new SimplePrint({
                 styles: [
                     // base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/commercial/export-invoice.css",
+                    base_url + css_path,
                 ],
             });
             print.render(document.getElementById(this.active_report));
@@ -288,6 +548,17 @@ export default {
         number_format(num=0){
             num = parseFloat(num);
             return num.toLocaleString('en-IN');
+        },
+        dateFormat(date = null) {
+            let formatedDate = "";
+            if (date) {
+                var datePart = date.match(/\d+/g),
+                    year = datePart[0],
+                    month = new Intl.DateTimeFormat("en", { month: "short" }).format(datePart[1] ),
+                    day = datePart[2];
+                formatedDate = day + "-" + month + "-" + year;
+            }
+            return formatedDate;
         }
 
     },
@@ -297,6 +568,19 @@ export default {
 </script>
 
 <style scoped>
+ol.custom-marker {
+  counter-reset: list;
+}
+
+ol.custom-marker > li {
+  list-style: none;
+  counter-increment: list;
+  margin-bottom: 5px;
+  text-align: justify;
+}
+ol.custom-marker > li::marker{
+    content: counter(list) ")\a0";
+}
 .modal-header {
   position: sticky;
   top: 0;
@@ -316,4 +600,8 @@ table {
 .c-table td{
     white-space:nowrap;
 }
+.bt-1 {
+        border-top: 1px solid #000;
+        width: 137px !important;
+    }
 </style>

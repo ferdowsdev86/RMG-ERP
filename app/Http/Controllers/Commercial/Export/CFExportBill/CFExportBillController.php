@@ -63,7 +63,7 @@ class CFExportBillController extends Controller
                 return response()->json($data);
             }
 
-            $collection = collect($request->all())->only(['export_master_id', 'total_micellaneous_cost', 'total_charge', 'grand_total']);
+            $collection = collect($request->all())->only(['export_master_id', 'bl_no','bl_date','total_micellaneous_cost', 'total_charge', 'grand_total']);
             $collection = empty($request->id) ? $collection->merge(['created_by' => auth()->user()->id]) : $collection->merge(['updated_by' => auth()->user()->id]);
             if(!empty($request->id))
             {
@@ -140,7 +140,8 @@ class CFExportBillController extends Controller
                 $bill->export_master_id = $bill_master->export_master_id;
                 $bill->invoice_no = $bill_master->export_master->invoice_no;
                 $bill->total_invoice_value = $bill_master->export_master->total_invoice_value;
-                $bill->bill_date = date('d-M-Y',strtotime($bill_master->created_at));
+                $bill->bl_no = $bill_master->bl_no;
+                $bill->bl_date = $bill_master->bl_date;
                 $bill->total_micellaneous_cost = $bill_master->total_micellaneous_cost;
                 $bill->total_charge = $bill_master->total_charge;
                 $bill->grand_total = $bill_master->grand_total;

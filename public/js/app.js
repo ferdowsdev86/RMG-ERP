@@ -18793,6 +18793,14 @@ __webpack_require__.r(__webpack_exports__);
         divider: true,
         "class": "custom-header font12"
       }, {
+        text: "B/L No.",
+        value: "bl_no",
+        align: "center",
+        // width: "20%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
         text: "Invoice No.",
         value: "invoice_no",
         align: "center",
@@ -18810,7 +18818,7 @@ __webpack_require__.r(__webpack_exports__);
         "class": "font12"
       }, {
         text: "Date",
-        value: "created_at",
+        value: "bl_date",
         align: "center",
         // width: "20%",
         filterable: false,
@@ -18928,6 +18936,8 @@ __webpack_require__.r(__webpack_exports__);
     addItem: function addItem() {
       this.fields = {
         id: "",
+        bl_no: "",
+        bl_date: "",
         export_master_id: "",
         total_invoice_qty: "",
         total_invoice_value: "",
@@ -18974,6 +18984,10 @@ __webpack_require__.r(__webpack_exports__);
 
       if (!this.fields.export_master_id) {
         $.notify('Invoice No. is required', 'error');
+      } else if (!this.fields.bl_no) {
+        $.notify('B/L No field is required', 'error');
+      } else if (!this.fields.bl_date) {
+        $.notify('B/L Date field is required', 'error');
       } else if (parseFloat(this.fields.grand_total) <= 0) {
         $.notify('Grand Total value must be greater than 0!', 'error');
       } else {
@@ -18984,6 +18998,8 @@ __webpack_require__.r(__webpack_exports__);
             } else {
               var bill = res.data.value;
               _this4.filteredData[_this4.index].id = bill.id;
+              _this4.filteredData[_this4.index].bl_no = bill.bl_no;
+              _this4.filteredData[_this4.index].bl_date = bill.bl_date;
               _this4.filteredData[_this4.index].invoice_no = bill.invoice_no;
               _this4.filteredData[_this4.index].created_at = bill.created_at;
               _this4.filteredData[_this4.index].grand_total = bill.grand_total;
@@ -19012,6 +19028,8 @@ __webpack_require__.r(__webpack_exports__);
             id: bill.id,
             export_master_id: bill.export_master_id,
             invoice_no: bill.invoice_no,
+            bl_no: bill.bl_no,
+            bl_date: bill.bl_date,
             total_invoice_qty: bill.total_invoice_qty,
             total_invoice_value: bill.total_invoice_value,
             category_groups: _this5.attributes.categories,
@@ -19149,6 +19167,22 @@ __webpack_require__.r(__webpack_exports__);
       var url = "data:application/vnd.ms-excel," + encodeURIComponent($("#printArea").html());
       location.href = url;
       return false;
+    },
+    dateFormat: function dateFormat() {
+      var date = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : null;
+      var formatedDate = "";
+
+      if (date) {
+        var datePart = date.match(/\d+/g),
+            year = datePart[0],
+            month = new Intl.DateTimeFormat("en", {
+          month: "short"
+        }).format(datePart[1]),
+            day = datePart[2];
+        formatedDate = day + "-" + month + "-" + year;
+      }
+
+      return formatedDate;
     }
   }
 });
@@ -123073,37 +123107,6 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.fields.total_invoice_qty,
-      expression: "fields.total_invoice_qty"
-    }],
-    staticClass: "form-control text-right",
-    attrs: {
-      type: "text",
-      id: "package_qty",
-      readonly: ""
-    },
-    domProps: {
-      value: _vm.fields.total_invoice_qty
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.fields, "total_invoice_qty", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "import_master_id"
-    }
-  }, [_vm._v("INV Quantity")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
       value: _vm.fields.total_invoice_value,
       expression: "fields.total_invoice_value"
     }],
@@ -123127,7 +123130,67 @@ var render = function render() {
     attrs: {
       "for": "import_master_id"
     }
-  }, [_vm._v("INV Value US $")])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("INV Value US $")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.bl_no,
+      expression: "fields.bl_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "bl_no"
+    },
+    domProps: {
+      value: _vm.fields.bl_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "bl_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "import_master_id"
+    }
+  }, [_vm._v("B/L No.")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.bl_date,
+      expression: "fields.bl_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "bl_date"
+    },
+    domProps: {
+      value: _vm.fields.bl_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "bl_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "import_master_id"
+    }
+  }, [_vm._v("B/L Date")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("table", {
     staticClass: "table table-bordered table-sm",
@@ -123526,32 +123589,7 @@ var render = function render() {
     attrs: {
       id: "printArea"
     }
-  }, [_c("table", {
-    staticClass: "table table-borderless c-table",
-    attrs: {
-      width: "100%"
-    }
-  }, [_c("tbody", [_c("tr", [_c("td", {
-    staticStyle: {
-      "text-transform": "uppercase",
-      "text-align": "center",
-      "padding-bottom": "10px"
-    }
-  }, [_c("h5", {
-    staticStyle: {
-      "text-transform": "uppercase",
-      "font-weight": "bold",
-      margin: "0 auto",
-      color: "black",
-      "font-size": "18px",
-      border: "2px solid black",
-      width: "190px"
-    }
-  }, [_vm._v("C&F Export Bill")]), _vm._v(" "), _c("p", [_c("b", {
-    staticStyle: {
-      "font-size": "13px"
-    }
-  }, [_vm._v("Date : ")]), _vm._v(_vm._s(_vm.item.bill_date))])])])])]), _vm._v(" "), _c("table", {
+  }, [_vm._m(0), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered c-table",
     attrs: {
       id: "invoice_table",
@@ -123565,16 +123603,25 @@ var render = function render() {
     staticStyle: {
       "font-size": "13px"
     }
-  }, [_vm._v("Invoice No.: " + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", {
+  }, [_vm._v("B/L No.: " + _vm._s(_vm.item.bl_no))])]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "text-align": "center",
-      "border-right": "1px solid white"
+      "border-right": "1px solid white",
+      "text-align": "center"
     }
   }, [_c("b", {
     staticStyle: {
       "font-size": "13px"
     }
-  }, [_vm._v("INV Qty:" + _vm._s(_vm.item.total_invoice_qty))])]), _vm._v(" "), _c("td", {
+  }, [_vm._v("B/L Date: " + _vm._s(_vm.dateFormat(_vm.item.bl_date)))])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-right": "1px solid white",
+      "text-align": "center"
+    }
+  }, [_c("b", {
+    staticStyle: {
+      "font-size": "13px"
+    }
+  }, [_vm._v("Invoice No.: " + _vm._s(_vm.item.invoice_no))])]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "right"
     }
@@ -123588,7 +123635,7 @@ var render = function render() {
       id: "invoice_table",
       width: "100%"
     }
-  }, [_c("tbody", [_vm._m(0), _vm._v(" "), _vm._l(_vm.groups, function (group, i) {
+  }, [_c("tbody", [_vm._m(1), _vm._v(" "), _vm._l(_vm.groups, function (group, i) {
     return [_vm._l(group, function (category, j) {
       return [_c("tr", {
         key: i + "_" + j
@@ -123625,7 +123672,7 @@ var render = function render() {
       })];
     }), _vm._v(" "), _c("tr", {
       key: i
-    }, [_vm._m(1, true), _vm._v(" "), _vm._m(2, true), _vm._v(" "), i === 0 ? _c("td", {
+    }, [_vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), i === 0 ? _c("td", {
       staticStyle: {
         "text-align": "right",
         "border-left": "1px solid white"
@@ -123644,7 +123691,7 @@ var render = function render() {
         "font-size": "14px"
       }
     }, [_vm._v(_vm._s(_vm.total_charge))])]) : _vm._e()])];
-  }), _vm._v(" "), _c("tr", [_vm._m(3), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("td", {
+  }), _vm._v(" "), _c("tr", [_vm._m(4), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "right",
       "border-left": "1px solid white"
@@ -123657,6 +123704,32 @@ var render = function render() {
 };
 
 var staticRenderFns = [function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("table", {
+    staticClass: "table table-borderless c-table",
+    attrs: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_c("tr", [_c("td", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "text-align": "center",
+      "padding-bottom": "10px"
+    }
+  }, [_c("h5", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "font-weight": "bold",
+      margin: "0 auto",
+      color: "black",
+      "font-size": "18px",
+      border: "2px solid black",
+      width: "190px"
+    }
+  }, [_vm._v("C&F Export Bill")])])])])]);
+}, function () {
   var _vm = this,
       _c = _vm._self._c;
 

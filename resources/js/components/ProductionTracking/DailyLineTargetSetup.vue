@@ -492,6 +492,7 @@ export default {
         async saveDailyLineTarget() {
             await axios.post('/production-tracking/daily-line-target-setup', this.fields)
                 .then(res => {
+                    // console.log(res.data)
                     this.fields.style_info_details = [];
                     if (res.data.success === true) {
                         $.notify(res.data.message, 'success');

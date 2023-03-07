@@ -25,5 +25,6 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
 
     // daily production entry
     $router->resource('daily-production', 'DailyProductionController');
+    $router->post('daily-production-po', 'DailyProductionController@getPo');
 
 });

@@ -265,6 +265,16 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     Route::get('bl_surrender/edit/{id}', 'BlSurrenderController@edit');
 });
 
+//audit_submission
+Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export\AuditSubmission'], function () {
+    Route::get('audit_submission', 'AuditSubmissionController@index');
+    Route::get('audit_submission/invoice_list/{search_text}', 'AuditSubmissionController@invoice_list');
+    Route::post('audit_submission/store','AuditSubmissionController@store');
+    Route::post('audit_submission/update','AuditSubmissionController@update');
+    Route::get('audit_submission/view/{id}','AuditSubmissionController@view');
+    Route::get('audit_submission/edit/{id}','AuditSubmissionController@edit');
+});
+
 Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export'], function () {
     Route::group(['prefix' => 'cf_export_bill', 'namespace' => 'CFExportBill'], function () {
         Route::resource('/', 'CFExportBillController');

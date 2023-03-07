@@ -80,4 +80,6 @@ Vue.component('export-shipping-document', require('./../components/Commercial/ex
 Vue.component('cf-export-bill', require('./../components/Commercial/export/CFExportBill/Index.vue').default);
 //bl surrender
 Vue.component('bl-surrender', require('./../components/Commercial/export/bl-surrender/index.vue').default);
+//audit submission
+Vue.component('audit-submission', require('./../components/Commercial/export/audit-submission/index.vue').default);
 

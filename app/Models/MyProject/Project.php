@@ -96,7 +96,7 @@ class Project extends Model
 
     public function departments()
     {
-        return $this->morphToMany(Department::class, 'alignable');
+        return $this->morphToMany(Department::class, 'alignable', 'pms.alignables');
     }
 
     public function leadDepartments()

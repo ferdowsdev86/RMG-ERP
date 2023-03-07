@@ -94,11 +94,13 @@
          </li>
          @endif
 
+          @if(auth()->user()->module_permission('PMS'))
           <li>
               <a href="{{ url('/pms') }}" class="iq-waves-effect" data-toggle="tooltip"
                  data-placement="top" title="PMS"
                  data-original-title="PMS"><i class="las la-luggage-cart"></i><span>PMS</span></a>
           </li>
+          @endif
 
 
          @if($user->hasRole('Super Admin') || auth()->user()->can('Bank Setup'))

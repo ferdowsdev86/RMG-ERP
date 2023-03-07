@@ -26,11 +26,11 @@
               <li class="active">{{__($title)}} List</li>
 
               @can('requisition-create')
-{{--              @if(!auth()->user()->hasRole('Super Admin'))--}}
+              @if(!auth()->user()->hasRole('Super Admin'))
               <li class="top-nav-btn">
                 <a href="{{route('pms.requisition.requisition.create')}}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Add New Requisition" id="addProductBtn"> <i class="las la-plus"></i>Add</a>
             </li>
-{{--            @endif--}}
+            @endif
             @endcan
         </ul>
     </div>

@@ -93,6 +93,7 @@ Route::group(['middleware' => 'auth'], function(){
 	include('modules/production_tracking.php');
 	include('modules/finance.php');
     include('modules/pms.php');
+    include('modules/my_project.php');
     include('modules/accounting.php');
 
 

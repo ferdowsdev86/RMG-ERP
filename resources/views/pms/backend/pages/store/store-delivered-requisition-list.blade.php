@@ -3,7 +3,7 @@
 @section('title', config('app.name', 'laravel'). ' | '.$title)
 
 @section('main-content')
-@include('yajra.css')
+{{--@include('yajra.css')--}}
 <div class="main-content">
     <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
@@ -43,7 +43,7 @@
                                 </div>
                             </div>
                         </div>
-                    </form>                    
+                    </form>
                 </div>
             </div>
 
@@ -120,7 +120,7 @@
 
                 }else{
                     showPreloader('none');
-                }   
+                }
             }
         });
     }

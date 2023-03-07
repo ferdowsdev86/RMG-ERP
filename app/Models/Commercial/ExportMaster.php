@@ -71,7 +71,7 @@ class ExportMaster extends Model
         'a.notify_party_contact_id',
         'a.ship_mode_id',
         'a.total_invoice_qty',
-        'a.total_invoice_value',
+        'a.total_invoice_value','a.pli_discount_amount','a.spl_discount_amount','a.pli_discount','a.spl_discount',
         'b.lc_contract_no', DB::raw('DATE_FORMAT(b.contract_issue_date,"%d-%m-%Y") as contract_issue_date'), 'b.lc_contract_type',
         'b.hr_unit_id',
         'c.hr_unit_name',

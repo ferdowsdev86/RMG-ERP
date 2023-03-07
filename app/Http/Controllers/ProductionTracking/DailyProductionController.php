@@ -51,6 +51,11 @@ class DailyProductionController extends Controller
                 ->orderBy('id', 'asc')
                 ->get()
                 ->keyBy('id');
+            $getTarget = collect($getTarget)->map(function($q)use($floor, $line){
+                $q->floor_name = $floor[$q->hr_floor_id]['hr_floor_name'];
+                $q->line_name = $line[$q->hr_line_id]['hr_line_name'];
+                return $q;
+            });
             // dd($getTarget);
             $targetId = collect($getTarget)->pluck('id');
             $getProduction = DB::table('daily_productions as p')
@@ -61,10 +66,11 @@ class DailyProductionController extends Controller
                 ->whereIn('p.pt_daily_line_target_id', $targetId)
                 ->where('p.mr_operation_type_id', $request->opr_id)
                 ->get();
+            $status = $request->status;
             $productionData = $getProduction;
-            $detailsProData = collect($getProduction)->groupBy(function($item, $key)use($floor, $line, $color, $productionData, $getTarget){
+            $detailsProData = collect($getProduction)->groupBy(function($item, $key)use($floor, $line, $color, $productionData, $getTarget, $status){
                 return $item->pt_daily_line_target_id.'-'.$item->po_id.'-'.$item->clr_id;
-            })->map(function($q)use($floor, $line, $color, $productionData, $getTarget){
+            })->map(function($q)use($floor, $line, $color, $productionData, $getTarget, $status){
                 $p = clone $q->first();
                 unset($p->prod_qty, $p->status, $p->washing_status, $p->created_by, $p->created_at, $p->updated_at);
                 $target = $getTarget[$p->pt_daily_line_target_id]??'';
@@ -73,6 +79,10 @@ class DailyProductionController extends Controller
                 $pro = collect($productionData)->where('pt_daily_line_target_id', $p->pt_daily_line_target_id)->where('po_id', $p->po_id)->where('clr_id', $p->clr_id);
                 $p->in_qty = $pro->where('status', 'In')->pluck('prod_qty')->first()??0;
                 $p->out_qty = $pro->where('status', 'Out')->pluck('prod_qty')->first()??0;
+                // if($pro->where('status', $status)->pluck('prod_qty')->first() == null){
+                //     $p->id = null;
+                // }
+                $p->remaining_qty = $p->clr_qty - $p->out_qty;
                 $p->washing_status = $pro->where('status', 'In')->pluck('washing_status')->first()??'';
                 return $p;
             });
@@ -161,6 +171,7 @@ class DailyProductionController extends Controller
         try {
             // dd($request->all());
             $color = material_color_by_id();
+            $country = country_by_id();
             $unitId = $request['input']['unit_id'];
             $start_date = date('Y-m-d', strtotime('-7 days'));
             $end_date = date('Y-m-d', strtotime('+3 months'));
@@ -176,7 +187,7 @@ class DailyProductionController extends Controller
             }
             $poIds = collect($request['data']['value'])->pluck('po_id')->values();
             $query = DB::table('mr_purchase_order as p')
-                ->select('p.po_id', 'p.po_no', 'p.po_qty as clr_qty', 'p.clr_id', 'o.order_id', 'o.order_code', 's.stl_no', 's.stl_id', 'o.unit_id as hr_unit_id')
+                ->select('p.po_id', 'p.po_no', 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'o.order_id', 'o.order_code', 's.stl_no', 's.stl_id', 'o.unit_id as hr_unit_id')
                 ->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->where('o.unit_id', $unitId);
@@ -189,11 +200,13 @@ class DailyProductionController extends Controller
                 $query->whereNotIn('p.po_id', $poIds);
             }
             $getPo = $query->get();
-            $getPo = collect($getPo)->map(function($q)use($color, $oprId){
+            $getPo = collect($getPo)->map(function($q)use($color, $country, $oprId){
                 $q->clr_name = $color[$q->clr_id]->clr_name;
+                $q->country_name = $country[$q->po_delivery_country]->cnt_name;
                 $q->id = '';
                 $q->in_qty = 0;
                 $q->out_qty = 0;
+                $q->remaining_qty = 0;
                 $q->mr_operation_type_id = $oprId;
                 $q->pt_daily_line_target_id = null;
                 $q->washing_status = null;
@@ -210,15 +223,15 @@ class DailyProductionController extends Controller
 
     public function getProductionPo($value, $oprId)
     {
-        $targetId = DB::table('pt_sewing_daily_line_targets')
+        /*$targetId = DB::table('pt_sewing_daily_line_targets')
             ->select('id')
             ->where(['hr_unit_id'=>$value['unit_id'], 'production_date'=>$value['production_date']])
             ->where('opr_id', $oprId)
-            ->pluck('id');
+            ->pluck('id');*/
         return DB::table('daily_productions as p')
             ->select('po_id')
-            ->whereIn('p.pt_daily_line_target_id', $targetId)
             ->where('p.mr_operation_type_id', $oprId)
+            ->whereNotIn('p.mr_operation_type_id', [$value['opr_id']])
             ->pluck('po_id');
     }
 }

@@ -839,8 +839,9 @@ class ExportEntryController extends Controller
                 return $data;
             })->values();
 
-            $export->size_list =  collect($exp_po)->groupBy('carton_size')->map(function($q){
+            $export->size_list =  collect($exp_po)->groupBy('carton_size')->map(function($q,$key){
                 $size = (object)[];
+                $size->sname = $key;
                 $size->qty = collect($q)->sum('inv_qty');
                 $size->ctn_qty = (int) round(collect($q)->sum('carton_qty'));
                 $size->net_weight = number_format(collect($q)->sum('net_weight'),2,'.','');
@@ -1055,7 +1056,6 @@ class ExportEntryController extends Controller
             ->all();
         if (count($carton_size) > 0) {
             $export->carton_measurement = rtrim(implode(", ", $carton_size), ',');
-            array_push($carton_size,'21.5 X 15.5 X 14.6');
             $ctn_measurement = "";
             foreach ($carton_size as $ctn) {
                 $ctn_measurement .= $ctn." INCH<br>";

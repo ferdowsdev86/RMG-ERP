@@ -61,7 +61,7 @@
                                 <label for="booking-category">Category </label>
                             </div>
                         </div>
-                        
+
                         <div class="col-sm-1">
                             <button type="button" class="btn btn-outline-success btn-md" @click="bookingFilter()"><i class="fa fa-search"></i> </button>
                         </div>
@@ -265,7 +265,7 @@
                         </div>
                     </div>
                   <div class="inner_buttons">
-                    
+
                     <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="selectedOk">
                      <i class="las la-check"></i> Done
                     </button>
@@ -979,8 +979,8 @@
                     .catch(error => {
                         $('.app-loader').hide();
                         $.notify("Something wrong, please try again!", 'error');
-                        console.log(error)
-                        console.log('error')
+                        console.log(error);
+                        console.log('error');
                     })
                 }else{
                     $.notify('No item choose!', 'error');
@@ -1156,10 +1156,11 @@
             },
             zipperOnLoadComponentCalcultation() {
                 this.singleBom.map((single_bom, index) => {
+                    console.log(index);
                     let total_booking_consumption = 0;
                     let total_booking_price = 0;
                     let total_unit_price = 0;
-                    let total_order_price = single_bom.orderDetails[index]?.orderBom.total_price;
+                    let total_order_price = single_bom.orderDetails[0]?.orderBom.total_price;
                     let total_item = 0;
                     let total_consumption_item = 0;
                     let total_booking_qty = 0;
@@ -1169,7 +1170,7 @@
                     // let actual_qty = 0;
 
 
-                    Object.values(single_bom?.orderDetails[index]?.orderPo).forEach((po) => {
+                    Object.values(single_bom?.orderDetails[0]?.orderPo).forEach((po) => {
 
                         Object.values(po.poSize).forEach((size) => {
                             if (size.size_length) {
@@ -1219,16 +1220,16 @@
                     const total_u_price = total_item > 0 ? total_unit_price / total_item : 0;
                     const total_bk_consumption = total_consumption_item > 0 ? total_booking_consumption / total_consumption_item : 0;
 
-                    single_bom.orderDetails[index].orderBom.total_booking_price = parseFloat(total_bk_price).toFixed(2);
-                    single_bom.orderDetails[index].orderBom.booking_unit_price = parseFloat(total_booking_qty > 0 ? parseFloat((total_booking_value > 0 ? parseFloat(total_booking_value) : 0) / parseInt(Math.round(total_booking_qty))).toFixed(4) : 0).toFixed(2);
-                    single_bom.orderDetails[index].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(2);
-                    single_bom.orderDetails[index].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
-                    single_bom.orderDetails[index].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-                    // single_bom.orderDetails[index].orderBom.total_booking_actual_qty = parseInt(Math.round(actual_qty));
-                    single_bom.orderDetails[index].orderBom.total_booking_value = parseFloat(total_booking_value).toFixed(2);
-                    //    single_bom.orderDetails[index].size_details = size_measurements;
-                    // single_bom.orderDetails[index].orderBom.total_booking_req_value = (parseFloat(single_bom.orderDetails[index].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
-                    single_bom.orderDetails[index].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
+                    single_bom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_bk_price).toFixed(2);
+                    single_bom.orderDetails[0].orderBom.booking_unit_price = parseFloat(total_booking_qty > 0 ? parseFloat((total_booking_value > 0 ? parseFloat(total_booking_value) : 0) / parseInt(Math.round(total_booking_qty))).toFixed(4) : 0).toFixed(2);
+                    single_bom.orderDetails[0].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(2);
+                    single_bom.orderDetails[0].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
+                    single_bom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
+                    // single_bom.orderDetails[0].orderBom.total_booking_actual_qty = parseInt(Math.round(actual_qty));
+                    single_bom.orderDetails[0].orderBom.total_booking_value = parseFloat(total_booking_value).toFixed(2);
+                    //    single_bom.orderDetails[0].size_details = size_measurements;
+                    // single_bom.orderDetails[0].orderBom.total_booking_req_value = (parseFloat(single_bom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
+                    single_bom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
                 })
             },
             allItemChecked()
@@ -1238,7 +1239,7 @@
                 Object.values(this.orderList).forEach(function callback(value, index) {
                     let x = 'item-'+value.id;
                     // console.log(x,document.getElementById(x));
-                    
+
                     if(document.getElementById(x) != null)
                     {
                         if(document.getElementById(x).checked == false && document.getElementById(x).disabled == false)
@@ -1261,7 +1262,7 @@
                 {
                     document.getElementById('itemAll').checked = false;
                 }
-                
+
                 /*Object.values(self.selectedItems).forEach((item) => {
                     this.check_garment_qty += parseInt(item.garments_qty);
                 });*/

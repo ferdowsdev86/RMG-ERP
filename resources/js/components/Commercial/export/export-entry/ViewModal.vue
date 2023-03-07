@@ -576,23 +576,23 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td width="30%" rowspan="2" style="vertical-align: top !important;padding:5px;"><b style="float: left;">S/C NO.:  {{ item.lc_contract_no }}</b><b style="float: right;">DATE: {{ item.contract_issue_date }}</b></td>
-                                        <td width="50%" style="padding:5px;"><b style="float: left;">INV NO.: {{ item.invoice_no }}</b><b style="float:right;">DATE: {{ item.invoice_date }}</b></td>
+                                        <td width="30%" rowspan="2" style="vertical-align: top !important;padding:5px;"><b style="float: left;">S/C NO.:  {{ item.lc_contract_no }}</b><b style="float: right;">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
+                                        <td width="50%" style="padding:5px;"><b style="float: left;">INV NO.: {{ item.invoice_no }}</b><b style="float:right;">DATE: {{ dateFormat(item.invoice_date) }}</b></td>
                                     </tr>
                                     <tr>
-                                        <td width="50%" style="padding:5px;"><b style="float: left;">EXP NO.: {{ item.exp_no }}</b><b style="float: right;">DATE: {{ item.exp_date }}</b></td>
+                                        <td width="50%" style="padding:5px;"><b style="float: left;">EXP NO.: {{ item.exp_no }}</b><b style="float: right;">DATE: {{ dateFormat(item.exp_date) }}</b></td>
                                     </tr>
                                     <tr>
                                         <td width="50%" style="text-transform:uppercase;vertical-align:top !important;border-bottom:1px solid white;padding:5px;">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">S/C Issuing Bank Name & Address:</b></p>
                                             <p style="margin:0;"> {{ item.lc_issue_bank }} </p>
-                                            <p v-html="item.buyer_bank_branch_address"></p>
+                                            <p style="margin:0;" v-html="item.buyer_bank_branch_address"></p>
 
                                         </td>
                                         <td width="50%" style="text-transform:uppercase;vertical-align:top !important;border-bottom:1px solid white;padding:5px;">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Advising Bank:</b></p>
                                             <p style="margin:0;"> {{ item.negotiating_bank }}</p>
-                                            <p v-html="item.lc_bank_branch_address"></p>
+                                            <p style="margin:0;" v-html="item.lc_bank_branch_address"></p>
 
                                         </td>
                                     </tr>
@@ -1359,6 +1359,17 @@ export default {
         number_format(num=0){
             num = parseFloat(num);
             return num.toLocaleString('en-IN');
+        },
+        dateFormat(date = null) {
+            let formatedDate = "";
+            if (date) {
+                var datePart = date.match(/\d+/g),
+                    year = datePart[0],
+                    month = new Intl.DateTimeFormat("en", { month: "short" }).format(datePart[1] ),
+                    day = datePart[2];
+                formatedDate = day + "-" + month + "-" + year;
+            }
+            return formatedDate;
         }
 
     },

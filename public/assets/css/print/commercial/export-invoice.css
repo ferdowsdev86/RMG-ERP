@@ -37,6 +37,10 @@
     .valign-middle{
         vertical-align: middle !important;
     }
+    .bt-1 {
+        border-top: 1px solid #000;
+        width: 137px !important;
+    }
 }
 
 @page{

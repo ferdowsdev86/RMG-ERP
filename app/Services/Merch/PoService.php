@@ -1358,7 +1358,7 @@ class PoService
                                 $sizeQty = [];
                                 foreach ($materialData as $key => $value) {
                                     if ($sizeKey == false) {
-                                        if ($lenghtKey == '' || $lenghtKey == false) {
+                                        if ($lenghtKey == '' || $lenghtKey == false || $value[$lenghtKey] == '') {
                                             $key = $value[$waistKey];
                                         } else {
                                             $key = $value[$waistKey] . 'x' . $value[$lenghtKey];

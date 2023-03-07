@@ -58,7 +58,7 @@
                                         </div>
                                         <div class="row fixed-a4-height">
                                             <div class="col py-0">
-                                                <p class="mb-0">
+                                                <!-- <p class="mb-0">
                                                     {{
                                                         item.master_data.file_no
                                                     }}
@@ -69,7 +69,7 @@
                                                     }}/{{
                                                         item.bank.short_code
                                                     }}
-                                                </p>
+                                                </p> -->
                                                 <p class="mb-0">
                                                     {{ month[date.getMonth()] }}
                                                     {{ date.getDate() }} ,

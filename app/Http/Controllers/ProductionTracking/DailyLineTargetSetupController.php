@@ -48,7 +48,7 @@ class DailyLineTargetSetupController extends Controller
     {
         try {
             $data = [
-                'hr_units' => Unit::query()->whereIn('hr_unit_id', explode(",", auth()->user()->unit_permissions))->select('hr_unit_id', 'hr_unit_short_name')->orderBy('hr_unit_id', 'desc')->get(),
+                'hr_units' => Unit::query()->whereIn('hr_unit_id', explode(",", auth()->user()->unit_permissions))->select('hr_unit_id', 'hr_unit_short_name')->orderBy('hr_unit_name', 'desc')->whereNotIn('hr_unit_id', [4,5,9,16])->get(),
                 'operation_types' => Operation::query()->select('opr_id', 'opr_name')->get(),
                 'daily_line_targets' => [],
                 'attributes' => [
@@ -164,7 +164,6 @@ class DailyLineTargetSetupController extends Controller
     public function store(DailyLineTargetSetupRequest $request)
     {
         try {
-
             return $this->services->store($request);
 
         } catch (\Exception $exception) {

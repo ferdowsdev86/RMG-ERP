@@ -405,7 +405,7 @@
             },
 
             update() {
-                if(!this.fields.invoices.length === 0){
+                if(this.fields.invoices.length === 0){
                     $.notify('Please Insert Invoice','error');
                 }else if(!this.fields.date){
                     $.notify('Date field is required','error');
@@ -435,7 +435,7 @@
 
             save() {
 
-                if(!this.fields.invoices.length === 0){
+                if(this.fields.invoices.length === 0){
                     $.notify('Please Insert Invoice','error');
                 }else if(!this.fields.date){
                     $.notify('Date field is required','error');

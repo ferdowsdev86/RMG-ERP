@@ -17,8 +17,11 @@
     }
     .table-bordered th, .table-bordered td{
         border: 1px solid black;
-    }
 
+    }
+    table td{
+        padding: 3px;
+    }
     .valign-middle{
         vertical-align: middle !important;
     }
@@ -29,7 +32,7 @@
     .double-border{
         border-bottom-style: double;
     }
-    .regular-font,ol.custom-marker li{font-size: 8pt !important;}
+    .regular-font,ol.custom-marker li{font-size: 7pt !important;}
     ol.custom-marker {
     counter-reset: list;
     }

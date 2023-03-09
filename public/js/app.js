@@ -20829,7 +20829,7 @@ __webpack_require__.r(__webpack_exports__);
     update: function update() {
       var _this6 = this;
 
-      if (!this.fields.invoices.length === 0) {
+      if (this.fields.invoices.length === 0) {
         $.notify('Please Insert Invoice', 'error');
       } else if (!this.fields.date) {
         $.notify('Date field is required', 'error');
@@ -20859,7 +20859,7 @@ __webpack_require__.r(__webpack_exports__);
     save: function save() {
       var _this7 = this;
 
-      if (!this.fields.invoices.length === 0) {
+      if (this.fields.invoices.length === 0) {
         $.notify('Please Insert Invoice', 'error');
       } else if (!this.fields.date) {
         $.notify('Date field is required', 'error');
@@ -23654,10 +23654,12 @@ __webpack_require__.r(__webpack_exports__);
   props: ['item'],
   data: function data() {
     return {
-      active_report: "printPLArea"
+      active_report: "printPLArea",
+      image_src: ""
     };
   },
-  created: function created() {// console.log(this.item);
+  created: function created() {
+    this.image_src = window.location.origin;
   },
   methods: {
     printReport: function printReport() {
@@ -30380,6 +30382,7 @@ __webpack_require__.r(__webpack_exports__);
       dialogDelete: false,
       dialog: false,
       bankAcceptanceModal: false,
+      saveBtnLoading: false,
       invoiceModal: false,
       modalType: "Add",
       modalTitle: "",
@@ -30486,9 +30489,15 @@ __webpack_require__.r(__webpack_exports__);
       editData: {},
       editIndex: "",
       inputPaymentBillField: {
-        selected_imp_bank_acpt_id: "",
+        id: "",
         date: null,
-        currency_id: null
+        currency_id: null,
+        exchange_rate: "",
+        days_of_int: "",
+        interest_rate: "",
+        interest_amount: "",
+        value: "",
+        dad_amount: ""
       },
       checkedInvoice: [],
       isCheckAll: false,
@@ -30766,65 +30775,52 @@ __webpack_require__.r(__webpack_exports__);
         this.fields.invoice_list.splice(index, 1);
       }
     },
-    get_bill_payment: function get_bill_payment(imp_bank_acpt_id, index) {
-      var _this8 = this;
-
-      this.selected_bill_payment_index = index;
-      this.inputPaymentBillField.selected_imp_bank_acpt_id = imp_bank_acpt_id;
-      axios.get("/commercial/import/get_bill_payment/" + imp_bank_acpt_id).then(function (res) {
-        if (res.data.type === "success") {
-          _this8.inputPaymentBillField = {
-            selected_imp_bank_acpt_id: imp_bank_acpt_id,
-            date: null,
-            int_days: null,
-            amount: null,
-            currency_id: null,
-            int_rate: null,
-            ex_rate: null,
-            dad: null
-          };
-
-          if (res.data.value) {
-            var _res$data$value$days_, _Math$abs, _parseInt, _res$data$value$int_r, _res$data$value$ex_ra, _res$data$dad_status;
-
-            _this8.inputPaymentBillField = {
-              selected_imp_bank_acpt_id: imp_bank_acpt_id,
-              date: res.data.value.transaction_date ? res.data.value.transaction_date : null,
-              int_days: (_res$data$value$days_ = res.data.value.days_of_int) !== null && _res$data$value$days_ !== void 0 ? _res$data$value$days_ : null,
-              amount: (_Math$abs = Math.abs(res.data.value.amount)) !== null && _Math$abs !== void 0 ? _Math$abs : null,
-              currency_id: (_parseInt = parseInt(res.data.value.currency_id)) !== null && _parseInt !== void 0 ? _parseInt : null,
-              int_rate: (_res$data$value$int_r = res.data.value.int_rate) !== null && _res$data$value$int_r !== void 0 ? _res$data$value$int_r : null,
-              ex_rate: (_res$data$value$ex_ra = res.data.value.ex_rate) !== null && _res$data$value$ex_ra !== void 0 ? _res$data$value$ex_ra : null,
-              dad: (_res$data$dad_status = res.data.dad_status) !== null && _res$data$dad_status !== void 0 ? _res$data$dad_status : null
-            };
-          }
-
-          _this8.disable_payment_entry = true;
-
-          if (res.data.authorize_user_for_edit) {
-            _this8.disable_payment_entry = false;
-          }
-        }
-
-        _this8.bill_payment_dialog = true;
-      })["catch"](function (error) {
-        console.log(error);
-        _this8.errors = true;
-      });
+    get_bill_payment: function get_bill_payment(item, index) {
+      this.saveBtnLoading = false;
+      this.inputPaymentBillField = {
+        id: item.id,
+        bank_bill_no: item.bank_bill_no,
+        date: item.dad_date ? item.dad_date : null,
+        exchange_rate: item.exchange_rate,
+        days_of_int: item.days_of_int ? item.days_of_int : parseInt(item.days),
+        interest_rate: item.interest_rate ? item.interest_rate : 0,
+        interest_amount: item.interest_amount ? item.interest_amount : 0,
+        value: item.value,
+        dad_amount: item.dad_amount ? item.dad_amount : item.value,
+        index: index,
+        currency_id: item.currency_id ? parseInt(item.currency_id) : 1,
+        dad_status: item.dad_status ? parseInt(item.dad_status) : 0
+      };
+      this.bill_payment_dialog = true;
+    },
+    dadAmountCalculation: function dadAmountCalculation() {
+      this.inputPaymentBillField.interest_rate = this.inputPaymentBillField.interest_rate ? parseFloat(this.inputPaymentBillField.interest_rate) : 0;
+      this.inputPaymentBillField.interest_amount = (parseFloat(this.inputPaymentBillField.value) * parseInt(this.inputPaymentBillField.days_of_int) * this.inputPaymentBillField.interest_rate / 360 / 100).toFixed(2);
+      this.inputPaymentBillField.dad_amount = (parseFloat(this.inputPaymentBillField.value) + parseFloat(this.inputPaymentBillField.interest_amount)).toFixed(2);
     },
     billPaymentStore: function billPaymentStore() {
-      var _this9 = this;
+      var _this8 = this;
 
-      axios.post("/commercial/import/bill_payment_store", this.inputPaymentBillField).then(function (res) {
-        $.notify(res.data.message, res.data.type);
+      if (parseFloat(this.inputPaymentBillField.dad_amount) > 0) {
+        if (this.inputPaymentBillField.date) {
+          this.saveBtnLoading = true;
+          axios.post("/commercial/import/bill_payment_store", this.inputPaymentBillField).then(function (res) {
+            _this8.saveBtnLoading = false;
+            $.notify(res.data.message, res.data.type);
 
-        if (res.data.type === "success") {
-          _this9.tableData[_this9.selected_bill_payment_index].dad_status = 1;
-          _this9.bill_payment_dialog = false;
+            if (res.data.type === "success") {
+              _this8.tableData[_this8.inputPaymentBillField.index].dad_status = 1;
+              _this8.bill_payment_dialog = false;
+            }
+          })["catch"](function (err) {
+            console.log(err);
+          });
+        } else {
+          $.notify('Date is requried!', 'error');
         }
-      })["catch"](function (err) {
-        console.log(err);
-      });
+      } else {
+        $.notify('Dad amount must be greater than 0!', 'error');
+      }
     }
   }
 });
@@ -135387,7 +135383,7 @@ var render = function render() {
     staticStyle: {
       padding: "5px",
       "text-transform": "uppercase",
-      "padding-bottom": "20px"
+      "padding-bottom": "10px"
     },
     attrs: {
       width: "35%"
@@ -135471,7 +135467,7 @@ var render = function render() {
       staticClass: "regular-font"
     }, [_vm._v("HTS CODE # " + _vm._s(group.hs_code) + " CATEGORY # " + _vm._s(group.cat_no))])])]), _vm._v(" "), _c("tr", [_c("td", {
       staticStyle: {
-        height: "10px"
+        height: "5px"
       },
       attrs: {
         colspan: "3"
@@ -135487,7 +135483,16 @@ var render = function render() {
     }
   }, [_c("p", [_c("b", {
     staticClass: "regular-font"
-  }, [_vm._v("Name: " + _vm._s(_vm.item.user_name))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(16), _vm._v(" "), _c("div", {
+  }, [_vm._v("Name: " + _vm._s(_vm.item.user_name))])]), _vm._v(" "), _c("p", [_c("img", {
+    staticStyle: {
+      margin: "5px 0"
+    },
+    attrs: {
+      src: _vm.image_src + "/assets/commercial/images/signature/insanur_islam.png",
+      width: "200",
+      alt: "No Image"
+    }
+  })]), _vm._v(" "), _vm._m(16), _vm._v(" "), _c("div", {
     staticStyle: {
       width: "100%"
     }
@@ -135612,7 +135617,7 @@ var render = function render() {
     staticStyle: {
       padding: "5px",
       "text-transform": "uppercase",
-      "padding-bottom": "20px"
+      "padding-bottom": "10px"
     },
     attrs: {
       width: "35%"
@@ -135696,7 +135701,7 @@ var render = function render() {
       staticClass: "regular-font"
     }, [_vm._v("HTS CODE # " + _vm._s(group.hs_code) + " CATEGORY # " + _vm._s(group.cat_no))])])]), _vm._v(" "), _c("tr", [_c("td", {
       staticStyle: {
-        height: "10px"
+        height: "5px"
       },
       attrs: {
         colspan: "3"
@@ -135712,7 +135717,16 @@ var render = function render() {
     }
   }, [_c("p", [_c("b", {
     staticClass: "regular-font"
-  }, [_vm._v("Name: " + _vm._s(_vm.item.user_name))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(23), _vm._v(" "), _c("div", {
+  }, [_vm._v("Name: " + _vm._s(_vm.item.user_name))])]), _vm._v(" "), _c("p", [_c("img", {
+    staticStyle: {
+      margin: "5px 0"
+    },
+    attrs: {
+      src: _vm.image_src + "/assets/commercial/images/signature/insanur_islam.png",
+      width: "200",
+      alt: "No Image"
+    }
+  })]), _vm._v(" "), _vm._m(23), _vm._v(" "), _c("div", {
     staticStyle: {
       width: "100%"
     }
@@ -135837,7 +135851,7 @@ var render = function render() {
     staticStyle: {
       padding: "5px",
       "text-transform": "uppercase",
-      "padding-bottom": "20px"
+      "padding-bottom": "10px"
     },
     attrs: {
       width: "35%"
@@ -135921,7 +135935,7 @@ var render = function render() {
       staticClass: "regular-font"
     }, [_vm._v("HTS CODE # " + _vm._s(group.hs_code) + " CATEGORY # " + _vm._s(group.cat_no))])])]), _vm._v(" "), _c("tr", [_c("td", {
       staticStyle: {
-        height: "10px"
+        height: "5px"
       },
       attrs: {
         colspan: "3"
@@ -136002,7 +136016,16 @@ var render = function render() {
     }
   }, [_c("p", [_c("b", {
     staticClass: "regular-font"
-  }, [_vm._v("Name: " + _vm._s(_vm.item.user_name))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(36), _vm._v(" "), _c("div", {
+  }, [_vm._v("Name: " + _vm._s(_vm.item.user_name))])]), _vm._v(" "), _c("p", [_c("img", {
+    staticStyle: {
+      margin: "5px 0"
+    },
+    attrs: {
+      src: _vm.image_src + "/assets/commercial/images/signature/insanur_islam.png",
+      width: "200",
+      alt: "No Image"
+    }
+  })]), _vm._v(" "), _vm._m(36), _vm._v(" "), _c("div", {
     staticStyle: {
       width: "100%"
     }
@@ -136395,7 +136418,7 @@ var staticRenderFns = [function () {
 
   return _c("tr", [_c("td", {
     staticStyle: {
-      padding: "30px 5px",
+      padding: "15px 5px",
       "text-align": "center"
     },
     attrs: {
@@ -136412,7 +136435,7 @@ var staticRenderFns = [function () {
   return _c("p", {
     staticClass: "bt-1",
     staticStyle: {
-      "margin-bottom": "0"
+      "margin-bottom": "5px"
     }
   }, [_c("b", {
     staticClass: "regular-font"
@@ -136506,7 +136529,7 @@ var staticRenderFns = [function () {
 
   return _c("tr", [_c("td", {
     staticStyle: {
-      padding: "20px 5px"
+      padding: "10px 5px 20px 5px"
     },
     attrs: {
       width: "100%",
@@ -166337,7 +166360,7 @@ var render = function render() {
           style: item.dad_status == 1 ? "color: black" : "color: #1976d2",
           on: {
             click: function click($event) {
-              _vm.get_bill_payment(item.id, _vm.tableData.indexOf(item));
+              _vm.get_bill_payment(item, _vm.tableData.indexOf(item));
             }
           }
         }, [_vm._v(_vm._s(item.lc_number))])])];
@@ -167407,30 +167430,49 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-check-circle"
-  }), _vm._v("Yes\n                ")]), _vm._v(" "), _c("v-spacer")], 1)], 1)], 1), _vm._v(" "), _c("v-dialog", {
-    attrs: {
-      persistent: "",
-      "max-width": "500px"
+  }), _vm._v("Yes\n                ")]), _vm._v(" "), _c("v-spacer")], 1)], 1)], 1), _vm._v(" "), _vm.bill_payment_dialog ? _c("div", {
+    staticClass: "modal fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0, 0, 0, 0.5)",
+      overflow: "scroll"
     },
-    model: {
-      value: _vm.bill_payment_dialog,
-      callback: function callback($$v) {
-        _vm.bill_payment_dialog = $$v;
-      },
-      expression: "bill_payment_dialog"
+    attrs: {
+      id: "splTrack-modal",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "sizeLabel",
+      "aria-modal": "true"
     }
-  }, [_c("v-card", [_c("v-card-title", {
-    staticClass: "modal-card-title"
-  }, [_c("h6", {
-    staticClass: "font-weight-bold modal-h4 text-center"
-  }, [_vm._v("\n                    Bill Payment\n                ")])]), _vm._v(" "), _c("v-card-text", {
-    staticClass: "card-padding"
-  }, [_c("v-container", [_c("div", {
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-md",
+    staticStyle: {
+      width: "600px !important"
+    },
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header row m-0 bg-primary"
+  }, [_c("h4", {
+    staticClass: "modal-title text-white"
+  }, [_vm._v("\n                        Bill Payment -  " + _vm._s(_vm.inputPaymentBillField.bank_bill_no) + "\n                        ")])]), _vm._v(" "), _c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body"
+  }, [_c("div", {
+    staticClass: "container p-o"
+  }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-6"
+    staticClass: "col-md-6"
   }, [_c("div", {
-    staticClass: "form-group has-float-label"
+    staticClass: "form-group has-float-label has-required"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -167443,7 +167485,7 @@ var render = function render() {
       type: "date",
       id: "date",
       autocomplete: "off",
-      readonly: _vm.disable_payment_entry
+      readonly: parseInt(_vm.inputPaymentBillField.dad_status) === 1 ? true : false
     },
     domProps: {
       value: _vm.inputPaymentBillField.date
@@ -167459,64 +167501,124 @@ var render = function render() {
     attrs: {
       "for": "date"
     }
-  }, [_vm._v("Date :")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label",
-    staticStyle: {
-      "margin-top": "10px"
-    }
+  }, [_vm._v("Date :")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.inputPaymentBillField.int_rate,
-      expression: "inputPaymentBillField.int_rate"
+      value: _vm.inputPaymentBillField.exchange_rate,
+      expression: "inputPaymentBillField.exchange_rate"
     }],
     staticClass: "form-control",
     attrs: {
       type: "number",
       autocomplete: "off",
-      readonly: _vm.disable_payment_entry
+      readonly: parseInt(_vm.inputPaymentBillField.dad_status) === 1 ? true : false
     },
     domProps: {
-      value: _vm.inputPaymentBillField.int_rate
+      value: _vm.inputPaymentBillField.exchange_rate
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.inputPaymentBillField, "int_rate", $event.target.value);
+        _vm.$set(_vm.inputPaymentBillField, "exchange_rate", $event.target.value);
       }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ex_rate"
+    }
+  }, [_vm._v("Ex Rate")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputPaymentBillField.days_of_int,
+      expression: "inputPaymentBillField.days_of_int"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      autocomplete: "off",
+      readonly: parseInt(_vm.inputPaymentBillField.dad_status) === 1 ? true : false
+    },
+    domProps: {
+      value: _vm.inputPaymentBillField.days_of_int
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputPaymentBillField, "days_of_int", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "int_days"
+    }
+  }, [_vm._v("Days Of Int")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputPaymentBillField.interest_rate,
+      expression: "inputPaymentBillField.interest_rate"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      autocomplete: "off",
+      readonly: parseInt(_vm.inputPaymentBillField.dad_status) === 1 ? true : false
+    },
+    domProps: {
+      value: _vm.inputPaymentBillField.interest_rate
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputPaymentBillField, "interest_rate", $event.target.value);
+      }, _vm.dadAmountCalculation]
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "int_rate"
     }
-  }, [_vm._v("Int Rate")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label",
-    staticStyle: {
-      "margin-top": "10px"
-    }
+  }, [_vm._v("Int Rate")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.inputPaymentBillField.amount,
-      expression: "inputPaymentBillField.amount"
+      value: _vm.inputPaymentBillField.value,
+      expression: "inputPaymentBillField.value"
     }],
     staticClass: "form-control",
     attrs: {
       type: "number",
       autocomplete: "off",
-      readonly: _vm.disable_payment_entry
+      readonly: ""
     },
     domProps: {
-      value: _vm.inputPaymentBillField.amount
+      value: _vm.inputPaymentBillField.value
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.inputPaymentBillField, "amount", $event.target.value);
+        _vm.$set(_vm.inputPaymentBillField, "value", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
@@ -167524,73 +167626,71 @@ var render = function render() {
       "for": "amount"
     }
   }, [_vm._v("Amount")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-6"
+    staticClass: "col-md-6"
   }, [_c("div", {
-    staticClass: "form-group has-float-label"
+    staticClass: "form-group has-float-label has-required"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.inputPaymentBillField.int_days,
-      expression: "inputPaymentBillField.int_days"
+      value: _vm.inputPaymentBillField.interest_amount,
+      expression: "inputPaymentBillField.interest_amount"
     }],
     staticClass: "form-control",
     attrs: {
       type: "number",
       autocomplete: "off",
-      readonly: _vm.disable_payment_entry
+      readonly: parseInt(_vm.inputPaymentBillField.dad_status) === 1 ? true : false
     },
     domProps: {
-      value: _vm.inputPaymentBillField.int_days
+      value: _vm.inputPaymentBillField.interest_amount
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.inputPaymentBillField, "int_days", $event.target.value);
+        _vm.$set(_vm.inputPaymentBillField, "interest_amount", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "int_days"
+      "for": "int_rate"
     }
-  }, [_vm._v("Days Of Int")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label",
-    staticStyle: {
-      "margin-top": "10px"
-    }
+  }, [_vm._v("Int Amount")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.inputPaymentBillField.ex_rate,
-      expression: "inputPaymentBillField.ex_rate"
+      value: _vm.inputPaymentBillField.dad_amount,
+      expression: "inputPaymentBillField.dad_amount"
     }],
     staticClass: "form-control",
     attrs: {
-      type: "number",
-      autocomplete: "off",
-      readonly: _vm.disable_payment_entry
+      type: "text",
+      id: "flexCheckDefault",
+      readonly: parseInt(_vm.inputPaymentBillField.dad_status) === 1 ? true : false
     },
     domProps: {
-      value: _vm.inputPaymentBillField.ex_rate
+      value: _vm.inputPaymentBillField.dad_amount
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.inputPaymentBillField, "ex_rate", $event.target.value);
+        _vm.$set(_vm.inputPaymentBillField, "dad_amount", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "ex_rate"
+      "for": "flexCheckDefault"
     }
-  }, [_vm._v("Ex Rate")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label",
-    staticStyle: {
-      "margin-top": "10px"
-    }
+  }, [_vm._v(" Dad Amount")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
@@ -167600,40 +167700,50 @@ var render = function render() {
         return currency_name.id;
       },
       placeholder: "Currency",
-      disabled: _vm.disable_payment_entry
+      disabled: parseInt(_vm.inputPaymentBillField.dad_status) === 1 ? true : false
     },
     model: {
       value: _vm.inputPaymentBillField.currency_id,
       callback: function callback($$v) {
         _vm.$set(_vm.inputPaymentBillField, "currency_id", $$v);
       },
-      expression: "\n                                        inputPaymentBillField.currency_id\n                                    "
+      expression: "\n                                                inputPaymentBillField.currency_id\n                                            "
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "currency_id"
     }
-  }, [_vm._v("Currency")])], 1)])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+  }, [_vm._v("Currency")])], 1)])])])]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      "border-top": "1px solid #d7dbda",
+      padding: "10px",
+      "text-align": "right"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-danger btn-sm text-white mr-2",
     attrs: {
-      color: "blue darken-1",
-      text: ""
+      type: "button",
+      "data-dismiss": "modal"
     },
     on: {
       click: function click($event) {
         _vm.bill_payment_dialog = false;
       }
     }
-  }, [_vm._v("\n                    Close\n                ")]), _vm._v(" "), _c("v-btn", {
-    staticStyle: {
-      color: "white"
-    },
+  }, [_vm._v("\n                            Close\n                        ")]), _vm._v(" "), parseInt(_vm.inputPaymentBillField.dad_status) !== 1 ? _c("button", {
+    staticClass: "btn btn-primary btn-sm text-white",
     attrs: {
-      color: "blue darken-1"
+      type: "button",
+      id: "splTrackDone"
     },
     on: {
-      click: _vm.billPaymentStore
+      click: function click($event) {
+        return _vm.billPaymentStore();
+      }
     }
-  }, [_vm._v("\n                    Save\n                ")])], 1)], 1)], 1), _vm._v(" "), _vm.viewModal ? _c("ViewModal", {
+  }, [_vm.saveBtnLoading ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _vm._e(), _vm._v(" Save\n                        ")]) : _vm._e()])])])])]) : _vm._e(), _vm._v(" "), _vm.viewModal ? _c("ViewModal", {
     attrs: {
       item: _vm.viewData
     },

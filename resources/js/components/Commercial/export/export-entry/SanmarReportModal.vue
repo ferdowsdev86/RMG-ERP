@@ -214,6 +214,7 @@
                                                                 <td width="25%" style="padding:3px 5px;border-right: 1px solid white;text-align: center;"><b>{{ po.qty }}</b></td>
                                                                 <td width="25%" style="padding:3px 5px;border-right: 1px solid black !important;text-align: center;"><b>{{ po.ctn_qty }}</b></td>
                                                             </tr>
+                                                            <tr :key="i+'_2'"><td colspan="4" style="padding:5px;border-left: 1px solid black !important;border-right: 1px solid black !important;"><b class="regular-font">HTS CODE # {{ group.hs_code }} CATEGORY # {{ group.cat_no }}</b></td></tr>
                                                             <tr><td colspan="4" style="border-bottom: 1px solid black !important;border-left: 1px solid black !important;border-right: 1px solid black !important;"></td></tr>
                                                         </template>
                                                             <tr>
@@ -549,16 +550,12 @@ export default {
             num = parseFloat(num);
             return num.toLocaleString('en-IN');
         },
-        dateFormat(date = null) {
-            let formatedDate = "";
-            if (date) {
-                var datePart = date.match(/\d+/g),
-                    year = datePart[0],
-                    month = new Intl.DateTimeFormat("en", { month: "short" }).format(datePart[1] ),
-                    day = datePart[2];
-                formatedDate = day + "-" + month + "-" + year;
-            }
-            return formatedDate;
+        dateFormat(date) {
+            var datePart = date.match(/\d+/g),
+                    year = datePart[2],
+                    month = datePart[1],
+                    day = datePart[0];
+            return moment(year+'-'+month+'-'+day).format('DD-MMM-YYYY');
         }
 
     },

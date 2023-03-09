@@ -146,16 +146,23 @@
                                                         <label for="import_master_id" >Invoice No.</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
-                                                    <div class="form-group has-required has-float-label">
-                                                        <input type="text" class="form-control text-right" id="package_qty" v-model="fields.total_invoice_qty" readonly>
-                                                        <label for="import_master_id" >INV Quantity</label>
-                                                    </div>
-                                                </div>
+
                                                 <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                     <div class="form-group has-required has-float-label">
                                                         <input type="text" class="form-control text-right" id="package_qty" v-model="fields.total_invoice_value" readonly>
                                                         <label for="import_master_id" >INV Value US $</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                    <div class="form-group has-required has-float-label">
+                                                        <input type="text" class="form-control" id="bl_no" v-model="fields.bl_no">
+                                                        <label for="import_master_id" >B/L No.</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                    <div class="form-group has-required has-float-label">
+                                                        <input type="date" class="form-control" id="bl_date" v-model="fields.bl_date">
+                                                        <label for="import_master_id" >B/L Date</label>
                                                     </div>
                                                 </div>
 
@@ -274,6 +281,15 @@ export default {
                     class: "custom-header font12",
                 },
                 {
+                    text: "B/L No.",
+                    value: "bl_no",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                    class: "font12",
+                },
+                {
                     text: "Invoice No.",
                     value: "invoice_no",
                     align: "center",
@@ -293,7 +309,7 @@ export default {
                 },
                 {
                     text: "Date",
-                    value: "created_at",
+                    value: "bl_date",
                     align: "center",
                     // width: "20%",
                     filterable: false,
@@ -413,6 +429,8 @@ export default {
         addItem() {
             this.fields = {
                 id: "",
+                bl_no: "",
+                bl_date: "",
                 export_master_id:"",
                 total_invoice_qty: "",
                 total_invoice_value: "",
@@ -465,6 +483,12 @@ export default {
              if(!this.fields.export_master_id)
             {
                  $.notify('Invoice No. is required','error');
+            }else if(!this.fields.bl_no)
+            {
+                 $.notify('B/L No field is required','error');
+            }else if(!this.fields.bl_date)
+            {
+                 $.notify('B/L Date field is required','error');
             }else if(parseFloat(this.fields.grand_total) <= 0)
             {
                  $.notify('Grand Total value must be greater than 0!','error');
@@ -479,6 +503,8 @@ export default {
                         }else{
                             let bill = res.data.value;
                             this.filteredData[this.index].id = bill.id;
+                            this.filteredData[this.index].bl_no = bill.bl_no;
+                            this.filteredData[this.index].bl_date = bill.bl_date;
                             this.filteredData[this.index].invoice_no = bill.invoice_no;
                             this.filteredData[this.index].created_at = bill.created_at;
                             this.filteredData[this.index].grand_total = bill.grand_total;
@@ -508,6 +534,8 @@ export default {
                             id: bill.id,
                             export_master_id:bill.export_master_id,
                             invoice_no:bill.invoice_no,
+                            bl_no:bill.bl_no,
+                            bl_date:bill.bl_date,
                             total_invoice_qty: bill.total_invoice_qty,
                             total_invoice_value: bill.total_invoice_value,
                             category_groups: this.attributes.categories,

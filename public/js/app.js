@@ -18626,15 +18626,18 @@ __webpack_require__.r(__webpack_exports__);
         _this.total_freight_usd = _this.total_freight_usd + parseFloat(invoice.feeder_dollar_amount);
         _this.total_freight_rcv_usd = _this.total_freight_rcv_usd + parseFloat(invoice.total_freight_rcv);
       });
-      this.total_invoice_value = Math.round(this.total_invoice_value);
-      this.total_qty_pcs = Math.round(this.total_qty_pcs);
-      this.total_freight_taka = Math.round(this.total_freight_taka);
-      this.total_freight_usd = Math.round(this.total_freight_usd);
-      this.total_freight_rcv_usd = Math.round(this.total_freight_rcv_usd);
-      this.fields.total_expenses = this.total_freight_usd;
-      this.fields.total_freight_receive = this.total_freight_rcv_usd;
+
+      // this.total_invoice_value = Math.round(this.total_invoice_value);
+      // this.total_qty_pcs = Math.round(this.total_qty_pcs);
+      this.total_freight_taka = !isNaN(this.total_freight_taka) ? Math.round(this.total_freight_taka) : 0;
+      this.total_freight_usd = !isNaN(this.total_freight_usd) ? Math.round(this.total_freight_usd) : 0;
+      this.total_freight_rcv_usd = !isNaN(this.total_freight_rcv_usd) ? Math.round(this.total_freight_rcv_usd) : 0;
+      this.total_qty_pcs = !isNaN(this.total_qty_pcs) ? this.total_qty_pcs : 0;
+      this.fields.total_expenses = !isNaN(this.total_freight_usd) ? Math.round(this.total_freight_usd) : 0;
+      this.fields.total_freight_receive = !isNaN(this.total_freight_rcv_usd) ? Math.round(this.total_freight_rcv_usd) : 0;
       this.fields.over_freight_receive = this.total_freight_rcv_usd - this.total_freight_usd;
-      this.fields.per_pcs_expenses = (this.total_freight_usd / this.total_qty_pcs).toFixed(2);
+      this.fields.per_pcs_expenses = !isNaN(this.total_freight_rcv_usd) && this.total_qty_pcs != 0 ? (this.total_freight_usd / this.total_qty_pcs).toFixed(2) : 0;
+      this.fields.per_pcs_expenses = !isNaN(this.fields.per_pcs_expenses) ? this.fields.per_pcs_expenses : 0;
     },
     currentDate: function currentDate() {
       var date = new Date();
@@ -18836,15 +18839,18 @@ __webpack_require__.r(__webpack_exports__);
         _this3.total_freight_usd = _this3.total_freight_usd + parseFloat(invoice.feeder_dollar_amount);
         _this3.total_freight_rcv_usd = _this3.total_freight_rcv_usd + parseFloat(invoice.total_freight_rcv);
       });
-      this.total_invoice_value = Math.round(this.total_invoice_value);
-      this.total_qty_pcs = Math.round(this.total_qty_pcs);
-      this.total_freight_taka = Math.round(this.total_freight_taka);
-      this.total_freight_usd = Math.round(this.total_freight_usd);
-      this.total_freight_rcv_usd = Math.round(this.total_freight_rcv_usd);
-      this.fields.total_expenses = this.total_freight_usd;
-      this.fields.total_freight_receive = this.total_freight_rcv_usd;
+
+      // this.total_invoice_value = Math.round(this.total_invoice_value);
+      // this.total_qty_pcs = Math.round(this.total_qty_pcs);
+      this.total_freight_taka = !isNaN(this.total_freight_taka) ? Math.round(this.total_freight_taka) : 0;
+      this.total_freight_usd = !isNaN(this.total_freight_usd) ? Math.round(this.total_freight_usd) : 0;
+      this.total_freight_rcv_usd = !isNaN(this.total_freight_rcv_usd) ? Math.round(this.total_freight_rcv_usd) : 0;
+      this.total_qty_pcs = !isNaN(this.total_qty_pcs) ? this.total_qty_pcs : 0;
+      this.fields.total_expenses = !isNaN(this.total_freight_usd) ? Math.round(this.total_freight_usd) : 0;
+      this.fields.total_freight_receive = !isNaN(this.total_freight_rcv_usd) ? Math.round(this.total_freight_rcv_usd) : 0;
       this.fields.over_freight_receive = this.total_freight_rcv_usd - this.total_freight_usd;
-      this.fields.per_pcs_expenses = (this.total_freight_usd / this.total_qty_pcs).toFixed(2);
+      this.fields.per_pcs_expenses = !isNaN(this.total_freight_rcv_usd) && this.total_qty_pcs != 0 ? (this.total_freight_usd / this.total_qty_pcs).toFixed(2) : 0;
+      this.fields.per_pcs_expenses = !isNaN(this.fields.per_pcs_expenses) ? this.fields.per_pcs_expenses : 0;
     },
     removeInvoice: function removeInvoice(i) {
       this.fields.invoices.splice(i, 1);

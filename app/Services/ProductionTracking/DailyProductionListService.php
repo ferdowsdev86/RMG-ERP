@@ -187,16 +187,21 @@ class DailyProductionListService extends BaseService
             $create = [];
             $update = [];
             $delete = [];
+            $valueData = [];
+            $poId = [];
             $qtyColum = 'in_qty';
             if($request['input']['status'] == 'Out'){
                 $qtyColum = 'out_qty';
             }
+
+            // dd($request->all());
+            
             // dd($request['data']);
             foreach ($request['data'] as $key => $floorWise) {
                 foreach ($floorWise as $key => $lineWise) {
                     $targetId = $lineWise['id'];
                     foreach ($lineWise['value'] as $key => $value) {
-                        $valueData = [
+                        $valueData[] = [
                             'pt_daily_line_target_id' => $targetId,
                             'hr_unit_id' => $value['hr_unit_id'],
                             'stl_id' => $value['stl_id'],
@@ -207,13 +212,16 @@ class DailyProductionListService extends BaseService
                             'clr_qty' => $value['clr_qty'],
                             'prod_qty' => $value[$qtyColum],
                             'status' => $request['input']['status'],
-                            'washing_status' => $value['washing_status']
+                            'washing_status' => $value['washing_status'],
+                            'id' => $value['id']
                         ];
+                        $poId[] = $value['po_id'];
                         if($value['in_qty'] == 0 && $value['out_qty'] == 0){
                             if($value['id'] != null){
                                 $delete[] = $value['id'];
                             }
-                        }elseif($value['id'] == null){
+                        }
+                        /*elseif($value['id'] == null ){
                             $valueData['created_by'] = auth()->user()->id;
                             $create[] = $valueData;
                         }else{
@@ -222,17 +230,31 @@ class DailyProductionListService extends BaseService
                                 'data' => $valueData,
                                 'keyval' => $value['id']
                             ];
-                            /*$prodDa = $this->dailyProduction->get_single_data($value['id'], ['prod_qty']);
-                            if($prodDa != null && $pro->prod_qty != $value[$qtyColum]){
-                                $valueData['updated_by'] = auth()->user()->id;
-                                $this->dailyProduction->single_update($value['id'], $valueData);
-                            }*/
-                            
-                        }
+                        }*/
                     }
                 }
             }
-            
+            $getProduction = DB::table('daily_productions')
+                ->select('id', 'status', 'pt_daily_line_target_id', 'po_id')
+                ->whereIn('po_id', $poId)
+                ->where('status', $request['input']['status'])
+                ->get();
+            foreach ($valueData as $key => $val) {
+                    $valD = collect($getProduction)->where('pt_daily_line_target_id', $val['pt_daily_line_target_id'])->where('po_id', $val['po_id'])->where('status', $request['input']['status'])->first()??'';
+                    
+                    if($valD == ''){
+                        unset($val['id']);
+                        $val['created_by'] = auth()->user()->id;
+                        $create[] = $val;
+                    }else{
+                        $val['updated_by'] = auth()->user()->id;
+                        $update[] = [
+                            'data' => $val,
+                            'keyval' => $valD->id
+                        ]; 
+                    }
+                }    
+            // dd($create, $update, $delete);
             // store
             if(count($create) > 0){
                 $chunk = collect($create)->chunk(20);

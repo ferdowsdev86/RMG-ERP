@@ -151,7 +151,14 @@ $segment5 = request()->segment(5);
                     </a>
                 </li>
                 @endif
-
+                @if (auth()->user()->canany(['Audit Submission Report']))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'audit_submission') active @endif">
+                    <a href="{{ url('commercial/export/audit_submission') }}">
+                        <i class="las la-folder-plus"></i>
+                       Audit Submission Report
+                    </a>
+                </li>
+                @endif
 				@if (auth()->user()->canany(['Commercial Bank Document Submission']))
                 <li class="@if ($segment2 == 'export' && $segment3 == 'bank_document_submission') active @endif">
                     <a href="{{ url('commercial/export/bank_document_submission') }}"><i class="fa fa-university"></i>Bank Doc. Submission</a>

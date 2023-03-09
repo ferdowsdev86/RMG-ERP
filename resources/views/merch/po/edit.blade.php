@@ -323,7 +323,7 @@
                         <div class="row">
                         	<div class="col-sm-12">
                         		<div class="row">
-                        			<div class="col-sm-6"> 
+                        			<div class="col-sm-4"> 
                         				@if($po->sent_commercial != 1)
                         				<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
 											Click To Show Respective Size
@@ -336,6 +336,23 @@
 		                                    <label for="attached-file">File Upload </label>
 		                                </div>
                         			</div>
+                                    <div class="col-sm-2">
+                                        @if(isset($po->files))
+                                        @foreach($po->files as $file)
+                                            @php
+                                                $fileExteEx = explode('.', $file->file);
+                                                $fileEx = end($fileExteEx);
+                                                if(in_array($fileEx, ['xlsx', 'xls', 'XLSX', 'XLS'])){
+                                                    $fileIcon = 'fa-file-excel-o';
+                                                }else{
+                                                    $fileIcon = 'fa-file-pdf-o';
+                                                }
+                                            @endphp
+                                            <a href='{{ url($file->file) }}' target="_blank"data-toggle="tooltip" data-placement="top" title="" data-original-title="{{ $file->name }} File"  class="btn btn-outline-primary btn-sm capitalize"><i class="fa {{ $fileIcon }}"></i></a> &nbsp; 
+
+                                        @endforeach
+                                        @endif
+                                    </div>  
                         			<div class="col-sm-4">
                         				
                         				@if($po->sent_commercial != 1)

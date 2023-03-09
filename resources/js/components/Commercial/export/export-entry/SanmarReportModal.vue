@@ -256,7 +256,7 @@
                                                             <td width="30%" style="padding:5px;"></td>
                                                         </tr>
                                                         <tr>
-                                                            <td width="35%" style="padding:5px;text-transform: uppercase;padding-bottom: 20px;"><b class="regular-font">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
+                                                            <td width="35%" style="padding:5px;text-transform: uppercase;padding-bottom: 10px;"><b class="regular-font">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
                                                             <td width="35%" style="padding:5px;"></td>
                                                             <td width="30%" style="padding:5px;"></td>
                                                         </tr>
@@ -273,19 +273,18 @@
                                                                 <td width="30%" style="padding:5px;"></td>
                                                             </tr>
                                                             <tr :key="i+'_2'"><td colspan="3" style="padding:5px;"><b class="regular-font">HTS CODE # {{ group.hs_code }} CATEGORY # {{ group.cat_no }}</b></td></tr>
-                                                            <tr><td colspan="3" style="height: 10px;"></td></tr>
+                                                            <tr><td colspan="3" style="height: 5px;"></td></tr>
                                                         </template>
                                                         <tr>
-                                                            <td width="100%" colspan="3" style="padding:30px 5px;text-align: center;"><b class="regular-font">WE CERTIFY THAT THE SHIPMENT CONTAINS NO WOOD PACKING MATERIALS.</b></td>
+                                                            <td width="100%" colspan="3" style="padding:15px 5px;text-align: center;"><b class="regular-font">WE CERTIFY THAT THE SHIPMENT CONTAINS NO WOOD PACKING MATERIALS.</b></td>
                                                         </tr>
                                                         <tr>
                                                             <td width="100%" colspan="3" style="padding:5px;">
                                                                 <p><b class="regular-font">Name: {{ item.user_name }}</b></p>
-                                                                <br>
-                                                                <br>
-                                                                <br>
-                                                                <br>
-                                                                <p class="bt-1" style="margin-bottom: 0;"><b class="regular-font">Signature</b></p>
+                                                                <p>
+                                                                    <img :src="image_src+'/assets/commercial/images/signature/insanur_islam.png'" width="200" style="margin: 5px 0;" alt="No Image" />
+                                                                </p>
+                                                                <p class="bt-1" style="margin-bottom: 5px;"><b class="regular-font">Signature</b></p>
                                                                 <div style="width:100%;">
                                                                     <div style="width:70px;float:left;"><b class="regular-font">Title</b></div>
                                                                     <div style="width:300px;float:left;"><b class="regular-font">: {{ item.designation_name }}</b></div><br>
@@ -326,7 +325,7 @@
                                                             <td width="30%" style="padding:5px;"></td>
                                                         </tr>
                                                         <tr>
-                                                            <td width="35%" style="padding:5px;text-transform: uppercase;padding-bottom: 20px;"><b class="regular-font">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
+                                                            <td width="35%" style="padding:5px;text-transform: uppercase;padding-bottom: 10px;"><b class="regular-font">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
                                                             <td width="35%" style="padding:5px;"></td>
                                                             <td width="30%" style="padding:5px;"></td>
                                                         </tr>
@@ -343,10 +342,10 @@
                                                                 <td width="30%" style="padding:5px;"></td>
                                                             </tr>
                                                             <tr :key="i+'_2'"><td colspan="3" style="padding:5px;"><b class="regular-font">HTS CODE # {{ group.hs_code }} CATEGORY # {{ group.cat_no }}</b></td></tr>
-                                                            <tr><td colspan="3" style="height: 10px;"></td></tr>
+                                                            <tr><td colspan="3" style="height: 5px;"></td></tr>
                                                         </template>
                                                         <tr>
-                                                            <td width="100%" colspan="3" style="padding:20px 5px;">
+                                                            <td width="100%" colspan="3" style="padding:10px 5px 20px 5px;">
                                                                 <p class="regular-font">WE HEREBY CERTIFY THAT, THE DENIM GARMENTS AND/OR ACCESSORIES WERE NOT MADE BY A
                                                                 PROCESS IN WHICH:</p>
                                                                 <ol style="margin:0 10px;padding: 0;" class="custom-marker">
@@ -364,10 +363,9 @@
                                                         <tr>
                                                             <td width="100%" colspan="3" style="padding:5px;">
                                                                 <p><b class="regular-font">Name: {{ item.user_name }}</b></p>
-                                                                <br>
-                                                                <br>
-                                                                <br>
-                                                                <br>
+                                                                <p>
+                                                                    <img :src="image_src+'/assets/commercial/images/signature/insanur_islam.png'" width="200" style="margin: 5px 0;" alt="No Image" />
+                                                                </p>
                                                                 <p class="bt-1" style="margin-bottom: 5px;"><b class="regular-font">Signature</b></p>
                                                                 <div style="width:100%;">
                                                                     <div style="width:70px;float:left;"><b class="regular-font">Title</b></div>
@@ -414,7 +412,7 @@
                                                             <td width="30%" style="padding:5px;"></td>
                                                         </tr>
                                                         <tr>
-                                                            <td width="35%" style="padding:5px;text-transform: uppercase;padding-bottom: 20px;"><b class="regular-font">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
+                                                            <td width="35%" style="padding:5px;text-transform: uppercase;padding-bottom: 10px;"><b class="regular-font">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
                                                             <td width="35%" style="padding:5px;"></td>
                                                             <td width="30%" style="padding:5px;"></td>
                                                         </tr>
@@ -431,7 +429,7 @@
                                                                 <td width="30%" style="padding:5px;"></td>
                                                             </tr>
                                                             <tr :key="i+'_2'"><td colspan="3" style="padding:5px;"><b class="regular-font">HTS CODE # {{ group.hs_code }} CATEGORY # {{ group.cat_no }}</b></td></tr>
-                                                            <tr><td colspan="3" style="height: 10px;"></td></tr>
+                                                            <tr><td colspan="3" style="height: 5px;"></td></tr>
                                                         </template>
                                                     </tbody>
                                                 </table>
@@ -449,6 +447,7 @@
                                                             <td style="text-align: center;" class="regular-font">{{ size.ctn_qty }}</td>
                                                             <td style="text-align: center;" class="regular-font">{{ size.net_weight }}</td>
                                                         </tr>
+
                                                         <tr>
                                                             <td><b class="regular-font">TOTAL</b></td>
                                                             <td style="text-align: center;"><b class="regular-font">{{ parseInt(item.total_invoice_qty) }} PCS</b></td>
@@ -484,10 +483,9 @@
                                                         <tr>
                                                             <td width="100%" colspan="3" style="padding:5px;">
                                                                 <p><b class="regular-font">Name: {{ item.user_name }}</b></p>
-                                                                <br>
-                                                                <br>
-                                                                <br>
-                                                                <br>
+                                                                <p>
+                                                                    <img :src="image_src+'/assets/commercial/images/signature/insanur_islam.png'" width="200" style="margin: 5px 0;" alt="No Image" />
+                                                                </p>
                                                                 <p class="bt-1" style="margin-bottom: 5px;"><b class="regular-font">Signature</b></p>
                                                                 <div style="width:100%;">
                                                                     <div style="width:70px;float:left;"><b class="regular-font">Title</b></div>
@@ -517,12 +515,13 @@ export default {
     props:['item'],
     data(){
         return {
-            active_report:"printPLArea"
+            active_report:"printPLArea",
+            image_src:""
         }
     },
-    created(){
-        // console.log(this.item);
-    },
+    created() {
+            this.image_src = window.location.origin;
+        },
     methods: {
         printReport(){
             let css_path = "/assets/css/print/commercial/custom-invoice.css";

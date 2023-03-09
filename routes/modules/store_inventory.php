@@ -7,6 +7,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('builder', 'ReportBuilderController@index');
         Route::get('builder/data', 'ReportBuilderController@report_data');
         Route::post('four-point-inspection/pass-this-challan', 'ReportBuilderController@passThisChallan');
+        Route::post('four-point-inspection/sent-this-challan-to-commercial', 'ReportBuilderController@sentThisChallanToCommercial');
 
     });
 

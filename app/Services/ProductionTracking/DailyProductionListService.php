@@ -14,6 +14,7 @@ use App\Models\ProductionTracking\Sewing\DailyLineAchivementHistory;
 use App\Models\ProductionTracking\Sewing\DailyLineTarget;
 use App\Models\ProductionTracking\Sewing\DailyLineTargetDetails;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
+use App\Packages\QueryExtra\QueryExtra;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -176,5 +177,109 @@ class DailyProductionListService extends BaseService
     {
         return $this->parentQuery()->get();
 
+    }
+
+    public function storeProcess($request)
+    {
+        $data['type'] = 'success';
+        DB::beginTransaction();
+        try {
+            $create = [];
+            $update = [];
+            $delete = [];
+            $valueData = [];
+            $poId = [];
+            $qtyColum = 'in_qty';
+            if($request['input']['status'] == 'Out'){
+                $qtyColum = 'out_qty';
+            }
+
+            // dd($request->all());
+            
+            // dd($request['data']);
+            foreach ($request['data'] as $key => $floorWise) {
+                foreach ($floorWise as $key => $lineWise) {
+                    $targetId = $lineWise['id'];
+                    foreach ($lineWise['value'] as $key => $value) {
+                        $valueData[] = [
+                            'pt_daily_line_target_id' => $targetId,
+                            'hr_unit_id' => $value['hr_unit_id'],
+                            'stl_id' => $value['stl_id'],
+                            'order_id' => $value['order_id'],
+                            'mr_operation_type_id' => $value['mr_operation_type_id'],
+                            'po_id' => $value['po_id'],
+                            'clr_id' => $value['clr_id'],
+                            'clr_qty' => $value['clr_qty'],
+                            'prod_qty' => $value[$qtyColum],
+                            'status' => $request['input']['status'],
+                            'washing_status' => $value['washing_status'],
+                            'id' => $value['id']
+                        ];
+                        $poId[] = $value['po_id'];
+                        if($value['in_qty'] == 0 && $value['out_qty'] == 0){
+                            if($value['id'] != null){
+                                $delete[] = $value['id'];
+                            }
+                        }
+                        /*elseif($value['id'] == null ){
+                            $valueData['created_by'] = auth()->user()->id;
+                            $create[] = $valueData;
+                        }else{
+                            $valueData['updated_by'] = auth()->user()->id;
+                            $update[] = [
+                                'data' => $valueData,
+                                'keyval' => $value['id']
+                            ];
+                        }*/
+                    }
+                }
+            }
+            $getProduction = DB::table('daily_productions')
+                ->select('id', 'status', 'pt_daily_line_target_id', 'po_id')
+                ->whereIn('po_id', $poId)
+                ->where('status', $request['input']['status'])
+                ->get();
+            foreach ($valueData as $key => $val) {
+                    $valD = collect($getProduction)->where('pt_daily_line_target_id', $val['pt_daily_line_target_id'])->where('po_id', $val['po_id'])->where('status', $request['input']['status'])->first()??'';
+                    unset($val['id']);
+                    if($valD == ''){
+                        $val['created_by'] = auth()->user()->id;
+                        $create[] = $val;
+                    }else{
+                        $val['updated_by'] = auth()->user()->id;
+                        $update[] = [
+                            'data' => $val,
+                            'keyval' => $valD->id
+                        ]; 
+                    }
+                }    
+            // dd($create, $update, $delete);
+            // store
+            if(count($create) > 0){
+                $chunk = collect($create)->chunk(20);
+                foreach ($chunk as $key => $n) {
+                    $this->dailyProduction->multi_store(collect($n)->toArray());
+                }
+            }
+            // update
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('daily_productions')
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+            // delete
+            if(count($delete) > 0){
+                $this->dailyProduction->multi_delete($delete);
+            }
+            DB::commit();
+            $data['message'] = 'Successfully save';
+            return response()->json($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return response()->json($data);
+        }
     }
 }

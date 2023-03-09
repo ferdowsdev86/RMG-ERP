@@ -96,6 +96,12 @@
                                                             class="text-info fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">Weight List Report</span>
                                                     </a>
+                                                    <a v-if="parseInt(item.b_id) === 56" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="viewSanmarReport(item)"><i
+                                                            class="text-info fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">All Reports</span>
+                                                    </a>
                                                     <!-- <a v-if="item.b_id=='51'" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
@@ -636,7 +642,7 @@
                                                                 <input type="text" id="pli_discount"
                                                                     class="form-control text-right" v-model="
                                                                         fields.pli_discount
-                                                                    " autocomplete="off" @input="calculateDiscountValue()" />
+                                                                    " autocomplete="off" @input="calculateTotalValue()" />
                                                                 <label for="pli_discount">PLI Discount (%)</label>
                                                                 <small v-if="
                                                                         errors.pli_discount
@@ -651,7 +657,7 @@
                                                                 <input type="text" id="spl_discount"
                                                                     class="form-control text-right" v-model="
                                                                         fields.spl_discount
-                                                                    " autocomplete="off" @input="calculateDiscountValue()" />
+                                                                    " autocomplete="off" @input="calculateTotalValue()" />
                                                                 <label for="spl_discount">SPL Discount (%)</label>
                                                                 <small v-if="
                                                                         errors.spl_discount
@@ -788,11 +794,12 @@
                                                                     <th class="text-center">PO No.</th>
                                                                     <th class="text-center">Order No.</th>
                                                                     <th class="text-center">Fob Date</th>
+                                                                    <th class="text-center">Country</th>
+                                                                    <th class="text-center">Color</th>
                                                                     <th class="text-center" style="width: 80px;">UPX $</th>
                                                                     <th></th>
                                                                     <th class="text-center" style="width: 100px;">Order Qty</th>
                                                                     <th></th>
-                                                                    <th class="text-center" style="width: 120px;">Total Export Qty</th>
                                                                     <th class="text-center" style="width: 100px;">Invoice Qty</th>
                                                                     <th class="text-center">Cartons</th>
                                                                     <th class="text-center">Value $</th>
@@ -817,6 +824,16 @@
                                                                     <td class="text-center">
                                                                         {{
                                                                             po_list.fob_date
+                                                                        }}
+                                                                    </td>
+                                                                    <td class="text-center">
+                                                                        {{
+                                                                            po_list.cnt_name
+                                                                        }}
+                                                                    </td>
+                                                                    <td class="text-center">
+                                                                        {{
+                                                                            po_list.clr_name
                                                                         }}
                                                                     </td>
                                                                     <td class="text-right">
@@ -871,14 +888,14 @@
                                                                                 : ""
                                                                         }}
                                                                     </td>
-                                                                    <td class="text-right">
+                                                                    <!-- <td class="text-right">
                                                                         <input :readonly="parseInt(fields.buyer_id) === 51 ? true : false" type="text"
                                                                             class="form-control text-right" style="
                                                                                 width: 120px;
                                                                             " v-model="
                                                                                 po_list.total_export_qty
                                                                             " />
-                                                                    </td>
+                                                                    </td> -->
                                                                     <td class="text-right" :class="
                                                                             po_list.qty_changed ===
                                                                             true
@@ -970,7 +987,7 @@
                                                                         <button v-if="parseInt(po_list.lock_status) === 1" type="button" data-toggle="tooltip"
                                                                             data-placement="top" title="Unlock PO"
                                                                             data-original-title="Unlock PO"
-                                                                            class="btn btn-xs btn-warning mb-1" @click="
+                                                                            class="btn btn-xs btn-warning mb-1 ml-1" @click="
                                                                                 unlockPo(i,po_list)
                                                                             ">
                                                                             <i class="ace-icon fa fa-lock">
@@ -993,9 +1010,9 @@
 
                                                                     </td>
                                                                 </tr>
-                                                                <template v-if="parseInt(fields.buyer_id) === 51">
+                                                                <template v-if="parseInt(fields.buyer_id) === 44">
                                                                     <tr>
-                                                                        <td colspan="10"></td>
+                                                                        <td colspan="11"></td>
                                                                         <td>
                                                                             <input type="text"
                                                                                 class="form-control wd100 text-right"
@@ -1006,7 +1023,43 @@
                                                                         <td></td>
                                                                     </tr>
                                                                     <tr>
-                                                                        <td colspan="10"><b>Less {{fields.inspection_charge}} % Inspection Charge</b></td>
+                                                                        <td colspan="11">DEDUCT {{ fields.pli_discount }} PERCENT FOR P.L.I. ( - )</td>
+                                                                        <td>
+                                                                            <input type="text"
+                                                                                class="form-control wd100 text-right"
+                                                                                v-model="
+                                                                                    fields.pli_discount_amount
+                                                                                " readonly />
+                                                                        </td>
+                                                                        <td></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td colspan="11">DEDUCT {{ fields.spl_discount }} PERCENT FOR SPECIAL PROGRAM ( - )</td>
+                                                                        <td>
+                                                                            <input type="text"
+                                                                                class="form-control wd100 text-right"
+                                                                                v-model="
+                                                                                    fields.spl_discount_amount
+                                                                                " readonly />
+                                                                        </td>
+                                                                        <td></td>
+                                                                    </tr>
+                                                                </template>
+
+                                                                <template v-if="parseInt(fields.buyer_id) === 51">
+                                                                    <tr>
+                                                                        <td colspan="11"></td>
+                                                                        <td>
+                                                                            <input type="text"
+                                                                                class="form-control wd100 text-right"
+                                                                                v-model="
+                                                                                    fields.invoice_value
+                                                                                " readonly />
+                                                                        </td>
+                                                                        <td></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td colspan="11"><b>Less {{fields.inspection_charge}} % Inspection Charge</b></td>
                                                                         <td>
                                                                             <input type="text"
                                                                                 class="form-control wd100 text-right"
@@ -1031,7 +1084,7 @@
                                                                             <i class="fa fa-list"></i>
                                                                         </button>
                                                                     </td>
-                                                                    <td colspan="4"><b>Total</b></td>
+                                                                    <td colspan="6"><b>Total</b></td>
                                                                     <td>
                                                                         <input type="text"
                                                                             class="form-control wd100 text-right" style="
@@ -1041,14 +1094,14 @@
                                                                             " readonly />
                                                                     </td>
                                                                     <td></td>
-                                                                    <td>
+                                                                    <!-- <td>
                                                                         <input type="text"
                                                                             class="form-control text-right" style="
                                                                                 width: 120px;
                                                                             " v-model="
                                                                                 fields.total_export_qty
                                                                             " readonly />
-                                                                    </td>
+                                                                    </td> -->
                                                                     <td>
                                                                         <input type="text"
                                                                             class="form-control wd100 text-right"
@@ -1913,6 +1966,9 @@
         <ViewModal v-if="viewModal" :item="viewData"
         @hideModal="viewModal = false" />
 
+        <SanmarReportModal v-if="viewSanmarReportModal" :item="viewReportData"
+        @hideModal="viewSanmarReportModal = false" />
+
         <ViewWeightReportModal v-if="viewWeightReportModal" :item="weightReportData" @hideModal="viewWeightReportModal = false" @showAllReport="ovsReportShow" />
 
         <azoFreeCertificate v-if="azoFreeCertificateModal"
@@ -1961,6 +2017,7 @@
 
 <script>
 import ViewModal from "./ViewModal.vue";
+import SanmarReportModal from "./SanmarReportModal.vue";
 import ViewWeightReportModal from "./ViewWeightReportModal.vue";
 import azoFreeCertificate from "./AZOFreeCertificate.vue";
 import beneficiarysStatement from "./BeneficiarysStatement.vue";
@@ -1977,7 +2034,7 @@ import ovsAllReport from "./OvsAllReport.vue";
 export default {
     name: "ExportEntry",
     components: {
-        ViewModal,ViewWeightReportModal,azoFreeCertificate,beneficiarysStatement,beneficiarysCertificateOne,beneficiarysCertificateTwo,beneficiarysCertificateThree,producerCertificate,lodingAdvice,antiMoldBagsStatement,statementOfAcceptance,ovsAllReport
+        ViewModal,SanmarReportModal,ViewWeightReportModal,azoFreeCertificate,beneficiarysStatement,beneficiarysCertificateOne,beneficiarysCertificateTwo,beneficiarysCertificateThree,producerCertificate,lodingAdvice,antiMoldBagsStatement,statementOfAcceptance,ovsAllReport
 
     },
     data() {
@@ -2213,7 +2270,9 @@ export default {
             po_size_group:{},
             po_index:"",
             packing_data:{},
-            contacts:[]
+            contacts:[],
+            viewReportData:{},
+            viewSanmarReportModal:false
         };
     },
     props: ["attributes"],
@@ -2282,7 +2341,7 @@ export default {
                 .get("/commercial/export/export-entry/show/" + item.id)
                     .then((response) => {
                         this.azoFreeCertificateData = response.data;
-                        console.log(this.azoFreeCertificateData);
+                        // console.log(this.azoFreeCertificateData);
                         this.azoFreeCertificateModal = true;
 
                      });
@@ -2300,7 +2359,7 @@ export default {
                     .then((response) => {
 
                         this.beneficiarysStatementData = response.data;
-                       console.log(this.beneficiarysStatementData);
+                    //    console.log(this.beneficiarysStatementData);
                         this.beneficiarysStatementModal = true;
 
                     });
@@ -2480,12 +2539,14 @@ export default {
                 inspection_charge:0,
                 pli_discount:0,
                 spl_discount:0,
-                total_po_qty: "",
-                total_export_qty: "",
-                total_invoice_qty: "",
-                total_invoice_value: "",
-                invoice_value: "",
-                total_discount_amount: "",
+                total_po_qty: 0,
+                total_export_qty: 0,
+                total_invoice_qty: 0,
+                total_invoice_value: 0,
+                invoice_value: 0,
+                total_discount_amount: 0,
+                pli_discount_amount: 0,
+                spl_discount_amount: 0,
                 size_group_status:0,
                 po_list: [],
 
@@ -2560,12 +2621,14 @@ export default {
             this.fields.notify_party_address = "";
             this.fields.delivery_address_id = "";
             this.fields.warehouse_address_id = "";
-            this.fields.total_po_qty = "";
-            this.fields.total_export_qty = "";
-            this.fields.total_invoice_qty = "";
-            this.fields.total_invoice_value = "";
-            this.fields.invoice_value = "";
-            this.fields.total_discount_amount= "";
+            this.fields.total_po_qty = 0;
+            this.fields.total_export_qty = 0;
+            this.fields.total_invoice_qty = 0;
+            this.fields.total_invoice_value = 0;
+            this.fields.invoice_value = 0;
+            this.fields.total_discount_amount= 0;
+            this.fields.pli_discount_amount= 0;
+            this.fields.spl_discount_amount= 0;
             this.fields.inspection_charge=0;
             this.fields.spl_discount=0;
             this.fields.spl_discount=0;
@@ -2664,12 +2727,14 @@ export default {
             this.fields.notify_party_address = "";
             this.fields.delivery_address_id = "";
             this.fields.warehouse_address_id = "";
-            this.fields.total_po_qty = "";
-            this.fields.total_export_qty = "";
-            this.fields.total_invoice_qty = "";
-            this.fields.total_invoice_value = "";
-            this.fields.invoice_value = "";
-            this.fields.total_discount_amount= "";
+            this.fields.total_po_qty = 0;
+            this.fields.total_export_qty = 0;
+            this.fields.total_invoice_qty = 0;
+            this.fields.total_invoice_value = 0;
+            this.fields.invoice_value = 0;
+            this.fields.total_discount_amount= 0;
+            this.fields.pli_discount_amount= 0;
+            this.fields.spl_discount_amount= 0;
             this.fields.inspection_charge=0;
             this.fields.pli_discount=0;
             this.fields.spl_discount=0;
@@ -2735,6 +2800,7 @@ export default {
 
         },
         editItem(data, k) {
+            // console.log(data);
             this.loader = true;
             this.lc_list = [];
             this.ports = [];
@@ -2782,6 +2848,8 @@ export default {
                 total_invoice_value: parseFloat(data.total_invoice_value).toFixed(2),
                 invoice_value: parseFloat(data.invoice_value).toFixed(2),
                 total_discount_amount: parseFloat(data.total_discount_amount).toFixed(2),
+                pli_discount_amount: parseFloat(data.pli_discount_amount).toFixed(2),
+                spl_discount_amount: parseFloat(data.spl_discount_amount).toFixed(2),
                 inspection_charge:data.inspection_charge,
                 pli_discount:data.pli_discount,
                 spl_discount:data.spl_discount,
@@ -2979,6 +3047,20 @@ export default {
                 console.log(e);
             }
         },
+        viewSanmarReport(data)
+        {
+            this.viewReportData = {};
+            try {
+                axios
+                    .get("/commercial/export/export-entry/show/" + data.id)
+                    .then((response) => {
+                        this.viewReportData = response.data;
+                        this.viewSanmarReportModal = true;
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
         editRow(po, index) {
             this.editRowData = {};
             this.editRowData = po;
@@ -3092,7 +3174,7 @@ export default {
                         this.fields.po_list[0].garment_description;
                 }
 
-                this.calculateDiscountValue();
+                this.calculateTotalValue();
                 this.poListDataModal = false;
             } else {
                 this.fields.po_list = [];
@@ -3106,36 +3188,36 @@ export default {
             this.fields.total_discount_amount = invoice_value > 0 && inspection_charge > 0 ? parseFloat(invoice_value * (inspection_charge/100)).toFixed(2) : 0;
             this.fields.total_invoice_value = parseFloat(invoice_value - this.fields.total_discount_amount).toFixed(2);
         },
-        calculateDiscountValue(){
+        // calculateDiscountValue(){
 
-            let discount = ((parseFloat(this.fields.pli_discount) > 0 ? parseFloat(this.fields.pli_discount) : 0) + (parseFloat(this.fields.spl_discount) > 0 ? parseFloat(this.fields.spl_discount) : 0))/100;
+        //     let discount = ((parseFloat(this.fields.pli_discount) > 0 ? parseFloat(this.fields.pli_discount) : 0) + (parseFloat(this.fields.spl_discount) > 0 ? parseFloat(this.fields.spl_discount) : 0))/100;
 
-            if (this.fields.po_list.length > 0) {
-                Object.values(this.fields.po_list).forEach((item) => {
-                    if(item.invoice_qty && item.upx)
-                    {
-                        let value = 0;
-                        let discount_amount = 0;
-                        value =
-                            (item.upx
-                                ? parseFloat(item.upx)
-                                : 0) *
-                            (item.invoice_qty
-                                ? parseFloat(item.invoice_qty)
-                                : 0);
-                        discount_amount = (value * discount).toFixed(2);
-                        item.value = (value - discount_amount).toFixed(2);
-                        item.discount_amount = discount_amount;
-                    }
+        //     if (this.fields.po_list.length > 0) {
+        //         Object.values(this.fields.po_list).forEach((item) => {
+        //             if(item.invoice_qty && item.upx)
+        //             {
+        //                 let value = 0;
+        //                 let discount_amount = 0;
+        //                 value =
+        //                     (item.upx
+        //                         ? parseFloat(item.upx)
+        //                         : 0) *
+        //                     (item.invoice_qty
+        //                         ? parseFloat(item.invoice_qty)
+        //                         : 0);
+        //                 discount_amount = (value * discount).toFixed(2);
+        //                 item.value = (value - discount_amount).toFixed(2);
+        //                 item.discount_amount = discount_amount;
+        //             }
 
-                });
-            }
-            this.calculateTotalValue();
+        //         });
+        //     }
+        //     this.calculateTotalValue();
 
-        },
+        // },
         calculateValue(index, type) {
             let value = 0;
-            let discount = ((parseFloat(this.fields.pli_discount) > 0 ? parseFloat(this.fields.pli_discount) : 0) + (parseFloat(this.fields.spl_discount) > 0 ? parseFloat(this.fields.spl_discount) : 0))/100;
+            // let discount = ((parseFloat(this.fields.pli_discount) > 0 ? parseFloat(this.fields.pli_discount) : 0) + (parseFloat(this.fields.spl_discount) > 0 ? parseFloat(this.fields.spl_discount) : 0))/100;
             let discount_amount = 0;
             if (type === 1) {
                 if (this.fields.po_list[index].invoice_qty) {
@@ -3171,8 +3253,8 @@ export default {
                         (this.fields.po_list[index].invoice_qty
                             ? parseFloat(this.fields.po_list[index].invoice_qty)
                             : 0);
-                    discount_amount = (value * discount).toFixed(2);
-                    value = value - discount_amount;
+                    // discount_amount = (value * discount).toFixed(2);
+                    // value = value - discount_amount;
 
                 }
 
@@ -3199,8 +3281,8 @@ export default {
                         (this.editRowData.invoice_qty
                             ? parseFloat(this.editRowData.invoice_qty)
                             : 0);
-                    discount_amount = (value * discount).toFixed(2);
-                    value = value - discount_amount;
+                    // discount_amount = (value * discount).toFixed(2);
+                    // value = value - discount_amount;
                 }
                 this.editRowData.value = value.toFixed(2);
                 this.editRowData.discount_amount = discount_amount;
@@ -3208,11 +3290,14 @@ export default {
             this.calculateTotalValue();
         },
         calculateTotalValue() {
+            // console.log('ok');
             let total_po_qty = 0;
             let total_export_qty = 0;
             let total_invoice_qty = 0;
             let total_invoice_value = 0;
             let total_discount_amount = 0;
+            let total_spl_discount_amount = 0;
+            let total_pli_discount_amount = 0;
             if (this.fields.po_list.length > 0) {
                 Object.values(this.fields.po_list).forEach((item) => {
                     total_po_qty += item.po_qty ? parseFloat(item.po_qty) : 0;
@@ -3225,18 +3310,24 @@ export default {
                     total_invoice_value += item.value
                         ? parseFloat(item.value)
                         : 0;
-                    total_discount_amount += item.discount_amount
-                        ? parseFloat(item.discount_amount)
-                        : 0;
+                    // total_discount_amount += item.discount_amount
+                    //     ? parseFloat(item.discount_amount)
+                    //     : 0;
                 });
             }
-
+            let pli_discount = parseFloat(this.fields.pli_discount) > 0 ? parseFloat(this.fields.pli_discount)/100 : 0;
+            let spl_discount = parseFloat(this.fields.spl_discount) > 0 ? parseFloat(this.fields.spl_discount)/100 : 0;
+            this.fields.invoice_value = total_invoice_value.toFixed(2);
             this.fields.total_po_qty = total_po_qty.toFixed(2);
             this.fields.total_export_qty = total_export_qty.toFixed(2);
             this.fields.total_invoice_qty = total_invoice_qty.toFixed(2);
-            this.fields.total_invoice_value = total_invoice_value.toFixed(2);
-            this.fields.invoice_value = total_invoice_value.toFixed(2);
-            this.fields.total_discount_amount = total_discount_amount.toFixed(2);
+            this.fields.pli_discount_amount = (parseFloat(this.fields.invoice_value) * parseFloat(pli_discount)).toFixed(2);
+            this.fields.spl_discount_amount = (parseFloat(this.fields.invoice_value) * parseFloat(spl_discount)).toFixed(2);
+            this.fields.total_discount_amount = (parseFloat(this.fields.pli_discount_amount) + parseFloat(this.fields.spl_discount_amount)).toFixed(2);
+            this.fields.total_invoice_value = (parseFloat(this.fields.invoice_value) - parseFloat(this.fields.total_discount_amount)).toFixed(2);
+
+            console.log(this.fields.invoice_value,this.fields.pli_discount_amount,this.fields.spl_discount_amount,this.fields.total_discount_amount,this.fields.total_invoice_value);
+
             if(parseInt(this.fields.buyer_id) === 51)
             {
                 this.calculateInspectionCharge();

@@ -21,6 +21,7 @@ class DailyLineTarget extends Model
         'hr_unit_id',
         'hr_floor_id',
         'hr_line_id',
+        'opr_id',
         'production_date',
         'target_qty',
         'hour',

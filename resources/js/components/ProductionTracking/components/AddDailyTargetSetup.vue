@@ -38,7 +38,7 @@
             </div>
         </div>
 
-        <div class="col-sm-12 col-md-6 px-1">
+        <div class="col-sm-12 col-md-4 px-1">
             <div class="form-group m-0 has-float-label select-search-group">
                 <v-select required v-model="$parent.fields.floor_id" :options="$parent.floors"
                           label="hr_floor_name" @input="$parent.getFloorLines"
@@ -55,7 +55,7 @@
             </div>
         </div>
 
-        <div class="col-sm-12 col-md-6 px-1">
+        <div class="col-sm-12 col-md-4 px-1">
             <div class="form-group m-0 has-float-label select-search-group">
                 <v-select required v-model="$parent.fields.line_id" :options="$parent.lines"
                           label="hr_line_name"
@@ -72,7 +72,17 @@
                        class="text-danger">{{ $parent.errors.line_id[0] }}</small>
             </div>
         </div>
-
+        <div class="col-sm-12 col-md-4 px-1">
+            <div class="form-group m-0 has-float-label select-search-group">
+                <v-select required v-model="$parent.fields.opr_id" :options="$parent.operation_types" label="opr_name" :reduce="opr_name=>opr_name.opr_id" id="opr_type" @input="$parent.errors.opr_id = []" placeholder="Type to search operation type ...">
+                    <template slot="no-options">
+                        Type to search operation type
+                    </template>
+                </v-select>
+                <label for="opr_type">Operation Type <span
+                    class="text-danger">*</span></label>
+            </div>
+        </div>
         <div class="col-sm-12 col-md-6 px-1">
             <div class="form-group m-0 has-float-label">
                 <input

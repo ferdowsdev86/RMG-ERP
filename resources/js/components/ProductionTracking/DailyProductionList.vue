@@ -466,6 +466,7 @@ export default {
                 target_qty: 0,
                 floor_id: "",
                 line_id: "",
+                opr_id: "",
                 hour: 0,
                 production_date: "",
                 style_info_details: [

@@ -23,4 +23,8 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('daily-production-list-report', 'DailyProductionListController@getDailyProductionReport');
     $router->get('daily-production-list-export-excel', 'DailyProductionListController@getDailyProductionExcelExport');
 
+    // daily production entry
+    $router->resource('daily-production', 'DailyProductionController');
+    $router->post('daily-production-po', 'DailyProductionController@getPo');
+
 });

@@ -53,7 +53,7 @@
                     @endphp
                     <table border="0" style="width: 100%;">
                         <tr>
-                            <td colspan="2">তারিখঃ {{ eng_to_bn(date('d-m-Y'))}} ইং
+                            <td colspan="2">তারিখঃ {{ eng_to_bn(date('d-m-Y', strtotime($print_date)))}} ইং
                                 <br><br><br>
                             </td>
                         </tr>

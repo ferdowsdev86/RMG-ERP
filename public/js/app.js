@@ -27592,7 +27592,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         'key': 'Foreign',
         'value': 'Foreign'
       }],
-      amend_reason: ['New', 'Increase', 'Decrease', 'Others'],
+      amend_reason: ['New', 'Increase', 'Decrease', 'Others', 'Cancel'],
       credit_report: ['Yes', 'No'],
       periods: ['0', '30', '90', '120', '180', '360'],
       errors: {},
@@ -27860,14 +27860,16 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     calculateTotalValue: function calculateTotalValue() {
       var sum_value = 0;
+      var sub_value = 0;
       Object.values(this.fields.btb_child).forEach(function (item) {
-        if (item.amend_reason === 'Decrease') {
-          sum_value -= item.amount ? parseFloat(item.amount) : 0;
-        } else {
-          sum_value += item.amount ? parseFloat(item.amount) : 0;
+        sum_value += item.amount ? parseFloat(item.amount) : 0;
+      });
+      Object.values(this.fields.btb_child).forEach(function (item) {
+        if (item.amend_reason === 'Decrease' || item.amend_reason === 'Cancel') {
+          sub_value += item.amount ? parseFloat(item.amount) : 0;
         }
       });
-      this.fields.total_amend_amount = parseFloat(sum_value).toFixed(2);
+      this.fields.total_amend_amount = (parseFloat(sum_value) - parseFloat(sub_value)).toFixed(2);
     },
     updateData: function updateData() {
       var _this7 = this;
@@ -28067,7 +28069,7 @@ __webpack_require__.r(__webpack_exports__);
         'value': 'Foreign'
       }],
       selectdFileData: [],
-      amend_reason: ['New', 'Increase', 'Decrease', 'Others'],
+      amend_reason: ['New', 'Increase', 'Decrease', 'Others', 'Cancel'],
       credit_report: ['Yes', 'No'],
       periods: ['0', '30', '90', '120', '180', '360'],
       items: [],
@@ -157279,7 +157281,8 @@ var render = function render() {
     }
   }, [_vm._m(0), _vm._v(" "), _c("tbody", [_vm._l(_vm.fields.btb_child, function (btb_child, i) {
     return _c("tr", {
-      key: i
+      key: i,
+      style: btb_child.amend_reason === "Cancel" ? "background: #ffafaf;" : ""
     }, [_c("td", [_c("button", {
       staticClass: "btn btn-xs btn-warning mr-2",
       attrs: {
@@ -351191,7 +351194,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.report-header[data-v-6bbdf833]{display: none;}\n.wd100[data-v-6bbdf833]{width: 100px !important;}\n.form-control[data-v-6bbdf833]{\r\n    height: 35px !important;\n}\n.form-group label[data-v-6bbdf833]{\r\n    color:black !important;\n}\n.vs__search[data-v-6bbdf833]{\r\n    height: 20px !important;\n}\n.modal-header[data-v-6bbdf833] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-6bbdf833] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6bbdf833] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-6bbdf833] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\n#amendment_section td[data-v-6bbdf833]{\r\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-6bbdf833],#charge_section td[data-v-6bbdf833]{\r\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-6bbdf833]{border: 1px solid #eee;}\n.cursor-pointer[data-v-6bbdf833]{\r\n    cursor: pointer;\n}\n.font12[data-v-6bbdf833]{\r\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-6bbdf833],\r\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-6bbdf833],\r\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-6bbdf833]{\r\n    font-size: 12px !important;\n}\n.delete_title[data-v-6bbdf833]{\r\n    width: 400px;\r\n    margin: 0 auto;\r\n    font-weight: bold;\n}\n.action-btn[data-v-6bbdf833]::after\r\n{\r\n    display: none !important;\n}\n.card[data-v-6bbdf833] {\r\n    z-index: 0;\r\n    border: none;\r\n    position: relative;\r\n    display: flex;\r\n    flex-direction: column;\r\n    min-width: 0;\r\n    word-wrap: break-word;\r\n    background-color: #fff;\r\n    background-clip: border-box;\r\n    border-radius: 0.25rem;\n}\n.card-body[data-v-6bbdf833] {\r\n    flex: 1 1 auto;\r\n    min-height: 1px;\r\n    padding-top: 20px !important;\r\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-6bbdf833] {\r\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-6bbdf833] {\r\n  position: absolute;\r\n  top: -13px;\r\n  left: 15px;\r\n  background: white;\r\n  padding: 0px 5px 5px 5px;\r\n  font-weight: 500;\n}\n.form-group[data-v-6bbdf833]{\r\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-6bbdf833] {\r\n  border-top: 1px solid #000;\r\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-6bbdf833]{\r\n    border:1px solid #000;\n}\n.bb-2[data-v-6bbdf833] {\r\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-6bbdf833]{\r\n  margin-left: 10px !important;\r\n  font-family: \"Z003\";\r\n  font-size: 20px !important;\n}\n.br-2[data-v-6bbdf833] {\r\n  border-right: 3px solid #000;\r\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-6bbdf833]{\r\n  height:800px !important;\r\n  min-height:800px !important;\n}\n.icon-input[data-v-6bbdf833] {\r\n    position: relative;\n}\n.icon-input i[data-v-6bbdf833] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-6bbdf833]{\r\n    position:-webkit-sticky;\r\n    position:sticky;\r\n    top:0;\r\n    background: #fff;\n}\r\n", ""]);
+exports.push([module.i, "\n.report-header[data-v-6bbdf833]{display: none;}\n.wd100[data-v-6bbdf833]{width: 100px !important;}\n.form-control[data-v-6bbdf833]{\n    height: 35px !important;\n}\n.form-group label[data-v-6bbdf833]{\n    color:black !important;\n}\n.vs__search[data-v-6bbdf833]{\n    height: 20px !important;\n}\n.modal-header[data-v-6bbdf833] {\n  position: -webkit-sticky;\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n.modal-header[data-v-6bbdf833] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6bbdf833] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-6bbdf833] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 99999;\n}\n#amendment_section td[data-v-6bbdf833]{\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-6bbdf833],#charge_section td[data-v-6bbdf833]{\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-6bbdf833]{border: 1px solid #eee;}\n.cursor-pointer[data-v-6bbdf833]{\n    cursor: pointer;\n}\n.font12[data-v-6bbdf833]{\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-6bbdf833],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-6bbdf833],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-6bbdf833]{\n    font-size: 12px !important;\n}\n.delete_title[data-v-6bbdf833]{\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-6bbdf833]::after\n{\n    display: none !important;\n}\n.card[data-v-6bbdf833] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-6bbdf833] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-6bbdf833] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-6bbdf833] {\n  position: absolute;\n  top: -13px;\n  left: 15px;\n  background: white;\n  padding: 0px 5px 5px 5px;\n  font-weight: 500;\n}\n.form-group[data-v-6bbdf833]{\n    margin-bottom: 0px !important;\n}\n.bt-1[data-v-6bbdf833] {\n  border-top: 1px solid #000;\n  width:137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-6bbdf833]{\n    border:1px solid #000;\n}\n.bb-2[data-v-6bbdf833] {\n  border-bottom: 2px solid #000;\n}\n.bb-2 p[data-v-6bbdf833]{\n  margin-left: 10px !important;\n  font-family: \"Z003\";\n  font-size: 20px !important;\n}\n.br-2[data-v-6bbdf833] {\n  border-right: 3px solid #000;\n  margin-top: 5px;\n}\n.fixed-a4-height[data-v-6bbdf833]{\n  height:800px !important;\n  min-height:800px !important;\n}\n.icon-input[data-v-6bbdf833] {\n    position: relative;\n}\n.icon-input i[data-v-6bbdf833] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.sticky-head[data-v-6bbdf833]{\n    position:-webkit-sticky;\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n", ""]);
 
 // exports
 

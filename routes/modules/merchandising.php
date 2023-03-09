@@ -999,6 +999,7 @@ Route::get('merch/sales_contract/export_list/{id}', 'Merch\Salescontract\SalesCo
 Route::get('merch/sales_contract/sales_contract_delete/{id}', 'Merch\Salescontract\SalesContractController@salesDelete');
 
 Route::get('merch/sales_contract/amendment/{id}', 'Merch\Salescontract\SalesContractController@amendmentForm');
+Route::get('merch/sales_contract/lock-last-amendment/{id}', 'Merch\Salescontract\SalesContractController@lockLastAmendment');
 Route::post('merch/sales_contract/amendment', 'Merch\Salescontract\SalesContractController@amendmentStore');
 
 

@@ -121,7 +121,7 @@ return [
         ],
         'cewface' => [
             'driver' => 'mysql',
-            'host' => env('DB_HOST14', '202.74.243.187'),
+            'host' => env('DB_HOST14', '203.202.245.66'),
             'port' => env('DB_PORT14', '6306'),
             'database' => env('DB_DATABASE14', 'biotime'),
             'username' => env('DB_USERNAME14', 'attendance'),

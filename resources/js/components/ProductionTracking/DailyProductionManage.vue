@@ -82,6 +82,7 @@
                                                 <th style="vertical-align: middle;" width="10%">Color Qty</th>
                                                 <th style="vertical-align: middle;" width="10%"> IN Qty</th>
                                                 <th style="vertical-align: middle;" width="10%"> OUT Qty</th>
+                                                <th style="vertical-align: middle;" width="10%"> Remaining Qty</th>
                                                 
                                             </tr>
                                         </thead>
@@ -96,28 +97,40 @@
                                                     <td colspan="3">
                                                         
                                                     </td>
-                                                    <td colspan="2" class="text-left fwb"></td>
+                                                    <td colspan="3" class="text-left fwb"></td>
                                                 </tr>
                                             </tbody>
                                             <tbody>
                                                 <template v-for="(prd_data, lk) in tar_data">
                                                     <tr class="type-active">
                                                         <td :rowspan="prd_data.row_count" class="pt-2 pb-2">
-                                                            <button class="btn btn-xs btn-outline-success add-new-line" @click="addNewPo(prd_data, fk, lk)"><i class="ace-icon fa fa-plus f-16"></i> </button> {{ prd_data.line_name }} 
+                                                             
+                                                            {{ prd_data.line_name }} 
                                                         </td> 
                                                         
                                                     </tr>
-                                                    <tr v-for="pro in prd_data.value" class="type-active">
-                                                        <td>{{ pro.stl_no }}</td> 
+                                                    <tr v-for="(pro, key) in prd_data.value" class="type-active">
+                                                        <td>
+                                                            <a v-if="key === prd_data.value.length-1">
+                                                                <button v-if="fields.status === 'In' || fields.opr_id === '1'" class="btn btn-xs btn-outline-success add-new-line" @click="addNewPo(prd_data, fk, lk)"><i class="ace-icon fa fa-plus f-16"></i> </button>
+                                                            </a>
+                                                            {{ pro.stl_no }}
+                                                        </td> 
                                                         <td>{{ pro.order_code }}</td> 
                                                         <td>{{ pro.po_no }}</td> 
                                                         <td>{{ pro.clr_name }}</td> 
                                                         <td>{{ pro.clr_qty }}</td> 
                                                         <td>
-                                                            <input type="number" v-model="pro.in_qty" class="form-control" step="any" :disabled="show_in" @input="calculateTotal(prd_data)">
+                                                            <input type="number" v-model="pro.in_qty" class="form-control" step="any" :disabled="show_in" @input="calculateTotal(prd_data, pro)">
                                                         </td> 
                                                         <td>
-                                                            <input type="number" v-model="pro.out_qty" class="form-control" step="any"  :disabled="show_out" @input="calculateTotal(prd_data)">
+                                                            <input type="number" v-model="pro.out_qty" class="form-control" step="any"  :disabled="show_out" @input="calculateTotal(prd_data, pro)">
+                                                        </td>
+                                                        <td>{{ pro.remaining_qty }}</td>
+                                                    </tr>
+                                                    <tr v-if="prd_data.value.length === 0">
+                                                        <td colspan="8">
+                                                            <button v-if="fields.status === 'In' || fields.opr_id === '1'" class="btn btn-xs btn-outline-success add-new-line" @click="addNewPo(prd_data, fk, lk)"><i class="ace-icon fa fa-plus f-16"></i> </button>
                                                         </td>
                                                     </tr>
                                                     <tr v-if="prd_data.value.length > 1" class="type-active">
@@ -128,7 +141,7 @@
                                                        <td></td>
                                                        <td><h5>{{ prd_data.in_qty }}</h5></td>
                                                        <td><h5>{{ prd_data.out_qty }}</h5></td>
-                                                       
+                                                       <td></td>
                                                     </tr>
                                                 </template>
                                             </tbody>
@@ -181,6 +194,7 @@
                                         <th width="150" class="vertical-align">Order </th>
                                         <th width="100" class="vertical-align">PO </th>
                                         <th width="120" class="vertical-align">Color</th>
+                                        <th width="120" class="vertical-align">Country</th>
                                         <th width="80" class="vertical-align">Color Qty</th>
                                         <th style="width:2% !important">
                                             <!-- <div class="custom-control custom-checkbox custom-control-inline move-checkbox" >
@@ -196,8 +210,9 @@
                                         <td>{{ po.stl_no }}</td>
                                         <td>{{ po.order_code }}</td>
                                         <td>{{ po.po_no }}</td>
-                                        <td>{{ po.clr_id }}</td>
-                                        <td>{{ po.po_qty }}</td>
+                                        <td>{{ po.clr_name }}</td>
+                                        <td>{{ po.country_name }}</td>
+                                        <td>{{ po.clr_qty }}</td>
                                         <td>
                                             <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                 <input type="checkbox" class="custom-control-input" :id="'item-'+po.po_id" v-model="selected_po" :value="po" @change="itemOnChange(po, $event)">
@@ -212,11 +227,7 @@
                         <div class="row">
                             <div class="col-sm-8"></div>
                             <div class="col-sm-2">
-                                <div style="display: flex; justify-content: center;">
-                                    <div class="info-box1">
-                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price" class="number" ></a>
-                                    </div>
-                                </div>
+                                
                             </div>
                             <div class="col-sm-2">
                                 <div class="submit-invoice invoice-save-btn pull-right">
@@ -370,31 +381,74 @@ export default {
             }
             $("#poModal").modal('hide');
         },
-        calculateTotal(prd_data){
+        calculateTotal(prd_data, pro){
+            let po_id = pro.po_id;
             let error = 0;
             let total_qty = 0;
             let col = 'in_qty'
             if(this.fields.status === 'Out'){
                 col = 'out_qty'
             }
+            
             let flag = 0; // 0 = cut
             if(this.fields.opr_id !== '1' && this.fields.status === 'Out'){
                 flag = 1;
             }
-            // console.log(flag)
-            $.each(prd_data.value, function(index, val){
-                if(flag === 1 && (val.in_qty === 0 || parseFloat(val.out_qty) > parseFloat(val.in_qty))){
-                    val.out_qty = val.in_qty;
-                    error = 1;
-                }
-                if(val[col] !== ''){
-                    total_qty += parseFloat(val[col]);
-                }
-            });
-            prd_data[col] = total_qty;
-            if(error === 1){
+
+            if(flag === 1 && pro.in_qty === 0){
                 $.notify("You can't exists In Quantity!", 'error');
+                pro.out_qty = 0;
+                return ;
             }
+
+            let po_qty = 0;
+            if(flag === 1){
+                po_qty = this.poCalculation(po_id, col);
+            }
+            if(po_qty > pro.clr_qty){
+                pro[col] = 0;
+                po_qty = this.poCalculation(po_id, col);
+                $.notify("You can't exists Color Quantity!", 'error');
+            }
+            $.each(this.result_data, function(index, floor_data){
+                $.each(floor_data, function(index, lineWise){
+                    $.each(lineWise.value, function(index, val){
+                        if(flag === 1 && (val.in_qty === 0)){
+                            val.out_qty = 0;
+                            error = 1;
+                        }
+                        if(flag === 1){
+                            if(val.po_id === po_id){
+                                val.remaining_qty = val.clr_qty - po_qty;
+                            }
+                        }else{
+                            val.remaining_qty = val.clr_qty - val[col];
+                        }
+                        if(val[col] !== ''){
+                            total_qty += parseFloat(val[col]);
+                        }
+                        
+                    });
+                });
+            });
+            
+            prd_data[col] = total_qty;
+            
+        },
+        poCalculation(po_id, col){
+            let po_qty = 0;
+            $.each(this.result_data, function(index, floor_data){
+                $.each(floor_data, function(index, lineWise){
+                    $.each(lineWise.value, function(index, val){
+                        if(val.po_id === po_id){
+                            if(val[col] !== ''){
+                                po_qty += parseFloat(val[col]);
+                            }
+                        }
+                    });
+                });
+            });
+            return po_qty;
         },
         saveProd(){
             axios.post(this.url+'/production-tracking/daily-production', {data:this.result_data,input:this.fields})

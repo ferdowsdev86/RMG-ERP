@@ -102,6 +102,12 @@
                                                             class="text-info fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">All Reports</span>
                                                     </a>
+                                                    <a v-if="parseInt(item.b_id) === 44" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="viewJCPReport(item)"><i
+                                                            class="text-info fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">All Reports</span>
+                                                    </a>
                                                     <!-- <a v-if="item.b_id=='51'" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
@@ -2009,6 +2015,10 @@
         :item="ovsAllReportData"
             @hideModal="ovsAllReportModal = false" />
 
+            <JCPReportModal v-if="viewJCPReportModal" :item="viewJCPReportData" @hideModal="viewJCPReportModal = false" />
+
+
+
 
         </div>
 
@@ -2029,12 +2039,14 @@ import lodingAdvice from "./LodingAdvice.vue";
 import antiMoldBagsStatement from "./AntiMoldBagsStatement.vue";
 import statementOfAcceptance from "./StatementOfAcceptance.vue";
 import ovsAllReport from "./OvsAllReport.vue";
+import JCPReportModal from "./JCPReportModal.vue";
+
 
 
 export default {
     name: "ExportEntry",
     components: {
-        ViewModal,SanmarReportModal,ViewWeightReportModal,azoFreeCertificate,beneficiarysStatement,beneficiarysCertificateOne,beneficiarysCertificateTwo,beneficiarysCertificateThree,producerCertificate,lodingAdvice,antiMoldBagsStatement,statementOfAcceptance,ovsAllReport
+        ViewModal,SanmarReportModal,ViewWeightReportModal,azoFreeCertificate,beneficiarysStatement,beneficiarysCertificateOne,beneficiarysCertificateTwo,beneficiarysCertificateThree,producerCertificate,lodingAdvice,antiMoldBagsStatement,statementOfAcceptance,ovsAllReport,JCPReportModal
 
     },
     data() {
@@ -2272,7 +2284,9 @@ export default {
             packing_data:{},
             contacts:[],
             viewReportData:{},
-            viewSanmarReportModal:false
+            viewSanmarReportModal:false,
+            viewJCPReportData:{},
+            viewJCPReportModal:false
         };
     },
     props: ["attributes"],
@@ -3738,7 +3752,21 @@ export default {
             this.poPackingModal = true;
 
 
-        }
+        },
+        viewJCPReport(data)
+        {
+            this.viewReportData = {};
+            try {
+                axios
+                    .get("/commercial/export/export-entry/show/" + data.id)
+                    .then((response) => {
+                        this.viewJCPReportData = response.data;
+                        this.viewJCPReportModal = true;
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
 
     },
 };

@@ -56,7 +56,7 @@
                                     <tr>
                                         <td style="text-transform:uppercase;text-align:center;padding-bottom:10px;">
                                             <h5 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size: 18px;border: 2px solid black;width: 190px;margin: 0 auto;">C&F Export Bill</h5>
-                                            <p><b style="font-size: 13px;">Date : </b>{{ item.bill_date }}</p>
+                                            <!-- <p><b style="font-size: 13px;">Date : </b>{{ dateFormat(item.bl_date) }}</p> -->
                                         </td>
                                     </tr>
                                 </tbody>
@@ -64,8 +64,9 @@
                              <table class="table table-bordered c-table" id="invoice_table" width="100%">
                                 <tbody>
                                     <tr>
-                                        <td style="border-right: 1px solid white;"><b style="font-size: 13px;">Invoice No.: {{ item.invoice_no }}</b></td>
-                                        <td style="text-align:center;border-right: 1px solid white;"><b style="font-size: 13px;">INV Qty:{{ item.total_invoice_qty }}</b></td>
+                                        <td style="border-right: 1px solid white;"><b style="font-size: 13px;">B/L No.: {{ item.bl_no }}</b></td>
+                                        <td style="border-right: 1px solid white;text-align: center;"><b style="font-size: 13px;">B/L Date: {{ dateFormat(item.bl_date) }}</b></td>
+                                        <td style="border-right: 1px solid white;text-align: center;"><b style="font-size: 13px;">Invoice No.: {{ item.invoice_no }}</b></td>
                                         <td style="text-align:right;"><b style="font-size: 13px;">INV Value US $:{{ item.total_invoice_value }}</b></td>
                                     </tr>
                                 </tbody>
@@ -179,6 +180,17 @@ export default {
                 location.href = url;
                 return false;
         },
+        dateFormat(date = null) {
+            let formatedDate = "";
+            if (date) {
+                var datePart = date.match(/\d+/g),
+                    year = datePart[0],
+                    month = new Intl.DateTimeFormat("en", { month: "short" }).format(datePart[1] ),
+                    day = datePart[2];
+                formatedDate = day + "-" + month + "-" + year;
+            }
+            return formatedDate;
+        }
 
     },
 

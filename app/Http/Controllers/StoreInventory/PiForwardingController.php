@@ -36,7 +36,7 @@ class PiForwardingController extends Controller
                     'a.status',
                     'b.sup_name as supplier'
                 ])
-                ->whereIn('a.status', [3, 5])
+                ->whereIn('a.status', [3, 5, 6])
                 ->orderBy('a.id', 'DESC')
                 ->get();
 

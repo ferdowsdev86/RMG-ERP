@@ -155,7 +155,7 @@ class CifCptController extends Controller
         ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
         ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
-        ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
+        ->leftJoin('mr_country as h', 'a.country_id', '=', 'h.cnt_id')
         ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
         ->select(
             'a.id',
@@ -207,7 +207,7 @@ class CifCptController extends Controller
             ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
             ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
             ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
-            ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
+            ->leftJoin('mr_country as h', 'a.country_id', '=', 'h.cnt_id')
             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
             ->select(
                 'a.id',
@@ -260,7 +260,7 @@ class CifCptController extends Controller
         ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
         ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
-        ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
+        ->leftJoin('mr_country as h', 'a.country_id', '=', 'h.cnt_id')
         ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
         ->select(
             'a.id',

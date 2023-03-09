@@ -20,6 +20,7 @@ class PIController extends Controller
     {
         $this->bookingPiService = $bookingPiService;
         $this->bookingPiRepository = $bookingPiRepository;
+        // ini_set('max_execution_time', 120);
     }
 
     /**
@@ -142,7 +143,7 @@ class PIController extends Controller
      */
     public function edit($id)
     {
-        
+
         $buyer = buyer_by_id();
         $supplier = supplier_by_id();
         $item = item_by_id();

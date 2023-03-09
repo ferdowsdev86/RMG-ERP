@@ -2258,7 +2258,7 @@ class ProformaInvoiceController extends Controller
             case $pi_cat_id == 1:
                 $reportType = "Fabric";
                 break;
-            case $pi_cat_id == 2 && ($pi_item_id == 26 || $pi_item_id == 586):
+            case $pi_cat_id == 2 && ($pi_item_id == 26 || $pi_item_id == 586|| $pi_item_id == 189):
                 //zipper
                 $reportType = "Zipper";
                 break;

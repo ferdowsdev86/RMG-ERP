@@ -379,7 +379,7 @@ export default {
 
         if (this.fields.buyer_id === '68') {
             this.singleBoms.map((singleBom, index) => {
-                const zipper_std_data = singleBom.orderDetails[index].orderBom.zipper_std_data;
+                const zipper_std_data = singleBom.orderDetails[0].orderBom.zipper_std_data;
                 singleBom.standard_size = zipper_std_data.standard_size;
                 singleBom.standard_price = zipper_std_data.standard_price;
                 singleBom.increase_price = zipper_std_data.increase_price;
@@ -477,14 +477,14 @@ export default {
         setSizeWiseStandardPrice() {
             this.singleBoms.map((singleBom, index) => {
                 let price = parseFloat(singleBom.standard_price) > 0 ? parseFloat(singleBom.standard_price) : 0;
-                Object.values(singleBom.orderDetails[index].orderPo).forEach((po) => {
+                Object.values(singleBom.orderDetails[0].orderPo).forEach((po) => {
                     Object.values(po.poSize).forEach((size) => {
                         if (size.size_length) {
                             if (parseFloat(size.unit_consumption) > 0) {
                                 if (parseFloat(size.size_length) === parseFloat(singleBom.standard_size)) {
                                     size.booking_price = parseFloat(price).toFixed(2);
                                     size.total_booking_price = parseFloat((parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0)).toFixed(2);
-                                    size.price_variation = parseFloat((singleBom.orderDetails[index].orderBom.total_price > 0 ? parseFloat(singleBom.orderDetails[index].orderBom.total_price) : 0) - (size.total_booking_price > 0 ? parseFloat(size.total_booking_price) : 0)).toFixed(2);
+                                    size.price_variation = parseFloat((singleBom.orderDetails[0].orderBom.total_price > 0 ? parseFloat(singleBom.orderDetails[0].orderBom.total_price) : 0) - (size.total_booking_price > 0 ? parseFloat(size.total_booking_price) : 0)).toFixed(2);
                                     size.booking_value = parseFloat(parseFloat(size.booking_price) * parseInt(size.booking_qty)).toFixed(2);
                                 }
                             }
@@ -500,7 +500,7 @@ export default {
                     let increment_value = parseFloat(singleBom.increase_price) > 0 ? parseFloat(singleBom.increase_price).toFixed(2) : 0;
                     let price = parseFloat(singleBom.standard_price) > 0 ? parseFloat(singleBom.standard_price) : 0;
                     if (increment_value > 0) {
-                        Object.values(singleBom.orderDetails[index].orderPo).forEach((po) => {
+                        Object.values(singleBom.orderDetails[0].orderPo).forEach((po) => {
                             Object.values(po.poSize).forEach((size) => {
                                 if (size.size_length) {
                                     if (parseFloat(size.unit_consumption) > 0) {
@@ -508,7 +508,7 @@ export default {
                                             let size_difference = (parseFloat(size.size_length) - parseFloat(singleBom.standard_size)).toFixed(2);
                                             size.booking_price = (parseFloat(price) + (parseFloat(size_difference) * parseFloat(increment_value))).toFixed(2);
                                             size.total_booking_price = parseFloat((parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0)).toFixed(2);
-                                            size.price_variation = parseFloat((singleBom.orderDetails[index].orderBom.total_price > 0 ? parseFloat(singleBom.orderDetails[index].orderBom.total_price) : 0) - (size.total_booking_price > 0 ? parseFloat(size.total_booking_price) : 0)).toFixed(2);
+                                            size.price_variation = parseFloat((singleBom.orderDetails[0].orderBom.total_price > 0 ? parseFloat(singleBom.orderDetails[0].orderBom.total_price) : 0) - (size.total_booking_price > 0 ? parseFloat(size.total_booking_price) : 0)).toFixed(2);
                                             size.booking_value = parseFloat(parseFloat(size.booking_price) * parseInt(size.booking_qty)).toFixed(2);
                                         }
                                     }
@@ -524,16 +524,16 @@ export default {
         },
 
         setTeethColor(index) {
-            this.singleBoms[index].orderDetails[index].orderPo.map((po) => po.poSize.map((size) => size.teeth_color = this.singleBoms[index].teeth_color));
+            this.singleBoms[index].orderDetails[0].orderPo.map((po) => po.poSize.map((size) => size.teeth_color = this.singleBoms[index].teeth_color));
         },
         setTeethColorReference(index) {
-            this.singleBoms[index].orderDetails[index].orderPo.map((po) => po.poSize.map((size) => size.teeth_color_reference = this.singleBoms[index].teeth_color_reference));
+            this.singleBoms[index].orderDetails[0].orderPo.map((po) => po.poSize.map((size) => size.teeth_color_reference = this.singleBoms[index].teeth_color_reference));
         },
         setPullerColor(index) {
-            this.singleBoms[index].orderDetails[index].orderPo.map((po) => po.poSize.map((size) => size.puller_color = this.singleBoms[index].puller_color));
+            this.singleBoms[index].orderDetails[0].orderPo.map((po) => po.poSize.map((size) => size.puller_color = this.singleBoms[index].puller_color));
         },
         setPullerColorReference(index) {
-            this.singleBoms[index].orderDetails[index].orderPo.map((po) => po.poSize.map((size) => size.puller_color_reference = this.singleBoms[index].puller_color_reference));
+            this.singleBoms[index].orderDetails[0].orderPo.map((po) => po.poSize.map((size) => size.puller_color_reference = this.singleBoms[index].puller_color_reference));
         },
 
         calculateAllData() {
@@ -542,7 +542,7 @@ export default {
                 let total_booking_consumption = 0;
                 let total_booking_price = 0;
                 let total_unit_price = 0;
-                let total_order_price = singleBom.orderDetails[index].orderBom.total_price;
+                let total_order_price = singleBom.orderDetails[0].orderBom.total_price;
                 let total_item = 0;
                 let total_consumption_item = 0;
                 let total_booking_qty = 0;
@@ -552,7 +552,7 @@ export default {
                 // let actual_qty = 0;
 
 
-                Object.values(singleBom.orderDetails[index].orderPo).forEach((po) => {
+                Object.values(singleBom.orderDetails[0].orderPo).forEach((po) => {
                     Object.values(po.poSize).forEach((size) => {
                         if (size.size_length && parseFloat(size.unit_consumption) > 0) {
 
@@ -577,15 +577,15 @@ export default {
                 const total_u_price = total_item > 0 ? total_unit_price / total_item : 0;
                 const total_bk_consumption = total_consumption_item > 0 ? total_booking_consumption / total_consumption_item : 0;
 
-                singleBom.orderDetails[index].orderBom.total_booking_price = parseFloat(total_bk_price).toFixed(2);
-                singleBom.orderDetails[index].orderBom.booking_unit_price = total_booking_qty > 0 ? parseFloat((total_booking_value > 0 ? parseFloat(total_booking_value) : 0) / parseInt(Math.round(total_booking_qty))).toFixed(2) : 0;
-                singleBom.orderDetails[index].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(2);
-                singleBom.orderDetails[index].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
-                singleBom.orderDetails[index].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-                // singleBom.orderDetails[index].orderBom.total_booking_actual_qty = parseInt(Math.round(actual_qty));
-                singleBom.orderDetails[index].orderBom.total_booking_value = parseFloat(total_booking_value).toFixed(2);
-                singleBom.orderDetails[index].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
-                // singleBom.orderDetails[index].size_details = size_measurements;
+                singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_bk_price).toFixed(2);
+                singleBom.orderDetails[0].orderBom.booking_unit_price = total_booking_qty > 0 ? parseFloat((total_booking_value > 0 ? parseFloat(total_booking_value) : 0) / parseInt(Math.round(total_booking_qty))).toFixed(2) : 0;
+                singleBom.orderDetails[0].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(2);
+                singleBom.orderDetails[0].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
+                singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
+                // singleBom.orderDetails[0].orderBom.total_booking_actual_qty = parseInt(Math.round(actual_qty));
+                singleBom.orderDetails[0].orderBom.total_booking_value = parseFloat(total_booking_value).toFixed(2);
+                singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
+                // singleBom.orderDetails[0].size_details = size_measurements;
                 // if (parseInt(Math.round(this.singleBom.precost_req_qty)) < parseInt(actual_qty)) {
 
                 //     this.qtyFlag = true;
@@ -599,7 +599,7 @@ export default {
                 } else {
                     this.priceFlag = false;
                 }
-                //  if(parseFloat(this.singleBom.orderDetails[index].orderBom.total_booking_req_value ) < parseFloat( this.singleBom.orderDetails[index].orderBom.total_booking_value))
+                //  if(parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_req_value ) < parseFloat( this.singleBom.orderDetails[0].orderBom.total_booking_value))
                 // {
                 //     this.bookingValue = true;
                 // }else{
@@ -621,14 +621,14 @@ export default {
             return parseInt(this.singleBoms.reduce((total, {garments_qty}) => total + garments_qty, 0))
         },
         totalBookingQty() {
-            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[index].orderBom.total_booking_qty, 0)))
+            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[0].orderBom.total_booking_qty, 0)))
         },
         totalBookingRequireQty() {
-            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[index].orderBom.total_booking_require_qty, 0)))
+            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[0].orderBom.total_booking_require_qty, 0)))
         },
         totalBookingValue: {
             get() {
-                const total = this.singleBoms.reduce((total, singleBom, index) => parseFloat(total) + parseFloat(singleBom.orderDetails[index].orderBom.total_booking_value), 0.00)
+                const total = this.singleBoms.reduce((total, singleBom, index) => parseFloat(total) + parseFloat(singleBom.orderDetails[0].orderBom.total_booking_value), 0.00)
                 const extra = this.fields.total_booking_value > 0 ? parseFloat(this.fields.total_booking_value) - parseFloat(total) : parseFloat(0)
                 return this.final_total_booking_value = parseFloat(extra + total).toFixed(2);
             },

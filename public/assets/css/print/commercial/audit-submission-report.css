@@ -1,0 +1,101 @@
+
+
+@page
+{
+    size: landscape;   /* auto is the initial value */
+    /* this affects the margin in the printer settings */
+    margin:5mm 5mm 5mm 5mm !important;
+}
+.print-hide,.hidden-print{display: none;}
+@media print {
+    .print-hide,.hidden-print{display: none;}
+    p{
+    padding-left:2px !important;
+    color:#000 !important;
+    font-family: Poppins, sans-serif;
+    margin: 0;
+    line-height: 1.2 !important;
+    font-size: 10pt !important;
+    }
+
+    #dateCertificate{
+    text-align: right !important;
+    }
+
+    td{
+    padding: -0.25rem;
+    color:#000 !important;
+    font-size: 10pt !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+    vertical-align: top !important;
+    }
+    th{
+        padding: -0.25rem;
+        color:#000 !important;
+        line-height: 1.2 !important;
+        font-size: 10pt !important;
+        }
+
+    .fixed-a4-height table.table-bordered > tbody > tr > td{
+    border:1px solid #000;
+    text-align: center !important;
+    white-space: nowrap !important;
+    vertical-align: top !important;
+    }
+    .fixed-a4-height table.table-bordered > tbody > tr > th{
+        border:1px solid #000;
+        text-align: center !important;
+        white-space: nowrap !important;
+        }
+
+    .bt-1 {
+    border-top: 1px solid #000;
+    width:170px !important;
+    }
+    .bb-2 {
+    border-bottom: 2px solid #000;
+
+    }
+    .bb-1{
+    border-bottom: 1px solid #000;
+    font-size: 10pt !important;
+    }
+    .bb-2 p{
+    margin-left: 10px !important;
+    font-family: "Z003";
+    font-size: 18px !important;
+    }
+    .br-2 {
+    border-right: 2px solid #000;
+    margin-top: 5px;
+    }
+    #linecolor {
+        border: 1px solid rgb(0, 0, 0) !important;
+    }
+
+
+    .fixed-a4-height{
+    height:485px !important;
+    max-height:485px !important;
+    min-height:485px !important;
+    margin:5mm 5mm 5mm 5mm !important;
+    /* border: 1px solid black; */
+    }
+    table{
+        border-collapse: collapse !important;
+        width: 100% !important;
+    }
+    .firstRow{
+        margin-bottom: 10px !important;
+    }
+
+    /* table.subject td{padding-left:0px !important; vertical-align: top !important;}
+    table.amend tr td{vertical-align: top;}
+    table.amend tr td:first-child{padding-left:0px !important;}
+    .c-table tr:first-child td{
+        padding-top: 5px !important;
+        padding-bottom: 20px !important;
+        vertical-align: top !important;
+    } */
+}

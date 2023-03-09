@@ -1000,7 +1000,7 @@ class OrderPoBookingController extends Controller
                 break;
             default:
                 //Others
-                $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty', 'depends_on', 'carton_type'))->render();
+                $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex', 'booking_category', 'brandList', 'getSeason', 'color', 'buyer_id', 'article', 'greige_order_qty', 'depends_on', 'carton_type','uom'))->render();
         }
 
 
@@ -1110,6 +1110,7 @@ class OrderPoBookingController extends Controller
             $excel_data["product_no"] = $product_no;
             $excel_data["booking_id"] = $booking_id;
             $excel_data["zipper_uom"] = $zipper_uom;
+            $excel_data["uom"] = $uom;
             $excel_data["order_ref_no"] = $order_ref_no;
             $excel_data["uniqueBooking"] = $uniqueBooking;
             $excel_data["reportDetails"] = $reportDetails;
@@ -1196,7 +1197,7 @@ class OrderPoBookingController extends Controller
                 $reportType = "Fabric";
                 break;
             case $booking_cat_id == 2 &&
-                ($booking_item_id == 26 || $booking_item_id == 586):
+                ($booking_item_id == 26 || $booking_item_id == 586 || $booking_item_id == 189):
                 //zipper
                 $reportType = "Zipper";
                 break;
@@ -1250,6 +1251,7 @@ class OrderPoBookingController extends Controller
             "a.delivery_date",
             "a.description",
             "a.booking_consumption",
+            "a.uom as booking_uom",
             "b.order_code",
             "b.order_qty as greige_order_qty",
             "b.mr_season_se_id",

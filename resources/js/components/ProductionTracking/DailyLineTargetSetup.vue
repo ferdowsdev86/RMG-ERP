@@ -268,7 +268,7 @@
                                 <div v-else id="content-result" class="modal-content-result row px-2">
                                     <div class="col-md-12 p-4">
                                         <AddDailyTargetSetup ref="AddDailyTargetSetupComponent" v-if="isTarget"/>
-                                        <AddDailyProduction v-else/>
+                                        <AddDailyProduction :fields="fields" v-else/>
                                     </div>
                                 </div>
                             </div>
@@ -337,6 +337,7 @@ export default {
                         washing_status: "",
                     }
                 ],
+                item:{},
                 totalQty: 0,
             },
             search: "",
@@ -491,6 +492,7 @@ export default {
         async saveDailyLineTarget() {
             await axios.post('/production-tracking/daily-line-target-setup', this.fields)
                 .then(res => {
+                    // console.log(res.data)
                     this.fields.style_info_details = [];
                     if (res.data.success === true) {
                         $.notify(res.data.message, 'success');
@@ -695,46 +697,66 @@ export default {
                 })
         },
         setTargetSetup(item, status) {
-            this.isEditMode = false;
-            this.itemLoading = true;
-            this.isTarget = false;
-            $("#addNewItemModal").modal('show');
-            axios.get(`/production-tracking/daily-line-target-setup/${item.id}?status=${status}`)
-                .then(async (response) => {
-                    let dailyLineTarget = response.data.dailyLineTarget
-                    this.fields.pt_daily_line_target_id = parseInt(item.id)
-                    this.fields.unit_id = parseInt(dailyLineTarget.hr_unit_id)
-                    this.fields.target_qty = dailyLineTarget.target_qty
-                    this.fields.floor_id = parseInt(dailyLineTarget.hr_floor_id)
-                    this.fields.line_id = parseInt(dailyLineTarget.hr_line_id)
-                    this.fields.hour = dailyLineTarget.hour
-                    this.fields.production_date = dailyLineTarget.production_date
-                    if (response.data.target_details.length) {
-                        this.fields.style_info_details = response.data.target_details
-                    } else {
-                        this.fields.style_info_details = [
-                            {
-                                stl_id: "",
-                                mr_operation_type_id: "",
-                                status: status,
-                                order_id: "",
-                                po_id: "",
-                                clr_id: "",
-                                clr_qty: 0,
-                                remainQty: 0,
-                                totalProdQty: 0,
-                                prod_qty_duplicate: 0,
-                                orders: [],
-                                purchase_orders: [],
-                                colors: [],
-                                washing_status: "",
-                                prod_qty: 0,
-                            }
-                        ]
-                    }
-                    this.itemLoading = false;
-                })
-
+            // console.log(item, status)
+            let flag = 0;
+            let oprId = '';
+            if(typeof item.line.hr_line_name === 'undefined'){
+                flag = 1;
+                $.notify('Please select line at first!', 'error');
+            }
+            let lineName = item.line.hr_line_name.toLowerCase();
+            if(lineName.includes('cut')){
+                oprId = '1';
+                if(status === 'In'){
+                    flag = 1;
+                    $.notify(`You don't need to store Cutting In.`, 'error');
+                } 
+            }else if(lineName.includes('sew')){
+                oprId = '2';
+            }
+            if(flag === 0){
+                this.isEditMode = false;
+                this.itemLoading = true;
+                this.isTarget = false;
+                $("#addNewItemModal").modal('show');
+                axios.get(`/production-tracking/daily-line-target-setup/${item.id}?status=${status}`)
+                    .then(async (response) => {
+                        // console.log(response.data)
+                        let dailyLineTarget = response.data.dailyLineTarget
+                        this.fields.item = item;
+                        this.fields.pt_daily_line_target_id = parseInt(item.id)
+                        this.fields.unit_id = parseInt(dailyLineTarget.hr_unit_id)
+                        this.fields.target_qty = dailyLineTarget.target_qty
+                        this.fields.floor_id = parseInt(dailyLineTarget.hr_floor_id)
+                        this.fields.line_id = parseInt(dailyLineTarget.hr_line_id)
+                        this.fields.hour = dailyLineTarget.hour
+                        this.fields.production_date = dailyLineTarget.production_date
+                        if (response.data.target_details.length) {
+                            this.fields.style_info_details = response.data.target_details
+                        } else {
+                            this.fields.style_info_details = [
+                                {
+                                    stl_id: "",
+                                    mr_operation_type_id: oprId,
+                                    status: status,
+                                    order_id: "",
+                                    po_id: "",
+                                    clr_id: "",
+                                    clr_qty: 0,
+                                    remainQty: 0,
+                                    totalProdQty: 0,
+                                    prod_qty_duplicate: 0,
+                                    orders: [],
+                                    purchase_orders: [],
+                                    colors: [],
+                                    washing_status: "",
+                                    prod_qty: 0,
+                                }
+                            ]
+                        }
+                        this.itemLoading = false;
+                    })
+            }
         },
         showHideColumn(text) {
             return this.headers.find(header => header.text == text).checked

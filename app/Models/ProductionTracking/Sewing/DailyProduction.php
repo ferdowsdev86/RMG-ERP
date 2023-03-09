@@ -8,6 +8,7 @@ use App\Models\Merch\Operation;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\PurchaseOrder;
 use App\Models\Merch\Style;
+use App\Models\ProductionTracking\Sewing\DailyProduction;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -84,5 +85,29 @@ class DailyProduction extends Model
     public function operationType(): BelongsTo
     {
         return $this->belongsTo(Operation::class, 'mr_operation_type_id', 'opr_id');
+    }
+
+    public function get_single_data($id, $selectedField=null)
+    {
+        $query = DailyProduction::where('id', $id);
+        if($selectedField != null){
+            $query->select($selectedField);
+        }
+        return $query->first();
+    }
+
+    public function single_update($id, $value)
+    {
+        return DailyProduction::where('id', $id)->update($value);
+    }
+
+    public function multi_store($value)
+    {
+        return DailyProduction::insertOrIgnore($value);
+    }
+
+    public function multi_delete($ids)
+    {
+        return DailyProduction::whereIn('id', $ids)->delete();
     }
 }

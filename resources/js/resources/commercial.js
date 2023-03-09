@@ -43,6 +43,7 @@ Vue.component('po-list', require('./../components/Commercial/export/po/Index.vue
 Vue.component('export-entry', require('./../components/Commercial/export/export-entry/Index.vue').default);
 Vue.component('export-document-info', require('./../components/Commercial/export/export-document/Index.vue').default);
 Vue.component('export-bank-submission', require('./../components/Commercial/export/export-bank-submission/bank-submission.vue').default);
+Vue.component('export-bank-doc-submission', require('./../components/Commercial/export/export-bank-submission/BankDocSubmission.vue').default);
 Vue.component('vessel-setup', require('./../components/Commercial/Setup/Vessel.vue').default);
 Vue.component('export-forwarder-setup', require('./../components/Commercial/Setup/ExportForwarder.vue').default);
 Vue.component('shipping-company', require('./../components/Commercial/Setup/ShippingCompany.vue').default);
@@ -76,4 +77,9 @@ Vue.component('cif-cpt', require('./../components/Commercial/export/cif-cpt/inde
 Vue.component('cf-certificate', require('./../components/Commercial/export/cf-certificate/index.vue').default);
 //Export Shipping Document
 Vue.component('export-shipping-document', require('./../components/Commercial/export/export-shipping-document/index.vue').default);
+Vue.component('cf-export-bill', require('./../components/Commercial/export/CFExportBill/Index.vue').default);
+//bl surrender
+Vue.component('bl-surrender', require('./../components/Commercial/export/bl-surrender/index.vue').default);
+//audit submission
+Vue.component('audit-submission', require('./../components/Commercial/export/audit-submission/index.vue').default);
 

@@ -35,9 +35,12 @@ class ShippingController extends Controller
                 'b.id as bank_id',
                 'b.bank_name',
                 'byr.b_id',
-                'byr.b_name','c.cnt_name'
+                'byr.b_name',
+                'c.cnt_name'
             )
             ->get();
+        $data['permission'] = auth()->user()->hasRole('C&F Admin');
+
         return view('commercial.export.shipping.index', compact('data'));
     }
 
@@ -201,7 +204,8 @@ class ShippingController extends Controller
                 'eta_feeder' => $request->eta_feeder,
                 'feeder_voyage_no' => $request->feeder_voyage_no,
                 'mother_voyage_no' => $request->mother_voyage_no,
-                
+                'freight_rcv_usd' => $request->freight_rcv_usd,
+
                 // 'etd_feeder' => $request->etd_feeder,
             ]);
 
@@ -220,6 +224,15 @@ class ShippingController extends Controller
             DB::table('mbmcomm.export_child_container')->insert($export_child_container);
 
             $updated_data = DB::table('mbmcomm.export_master')->where('id', $id)->first();
+            if (isset($updated_data->ex_factory_date)) {
+                $export_child_po_info_data = DB::table('mbmcomm.export_child_po_info')->where('export_master_id', $id)->get();
+                 DB::table('mbmcomm.export_child_po_info')->where('export_master_id', $id)->update([
+                    'lock_status' => 1,
+                ]);
+                DB::table('mbm_production.pr_po_packing')->whereIn('export_child_po_info_id', $export_child_po_info_data->pluck('id'))->update([
+                    'lock_status' => 1,
+                ]);
+            }
             if (
                 empty($updated_data->cus_noting) &&
                 empty($updated_data->assessment_date) &&

@@ -215,7 +215,7 @@
                             <div class="modal-content">
                                 <div class="modal-header">
                                     <h4 class="modal-title text-primary">
-                                        Bank Document Submission
+                                        Bank Document Submission - {{ fields.invoice_no  }}
                                     </h4>
                                     <!-- <button
                                             type="button"
@@ -287,6 +287,12 @@
                                                                     <td>
                                                                         {{ fields.statement_date }}
                                                                     </td>
+                                                                    <th>
+                                                                        Value ($)
+                                                                    </th>
+                                                                    <td class="text-right">
+                                                                        {{ fields.total_invoice_value }}
+                                                                    </td>
                                                                 </tr>
                                                             </tbody>
                                                         </table>
@@ -312,7 +318,7 @@
                             <div class="modal-content">
                                 <div class="modal-header">
                                     <h4 class="modal-title text-primary">
-                                        Bank Submission
+                                        Bank Submission - {{ fields.invoice_no }}
                                     </h4>
                                     <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="dialog = false">
                                         <i class="fa fa-window-close text-white"></i>
@@ -487,6 +493,21 @@
                                                         </small>
                                                     </div>
                                                 </div>
+                                                <div class="col-6">
+                                                    <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                        <input
+                                                            type="text"
+                                                            class="form-control text-right"
+                                                            id="statement_date"
+                                                            v-model="
+                                                                fields.total_invoice_value
+                                                            "
+                                                            placeholder="Statement Date"
+                                                            autocomplete="off" readonly
+                                                        />
+                                                        <label for="statement_date">Value</label>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -555,7 +576,7 @@
                         text: "ELC Bank",
                         value: "bank_name",
                         align: "center",
-                        width: "30%",
+                        // width: "30%",
                         filterable: true,
                         divider: true,
                     },
@@ -579,6 +600,14 @@
                     {
                         text: "ELC/Contact No.",
                         value: "elc_no",
+                        align: "center",
+                        // width: "15%",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "Value",
+                        value: "total_invoice_value",
                         align: "center",
                         // width: "15%",
                         filterable: true,
@@ -701,6 +730,7 @@
             },
             editBankSubmission(data, k) {
                 this.fields.id = data.id;
+                this.fields.invoice_no = data.invoice_no;
                 this.fields.bank_sub_date = data.bank_sub_date;
                 this.fields.bank_bill_no = data.bank_bill_no;
                 this.fields.negotiation_date = data.negotiation_date;
@@ -708,11 +738,13 @@
                 this.fields.statement_date = data.statement_date;
                 this.fields.description_date = data.description_date;
                 this.fields.payment_due_date = data.payment_due_date;
+                this.fields.total_invoice_value = data.total_invoice_value;
                 this.fields.index = k;
                 this.dialog = true;
             },
             viewBankSubmission(data, k) {
                 this.fields.id = data.id;
+                this.fields.invoice_no = data.invoice_no;
                 this.fields.bank_sub_date = data.bank_sub_date;
                 this.fields.bank_bill_no = data.bank_bill_no;
                 this.fields.negotiation_date = data.negotiation_date;
@@ -720,6 +752,7 @@
                 this.fields.statement_date = data.statement_date;
                 this.fields.description_date = data.description_date;
                 this.fields.payment_due_date = data.payment_due_date;
+                this.fields.total_invoice_value = data.total_invoice_value;
                 this.fields.index = k;
                 this.dialogView = true;
             },

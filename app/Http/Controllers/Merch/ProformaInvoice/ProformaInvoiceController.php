@@ -56,7 +56,7 @@ class ProformaInvoiceController extends Controller
     {
         $edit_pi = auth()->user()->can("Edit PI");
         $view_pi = auth()->user()->can("View PI");
-        $send_to_commercial = auth()->user()->can("Send to Commercial");
+        $send_to_commercial_or_store = auth()->user()->canany(["Send to Commercial", "Send to Commercial Or Store"]);
         $new_pi = auth()->user()->can("New PI");
         $view_sales_contract = auth()->user()->can("View Sales Contract");
         $view_booking = auth()->user()->can("View Booking");
@@ -193,16 +193,24 @@ class ProformaInvoiceController extends Controller
                 return $status;
             })
             ->addColumn("status", function ($data) {
-                return $data->status == 1
-                    ? '<span class="label bg-success">Sent</span>'
-                    : '<span class="label bg-danger">Pending</span>';
+                if ($data->status == '1') {
+                    return '<span class="label bg-success">Sent Commercial</span>';
+                } elseif ($data->status == '2') {
+                    return '<span class="label bg-danger">Back Commercial</span>';
+                } elseif ($data->status == '3') {
+                    return '<span class="label bg-success">Sent Store</span>';
+                } elseif ($data->status == '4') {
+                    return '<span class="label bg-danger">Back Store</span>';
+                } else {
+                    return '<span class="label bg-danger">Pending</span>';
+                }
             })
             ->addColumn("action", function ($data) use (
                 $order_ids,
                 $sales_contract,
                 $edit_pi,
                 $view_pi,
-                $send_to_commercial,
+                $send_to_commercial_or_store,
                 $new_pi,
                 $view_sales_contract,
                 $view_booking,
@@ -243,11 +251,13 @@ class ProformaInvoiceController extends Controller
                     $sc_id = isset($sales_contract[$order_id]->lc_contract_no) ? $sales_contract[$order_id]->lc_contract_no : '';
                 }
 
-                if ($sc_id != "" && $send_to_commercial) {
-                    $action_buttons .= "<a onClick='sendToCommercial($data->id)' class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Send to Commercial\">
+            if ($sc_id != "" && $send_to_commercial_or_store) {
+                if ($data->status != '1' && $data->status != '3') {
+                    $action_buttons .= "<a onClick='sendToCommercialOrStore($data->id)' class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Send to Commercial or Store\">
 	                            <center><i class=\"ace-icon fa fa-share-square-o text-success\"></i></center>
 	                        </a></div></div></center>";
                 }
+            }
 
                 return $action_buttons;
             })
@@ -256,7 +266,7 @@ class ProformaInvoiceController extends Controller
                 $sales_contract,
                 $edit_pi,
                 $view_pi,
-                $send_to_commercial,
+                $send_to_commercial_or_store,
                 $new_pi,
                 $view_sales_contract,
                 $view_booking,
@@ -330,23 +340,29 @@ class ProformaInvoiceController extends Controller
             ->make(true);
     }
 
-    public function transfer_to_commercial($id)
+    public function transfer_to_commercial_or_store($id, $send)
     {
         $data["type"] = "error";
         DB::beginTransaction();
         try {
             $pi_master = CmPiMaster::findOrFail($id);
             $pi_master->update([
-                "status" => 1,
+                "status" => $send,
                 "sent_by" => auth()->user()->id,
                 "sent_date" => date("Y-m-d"),
             ]);
             DB::commit();
-            if ($pi_master->status == 1 && !auth()->user()->hasRole('Data Entry')) {
-                $data["btn_link"] = url("commercial/import/pi/view/" . $id);
+            if ($pi_master->status == $send && !auth()->user()->hasRole('Data Entry')) {
+                $data["btn_link"] = url("commercial/import/pi/view/" . $id . "?view_type=commercial_view");
+                if ($send == "3") {
+                    $data["btn_link"] = url("store_inventory/pi/view/" . $id . "?view_type=store_view");
+                }
                 $data["subject"] = "New Proforma Invoice No. $pi_master->pi_no";
                 $data['body'] = 'This is to inform you that a new Proforma Invoice No. <b>"' . $pi_master->pi_no . '"</b> has been sent by <b>' . auth()->user()->name . '</b>.';
                 $users = User::permission("PI Created Notification")->get();
+                if ($send == "3") {
+                    $users = User::permission("PI Receive Notification")->get();
+                }
                 if (!$users->isEmpty()) {
                     foreach ($users as $user) {
                         $user->notify(
@@ -358,6 +374,9 @@ class ProformaInvoiceController extends Controller
                 }
                 $data["type"] = "success";
                 $data["message"] = "PI No. $pi_master->pi_no Successfully sent to commercial";
+                if ($send == "3") {
+                    $data["message"] = "PI No. $pi_master->pi_no Successfully sent to Store";
+                }
             } else {
                 $data["message"] = "Failed To Transfer PI. Try Again!";
             }
@@ -1675,7 +1694,7 @@ class ProformaInvoiceController extends Controller
         $pi_details_info = $data["pi_details_info"];
 
 
-//        $booking_order_id = $pi_details_info->order_id;
+
         $pIMaster = $data["piMaster"];
         $pi_no = $pIMaster->first()->pi_no;
         $piDetails = $data["piDetails"];
@@ -2143,6 +2162,7 @@ class ProformaInvoiceController extends Controller
                 break;
             default:
                 //Others
+                // dd($piDetails);
                 $reportDetails = view(
                     "merch.pi.get_pi_others_report",
                     compact(
@@ -2238,7 +2258,7 @@ class ProformaInvoiceController extends Controller
             case $pi_cat_id == 1:
                 $reportType = "Fabric";
                 break;
-            case $pi_cat_id == 2 && ($pi_item_id == 26 || $pi_item_id == 586):
+            case $pi_cat_id == 2 && ($pi_item_id == 26 || $pi_item_id == 586|| $pi_item_id == 189):
                 //zipper
                 $reportType = "Zipper";
                 break;

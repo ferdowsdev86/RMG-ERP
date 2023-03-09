@@ -20,69 +20,53 @@
                                         <div class="row">
                                             <div class="col">
                                                 <div style="text-align: right !important;">
-                                                    <img class="" :src="item[0]?image_src+item[0].hr_unit_logo:''" alt="Image Not Found" style="max-height: 90px;" />
+                                                    <img class="" :src="image_src+item.hr_unit_logo" alt="Image Not Found" style="max-height: 90px;" />
                                                 </div>
                                             </div>
                                         </div>
 
                                         <div class="row fixed-a4-height">
                                             <div class="col">
-                                                <p>
-                                                    <b>Date: </b><b style="text-transform: uppercase;">{{currentDate()}}</b>
-                                                </p>
+                                                <p>Inv no. {{item.invoice}}</p>
+                                                <p>DT. {{item.date}}</p>
                                                 <br />
-                                                <p><b>BANGLA TRIDENT FORWARDING</b></p>
-                                                <p><b>5th Floor,Suvastu Imam Square</b></p>
-                                                <p><b>65, Gulshan Avenue, Dhaka-1221,Bangladesh</b></p>
-
+                                                <p><b>The Manager</b></p>
+                                                <p><b style="text-transform: uppercase;">{{item.bank_name}}</b></p>
+                                                <p><b v-html="item.bank_address"></b></p>
                                                 <br />
-                                                <br />
-                                                <p>Attention</p>
-                                                <p>Documentation Team</p>
+                                                <p>Dear Sir,</p>
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
                                                             <td width="50px;padding:0;vertical-align: top;">Subject:</td>
-                                                            <td style="vertical-align: top;"><b>Submission of C&F certificate</b></td>
+                                                            <td style="vertical-align: top; text-decoration: underline;"><b>Submission of documents against EXP Form no. {{ item.exp_no }} for US$ {{ item.total_value }}</b></td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
-                                                <p>
-                                                    Dear Sir,<br />
-                                                    We would like to inform you that we are pleased to submit here with the following C&F Certificate of {{ item[0] ? item[0].b_shortname : 'N/A' }} shipments.
-                                                </p>
-                                                <br />
+                                                <p style="margin-bottom: 10px;">
+                                                    We got certified of EXP form no. <b>{{ item.exp_no }}</b>. Payment <b>will be received</b> by T.T. for <b>US$ {{ item.total_value }}</b>, Now we are submitting herewith the following shipping docs against T.T. payment, kindly update your record accordingly.
 
-                                                <table class="table table-bordered subject">
+                                                </p>
+
+                                                <table class="table table-borderless subject">
                                                     <tbody>
-                                                        <tr>
-                                                            <td style="font-size: 12px !important; text-align: center !important;"><b>S/L No</b></td>
-                                                            <td style="font-size: 12px !important; text-align: center !important;"><b>Invoiec No</b></td>
-                                                            <td style="font-size: 12px !important; text-align: center !important;"><b>BL No:</b></td>
-                                                            <td style="font-size: 12px !important; text-align: center !important;"><b>EXP No:</b></td>
-                                                        </tr>
-                                                        <tr v-for="(inv,i) in item" :key="i">
-                                                            <td style="font-size: 12px !important; text-align: center !important;">{{i=i+1 }}</td>
-                                                            <td style="font-size: 12px !important; text-align: center !important;">{{inv.invoice_no}}</td>
-                                                            <td style="font-size: 12px !important; text-align: center !important;">{{inv.bill_no }}</td>
-                                                            <td style="font-size: 12px !important; text-align: center !important;">{{inv.exp_no}}</td>
+                                                        <tr v-for="(heading,i) in JSON.parse(item.documents_headings)" :key="i">
+                                                            <td width="75%" style="padding:3px !important;">{{ i+1 }}. {{heading.name}}</td>
+                                                            <td width="25%" style="text-align: center !important;padding:3px !important;">{{heading.copies}}</td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
+                                                <p style="margin-top:10px;">As per requirement of the buyer we are required to endorse the subject B/L in favor of <br> <b style="text-decoration: underline;" v-html="item.np_name"></b></p>
+                                                <p style="margin-top:10px;">And also issue the <b>no objection certificate</b> for release of the shipment.</p>
                                                 <br />
                                                 <br />
-                                                <br />
-                                                <br />
-                                                <br />
-                                                <br />
-                                                <br />
-                                                <br />
-                                                <br />
-
+                                                <p>Kindly acknowledge receipt.</p>
+                                                <p>Thanking you,</p>
+                                                <br>
+                                                <p>Yours truly,</p>
                                                 <p>
-                                                    For {{ item[0]?item[0].hr_unit_name:'' }}
+                                                    For {{ item.hr_unit_name }}
                                                 </p>
-                                                <br />
                                                 <br />
                                                 <br />
                                                 <br />
@@ -96,16 +80,16 @@
                                         <div class="content-footer-part">
                                             <div class="row bb-2" style="font-style: italic;">
                                                 <p>
-                                                    {{ item[0]?item[0].hr_unit_name:'' }}
+                                                    {{ item.hr_unit_name }}
                                                 </p>
                                             </div>
                                             <div class="row footer-address-section">
                                                 <div class="col br-2">
                                                     <p>
-                                                        Factory: {{ item[0]?item[0].hr_unit_address:'' }}
+                                                        Factory: {{ item.hr_unit_address }}
                                                     </p>
                                                     <p>
-                                                        {{ item[0]?item[0].hr_unit_telephone:'' }}
+                                                        {{ item.hr_unit_telephone }}
                                                     </p>
                                                     <p>
                                                         Email:mbmcomm@mbmdhaka.com
@@ -141,10 +125,7 @@
 
 <script>
     export default {
-        name: "cifCptCertificateReport",
-        mounted() {
-            this.image_src = window.location.origin;
-        },
+        name: "BankDocSubmissionReport",
         data() {
             return {
                 image_src: "",
@@ -169,7 +150,7 @@
             printFunction() {
                 var base_url = window.location.origin;
                 var print = new SimplePrint({
-                    styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/cf-certificate-report.css"],
+                    styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/bank-doc-submission.css"],
                 });
 
                 print.render(document.getElementById("cfCertificateReport"));
@@ -211,8 +192,8 @@
     }
 
     .fixed-a4-height {
-        height: 800px !important;
-        min-height: 800px !important;
+        /* height: 800px !important;
+        min-height: 800px !important; */
     }
 
     .modal-footer {

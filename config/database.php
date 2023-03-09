@@ -79,8 +79,7 @@ return [
         ],
         'oracle' => [
             'driver' => 'oracle',
-            // 'host' => env('DB_HOST24', '123.200.11.74'),
-            'host' => env('DB_HOST24', '123.200.18.206'),
+            'host' => env('DB_HOST24', '123.200.11.74'),
             'port' => env('DB_PORT24', '1522'),
             'database' => env('DB_DATABASE24', 'orcl2'),
             'username' => env('DB_USERNAME24', 'ops$comm'),
@@ -122,7 +121,7 @@ return [
         ],
         'cewface' => [
             'driver' => 'mysql',
-            'host' => env('DB_HOST14', '202.74.243.187'),
+            'host' => env('DB_HOST14', '203.202.245.66'),
             'port' => env('DB_PORT14', '6306'),
             'database' => env('DB_DATABASE14', 'biotime'),
             'username' => env('DB_USERNAME14', 'attendance'),
@@ -214,13 +213,13 @@ return [
             'url' => env('DATABASE_URL'),
             'host' => env('DB_HOST11', '10.135.4.107'),
             'port' => env('DB_PORT11', '3336'),
-             /*'host' => env('DB_HOST11', '172.16.101.72'),
-             'port' => env('DB_PORT11', '3306'),*/
+            // 'host' => env('DB_HOST11', '172.16.101.72'),
+            // 'port' => env('DB_PORT11', '3306'),
             'database' => env('DB_DATABASE11', 'mbm_store_inventory'),
             'username' => env('DB_USERNAME11', 'dbadmin'),
             'password' => env('DB_PASSWORD11', '6QjYxHk4mkDpFngKmV'),
-             /*'username' => env('DB_USERNAME11', 'root'),
-             'password' => env('DB_PASSWORD11', 'Mbm_12345'),*/
+            // 'username' => env('DB_USERNAME11', 'root'),
+            // 'password' => env('DB_PASSWORD11', 'Mbm_12345'),
             'unix_socket' => env('DB_SOCKET11', ''),
             'charset' => 'utf8mb4',
             'collation' => 'utf8mb4_unicode_ci',

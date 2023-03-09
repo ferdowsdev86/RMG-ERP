@@ -561,6 +561,175 @@
                             </table>
                         </div>
 
+                        <div style="width:100%" id="printArea" v-else-if="parseInt(item.mr_buyer_b_id) === 56">
+                            <table class="table table-bordered custom-table" width="100%">
+                                <tbody>
+                                    <tr>
+                                        <td width="100%" colspan="2" style="text-transform:uppercase;text-align:center;position:relative;">
+                                            <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size: 16px;">COMMERCIAL INVOICE</h3>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td width="100%" colspan="2" style="text-transform:uppercase;text-align:center;position:relative;">
+                                            <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:15px;">MANUFACTURER'S NAME AND ADDRESS: {{ item.hr_unit_name }}</h4>
+                                            <h5 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:12px;">{{ item.hr_unit_address }}</h5>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td width="30%" rowspan="2" style="vertical-align: top !important;padding:5px;"><b style="float: left;">S/C NO.:  {{ item.lc_contract_no }}</b><b style="float: right;">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
+                                        <td width="50%" style="padding:5px;"><b style="float: left;">INV NO.: {{ item.invoice_no }}</b><b style="float:right;">DATE: {{ dateFormat(item.invoice_date) }}</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="50%" style="padding:5px;"><b style="float: left;">EXP NO.: {{ item.exp_no }}</b><b style="float: right;">DATE: {{ dateFormat(item.exp_date) }}</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="50%" style="text-transform:uppercase;vertical-align:top !important;border-bottom:1px solid white;padding:5px;">
+                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">S/C Issuing Bank Name & Address:</b></p>
+                                            <p style="margin:0;"> {{ item.lc_issue_bank }} </p>
+                                            <p style="margin:0;" v-html="item.buyer_bank_branch_address"></p>
+
+                                        </td>
+                                        <td width="50%" style="text-transform:uppercase;vertical-align:top !important;border-bottom:1px solid white;padding:5px;">
+                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Advising Bank:</b></p>
+                                            <p style="margin:0;"> {{ item.negotiating_bank }}</p>
+                                            <p style="margin:0;" v-html="item.lc_bank_branch_address"></p>
+
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td width="50%" style="text-transform:uppercase;vertical-align:top !important;border-bottom: 1px solid white;padding:5px;">
+                                            <p style="text-decoration:underline;text-decoration-thickness: 1.2px;"><b>MARKS &amp; Number:</b></p>
+                                            <p style="margin:0;">VENDOR #</p>
+                                            <p style="margin:0;">PRODUCT ID</p>
+                                            <p style="margin:0;">MEAS : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; INCH</p>
+                                            <p style="margin:0;">G. W. : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; KGS</p>
+                                            <p style="margin:0;">N. W. : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; KGS</p>
+                                            <p style="margin:0;">CARTON COUNT : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; OF</p>
+                                            <p style="margin:0;">P.O. # :</p>
+                                            <p style="margin:0;">STYLE :</p>
+                                            <p style="margin:0;">COLOR :</p>
+                                            <p style="margin:0;">SIZE :</p>
+                                            <p style="margin:0;">QUANTITY : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; PCS</p>
+                                            <p style="margin:0;">MADE IN BANGLADESH</p>
+
+                                        </td>
+                                        <td width="50%" style="text-transform:uppercase;vertical-align:top !important;border-bottom: 1px solid white;padding:5px;">
+                                            <p style="margin:0;margin-bottom:2px;">
+                                                <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Applicant:</b>
+                                            </p>
+                                            <div style="margin:5px 0 0 0;" v-html="item.address" class="custom-address"></div>
+                                            <p style="margin:10px 0 0 0;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify: {{ Object.values(item.notify_party_contacts).length > 0 ? 1 : '' }}</b></p>
+                                            <div style="margin:5px 0 0 0;" v-html="item.np_address" class="custom-address"></div>
+                                            <template v-if="Object.values(item.notify_party_contacts).length > 0">
+                                                <template v-for="(party,i) in item.notify_party_contacts">
+                                                    <p :key="i+'1'" style="margin:10px 0 0 0;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify: {{ Object.values(item.notify_party_contacts).length > 1 ? i+1 : 2 }}</b></p>
+                                                    <div style="margin:5px 0;" v-html="party.address" class="custom-address"  :key="i+'2'"></div>
+                                                </template>
+                                            </template>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <table class="table table-bordered custom-table" width="100%">
+                                <tbody>
+                                    <tr>
+                                        <td width="50%" style="vertical-align: top !important;padding:5px;">
+                                            <div style="width:100%;">
+                                                <div style="width:50%;text-transform:uppercase;float: left;font-weight: bold;">Port of Loading</div>
+                                                <div style="width:50%;text-transform:uppercase;float: left;font-weight: bold;">: {{ item.port_of_loading }}, Bangladesh</div>
+                                            </div>
+                                            <div style="width:100%;">
+                                                <div style="width:50%;text-transform:uppercase;float: left;font-weight: bold;">Ultimate Destination</div>
+                                                <div style="width:50%;text-transform:uppercase;float: left;font-weight: bold;">: {{ item.port_name }}</div>
+                                            </div>
+                                            <div style="width:100%;">
+                                                <div style="width:50%;text-transform:uppercase;float: left;font-weight: bold;">Inco Term</div>
+                                                <div style="width:50%;text-transform:uppercase;float: left;font-weight: bold;">: {{ item.incoterm }}</div>
+                                            </div>
+                                            <div style="width:100%;">
+                                                <div style="width:50%;text-transform:uppercase;float: left;font-weight: bold;">Country Of Origin</div>
+                                                <div style="width:50%;text-transform:uppercase;float: left;font-weight: bold;">: Bangladesh</div>
+                                            </div>
+                                            <div style="width:100%;">
+                                                <div style="width:50%;text-transform:uppercase;float: left;font-weight: bold;">Freight</div>
+                                                <div style="width:50%;text-transform:uppercase;float: left;font-weight: bold;">: Collect</div>
+                                            </div>
+                                            <div style="width:100%;">
+                                                <div style="width:50%;text-transform:uppercase;float: left;font-weight: bold;">MID Code Number</div>
+                                                <div style="width:50%;text-transform:uppercase;float: left;font-weight: bold;">: BDCUTEDG1612GAZ</div>
+                                            </div>
+                                        </td>
+                                        <td width="50%" class="valign-middle" style="vertical-align: middle !important;padding:5px;">
+                                            <div style="width:100%;display: flex;justify-content: center;">
+                                                <!-- <div style="width:20%;text-transform:uppercase;float: left;"></div> -->
+                                                <div style="width:40%;text-transform:uppercase;float: left;font-weight: bold;">TTL GROSS WEIGHT</div>
+                                                <div style="width:40%;text-transform:uppercase;float: left;font-weight: bold;">: {{ parseFloat(item.total_gross_weight).toFixed(2) }} KGS</div>
+                                            </div>
+                                            <div style="width:100%;display: flex;justify-content: center;">
+                                                <!-- <div style="width:20%;text-transform:uppercase;float: left;"></div> -->
+                                                <div style="width:40%;text-transform:uppercase;float: left;font-weight: bold;">TTL NET WEIGHT</div>
+                                                <div style="width:40%;text-transform:uppercase;float: left;font-weight: bold;">: {{ parseFloat(item.total_net_weight).toFixed(2) }} KGS</div>
+                                            </div>
+                                            <div style="width:100%;display: flex;justify-content: center;">
+                                                <!-- <div style="width:20%;text-transform:uppercase;float: left;"></div> -->
+                                                <div style="width:40%;text-transform:uppercase;float: left;font-weight: bold;">TOTAL CBM</div>
+                                                <div style="width:40%;text-transform:uppercase;float: left;font-weight: bold;">: {{ parseFloat(item.total_cbm).toFixed(2) }} CBM</div>
+                                            </div>
+                                            <div style="width:100%;display: flex;justify-content: center;">
+                                                <!-- <div style="width:20%;text-transform:uppercase;float: left;"></div> -->
+                                                <div style="width:40%;text-transform:uppercase;float: left;font-weight: bold;">CTN MEASUREMENT</div>
+                                                <div style="width:40%;text-transform:uppercase;float: left;font-weight: bold;display: flex;">: <span v-html="item.ctn_measurement" style="margin-left: 2px;"></span></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                                <table class="table table-borderless custom-table" width="100%">
+                                    <tbody>
+                                        <tr>
+                                            <td width="50%" colspan="2" style="padding:5px;vertical-align: top;border-left: 1px solid black !important;border-right: 1px solid black !important;border-bottom: 1px solid black !important;"><b>DESCRIPTION OF GOODS</b></td>
+                                            <td width="10%"  style="padding:5px;text-align: center;border-right: 1px solid black !important;border-bottom: 1px solid black !important;"><b>QUANTITY<br>PCS</b></td>
+                                            <td width="7%" style="padding:5px;text-align: center;border-right: 1px solid black !important;border-bottom: 1px solid black !important;"><b>CTN<br>QTY</b></td>
+                                            <td width="10%" style="padding:5px;text-align: center;border-right: 1px solid black !important;border-bottom: 1px solid black !important;"><b>UNIT PRICE<br>FOB/PC</b></td>
+                                            <td width="23%" style="padding:5px;text-align: center;border-right: 1px solid black !important;border-bottom: 1px solid black !important;"><b>AMOUNT IN<br>US$</b></td>
+                                        </tr>
+                                        <template v-for="(group,i) in item.export_po_list">
+                                            <tr :key="i+'_1'"><td width="100%" colspan="6" style="padding:5px;border-left: 1px solid black !important;border-right: 1px solid black !important;">{{ group.description }}</td></tr>
+                                            <tr>
+                                                <td width="25%" style="padding:5px;border-left: 1px solid black !important;border-right: 1px solid white;text-align: center;"><b style="text-decoration: underline;">PO.NO.</b></td>
+                                                <td width="25%" style="padding:5px;border-right: 1px solid white;text-align: center;"><b style="text-decoration: underline;">STYLE NO.</b></td>
+                                                <td width="50%" colspan="4" style="padding:5px;border-right: 1px solid black !important;"></td>
+                                            </tr>
+                                            <tr v-for="(po,j) in group.po_list" :key="i+'_'+j">
+                                                <td width="25%" style="padding:3px 5px;border-left: 1px solid black !important;border-right: 1px solid white;text-align: center;"><b>{{ po.po_no }}</b></td>
+                                                <td width="25%" style="padding:3px 5px;border-right: 1px solid white;text-align: center;"><b>{{ po.stl_no }}</b></td>
+                                                <td width="10%" style="padding:3px 5px;border-right: 1px solid white;text-align: center;"><b>{{ po.qty }}</b></td>
+                                                <td width="7%" style="padding:3px 5px;border-right: 1px solid white;text-align: center;"><b>{{ po.ctn_qty }}</b></td>
+                                                <td width="10%" style="padding:3px 5px;border-right: 1px solid white;text-align: center;"><b>{{ item.currency_symbol }}{{ po.price }}</b></td>
+                                                <td width="23%" style="padding:3px 5px;text-align: center;border-right: 1px solid black !important;"><b>{{ item.currency_symbol }}{{ po.value }}</b></td>
+                                            </tr>
+                                            <tr :key="i+'_2'"><td colspan="6" style="padding:5px;border-left: 1px solid black !important;border-right: 1px solid black !important;"><b>HTS CODE # {{ group.hs_code }} CATEGORY # {{ group.cat_no }}</b></td></tr>
+                                        </template>
+                                        <tr><td colspan="6" style="border-bottom: 1px solid black !important;border-left: 1px solid black !important;border-right: 1px solid black !important;"></td></tr>
+                                        <tr>
+                                            <td width="50%" colspan="2" style="padding:5px;border-left: 1px solid black !important;"><b>TOTAL</b></td>
+                                            <td width="10%" style="padding:5px;border-right: 1px solid white;text-align: center;"><b>{{ parseInt(item.total_invoice_qty) }}</b></td>
+                                            <td width="7%" style="padding:5px;border-right: 1px solid white;text-align: center;"><b>{{ parseInt(item.total_ctn_qty) }}</b></td>
+                                            <td width="10%" style="padding:5px;border-right: 1px solid white;text-align: center;"></td>
+                                            <td width="23%" style="padding:5px;text-align: center;border-right: 1px solid black !important;"><b>{{ item.currency_symbol }}{{ parseFloat(item.total_invoice_value).toFixed(2) }}</b></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                            <table class="table table-bordered custom-table" width="100%">
+                                <tbody>
+                                    <tr><td width="100%" colspan="5" style="padding:5px;text-transform:uppercase;text-align:center;"><b>U.S. DOLLARS {{ item.total_invoice_value_in_words }}</b></td></tr>
+                                    <tr><td width="100%" colspan="5" style="padding:5px;text-align: center;"><b>WE CERTIFY NO WOOD PACKING MATERIAL IS IN THIS SHIPMENT</b></td></tr>
+                                    <tr><td width="100%" colspan="5" style="padding:5px;text-align: center;border-left:1px solid white;border-right:1px solid white;border-bottom:1px solid white;"><b>GOODS ARE OF BANGLADESH ORIGIN</b></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                         <div style="width:100%;"  id="printArea" v-else>
                             <table class="table table-borderless" width="100%">
                                 <tbody>
@@ -577,8 +746,18 @@
                             <table class="table table-bordered custom-table" width="100%">
                                 <tbody>
                                     <tr>
-                                        <td style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%">
-                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">Shipper/Exporter:</b></p>
+                                        <td style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%" v-if="parseInt(item.mr_buyer_b_id) === 56">
+                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">Manufacturer's Name And Address:</b></p>
+                                            <p style="margin:0;">
+                                                <b>
+                                                    {{ item.hr_unit_name }} <br>
+                                                    {{ item.hr_unit_address }}<br>
+                                                    {{ item.hr_unit_telephone }}
+                                                </b>
+                                            </p>
+                                        </td>
+                                        <td style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%" v-else>
+                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">{{ parseInt(item.mr_buyer_b_id) === 44 ? 'Shipper' : 'Shipper/Exporter' }}:</b></p>
                                             <p style="margin:0;">
                                                 <b>
                                                     {{ item.hr_unit_name }} <br>
@@ -614,7 +793,14 @@
 
                                     </tr>
                                     <tr>
-                                        <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">
+                                        <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%" v-if="parseInt(item.mr_buyer_b_id) === 56">
+                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Advising Bank:</b></p>
+                                            <p style="margin:0;">
+                                                <b>{{ item.negotiating_bank }}</b><br>
+                                                <b v-html="item.lc_bank_branch_address"></b>
+                                            </p>
+                                        </td>
+                                        <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%" v-else>
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Negotiating Bank:</b></p>
                                             <p style="margin:0;">
                                                 <b>{{ item.negotiating_bank }}</b><br>
@@ -625,6 +811,13 @@
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">ULTIMATE CONSIGNEE / BUYER:</b></p>
                                             <p style="margin:0;">
                                                 <b>JC PENNEY PURCHASING LLC <br> 6501 LEGACY DRIVE.<br>PLANO, TX, U.S.A. 75024-3698</b>
+                                            </p>
+                                        </td>
+                                        <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%" v-else-if="parseInt(item.mr_buyer_b_id) === 56">
+                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">S/C Issuing Bank Name & Address:</b></p>
+                                            <p style="margin:0;">
+                                                <b>{{ item.lc_issue_bank }}</b><br>
+                                                <b v-html="item.buyer_bank_branch_address"></b>
                                             </p>
                                         </td>
                                         <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%" v-else>
@@ -646,12 +839,10 @@
                                                 </td>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Consignee:</b></p>
-                                                    <p style="margin:0;">
-                                                        <!-- <b>{{ item.np_name }}</b><br>
-                                                        <b>{{ item.np_contact_no }}</b><br> -->
+                                                    <div style="margin:0;font-weight: bold;" v-html="item.np_address" class="custom-address"></div>
+                                                    <!-- <p style="margin:0;">
                                                         <b v-html="item.np_address"></b>
-                                                        <!-- <b>{{ item.destination }}</b> -->
-                                                    </p>
+                                                    </p> -->
                                                 </td>
                                             </tr>
                                     </template>
@@ -660,7 +851,7 @@
                                             <tr>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;">
-                                                        <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-if="parseInt(item.mr_buyer_b_id) === 47">Applicant:</b>
+                                                        <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-if="parseInt(item.mr_buyer_b_id) === 47 || parseInt(item.mr_buyer_b_id) === 56">Applicant:</b>
                                                     <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else-if="parseInt(item.mr_buyer_b_id) === 68">Applicant Address:</b>
                                                    <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else>For Account And Risk Of:</b></p>
                                                     <p style="margin:0;">
@@ -675,146 +866,175 @@
                                                 </td>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.mr_buyer_b_id) === 44 ? 'Delivery To Party:' : 'Notify Party:'}}</b></p>
-                                                    <p style="margin:0;">
-                                                        <!-- <b>{{ item.np_name }}</b><br> -->
-                                                        <!-- <b>{{ item.np_contact_no }}</b><br> -->
+                                                    <div style="margin:0;font-weight: bold;" v-html="item.np_address" class="custom-address"></div>
+                                                    <!-- <p style="margin:0;">
                                                         <b v-html="item.np_address"></b>
-                                                        <!-- <b>{{ item.destination }}</b> -->
-                                                    </p>
+                                                    </p> -->
                                                 </td>
                                             </tr>
                                         </template>
-
-                                        <template v-if="item.delivery_address && item.notify_party_contacts.length > 0">
+                                        <template v-if="parseInt(item.mr_buyer_b_id) === 56">
                                             <tr>
-                                                <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
-                                                    <p style="margin:0;margin-bottom:2px;">
-                                                        <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-if="parseInt(item.mr_buyer_b_id) === 47">Applicant:</b>
-                                                        <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else-if="parseInt(item.mr_buyer_b_id) === 68">Applicant Address:</b>
-                                                        <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else>For Account And Risk Of:</b>
-                                                    </p>
-                                                    <p style="margin:0;">
-                                                        <b v-if="parseInt(item.mr_buyer_b_id) === 44">
-                                                            GREAT SYNERGY LIMITED <br>UNIT D, 8/F, MORRISON PLAZA, 9 <br>MORRISON HILL ROAD, WANCHAI, HONG KONG
-                                                        </b>
-                                                        <b v-html="item.address" v-else></b>
-                                                    </p>
-                                                </td>
-                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
-                                                    <template v-for="(party,i) in item.notify_party_contacts">
-                                                        <p :key="i+'1'" style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Also Notify Party {{ Object.values(item.notify_party_contacts).length > 1 ? i+1 : '' }}:</b></p>
-                                                        <p style="margin:0;margin-bottom:5px;" :key="i+'2'">
-                                                            <!-- <b>{{ party.name }}</b><br> -->
-                                                            <!-- <b>{{ party.contact_no }}</b><br> -->
-                                                            <b v-html="party.address"></b>
-                                                            <!-- <b>{{ item.destination }}</b> -->
+                                                    <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                        <p style="text-decoration:underline;text-decoration-thickness: 1.2px;"><b>MARKS &amp; Number:</b></p>
+                                                        <p style="margin:0;"><b>VENDOR #</b></p>
+                                                        <p style="margin:0;"><b>PRODUCT ID</b></p>
+                                                        <p style="margin:0;"><b>MEAS : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; INCH</b></p>
+                                                        <p style="margin:0;"><b>G. W. : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; KGS</b></p>
+                                                        <p style="margin:0;"><b>N. W. : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; KGS</b></p>
+                                                        <p style="margin:0;"><b>CARTON COUNT : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; OF</b></p>
+                                                        <p style="margin:0;"><b>P.O. # :</b></p>
+                                                        <p style="margin:0;"><b>STYLE :</b></p>
+                                                        <p style="margin:0;"><b>COLOR :</b></p>
+                                                        <p style="margin:0;"><b>SIZE :</b></p>
+                                                        <p style="margin:0;"><b>QUANTITY : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; PCS</b></p>
+                                                        <p style="margin:0;"><b>MADE IN BANGLADESH</b></p>
+
+                                                    </td>
+                                                    <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                        <p style="margin:0;margin-bottom:2px;">
+                                                            <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Applicant:</b>
                                                         </p>
-                                                    </template>
-                                                </td>
+                                                        <div style="margin:5px 0 0 0;font-weight: bold;" v-html="item.address" class="custom-address"></div>
+                                                        <p style="margin:10px 0 0 0;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify: {{ Object.values(item.notify_party_contacts).length > 0 ? 1 : '' }}</b></p>
+                                                        <div style="margin:5px 0 0 0;font-weight: bold;" v-html="item.np_address" class="custom-address"></div>
+                                                        <template v-if="Object.values(item.notify_party_contacts).length > 0">
+                                                            <template v-for="(party,i) in item.notify_party_contacts">
+                                                                <p :key="i+'1'" style="margin:10px 0 0 0;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify: {{ Object.values(item.notify_party_contacts).length > 1 ? i+1 : 2 }}</b></p>
+                                                                <div style="margin:5px 0;font-weight: bold;" v-html="party.address" class="custom-address"  :key="i+'2'"></div>
+                                                                <!-- <p style="margin:0;margin-bottom:5px;" :key="i+'2'">
+                                                                    <b v-html="party.address"></b>
+                                                                </p> -->
+                                                            </template>
+                                                        </template>
 
-                                            </tr>
-                                            <tr>
-                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
-                                                    <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.mr_buyer_b_id) === 44 ? 'Delivery To Party:' : 'Notify Party:'}}</b></p>
-                                                    <p style="margin:0;">
-                                                        <!-- <b>{{ item.np_name }}</b><br> -->
-                                                        <!-- <b>{{ item.np_contact_no }}</b><br> -->
-                                                        <b v-html="item.np_address"></b>
-                                                        <!-- <b>{{ item.destination }}</b> -->
-                                                    </p>
-                                                </td>
-                                                <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
-                                                    <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Delivery Address:</b></p>
-                                                    <p style="margin:0;">
-                                                        <b v-html="item.delivery_address"></b>
-                                                    </p>
-                                                </td>
+                                                    </td>
 
-                                            </tr>
+                                                </tr>
                                         </template>
-
-                                        <template v-if="item.delivery_address && item.notify_party_contacts.length === 0">
-                                            <tr>
-                                                <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
-                                                    <p style="margin:0;margin-bottom:2px;">
-                                                        <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-if="parseInt(item.mr_buyer_b_id) === 47">Applicant:</b>
-                                                        <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else-if="parseInt(item.mr_buyer_b_id) === 68">Applicant Address:</b>
-                                                        <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else>For Account And Risk Of:</b>
-                                                    </p>
-                                                    <p style="margin:0;margin-bottom:10px;">
-                                                        <b v-if="parseInt(item.mr_buyer_b_id) === 44">
-                                                            GREAT SYNERGY LIMITED <br>UNIT D, 8/F, MORRISON PLAZA, 9 <br>MORRISON HILL ROAD, WANCHAI, HONG KONG
-                                                        </b>
-                                                        <b v-html="item.address" v-else></b>
-                                                    </p>
-                                                </td>
-
-                                                <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%" rowspan="2">
-                                                    <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Delivery Address:</b></p>
-                                                    <p style="margin:0;">
-                                                        <b v-html="item.delivery_address"></b>
-                                                    </p>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
-                                                    <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.mr_buyer_b_id) === 44 ? 'Delivery To Party:' : 'Notify Party:'}}</b></p>
-                                                    <p style="margin:0;">
-                                                        <!-- <b>{{ item.np_name }}</b><br> -->
-                                                        <!-- <b>{{ item.np_contact_no }}</b><br> -->
-                                                        <b v-html="item.np_address"></b>
-                                                        <!-- <b>{{ item.destination }}</b> -->
-                                                    </p>
-                                                </td>
-                                            </tr>
-                                        </template>
-
-                                        <template v-if="!item.delivery_address && item.notify_party_contacts.length > 0">
-                                            <tr>
-                                                <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
-                                                    <p style="margin:0;margin-bottom:2px;">
-                                                        <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-if="parseInt(item.mr_buyer_b_id) === 47">Applicant:</b>
-                                                        <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else-if="parseInt(item.mr_buyer_b_id) === 68">Applicant Address:</b>
-                                                        <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else>For Account And Risk Of:</b>
-                                                    </p>
-                                                    <p style="margin:0;margin-bottom:10px;">
-                                                        <b v-if="parseInt(item.mr_buyer_b_id) === 44">
-                                                            GREAT SYNERGY LIMITED <br>UNIT D, 8/F, MORRISON PLAZA, 9 <br>MORRISON HILL ROAD, WANCHAI, HONG KONG
-                                                        </b>
-                                                        <b v-html="item.address" v-else></b>
-                                                    </p>
-                                                </td>
-
-                                                <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%" rowspan="2">
-                                                    <template v-for="(party,i) in item.notify_party_contacts">
-                                                        <p :key="i+'1'" style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Also Notify Party {{ i+1 }}:</b></p>
-                                                        <p style="margin:0;margin-bottom:5px;" :key="i+'2'">
-                                                            <!-- <b>{{ party.name }}</b><br> -->
-                                                            <!-- <b>{{ party.contact_no }}</b><br> -->
-                                                            <b v-html="party.address"></b>
-                                                            <!-- <b>{{ item.destination }}</b> -->
+                                        <template v-else>
+                                            <template v-if="item.delivery_address && item.notify_party_contacts.length > 0">
+                                                <tr>
+                                                    <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                        <p style="margin:0;margin-bottom:2px;">
+                                                            <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-if="parseInt(item.mr_buyer_b_id) === 47">Applicant:</b>
+                                                            <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else-if="parseInt(item.mr_buyer_b_id) === 68">Applicant Address:</b>
+                                                            <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else>For Account And Risk Of:</b>
                                                         </p>
-                                                    </template>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
-                                                    <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.mr_buyer_b_id) === 44 ? 'Delivery To Party:' : 'Notify Party:'}}</b></p>
-                                                    <p style="margin:0;">
-                                                        <!-- <b>{{ item.np_name }}</b><br> -->
-                                                        <!-- <b>{{ item.np_contact_no }}</b><br> -->
-                                                        <b v-html="item.np_address"></b>
-                                                        <!-- <b>{{ item.destination }}</b> -->
-                                                    </p>
-                                                </td>
-                                            </tr>
+                                                        <p style="margin:0;">
+                                                            <b v-if="parseInt(item.mr_buyer_b_id) === 44">
+                                                                GREAT SYNERGY LIMITED <br>UNIT D, 8/F, MORRISON PLAZA, 9 <br>MORRISON HILL ROAD, WANCHAI, HONG KONG
+                                                            </b>
+                                                            <b v-html="item.address" v-else></b>
+                                                        </p>
+                                                    </td>
+                                                    <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                        <template v-for="(party,i) in item.notify_party_contacts">
+                                                            <p :key="i+'1'" style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Also Notify Party {{ Object.values(item.notify_party_contacts).length > 1 ? i+1 : '' }}:</b></p>
+                                                            <div style="margin:0 0 5px 0;font-weight: bold;" v-html="party.address" class="custom-address"  :key="i+'2'"></div>
+
+                                                        </template>
+                                                    </td>
+
+                                                </tr>
+                                                <tr>
+                                                    <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                        <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.mr_buyer_b_id) === 44 ? 'Delivery To Party:' : 'Notify Party:'}}</b></p>
+                                                        <div style="margin:5px 0;font-weight: bold;" v-html="item.np_address" class="custom-address" ></div>
+                                                        <!-- <p style="margin:0;">
+                                                            <b v-html="item.np_address"></b>
+                                                        </p> -->
+                                                    </td>
+                                                    <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                        <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Delivery Address:</b></p>
+                                                        <div style="margin:5px 0;font-weight: bold;" v-html="item.delivery_address" class="custom-address" ></div>
+                                                        <!-- <p style="margin:0;">
+                                                            <b v-html="item.delivery_address"></b>
+                                                        </p> -->
+                                                    </td>
+
+                                                </tr>
+                                            </template>
+
+                                            <template v-if="item.delivery_address && item.notify_party_contacts.length === 0">
+                                                <tr>
+                                                    <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                        <p style="margin:0;margin-bottom:2px;">
+                                                            <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-if="parseInt(item.mr_buyer_b_id) === 47">Applicant:</b>
+                                                            <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else-if="parseInt(item.mr_buyer_b_id) === 68">Applicant Address:</b>
+                                                            <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else>For Account And Risk Of:</b>
+                                                        </p>
+                                                        <p style="margin:0;margin-bottom:10px;">
+                                                            <b v-if="parseInt(item.mr_buyer_b_id) === 44">
+                                                                GREAT SYNERGY LIMITED <br>UNIT D, 8/F, MORRISON PLAZA, 9 <br>MORRISON HILL ROAD, WANCHAI, HONG KONG
+                                                            </b>
+                                                            <b v-html="item.address" v-else></b>
+                                                        </p>
+                                                    </td>
+
+                                                    <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%" rowspan="2">
+                                                        <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Delivery Address:</b></p>
+                                                        <div style="margin:0;font-weight: bold;" v-html="item.delivery_address" class="custom-address" ></div>
+                                                        <!-- <p style="margin:0;">
+                                                            <b v-html="item.delivery_address"></b>
+                                                        </p> -->
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                        <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.mr_buyer_b_id) === 44 ? 'Delivery To Party:' : 'Notify Party:'}}</b></p>
+                                                        <div style="margin:0;font-weight: bold;" v-html="item.np_address" class="custom-address" ></div>
+                                                        <!-- <p style="margin:0;">
+                                                            <b v-html="item.np_address"></b>
+                                                        </p> -->
+                                                    </td>
+                                                </tr>
+                                            </template>
+
+                                            <template v-if="!item.delivery_address && item.notify_party_contacts.length > 0">
+                                                <tr>
+                                                    <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                        <p style="margin:0;margin-bottom:2px;">
+                                                            <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-if="parseInt(item.mr_buyer_b_id) === 47">Applicant:</b>
+                                                            <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else-if="parseInt(item.mr_buyer_b_id) === 68">Applicant Address:</b>
+                                                            <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else>For Account And Risk Of:</b>
+                                                        </p>
+                                                        <p style="margin:0;margin-bottom:10px;">
+                                                            <b v-if="parseInt(item.mr_buyer_b_id) === 44">
+                                                                GREAT SYNERGY LIMITED <br>UNIT D, 8/F, MORRISON PLAZA, 9 <br>MORRISON HILL ROAD, WANCHAI, HONG KONG
+                                                            </b>
+                                                            <b v-html="item.address" v-else></b>
+                                                        </p>
+                                                    </td>
+
+                                                    <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%" rowspan="2">
+                                                        <template v-for="(party,i) in item.notify_party_contacts">
+                                                            <p :key="i+'1'" style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Also Notify Party {{ i+1 }}:</b></p>
+                                                            <div style="margin:0 0 5px 0;font-weight: bold;" v-html="party.address" class="custom-address" :key="i+'2'"></div>
+                                                            <!-- <p style="margin:0;margin-bottom:5px;" :key="i+'2'">
+                                                                <b v-html="party.address"></b>
+                                                            </p> -->
+                                                        </template>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                        <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.mr_buyer_b_id) === 44 ? 'Delivery To Party:' : 'Notify Party:'}}</b></p>
+                                                        <div style="margin:0;font-weight: bold;" v-html="item.np_address" class="custom-address" ></div>
+                                                        <!-- <p style="margin:0;">
+                                                            <b v-html="item.np_address"></b>
+                                                        </p> -->
+                                                    </td>
+                                                </tr>
+                                            </template>
                                         </template>
+
                                     </template>
 
                                 </tbody>
                             </table>
 
-                            <table class="table table-bordered custom-table" width="100%">
+                            <table class="table table-bordered custom-table" width="100%" v-if="parseInt(item.mr_buyer_b_id) !== 56">
                                 <tbody>
                                     <tr>
                                         <td width="25%" style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Country of Origin : Bangladesh</b></td>
@@ -831,6 +1051,21 @@
                                     <tr v-if="parseInt(item.mr_buyer_b_id) === 44">
                                         <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;"><b>AS PER CONTRACT: {{ item.buyer_contract }}</b></td>
                                         <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;"><b>PAYMENT: T.T PAYMENT</b></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <table class="table table-bordered custom-table" width="100%" v-else>
+                                <tbody>
+                                    <tr>
+                                        <td width="35%" style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Port of Loading : {{ item.port_of_loading }}, Bangladesh</b></td>
+                                        <td style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Ultimate Destination : {{ item.port_name }}</b></td>
+                                        <td width="35%" style="text-align:left;border-top:0px;text-transform:uppercase;padding:5px;"><b>Inco Term : {{ item.incoterm }}</b></td>
+                                    </tr>
+                                    <tr>
+
+                                        <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Country Of Origin : Bangladesh</b></td>
+                                        <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Freight : Collect</b></td>
+                                        <td style="text-align:left;text-transform:uppercase;padding:5px;"><b>MID Code Number : BDCUTEDG1612GAZ</b></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -893,7 +1128,7 @@
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) !== 47 "><b>{{ parseInt(item.mr_buyer_b_id) === 68 ? 'Material' : 'Style No.' }}</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) === 44 "><b>Lot No.</b></td>
                                             <td style="text-align:center;border-top:0px;text-transform:uppercase;width:200px;"><b>Description Of Goods</b></td>
-                                            <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) !== 44"><b>{{ parseInt(item.mr_buyer_b_id) === 47 ? 'Fabrication' : 'Fabric Composition' }}</b></td>
+                                            <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) !== 44 && parseInt(item.mr_buyer_b_id) !== 56"><b>{{ parseInt(item.mr_buyer_b_id) === 47 ? 'Fabrication' : 'Fabric Composition' }}</b></td>
                                             <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;" ><b>HS Code</b></td>
                                             <td width="8%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Carton Qty</b></td>
                                             <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Quantity <br>(Pcs)</b></td>
@@ -907,7 +1142,7 @@
                                             <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) !== 47 ">{{ parseInt(item.mr_buyer_b_id) === 68 ? po.pc9 : po.stl_no }}</td>
                                             <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 44 ">{{ po.lot_no }}</td>
                                             <td style="text-align:left;width:200px;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.garment_description }}</td>
-                                            <td style="text-align:left;padding-left:3px;padding-right:3px;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) !== 44">{{ po.fabric_description }}</td>
+                                            <td style="text-align:left;padding-left:3px;padding-right:3px;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) !== 44 && parseInt(item.mr_buyer_b_id) !== 56">{{ po.fabric_description }}</td>
                                             <td style="text-align:center;" class="pt-6">{{ po.hs_code }}</td>
                                             <td style="text-align:center;" class="pt-6">{{ parseInt(po.carton_qty) }}</td>
                                             <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
@@ -919,16 +1154,49 @@
                                         <tr>
                                             <td style="text-align:right;" v-if="parseInt(item.mr_buyer_b_id) === 47" colspan="4"><b>TOTAL</b></td>
                                             <td style="text-align:right;" v-else-if="parseInt(item.mr_buyer_b_id) === 44" colspan="5"><b>TOTAL</b></td>
+                                            <td style="text-align:right;" v-else-if="parseInt(item.mr_buyer_b_id) === 56" colspan="4"><b>TOTAL</b></td>
                                             <td style="text-align:right;" v-else colspan="5"><b>TOTAL</b></td>
                                             <td style="text-align:center;"><b>{{ parseInt(item.total_ctn_qty) }}</b></td>
                                             <td style="text-align:center;"><b>{{ parseInt(item.total_invoice_qty) }}</b></td>
                                             <td style="text-align:center;" v-if="parseInt(item.mr_buyer_b_id) === 47"><b>{{ parseFloat(parseInt(item.total_invoice_qty)/12).toFixed(2) }}</b></td>
                                             <td></td>
-                                            <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b></td>
-                                        </tr>
+                                            <template v-if="parseInt(item.mr_buyer_b_id) === 44">
+                                                <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ parseFloat(item.invoice_value).toFixed(2) }}</b></td>
+                                            </template>
+                                            <template v-else>
+                                                <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b></td>
+                                            </template>
 
+                                        </tr>
+                                        <template v-if="parseInt(item.mr_buyer_b_id) === 44">
+                                            <tr>
+                                                <td colspan="8" style="text-transform:uppercase;text-align:right;">
+                                                    DEDUCT <b>{{ item.pli_discount }}</b> PERCENT FOR P.L.I. ( - )
+                                                </td>
+                                                <td style="text-transform:uppercase;text-align:right;">
+                                                    <b>{{ item.currency_symbol }} {{ parseFloat(item.pli_discount_amount).toFixed(2) }}</b>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="8" style="text-transform:uppercase;text-align:right;">
+                                                 DEDUCT <b>{{ item.spl_discount }}</b> PERCENT FOR SPECIAL PROGRAM ( - )
+
+                                                </td>
+                                                <td style="text-transform:uppercase;text-align:right;">
+                                                    <b>{{ item.currency_symbol }} {{ parseFloat(item.spl_discount_amount).toFixed(2) }}</b>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="8" style="text-transform:uppercase;text-align:right;">
+                                                 <b>TOTAL INVOICE VALUE</b>
+                                                </td>
+                                                <td style="text-transform:uppercase;text-align:right;">
+                                                    <b>{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b>
+                                                </td>
+                                            </tr>
+                                        </template>
                                         <tr>
-                                            <td colspan="9" style="text-transform:uppercase;text-align:center;">
+                                            <td :colspan="parseInt(item.mr_buyer_b_id) !== 56 ? 9 : 8" style="text-transform:uppercase;text-align:center;">
                                                 <b>INVOICE VALUE IN WORDS: U.S. DOLLARS {{ item.total_invoice_value_in_words }}</b>
                                             </td>
                                         </tr>
@@ -955,6 +1223,7 @@
                                         <td width="20%" :style="parseInt(item.mr_buyer_b_id) === 44 ? '' : 'border-bottom:0px;'" style="text-align:left;padding-left:5px;padding-bottom:5px;text-transform:uppercase;border-top:0px;border-right:0px;"><b>Carton Measurement</b></td>
                                         <td  :style="parseInt(item.mr_buyer_b_id) === 44 ? '' : 'border-bottom:0px;'" style="text-align:left;text-transform:uppercase;padding-bottom:5px;border-left:0px;border-top:0px;border-left:0px;"><b>: {{ item.carton_measurement }}</b></td>
                                     </tr>
+
                                     <tr v-if="parseInt(item.mr_buyer_b_id) === 68">
                                         <td colspan="9" style="padding:5px;text-transform:uppercase;">
                                             <p style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;"><b>SHIPPING MARKS</b></p>
@@ -1057,6 +1326,7 @@
 </template>
 
 <script>
+import moment from 'moment';
 export default {
     name:"ViewModal",
     props:['item'],
@@ -1090,6 +1360,13 @@ export default {
         number_format(num=0){
             num = parseFloat(num);
             return num.toLocaleString('en-IN');
+        },
+        dateFormat(date) {
+            var datePart = date.match(/\d+/g),
+                    year = datePart[2],
+                    month = datePart[1],
+                    day = datePart[0];
+            return moment(year+'-'+month+'-'+day).format('DD-MMM-YYYY');
         }
 
     },

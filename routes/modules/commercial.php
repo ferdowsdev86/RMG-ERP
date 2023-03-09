@@ -228,7 +228,61 @@ Route::resource('commercial/export/bank_submission', 'Commercial\Export\BankSubm
 //--EXPORT-LC Entry
 
 //--EXPORT-Data Entry
+Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export\BankSubmission'], function () {
+    Route::get('bank_document_submission', 'BankDocSubmissionController@index');
+    Route::get('bank_document_submission/invoice_list/{search_text}', 'BankDocSubmissionController@invoice_list');
+    Route::post('bank_document_submission/store', 'BankDocSubmissionController@store');
+    Route::post('bank_document_submission/update', 'BankDocSubmissionController@update');
+    Route::get('bank_document_submission/view/{id}', 'BankDocSubmissionController@view');
+    Route::get('bank_document_submission/edit/{id}', 'BankDocSubmissionController@edit');
+});
+//cf certificate
+Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export\CfCertificate'], function () {
+    Route::get('cf_certificate', 'CfCertificateController@index');
+    Route::get('cf_certificate/invoice_list/{search_text}', 'CfCertificateController@invoice_list');
+    Route::post('cf_certificate/store', 'CfCertificateController@store');
+    Route::post('cf_certificate/update', 'CfCertificateController@update');
+    Route::get('cf_certificate/view/{id}', 'CfCertificateController@view');
+    Route::get('cf_certificate/edit/{id}', 'CfCertificateController@edit');
+});
+//cif cpt certificate
+Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export\CifCpt'], function () {
+    Route::get('cif_cpt_certificate', 'CifCptController@index');
+    Route::get('cif_cpt_certificate/invoice_list/{search_text}', 'CifCptController@invoice_list');
+    Route::post('cif_cpt_certificate/store', 'CifCptController@store');
+    Route::post('cif_cpt_certificate/update', 'CifCptController@update');
+    Route::get('cif_cpt_certificate/view/{id}', 'CifCptController@view');
+    Route::get('cif_cpt_certificate/edit/{id}', 'CifCptController@edit');
+});
+
+//bl_surrender
+Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export\BlSurrender'], function () {
+    Route::get('bl_surrender', 'BlSurrenderController@index');
+    Route::get('bl_surrender/invoice_list/{search_text}', 'BlSurrenderController@invoice_list');
+    Route::post('bl_surrender/store', 'BlSurrenderController@store');
+    Route::post('bl_surrender/update', 'BlSurrenderController@update');
+    Route::get('bl_surrender/view/{id}', 'BlSurrenderController@view');
+    Route::get('bl_surrender/edit/{id}', 'BlSurrenderController@edit');
+});
+
+//audit_submission
+Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export\AuditSubmission'], function () {
+    Route::get('audit_submission', 'AuditSubmissionController@index');
+    Route::get('audit_submission/invoice_list/{search_text}', 'AuditSubmissionController@invoice_list');
+    Route::post('audit_submission/store','AuditSubmissionController@store');
+    Route::post('audit_submission/update','AuditSubmissionController@update');
+    Route::get('audit_submission/view/{id}','AuditSubmissionController@view');
+    Route::get('audit_submission/edit/{id}','AuditSubmissionController@edit');
+});
+
 Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export'], function () {
+    Route::group(['prefix' => 'cf_export_bill', 'namespace' => 'CFExportBill'], function () {
+        Route::resource('/', 'CFExportBillController');
+        Route::get('/list', 'CFExportBillController@list');
+        Route::get('invoice_list/{search_text}', 'CFExportBillController@invoice_list');
+    });
+    Route::get('cf_export_bill_show/{id}', 'CFExportBill\CFExportBillController@show');
+
     Route::get('export-entry', 'ExportEntry\ExportEntryController@index');
     Route::group(['namespace' => 'Shipping'], function () {
         Route::get('shipping_info/{id}/view', 'ShippingController@view');
@@ -277,15 +331,6 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
         Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
 
-    });
-    //
-    Route::group(['namespace' => 'CifCpt'], function () {
-        Route::get('cif_cpt_certificate/{id}/view', 'CifCptController@view');
-        Route::get('cif_cpt_certificate/get_data', 'CifCptController@getData');
-        Route::get('cif_cpt_certificate/view_data', 'CifCptController@viewData');
-        Route::get('cf_certificate', 'CifCptController@cfCertificateData');
-        Route::get('cf_certificate/view_data', 'CifCptController@cfCertificateviewData');
-        Route::resource('cif_cpt_certificate', CifCptController::class);
     });
 
     Route::group(['namespace' => 'ExportShippingDocument'], function () {

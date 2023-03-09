@@ -1,33 +1,6 @@
 @php
 $i =1;
-$totalBookingDetails = 0;
-$totalBooking = 0;
-$totalPiPrice = 0;
-$totalPiValue = 0;
 @endphp
-@foreach ($piDetails as $pi )
-                    @php
-                        if($pi->qty != ''){
-                            $totalBookingDetails += $pi->qty;
-                        }else{
-                            $totalBookingDetails += $pi->pi_qty;
-                        }
-
-                        if($pi->price != ''){
-                            $totalPiPrice += $pi->price;
-                        }else{
-                            $totalPiPrice += $pi->greige_unit_price;
-                        }
-
-                        if($pi->pi_value != ''){
-                            $totalPiValue += $pi->pi_value;
-                        }else{
-                            $totalPiValue += $pi->greige_pi_value;
-                        }
-
-                    @endphp
-            @endforeach
-
 <div class="row fs-10">
     <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100%;">
@@ -44,9 +17,8 @@ $totalPiValue = 0;
 
                 <th width="4%">Width</th>
                 <th width="4%">Color Code</th>
-                <th width="4%">PI QTY @if (isset($uom[$pi_uom_id]->measurement_name))
-                    <br>(in {{$uom[$pi_uom_id]->measurement_name}})
-                @endif</th>
+                <th width="4%">PI QTY </th>
+                <th width="4%">UOM </th>
                 <th width="4%">Pi Price</th>
                 <th width="4%">Pi Value</th>
 
@@ -118,6 +90,14 @@ $totalPiValue = 0;
                                     {{ $pi->pi_qty??0 }}
                                 @endif
                             </td>
+                            <td> 
+                                @if (isset($uom[$pi->pi_uom]->measurement_name))
+                                {{ $uom[$pi->pi_uom]->measurement_name}} 
+                                @else
+                                {{''}}
+                                @endif
+                                
+                            </td>
                             <td>
                                 @if ($pi->price != '')
                                     {{ $pi->price??0 }}
@@ -145,15 +125,8 @@ $totalPiValue = 0;
                 </td>
 
                     <td>{{$pIMaster->first()->total_pi_qty??''}}</td>
-                    <td>{{number_format($totalPiPrice,2)}}</td>
+                    <td colspan="2"></td>
                     <td>{{isset($pIMaster->first()->total_pi_value)? number_format($pIMaster->first()->total_pi_value ,2):''}}</td>
-
-
-
-
-
-
-
             </tr>
 
         </table>

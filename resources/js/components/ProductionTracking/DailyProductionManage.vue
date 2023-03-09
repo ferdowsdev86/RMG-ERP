@@ -1,0 +1,489 @@
+<template>
+    <div>
+        <div class="iq-card iq-accordion-block accordion-active">
+            <div class="active-mat clearfix">
+                <div class="container-fluid">
+                    <p class="accordion-title"> 
+                        <div class="row">
+                            <div class="col pb-0">
+                                <span class="header-title" > Daily Production </span>
+                            </div>
+                            <div class="col pb-0">
+                                <div class="form-group has-float-label has-required select-search-group">
+                                    <v-select v-model="fields.unit_id" label="hr_unit_short_name" :reduce="hr_unit_short_name => hr_unit_short_name.hr_unit_id" :filterable="false" :options="attributes.units" @input="onSearch" id="unit" placeholder="Type to search unit ...">
+                                    </v-select>
+                                    <label for="unit"> Unit</label>
+                                </div>
+                            </div>
+                            <div class="col pb-0">
+                                <div class="form-group has-float-label has-required select-search-group">
+                                    <v-select v-model="fields.opr_id" label="opr_name" :reduce="opr_name => opr_name.opr_id" :filterable="false" :options="attributes.operation_types" @input="onSearch" id="operation-type" placeholder="Type to search operation ...">
+                                    </v-select>
+                                    <label for="operation-type"> Operation Type</label>
+                                </div>
+                            </div>
+                            <div class="col pb-0">
+                                <div class="form-group d-flex my-auto pt-2">
+                                    <label>Status : </label>
+                                    <div class="ml-3">
+                                        <div class="form-check form-check-inline">
+                                            <input v-model="fields.status" @input="onSearch" class="form-check-input" type="radio" id="in" value="In" :disabled="in_disable">
+                                            <label class="form-check-label">In</label>
+                                        </div>
+                                        <div class="form-check form-check-inline">
+                                            <input v-model="fields.status" @input="onSearch" class="form-check-input" type="radio" id="out" value="Out">
+                                            <label class="form-check-label">Out</label>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col pb-0">
+                                <div class="form-group has-float-label has-required">
+                                    <input type="date" @input="onSearchDate" v-model="fields.production_date" class="form-control" id="incentive-date" required>
+                                    <label for="incentive-date">Production Date</label>
+                                </div>
+                            </div>
+                            <div class="col pb-0"></div>
+                       </div>
+                    </p>
+                </div>
+            </div>
+            <hr>
+            <div class="accordion-details">
+                <div class="panel">
+                    <div class="panel-body">
+                        <div v-if="fields.opr_id === null || fields.unit_id === null">
+                            <h4 v-if="fields.unit_id === null" class="text-center text-red">Please Select Unit</h4>
+                            <h4 v-else-if="fields.opr_id === null" class="text-center text-red">Please Select Operation Type</h4>
+                        </div>
+                        <div v-else>
+                            <div v-if="loading" class="animationLoading">
+                                <div id="container-loader">
+                                    <div id="one"></div>
+                                    <div id="two"></div>
+                                    <div id="three"></div>
+                                </div>
+                                <div id="four"></div>
+                                <div id="five"></div>
+                                <div id="six"></div>
+                                <div id="seven"></div>
+                            </div>
+                            <div v-else class="">
+                                <div class="cost_making">
+                                    <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
+                                        <thead>
+                                            <tr>
+                                                <th style="vertical-align: middle;" width="5%">Line</th>
+                                                <th style="vertical-align: middle;" width="10%">Style</th>
+                                                <th style="vertical-align: middle;" width="10%">Order No</th>
+                                                <th style="vertical-align: middle;" width="10%">PO No</th>
+                                                <th style="vertical-align: middle;" width="10%">Color Code</th>
+                                                <th style="vertical-align: middle;" width="10%">Color Qty</th>
+                                                <th style="vertical-align: middle;" width="10%"> IN Qty</th>
+                                                <th style="vertical-align: middle;" width="10%"> OUT Qty</th>
+                                                <th style="vertical-align: middle;" width="10%"> Remaining Qty</th>
+                                                
+                                            </tr>
+                                        </thead>
+                                        
+                                        <template v-for="(tar_data, fk) in result_data">
+                                            <tbody class="auto_fixed_sec">
+                                                <tr class="type-active">
+                                                    <td>&nbsp;</td>
+                                                    <td colspan="2"> 
+                                                        <h4 class="capilize">Floor: {{ fk }}</h4> 
+                                                    </td>
+                                                    <td colspan="3">
+                                                        
+                                                    </td>
+                                                    <td colspan="3" class="text-left fwb"></td>
+                                                </tr>
+                                            </tbody>
+                                            <tbody>
+                                                <template v-for="(prd_data, lk) in tar_data">
+                                                    <tr class="type-active">
+                                                        <td :rowspan="prd_data.row_count" class="pt-2 pb-2">
+                                                             
+                                                            {{ prd_data.line_name }} 
+                                                        </td> 
+                                                        
+                                                    </tr>
+                                                    <tr v-for="(pro, key) in prd_data.value" class="type-active">
+                                                        <td>
+                                                            <a v-if="key === prd_data.value.length-1">
+                                                                <button v-if="fields.status === 'In' || fields.opr_id === '1'" class="btn btn-xs btn-outline-success add-new-line" @click="addNewPo(prd_data, fk, lk)"><i class="ace-icon fa fa-plus f-16"></i> </button>
+                                                            </a>
+                                                            {{ pro.stl_no }}
+                                                        </td> 
+                                                        <td>{{ pro.order_code }}</td> 
+                                                        <td>{{ pro.po_no }}</td> 
+                                                        <td>{{ pro.clr_name }}</td> 
+                                                        <td>{{ pro.clr_qty }}</td> 
+                                                        <td>
+                                                            <input type="number" v-model="pro.in_qty" class="form-control" step="any" :disabled="show_in" @input="calculateTotal(prd_data, pro)">
+                                                        </td> 
+                                                        <td>
+                                                            <input type="number" v-model="pro.out_qty" class="form-control" step="any"  :disabled="show_out" @input="calculateTotal(prd_data, pro)">
+                                                        </td>
+                                                        <td>{{ pro.remaining_qty }}</td>
+                                                    </tr>
+                                                    <tr v-if="prd_data.value.length === 0">
+                                                        <td colspan="8">
+                                                            <button v-if="fields.status === 'In' || fields.opr_id === '1'" class="btn btn-xs btn-outline-success add-new-line" @click="addNewPo(prd_data, fk, lk)"><i class="ace-icon fa fa-plus f-16"></i> </button>
+                                                        </td>
+                                                    </tr>
+                                                    <tr v-if="prd_data.value.length > 1" class="type-active">
+                                                       <td><h5>Total</h5></td> 
+                                                       <td><h5>Line Target:</h5></td> 
+                                                       <td><h5>{{ prd_data.target_qty }}</h5></td> 
+                                                       <td></td>
+                                                       <td></td>
+                                                       <td><h5>{{ prd_data.in_qty }}</h5></td>
+                                                       <td><h5>{{ prd_data.out_qty }}</h5></td>
+                                                       <td></td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </template>
+                                        <!-- <template v-else>
+                                           <tr>
+                                               <td colspan="8">
+                                                   <h4 class="text-center"> No Target Found!</h4>
+                                               </td>
+                                           </tr> 
+                                        </template> -->
+                                    </table>
+                                </div>
+                                <hr>
+                                <div class="action_but_section">
+                                    <div>
+                                        <button type="button" class="btn btn-outline-primary pull-right" @click="saveProd"> <i class="fa fa-save"></i> Save </button> 
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> 
+        <!-- show po modal -->
+        <div class="modal fade apps-modal" id="poModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto;width: 75%;left: 12%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 400px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area p-4">
+                        <h4 class="font-weight-bold text-center"> List of PO</h4>
+                        <hr>
+                        <div class="item_section quick-bom-table">
+                            <div v-if="po_loading" class="animationLoading">
+                                <div id="container-loader">
+                                    <div id="one"></div>
+                                    <div id="two"></div>
+                                    <div id="three"></div>
+                                </div>
+                                <div id="four"></div>
+                                <div id="five"></div>
+                                <div id="six"></div>
+                                <div id="seven"></div>
+                            </div>
+                            <table v-else class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
+                                <thead>
+                                    <tr class="text-center active">
+                                        <th width="250" class="vertical-align">Style</th>
+                                        <th width="150" class="vertical-align">Order </th>
+                                        <th width="100" class="vertical-align">PO </th>
+                                        <th width="120" class="vertical-align">Color</th>
+                                        <th width="120" class="vertical-align">Country</th>
+                                        <th width="80" class="vertical-align">Color Qty</th>
+                                        <th style="width:2% !important">
+                                            <!-- <div class="custom-control custom-checkbox custom-control-inline move-checkbox" >
+                                                <input type="checkbox" class="custom-control-input">
+                                                <label class="custom-control-label control-labelbox"></label>
+                                            </div> -->
+                                       </th>
+                                    </tr>
+                                </thead>
+                                
+                                <tbody class="xyz-body">
+                                    <tr v-for="po in po_data">
+                                        <td>{{ po.stl_no }}</td>
+                                        <td>{{ po.order_code }}</td>
+                                        <td>{{ po.po_no }}</td>
+                                        <td>{{ po.clr_name }}</td>
+                                        <td>{{ po.country_name }}</td>
+                                        <td>{{ po.clr_qty }}</td>
+                                        <td>
+                                            <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                <input type="checkbox" class="custom-control-input" :id="'item-'+po.po_id" v-model="selected_po" :value="po" @change="itemOnChange(po, $event)">
+                                                <label class="custom-control-label control-labelbox" :for="'item-'+po.po_id"></label>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div> 
+                        
+                        <div class="row">
+                            <div class="col-sm-8"></div>
+                            <div class="col-sm-2">
+                                
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="submit-invoice invoice-save-btn pull-right">
+                                    <button type="button" class="btn btn-outline-success" @click="okModal()"> <i class="fa fa-check"></i> OK &nbsp; </button> 
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+
+export default {
+    name: "DailyProductionManage",
+    props: ['attributes'],
+    data() {
+        return {
+            url: window.location.origin,
+            loading: false,
+            po_loading: false,
+            fields:{
+                unit_id: null,
+                opr_id: null,
+                status: 'In',
+                production_date: ''
+            },
+            in_disable: false,
+            out_disable: false,
+            show_in: false,
+            show_out: false,
+            result_data: [],
+            po_data: [], 
+            prev_item: [],
+            selected_po: []
+        }
+    },
+    created(){
+        this.fields.production_date = this.attributes.current_date;
+    },
+    methods:{
+        onLoad(){
+            this.fields.status = 'In';
+            this.in_disable = false;
+            this.out_disable = false;
+        },
+        onSearch(){
+            this.onLoad();
+            if(this.fields.opr_id !== null){
+                if(this.fields.opr_id === '1'){
+                    this.fields.status = 'Out';
+                    this.in_disable = true;
+                }
+                this.dailyProductionLoad();
+            }
+            
+        },
+        onSearchDate(){
+            this.dailyProductionLoad();
+        },
+        loadDisable(){
+            if(this.fields.status === 'In'){
+                this.show_in = false;
+                this.show_out = true;
+            }else{
+                this.show_in = true;
+                this.show_out = false;
+            }
+        },
+        dailyProductionLoad(){
+            let flag = 0;
+            if(this.fields.unit_id === null){
+                flag = 1;
+            }
+            if(this.fields.opr_id === null){
+                flag = 1;
+            }
+            if(this.fields.production_date === null){
+                flag = 1;
+            }
+            if(flag === 0){
+                this.result_data = [];
+                this.loading = true;
+                axios.get(this.url+'/production-tracking/daily-production/create', {
+                    params: this.fields
+                })
+                .then(response => {
+                    // console.log(response.data)
+                    if(response.data.type === 'success'){
+                        this.result_data = response.data.value;
+                        this.loading = false;
+                        this.loadDisable();
+                    }else{
+                        $.notify(response.data.message, response.data.type);
+                    }
+                });
+            }else{
+                $.notify('Please select required fields', 'error');
+            }
+            
+        },
+        addNewPo(data, fk, lk){
+            this.prev_item = {
+                fk: fk,
+                lk:lk
+            };
+            this.po_data = [];
+            this.selected_po = [];
+            this.po_loading = true;
+            $("#poModal").modal('show');
+            axios.post(this.url+'/production-tracking/daily-production-po', {data:data,input:this.fields})
+            .then(response => {
+                if(response.data.type === 'success'){
+                    this.po_data = response.data.value;
+                    this.po_loading = false;
+                }else{
+                    $.notify(response.data.message, response.data.type);
+                }
+            });
+        },
+        itemOnChange(item, event){
+            // console.log(item)
+        },
+        okModal(){
+            let self = this;
+            let fk = this.prev_item.fk;
+            let lk = this.prev_item.lk;
+            let totalLength = this.selected_po.length;
+            let prevRowCount = self.result_data[fk][lk].row_count;
+            let totalRow = totalLength;
+
+            if(prevRowCount === 2){
+                totalRow = totalLength + 2;
+            }else if(prevRowCount === 1){
+                if(totalLength === 1){
+                    totalRow = totalLength + 1;
+                }else{
+                    totalRow = totalLength + 2;
+                }
+            }else{
+                totalRow = totalLength + prevRowCount + 1;
+            }
+            if(totalLength > 0){
+                $.each(this.selected_po, function(index, val){
+                    self.result_data[fk][lk].value.push(val)
+                });
+                self.result_data[fk][lk].row_count = totalRow
+            }
+            $("#poModal").modal('hide');
+        },
+        calculateTotal(prd_data, pro){
+            let po_id = pro.po_id;
+            let error = 0;
+            let total_qty = 0;
+            let col = 'in_qty'
+            if(this.fields.status === 'Out'){
+                col = 'out_qty'
+            }
+            
+            let flag = 0; // 0 = cut
+            if(this.fields.opr_id !== '1' && this.fields.status === 'Out'){
+                flag = 1;
+            }
+
+            if(flag === 1 && pro.in_qty === 0){
+                $.notify("You can't exists In Quantity!", 'error');
+                pro.out_qty = 0;
+                return ;
+            }
+
+            let po_qty = 0;
+            if(flag === 1){
+                po_qty = this.poCalculation(po_id, col);
+            }
+            if(po_qty > pro.clr_qty){
+                pro[col] = 0;
+                po_qty = this.poCalculation(po_id, col);
+                $.notify("You can't exists Color Quantity!", 'error');
+            }
+            $.each(this.result_data, function(index, floor_data){
+                $.each(floor_data, function(index, lineWise){
+                    $.each(lineWise.value, function(index, val){
+                        if(flag === 1 && (val.in_qty === 0)){
+                            val.out_qty = 0;
+                            error = 1;
+                        }
+                        if(flag === 1){
+                            if(val.po_id === po_id){
+                                val.remaining_qty = val.clr_qty - po_qty;
+                            }
+                        }else{
+                            val.remaining_qty = val.clr_qty - val[col];
+                        }
+                        if(val[col] !== ''){
+                            total_qty += parseFloat(val[col]);
+                        }
+                        
+                    });
+                });
+            });
+            
+            prd_data[col] = total_qty;
+            
+        },
+        poCalculation(po_id, col){
+            let po_qty = 0;
+            $.each(this.result_data, function(index, floor_data){
+                $.each(floor_data, function(index, lineWise){
+                    $.each(lineWise.value, function(index, val){
+                        if(val.po_id === po_id){
+                            if(val[col] !== ''){
+                                po_qty += parseFloat(val[col]);
+                            }
+                        }
+                    });
+                });
+            });
+            return po_qty;
+        },
+        saveProd(){
+            axios.post(this.url+'/production-tracking/daily-production', {data:this.result_data,input:this.fields})
+            .then(response => {
+                $.notify(response.data.message, response.data.type);
+                if(response.data.type === 'success'){
+                    this.dailyProductionLoad();
+                }
+            });
+        }
+    }
+}
+</script>
+<style scoped>
+    .add-new-line{
+        padding-top: 4px !important;
+    }
+    .table-quick thead tr th {
+        position: sticky;
+        top: 0;
+        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
+        color: #000;
+    }
+    .auto_fixed_sec{
+        position: sticky;
+        top: 45px;
+        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
+        color: #000;
+        background: #f9f9f9;
+        z-index: 1;
+        border-bottom: 1px solid #ccc;
+    }
+    .cost_making{
+        height: calc(100vh - 305px);
+        overflow: auto;
+    }
+</style>
+

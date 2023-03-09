@@ -36,8 +36,8 @@ class ExportMaster extends Model
     ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
     ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
     ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
-   //  ->leftJoin('export_child_container as ecc', 'a.id', '=', 'ecc.export_master_id')
-    ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
+    ->leftJoin('cm_file as file', 'b.file_no_id', '=', 'file.id')
+    ->leftJoin('hr_unit as c', 'file.hr_unit', '=', 'c.hr_unit_id')
     ->leftJoin('mbmcomm.ud_master as ud','b.file_no_id','=','ud.file_id')
     ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
     ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
@@ -52,6 +52,9 @@ class ExportMaster extends Model
     ->leftJoin('mbmcomm.cm_warehouse_address as wa', 'a.warehouse_address_id', '=', 'wa.id')
     ->leftJoin('mbmcomm.cm_shipping_documents as sd', 'a.cm_shipping_documents_id', '=', 'sd.id')
     ->leftJoin('mbmcomm.cm_export_delivery_address as ed', 'a.delivery_address_id', '=', 'ed.id')
+    ->leftJoin('users as user','a.created_by', '=', 'user.id')
+    ->leftJoin('hr_as_basic_info as info','user.associate_id', '=', 'info.associate_id')
+    ->leftJoin('hr_designation as designation','info.as_designation_id', '=', 'designation.hr_designation_id')
     ->select(
         'a.id',
         'a.staffing_date',
@@ -71,7 +74,7 @@ class ExportMaster extends Model
         'a.notify_party_contact_id',
         'a.ship_mode_id',
         'a.total_invoice_qty',
-        'a.total_invoice_value',
+        'a.total_invoice_value','a.pli_discount_amount','a.spl_discount_amount','a.pli_discount','a.spl_discount',
         'b.lc_contract_no', DB::raw('DATE_FORMAT(b.contract_issue_date,"%d-%m-%Y") as contract_issue_date'), 'b.lc_contract_type',
         'b.hr_unit_id',
         'c.hr_unit_name',
@@ -96,7 +99,8 @@ class ExportMaster extends Model
         'ssm.shipping_mode_name', 'dc.dc_code','wa.warehouse_address','a.warehouse_address_id','a.feeder_vessel','a.mother_vessel','a.feeder_mode','a.etd_hub_date','a.ship_mode','a.mother_voyage_no','a.feeder_voyage_no','a.eta_feeder','a.etd_feeder','a.eta_destination_date',
         DB::raw('DATE_FORMAT(a.vessel_sail,"%d-%m-%Y") as vessel_sail'),'a.size_group_status','a.country_id',
         'ud.ud_no',DB::raw('DATE_FORMAT(ud.ud_date,"%d-%m-%Y") as ud_date'),'sd.documents_address','a.inspection_charge','a.total_discount_amount','a.invoice_value',
-        'a.bl_no', DB::raw('DATE_FORMAT(a.bl_date,"%d-%m-%Y") as bl_date'),'a.elc_no',DB::raw('DATE_FORMAT(a.elc_date,"%d-%m-%Y") as elc_date')
+        'a.bl_no', DB::raw('DATE_FORMAT(a.bl_date,"%d-%m-%Y") as bl_date'),'a.elc_no',DB::raw('DATE_FORMAT(a.elc_date,"%d-%m-%Y") as elc_date'),
+        'user.name as user_name','designation.hr_designation_name as designation_name'
     )
     ->where('a.id', $id)
     ->first();

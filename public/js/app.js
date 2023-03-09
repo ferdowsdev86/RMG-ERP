@@ -290782,19 +290782,19 @@ var render = function render() {
         attrs: {
           rowspan: prd_data.row_count
         }
-      }, [_vm.fields.status === "In" || _vm.fields.opr_id === "1" ? _c("button", {
-        staticClass: "btn btn-xs btn-outline-success add-new-line",
-        on: {
-          click: function click($event) {
-            return _vm.addNewPo(prd_data, fk, lk);
-          }
-        }
-      }, [_c("i", {
-        staticClass: "ace-icon fa fa-plus f-16"
-      })]) : _vm._e(), _vm._v(" \n                                                        " + _vm._s(prd_data.line_name) + " \n                                                    ")])]), _vm._v(" "), _vm._l(prd_data.value, function (pro) {
+      }, [_vm._v("\n                                                         \n                                                        " + _vm._s(prd_data.line_name) + " \n                                                    ")])]), _vm._v(" "), _vm._l(prd_data.value, function (pro, key) {
         return _c("tr", {
           staticClass: "type-active"
-        }, [_c("td", [_vm._v(_vm._s(pro.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_qty))]), _vm._v(" "), _c("td", [_c("input", {
+        }, [_c("td", [key === prd_data.value.length - 1 ? _c("a", [_vm.fields.status === "In" || _vm.fields.opr_id === "1" ? _c("button", {
+          staticClass: "btn btn-xs btn-outline-success add-new-line",
+          on: {
+            click: function click($event) {
+              return _vm.addNewPo(prd_data, fk, lk);
+            }
+          }
+        }, [_c("i", {
+          staticClass: "ace-icon fa fa-plus f-16"
+        })]) : _vm._e()]) : _vm._e(), _vm._v("\n                                                        " + _vm._s(pro.stl_no) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.clr_qty))]), _vm._v(" "), _c("td", [_c("input", {
           directives: [{
             name: "model",
             rawName: "v-model",
@@ -290845,7 +290845,20 @@ var render = function render() {
             }]
           }
         })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.remaining_qty))])]);
-      }), _vm._v(" "), prd_data.value.length > 1 ? _c("tr", {
+      }), _vm._v(" "), prd_data.value.length === 0 ? _c("tr", [_c("td", {
+        attrs: {
+          colspan: "8"
+        }
+      }, [_vm.fields.status === "In" || _vm.fields.opr_id === "1" ? _c("button", {
+        staticClass: "btn btn-xs btn-outline-success add-new-line",
+        on: {
+          click: function click($event) {
+            return _vm.addNewPo(prd_data, fk, lk);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "ace-icon fa fa-plus f-16"
+      })]) : _vm._e()])]) : _vm._e(), _vm._v(" "), prd_data.value.length > 1 ? _c("tr", {
         staticClass: "type-active"
       }, [_vm._m(3, true), _vm._v(" "), _vm._m(4, true), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.target_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.in_qty))])]), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.out_qty))])]), _vm._v(" "), _c("td")]) : _vm._e()];
     })], 2)];

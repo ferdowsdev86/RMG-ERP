@@ -291,7 +291,6 @@ class AuditSubmissionController extends Controller
 
     public function invoice_list(string $search_text)
     {
-        // dd($search_text);
         $invoices = DB::table('mbmcomm.export_master as a')
             ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
             ->leftJoin('currencies as cr', 'b.currency_id', '=', 'cr.id')

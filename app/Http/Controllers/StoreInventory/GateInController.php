@@ -104,7 +104,7 @@ class GateInController extends Controller
                         ->orWhere('pkg_value', 'like', "%{$request->search}%")
                         ->orWhere('transp_doc_date', 'like', "%{$request->search}%")
                         ->orWhere('transp_doc_no1', 'like', "%{$request->search}%")
-                        ->orWhere('imp_code', 'like', "%{$request->search}%")
+                        ->orWhere('inv_no', 'like', "%{$request->search}%")
                         ->orWhere('c.cnt_name', 'like', "%{$request->search}%");
                 });
             })
@@ -176,7 +176,7 @@ class GateInController extends Controller
                         ->orWhere('pkg_value', 'like', "%{$filter->search}%")
                         ->orWhere('transp_doc_date', 'like', "%{$filter->search}%")
                         ->orWhere('transp_doc_no1', 'like', "%{$filter->search}%")
-                        ->orWhere('imp_code', 'like', "%{$filter->search}%")
+                        ->orWhere('inv_no', 'like', "%{$filter->search}%")
                         ->orWhere('c.cnt_name', 'like', "%{$filter->search}%");
                 });
             })
@@ -246,7 +246,7 @@ class GateInController extends Controller
                         ->orWhere('pkg_value', 'like', "%{$filter->search}%")
                         ->orWhere('transp_doc_date', 'like', "%{$filter->search}%")
                         ->orWhere('transp_doc_no1', 'like', "%{$filter->search}%")
-                        ->orWhere('imp_code', 'like', "%{$filter->search}%")
+                        ->orWhere('inv_no', 'like', "%{$filter->search}%")
                         ->orWhere('c.cnt_name', 'like', "%{$filter->search}%");
                 });
             })
@@ -316,7 +316,7 @@ class GateInController extends Controller
                         ->orWhere('pkg_value', 'like', "%{$filter->search}%")
                         ->orWhere('transp_doc_date', 'like', "%{$filter->search}%")
                         ->orWhere('transp_doc_no1', 'like', "%{$filter->search}%")
-                        ->orWhere('imp_code', 'like', "%{$filter->search}%")
+                        ->orWhere('inv_no', 'like', "%{$filter->search}%")
                         ->orWhere('c.cnt_name', 'like', "%{$filter->search}%");
                 });
             })
@@ -389,7 +389,7 @@ class GateInController extends Controller
                         ->orWhere('pkg_value', 'like', "%{$filter->search}%")
                         ->orWhere('transp_doc_date', 'like', "%{$filter->search}%")
                         ->orWhere('transp_doc_no1', 'like', "%{$filter->search}%")
-                        ->orWhere('imp_code', 'like', "%{$filter->search}%")
+                        ->orWhere('inv_no', 'like', "%{$filter->search}%")
                         ->orWhere('c.cnt_name', 'like', "%{$filter->search}%");
                 });
             })

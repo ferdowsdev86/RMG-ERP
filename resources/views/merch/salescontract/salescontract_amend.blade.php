@@ -47,6 +47,9 @@
                   @if($sales->mr_buyer_b_id == 44)
                   <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Download GSL Contract Report" target="_blank" href="{{ url('/merch/sales_contract/report_pdf_download/'.$sales->id.'?type=comm_sales_contract') }}"><i class="las la-file-medical"></i></a>
                   @endif
+                  @if($last_amend_lock_status == 0)
+                  <a class="btn btn-sm btn-warning mr-3" data-toggle="tooltip" data-placement="top" title="Send last amendment to commercial"  onClick="sendToCommercial()"><i class="fa fa-paper-plane"></i></a>
+                  @endif
                   <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Download Merch Contract Report" target="_blank" href="{{ url('merch/sales_contract/report_pdf_download',$sales->id) }}"><i class="las la-file-pdf"></i></a>
                   <a class="btn btn-sm btn-primary" href="{{ url('merch/sales_contract/sales_contract_list') }}"><i class="las la-list"></i></a>
               </li>
@@ -270,21 +273,30 @@
                             <div class="col-md-12 form-horizontal">
 
                               <div class="p-3">
-
+                                <div class="ul-list">
                                   <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
                                     @foreach ($amendValue as $key => $info)
                                     <li class="nav-item" >
                                       <a data-toggle="tab" data-amendment-no="{{$info['amend_no']}}" data-amend_id="{{$last_amend_id}}" data-amend_date="{{$info['elc_amend_date']}}"  class="amend-active-tav nav-link {{ $key == array_key_last($amendValue) ? 'active' : '' }}" role="tab" aria-controls="home" aria-selected="true" href="#tab_{{$info['amend_no']}}">
-                                        <i class="green ace-icon fa fa-list bigger-120"></i>
+                                        @if ($info['lock_status'] == 1)
+                                        <i data-v-9685e0de="" aria-hidden="true" class="fa fa-lock" style="font-size:16px !important; "></i>
+                                        @else
+                                        <i data-v-9685e0de="" aria-hidden="true" class="fa fa-unlock" style="color:green !important; font-size:16px !important;"></i>
+                                        @endif 
                                       Amend No: <span style="font-weight: 600">{{ $info['amend_no']}}</span>
                                       </a>
                                     </li>
                                     @endforeach
+                                    
                                   </ul>
+
+                                </div>
+
+                                  
                                 <hr>
                                 @php
                                 $amendDataValue = array_values($amendData->toArray());
-                              @endphp
+                                @endphp
                                 <div class="tabbable">
 
                                   <div class="tab-content no-border" >
@@ -505,6 +517,30 @@
     </div>
   </div>
 </div>
+<div class="modal fade apps-modal unlock-modal" id="operationModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+  <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content" style="height:auto;width: 45%;left: 15%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;">
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+          <div class="content-area p-4">
+            <form id="multi-file-upload-ajax" method="POST" action="javascript:void(0)"
+                accept-charset="utf-8" enctype="multipart/form-data">
+                @csrf
+              <div class="col-md-12 text-center">
+                <h5 class="font-weight-bold">Are you sure to send last amendment to commercial?</h5>
+                <input type="hidden" id="amend_id" name="amend_id">
+              </div>
+              <hr>
+              <div class="submit-invoice invoice-save-btn text-center">
+                <button type="button" onclick="$('.unlock-modal').modal('hide');" class="btn btn-outline-danger mr-3"> <i class="lar la-times-circle"></i> Cancel</button> 
+                <button type="button" onclick="lockAmendment()" class="btn btn-outline-success"> <i class="las la-check-circle"></i> Yes</button> 
+              </div>
+
+            </form>
+          </div>
+
+      </div>
+  </div>
+</div>
 
 @push('js')
 
@@ -512,6 +548,39 @@
 var b_id = $('#buyer').val();
 var sales_contract_id = $('#sales_contract_id').val();
 var last_amend_lock_status = $('#last_amend_lock_status').val();
+
+function sendToCommercial()
+{
+
+  var amendment_id = $('#pills-tab li a.active').data('amend_id');
+  $('#amend_id').val(amendment_id);
+  $('.unlock-modal').modal({
+    keyboard: false,
+        backdrop: 'static',
+  });
+  
+}
+
+function lockAmendment()
+{
+  if($('#amend_id').val())
+  {
+    $.ajax({
+        url: "{{ url('merch/sales_contract/lock-last-amendment') }}/"+$('#amend_id').val(),
+        type: "GET",
+        // success: function(response){
+        //     if(response.status == 'success')
+        //     {
+              
+        //       $('#amend_id').val('');
+        //       $('.unlock-modal').modal('hide');
+        //       dt.ajax.reload(null, false);
+        //     }
+        //     $.notify(response.message,response.status);
+        // }
+    });
+  }
+}
 
 function deleteFile(id) {
 		if (confirm("Are you sure you want to delete?")) {

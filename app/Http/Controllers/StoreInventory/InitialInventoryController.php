@@ -32,55 +32,8 @@ class InitialInventoryController extends Controller
 
     function list(Request $request)
     {
-        // $query = DB::table('mbm_store_inventory.gate_in AS gi')
-        // ->leftJoin('mbmcomm.import_master AS a', 'gi.import_master_id', 'a.id')
-        //     ->leftJoin('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
-        //     ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
-        //     ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
-        //     ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
-        //     ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
-        //     ->leftJoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
-        //     ->leftJoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
-        //     ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', 's.sup_id')
-        //     ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
-        //     ->leftJoin('uom as acu', 'a.acc_uom_id', 'acu.id')
-        //     ->where('gi.status', '>', 0)
-        //     ->orderBy('gi.id', 'DESC')
-        //     ->select(
-        //         'a.*',
-        //         'b.lc_number',
-        //         'c.cnt_name',
-        //         'd.port_name',
-        //         'e.shipping_mode_name',
-        //         'f.short_name AS shipping_company_name',
-        //         'cf.file_no',
-        //         'boe.control_bank_sub_date',
-        //         's.sup_name',
-        //         'uom.measurement_short_name as pkg_uom',
-        //         'acu.measurement_short_name as acc_uom',
-        //         'gi.challan_no',
-        //         'gi.gate_in_code',
-        //         'gi.id as gate_in_id',
-        //         'gi.status as gate_in_status',
-        //         'gi.mr_cat_id',
-        //         'gi.width',
-        //         'gi.d_gate_in_master_id',
-        //         'gi.direct_status',
-        //     )->get();
-
-        // $supplier = supplier_by_id();
-        // $direct_gate_in_master = DB::table('mbm_store_inventory.direct_gate_in_master')->whereIn('id', $query->where('d_gate_in_master_id', '<>', null)->pluck('d_gate_in_master_id'))->get()->keyBy('id');
-        // $direct_gate_in_child = DB::table('mbm_store_inventory.direct_gate_in_child')->whereIn('d_gate_in_master_id', $query->where('d_gate_in_master_id', '<>', null)->pluck('d_gate_in_master_id'))->get();
-        // $d_setup_shipping_mode = DB::table('mbmcomm.setup_shipping_mode')->where('id', $direct_gate_in_child->pluck('ship_mode_id')->unique()->first())->first() ?? null;
-        // collect($query)->map(function ($q) use ($direct_gate_in_master, $supplier, $d_setup_shipping_mode) {
-        //     $q->mr_cat_id = $q->direct_status == '1' ? $direct_gate_in_master[$q->d_gate_in_master_id]->item : $q->mr_cat_id;
-        //     $q->sup_name = $q->direct_status == '1' ? ($supplier[$direct_gate_in_master[$q->d_gate_in_master_id]->mr_supplier_id]->sup_name ?? null) : $q->sup_name;
-        //     $q->shipping_mode_name =  $q->direct_status == '1' ? ($d_setup_shipping_mode->shipping_mode_name ?? null) : $q->shipping_mode_name;
-        //     $q->ship_mode_id =  $q->direct_status == '1' ? ($d_setup_shipping_mode->id ?? null) : $q->id;
-        //     return $q;
-        // });
-        $query = DB::table('mbmcomm.import_master AS a')
-            ->leftJoin('mbm_store_inventory.gate_in AS gi', 'a.id', 'gi.import_master_id')
+        $query = DB::table('mbm_store_inventory.gate_in AS gi')
+        ->leftJoin('mbmcomm.import_master AS a', 'gi.import_master_id', 'a.id')
             ->leftJoin('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
             ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
             ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
@@ -92,28 +45,75 @@ class InitialInventoryController extends Controller
             ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
             ->leftJoin('uom as acu', 'a.acc_uom_id', 'acu.id')
             ->where('gi.status', '>', 0)
-            /*->orderBy('gi.id', 'DESC')*/
-            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name',
-                'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'acu.measurement_short_name as acc_uom', 'gi.challan_no', 'gi.gate_in_code',
-                'gi.id as gate_in_id', 'gi.status as gate_in_status', 'gi.mr_cat_id', 'gi.width')
-            ->when($request->filled('search'), function ($q) use ($request){
-                $q->where(function ($q) use ($request){
-                    $q->where('b.lc_number', 'like', "%{$request->get('search')}%")
-                        ->orWhere('a.inv_no', 'like', "%{$request->get('search')}%")
-                        ->orWhere('gi.gate_in_code', 'like', "%{$request->get('search')}%")
-                        ->orWhere('gi.challan_no', 'like', "%{$request->get('search')}%")
-                        ->orWhere('a.package', 'like', "%{$request->get('search')}%")
-                        ->orWhere('uom.measurement_short_name', 'like', "%{$request->get('search')}%")
-                        ->orWhere('a.pkg_value', 'like', "%{$request->get('search')}%")
-                        ->orWhere('e.shipping_mode_name', 'like', "%{$request->get('search')}%")
-                        ->orWhere('a.transp_doc_no1', 'like', "%{$request->get('search')}%")
-                        ->orWhere('a.transp_doc_date', 'like', "%{$request->get('search')}%")
-                        ->orWhere('s.sup_name', 'like', "%{$request->get('search')}%");
-                });
-            })
-            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
-                $q->orderBy($request->orderBy, $request->orderDir);
-            });
+            ->orderBy('gi.id', 'DESC')
+            ->select(
+                'a.*',
+                'b.lc_number',
+                'c.cnt_name',
+                'd.port_name',
+                'e.shipping_mode_name',
+                'f.short_name AS shipping_company_name',
+                'cf.file_no',
+                'boe.control_bank_sub_date',
+                's.sup_name',
+                'uom.measurement_short_name as pkg_uom',
+                'acu.measurement_short_name as acc_uom',
+                'gi.challan_no',
+                'gi.gate_in_code',
+                'gi.id as gate_in_id',
+                'gi.status as gate_in_status',
+                'gi.mr_cat_id',
+                'gi.width',
+                'gi.d_gate_in_master_id',
+                'gi.direct_status',
+            )->get();
+
+        $supplier = supplier_by_id();
+        $direct_gate_in_master = DB::table('mbm_store_inventory.direct_gate_in_master')->whereIn('id', $query->where('d_gate_in_master_id', '<>', null)->pluck('d_gate_in_master_id'))->get()->keyBy('id');
+        $direct_gate_in_child = DB::table('mbm_store_inventory.direct_gate_in_child')->whereIn('d_gate_in_master_id', $query->where('d_gate_in_master_id', '<>', null)->pluck('d_gate_in_master_id'))->get();
+        $d_setup_shipping_mode = DB::table('mbmcomm.setup_shipping_mode')->where('id', $direct_gate_in_child->pluck('ship_mode_id')->unique()->first())->first() ?? null;
+        collect($query)->map(function ($q) use ($direct_gate_in_master, $supplier, $d_setup_shipping_mode) {
+            $q->mr_cat_id = $q->direct_status == '1' ? $direct_gate_in_master[$q->d_gate_in_master_id]->item : $q->mr_cat_id;
+            $q->sup_name = $q->direct_status == '1' ? ($supplier[$direct_gate_in_master[$q->d_gate_in_master_id]->mr_supplier_id]->sup_name ?? null) : $q->sup_name;
+            $q->shipping_mode_name =  $q->direct_status == '1' ? ($d_setup_shipping_mode->shipping_mode_name ?? null) : $q->shipping_mode_name;
+            $q->ship_mode_id =  $q->direct_status == '1' ? ($d_setup_shipping_mode->id ?? null) : $q->id;
+            return $q;
+        });
+        // $query = DB::table('mbmcomm.import_master AS a')
+        //     ->leftJoin('mbm_store_inventory.gate_in AS gi', 'a.id', 'gi.import_master_id')
+        //     ->leftJoin('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+        //     ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
+        //     ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
+        //     ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
+        //     ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+        //     ->leftJoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+        //     ->leftJoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
+        //     ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', 's.sup_id')
+        //     ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
+        //     ->leftJoin('uom as acu', 'a.acc_uom_id', 'acu.id')
+        //     ->where('gi.status', '>', 0)
+        //     /*->orderBy('gi.id', 'DESC')*/
+        //     ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name',
+        //         'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'acu.measurement_short_name as acc_uom', 'gi.challan_no', 'gi.gate_in_code',
+        //         'gi.id as gate_in_id', 'gi.status as gate_in_status', 'gi.mr_cat_id', 'gi.width')
+        //     ->when($request->filled('search'), function ($q) use ($request){
+        //         $q->where(function ($q) use ($request){
+        //             $q->where('b.lc_number', 'like', "%{$request->get('search')}%")
+        //                 ->orWhere('a.inv_no', 'like', "%{$request->get('search')}%")
+        //                 ->orWhere('gi.gate_in_code', 'like', "%{$request->get('search')}%")
+        //                 ->orWhere('gi.challan_no', 'like', "%{$request->get('search')}%")
+        //                 ->orWhere('a.package', 'like', "%{$request->get('search')}%")
+        //                 ->orWhere('uom.measurement_short_name', 'like', "%{$request->get('search')}%")
+        //                 ->orWhere('a.pkg_value', 'like', "%{$request->get('search')}%")
+        //                 ->orWhere('e.shipping_mode_name', 'like', "%{$request->get('search')}%")
+        //                 ->orWhere('a.transp_doc_no1', 'like', "%{$request->get('search')}%")
+        //                 ->orWhere('a.transp_doc_date', 'like', "%{$request->get('search')}%")
+        //                 ->orWhere('s.sup_name', 'like', "%{$request->get('search')}%");
+        //         });
+        //     })
+        //     ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
+        //         $q->orderBy($request->orderBy, $request->orderDir);
+        //     });
 
         /*return $this->commService->sortPaginate($query, $request);
          $data=$query->get();
@@ -326,12 +326,11 @@ class InitialInventoryController extends Controller
 
             $total_roll_qty = 0;
             $total_receive_qty = 0;
-
             foreach ($request->pi_data as $item) {
                 $total_roll_qty += $item['receive_qty'];
                 $total_receive_qty += $item['receive_qty'];
             }
-            $cat_id = $request->mr_cat_id == 1 ? 1 : 2;
+            $cat_id = $request->mr_cat_id == '1' ? '1' : '2';
             $inspection = InspectionMaster::updateOrCreate(
                 ['gi_id' => $request->id],
                 [
@@ -344,26 +343,45 @@ class InitialInventoryController extends Controller
                 ]);
             $insId = $inspection->id;
             foreach ($request->pi_data as $details) {
+                if($request->direct_status=="1"){
+                    $st_child_data = GateInDetails::updateOrCreate(
+                        ['gate_in_id' => $request->id,'pi_id' => $details['cm_pi_master_id'],'mr_cat_item_id' => $details['mr_cat_item_id'], 'clr_id' => $details['clr_id']],
+                        [
+                            'import_master_id' => $request->import_master_id,
+                            'import_child_details_id' => $details['id'],
+                            'import_child_pi_qty' => $details['pi_qty'],
+                            'receive_qty' => $details['receive_qty'] ?? 0,
+                            'pi_uom_id' => $details['pi_uom_id'],
+                            'roll_qty' => $details['receive_qty'] ?? 0,
+                            'order_id' => $details['order_id'],
+                            'act_qty' => $details['act_qty'],
+                            'cutable_witdh' => array_key_exists('cutable_witdh', $details) ? $details['cutable_witdh'] : '',
+                            'cm_pi_details_id' => $details['cm_pi_details_id'],
+                            'garment_qty' => $details['garment_qty'],
+                            'consumption' => $details['consumption'],
+                        ]);
+                }else{ 
+                    $st_child_data = GateInDetails::updateOrCreate(
+                        ['gate_in_id' => $request->id, 'import_master_id' => $request->import_master_id,
+                            'import_child_details_id' => $details['id']],
+                        [
+                            'pi_id' => $details['cm_pi_master_id'],
+                            'gate_in_id' => $request->id,
+                            'import_master_id' => $request->import_master_id,
+                            'clr_id' => $details['clr_id'],
+                            'import_child_details_id' => $details['id'],
+                            'import_child_pi_qty' => $details['pi_qty'],
+                            'receive_qty' => $details['receive_qty'] ?? 0,
+                            'pi_uom_id' => $details['pi_uom_id'],
+                            'roll_qty' => $details['receive_qty'] ?? 0,
+                            'mr_cat_item_id' => $details['mr_cat_item_id'],
+                            'order_id' => $details['order_id'],
+                            'act_qty' => $details['act_qty'],
+                            'cutable_witdh' => array_key_exists('cutable_witdh', $details) ? $details['cutable_witdh'] : '', //new added by pranto
+                        ]);
+                }
 
-                $st_child_data = GateInDetails::updateOrCreate(
-                    ['gate_in_id' => $request->id, 'import_master_id' => $request->import_master_id,
-                        'import_child_details_id' => $details['id']],
-                    [
-                        'gate_in_id' => $request->id,
-                        'import_master_id' => $request->import_master_id,
-                        'clr_id' => $details['clr_id'],
-                        'import_child_details_id' => $details['id'],
-                        'import_child_pi_qty' => $details['pi_qty'],
-                        'receive_qty' => $details['receive_qty'] ?? 0,
-                        'pi_uom_id' => $details['pi_uom_id'],
-                        'roll_qty' => $details['receive_qty'] ?? 0,
-                        'mr_cat_item_id' => $details['mr_cat_item_id'],
-                        'order_id' => $details['order_id'],
-                        'act_qty' => $details['act_qty'],
-                        'cutable_witdh' => array_key_exists('cutable_witdh', $details) ? $details['cutable_witdh'] : '', //new added by pranto
-                    ]);
-
-                if ($request->mr_cat_id != 1) {
+                if ($request->mr_cat_id != '1') {
                     DB::table('mbm_store_inventory.st_accessories_inspection')->updateOrInsert(
                         ['gi_child_id' => $st_child_data->id],
                         [
@@ -378,7 +396,7 @@ class InitialInventoryController extends Controller
                     'total_receive_qty' => $total_receive_qty, 'status' => 2]);
 
             $total_receive_qty = DB::table('mbm_store_inventory.gate_in')->where('import_master_id', $request->import_master_id)->sum('total_receive_qty');
-            if ($request->mr_cat_id != 1 && ($total_receive_qty < $request->package)) {
+            if ($request->direct_status!="1" && $request->mr_cat_id != 1 && ($total_receive_qty < $request->package)) {
                 DB::table('mbmcomm.import_master')->where('id', $request->import_master_id)->update(['store_receive_status' => 2]);
             }
             DB::commit();
@@ -398,7 +416,7 @@ class InitialInventoryController extends Controller
         $data['type'] = 'error';
         try {
             $gate_in_data = DB::table('mbm_store_inventory.gate_in as gi')
-                ->leftJoin('mbmcomm.import_master as im', 'gi.import_master_id', 'im.id')
+            ->leftJoin('mbmcomm.import_master as im', 'gi.import_master_id', 'im.id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as s', 'im.ship_mode_id', 's.id')
                 ->leftJoin('mr_buyer as b', 'gi.mr_buyer_b_id', 'b.b_id')
                 ->leftJoin('mr_supplier as s', 'gi.mr_supplier_id', 's.sup_id')
@@ -406,19 +424,32 @@ class InitialInventoryController extends Controller
                 ->leftJoin('uom as fu', 'im.fab_uom_id', 'fu.id')
                 ->leftJoin('uom as au', 'im.acc_uom_id', 'au.id')
                 ->leftJoin('uom as pu', 'im.pkg_uom_id', 'pu.id')
-                ->select('gi.*', 'im.inv_no', 'im.transp_doc_no1', 's.shipping_mode_name', 'im.pkg_value', 'b.b_shortname', 's.sup_name', 'h.hr_unit_short_name',
-                    'im.fab_uom_id', 'im.acc_uom_id', 'im.pkg_uom_id',
-                    'fu.measurement_short_name as fabric_uom', 'au.measurement_short_name as acc_uom', 'pu.measurement_short_name as pkg_uom')
+                ->select(
+                    'gi.*',
+                    'im.inv_no',
+                    'im.transp_doc_no1',
+                    's.shipping_mode_name',
+                    'im.pkg_value',
+                    'b.b_shortname',
+                    's.sup_name',
+                    'h.hr_unit_short_name',
+                    'im.fab_uom_id',
+                    'im.acc_uom_id',
+                    'im.pkg_uom_id',
+                    'fu.measurement_short_name as fabric_uom',
+                    'au.measurement_short_name as acc_uom',
+                    'pu.measurement_short_name as pkg_uom'
+                )
                 ->where('gi.id', $gate_id)
                 ->first();
             $gate_in_details = DB::table('mbm_store_inventory.gate_in_details')->where('gate_in_id', $gate_id)->get();
             $pi_data = collect(DB::table('mbmcomm.import_child_item_details as icd')
-                    ->leftJoin('mr_cat_item as i', 'icd.mr_cat_item_id', 'i.id')
-                    ->leftJoin('mr_material_color as c', 'icd.clr_id', 'c.clr_id')
-                    ->leftJoin('cm_pi_master as cm_pi', 'icd.cm_pi_master_id', 'cm_pi.id')
-                    ->where('icd.import_id', $gate_in_data->import_master_id)
-                    ->select('icd.*', 'i.item_name', 'c.clr_name', 'cm_pi.pi_no')
-                    ->get())->map(function ($q) use ($gate_in_data, $gate_in_details) {
+            ->leftJoin('mr_cat_item as i', 'icd.mr_cat_item_id', 'i.id')
+                ->leftJoin('mr_material_color as c', 'icd.clr_id', 'c.clr_id')
+                ->leftJoin('cm_pi_master as cm_pi', 'icd.cm_pi_master_id', 'cm_pi.id')
+                ->where('icd.import_id', $gate_in_data->import_master_id)
+                ->select('icd.*', 'i.item_name', 'c.clr_name', 'cm_pi.pi_no')
+                ->get())->map(function ($q) use ($gate_in_data, $gate_in_details) {
                 $receive_data = collect($gate_in_details)->where('import_master_id', $gate_in_data->import_master_id)
                     ->where('import_child_details_id', $q->id);
                 if ($q->mr_cat_item_mcat_id == 1) {
@@ -435,12 +466,71 @@ class InitialInventoryController extends Controller
                 $q->pkg_uom = $gate_in_data->pkg_uom;
                 return $q;
             });
-            if($gate_in_data->direct_status=="1"){
+            if ($gate_in_data->direct_status == "1") {
+                $direct_gate_in_master = DB::table('mbm_store_inventory.direct_gate_in_master')->where('id', $gate_in_data->d_gate_in_master_id)->get()->keyBy('id');
                 $direct_gate_in_child = DB::table('mbm_store_inventory.direct_gate_in_child')->where('d_gate_in_master_id', $gate_in_data->d_gate_in_master_id)->get();
-                $this->getItemWisePiData($direct_gate_in_child->pluck('pi_id'));
-                $pi_data=[];
-            }
+                $d_setup_shipping_mode = DB::table('mbmcomm.setup_shipping_mode')->where('id', $direct_gate_in_child->pluck('ship_mode_id')->unique()->first())->first() ?? null;
 
+                $gate_in_data->mr_cat_id = $gate_in_data->direct_status == '1' ? $direct_gate_in_master[$gate_in_data->d_gate_in_master_id]->item : $gate_in_data->mr_cat_id;
+                $gate_in_data->shipping_mode_name =  $gate_in_data->direct_status == '1' ? ($d_setup_shipping_mode->shipping_mode_name ?? null) : $gate_in_data->shipping_mode_name;
+
+                $item_wise_pi_data = collect($this->getItemWisePiData($direct_gate_in_child->pluck('pi_id')));
+                $pi_item_color = $item_wise_pi_data->groupBy(['id', 'mr_cat_item_id', 'clr_id']);
+                $pi_data = [];
+
+                foreach ($pi_item_color as $pi_id => $pi) {
+                    foreach ($pi as $item_id => $item) {
+                        foreach ($item as $clr_id => $color) {
+                            $pi_info = (object)[
+                                'id' => null,
+                                'mr_cat_item_id' => $item_id ?? null,
+                                'mr_cat_item_mcat_id' => $gate_in_data->mr_cat_id ?? null,
+                                'import_id' => null,
+                                'import_child_id' => null,
+                                'cm_pi_master_id' => $pi_id ?? null,
+                                'cm_pi_details_id' => $color->pluck('cm_pi_details_id')->unique()->first() ?? null,
+                                'clr_id' => $clr_id ?? null,
+                                'order_id' => $color->pluck('order_id')->unique()->first() ?? null,
+                                'uom' => $color->pluck('uom')->unique()->first() ?? null,
+                                'pi_qty' => $color->sum('pi_qty') ?? null,
+                                'qty' => null,
+                                'depends_on' => $color->pluck('depends_on')->unique()->first() ?? null,
+                                'created_at' => null,
+                                'updated_at' => null,
+                                'import_child_pi_id' => null,
+                                'garment_qty' => $color->sum('garment_qty') ?? null,
+                                'consumption' => $color->avg('consumption') ?? null,
+                                'ud_status' => null,
+                                'item_name' => $color->first()->item_name ?? null,
+                                'clr_name' => $color->first()->clr_name ?? null,
+                                'pi_no' => $color->first()->pi_no ?? null,
+                                'receive_qty' => null,
+                                'act_qty' => null,
+                                'cutable_witdh' => null,
+                                'pi_uom_id' => $color->pluck('uom')->unique()->first() ?? null,
+                                'pkg_uom_id' => null,
+                                'pi_uom' => $color->pluck('measurement_short_name')->unique()->first() ?? null,
+                                'pkg_uom' => null,
+                            ];
+
+
+                            $receive_data = collect($gate_in_details)->where('pi_id', $pi_id)->where('mr_cat_item_id', $item_id)
+                                ->where('clr_id', $clr_id);
+                            if ($gate_in_data->mr_cat_id == "1") {
+                                $pi_info->act_qty = count($receive_data) > 0 ? $receive_data->first()->act_qty : '';
+                                $pi_info->receive_qty = count($receive_data) > 0 ? $receive_data->first()->roll_qty : '';
+                                $pi_info->cutable_witdh = count($receive_data) > 0 ? $receive_data->first()->cutable_witdh : '';
+                            } else {
+                                $pi_info->receive_qty = count($receive_data) > 0 ? $receive_data->first()->receive_qty : '';
+                                $pi_info->act_qty = '';
+                            }
+
+                            $pi_data[] = $pi_info;
+                        }
+                    }
+                }
+                $pi_data = collect($pi_data);
+            }
             $gate_in_data->pi_data = $pi_data;
 
             // $gate_in_data->pi_data = DB::table('mbmcomm.import_child_pi as icp')
@@ -513,8 +603,8 @@ class InitialInventoryController extends Controller
             //     ->join('mbmcomm.import_master as im', 'a.import_id', 'im.id')
             //     ->join('mbmcomm.import_child_pi as b', 'a.id', 'b.import_child_id')
             //     ->leftJoin('cm_pi_details as c', 'b.cm_pi_details_id', 'c.id')
-            //     ->leftjoin('cm_pi_master as d', 'c.pi_id', 'd.id')
-            //     ->leftjoin('mr_order_bom_costing_booking as bc', 'c.mr_order_bom_costing_booking_id', 'bc.id')
+            //     ->leftJoin('cm_pi_master as d', 'c.pi_id', 'd.id')
+            //     ->leftJoin('mr_order_bom_costing_booking as bc', 'c.mr_order_bom_costing_booking_id', 'bc.id')
             //     ->leftJoin('mr_material_color as e', 'c.clr_id', 'e.clr_id')
             //     ->leftJoin('uom as fu', 'im.fab_uom_id', 'fu.id')
             //     ->leftJoin('uom as au', 'im.acc_uom_id', 'au.id')
@@ -541,7 +631,6 @@ class InitialInventoryController extends Controller
 
             $data['item_data'] = $gate_in_data;
             $data['type'] = 'success';
-
         } catch (\Exception $e) {
 
             $data['message'] = $e->getMessage();
@@ -654,16 +743,82 @@ class InitialInventoryController extends Controller
 
                 ->leftJoin('mbm_store_inventory.gate_in as g', 'a.gate_in_id', 'g.id')
                 ->leftJoin('mbmcomm.import_child_item_details as pid', 'a.import_child_details_id', 'pid.id')
-                ->leftJoin('mr_cat_item as j', 'pid.mr_cat_item_id', 'j.id')
-                ->leftJoin('mr_material_color as c', 'pid.clr_id', 'c.clr_id')
+                ->leftJoin('mr_cat_item as j', 'a.mr_cat_item_id', 'j.id')
+                ->leftJoin('mr_material_color as c', 'a.clr_id', 'c.clr_id')
             // ->leftJoin('mr_article as k', 'pid.art_id', 'k.id')
                 ->leftJoin('uom as i', 'a.pi_uom_id', 'i.id')
-                ->select('a.*', 'acc.id as acc_inspection_id', 'acc.acc_code', 'j.item_name', 'g.challan_no', 'g.mr_buyer_b_id',
-                    'c.clr_name', 'i.measurement_short_name as uom', 'pid.pi_qty', 'pid.depends_on', 'acc.received_qty', 'pid.garment_qty', 'pid.consumption')
+                ->select('a.*', 'acc.id as acc_inspection_id', 'acc.acc_code', 'j.item_name', 'g.challan_no', 'g.mr_buyer_b_id', 'g.direct_status', 'g.d_gate_in_master_id', 'a.depends_on as g_depends_on', 'a.garment_qty as g_garment_qty','a.consumption as g_consumption', 'c.clr_name', 'i.measurement_short_name as uom', 'pid.pi_qty', 'pid.depends_on as p_depends_on', 'acc.received_qty', 'pid.garment_qty as p_garment_qty', 'pid.consumption as p_consumption')
                 ->where([['a.gate_in_id', $gate_id], ['acc.received_qty', '>', 0]])
                 ->get();
-            // dd($items);
-            $size_data = DB::table('mbmcomm.import_child_pi as zd')
+            collect($items)->map(function($q) {
+                $q->pi_qty = $q->direct_status =='1'?$q->import_child_pi_qty:$q->pi_qty;
+                $q->depends_on = $q->direct_status =='1'?$q->g_depends_on:$q->p_depends_on;
+                $q->garment_qty = $q->direct_status =='1'?$q->g_garment_qty:$q->p_garment_qty;
+                $q->consumption = $q->direct_status =='1'?$q->g_consumption:$q->p_consumption;
+                return $q;
+            });
+            if ($items->first()->direct_status == "1") {
+                $item_wise_pi_data = collect($this->getItemWisePiData($items->pluck('pi_id')->unique()->values()));
+
+
+                $size_data = [];
+
+                foreach ($item_wise_pi_data as $pi) {
+                    $pi_info = (object)[
+                        'id' => null,
+                        'import_child_id' => null,
+                        'cm_pi_master_id' => $pi->id ?? null,
+                        'cm_pi_details_id' => $pi->cm_pi_details_id ?? null,
+                        'mr_cat_item_id' => $pi->mr_cat_item_id ?? null,
+                        'mr_cat_item_mcat_id' => $pi->mr_cat_item_mcat_id ?? null,
+                        'clr_id' => $pi->clr_id ?? null,
+                        'tape_id' => $pi->tape_id ?? null,
+                        'size_length' => $pi->size_length?? null,
+                        'pc_nine' => $pi->pc_nine??null,
+                        'shade_id' => $pi->shade_id?? null,
+                        'brand_id' => $pi->brand_id??null,
+                        'brand' => $pi->brand??null,
+                        'tex_id' => $pi->tex_id??null,
+                        'uom' => $pi->uom??null,
+                        'mr_product_size_id' => $pi->mr_product_size_id??null,
+                        'mr_product_size_name' => $pi->mr_product_size_name??null,
+                        'order_id' => $pi->order_id??null,
+                        'pi_qty' => $pi->pi_qty ?? null,
+                        'pi_value' => $pi->pi_value ?? null,
+                        'pi_unit_price' => $pi->pi_unit_price ?? null,
+                        'stl_description' => $pi->stl_description ?? null,
+                        'stl_description' => $pi->stl_description ?? null,
+                        'qty' => null,
+                        'depends_on' => $pi->depends_on ?? null,
+                        'created_at' => null,
+                        'updated_at' => null,
+                        'import_child_item_details_id' => null,
+                        'garment_qty' => $pi->garment_qty ?? null,
+                        'consumption' => $pi->consumption ?? null,
+                        'teeth_color' => $pi->teeth_color ?? null,
+                        'puller_color' => $pi->puller_color ?? null,
+                        'teeth_color_reference' => $pi->teeth_color_reference ?? null,
+                        'puller_color_reference' => $pi->puller_color_reference ?? null,
+                        'puller_color_reference' => $pi->puller_color_reference ?? null,
+                        'imp_uom' => null,
+                        'cm_pi_size_details_id' => $pi->size_details_id??null,
+                        'cm_pi_zipper_details_id' => $pi->zipper_details_id??null,
+                        'imp_value' => null,
+                        'country_id' => $pi->country_id??null,
+                        'uom_name' => $pi->measurement_short_name??null,
+                        'clr_name' => $pi->clr_name??null,
+                        'tape_color' => $pi->tape_color??null,
+                        'shade_name' => $pi->shade_name??null,
+                        'tex_name' => $pi->tex_name??null,
+                        'length' => $pi->size_length??null,
+                        'size_name' => $pi->mr_product_size_name??null,
+
+                    ];
+                    $size_data[] = $pi_info;
+                }
+                $size_data = collect($size_data);
+            } else {
+                $size_data = DB::table('mbmcomm.import_child_pi as zd')
                 ->leftJoin('mr_material_color as c', 'zd.clr_id', 'c.clr_id')
                 /*->leftJoin('mbm_store_inventory.st_accessories_details as acc', 'zd.id', 'acc.import_child_pi_id')*/
                 ->leftJoin('mr_supplier_shades as s', 'zd.shade_id', 's.id')
@@ -681,10 +836,12 @@ class InitialInventoryController extends Controller
                     's.shade_name',
                     'tx.tex_name',
                     'tx.length',
-//                    'acc.receive_qty',
+                    //'acc.receive_qty',
                     'si.mr_product_pallete_name as size_name'
                 )
-                ->get();
+                    ->get();
+            }
+            
             // dd(collect($size_data)->where('import_child_item_details_id',83));
             foreach ($items as $item) {
 

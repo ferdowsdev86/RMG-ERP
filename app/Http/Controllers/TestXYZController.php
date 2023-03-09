@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->billUpdate();
+        // return $this->manualAbsentProcess();
         return "";
     }
 
@@ -4930,7 +4930,7 @@ class TestXYZController extends Controller
     public function manualAbsentProcess()
     {
         $unit = 8;
-        $date = ['2023-02-19'];
+        $date = ['2023-03-09'];
         $tableName = get_att_table($unit);
         $queue = (new ProcessEmployeeAbsent($tableName, $date, $unit))
             ->delay(Carbon::now()->addSeconds(2));

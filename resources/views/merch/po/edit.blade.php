@@ -331,10 +331,10 @@
 										@endif
 									</div>
                         			<div class="col-sm-2">
-                        				<!-- <div class="form-group has-float-label has-required mb-0">
-		                                	<input type="text" step="any" min="0" name="selling_fob" id="selling_price" class="form-control action-input" autocomplete="off" value="{{ $po->selling_fob }}" required>
-		                                    <label  for="selling_price">Selling Price </label>
-		                                </div> -->
+                        				<div class="form-group has-float-label mb-0">
+		                                	<input type="file" name="attached_file" id="attached-file" class="">
+		                                    <label for="attached-file">File Upload </label>
+		                                </div>
                         			</div>
                         			<div class="col-sm-4">
                         				
@@ -444,7 +444,8 @@
 	  // 	return false;
 	  // }
 
-	  var form = $("#poForm");
+	  // var form = $("#poForm");
+      var form = $("#poForm")[0];
 	  if (isValid){
 	     $.ajax({
 	        type: "POST",
@@ -452,7 +453,10 @@
 	        headers: {
 	            'X-CSRF-TOKEN': '{{ csrf_token() }}',
 	        },
-	        data: form.serialize(), // serializes the form's elements.
+	        // data: form.serialize(), // serializes the form's elements.
+            processData: false,
+            contentType: false,
+            data: new FormData(form),
 	        success: function(response)
 	        {
 	         	// console.log(response);

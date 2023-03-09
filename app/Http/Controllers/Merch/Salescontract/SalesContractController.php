@@ -5806,4 +5806,59 @@ class SalesContractController extends Controller
 
         return response()->json($data);
     }
+
+
+    // public function lockLastAmendment($last_amend_id)
+    // {
+    //     $data["type"] = "error";
+    //     DB::beginTransaction();
+    //     try {
+            
+    //             $amend = SalesContractAmend::where("id",$last_amend_id)
+    //             ->first();
+    //             $sales_id = $amend['cm_sales_contract_id'];
+
+    //             $sales = SalesContract::with("mr_buyer", "mr_unit")->find($sales_id);
+
+                
+    //             if ($sales['buyer_status'] == 1) {
+                    
+
+    //                 DB::commit();
+    //                 $data["subject"] =
+    //                     $sales->mr_buyer->b_name .
+    //                     " Approved Sales Contract " .
+    //                     $sales->lc_contract_no;
+    //                 $data["body"] =
+    //                     "This is to inform you that buyer <b>" .
+    //                     $sales->mr_buyer->b_name .
+    //                     '</b> approved sales contract <b>"' .
+    //                     $sales->lc_contract_no .
+    //                     '"</b> file is attached.';
+    //                 $users = User::permission(
+    //                     "Sales Contract Amendment Notification"
+    //                 )->get();
+    //                 dd($users);
+    //                 if (!$users->isEmpty()) {
+    //                     foreach ($users as $user) {
+    //                         $user->notify(
+    //                             (new NotifyEmailWithAttachment($data))->delay(
+    //                                 now()->addSeconds(2)
+    //                             )
+    //                         );
+    //                     }
+    //                 }
+    //                 $data["type"] = "success";
+    //                 $data["message"] = "Sales contract approved successfully";
+    //             } else {
+    //                 dd('not ok');
+    //                 $data["message"] = "Failed to approve";
+    //             }
+            
+    //     } catch (\Throwable $th) {
+    //         DB::rollBack();
+    //         $data["message"] = $th->getMessage();
+    //     }
+    //     return response()->json($data);
+    // }
 }

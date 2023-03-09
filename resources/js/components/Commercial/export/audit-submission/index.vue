@@ -375,23 +375,25 @@
                 this.fields.per_pcs_expenses = 0;
 
                 this.fields.invoices.filter((invoice) => {
-                    this.total_invoice_value = this.total_invoice_value + parseFloat(invoice.total_invoice_value);
-                    this.total_qty_pcs = this.total_qty_pcs + parseInt(invoice.total_invoice_qty);
-                    this.total_freight_taka = this.total_freight_taka + parseFloat(invoice.feeder_amount);
-                    this.total_freight_usd = this.total_freight_usd + parseFloat(invoice.feeder_dollar_amount);
-                    this.total_freight_rcv_usd = this.total_freight_rcv_usd + parseFloat(invoice.total_freight_rcv);
+                    this.total_invoice_value = !isNaN(invoice.total_invoice_value)&&(invoice.total_invoice_value!=null)?this.total_invoice_value + parseFloat(invoice.total_invoice_value):this.total_invoice_value;
+                    this.total_qty_pcs = !isNaN(invoice.total_invoice_qty)&&(invoice.total_invoice_qty!=null)?this.total_qty_pcs + parseInt(invoice.total_invoice_qty):this.total_qty_pcs;
+                    this.total_freight_taka = !isNaN(invoice.feeder_amount)&&(invoice.feeder_amount!=null)?this.total_freight_taka + parseFloat(invoice.feeder_amount):this.total_freight_taka;
+                    this.total_freight_usd = !isNaN(invoice.feeder_dollar_amount)&&(invoice.feeder_dollar_amount!=null)?this.total_freight_usd + parseFloat(invoice.feeder_dollar_amount):this.total_freight_usd;
+                    this.total_freight_rcv_usd = !isNaN(invoice.total_freight_rcv)&&(invoice.total_freight_rcv!=null)?this.total_freight_rcv_usd + parseFloat(invoice.total_freight_rcv):this.total_freight_rcv_usd;
                 });
 
-                this.total_invoice_value = Math.round(this.total_invoice_value);
-                this.total_qty_pcs = Math.round(this.total_qty_pcs);
-                this.total_freight_taka = Math.round(this.total_freight_taka);
-                this.total_freight_usd = Math.round(this.total_freight_usd);
-                this.total_freight_rcv_usd = Math.round(this.total_freight_rcv_usd);
+                // this.total_invoice_value = Math.round(this.total_invoice_value);
+                // this.total_qty_pcs = Math.round(this.total_qty_pcs);
+                this.total_freight_taka = !isNaN(this.total_freight_taka) ? Math.round(this.total_freight_taka) : 0;
+                this.total_freight_usd = !isNaN(this.total_freight_usd) ? Math.round(this.total_freight_usd) : 0;
+                this.total_freight_rcv_usd = !isNaN(this.total_freight_rcv_usd) ? Math.round(this.total_freight_rcv_usd) : 0;
+                this.total_qty_pcs = !isNaN(this.total_qty_pcs) ? this.total_qty_pcs : 0;
 
-                this.fields.total_expenses = this.total_freight_usd;
-                this.fields.total_freight_receive = this.total_freight_rcv_usd;
+                this.fields.total_expenses = !isNaN(this.total_freight_usd) ? Math.round(this.total_freight_usd) : 0;
+                this.fields.total_freight_receive = !isNaN(this.total_freight_rcv_usd) ? Math.round(this.total_freight_rcv_usd) : 0;
                 this.fields.over_freight_receive = this.total_freight_rcv_usd - this.total_freight_usd;
-                this.fields.per_pcs_expenses = (this.total_freight_usd / this.total_qty_pcs).toFixed(2);
+                this.fields.per_pcs_expenses = !isNaN(this.total_freight_rcv_usd) && this.total_qty_pcs != 0 ? (this.total_freight_usd / this.total_qty_pcs).toFixed(2) : 0;
+                this.fields.per_pcs_expenses = !isNaN(this.fields.per_pcs_expenses) ? this.fields.per_pcs_expenses : 0;
             },
             removeInvoice(i) {
                 this.fields.invoices.splice(i, 1);

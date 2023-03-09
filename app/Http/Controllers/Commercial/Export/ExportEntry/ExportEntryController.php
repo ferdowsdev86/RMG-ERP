@@ -2147,7 +2147,7 @@ class ExportEntryController extends Controller
                         ->leftJoin('mr_article as a', 'pd.mr_article_id', '=', 'a.id')
                         ->select('g.gmt_name as item', 's.stl_garment_description as garment_description', 's.gender',
                             'a.composition as fabric_description', 'c.clr_code')
-                        ->where([['po_id', $p->po_id], ['mr_material_category_mcat_id', 1]])
+                        ->where([['pd.po_id', $p->po_id], ['pd.mr_material_category_mcat_id', 1]])
                         ->first();
                     $export_po_details = DB::table('mbmcomm.export_child_po_info')->where('mr_purchase_order_id', $p->po_id)->where('export_master_id', 0)->orderByDesc('id')->first();
                     $po = new stdClass;

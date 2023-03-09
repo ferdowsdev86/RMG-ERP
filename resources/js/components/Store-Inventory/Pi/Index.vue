@@ -164,7 +164,7 @@
                                                             "></i>
                                                         <span class="text-black">Return To Merchandiser</span>
                                                     </a>
-                                                    <a @click="
+                                                    <!-- <a @click="
                                                         sentToCommercial(item.id, tableData.indexOf(item))
                                                     " :disabled="item.status == 4 ? true : false"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
@@ -174,7 +174,7 @@
                                                                     : ''
                                                             "></i>
                                                         <span class="text-black">Send To Commercial</span>
-                                                    </a>
+                                                    </a> -->
                                                 </div>
                                             </div>
                                         </template>

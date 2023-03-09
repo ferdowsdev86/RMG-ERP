@@ -76,7 +76,7 @@ $segment5 = request()->segment(5);
 				@endif
                @if (auth()->user()->canany(['Doc Receive From Bank']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'doc_receive_from_bank') active @endif">
-                    <a href="{{ url('commercial/import/doc_receive_from_bank') }}"><i class="las la-industry"></i>Doc Receive From Bank</a>
+                    <a href="{{ url('commercial/import/doc_receive_from_bank') }}"><i class="las la-industry"></i>Shipping Guarantee Data</a>
                 </li>
                 @endif
                @if (auth()->user()->canany(['C&F Import Bill']))

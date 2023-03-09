@@ -207,7 +207,7 @@
                                                           </tr>
                                                       </thead>
                                                       <tbody>
-                                                          <tr  v-for="(btb_child,i) in fields.btb_child" :key="i">
+                                                          <tr  v-for="(btb_child,i) in fields.btb_child" :key="i" :style="btb_child.amend_reason === 'Cancel' ? 'background: #ffafaf;' : ''">
                                                               <td>
                                                                   <button type="button" :disabled="fields.mr_supplier_id ? false : true"
                                                                           class="btn btn-xs btn-warning mr-2"
@@ -734,7 +734,7 @@
                 lc_currencies:['USD','BDT'],
                 lc_interest:[{'key':1,'value':'With Interest'},{'key':2,'value':'Without Interest'}],
                 lcStatus:[{'key':'Local','value':'Local'},{'key':'Foreign','value':'Foreign'}],
-                amend_reason:['New','Increase','Decrease','Others'],
+                amend_reason:['New','Increase','Decrease','Others','Cancel'],
                 credit_report:['Yes','No'],
                 periods:['0','30','90','120','180','360'],
                 errors:{},
@@ -990,16 +990,17 @@
             calculateTotalValue()
             {
                 let sum_value = 0;
+                let sub_value = 0;
                 Object.values(this.fields.btb_child).forEach((item) => {
-                    if(item.amend_reason === 'Decrease')
-                    {
-                        sum_value -= item.amount ? parseFloat(item.amount) : 0;
-                    }else{
                         sum_value += item.amount ? parseFloat(item.amount) : 0;
-                    }
-
                 });
-                this.fields.total_amend_amount = parseFloat(sum_value).toFixed(2);
+                Object.values(this.fields.btb_child).forEach((item) => {
+                    if(item.amend_reason === 'Decrease' || item.amend_reason === 'Cancel')
+                    {
+                        sub_value += item.amount ? parseFloat(item.amount) : 0;
+                    }
+                });
+                this.fields.total_amend_amount = (parseFloat(sum_value) - parseFloat(sub_value)).toFixed(2);
             },
 
             updateData(){

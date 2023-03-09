@@ -23279,21 +23279,12 @@ __webpack_require__.r(__webpack_exports__);
       num = parseFloat(num);
       return num.toLocaleString('en-IN');
     },
-    dateFormat: function dateFormat() {
-      var date = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : null;
-      var formatedDate = "";
-
-      if (date) {
-        var datePart = date.match(/\d+/g),
-            year = datePart[0],
-            month = new Intl.DateTimeFormat("en", {
-          month: "short"
-        }).format(datePart[1]),
-            day = datePart[2];
-        formatedDate = day + "-" + month + "-" + year;
-      }
-
-      return formatedDate;
+    dateFormat: function dateFormat(date) {
+      var datePart = date.match(/\d+/g),
+          year = datePart[2],
+          month = datePart[1],
+          day = datePart[0];
+      return moment(year + '-' + month + '-' + day).format('DD-MMM-YYYY');
     }
   }
 });
@@ -23343,6 +23334,9 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ViewModal",
   props: ['item'],
@@ -23373,21 +23367,12 @@ __webpack_require__.r(__webpack_exports__);
       num = parseFloat(num);
       return num.toLocaleString('en-IN');
     },
-    dateFormat: function dateFormat() {
-      var date = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : null;
-      var formatedDate = "";
-
-      if (date) {
-        var datePart = date.match(/\d+/g),
-            year = datePart[0],
-            month = new Intl.DateTimeFormat("en", {
-          month: "short"
-        }).format(datePart[1]),
-            day = datePart[2];
-        formatedDate = day + "-" + month + "-" + year;
-      }
-
-      return formatedDate;
+    dateFormat: function dateFormat(date) {
+      var datePart = date.match(/\d+/g),
+          year = datePart[2],
+          month = datePart[1],
+          day = datePart[0];
+      return moment__WEBPACK_IMPORTED_MODULE_0___default()(year + '-' + month + '-' + day).format('DD-MMM-YYYY');
     }
   }
 });
@@ -133833,7 +133818,20 @@ var render = function render() {
           width: "25%"
         }
       }, [_c("b", [_vm._v(_vm._s(po.ctn_qty))])])]);
-    }), _vm._v(" "), _c("tr", [_c("td", {
+    }), _vm._v(" "), _c("tr", {
+      key: i + "_2"
+    }, [_c("td", {
+      staticStyle: {
+        padding: "5px",
+        "border-left": "1px solid black !important",
+        "border-right": "1px solid black !important"
+      },
+      attrs: {
+        colspan: "4"
+      }
+    }, [_c("b", {
+      staticClass: "regular-font"
+    }, [_vm._v("HTS CODE # " + _vm._s(group.hs_code) + " CATEGORY # " + _vm._s(group.cat_no))])])]), _vm._v(" "), _c("tr", [_c("td", {
       staticStyle: {
         "border-bottom": "1px solid black !important",
         "border-left": "1px solid black !important",

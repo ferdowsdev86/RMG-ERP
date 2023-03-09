@@ -1326,6 +1326,7 @@
 </template>
 
 <script>
+import moment from 'moment';
 export default {
     name:"ViewModal",
     props:['item'],
@@ -1360,16 +1361,12 @@ export default {
             num = parseFloat(num);
             return num.toLocaleString('en-IN');
         },
-        dateFormat(date = null) {
-            let formatedDate = "";
-            if (date) {
-                var datePart = date.match(/\d+/g),
-                    year = datePart[0],
-                    month = new Intl.DateTimeFormat("en", { month: "short" }).format(datePart[1] ),
-                    day = datePart[2];
-                formatedDate = day + "-" + month + "-" + year;
-            }
-            return formatedDate;
+        dateFormat(date) {
+            var datePart = date.match(/\d+/g),
+                    year = datePart[2],
+                    month = datePart[1],
+                    day = datePart[0];
+            return moment(year+'-'+month+'-'+day).format('DD-MMM-YYYY');
         }
 
     },

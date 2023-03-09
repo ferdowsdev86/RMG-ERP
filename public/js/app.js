@@ -19246,8 +19246,8 @@ __webpack_require__.r(__webpack_exports__);
         _this.total_freight_taka = !isNaN(invoice.feeder_amount) && invoice.feeder_amount != null ? _this.total_freight_taka + parseFloat(invoice.feeder_amount) : _this.total_freight_taka;
         _this.total_freight_usd = !isNaN(invoice.feeder_dollar_amount) && invoice.feeder_dollar_amount != null ? _this.total_freight_usd + parseFloat(invoice.feeder_dollar_amount) : _this.total_freight_usd;
         _this.total_freight_rcv_usd = !isNaN(invoice.total_freight_rcv) && invoice.total_freight_rcv != null ? _this.total_freight_rcv_usd + parseFloat(invoice.total_freight_rcv) : _this.total_freight_rcv_usd;
-      }); // this.total_invoice_value = Math.round(this.total_invoice_value);
-      // this.total_qty_pcs = Math.round(this.total_qty_pcs);
+      });
+      this.total_invoice_value = Math.round(this.total_invoice_value); // this.total_qty_pcs = Math.round(this.total_qty_pcs);
 
       this.total_freight_taka = !isNaN(this.total_freight_taka) ? Math.round(this.total_freight_taka) : 0;
       this.total_freight_usd = !isNaN(this.total_freight_usd) ? Math.round(this.total_freight_usd) : 0;
@@ -19464,8 +19464,8 @@ __webpack_require__.r(__webpack_exports__);
         _this3.total_freight_taka = !isNaN(invoice.feeder_amount) && invoice.feeder_amount != null ? _this3.total_freight_taka + parseFloat(invoice.feeder_amount) : _this3.total_freight_taka;
         _this3.total_freight_usd = !isNaN(invoice.feeder_dollar_amount) && invoice.feeder_dollar_amount != null ? _this3.total_freight_usd + parseFloat(invoice.feeder_dollar_amount) : _this3.total_freight_usd;
         _this3.total_freight_rcv_usd = !isNaN(invoice.total_freight_rcv) && invoice.total_freight_rcv != null ? _this3.total_freight_rcv_usd + parseFloat(invoice.total_freight_rcv) : _this3.total_freight_rcv_usd;
-      }); // this.total_invoice_value = Math.round(this.total_invoice_value);
-      // this.total_qty_pcs = Math.round(this.total_qty_pcs);
+      });
+      this.total_invoice_value = Math.round(this.total_invoice_value); // this.total_qty_pcs = Math.round(this.total_qty_pcs);
 
       this.total_freight_taka = !isNaN(this.total_freight_taka) ? Math.round(this.total_freight_taka) : 0;
       this.total_freight_usd = !isNaN(this.total_freight_usd) ? Math.round(this.total_freight_usd) : 0;

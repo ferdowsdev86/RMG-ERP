@@ -171,7 +171,7 @@
                     this.total_freight_rcv_usd = !isNaN(invoice.total_freight_rcv)&&(invoice.total_freight_rcv!=null)?this.total_freight_rcv_usd + parseFloat(invoice.total_freight_rcv):this.total_freight_rcv_usd;
                 });
 
-                // this.total_invoice_value = Math.round(this.total_invoice_value);
+                this.total_invoice_value = Math.round(this.total_invoice_value);
                 // this.total_qty_pcs = Math.round(this.total_qty_pcs);
                 this.total_freight_taka = !isNaN(this.total_freight_taka) ? Math.round(this.total_freight_taka) : 0;
                 this.total_freight_usd = !isNaN(this.total_freight_usd) ? Math.round(this.total_freight_usd) : 0;

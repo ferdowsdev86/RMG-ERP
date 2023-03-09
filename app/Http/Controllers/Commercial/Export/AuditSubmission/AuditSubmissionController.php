@@ -291,7 +291,6 @@ class AuditSubmissionController extends Controller
 
     public function invoice_list(string $search_text)
     {
-        // dd($search_text);
         $invoices = DB::table('mbmcomm.export_master as a')
             ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
             ->leftJoin('currencies as cr', 'b.currency_id', '=', 'cr.id')
@@ -366,6 +365,7 @@ class AuditSubmissionController extends Controller
                 'a.bl_no', DB::raw('DATE_FORMAT(a.bl_date,"%d-%m-%Y") as bl_date'), 'a.elc_no', DB::raw('DATE_FORMAT(a.elc_date,"%d-%m-%Y") as elc_date'), DB::raw('a.total_invoice_qty*a.freight_rcv_usd as total_freight_rcv')
             )
             ->where('a.invoice_no', "LIKE", "%{$search_text}%")
+            ->whereIn('a.country_id', [38, 142])
             ->whereNull('a.audit_submit_id')
             ->orderBy('a.invoice_no', 'asc')
             ->get();

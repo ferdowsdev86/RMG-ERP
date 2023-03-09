@@ -51,8 +51,8 @@
                                                     @click="viewBankTermsConditions(item)"><i class="text-primary fa fa-eye bigger-120"></i> <span class="text-black">Bank Terms &amp; Conditions</span>
                                                 </a>
                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="Shipping Guarantee Latter" @click="amendmentLetterModal = true; amendmentLetterData = item">
-                                                    <i class="text-warning fa fa-file bigger-120"></i> 
-                                                    <span class="text-black">Amendment Letter</span> 
+                                                    <i class="text-warning fa fa-file bigger-120"></i>
+                                                    <span class="text-black">Amendment Letter</span>
                                                 </a>
 
                                                 <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -888,7 +888,7 @@ export default {
             lc_interest:[{'key':1,'value':'With Interest'},{'key':2,'value':'Without Interest'}],
             lcStatus:[{'key':'Local','value':'Local'},{'key':'Foreign','value':'Foreign'}],
             selectdFileData:[],
-            amend_reason:['New','Increase','Decrease','Others'],
+            amend_reason:['New','Increase','Decrease','Others','Cancel'],
             credit_report:['Yes','No'],
             periods:['0','30','90','120','180','360'],
             items:[],

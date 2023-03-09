@@ -18626,15 +18626,18 @@ __webpack_require__.r(__webpack_exports__);
         _this.total_freight_usd = _this.total_freight_usd + parseFloat(invoice.feeder_dollar_amount);
         _this.total_freight_rcv_usd = _this.total_freight_rcv_usd + parseFloat(invoice.total_freight_rcv);
       });
-      this.total_invoice_value = Math.round(this.total_invoice_value);
-      this.total_qty_pcs = Math.round(this.total_qty_pcs);
-      this.total_freight_taka = Math.round(this.total_freight_taka);
-      this.total_freight_usd = Math.round(this.total_freight_usd);
-      this.total_freight_rcv_usd = Math.round(this.total_freight_rcv_usd);
-      this.fields.total_expenses = this.total_freight_usd;
-      this.fields.total_freight_receive = this.total_freight_rcv_usd;
+
+      // this.total_invoice_value = Math.round(this.total_invoice_value);
+      // this.total_qty_pcs = Math.round(this.total_qty_pcs);
+      this.total_freight_taka = !isNaN(this.total_freight_taka) ? Math.round(this.total_freight_taka) : 0;
+      this.total_freight_usd = !isNaN(this.total_freight_usd) ? Math.round(this.total_freight_usd) : 0;
+      this.total_freight_rcv_usd = !isNaN(this.total_freight_rcv_usd) ? Math.round(this.total_freight_rcv_usd) : 0;
+      this.total_qty_pcs = !isNaN(this.total_qty_pcs) ? this.total_qty_pcs : 0;
+      this.fields.total_expenses = !isNaN(this.total_freight_usd) ? Math.round(this.total_freight_usd) : 0;
+      this.fields.total_freight_receive = !isNaN(this.total_freight_rcv_usd) ? Math.round(this.total_freight_rcv_usd) : 0;
       this.fields.over_freight_receive = this.total_freight_rcv_usd - this.total_freight_usd;
-      this.fields.per_pcs_expenses = (this.total_freight_usd / this.total_qty_pcs).toFixed(2);
+      this.fields.per_pcs_expenses = !isNaN(this.total_freight_rcv_usd) && this.total_qty_pcs != 0 ? (this.total_freight_usd / this.total_qty_pcs).toFixed(2) : 0;
+      this.fields.per_pcs_expenses = !isNaN(this.fields.per_pcs_expenses) ? this.fields.per_pcs_expenses : 0;
     },
     currentDate: function currentDate() {
       var date = new Date();
@@ -18836,15 +18839,18 @@ __webpack_require__.r(__webpack_exports__);
         _this3.total_freight_usd = _this3.total_freight_usd + parseFloat(invoice.feeder_dollar_amount);
         _this3.total_freight_rcv_usd = _this3.total_freight_rcv_usd + parseFloat(invoice.total_freight_rcv);
       });
-      this.total_invoice_value = Math.round(this.total_invoice_value);
-      this.total_qty_pcs = Math.round(this.total_qty_pcs);
-      this.total_freight_taka = Math.round(this.total_freight_taka);
-      this.total_freight_usd = Math.round(this.total_freight_usd);
-      this.total_freight_rcv_usd = Math.round(this.total_freight_rcv_usd);
-      this.fields.total_expenses = this.total_freight_usd;
-      this.fields.total_freight_receive = this.total_freight_rcv_usd;
+
+      // this.total_invoice_value = Math.round(this.total_invoice_value);
+      // this.total_qty_pcs = Math.round(this.total_qty_pcs);
+      this.total_freight_taka = !isNaN(this.total_freight_taka) ? Math.round(this.total_freight_taka) : 0;
+      this.total_freight_usd = !isNaN(this.total_freight_usd) ? Math.round(this.total_freight_usd) : 0;
+      this.total_freight_rcv_usd = !isNaN(this.total_freight_rcv_usd) ? Math.round(this.total_freight_rcv_usd) : 0;
+      this.total_qty_pcs = !isNaN(this.total_qty_pcs) ? this.total_qty_pcs : 0;
+      this.fields.total_expenses = !isNaN(this.total_freight_usd) ? Math.round(this.total_freight_usd) : 0;
+      this.fields.total_freight_receive = !isNaN(this.total_freight_rcv_usd) ? Math.round(this.total_freight_rcv_usd) : 0;
       this.fields.over_freight_receive = this.total_freight_rcv_usd - this.total_freight_usd;
-      this.fields.per_pcs_expenses = (this.total_freight_usd / this.total_qty_pcs).toFixed(2);
+      this.fields.per_pcs_expenses = !isNaN(this.total_freight_rcv_usd) && this.total_qty_pcs != 0 ? (this.total_freight_usd / this.total_qty_pcs).toFixed(2) : 0;
+      this.fields.per_pcs_expenses = !isNaN(this.fields.per_pcs_expenses) ? this.fields.per_pcs_expenses : 0;
     },
     removeInvoice: function removeInvoice(i) {
       this.fields.invoices.splice(i, 1);
@@ -26622,7 +26628,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         'key': 'Foreign',
         'value': 'Foreign'
       }],
-      amend_reason: ['New', 'Increase', 'Decrease', 'Others'],
+      amend_reason: ['New', 'Increase', 'Decrease', 'Others', 'Cancel'],
       credit_report: ['Yes', 'No'],
       periods: ['0', '30', '90', '120', '180', '360'],
       errors: {},
@@ -26870,14 +26876,16 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     calculateTotalValue: function calculateTotalValue() {
       var sum_value = 0;
+      var sub_value = 0;
       Object.values(this.fields.btb_child).forEach(function (item) {
-        if (item.amend_reason === 'Decrease') {
-          sum_value -= item.amount ? parseFloat(item.amount) : 0;
-        } else {
-          sum_value += item.amount ? parseFloat(item.amount) : 0;
+        sum_value += item.amount ? parseFloat(item.amount) : 0;
+      });
+      Object.values(this.fields.btb_child).forEach(function (item) {
+        if (item.amend_reason === 'Decrease' || item.amend_reason === 'Cancel') {
+          sub_value += item.amount ? parseFloat(item.amount) : 0;
         }
       });
-      this.fields.total_amend_amount = parseFloat(sum_value).toFixed(2);
+      this.fields.total_amend_amount = (parseFloat(sum_value) - parseFloat(sub_value)).toFixed(2);
     },
     updateData: function updateData() {
       var _this7 = this;
@@ -27069,7 +27077,7 @@ __webpack_require__.r(__webpack_exports__);
         'value': 'Foreign'
       }],
       selectdFileData: [],
-      amend_reason: ['New', 'Increase', 'Decrease', 'Others'],
+      amend_reason: ['New', 'Increase', 'Decrease', 'Others', 'Cancel'],
       credit_report: ['Yes', 'No'],
       periods: ['0', '30', '90', '120', '180', '360'],
       items: [],
@@ -151904,7 +151912,8 @@ var render = function render() {
     }
   }, [_vm._m(0), _vm._v(" "), _c("tbody", [_vm._l(_vm.fields.btb_child, function (btb_child, i) {
     return _c("tr", {
-      key: i
+      key: i,
+      style: btb_child.amend_reason === "Cancel" ? "background: #ffafaf;" : ""
     }, [_c("td", [_c("button", {
       staticClass: "btn btn-xs btn-warning mr-2",
       attrs: {

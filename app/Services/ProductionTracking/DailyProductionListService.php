@@ -241,9 +241,8 @@ class DailyProductionListService extends BaseService
                 ->get();
             foreach ($valueData as $key => $val) {
                     $valD = collect($getProduction)->where('pt_daily_line_target_id', $val['pt_daily_line_target_id'])->where('po_id', $val['po_id'])->where('status', $request['input']['status'])->first()??'';
-                    
+                    unset($val['id']);
                     if($valD == ''){
-                        unset($val['id']);
                         $val['created_by'] = auth()->user()->id;
                         $create[] = $val;
                     }else{

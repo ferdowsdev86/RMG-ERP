@@ -104,13 +104,18 @@
                                                 <template v-for="(prd_data, lk) in tar_data">
                                                     <tr class="type-active">
                                                         <td :rowspan="prd_data.row_count" class="pt-2 pb-2">
-                                                            <button v-if="fields.status === 'In' || fields.opr_id === '1'" class="btn btn-xs btn-outline-success add-new-line" @click="addNewPo(prd_data, fk, lk)"><i class="ace-icon fa fa-plus f-16"></i> </button> 
+                                                             
                                                             {{ prd_data.line_name }} 
                                                         </td> 
                                                         
                                                     </tr>
-                                                    <tr v-for="pro in prd_data.value" class="type-active">
-                                                        <td>{{ pro.stl_no }}</td> 
+                                                    <tr v-for="(pro, key) in prd_data.value" class="type-active">
+                                                        <td>
+                                                            <a v-if="key === prd_data.value.length-1">
+                                                                <button v-if="fields.status === 'In' || fields.opr_id === '1'" class="btn btn-xs btn-outline-success add-new-line" @click="addNewPo(prd_data, fk, lk)"><i class="ace-icon fa fa-plus f-16"></i> </button>
+                                                            </a>
+                                                            {{ pro.stl_no }}
+                                                        </td> 
                                                         <td>{{ pro.order_code }}</td> 
                                                         <td>{{ pro.po_no }}</td> 
                                                         <td>{{ pro.clr_name }}</td> 
@@ -122,6 +127,11 @@
                                                             <input type="number" v-model="pro.out_qty" class="form-control" step="any"  :disabled="show_out" @input="calculateTotal(prd_data, pro)">
                                                         </td>
                                                         <td>{{ pro.remaining_qty }}</td>
+                                                    </tr>
+                                                    <tr v-if="prd_data.value.length === 0">
+                                                        <td colspan="8">
+                                                            <button v-if="fields.status === 'In' || fields.opr_id === '1'" class="btn btn-xs btn-outline-success add-new-line" @click="addNewPo(prd_data, fk, lk)"><i class="ace-icon fa fa-plus f-16"></i> </button>
+                                                        </td>
                                                     </tr>
                                                     <tr v-if="prd_data.value.length > 1" class="type-active">
                                                        <td><h5>Total</h5></td> 

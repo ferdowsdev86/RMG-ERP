@@ -60,7 +60,9 @@
             "app/Helpers/merchHelper.php",
             "app/Helpers/storeHelper.php",
             "app/Helpers/commercialHelper.php",
-            "app/Helpers/complianceHelper.php"
+            "app/Helpers/complianceHelper.php",
+            "app/Helpers/PmsHelper.php",
+            "app/Helpers/AccountsHelper.php"
         ],
         "classmap": [
             "database/seeds",

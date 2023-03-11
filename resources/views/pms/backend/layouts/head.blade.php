@@ -59,5 +59,38 @@
         .mask-money{
             text-align:right;
         }
+        .dropdown-menu {
+            position: absolute !important;
+            left: 0 !important;
+            z-index: 1000;
+            display: none;
+            float: left;
+            min-width: 10rem;
+            padding: 0.5rem 0 !important;
+            margin: 0.125 rem 0 0 !important;
+            font-size: 1rem !important;
+            color: #212529;
+            text-align: left !important;
+            list-style: none !important;
+            background-color: #e9ecef;
+            background-clip: padding-box;
+            border: 1px solid rgba(0, 0, 0, .15) !important;
+            border-radius: 0.25rem !important;
+            box-shadow: 0 6px 12px rgb(0 0 0 / 18%);
+        }
+        li {
+            color: #000;
+        }
+        p, span, li, th, td, input {
+            font-size: 12px;
+        }
+        .dropdown-menu>li>a {
+            display: block;
+            padding: 3px 20px;
+            clear: both;
+            font-weight: normal;
+            line-height: 20px;
+            white-space: nowrap;
+        }
     </style>
 </head>

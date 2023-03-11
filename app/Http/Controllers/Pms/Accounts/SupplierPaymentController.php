@@ -460,6 +460,7 @@ class SupplierPaymentController extends Controller
                         $due_amount = $bill_amount-$paid_amount;
                         $pay_amount = $request->pay_amount[$payment->id]-(isset($request->clearing_amounts[$payment->id]) ? $request->clearing_amounts[$payment->id] : 0);
 
+//                        Supplier Payment
                         // return [
                         //     'clear' => isset($request->clearing_amounts[$payment->id]) ? $request->clearing_amounts[$payment->id] : 0,
                         //     'paid_amount' => $paid_amount,

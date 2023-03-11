@@ -102,6 +102,12 @@
                                                             class="text-info fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">All Reports</span>
                                                     </a>
+                                                    <a v-if="parseInt(item.b_id) === 44" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="viewJCPReport(item)"><i
+                                                            class="text-info fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">All Reports</span>
+                                                    </a>
                                                     <!-- <a v-if="item.b_id=='51'" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
@@ -667,7 +673,22 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
-                                                         <div class="col-md-5 col-sm-12 px-1 pt-0 pb-3">
+                                                        <div class="col-md-2 col-sm-6 px-1 pt-0 pb-3"  v-if="parseInt(fields.country_id) === 101">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="io_no"
+                                                                    class="form-control" v-model="
+                                                                        fields.io_no
+                                                                    " autocomplete="off" />
+                                                                <label for="io_no">IO No.</label>
+                                                                <small v-if="
+                                                                        errors.io_no
+                                                                    " class="text-danger">{{
+                                                                        errors
+                                                                            .io_no[0]
+                                                                    }}</small>
+                                                            </div>
+                                                        </div>
+                                                         <div class="col-sm-12 px-1 pt-0 pb-3" :class="parseInt(fields.country_id) === 101 ? 'col-md-3 ' :'col-md-5'">
                                                             <div class="form-group has-float-label">
                                                                 <v-select v-model="
                                                                         fields.cm_shipping_documents_id
@@ -2009,6 +2030,10 @@
         :item="ovsAllReportData"
             @hideModal="ovsAllReportModal = false" />
 
+            <JCPReportModal v-if="viewJCPReportModal" :item="viewJCPReportData" @hideModal="viewJCPReportModal = false" />
+
+
+
 
         </div>
 
@@ -2029,12 +2054,14 @@ import lodingAdvice from "./LodingAdvice.vue";
 import antiMoldBagsStatement from "./AntiMoldBagsStatement.vue";
 import statementOfAcceptance from "./StatementOfAcceptance.vue";
 import ovsAllReport from "./OvsAllReport.vue";
+import JCPReportModal from "./JCPReportModal.vue";
+
 
 
 export default {
     name: "ExportEntry",
     components: {
-        ViewModal,SanmarReportModal,ViewWeightReportModal,azoFreeCertificate,beneficiarysStatement,beneficiarysCertificateOne,beneficiarysCertificateTwo,beneficiarysCertificateThree,producerCertificate,lodingAdvice,antiMoldBagsStatement,statementOfAcceptance,ovsAllReport
+        ViewModal,SanmarReportModal,ViewWeightReportModal,azoFreeCertificate,beneficiarysStatement,beneficiarysCertificateOne,beneficiarysCertificateTwo,beneficiarysCertificateThree,producerCertificate,lodingAdvice,antiMoldBagsStatement,statementOfAcceptance,ovsAllReport,JCPReportModal
 
     },
     data() {
@@ -2272,7 +2299,9 @@ export default {
             packing_data:{},
             contacts:[],
             viewReportData:{},
-            viewSanmarReportModal:false
+            viewSanmarReportModal:false,
+            viewJCPReportData:{},
+            viewJCPReportModal:false
         };
     },
     props: ["attributes"],
@@ -2549,6 +2578,7 @@ export default {
                 spl_discount_amount: 0,
                 size_group_status:0,
                 po_list: [],
+                io_no:""
 
             };
             this.dialog = true;
@@ -2633,6 +2663,7 @@ export default {
             this.fields.spl_discount=0;
             this.fields.spl_discount=0;
             this.fields.size_group_status = 0;
+            this.fields.io_no = "";
             axios
                 .get(
                     `/commercial/export/export-entry/po_information/${this.po_id}`
@@ -2739,6 +2770,7 @@ export default {
             this.fields.pli_discount=0;
             this.fields.spl_discount=0;
             this.fields.size_group_status=0;
+            this.fields.io_no = "";
 
             axios
                 .get(
@@ -2855,6 +2887,7 @@ export default {
                 spl_discount:data.spl_discount,
                 size_group_status:data.size_group_status,
                 po_list: [],
+                io_no:data.io_no
             };
 
             this.setLoadingPorts();
@@ -3005,6 +3038,7 @@ export default {
                         this.filteredData[k].size_group_status = res.data.value.size_group_status;
                         this.filteredData[k].country_dccode_id = res.data.value.country_dccode_id;
                         this.filteredData[k].cm_shipping_documents_id = res.data.value.cm_shipping_documents_id;
+                        this.filteredData[k].io_no = res.data.value.io_no;
 
                         $.notify(
                             res.data.message,
@@ -3738,7 +3772,21 @@ export default {
             this.poPackingModal = true;
 
 
-        }
+        },
+        viewJCPReport(data)
+        {
+            this.viewReportData = {};
+            try {
+                axios
+                    .get("/commercial/export/export-entry/show/" + data.id)
+                    .then((response) => {
+                        this.viewJCPReportData = response.data;
+                        this.viewJCPReportModal = true;
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
 
     },
 };

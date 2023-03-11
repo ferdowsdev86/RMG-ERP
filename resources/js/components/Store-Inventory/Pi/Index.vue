@@ -36,9 +36,9 @@
                                                     </v-btn>
                                                 </template>
                                                 <div style="
-                                                                            background-color: white;
-                                                                            width: 280px;
-                                                                        ">
+                                                                                background-color: white;
+                                                                                width: 280px;
+                                                                            ">
                                                     <v-text-field v-model="filterSalesContractNo" autofocus class="pa-4"
                                                         type="text" label="Enter the search term"></v-text-field>
                                                     <v-btn @click="filterSalesContractNo = ''" small text color="primary"
@@ -64,9 +64,9 @@
                                                     </v-btn>
                                                 </template>
                                                 <div style="
-                                                                            background-color: white;
-                                                                            width: 280px;
-                                                                        ">
+                                                                                background-color: white;
+                                                                                width: 280px;
+                                                                            ">
                                                     <v-text-field v-model="filterPiNo" autofocus class="pa-4" type="text"
                                                         label="Enter the search term"></v-text-field>
                                                     <v-btn @click="filterPiNo = ''" small text color="primary"
@@ -93,9 +93,9 @@
                                                     </v-btn>
                                                 </template>
                                                 <div style="
-                                                                            background-color: white;
-                                                                            width: 200px;
-                                                                        ">
+                                                                                background-color: white;
+                                                                                width: 200px;
+                                                                            ">
                                                     <v-text-field v-model="filterSupplier" autofocus class="pa-4"
                                                         type="text" label="Enter the search term"></v-text-field>
                                                     <v-btn @click="
@@ -155,16 +155,16 @@
                                                     <a @click="
                                                         returnModal(item.id, tableData.indexOf(item)
                                                         )
-                                                    " :disabled="item.status == 4 ? true : false"
+                                                    " :disabled="item.status == 3 || item.status == 6 ? false : true"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
                                                             class="fa fa-arrow-circle-left" :class="
-                                                                item.status == 4
-                                                                    ? 'text-muted'
-                                                                    : ''
+                                                                item.status == 3 || item.status == 6 
+                                                                    ? ''
+                                                                    : 'text-muted'
                                                             "></i>
                                                         <span class="text-black">Return To Merchandiser</span>
                                                     </a>
-                                                    <a @click="
+                                                    <!-- <a @click="
                                                         sentToCommercial(item.id, tableData.indexOf(item))
                                                     " :disabled="item.status == 4 ? true : false"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
@@ -174,7 +174,7 @@
                                                                     : ''
                                                             "></i>
                                                         <span class="text-black">Send To Commercial</span>
-                                                    </a>
+                                                    </a> -->
                                                 </div>
                                             </div>
                                         </template>

@@ -10,190 +10,97 @@
                                     <v-card-title class="custom-header">
                                         PI Forwarding List
                                         <v-spacer></v-spacer>
-                                        <v-text-field
-                                            class="search-modify"
-                                            v-model="search"
-                                            append-icon="mdi-magnify"
-                                            label="Search"
-                                            single-line
-                                            hide-details
-                                        ></v-text-field>
+                                        <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify"
+                                            label="Search" single-line hide-details></v-text-field>
                                     </v-card-title>
                                 </div>
 
                                 <div class="panel-body">
-                                    <v-data-table
-                                        :headers="headers"
-                                        :items="filteredData"
-                                        :items-per-page="10"
-                                        :search="search"
-                                        class="elevation-2"
-                                    >
-                                        <template
-                                            v-slot:header.sales_contract_no="{ header }"
-                                        >
+                                    <v-data-table :headers="headers" :items="filteredData" :items-per-page="10"
+                                        :search="search" class="elevation-2">
+                                        <template v-slot:header.sales_contract_no="{ header }">
                                             {{ header.text }}
-                                            <v-menu
-                                                offset-y
-                                                :close-on-content-click="false"
-                                            >
-                                                <template
-                                                    v-slot:activator="{
-                                                        on,
-                                                        attrs,
-                                                    }"
-                                                >
-                                                    <v-btn
-                                                        icon
-                                                        v-bind="attrs"
-                                                        v-on="on"
-                                                    >
-                                                        <v-icon
-                                                            small
-                                                            :color="
-                                                                filterSalesContractNo
-                                                                    ? '#089bab'
-                                                                    : ''
-                                                            "
-                                                        >
+                                            <v-menu offset-y :close-on-content-click="false">
+                                                <template v-slot:activator="{
+                                                    on,
+                                                    attrs,
+                                                }">
+                                                    <v-btn icon v-bind="attrs" v-on="on">
+                                                        <v-icon small :color="
+                                                            filterSalesContractNo
+                                                                ? '#089bab'
+                                                                : ''
+                                                        ">
                                                             mdi-filter
                                                         </v-icon>
                                                     </v-btn>
                                                 </template>
-                                                <div
-                                                    style="
-                                                        background-color: white;
-                                                        width: 280px;
-                                                    "
-                                                >
-                                                    <v-text-field
-                                                        v-model="filterSalesContractNo"
-                                                        autofocus
-                                                        class="pa-4"
-                                                        type="text"
-                                                        label="Enter the search term"
-                                                    ></v-text-field>
-                                                    <v-btn
-                                                        @click="filterSalesContractNo = ''"
-                                                        small
-                                                        text
-                                                        color="primary"
-                                                        class="ml-2 mb-2"
-                                                        >Clean</v-btn
-                                                    >
+                                                <div style="
+                                                            background-color: white;
+                                                            width: 280px;
+                                                        ">
+                                                    <v-text-field v-model="filterSalesContractNo" autofocus class="pa-4"
+                                                        type="text" label="Enter the search term"></v-text-field>
+                                                    <v-btn @click="filterSalesContractNo = ''" small text color="primary"
+                                                        class="ml-2 mb-2">Clean</v-btn>
                                                 </div>
                                             </v-menu>
                                         </template>
-                                        <template
-                                            v-slot:header.pi_no="{ header }"
-                                        >
+                                        <template v-slot:header.pi_no="{ header }">
                                             {{ header.text }}
-                                            <v-menu
-                                                offset-y
-                                                :close-on-content-click="false"
-                                            >
-                                                <template
-                                                    v-slot:activator="{
-                                                        on,
-                                                        attrs,
-                                                    }"
-                                                >
-                                                    <v-btn
-                                                        icon
-                                                        v-bind="attrs"
-                                                        v-on="on"
-                                                    >
-                                                        <v-icon
-                                                            small
-                                                            :color="
-                                                                filterPiNo
-                                                                    ? '#089bab'
-                                                                    : ''
-                                                            "
-                                                        >
+                                            <v-menu offset-y :close-on-content-click="false">
+                                                <template v-slot:activator="{
+                                                    on,
+                                                    attrs,
+                                                }">
+                                                    <v-btn icon v-bind="attrs" v-on="on">
+                                                        <v-icon small :color="
+                                                            filterPiNo
+                                                                ? '#089bab'
+                                                                : ''
+                                                        ">
                                                             mdi-filter
                                                         </v-icon>
                                                     </v-btn>
                                                 </template>
-                                                <div
-                                                    style="
-                                                        background-color: white;
-                                                        width: 280px;
-                                                    "
-                                                >
-                                                    <v-text-field
-                                                        v-model="filterPiNo"
-                                                        autofocus
-                                                        class="pa-4"
-                                                        type="text"
-                                                        label="Enter the search term"
-                                                    ></v-text-field>
-                                                    <v-btn
-                                                        @click="filterPiNo = ''"
-                                                        small
-                                                        text
-                                                        color="primary"
-                                                        class="ml-2 mb-2"
-                                                        >Clean</v-btn
-                                                    >
+                                                <div style="
+                                                            background-color: white;
+                                                            width: 280px;
+                                                        ">
+                                                    <v-text-field v-model="filterPiNo" autofocus class="pa-4" type="text"
+                                                        label="Enter the search term"></v-text-field>
+                                                    <v-btn @click="filterPiNo = ''" small text color="primary"
+                                                        class="ml-2 mb-2">Clean</v-btn>
                                                 </div>
                                             </v-menu>
                                         </template>
 
-                                        <template
-                                            v-slot:header.supplier="{ header }"
-                                        >
+                                        <template v-slot:header.supplier="{ header }">
                                             {{ header.text }}
-                                            <v-menu
-                                                offset-y
-                                                :close-on-content-click="false"
-                                            >
-                                                <template
-                                                    v-slot:activator="{
-                                                        on,
-                                                        attrs,
-                                                    }"
-                                                >
-                                                    <v-btn
-                                                        icon
-                                                        v-bind="attrs"
-                                                        v-on="on"
-                                                    >
-                                                        <v-icon
-                                                            small
-                                                            :color="
-                                                                filterSupplier
-                                                                    ? '#089bab'
-                                                                    : ''
-                                                            "
-                                                        >
+                                            <v-menu offset-y :close-on-content-click="false">
+                                                <template v-slot:activator="{
+                                                    on,
+                                                    attrs,
+                                                }">
+                                                    <v-btn icon v-bind="attrs" v-on="on">
+                                                        <v-icon small :color="
+                                                            filterSupplier
+                                                                ? '#089bab'
+                                                                : ''
+                                                        ">
                                                             mdi-filter
                                                         </v-icon>
                                                     </v-btn>
                                                 </template>
-                                                <div
-                                                    style="
-                                                        background-color: white;
-                                                        width: 200px;
-                                                    "
-                                                >
-                                                    <v-text-field
-                                                        v-model="filterSupplier"
-                                                        autofocus
-                                                        class="pa-4"
-                                                        type="text"
-                                                        label="Enter the search term"
-                                                    ></v-text-field>
-                                                    <v-btn
-                                                        @click="
-                                                            filterSupplier = ''
-                                                        "
-                                                        small
-                                                        text
-                                                        color="primary"
-                                                        class="ml-2 mb-2"
-                                                        >Clean</v-btn
-                                                    >
+                                                <div style="
+                                                            background-color: white;
+                                                            width: 200px;
+                                                        ">
+                                                    <v-text-field v-model="filterSupplier" autofocus class="pa-4"
+                                                        type="text" label="Enter the search term"></v-text-field>
+                                                    <v-btn @click="
+                                                        filterSupplier = ''
+                                                    " small text color="primary" class="ml-2 mb-2">Clean</v-btn>
                                                 </div>
                                             </v-menu>
                                         </template>
@@ -202,105 +109,75 @@
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
                                         <template #item.pi_no="{ item }">
-                                            <td
-                                                class="text-center v-data-table__divider"
-                                                :class="
-                                                    item.status == 2
-                                                        ? 'bg-warning'
-                                                        : ''
-                                                "
-                                            >
+                                            <td class="text-center v-data-table__divider" :class="
+                                                item.status == 2
+                                                    ? 'bg-warning'
+                                                    : ''
+                                            ">
                                                 {{ item.pi_no }}
                                             </td>
                                         </template>
                                         <template #item.btb_status="{ item }">
-                                            <td
-                                                class="text-center v-data-table__divider text-white"
-                                                :class="
-                                                    item.btb_status == true
-                                                        ? 'table-success'
-                                                        : 'table-danger'
-                                                "
-                                            >
+                                            <td class="text-center v-data-table__divider text-white" :class="
+                                                item.btb_status == true
+                                                    ? 'table-success'
+                                                    : 'table-danger'
+                                            ">
                                                 {{ item.btb_status ? 'Done' : 'Not Done' }}
                                             </td>
                                         </template>
-                                        <template
-                                            v-slot:item.actions="{ item }"
-                                        >
+                                        <template v-slot:item.actions="{ item }">
                                             <div class="btn-group">
-                                                <a
-                                                    type="button"
-                                                    class="action-btn dropdown-toggle"
-                                                    data-toggle="dropdown"
-                                                    aria-haspopup="true"
-                                                    aria-expanded="false"
-                                                    title="Action"
-                                                >
-                                                    <i
-                                                        class="las la-cog action-icon-group"
-                                                    ></i>
+                                                <a type="button" class="action-btn dropdown-toggle" data-toggle="dropdown"
+                                                    aria-haspopup="true" aria-expanded="false" title="Action">
+                                                    <i class="las la-cog action-icon-group"></i>
                                                 </a>
                                                 <div class="dropdown-menu">
-                                                    <a
-                                                        :href="`view/${item.id}?view_type=commercial_view`"
-                                                        type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        ><i
-                                                            class="ace-icon fa fa-eye bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >View</span
-                                                        >
+                                                    <a :href="`view/${item.id}?view_type=commercial_view`" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
+                                                            class="ace-icon fa fa-eye bigger-120"></i>
+                                                        <span class="text-black">View</span>
                                                     </a>
 
-                                                    <a v-if="!item.btb_status" :href="url+'/commercial/import/pi-revision/' +item.id" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"><i class="text-warning fa fa-pencil bigger-120"></i><span class="text-black"> Revision</span></a>
+                                                    <a v-if="!item.btb_status"
+                                                        :href="url + '/commercial/import/pi-revision/' + item.id" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
+                                                            class="text-warning fa fa-pencil bigger-120"></i><span
+                                                            class="text-black"> Revision</span></a>
                                                     <a :href="
-                                                            item.file_exists
-                                                                ? '/commercial/import/pi/pi_download/' +
-                                                                  item.id
-                                                                : '#'
-                                                        "
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        ><i
-                                                            class="fa fa-download"
-                                                            :class="
+                                                        item.file_exists
+                                                            ? '/commercial/import/pi/pi_download/' +
+                                                            item.id
+                                                            : '#'
+                                                    "
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
+                                                            class="fa fa-download" :class="
                                                                 item.file_exists
                                                                     ? 'text-success'
                                                                     : 'text-muted'
-                                                            "
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >Download</span
-                                                        >
+                                                            "></i>
+                                                        <span class="text-black">Download</span>
                                                     </a>
 
-                                                    <a
-                                                        @click="
-                                                            returnModal(
-                                                                item.id,
-                                                                tableData.indexOf(
-                                                                    item
-                                                                )
+                                                    <a @click="
+                                                        returnModal(
+                                                            item,
+                                                            tableData.indexOf(
+                                                                item
                                                             )
-                                                        "
-                                                        :disabled="
-                                                            item.status == 2
-                                                                ? true
-                                                                : false
-                                                        "
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        ><i
-                                                            class="fa fa-arrow-circle-left"
-                                                            :class="
-                                                                item.status == 2
-                                                                    ? 'text-muted'
-                                                                    : ''
-                                                            "
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >Return</span
-                                                        >
+                                                        )
+                                                    " :disabled="
+    item.status == 1 || item.status == 5
+        ? false
+        : true
+"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
+                                                            class="fa fa-arrow-circle-left" :class="
+                                                                item.status == 1 || item.status == 5
+                                                                    ? ''
+                                                                    : 'text-muted'
+                                                            "></i>
+                                                        <span class="text-black">Return</span>
                                                     </a>
                                                 </div>
                                             </div>
@@ -319,26 +196,16 @@
                             <v-card-title class="modal-card-title">
                                 <h6>Return to Merchandiser</h6>
                                 <v-spacer></v-spacer>
-                                <button
-                                    type="button"
-                                    class="close"
-                                    @click="dialog = false"
-                                >
+                                <button type="button" class="close" @click="dialog = false">
                                     <i class="fa fa-times"></i>
                                 </button>
                             </v-card-title>
 
                             <v-card-text class="card-padding">
                                 <v-container>
-                                    <div
-                                        class="form-group has-required has-float-label"
-                                    >
-                                        <textarea
-                                            rows="3"
-                                            v-model="inputField.comment"
-                                            class="form-control"
-                                            autocomplete="off"
-                                        ></textarea>
+                                    <div class="form-group has-required has-float-label">
+                                        <textarea rows="3" v-model="inputField.comment" class="form-control"
+                                            autocomplete="off"></textarea>
                                         <label for="comment">Comment</label>
                                     </div>
                                 </v-container>
@@ -346,11 +213,7 @@
                             <v-card-actions>
                                 <v-spacer></v-spacer>
 
-                                <v-btn
-                                    color="cyan darken-1"
-                                    style="color: white"
-                                    @click="returnToMerch"
-                                >
+                                <v-btn color="cyan darken-1" style="color: white" @click="returnToMerch">
                                     Return
                                 </v-btn>
                             </v-card-actions>
@@ -450,6 +313,7 @@ export default {
             inputField: {
                 comment: "",
                 selected_pi_id: null,
+                status: null,
             },
             fields: {
                 name: "",
@@ -603,9 +467,11 @@ export default {
                 .toLowerCase()
                 .includes(this.filterSupplier.toLowerCase());
         },
-        returnModal(pi_id, index) {
+        returnModal(item, index) {
             this.selectedIndex = index;
-            this.inputField.selected_pi_id = pi_id;
+            this.inputField.selected_pi_id = item.id;
+            this.inputField.status = item.status;
+
             if (confirm("Are you sure?")) {
                 this.dialog = true;
             }
@@ -614,6 +480,11 @@ export default {
             if (("return", this.inputField.comment.trim() == "")) {
                 $.notify("Provide a valid Reason", "error");
             } else {
+
+                let status = 2;
+                if (this.inputField.status == '5') {
+                    status = 6;
+                }
                 try {
                     axios
                         .post(
@@ -623,7 +494,7 @@ export default {
                         .then((response) => {
                             $.notify(response.data.message, response.data.type);
                             if (response.data.type == "success") {
-                                this.tableData[this.selectedIndex].status = 2;
+                                this.tableData[this.selectedIndex].status = status;
                                 // this.tableData.splice(this.selectedIndex, 1);
                                 this.dialog = false;
                             }

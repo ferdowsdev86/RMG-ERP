@@ -110,7 +110,7 @@ class ExportEntryController extends Controller
                     "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount",
                     "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address_id", "country_dccode_id",
                     "warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge","elc_no","elc_date",
-                    "pli_discount_amount","spl_discount_amount"
+                    "pli_discount_amount","spl_discount_amount","io_no"
                 ])->merge([
                     'cm_sales_contract_id' => $request->elc_id,
                     'buyer_address_id' => $buyer_address_id ? $buyer_address_id : '',
@@ -531,7 +531,7 @@ class ExportEntryController extends Controller
                     "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount",
                     "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address_id",
                     "country_dccode_id","warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge","elc_no","elc_date",
-                    "pli_discount_amount","spl_discount_amount"
+                    "pli_discount_amount","spl_discount_amount","io_no"
                 ])->merge([
                     'buyer_address_id' => $buyer_address_id ? $buyer_address_id : '',
                     'notify_party_contact_id' => rtrim(implode(',', $request->notify_party_contact_id), ','),
@@ -800,7 +800,6 @@ class ExportEntryController extends Controller
         }
 
 
-
         $exp_po = DB::table('mbmcomm.export_child_po_info as a')
         ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
         ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
@@ -835,9 +834,11 @@ class ExportEntryController extends Controller
                     $po->price = collect($q)->first()->unit_price;
                     $po->value = number_format($po->qty * $po->price,2,'.','');
                     return $po;
-                });
+                })->values();
+                $data->count = count($data->po_list);
                 return $data;
             })->values();
+            $export->export_po_count = collect($export->export_po_list)->sum('count');
 
             $export->size_list =  collect($exp_po)->groupBy('carton_size')->map(function($q,$key){
                 $size = (object)[];
@@ -2147,7 +2148,7 @@ class ExportEntryController extends Controller
                         ->leftJoin('mr_article as a', 'pd.mr_article_id', '=', 'a.id')
                         ->select('g.gmt_name as item', 's.stl_garment_description as garment_description', 's.gender',
                             'a.composition as fabric_description', 'c.clr_code')
-                        ->where([['po_id', $p->po_id], ['mr_material_category_mcat_id', 1]])
+                        ->where([['pd.po_id', $p->po_id], ['pd.mr_material_category_mcat_id', 1]])
                         ->first();
                     $export_po_details = DB::table('mbmcomm.export_child_po_info')->where('mr_purchase_order_id', $p->po_id)->where('export_master_id', 0)->orderByDesc('id')->first();
                     $po = new stdClass;
@@ -2216,6 +2217,24 @@ class ExportEntryController extends Controller
             $data->lc_list = [];
         }
         // dd($file_data);
+        return response()->json($data);
+    }
+
+    public function update_sanmar_cwd_data(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $result = ExportMaster::findOrFail($request->id)->update(['measurements'=>json_encode($request->measurements)]);
+            if($result)
+            {
+                $data['type'] = 'success';
+                $data['message'] = 'Data saved successfully';
+            }else{
+                $data['message'] = 'Failed To save data!';
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
         return response()->json($data);
     }
 

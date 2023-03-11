@@ -76,7 +76,7 @@
                                                     "
                                                     @click="
                                                         get_bill_payment(
-                                                            item.id,
+                                                            item,
                                                             tableData.indexOf(
                                                                 item
                                                             )
@@ -213,9 +213,7 @@
                                 <div class="container-fluid pt-3">
                                     <div class="row">
                                         <div class="col-md-4 col-sm-4">
-                                            <div
-                                                class="form-group has-required has-float-label"
-                                            >
+                                            <div class="form-group has-required has-float-label">
                                                 <v-select
                                                     v-model="fields.btb_master_id"
                                                     :filterable="false"
@@ -232,8 +230,7 @@
                                                         ...
                                                     </template>
                                                 </v-select>
-                                                <label for="bank_id"
-                                                    >ILC Number</label
+                                                <label for="bank_id">ILC Number</label
                                                 >
                                                 <small
                                                     v-if="errors.btb_master_id"
@@ -992,142 +989,145 @@
             </v-card>
         </v-dialog>
         <!-- delete modal -->
-        <!-- Bill Payment modal -->
-        <v-dialog v-model="bill_payment_dialog" persistent max-width="500px">
-            <v-card>
-                <v-card-title class="modal-card-title">
-                    <h6 class="font-weight-bold modal-h4 text-center">
-                        Bill Payment
-                    </h6>
-                </v-card-title>
 
-                <v-card-text class="card-padding">
-                    <v-container>
-                        <div class="row">
-                            <div class="col-6">
-                                <div class="form-group has-float-label">
-                                    <input
-                                        type="date"
-                                        v-model="inputPaymentBillField.date"
-                                        class="datepicker form-control"
-                                        id="date"
-                                        autocomplete="off"
-                                        :readonly="disable_payment_entry"
-                                    />
-                                    <label for="date">Date :</label>
-                                </div>
-                                <div
-                                    class="form-group has-float-label"
-                                    style="margin-top: 10px"
-                                >
-                                    <input
-                                        type="number"
-                                        v-model="inputPaymentBillField.int_rate"
-                                        class="form-control"
-                                        autocomplete="off"
-                                        :readonly="disable_payment_entry"
-                                    />
-                                    <label for="int_rate">Int Rate</label>
-                                </div>
-                                <div
-                                    class="form-group has-float-label"
-                                    style="margin-top: 10px"
-                                >
-                                    <input
-                                        type="number"
-                                        v-model="inputPaymentBillField.amount"
-                                        class="form-control"
-                                        autocomplete="off"
-                                        :readonly="disable_payment_entry"
-                                    />
-                                    <label for="amount">Amount</label>
-                                </div>
-                                <!-- <div class="form-check">
-                                    <input
-                                        v-model="inputPaymentBillField.dad"
-                                        class="form-check-input"
-                                        type="checkbox"
-                                        value=""
-                                        id="flexCheckDefault"
-                                        :disabled="disable_payment_entry"
-                                    />
-                                    <label
-                                        class="form-check-label"
-                                        for="flexCheckDefault"
-                                    >
-                                        Dad
-                                    </label>
-                                </div> -->
-                            </div>
 
-                            <div class="col-6">
-                                <div class="form-group has-float-label">
-                                    <input
-                                        type="number"
-                                        v-model="inputPaymentBillField.int_days"
-                                        class="form-control"
-                                        autocomplete="off"
-                                        :readonly="disable_payment_entry"
-                                    />
-                                    <label for="int_days">Days Of Int</label>
-                                </div>
-                                <div
-                                    class="form-group has-float-label"
-                                    style="margin-top: 10px"
-                                >
-                                    <input
-                                        type="number"
-                                        v-model="inputPaymentBillField.ex_rate"
-                                        class="form-control"
-                                        autocomplete="off"
-                                        :readonly="disable_payment_entry"
-                                    />
-                                    <label for="ex_rate">Ex Rate</label>
-                                </div>
-                                <div
-                                    class="form-group has-float-label"
-                                    style="margin-top: 10px"
-                                >
-                                    <v-select
-                                        class="select-data"
-                                        v-model="
-                                            inputPaymentBillField.currency_id
-                                        "
-                                        :options="resultData.currencyList"
-                                        label="currency_name"
-                                        :reduce="
-                                            (currency_name) => currency_name.id
-                                        "
-                                        placeholder="Currency"
-                                        :disabled="disable_payment_entry"
-                                    ></v-select>
+        <!-- Start :: DAD ENTRY Modal -->
+        <div id="splTrack-modal" v-if="bill_payment_dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="
+                display: block;
+                padding-left: 0px;
+                background: rgba(0, 0, 0, 0.5);
+                overflow: scroll;
+            " aria-modal="true">
+            <div role="document" class="modal-dialog modal-md" style="width: 600px !important">
+                <div class="modal-content">
+                    <div class="modal-header row m-0 bg-primary">
+                            <h4 class="modal-title text-white">
+                            Bill Payment -  {{ inputPaymentBillField.bank_bill_no }}
+                            </h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body">
+                            <div class="container p-o">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group has-float-label has-required">
+                                            <input
+                                                type="date"
+                                                v-model="inputPaymentBillField.date"
+                                                class="datepicker form-control"
+                                                id="date"
+                                                autocomplete="off"
+                                                :readonly="parseInt(inputPaymentBillField.dad_status) === 1 ? true : false"
+                                            />
+                                            <label for="date">Date :</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group has-float-label has-required">
+                                            <input
+                                                type="number"
+                                                v-model="inputPaymentBillField.exchange_rate"
+                                                class="form-control"
+                                                autocomplete="off" :readonly="parseInt(inputPaymentBillField.dad_status) === 1 ? true : false"
+                                            />
+                                            <label for="ex_rate">Ex Rate</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group has-float-label has-required">
+                                            <input
+                                                type="number"
+                                                v-model="inputPaymentBillField.days_of_int"
+                                                class="form-control"
+                                                autocomplete="off" :readonly="parseInt(inputPaymentBillField.dad_status) === 1 ? true : false"
+                                            />
+                                            <label for="int_days">Days Of Int</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group has-float-label has-required">
+                                            <input
+                                                type="number"
+                                                v-model="inputPaymentBillField.interest_rate"
+                                                class="form-control" @input="dadAmountCalculation"
+                                                autocomplete="off" :readonly="parseInt(inputPaymentBillField.dad_status) === 1 ? true : false"
+                                            />
+                                            <label for="int_rate">Int Rate</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group has-float-label has-required">
+                                            <input
+                                                type="number"
+                                                v-model="inputPaymentBillField.value"
+                                                class="form-control"
+                                                autocomplete="off"
+                                                readonly
+                                            />
+                                            <label for="amount">Amount</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group has-float-label has-required">
+                                            <input
+                                                type="number"
+                                                v-model="inputPaymentBillField.interest_amount"
+                                                class="form-control"
+                                                autocomplete="off" :readonly="parseInt(inputPaymentBillField.dad_status) === 1 ? true : false"
+                                            />
+                                            <label for="int_rate">Int Amount</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group has-float-label has-required">
+                                            <input
+                                                v-model="inputPaymentBillField.dad_amount"
+                                                class="form-control"
+                                                type="text"
+                                                id="flexCheckDefault" :readonly="parseInt(inputPaymentBillField.dad_status) === 1 ? true : false"
+                                            />
+                                            <label for="flexCheckDefault"> Dad Amount</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group has-float-label has-required">
+                                            <v-select
+                                                class="select-data"
+                                                v-model="
+                                                    inputPaymentBillField.currency_id
+                                                "
+                                                :options="resultData.currencyList"
+                                                label="currency_name"
+                                                :reduce="
+                                                    (currency_name) => currency_name.id
+                                                "
+                                                placeholder="Currency"
+                                                :disabled="parseInt(inputPaymentBillField.dad_status) === 1 ? true : false"
+                                            ></v-select>
 
-                                    <label for="currency_id">Currency</label>
+                                            <label for="currency_id">Currency</label>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </v-container>
-                </v-card-text>
-                <v-card-actions>
-                    <v-spacer></v-spacer>
-                    <v-btn
-                        color="blue darken-1"
-                        text
-                        @click="bill_payment_dialog = false"
-                    >
-                        Close
-                    </v-btn>
-                    <v-btn
-                        color="blue darken-1"
-                        @click="billPaymentStore"
-                        style="color: white"
-                    >
-                        Save
-                    </v-btn>
-                </v-card-actions>
-            </v-card>
-        </v-dialog>
-        <!-- Bill Payment modal -->
+                        <div style="border-top: 1px solid #d7dbda;padding: 10px;text-align: right;">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                @click="bill_payment_dialog = false">
+                                Close
+                            </button>
+                            <button v-if="parseInt(inputPaymentBillField.dad_status) !== 1" type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                @click="billPaymentStore()">
+                                <i v-if="saveBtnLoading" class="fa fa-spinner fa-spin"></i> Save
+                            </button>
+
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- End :: DAD ENTRY Modal -->
 
         <ViewModal
             v-if="viewModal"
@@ -1163,6 +1163,7 @@ export default {
             dialogDelete: false,
             dialog: false,
             bankAcceptanceModal: false,
+            saveBtnLoading:false,
             invoiceModal: false,
             modalType: "Add",
             modalTitle: "",
@@ -1286,9 +1287,15 @@ export default {
             editData: {},
             editIndex: "",
             inputPaymentBillField: {
-                selected_imp_bank_acpt_id: "",
+                id: "",
                 date: null,
                 currency_id: null,
+                exchange_rate:"",
+                days_of_int:"",
+                interest_rate:"",
+                interest_amount:"",
+                value:"",
+                dad_amount:""
             },
             checkedInvoice:[],
             isCheckAll:false,
@@ -1602,72 +1609,59 @@ export default {
                 this.fields.invoice_list.splice(index, 1);
             }
         },
-        get_bill_payment(imp_bank_acpt_id, index) {
-            this.selected_bill_payment_index = index;
-            this.inputPaymentBillField.selected_imp_bank_acpt_id =
-                imp_bank_acpt_id;
-
-            axios
-                .get("/commercial/import/get_bill_payment/" + imp_bank_acpt_id)
-                .then((res) => {
-                    if (res.data.type === "success") {
-                        this.inputPaymentBillField = {
-                            selected_imp_bank_acpt_id: imp_bank_acpt_id,
-                            date: null,
-                            int_days: null,
-                            amount: null,
-                            currency_id: null,
-                            int_rate: null,
-                            ex_rate: null,
-                            dad: null,
-                        };
-                        if (res.data.value) {
-                            this.inputPaymentBillField = {
-                                selected_imp_bank_acpt_id: imp_bank_acpt_id,
-
-                                date: res.data.value.transaction_date
-                                    ? res.data.value.transaction_date
-                                    : null,
-                                int_days: res.data.value.days_of_int ?? null,
-                                amount: Math.abs(res.data.value.amount) ?? null,
-                                currency_id:
-                                    parseInt(res.data.value.currency_id) ??
-                                    null,
-                                int_rate: res.data.value.int_rate ?? null,
-                                ex_rate: res.data.value.ex_rate ?? null,
-                                dad: res.data.dad_status ?? null,
-                            };
-                        }
-                        this.disable_payment_entry = true;
-                        if (res.data.authorize_user_for_edit) {
-                            this.disable_payment_entry = false;
-                        }
-                    }
-                    this.bill_payment_dialog = true;
-                })
-                .catch((error) => {
-                    console.log(error);
-                    this.errors = true;
-                });
+        get_bill_payment(item, index) {
+            this.saveBtnLoading = false;
+            this.inputPaymentBillField =  {
+                id: item.id,
+                bank_bill_no:item.bank_bill_no,
+                date: item.dad_date ? item.dad_date : null,
+                exchange_rate:item.exchange_rate,
+                days_of_int: item.days_of_int ? item.days_of_int : parseInt(item.days),
+                interest_rate: item.interest_rate ? item.interest_rate : 0,
+                interest_amount: item.interest_amount ? item.interest_amount : 0,
+                value:item.value,
+                dad_amount: item.dad_amount ? item.dad_amount : item.value,
+                index:index,
+                currency_id: item.currency_id ? parseInt(item.currency_id) : 1,
+                dad_status:item.dad_status ? parseInt(item.dad_status) : 0
+            };
+            this.bill_payment_dialog = true;
+        },
+        dadAmountCalculation()
+        {
+            this.inputPaymentBillField.interest_rate = this.inputPaymentBillField.interest_rate ? parseFloat(this.inputPaymentBillField.interest_rate) : 0;
+            this.inputPaymentBillField.interest_amount = (((parseFloat(this.inputPaymentBillField.value) * parseInt(this.inputPaymentBillField.days_of_int) * this.inputPaymentBillField.interest_rate)/360)/100).toFixed(2);
+            this.inputPaymentBillField.dad_amount = (parseFloat(this.inputPaymentBillField.value) + parseFloat(this.inputPaymentBillField.interest_amount)).toFixed(2);
         },
         billPaymentStore() {
-            axios
-                .post(
-                    "/commercial/import/bill_payment_store",
-                    this.inputPaymentBillField
-                )
-                .then((res) => {
-                    $.notify(res.data.message, res.data.type);
-                    if (res.data.type === "success") {
-                        this.tableData[
-                            this.selected_bill_payment_index
-                        ].dad_status = 1;
-                        this.bill_payment_dialog = false;
-                    }
-                })
-                .catch((err) => {
-                    console.log(err);
-                });
+            if(parseFloat(this.inputPaymentBillField.dad_amount) > 0)
+            {
+                if(this.inputPaymentBillField.date)
+                {
+                    this.saveBtnLoading = true;
+                    axios
+                        .post(
+                            "/commercial/import/bill_payment_store",
+                            this.inputPaymentBillField
+                        )
+                        .then((res) => {
+                            this.saveBtnLoading = false;
+                            $.notify(res.data.message, res.data.type);
+                            if (res.data.type === "success") {
+                                this.tableData[this.inputPaymentBillField.index].dad_status = 1;
+                                this.bill_payment_dialog = false;
+                            }
+                        })
+                        .catch((err) => {
+                            console.log(err);
+                        });
+                }else{
+                    $.notify('Date is requried!', 'error');
+                }
+            }else{
+                $.notify('Dad amount must be greater than 0!', 'error');
+            }
+
         },
     },
 };

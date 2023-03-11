@@ -52,7 +52,7 @@
                                             >
                                                 <i class="las la-print"></i>
                                             </button>
-                                        <a :href="`/commercial/export/export-entry/download-invoice/${item.id}/excel`"
+                                        <!-- <a :href="`/commercial/export/export-entry/download-invoice/${item.id}/excel`"
                                                 target="_blank"
                                                 class="btn btn-sm btn-info hidden-print"
                                                 data-toggle="tooltip"
@@ -62,7 +62,7 @@
                                                 style="font-size: 14px"
                                             >
                                                 <i class="fa fa-file-excel-o"></i>
-                                            </a>
+                                            </a> -->
                                     </div>
                                 </div>
 
@@ -256,7 +256,7 @@
                                                             <td width="30%" style="padding:5px;"></td>
                                                         </tr>
                                                         <tr>
-                                                            <td width="35%" style="padding:5px;text-transform: uppercase;padding-bottom: 20px;"><b class="regular-font">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
+                                                            <td width="35%" style="padding:5px;text-transform: uppercase;padding-bottom: 10px;"><b class="regular-font">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
                                                             <td width="35%" style="padding:5px;"></td>
                                                             <td width="30%" style="padding:5px;"></td>
                                                         </tr>
@@ -273,19 +273,18 @@
                                                                 <td width="30%" style="padding:5px;"></td>
                                                             </tr>
                                                             <tr :key="i+'_2'"><td colspan="3" style="padding:5px;"><b class="regular-font">HTS CODE # {{ group.hs_code }} CATEGORY # {{ group.cat_no }}</b></td></tr>
-                                                            <tr><td colspan="3" style="height: 10px;"></td></tr>
+                                                            <tr><td colspan="3" style="height: 5px;"></td></tr>
                                                         </template>
                                                         <tr>
-                                                            <td width="100%" colspan="3" style="padding:30px 5px;text-align: center;"><b class="regular-font">WE CERTIFY THAT THE SHIPMENT CONTAINS NO WOOD PACKING MATERIALS.</b></td>
+                                                            <td width="100%" colspan="3" style="padding:15px 5px;text-align: center;"><b class="regular-font">WE CERTIFY THAT THE SHIPMENT CONTAINS NO WOOD PACKING MATERIALS.</b></td>
                                                         </tr>
                                                         <tr>
                                                             <td width="100%" colspan="3" style="padding:5px;">
                                                                 <p><b class="regular-font">Name: {{ item.user_name }}</b></p>
-                                                                <br>
-                                                                <br>
-                                                                <br>
-                                                                <br>
-                                                                <p class="bt-1" style="margin-bottom: 0;"><b class="regular-font">Signature</b></p>
+                                                                <p>
+                                                                    <img :src="image_src+'/assets/commercial/images/signature/insanur_islam.png'" width="200" style="margin: 5px 0;" alt="No Image" />
+                                                                </p>
+                                                                <p class="bt-1" style="margin-bottom: 5px;"><b class="regular-font">Signature</b></p>
                                                                 <div style="width:100%;">
                                                                     <div style="width:70px;float:left;"><b class="regular-font">Title</b></div>
                                                                     <div style="width:300px;float:left;"><b class="regular-font">: {{ item.designation_name }}</b></div><br>
@@ -326,7 +325,7 @@
                                                             <td width="30%" style="padding:5px;"></td>
                                                         </tr>
                                                         <tr>
-                                                            <td width="35%" style="padding:5px;text-transform: uppercase;padding-bottom: 20px;"><b class="regular-font">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
+                                                            <td width="35%" style="padding:5px;text-transform: uppercase;padding-bottom: 10px;"><b class="regular-font">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
                                                             <td width="35%" style="padding:5px;"></td>
                                                             <td width="30%" style="padding:5px;"></td>
                                                         </tr>
@@ -343,10 +342,10 @@
                                                                 <td width="30%" style="padding:5px;"></td>
                                                             </tr>
                                                             <tr :key="i+'_2'"><td colspan="3" style="padding:5px;"><b class="regular-font">HTS CODE # {{ group.hs_code }} CATEGORY # {{ group.cat_no }}</b></td></tr>
-                                                            <tr><td colspan="3" style="height: 10px;"></td></tr>
+                                                            <tr><td colspan="3" style="height: 5px;"></td></tr>
                                                         </template>
                                                         <tr>
-                                                            <td width="100%" colspan="3" style="padding:20px 5px;">
+                                                            <td width="100%" colspan="3" style="padding:10px 5px 20px 5px;">
                                                                 <p class="regular-font">WE HEREBY CERTIFY THAT, THE DENIM GARMENTS AND/OR ACCESSORIES WERE NOT MADE BY A
                                                                 PROCESS IN WHICH:</p>
                                                                 <ol style="margin:0 10px;padding: 0;" class="custom-marker">
@@ -364,10 +363,9 @@
                                                         <tr>
                                                             <td width="100%" colspan="3" style="padding:5px;">
                                                                 <p><b class="regular-font">Name: {{ item.user_name }}</b></p>
-                                                                <br>
-                                                                <br>
-                                                                <br>
-                                                                <br>
+                                                                <p>
+                                                                    <img :src="image_src+'/assets/commercial/images/signature/insanur_islam.png'" width="200" style="margin: 5px 0;" alt="No Image" />
+                                                                </p>
                                                                 <p class="bt-1" style="margin-bottom: 5px;"><b class="regular-font">Signature</b></p>
                                                                 <div style="width:100%;">
                                                                     <div style="width:70px;float:left;"><b class="regular-font">Title</b></div>
@@ -383,7 +381,106 @@
                                         </div>
                                         <div id="tab_mcd" class="tab-pane">
                                             <div style="width:100%" id="printMCDArea" >
+                                                <table class="table table-borderless custom-table" width="100%">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td width="100%" style="text-transform:uppercase;text-align:center;">
+                                                                <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size: 25px;">
+                                                                    "MULTIPLE COUNTRY OF ORIGIN DECLARATION"
+                                                                </h3>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td width="100%" style="padding-top:20px;">
+                                                                <p class="regular-font" style="text-align: justify;">
+                                                                    I, Md. Insanur Islam declare that the atricles described below and covered by the Inovice or entry to which this
+                                                                    declaration relates were exported from the country identified below on the dates listed and were subjected to assemblies,
+                                                                    manufacturing or processing operation in, and / or incorporate materials originating in, the foreign territory or
+                                                                    country or countries or the H. K. or an insular possession or the H. K. identified below. I, declare that the
+                                                                    information set-forth in this declaration is correct and true to the best of my information knowledge and belief.
+                                                                </p>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
 
+                                                <table class="table table-bordered custom-table" width="100%">
+                                                    <tbody>
+                                                        <tr><td colspan="9"><b class="regular-font">A. BANGLADESH (COUNTRY)</b></td></tr>
+                                                        <tr>
+                                                            <td rowspan="2" style="text-align: center;"><b class="regular-font">Shipping Marks of<br> Indentification Number</b></td>
+                                                            <td colspan="2" style="text-align: center;"><b class="regular-font">Description or Article and Quantity</b></td>
+                                                            <td rowspan="2" style="text-align: center;"><b class="regular-font">Description of<br> Manufacture and or<br> Processing. Operation<br> and Country of<br> Manufacture</b></td>
+                                                            <td colspan="2" style="text-align: center;"><b class="regular-font">Date & Country of<br> Manufacture and or<br> Processing</b></td>
+                                                            <td colspan="3" style="text-align: center;"><b class="regular-font">Materials</b></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="2"></td>
+                                                            <td style="text-align: center;"><b class="regular-font">Country</b></td>
+                                                            <td style="text-align: center;"><b class="regular-font">Date of Exportation</b></td>
+                                                            <td style="text-align: center;"><b class="regular-font">Description of Materials</b></td>
+                                                            <td style="text-align: center;"><b class="regular-font">Country of Production</b></td>
+                                                            <td style="text-align: center;"><b class="regular-font">Date of Exportaion</b></td>
+                                                        </tr>
+                                                        <template v-for="(group,i) in item.export_po_list">
+                                                            <template v-for="(po,j) in group.po_list">
+
+                                                                    <tr :key="i+'_'+j">
+
+                                                                        <td v-if="i === 0 && j === 0" :rowspan="parseInt(item.export_po_count)">
+                                                                            <p class="regular-font" style="text-decoration:underline;text-decoration-thickness: 1.2px;"><b>MARKS &amp; Number:</b></p>
+                                                                            <p class="regular-font" style="margin:0;">VENDOR #</p>
+                                                                            <p class="regular-font" style="margin:0;">PRODUCT ID</p>
+                                                                            <p class="regular-font" style="margin:0;">MEAS : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; INCH</p>
+                                                                            <p class="regular-font" style="margin:0;">G. W. : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; KGS</p>
+                                                                            <p class="regular-font" style="margin:0;">N. W. : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; KGS</p>
+                                                                            <p class="regular-font" style="margin:0;">CARTON COUNT : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; OF</p>
+                                                                            <p class="regular-font" style="margin:0;">P.O. # :</p>
+                                                                            <p class="regular-font" style="margin:0;">STYLE :</p>
+                                                                            <p class="regular-font" style="margin:0;">COLOR :</p>
+                                                                            <p class="regular-font" style="margin:0;">SIZE :</p>
+                                                                            <p class="regular-font" style="margin:0;">QUANTITY : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; PCS</p>
+                                                                            <p class="regular-font" style="margin:0;">MADE IN BANGLADESH</p>
+                                                                        </td>
+                                                                        <td colspan="2" v-if="j === 0">{{ group.description }}</td>
+
+
+                                                                        <td v-if="i === 0 && j === 0" :rowspan="parseInt(item.export_po_count)">
+                                                                            <b class="regular-font">"A" Cuttin Swing<br>Trimming and Packing</b>
+                                                                        </td>
+                                                                        <td v-if="i === 0 && j === 0" :rowspan="parseInt(item.export_po_count)">
+                                                                            <b class="regular-font">Bangladesh</b>
+                                                                        </td>
+                                                                        <td v-if="i === 0 && j === 0" :rowspan="parseInt(item.export_po_count)">
+                                                                            <b class="regular-font">{{ dateFormatTwo(item.ex_factory_date) }}</b>
+                                                                        </td>
+                                                                        <td  v-if="i === 0 && j === 0" :rowspan="parseInt(item.export_po_count)">
+                                                                            <b>Fabrics</b>
+                                                                        </td>
+                                                                        <td  v-if="i === 0 && j === 0" :rowspan="parseInt(item.export_po_count)">
+                                                                            <b>(A)</b>
+                                                                        </td>
+                                                                        <td  v-if="i === 0 && j === 0" :rowspan="parseInt(item.export_po_count)">
+                                                                            <b>--/--/----</b>
+                                                                        </td>
+                                                                    </tr>
+
+                                                                    <tr :key="i+'_'+j+'_1'">
+                                                                        <td style="text-align: center;" v-if="j === 0"><b style="text-decoration: underline;">PO.NO.</b></td>
+                                                                        <td style="text-align: center;" v-if="j === 0"><b style="text-decoration: underline;">STYLE NO.</b></td>
+                                                                    </tr>
+                                                                    <tr :key="i+'_'+j+'_2'">
+                                                                        <td style="padding:3px 5px;text-align: center;"><b>{{ po.po_no }}</b></td>
+                                                                        <td style="padding:3px 5px;text-align: center;"><b>{{ po.stl_no }}</b></td>
+                                                                    </tr>
+                                                                    <tr :key="i+'_'+j+'_2'"><td v-if="j === 0" colspan="2" style="padding:5px;"><b class="regular-font">HTS CODE # {{ group.hs_code }} CATEGORY # {{ group.cat_no }}</b></td></tr>
+
+
+                                                            </template>
+                                                        </template>
+
+                                                    </tbody>
+                                                </table>
                                             </div>
                                         </div>
                                         <div id="tab_cwm" class="tab-pane">
@@ -414,7 +511,7 @@
                                                             <td width="30%" style="padding:5px;"></td>
                                                         </tr>
                                                         <tr>
-                                                            <td width="35%" style="padding:5px;text-transform: uppercase;padding-bottom: 20px;"><b class="regular-font">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
+                                                            <td width="35%" style="padding:5px;text-transform: uppercase;padding-bottom: 10px;"><b class="regular-font">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
                                                             <td width="35%" style="padding:5px;"></td>
                                                             <td width="30%" style="padding:5px;"></td>
                                                         </tr>
@@ -431,7 +528,7 @@
                                                                 <td width="30%" style="padding:5px;"></td>
                                                             </tr>
                                                             <tr :key="i+'_2'"><td colspan="3" style="padding:5px;"><b class="regular-font">HTS CODE # {{ group.hs_code }} CATEGORY # {{ group.cat_no }}</b></td></tr>
-                                                            <tr><td colspan="3" style="height: 10px;"></td></tr>
+                                                            <tr><td colspan="3" style="height: 5px;"></td></tr>
                                                         </template>
                                                     </tbody>
                                                 </table>
@@ -442,18 +539,66 @@
                                                             <td style="text-align: center;" class="regular-font"><b class="regular-font">TTL CTN</b></td>
                                                             <td style="text-align: center;" class="regular-font"><b class="regular-font">TTL QTY PCS</b></td>
                                                             <td style="text-align: center;" class="regular-font"><b class="regular-font">TOTAL NET WT<br>(KGS)</b></td>
+                                                            <td style="text-align: center;" class="regular-font"><b class="regular-font">TOTAL GR. WT<br>(KGS)</b></td>
+                                                            <td class="print-hide"></td>
                                                         </tr>
-                                                        <tr v-for="(size,i) in item.size_list" :key="i">
-                                                            <td style="text-align: center;" class="regular-font">{{ size.sname }} INCH</td>
-                                                            <td style="text-align: center;" class="regular-font">{{ size.qty }}</td>
-                                                            <td style="text-align: center;" class="regular-font">{{ size.ctn_qty }}</td>
-                                                            <td style="text-align: center;" class="regular-font">{{ size.net_weight }}</td>
+                                                        <tr v-for="(size,i) in measurements" :key="i">
+                                                            <td style="text-align: center;" class="regular-font">
+                                                                <template v-if="size.editable">
+                                                                    <input type="text" class="form-control" v-model="size.measurement">
+                                                                </template>
+                                                                <template v-else>
+                                                                    {{ size.measurement }} INCH
+                                                                </template>
+                                                            </td>
+
+                                                            <td style="text-align: center;" class="regular-font">
+                                                                <template v-if="size.editable">
+                                                                    <input type="text" @input="calculateTotal" class="form-control" v-model="size.total_ctn">
+                                                                </template>
+                                                                <template v-else>
+                                                                    {{ size.total_ctn }}
+                                                                </template>
+                                                            </td>
+                                                            <td style="text-align: center;" class="regular-font">
+                                                                <template v-if="size.editable">
+                                                                    <input type="text" @input="calculateTotal" class="form-control" v-model="size.total_qty">
+                                                                </template>
+                                                                <template v-else>
+                                                                    {{ size.total_qty }}
+                                                                </template>
+                                                            </td>
+                                                            <td style="text-align: center;" class="regular-font">
+                                                                <template v-if="size.editable">
+                                                                    <input type="text" @input="calculateTotal" class="form-control" v-model="size.total_net_weight">
+                                                                </template>
+                                                                <template v-else>
+                                                                    {{ size.total_net_weight }}
+                                                                </template>
+                                                            </td>
+                                                            <td style="text-align: center;" class="regular-font">
+                                                                <template v-if="size.editable">
+                                                                    <input type="text" @input="calculateTotal" class="form-control" v-model="size.total_gross_weight">
+                                                                </template>
+                                                                <template v-else>
+                                                                    {{ size.total_gross_weight }}
+                                                                </template>
+                                                            </td>
+                                                            <td class="text-center print-hide">
+                                                                <button v-if="!size.editable" type="button" class="btn btn-primary btn-sm print-hide mr-3" @click="size.editable = true"><i class="fa fa-edit"></i></button>
+                                                                <button v-else type="button" class="btn btn-primary btn-sm print-hide mr-3" @click="size.editable = false"><i class="fa fa-check"></i></button>
+                                                                <button v-if="i !== 0" type="button" class="btn btn-danger btn-sm print-hide" @click="removeMeasurement"><i class="fa fa-minus-square"></i></button>
+                                                            </td>
                                                         </tr>
                                                         <tr>
-                                                            <td><b class="regular-font">TOTAL</b></td>
-                                                            <td style="text-align: center;"><b class="regular-font">{{ parseInt(item.total_invoice_qty) }} PCS</b></td>
-                                                            <td style="text-align: center;"><b class="regular-font">{{ parseInt(item.total_ctn_qty) }} PCS</b></td>
-                                                            <td style="text-align: center;"><b class="regular-font"> {{ parseFloat(item.total_net_weight).toFixed(2) }} KGS</b></td>
+                                                            <td class=" text-center"><button type="button" style="float:left;" class="btn btn-success btn-sm print-hide" @click="addMeasurement"><i class="fa fa-plus-square"></i></button><b class="regular-font">TOTAL</b></td>
+                                                            <td style="text-align: center;"><b class="regular-font">{{ parseInt(total_ctn_qty) }} PCS</b></td>
+                                                            <td style="text-align: center;"><b class="regular-font">{{ parseInt(total_invoice_qty) }} PCS</b></td>
+                                                            <td style="text-align: center;"><b class="regular-font"> {{ parseFloat(total_net_weight).toFixed(2) }} KGS</b></td>
+                                                            <td style="text-align: center;"><b class="regular-font"> {{ parseFloat(total_gross_weight).toFixed(2) }} KGS</b></td>
+                                                            <td class="print-hide text-center">
+                                                                <button type="button" :disabled="measurements.length > 0 ? false : true" class="btn btn-primary btn-sm print-hide" @click="saveMeasurement">Save</button>
+                                                            </td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
@@ -484,10 +629,9 @@
                                                         <tr>
                                                             <td width="100%" colspan="3" style="padding:5px;">
                                                                 <p><b class="regular-font">Name: {{ item.user_name }}</b></p>
-                                                                <br>
-                                                                <br>
-                                                                <br>
-                                                                <br>
+                                                                <p>
+                                                                    <img :src="image_src+'/assets/commercial/images/signature/insanur_islam.png'" width="200" style="margin: 5px 0;" alt="No Image" />
+                                                                </p>
                                                                 <p class="bt-1" style="margin-bottom: 5px;"><b class="regular-font">Signature</b></p>
                                                                 <div style="width:100%;">
                                                                     <div style="width:70px;float:left;"><b class="regular-font">Title</b></div>
@@ -517,13 +661,62 @@ export default {
     props:['item'],
     data(){
         return {
-            active_report:"printPLArea"
+            active_report:"printPLArea",
+            image_src:"",
+            measurements:[{
+                measurement:"",
+                total_ctn:"",
+                total_qty:"",
+                total_net_weight:"",
+                total_gross_weight:"",
+                editable:false
+            }],
+            total_ctn_qty:0,
+            total_invoice_qty:0,
+            total_net_weight:0,
+            total_gross_weight:0,
         }
     },
-    created(){
-        // console.log(this.item);
-    },
+    created() {
+            this.image_src = window.location.origin;
+            if(JSON.parse(this.item.measurements).length > 0)
+            {
+                this.measurements = JSON.parse(this.item.measurements);
+                this.calculateTotal();
+            }
+        },
     methods: {
+        addMeasurement()
+        {
+            this.measurements.push({
+                measurement:"",
+                total_ctn:"",
+                total_qty:"",
+                total_net_weight:"",
+                total_gross_weight:"",
+                editable:true
+            });
+        },
+        removeMeasurement(i)
+        {
+            if (this.measurements.length > 1) {
+                this.measurements.splice(i, 1);
+                this.calculateTotal();
+            }
+        },
+        calculateTotal()
+        {
+            this.total_ctn_qty        = 0;
+            this.total_invoice_qty    = 0;
+            this.total_net_weight     = 0;
+            this.total_gross_weight   = 0;
+            Object.values(this.measurements).forEach((item) => {
+                this.total_ctn_qty        += item.total_ctn ? parseInt(item.total_ctn) : 0;
+                this.total_invoice_qty    += item.total_qty ? parseInt(item.total_qty) : 0;
+                this.total_net_weight     += item.total_net_weight ? parseFloat(item.total_net_weight) : 0;
+                this.total_gross_weight   += item.total_gross_weight ? parseFloat(item.total_gross_weight) : 0;
+            });
+        },
         printReport(){
             let css_path = "/assets/css/print/commercial/custom-invoice.css";
             if(this.active_report === 'printPLArea')
@@ -556,6 +749,43 @@ export default {
                     month = datePart[1],
                     day = datePart[0];
             return moment(year+'-'+month+'-'+day).format('DD-MMM-YYYY');
+        },
+        dateFormatTwo(date)
+        {
+            if(date)
+            {
+                var datePart = date.match(/\d+/g),
+                    year = datePart[0],
+                    month = datePart[1],
+                    day = datePart[2];
+                return day+'/'+month+'/'+year;
+            }else{
+                return '--/--/----';
+            }
+
+        },
+        saveMeasurement()
+        {
+            if(this.measurements[0].measurement)
+            {
+                try {
+                    axios
+                        .post("/commercial/export/export-entry/update-sanmar-cwd-data",{id:this.item.id,measurements:this.measurements})
+                        .then((response) => {
+                            $.notify(response.data.message, response.data.type);
+                            if (response.data.type === "success") {
+                                Object.values(this.measurements).forEach((item) => {
+                                    item.editable=false;
+                                });
+                            }
+                        });
+                } catch (e) {
+                    console.log(e);
+                }
+            }else{
+                $.notify('Please enter measurement data', 'add');
+            }
+
         }
 
     },

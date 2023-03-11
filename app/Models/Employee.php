@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Models;
-use App\Models\Employee;
 use App\Models\Hr\Benefits;
 use App\Models\Hr\Leave;
 use App\Models\Hr\Shift;
@@ -56,12 +55,12 @@ class Employee extends Model
     {
         return Employee::select('as_id', 'as_name', 'associate_id')->get();
     }
-    
+
     public function designation()
     {
     	return $this->belongsTo('App\Models\Hr\Designation', 'as_designation_id', 'hr_designation_id');
     }
-    
+
     public function benefits()
     {
         return $this->hasOne(Benefits::class, 'ben_as_id', 'associate_id');
@@ -188,9 +187,9 @@ class Employee extends Model
       }else{
         $cantacces = [];
       }
-    
+
         $yearMonth = $data['year'].' '.$data['month'];
-      
+
         $userIdNotAccessible = DB::table('roles')
                 ->whereIn('name',$cantacces)
                 ->leftJoin('model_has_roles','roles.id','model_has_roles.role_id')
@@ -278,12 +277,12 @@ class Employee extends Model
         ->where('as_unit_id', $unitId)
         ->get();
     }
-    
+
     public  function today_status()
     {
         $today = date('Y-m-d');
         $table = get_att_table($this->as_unit_id);
-        
+
         $att = DB::table($table)->where([
                 'as_id' => $this->as_id,
                 'in_date' => $today
@@ -316,7 +315,7 @@ class Employee extends Model
         $thisday = \Carbon\Carbon::createFromFormat('Y-m-d', $date);
 
         $diff = round($joind->floatDiffInMonths($thisday));
-        
+
 
         return (int) $diff;
     }
@@ -338,5 +337,5 @@ class Employee extends Model
             ->keyBy($key);
     }
 
-   
+
 }

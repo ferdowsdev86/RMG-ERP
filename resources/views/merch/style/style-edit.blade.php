@@ -203,7 +203,7 @@
                                             <label for="mr_brand_br_id">Brand</label>
                                         </div>
 
-                                        <div class="form-group has-float-label select-search-group">
+                                        <div class="form-group has-float-label select-search-group has-required">
 
                                             {{ Form::select('prd_type_id', $productType, $style->prd_type_id, [
                                                 'placeholder' => 'Select Product Type',
@@ -216,7 +216,7 @@
                                         @php
                                             // dd($productType, $style->prd_type_id);
                                         @endphp
-                                        <div class="form-group has-float-label select-search-group">
+                                        <div class="form-group has-float-label select-search-group has-required">
                                             {{ Form::select('gmt_id', $garmentsType, $style->gmt_id, [
                                                 'placeholder' =>
                                                     'Please                                                                                                                                                                            Select Garments Type',
@@ -449,7 +449,7 @@
                                         </div>
                                         <div>
                                             <button class="btn btn-success" type="submit">
-                                                Update &nbsp;
+                                               <i class="fa fa-save"></i> Update &nbsp;
                                             </button>
                                         </div>
                                     </div>

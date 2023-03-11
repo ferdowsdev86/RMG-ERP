@@ -3,7 +3,7 @@
         <div class="col-md-12">
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
-                    <button class="btn btn-primary btn-sm" @click="addItem">
+                    <button class="btn btn-primary btn-sm" @click="addItem" v-if="attributes.invoice_add">
                         <i class="las la-plus-circle"></i> Add New
                     </button>
                 </div>
@@ -52,11 +52,7 @@
                                                     <i class="las la-cog action-icon-group"></i>
                                                 </a>
                                                 <div class="dropdown-menu">
-                                                    <a v-if="
-                                                            parseInt(
-                                                                item.status
-                                                            ) === 0
-                                                        " type="button"
+                                                    <a v-if="parseInt(item.status) === 0 && attributes.invoice_edit" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             editItem(
@@ -84,25 +80,25 @@
                                                         "><i class="text-red fa fa-lock bigger-120"></i>
                                                         <span class="text-black">Lock</span>
                                                     </a> -->
-                                                    <a type="button"
+                                                    <a v-if="attributes.invoice_view" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="viewItem(item)"><i
                                                             class="text-success fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">View</span>
                                                     </a>
-                                                    <a v-if="parseInt(item.b_id) === 51" type="button"
+                                                    <a v-if="attributes.invoice_view && parseInt(item.b_id) === 51" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="viewWeightListReport(item)"><i
                                                             class="text-info fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">Weight List Report</span>
                                                     </a>
-                                                    <a v-if="parseInt(item.b_id) === 56" type="button"
+                                                    <a v-if="attributes.invoice_view && parseInt(item.b_id) === 56" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="viewSanmarReport(item)"><i
                                                             class="text-info fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">All Reports</span>
                                                     </a>
-                                                    <a v-if="parseInt(item.b_id) === 44" type="button"
+                                                    <a v-if="attributes.invoice_view && parseInt(item.b_id) === 44" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="viewJCPReport(item)"><i
                                                             class="text-info fa fa-file-text bigger-120"></i>
@@ -117,7 +113,7 @@
                                                         "><i class="text-warning fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">OVS ALL REPORT</span>
                                                     </a> -->
-                                                    <a type="button"
+                                                    <a v-if="attributes.invoice_edit" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             showUploadFileModal(
@@ -126,7 +122,7 @@
                                                         "><i class="text-warning fa fa-upload bigger-120"></i>
                                                         <span class="text-black">Upload File</span>
                                                     </a>
-                                                    <a type="button"
+                                                    <a v-if="attributes.invoice_edit" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             showLodingAdviceUploadFileModal(

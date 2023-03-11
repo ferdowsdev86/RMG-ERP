@@ -101,7 +101,7 @@
                                         {{ Form::number('discount_percent', old('discount_percent')?old('discount_percent'):0, ['class'=>'form-control rounded', 'placeholder'=>'0%','min'=>'0','max'=>'100','step'=>'any','id'=>'discount_percent','oninput'=>"this.value = Math.abs(this.value)"]) }}
                                         <input type="checkbox" name="checkall_discount" id="checkAllDiscount" class="form-control">
                                     </div>
-                                    
+
                                 </div>
                             </div>
 
@@ -127,7 +127,7 @@
                                     <tbody>
 
                                         @if(isset($requestProposal->requestProposalDetails))
-                                        
+
                                         @foreach($requestProposal->requestProposalDetails as $key=>$item)
                                         <tr>
                                             {{-- <td>{{$key+1}}</td>
@@ -140,7 +140,7 @@
                                                 {{$item->product->productUnit->unit_name}}
                                             </td>
                                             <td>
-                                                <input type="text" name="unit_price[{{$item->product->id}}]" required class="form-control mask-money text-right" onKeyPress="if(this.value.length==8) return false;"  min="0.0" step='any' value="0.00"  id="unitPrice{{$item->product->id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})">
+                                                <input type="text" name="unit_price[{{$item->product->id}}]" required class="form-control mask-money text-right" onKeyPress="if(this.value.length==8) return false;"  min="" step='any' value=""  id="unitPrice{{$item->product->id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})">
                                             </td>
                                             <td>
                                                 <input type="number" name="qty[{{$item->product->id}}]" required class="form-control summation-qty"  min="0" id="qty{{$item->product->id}}" value="{{round($item->request_qty)}}" onKeyPress="if(this.value.length==4) return false;" onkeyup="calculateSubtotal({{$item->product->id}})" step='any' onchange="calculateSubtotal({{$item->product->id}})">
@@ -171,7 +171,7 @@
                                                 <strong>Total: </strong>
                                             </td>
                                             <td class="text-right" style="padding-right: 2.25rem !important;">
-                                                
+
                                             </td>
                                             <td>
                                                 <input type="text" name="sum_of_subtoal" readonly class="form-control mask-money" id="sumOfSubtoal" placeholder="0.00">
@@ -245,7 +245,7 @@
 
             calculateItemDiscount(id);
             calculateSumOfVatValue(id);
-            
+
         }else{
             toastr.error('Please Enter Unit Price & Quentity');
             // notify('Please Enter Unit Price & Quentity','error');
@@ -289,7 +289,7 @@
             calculateSumOfVatValue(item.getAttribute('data-id'));
         });
 
-        
+
 
         summation();
     }
@@ -378,7 +378,7 @@
     // $('#discount').on('keyup', function () {
     //     calculateDiscountValue();
     // });
-    
+
     function calculateDiscountValue(){
         //console.log('calculateDiscountValue');
 
@@ -452,6 +452,6 @@
             });
         });
     }
-    
+
 </script>
 @endsection

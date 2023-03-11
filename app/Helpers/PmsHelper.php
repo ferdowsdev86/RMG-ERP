@@ -532,7 +532,9 @@ function supplierReceivedTerm(){
 
 function supplierCriteria($supplier)
 {
-	$data = Illuminate\Support\Facades\Schema::getColumnListing('supplier_rattings');
+    $model = SupplierRatings::query()->first();
+    $data = array_keys($model->getOriginal());
+	/*$data = Illuminate\Support\Facades\Schema::getColumnListing('supplier_rattings');*/
 	$deleteDefault = [0,1,9,10,11,12,13,14,15,16];
 	$keys = array_diff(array_keys($data),$deleteDefault);
 	$columns = [];
@@ -556,7 +558,9 @@ function supplierCriteria($supplier)
 }
 
 function supplierCriteriaColumns(){
-	$data = \Illuminate\Support\Facades\Schema::getColumnListing('supplier_rattings');
+    $model = SupplierRatings::query()->first();
+    $data = array_keys($model->getOriginal());
+	/*$data = \Illuminate\Support\Facades\Schema::getColumnListing('supplier_rattings');*/
 
 	$deleteDefault = [0,1,9,10,11,12,13,14,15,16,17,18, 19];
 	$keys = array_diff(array_keys($data),$deleteDefault);

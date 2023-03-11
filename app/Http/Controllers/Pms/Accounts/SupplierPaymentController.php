@@ -410,8 +410,8 @@ class SupplierPaymentController extends Controller
     //             'success' => false,
     //             'message' => 'Data not found!'
     //         ]);
-            
-            
+
+
     //     }catch(\Throwable $th){
     //          DB::rollback();
     //         return response()->json([
@@ -454,8 +454,8 @@ class SupplierPaymentController extends Controller
             if(isset($payments[0])){
                 foreach($payments as $key => $payment){
                     if(isset($request->pay_amount[$payment->id])){
-                        
-                        $paid_amount = DB::table('supplier_ledgers')->where('supplier_payment_id', $payment->id)->sum('debit')+DB::table('supplier_ledgers')->where('supplier_payment_id', $payment->id)->sum('credit');
+
+                        $paid_amount = DB::table('pms.supplier_ledgers')->where('supplier_payment_id', $payment->id)->sum('debit')+DB::table('pms.supplier_ledgers')->where('supplier_payment_id', $payment->id)->sum('credit');
                         $bill_amount = ($payment->bill_type == "po-advance" ? $payment->pay_amount : $payment->bill_amount);
                         $due_amount = $bill_amount-$paid_amount;
                         $pay_amount = $request->pay_amount[$payment->id]-(isset($request->clearing_amounts[$payment->id]) ? $request->clearing_amounts[$payment->id] : 0);

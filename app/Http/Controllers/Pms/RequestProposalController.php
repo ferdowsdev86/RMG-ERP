@@ -510,7 +510,7 @@ class RequestProposalController extends Controller
         }
 
         return response()->json([
-            'reference_no' => uniqueCode(15, ('RP-'.date('y', strtotime(date('Y-m-d'))).'-'.$clue.'-'), 'request_proposals', 'id'),
+            'reference_no' => uniqueCode(15, ('RP-'.date('y', strtotime(date('Y-m-d'))).'-'.$clue.'-'), 'pms.request_proposals', 'id'),
             'suppliers' => $suppliers,
         ]);
     }

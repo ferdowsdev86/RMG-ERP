@@ -617,7 +617,15 @@ class POController extends Controller
             );
 
             $polist = collect($polist)->whereNotIn("id", [$id]);
+            $poIds = collect($polist)->pluck("id");
+           
+            $poFile = PoFile::getPoFileByMultiPoId($poIds);
 
+            $polist = collect($polist)->map(function ($q) use ($poFile) {
+                $q->files = $poFile[$q->id] ?? [];
+                return $q;
+            });
+            
             if ($order == null || $order->style == null) {
                 toastr()->error("Order Not Found!");
                 return back();

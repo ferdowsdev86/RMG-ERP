@@ -152,7 +152,3 @@ th input:-ms-input-placeholder {
     width: 25%;
     float: left;
 }
-
-.v-text-custom-font input {
-    font-size: 15px !important;
-}

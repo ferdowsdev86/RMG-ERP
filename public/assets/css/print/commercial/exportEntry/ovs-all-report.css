@@ -5,13 +5,10 @@
     size: auto;   /* auto is the initial value */
 
     /* this affects the margin in the printer settings */
-    margin:5mm !important;
+    margin:5mm 10mm 5mm 10mm !important;
 }
 .print-hide,.hidden-print{display: none;}
 @media print {
-    body,html{
-        font-family: Poppins, sans-serif;
-    }
     .print-hide,.hidden-print{display: none;}
     p{
     padding-left:2px !important;
@@ -27,10 +24,10 @@
     }
 
     td{
-        padding-left:10px !important;
-        color:#000 !important;
-        line-height: 1.2 !important;
-        font-size: 9pt !important;
+    padding-left:10px !important;
+    color:#000 !important;
+    line-height: 1.2 !important;
+    font-size: 9pt !important;
     }
 
     .fixed-a4-height table.table-bordered > tbody > tr > td{
@@ -63,7 +60,7 @@
     height:885px !important;
     max-height:885px !important;
     min-height:885px !important;
-    margin:5mm !important;
+    margin:5mm 10mm 5mm 10mm !important;
     /* border: 1px solid black; */
     }
     table{
@@ -81,29 +78,5 @@
         padding-top: 5px !important;
         padding-bottom: 20px !important;
         vertical-align: top !important;
-    }
-    table td{
-        white-space: normal !important;
-    }
-    #chemical-report td{
-        padding:3px 2px !important;
-        color:#000 !important;
-        line-height: 1 !important;
-        font-size: 6pt !important;
-        vertical-align: middle !important;
-
-    }
-    #chemical-report{
-        table-layout: auto !important;
-        width: 100% !important;
-    }
-
-    .circle {
-        border-radius: 50%;
-        padding: 0px 1.5px;
-        border: 0.6px solid #000;
-        color: #000;
-        text-align: center;
-        font-size: 4pt !important;
     }
 }

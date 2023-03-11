@@ -2,10 +2,15 @@
 
 namespace App\Providers;
 
+use App\Models\MyProject\Menu\ProjectMenu;
+use App\Models\PmsModels\Accounts\Menu\AccountsMenu;
+use App\Models\PmsModels\Menu\Menu;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use View;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -50,5 +55,56 @@ class AppServiceProvider extends ServiceProvider
                 ]
             );
         });
+
+        View::composer( // for admin menu --------------
+            [
+                'pms.backend.menus.left-menu',
+            ],
+            function ($view)
+            {
+                if( Cache::has('menus')) {
+                    $menus = Cache::get('menus');
+                }else{
+                    $menus=Menu::with(['subMenu', 'activeSubMenu'])->where(['menu_for'=>Menu::ADMIN_MENU,'status'=>Menu::ACTIVE])->orderBy('serial_num','ASC')->get();
+                    Cache::put('menus',$menus,'60');
+                    $menus = Cache::get('menus');
+                }
+
+                $view->with(['menus'=>$menus]);
+            });
+        View::composer( // for admin menu --------------
+            [
+                'my_project.backend.menus.left-menu',
+            ],
+            function ($view)
+            {
+
+                if( Cache::has('ProjectMenus')) {
+                    $menus = Cache::get('ProjectMenus');
+                }else{
+                    $menus=ProjectMenu::with(['subMenu', 'activeSubMenu'])->where(['menu_for'=>ProjectMenu::ADMIN_MENU,'status'=>ProjectMenu::ACTIVE])->orderBy('serial_num','ASC')->get();
+                    Cache::put('ProjectMenus',$menus,'60');
+                    $menus = Cache::get('ProjectMenus');
+                }
+
+                $view->with(['menus'=>$menus]);
+            });
+        View::composer( // for admin menu --------------
+            [
+                'accounting.backend.menus.left-menu',
+            ],
+            function ($view)
+            {
+
+                if( Cache::has('AccMenus')) {
+                    $menus = Cache::get('AccMenus');
+                }else{
+                    $menus=AccountsMenu::with(['subMenu', 'activeSubMenu'])->where(['menu_for'=>AccountsMenu::ADMIN_MENU,'status'=>AccountsMenu::ACTIVE])->orderBy('serial_num','ASC')->get();
+                    Cache::put('AccMenus',$menus,'60');
+                    $menus = Cache::get('AccMenus');
+                }
+
+                $view->with(['menus'=>$menus]);
+            });
     }
 }

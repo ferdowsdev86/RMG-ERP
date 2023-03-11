@@ -201,6 +201,10 @@ class ProformaInvoiceController extends Controller
                     return '<span class="label bg-success">Sent Store</span>';
                 } elseif ($data->status == '4') {
                     return '<span class="label bg-danger">Back Store</span>';
+                }else if ($data->status == '5') {
+                    return '<span class="label bg-success">Store Sent Commercial</span>';
+                } elseif ($data->status == '6') {
+                    return '<span class="label bg-danger">Commercial Back Store</span>';
                 } else {
                     return '<span class="label bg-danger">Pending</span>';
                 }
@@ -252,7 +256,7 @@ class ProformaInvoiceController extends Controller
                 }
 
             if ($sc_id != "" && $send_to_commercial_or_store) {
-                if ($data->status != '1' && $data->status != '3') {
+                if ($data->status != '1' && $data->status != '3' && $data->status != '5' && $data->status != '6') {
                     $action_buttons .= "<a onClick='sendToCommercialOrStore($data->id)' class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Send to Commercial or Store\">
 	                            <center><i class=\"ace-icon fa fa-share-square-o text-success\"></i></center>
 	                        </a></div></div></center>";

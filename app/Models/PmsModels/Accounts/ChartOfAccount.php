@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Models\PmsModels\Accounts;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class ChartOfAccount extends Model
+{
+    use SoftDeletes;
+    protected $table = 'pms.chart_of_accounts';
+    protected $primaryKey = 'id';
+    protected $guarded = [];
+    protected $fillable = [
+        'account_group_id',
+        'code',
+        'name',
+        'type',
+        'exchange_rate_id',
+        'opening_balance',
+        'bank_or_cash',
+        'reconciliation',
+        'notes',
+        'is_reviewed',
+        'is_assessed',
+        'is_approved',
+        'created_by',
+        'updated_by',
+    ];
+
+    protected $dates = [
+        'created_at', 'updated_at'
+    ];
+
+    public function accountGroup()
+    {
+        return $this->belongsTo(AccountGroup::class);
+    }
+
+    public function exchangeRate()
+    {
+        return $this->belongsTo(ExchangeRate::class);
+    }
+
+    public function entries()
+    {
+        return $this->hasMany(Entry::class);
+    }
+
+    public function bankAccounts()
+    {
+        return $this->hasMany(BankAccount::class, 'chart_of_account_id', 'id');
+    }
+
+    public static function boot(){
+        parent::boot();
+        static::creating(function($query){
+            if(\Auth::check()){
+                $query->created_by = @\Auth::user()->id;
+            }
+        });
+        static::updating(function($query){
+            if(\Auth::check()){
+                $query->updated_by = @\Auth::user()->id;
+            }
+        });
+    }
+}

@@ -2,6 +2,11 @@
 
 namespace App;
 
+use App\Models\MyProject\Project;
+use App\Models\MyProject\ProjectTask;
+use App\Models\MyProject\SubDeliverableUser;
+use App\Models\PmsModels\ApprovalRangeSetup;
+use App\Models\PmsModels\Warehouses;
 use DB;
 use App\Models\UserLog;
 use App\Models\Employee;
@@ -18,7 +23,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 class User extends Authenticatable
 {
     use Notifiable, HasRoles, SoftDeletes, LogsActivity;
-    
+
 
     /**
      * The attributes that are mass assignable.
@@ -26,7 +31,7 @@ class User extends Authenticatable
      * @var array
      */
     protected $fillable = [
-        'name', 'associate_id', 'email', 'password', 'unit_permissions', 'buyer_permissions','buyer_template_permission','management_restriction', 'location_permission', 'created_by'
+        'name', 'associate_id', 'email', 'password', 'unit_permissions', 'buyer_permissions','buyer_template_permission','management_restriction', 'location_permission', 'created_by', 'cost_centre_id'
     ];
 
     protected static $logAttributes = ['name', 'email', 'password', 'unit_permissions', 'buyer_permissions', 'buyer_template_permission', 'management_restriction', 'location_permission'];
@@ -157,6 +162,56 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(MrTeam::class,'mr_team_user','user_id','mr_team_id','id','id')
         ->withPivot('id','serial','team_lead','status')
-        ->withTimestamps(); 
+        ->withTimestamps();
+    }
+
+
+    public function getDepartmentNameAttribute(){
+        return $this->employee();
+    }
+
+    public function costCentre()
+    {
+        return $this->hasOne(\App\Models\PmsModels\Accounts\CostCentre::class,'id', 'cost_centre_id');
+    }
+
+    public function relApprovalRange()
+    {
+        return $this->belongsToMany(ApprovalRangeSetup::class,'user_approval_range','user_id','approval_range_id');
+    }
+
+    public function relUsersWarehouse()
+    {
+        return $this->belongsToMany(Warehouses::class,'users_warehouses','user_id','warehouse_id');
+    }
+
+    public function notification()
+    {
+        return $this->hasMany(Models\PmsModels\Notification::class, 'user_id', 'id');
+    }
+
+    public function sponsoredProjects()
+    {
+        return $this->hasMany(Project::class, 'sponsor_id', 'id');
+    }
+
+    public function subDeliverables()
+    {
+        return $this->hasMany(SubDeliverableUser::class, 'user_id', 'id');
+    }
+
+    public function projectTask()
+    {
+        return $this->hasMany(ProjectTask::class, 'user_id', 'id');
+    }
+
+    public function modelHasRoles()
+    {
+        return $this->hasMany(PMSModelHasRole::class, 'model_id', 'id');
+    }
+
+    public function priorities()
+    {
+        return $this->hasMany(UserPriority::class, 'user_id', 'id');
     }
 }

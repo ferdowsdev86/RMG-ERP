@@ -1,0 +1,51 @@
+@extends('accounting.backend.layouts.master-layout')
+@section('title', config('app.name', 'laravel'). ' | '.$title)
+@section('page-css')
+<style type="text/css">
+    .col-form-label{
+        font-size: 14px;
+        font-weight: 600;
+    }
+</style>
+@include('yajra.css')
+@endsection
+@section('main-content')
+<div class="main-content">
+    <div class="main-content-inner">
+        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+            <ul class="breadcrumb">
+                <li>
+                    <i class="ace-icon fa fa-home home-icon"></i>
+                    <a href="{{  route('pms.dashboard') }}">{{ __('Home') }}</a>
+                </li>
+                <li><a href="#">PMS</a></li>
+                <li class="active">Accounts</li>
+                <li class="active">{{__($title)}}</li>
+            </ul>
+        </div>
+
+        <div class="page-content">
+            <div class="panel panel-info mt-2 p-3">
+                @include('yajra.datatable')
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@section('page-script')
+@include('yajra.js')
+<script type="text/javascript">
+    function getShortDetails(element) {
+        $.dialog({
+            title: (element.attr('data-entry-type'))+" Transaction #"+(element.attr('data-code')),
+            content: "url:{{ url('accounting/cheque-register') }}/"+(element.attr('data-id'))+"?short-details",
+            animation: 'scale',
+            columnClass: 'col-md-12',
+            closeAnimation: 'scale',
+            backgroundDismiss: true
+        });
+    }
+</script>
+@include('accounting.backend.pages.approval-scripts')
+@endsection

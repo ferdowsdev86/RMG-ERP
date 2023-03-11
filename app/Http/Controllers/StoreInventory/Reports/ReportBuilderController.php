@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\StoreInventory\Reports;
 
+use App\User;
 use DB, Excel, PDF;
 use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
@@ -10,6 +11,7 @@ use App\Models\StoreInventory\GateIn;
 use App\Models\BillTracking\Setup\BillType;
 use App\Exports\BillReceive\ReportBuilderExport;
 use App\Models\Merch\OrderBomCostingBooking;
+use App\Notifications\Merch\NotifyWithEmail;
 
 class ReportBuilderController extends Controller
 {
@@ -101,7 +103,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
         ->leftJoin('uom AS um', 'm.uom', 'um.id')
         ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
-        ->select('m.id','g.challan_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
+        ->select('m.id','g.challan_no','g.stl_description','g.construction', 'g.direct_status', 'g.d_gate_in_master_id','m.width','m.weight','h.hr_unit_name',
         'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',
         'm.act_qty as total_yds','um.measurement_short_name as uom','m.package_qty as total_rolls','m.comment','m.inspection_result')
         ->where([['g.id',$input['challans']],['m.type',1]])
@@ -369,6 +371,76 @@ class ReportBuilderController extends Controller
             $data['date'] = date('d-M-Y');
         }
         return true;
+    }
+
+    public function sentThisChallanToCommercial(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            $input = $request->all();
+            $gate_in = DB::table('mbm_store_inventory.gate_in')
+            ->where('id', $input['challans'])
+            ->first();
+
+            $direct_gate_in_child = DB::table('mbm_store_inventory.direct_gate_in_child as a')
+            ->leftJoin('cm_pi_master as b', 'a.pi_id', 'b.id')
+            ->where('a.d_gate_in_master_id', $gate_in->d_gate_in_master_id)
+            ->where('b.status', 3)
+            ->select('a.*', 'b.pi_no')
+            ->get();
+            if ($direct_gate_in_child->count() == 0) {
+                $data['type'] = 'error';
+                $data['message'] = 'Already Sent';
+                return $data;
+            }
+
+
+            DB::table('cm_pi_master')->whereIn('id', $direct_gate_in_child->pluck('pi_id'))->update([
+                "status" => '5',
+                "sent_by" => auth()->user()->id,
+                "sent_date" => date("Y-m-d"),
+            ]);
+
+            if (!auth()->user()->hasRole('Data Entry')) {
+                $data["btn_link"] = url("commercial/import/pi/pi_forwarding_list");
+
+                // if ($send == "3") {
+                //     $data["btn_link"] = url("store_inventory/pi/view/" . $id . "?view_type=store_view");
+                // }
+                $numItems = $direct_gate_in_child->pluck('pi_no')->unique()->count();
+                $i = 0;
+                $pi_nos = '';
+                foreach ($direct_gate_in_child->pluck('pi_no')->unique() as $pi_no) {
+                    $pi_nos .= $pi_no;
+                    if (++$i != $numItems) {
+                        $pi_nos .= ", ";
+                    }
+                }
+                $data["subject"] = "New Proforma Invoice No. $pi_nos";
+                $data['body'] = 'This is to inform you that a new Proforma Invoice No. <b>"' . $pi_nos . '"</b> has been sent by <b>' . auth()->user()->name . '</b>.';
+                $users = User::permission("PI Created Notification")->get();
+                if (!$users->isEmpty()) {
+                    foreach ($users as $user) {
+                        $user->notify(
+                            (new NotifyWithEmail($data))->delay(
+                                now()->addSeconds(2)
+                            )
+                        );
+                    }
+                }
+                
+            }
+
+            DB::commit();
+            $data["type"] = "success";
+            $data["message"] = "PI No. $pi_nos Successfully sent to commercial";
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
     }
 
     public function fabric_inspection($input)

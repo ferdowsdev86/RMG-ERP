@@ -86,7 +86,7 @@
                                                         <span class="spinner-border spinner-border-sm"></span>
                                                         Pass This Challan
                                                     </button>
-
+                                                    
                                                 <!-- <button
                                                     type="button"
                                                     class="btn btn-sm btn-info hidden-print"
@@ -104,7 +104,21 @@
                                                     <h4 style="font-weight:bold;margin:0;">{{ resultData.hr_unit_name }}</h4>
                                                     <p style="margin:0;" class="small-text">Fabric Inspection Report <br> Date: {{ getData.date }}</p>
                                                 </td>
-                                                <td width="25%"></td>
+                                                <td width="25%" style="text-align: right;">
+                                                    <button
+                                                        v-if="resultData.direct_status=='1' && resultData.inspection_result =='1'"
+                                                        type="button"
+                                                        class="btn btn-sm btn-warning hidden-print"
+                                                        @click="sentThisChallanToCommercial"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Sent To Commercial"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="ace-icon fa fa-share-square-o text-success"></i> Sent To Commercial
+                                                    </button>
+                                                </td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -818,19 +832,40 @@ export default {
             print.render(document.getElementById("printarea"));
         },
 
-        async passThisChallan(){
-            this.passChallanLoading = true;
-            let url = window.location.origin+'/store_inventory/reports/four-point-inspection/pass-this-challan'
-            await axios.post(url, this.fields)
-                .then(res => {
-                    if (res.data === 1){
-                        $.notify('This challan all Fabric inspection done.', 'success')
-                        this.passChallanLoading = false
-                    }
-                })
-                .catch(err => {
-                    console.error(err)
-                })
+        async passThisChallan() {
+            if (confirm("Want to Pass this Challan?")) {
+                this.passChallanLoading = true;
+                let url = window.location.origin + '/store_inventory/reports/four-point-inspection/pass-this-challan'
+                await axios.post(url, this.fields)
+                    .then(res => {
+                        if (res.data === 1) {
+                            $.notify('This challan all Fabric inspection done.', 'success')
+                            this.passChallanLoading = false
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err)
+                    })
+            }
+            
+        },
+
+        async sentThisChallanToCommercial() {
+            if (confirm("Want to Sent this Challan to Commercial?")) {
+
+                let url = window.location.origin + '/store_inventory/reports/four-point-inspection/sent-this-challan-to-commercial'
+                await axios.post(url, this.fields)
+                    .then(res => {
+                        if (res.data.type === 'success') {
+                            // this.passChallanLoading = false
+                        }
+                        $.notify(res.data.message, res.data.type)
+
+                    })
+                    .catch(err => {
+                        console.error(err)
+                    })
+            }
         }
 
 

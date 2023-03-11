@@ -154,15 +154,18 @@ class StyleController extends Controller
         $buyerList = collect(buyer_by_id())
             ->pluck("b_name", "b_id")
             ->toArray();
-        $productType = collect(product_type_by_id())->pluck(
-            "prd_type_name",
-            "prd_type_id"
-        );
+        $productType = product_type_by_id();
+        $garmentsType = collect(garment_type_by_id())->where('prd_id', $style->prd_type_id);
+        $ordStatus = DB::table("mr_order_entry")
+            ->where("mr_style_stl_id", $id)
+            ->exists();
+        if($ordStatus == false){
+            $productType = collect($productType)->where('status', 1);
+            $garmentsType = collect($garmentsType)->where('status', 1);
+        }
+        $productType = collect($productType)->pluck("prd_type_name", "prd_type_id");
+        $garmentsType = collect($garmentsType)->pluck("gmt_name", "gmt_id");
 
-        $garmentsType = collect(garment_type_by_id())->where('prd_id', $style->prd_type_id)->pluck(
-            "gmt_name",
-            "gmt_id"
-        );
         $sampleType = collect(sample_type_by_id())->pluck(
             "sample_name",
             "sample_id"
@@ -518,7 +521,7 @@ class StyleController extends Controller
             "team_name",
             "id"
         );
-
+        
         $style_id = $id;
         return view(
             "merch.style.style-edit",
@@ -560,7 +563,8 @@ class StyleController extends Controller
                 "operationSmv",
                 "mr_teams",
                 "colors",
-                "color"
+                "color",
+                'ordStatus'
             )
         );
     }

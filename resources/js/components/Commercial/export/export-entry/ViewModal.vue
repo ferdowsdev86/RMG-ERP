@@ -1050,6 +1050,10 @@
                                         <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;"><b>AS PER CONTRACT: {{ item.buyer_contract }}</b></td>
                                         <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;"><b>PAYMENT: T.T PAYMENT</b></td>
                                     </tr>
+                                    <tr v-if="parseInt(item.country_id) === 101">
+                                        <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;"><b>IO No.: {{ item.io_no }}</b></td>
+                                        <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;"></td>
+                                    </tr>
                                 </tbody>
                             </table>
                             <table class="table table-bordered custom-table" width="100%" v-else>

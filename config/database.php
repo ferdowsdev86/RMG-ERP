@@ -167,6 +167,7 @@ return [
                 PDO::ATTR_EMULATE_PREPARES => true,
             ]) : [],
         ],
+//        PMS DB Connection
         'pms' => [
             'driver' => 'mysql',
             'url' => env('DATABASE_URL'),

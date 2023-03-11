@@ -22930,18 +22930,11 @@ __webpack_require__.r(__webpack_exports__);
   },
   created: function created() {
     this.image_src = window.location.origin;
-<<<<<<< HEAD
-
     if (this.item.measurements) {
       if (JSON.parse(this.item.measurements).length > 0) {
         this.measurements = JSON.parse(this.item.measurements);
         this.calculateTotal();
       }
-=======
-    if (JSON.parse(this.item.measurements).length > 0) {
-      this.measurements = JSON.parse(this.item.measurements);
-      this.calculateTotal();
->>>>>>> fea7c0005d7cf6f84d7b9d1ee1cc41b2c6e5f094
     }
   },
   methods: {
@@ -132446,37 +132439,7 @@ var staticRenderFns = [function () {
   }, [_vm._v(": BDCUTEDG1612GAZ")])]);
 }, function () {
   var _vm = this,
-<<<<<<< HEAD
-      _c = _vm._self._c;
-
-=======
     _c = _vm._self._c;
-  return _c("div", {
-    staticStyle: {
-      width: "100%",
-      display: "flex",
-      "justify-content": "center"
-    }
-  }, [_c("div", {
-    staticStyle: {
-      width: "40%",
-      "text-transform": "uppercase",
-      "float": "left",
-      "font-weight": "bold"
-    }
-  }, [_vm._v("CONTAINER #")]), _vm._v(" "), _c("div", {
-    staticStyle: {
-      width: "40%",
-      "text-transform": "uppercase",
-      "float": "left",
-      "font-weight": "bold",
-      display: "flex"
-    }
-  }, [_vm._v(": ")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
->>>>>>> fea7c0005d7cf6f84d7b9d1ee1cc41b2c6e5f094
   return _c("tr", [_c("td", {
     staticStyle: {
       padding: "5px",
@@ -132774,19 +132737,8 @@ var staticRenderFns = [function () {
   }, [_vm._v("Address")])]);
 }, function () {
   var _vm = this,
-<<<<<<< HEAD
-      _c = _vm._self._c;
-
-  return _c("tr", [_c("td", {
-=======
     _c = _vm._self._c;
-  return _c("table", {
-    staticClass: "table table-borderless custom-table",
-    attrs: {
-      width: "100%"
-    }
-  }, [_c("tbody", [_c("tr", [_c("td", {
->>>>>>> fea7c0005d7cf6f84d7b9d1ee1cc41b2c6e5f094
+  return _c("tr", [_c("td", {
     staticStyle: {
       "text-transform": "uppercase",
       "text-align": "center"
@@ -132908,9 +132860,7 @@ var staticRenderFns = [function () {
   }, [_c("b", [_vm._v("MARKS & Number:")])]);
 }, function () {
   var _vm = this,
-<<<<<<< HEAD
-      _c = _vm._self._c;
-
+    _c = _vm._self._c;
   return _c("tr", [_c("td", {
     staticStyle: {
       width: "50%",
@@ -132932,19 +132882,13 @@ var staticRenderFns = [function () {
   }, [_vm._v("STYLE NO.")])])]);
 }, function () {
   var _vm = this,
-      _c = _vm._self._c;
-
-=======
     _c = _vm._self._c;
->>>>>>> fea7c0005d7cf6f84d7b9d1ee1cc41b2c6e5f094
   return _c("b", {
     staticClass: "regular-font"
   }, [_vm._v('"A" Cuttin Swing'), _c("br"), _vm._v("Trimming and Packing")]);
 }, function () {
   var _vm = this,
-<<<<<<< HEAD
-      _c = _vm._self._c;
-
+    _c = _vm._self._c;
   return _c("p", {
     staticClass: "bt-1",
     staticStyle: {
@@ -132955,8 +132899,7 @@ var staticRenderFns = [function () {
   }, [_vm._v("Signature")])]);
 }, function () {
   var _vm = this,
-      _c = _vm._self._c;
-
+    _c = _vm._self._c;
   return _c("div", {
     staticStyle: {
       width: "110px",
@@ -132968,8 +132911,7 @@ var staticRenderFns = [function () {
   }, [_vm._v("Designation")])]);
 }, function () {
   var _vm = this,
-      _c = _vm._self._c;
-
+    _c = _vm._self._c;
   return _c("div", {
     staticStyle: {
       width: "110px",
@@ -132981,8 +132923,7 @@ var staticRenderFns = [function () {
   }, [_vm._v("Company")])]);
 }, function () {
   var _vm = this,
-      _c = _vm._self._c;
-
+    _c = _vm._self._c;
   return _c("div", {
     staticStyle: {
       width: "110px",
@@ -132994,8 +132935,7 @@ var staticRenderFns = [function () {
   }, [_vm._v("Address")])]);
 }, function () {
   var _vm = this,
-      _c = _vm._self._c;
-
+    _c = _vm._self._c;
   return _c("tr", [_c("td", {
     attrs: {
       colspan: "2"
@@ -133008,11 +132948,7 @@ var staticRenderFns = [function () {
   }, [_vm._v("Country or Countries when used in this declaration includes territories and insular possessions of the United States.\n                                                                  The country will be identified in the declaration by the alphabetical designation appearing next to the name of the country.")])])]);
 }, function () {
   var _vm = this,
-      _c = _vm._self._c;
-
-=======
     _c = _vm._self._c;
->>>>>>> fea7c0005d7cf6f84d7b9d1ee1cc41b2c6e5f094
   return _c("tr", [_c("td", {
     staticStyle: {
       "text-align": "center",

@@ -180,11 +180,11 @@
                             <br />
                             <p ><b>SUPPLIER'S BANK</b></p>
                             <p>BANK DETAILS</p>
-                            <p>Dhaka Bank Ltd</p>
-                            <p>CPC Trade Operations,Holding No:71, Road No :13,</p>
-                            <p>Thana : Paltan, Dhaka, Bangladesh</p>
-                            <p>CD Acc no. 2231000005891</p>
-                            <p>Swift Code DHBLBDDH</p>
+                            <p>The Hong Kong and Shanghai Banking Corporation Limited</p>
+                            <p>Level 12, Shanta Western Tower, Tejgaon I/A,</p>
+                            <p>Dhaka-1208, Bangladesh</p>
+                            <p>Acc no. 001-212364-091    </p>
+                            <p>Swift Code HSBCBDDH</p>
                             <p>Bank Code BIN No. 000449599-0103</p>
                         </td>
                         <td width="15%" style="border-bottom: 0 !important; text-align: right; padding-bottom: 0 !important;"></td>
@@ -217,7 +217,7 @@
                     $total_qty = $total_amount =  0;
                      $last_date = '';
                      $total_amount = number_format((float)$sales->total_value, 2, '.', '');
-                     
+
                     @endphp
                      @if (!$sales_order->isEmpty())
                       @foreach ($sales_order as $item)
@@ -232,7 +232,7 @@
                         <td style="font-size: 8px; text-align: center; border: 1px solid black;">{{ $item['total_po_qty']??'' }}</td>
                         <td style="font-size: 8px; text-align: center; border: 1px solid black;">${{number_format($item['contract_value'],2,'.',',')??''}}</td>
                     </tr>
-                   
+
                       @endforeach
                       @else
                     <tr>
@@ -276,7 +276,7 @@
                                 <b style="border-top: 1px solid black; font-size: 12px;">For and on behalf of the Supplier:</b>
                                 <p>{{ $sales->mr_unit->hr_unit_name }}</p>
                                 <p>{{ $sales->mr_unit->hr_unit_address }}</p>
-                              
+
                             </div>
                         </td>
                     </tr>

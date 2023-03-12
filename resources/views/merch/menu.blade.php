@@ -313,6 +313,12 @@
 
         @endif
 
+        @if(auth()->user()->canany(['Manage Contract PI']) || $user->hasRole('Super Admin'))
+        <li class="{{ $segment2 == 'contract-pi'?'active':'' }}">
+            <a href="{{url('merch/contract-pi')}}" class="iq-waves-effect"><i class="las la-share-square"></i><span>Contract PI</span></a>
+        </li>
+        @endif
+
         @if(auth()->user()->canany(['Manage Report','Load Vs Capacity','Capacity Utilization','Style Details','Production Status','Order Details','Order & Po Details']) || $user->hasRole('Super Admin'))
 
             <li class="@if($segment2 == 'report') active @endif">
@@ -381,7 +387,7 @@
                             <a href="{{ url('merch/setup/buyer') }}"><i class="las la-folder-plus"></i> Buyer </a>
                         </li>
                     @endif
-                    
+
                  {{--   @if(auth()->user()->canany(['Buyer Notify Party', 'Buyer Notify Party List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='buyer_notify_party') active @endif">
                             <a href="{{ url('merch/setup/buyer_notify_party') }}"><i class="las la-folder-plus"></i>Buyer Notify Party</a>

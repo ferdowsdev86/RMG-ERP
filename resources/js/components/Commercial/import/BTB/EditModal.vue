@@ -990,17 +990,16 @@
             calculateTotalValue()
             {
                 let sum_value = 0;
-                let sub_value = 0;
-                Object.values(this.fields.btb_child).forEach((item) => {
-                        sum_value += item.amount ? parseFloat(item.amount) : 0;
-                });
                 Object.values(this.fields.btb_child).forEach((item) => {
                     if(item.amend_reason === 'Decrease' || item.amend_reason === 'Cancel')
                     {
-                        sub_value += item.amount ? parseFloat(item.amount) : 0;
+                        sum_value -= item.amount ? parseFloat(item.amount) : 0;
+                    }else{
+                        sum_value += item.amount ? parseFloat(item.amount) : 0;
                     }
+
                 });
-                this.fields.total_amend_amount = (parseFloat(sum_value) - parseFloat(sub_value)).toFixed(2);
+                this.fields.total_amend_amount = sum_value;
             },
 
             updateData(){

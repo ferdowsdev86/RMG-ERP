@@ -854,7 +854,7 @@
                                                                         }}
                                                                     </td>
                                                                     <td class="text-right">
-                                                                        <input :readonly="parseInt(fields.buyer_id) === 51 ? true : false" type="text" @keyup="
+                                                                        <input type="text" @keyup="
                                                                                 calculateValue(
                                                                                     i,
                                                                                     1

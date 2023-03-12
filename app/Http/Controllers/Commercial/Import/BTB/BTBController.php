@@ -377,7 +377,8 @@ class BTBController extends Controller
 
         $btb_master_pi = collect(DB::table('mbmcomm.btb_child_pi as pi')
         ->join('mbmcomm.btb_master as m','pi.btb_master_id','m.id')
-        ->where('m.file_id',$file_id)->whereNull('m.deleted_at')
+        ->where('m.file_id',$file_id)
+        ->whereNull('m.deleted_at')
         ->pluck('pi.cm_pi_master_id'))->all();
         $pi_data = collect($pi_data)->whereNotIn('pi_id',$btb_master_pi)->unique('pi_id');
 

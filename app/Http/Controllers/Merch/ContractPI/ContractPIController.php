@@ -15,7 +15,7 @@ class ContractPIController extends Controller
         return view('merch.contract_pi.index');
     }
 
-    public function listDataGet(Request $request)
+    public function getList(Request $request)
     {
         $data = DB::table('contract_pi AS a')
             ->select( 'a.*','b.lc_contract_no','cf.file_no')

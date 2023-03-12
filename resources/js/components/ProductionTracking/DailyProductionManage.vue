@@ -107,16 +107,19 @@
                                                              
                                                             {{ prd_data.line_name }} 
                                                         </td> 
-                                                        <td colspan="8" v-if="prd_data.value.length === 0">
-                                                            <button v-if="fields.status === 'In' || fields.opr_id === '1'" class="btn btn-xs btn-outline-success add-new-line" @click="addNewPo(prd_data, fk, lk)"><i class="ace-icon fa fa-plus f-16"></i> </button>
+                                                        <td colspan="8" v-if="prd_data.value.length === 0"  class="prod-relative1">
+                                                            <button class="btn btn-xs add-new-line" @click="addNewPo(prd_data, fk, lk)"><i class="fa fa-circle f-8" aria-hidden="true"></i><i class="fa fa-circle f-7" aria-hidden="true"></i><i class="fa fa-circle f-6" aria-hidden="true"></i></button>
+                                                            
                                                         </td>
                                                     </tr>
                                                     <tr v-for="(pro, key) in prd_data.value" class="type-active">
-                                                        <td>
-                                                            <a v-if="key === prd_data.value.length-1">
-                                                                <button v-if="fields.status === 'In' || fields.opr_id === '1'" class="btn btn-xs btn-outline-success add-new-line" @click="addNewPo(prd_data, fk, lk)"><i class="ace-icon fa fa-plus f-16"></i> </button>
-                                                            </a>
+                                                        <td class="prod-relative1">
+
                                                             {{ pro.stl_no }}
+                                                            <a v-if="key === prd_data.value.length-1">
+                                                                <button class="btn btn-xs add-new-line" @click="addNewPo(prd_data, fk, lk)"><i class="fa fa-circle f-8" aria-hidden="true"></i><i class="fa fa-circle f-7" aria-hidden="true"></i><i class="fa fa-circle f-6" aria-hidden="true"></i></button>
+                                                                
+                                                            </a>
                                                         </td> 
                                                         <td>{{ pro.order_code }}</td> 
                                                         <td>{{ pro.po_no }}</td> 
@@ -216,6 +219,7 @@
                                             <th width="100" class="vertical-align">PO </th>
                                             <th width="120" class="vertical-align">Color</th>
                                             <th width="120" class="vertical-align">Country</th>
+                                            <th width="120" class="vertical-align">ODD</th>
                                             <th width="80" class="vertical-align">Color Qty</th>
                                             <th style="width:2% !important">
                                                 <!-- <div class="custom-control custom-checkbox custom-control-inline move-checkbox" >
@@ -233,6 +237,7 @@
                                             <td>{{ po.po_no }}</td>
                                             <td>{{ po.clr_name }}</td>
                                             <td>{{ po.country_name }}</td>
+                                            <td>{{ po.po_ex_factory }}</td>
                                             <td>{{ po.clr_qty }}</td>
                                             <td>
                                                 <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
@@ -406,9 +411,13 @@ export default {
             let totalLength = this.selected_po.length;
             let prevRowCount = self.result_data[fk][lk].row_count;
             let totalRow = totalLength;
-
+            
             if(prevRowCount === 2){
-                totalRow = totalLength + 2;
+                if(totalRow === 1){
+                    totalRow = totalLength + 3;
+                }else{
+                    totalRow = totalLength + 2;
+                }
             }else if(prevRowCount === 1){
                 if(totalLength === 1){
                     totalRow = totalLength + 1;
@@ -466,7 +475,7 @@ export default {
                             if(val.po_id === po_id){
                                 val.remaining_qty = val.clr_qty - po_qty;
                             }
-                        }else{
+                        }else if(this.fields.opr_id === '1'){
                             val.remaining_qty = val.clr_qty - val[col];
                         }
                         if(val[col] !== ''){
@@ -511,6 +520,17 @@ export default {
     .add-new-line{
         padding-top: 4px !important;
     }
+    .prod-relative{
+        position: relative;
+    }
+    .prod-relative button{
+        position: absolute;
+        left: -8px;
+        top: 7px;
+        color: #089bab;
+        cursor:pointer;
+    }
+    
     .table-quick thead tr th {
         position: sticky;
         top: 0;

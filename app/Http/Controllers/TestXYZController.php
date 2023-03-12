@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->manualAbsentProcess();
+        return $this->getBiostarData();
         return "";
     }
 

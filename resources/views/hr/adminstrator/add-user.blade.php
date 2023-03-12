@@ -13,7 +13,7 @@
              <a href="/"><i class="ace-icon fa fa-home home-icon"></i>Human Resource</a>
           </li>
           <li>
-              <a href="#">Adminstrator</a>
+              <a href="#">Administrator</a>
           </li>
           <li>
               <a href="#">User</a>
@@ -109,7 +109,7 @@
                               </div>
                           </div>
                           <div class="form-group has-float-label select-search-group">
-                              {!! Form::select('cost_center', $cost_center, old('cost_center'), ['class' => 'form-control cost_center', 'required' => 'required', 'placeholder' => 'Select Cost Center']) !!}
+                              {!! Form::select('cost_center', $cost_center, old('cost_center'), ['class' => 'form-control cost_center', 'placeholder' => 'Select Cost Center']) !!}
                               <label  for="cost_center"> Cost Center</label>
                               <div class="invalid-feedback pt-40">
                                   Please select a cost center!

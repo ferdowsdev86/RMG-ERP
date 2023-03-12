@@ -92,5 +92,20 @@
             line-height: 20px;
             white-space: nowrap;
         }
+        .invoiceBody {
+            margin-top: 10px;
+            background: #eee;
+            padding: 10px;
+        }
+        .ratings {
+            margin-right: 10px;
+        }
+        .ratings i {
+            color: #cecece;
+            font-size: 14px;
+        }
+        .rating-color {
+            color: #fbc634 !important;
+        }
     </style>
 </head>

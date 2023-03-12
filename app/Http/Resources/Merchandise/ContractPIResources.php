@@ -35,7 +35,7 @@ class ContractPIResources extends QueryBuilderBaseDataTableCollection
                     'type' => 'modal',
                     'url' => ''
                 ],
-                'weight_list_report' => [
+                'send_to_commercial' => [
                     'name' => 'Send To Commercial',
                     'type' => 'modal',
                     'url' => ''

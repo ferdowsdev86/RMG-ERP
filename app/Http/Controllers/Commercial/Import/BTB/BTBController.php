@@ -15,7 +15,7 @@ use App\Models\Commercial\Setup\InsuranceCompanyName;
 
 class BTBController extends Controller
 {
-    
+
     public function index()
     {
 

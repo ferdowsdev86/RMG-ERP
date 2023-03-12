@@ -13,7 +13,7 @@
              <a href="/"><i class="ace-icon fa fa-home home-icon"></i>Human Resource</a>
           </li>
           <li>
-              <a href="#">Adminstrator</a>
+              <a href="#">Administrator</a>
           </li>
           <li>
               <a href="#">User</a>

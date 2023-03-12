@@ -356,6 +356,14 @@
                 ></Order_Status_Report>
             </div>
             <!-- End :: Order Status -->
+            <!-- Start :: accessories_status -->
+            <div v-else-if="fields.report_type === 'accessories_status'">
+                <Accessories_status_Report
+                    :data="getData.data"
+                    :fields="fields"
+                ></Accessories_status_Report>
+            </div>
+            <!-- End :: accessories_status -->
 
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
@@ -600,13 +608,17 @@
 import moment from "moment";
 import Fabric_inspection_Report from "./Fabric_inspection";
 import Order_Status_Report from "./Order_status";
+import Accessories_status_Report from "./Accessories_status_Report";
+
+
 
 
 export default {
     name: "filterReport",
     components: {
         Fabric_inspection_Report,
-        Order_Status_Report
+        Order_Status_Report,
+        Accessories_status_Report
     },
     data() {
         return {
@@ -622,7 +634,7 @@ export default {
             },
             searchValue: "",
             urldata: "",
-            staticReports: ['four_point_inspection','fabric_inspection'],
+            staticReports: ['four_point_inspection','fabric_inspection','accessories_status'],
             passChallanLoading:false
         };
     },

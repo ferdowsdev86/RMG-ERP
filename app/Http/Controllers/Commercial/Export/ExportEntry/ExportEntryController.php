@@ -30,6 +30,9 @@ class ExportEntryController extends Controller
     public function index()
     {
 
+        $data['invoice_add'] = auth()->user()->canany(['Export Invoice Add']) ? true : false;
+        $data['invoice_edit'] = auth()->user()->canany(['Export Invoice Edit']) ? true : false;
+        $data['invoice_view'] = auth()->user()->canany(['Export Invoice View']) ? true : false;
         $data['export'] = DB::table('mbmcomm.export_master as e')
             ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
             ->leftJoin('cm_file as f', 's.file_no_id', '=', 'f.id')
@@ -809,7 +812,8 @@ class ExportEntryController extends Controller
             'a.id', 'a.mr_purchase_order_id as po_id', 'd.po_no', 'b.order_code', 'c.stl_no','a.cat_no',
             'a.inv_qty', 'a.unit_price', 'a.cbm', 'a.gross_weight', 'a.net_weight','a.net_net_weight',
             'a.carton_qty', 'a.value', 'd.carton_size', 'a.hs_code_id','a.fabric_description',
-            'a.garment_description','m.clr_name as pc9','d.buyer_contract','a.lot_no',DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style")
+            'a.garment_description','m.clr_name as pc9','d.buyer_contract','a.lot_no',DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
+            'a.mr_order_entry_order_id'
         )
         ->where('a.export_master_id', $id)
         ->orderBy('a.id','asc')
@@ -818,8 +822,52 @@ class ExportEntryController extends Controller
         if($export->mr_buyer_b_id == 56)
         {
             $garment_hs_codes = DB::table('mbmcomm.garment_hs_code')->select('id','hs_code')->get();
+            $import = DB::table('mbmcomm.import_child_item_details as c')
+            ->leftJoin('mbmcomm.import_master as imp','c.import_id','imp.id')
+            ->leftJoin('cm_pi_details as pid','c.cm_pi_details_id','pid.id')
+            ->whereIn('pid.order_id',collect($exp_po)->pluck('mr_order_entry_order_id')->unique()->filter()->all())
+            ->select('imp.delivery','pid.mr_cat_item_id','pid.mr_cat_item_mcat_id','imp.id')
+            ->get()
+            ->groupBy('mr_cat_item_mcat_id');
 
+
+            $items = [
+                'Fabrics' => $export->ex_factory_date ? date('d/m/Y',strtotime($export->ex_factory_date.' -65 days')) : "",
+                'Accessories'=> $export->ex_factory_date ? date('d/m/Y',strtotime($export->ex_factory_date.' -45 days')) : "",
+                'Carton'=> $export->ex_factory_date ? date('d/m/Y',strtotime($export->ex_factory_date.' -35 days')) : "",
+            ];
+            if(!$import->isEmpty())
+            {
+                foreach ($import as $key => $value) {
+                    if($key == 0)
+                    {
+                        if(collect($value)->whereNotNull('delivery')->count() > 0 )
+                        {
+                            $items['Fabrics'] = collect($value)->whereNotNull('delivery')->first()->delivery;
+                        }
+
+                    }
+                    if($key == 2)
+                    {
+                        if(collect($value)->whereNotNull('delivery')->count() > 0 )
+                        {
+                            $items['Accessories'] = collect($value)->whereNotNull('delivery')->first()->delivery;
+                        }
+
+                    }
+                    if($key == 3)
+                    {
+                        if(collect($value)->whereNotNull('delivery')->count() > 0 )
+                        {
+                            $items['Carton'] = collect($value)->whereNotNull('delivery')->where('mr_cat_item_id',55)->first()->delivery;
+                        }
+
+                    }
+                }
+            }
+            $export->items = $items;
             $export->export_po_list = collect($exp_po)->groupBy('garment_description')->map(function($exppo,$key) use ($garment_hs_codes){
+
                 $data = (object)[];
                 $data->description = $key;
                 $hs_codes = collect($garment_hs_codes)->whereIn('id', collect($exppo)->pluck('hs_code_id')->unique()->all())->pluck('hs_code')->all();
@@ -849,7 +897,17 @@ class ExportEntryController extends Controller
                 return $size;
             })->values();
 
+            $containers = DB::table('mbmcomm.export_child_container')
+            ->where('export_master_id', $id)
+            ->orderBy('id','asc')
+            ->pluck('container_no');
+
+            $export->container = collect($containers)->count() > 0 ? implode(', ',collect($containers)->all()) : "";
+
+
         }
+
+
 
         $export_child_po_ids = collect($exp_po)->pluck('id')->all();
         $buyer_contract = collect($exp_po)->pluck('buyer_contract')->all();

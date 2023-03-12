@@ -186,7 +186,7 @@
                                                                 </div>
                                                                 <div style="width:100%;display: flex;justify-content: center;">
                                                                     <div style="width:40%;text-transform:uppercase;float: left;font-weight: bold;">CONTAINER #</div>
-                                                                    <div style="width:40%;text-transform:uppercase;float: left;font-weight: bold;display: flex;">: </div>
+                                                                    <div style="width:40%;text-transform:uppercase;float: left;font-weight: bold;display: flex;">: {{ item.container }}</div>
                                                                 </div>
                                                             </td>
                                                         </tr>
@@ -391,9 +391,9 @@
                                                             </td>
                                                         </tr>
                                                         <tr>
-                                                            <td width="100%" style="padding-top:20px;">
-                                                                <p class="regular-font" style="text-align: justify;">
-                                                                    I, Md. Insanur Islam declare that the atricles described below and covered by the Inovice or entry to which this
+                                                            <td width="100%" style="padding-top:10px;">
+                                                                <p class="regular-font" style="text-align: justify;margin: 0;text-transform: capitalize !important;">
+                                                                    I, {{ item.user_name }} declare that the atricles described below and covered by the Inovice or entry to which this
                                                                     declaration relates were exported from the country identified below on the dates listed and were subjected to assemblies,
                                                                     manufacturing or processing operation in, and / or incorporate materials originating in, the foreign territory or
                                                                     country or countries or the H. K. or an insular possession or the H. K. identified below. I, declare that the
@@ -409,13 +409,12 @@
                                                         <tr><td colspan="9"><b class="regular-font">A. BANGLADESH (COUNTRY)</b></td></tr>
                                                         <tr>
                                                             <td rowspan="2" style="text-align: center;"><b class="regular-font">Shipping Marks of<br> Indentification Number</b></td>
-                                                            <td colspan="2" style="text-align: center;"><b class="regular-font">Description or Article and Quantity</b></td>
+                                                            <td rowspan="2" style="text-align: center;"><b class="regular-font">Description or Article and Quantity</b></td>
                                                             <td rowspan="2" style="text-align: center;"><b class="regular-font">Description of<br> Manufacture and or<br> Processing. Operation<br> and Country of<br> Manufacture</b></td>
                                                             <td colspan="2" style="text-align: center;"><b class="regular-font">Date & Country of<br> Manufacture and or<br> Processing</b></td>
                                                             <td colspan="3" style="text-align: center;"><b class="regular-font">Materials</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="2"></td>
                                                             <td style="text-align: center;"><b class="regular-font">Country</b></td>
                                                             <td style="text-align: center;"><b class="regular-font">Date of Exportation</b></td>
                                                             <td style="text-align: center;"><b class="regular-font">Description of Materials</b></td>
@@ -423,11 +422,11 @@
                                                             <td style="text-align: center;"><b class="regular-font">Date of Exportaion</b></td>
                                                         </tr>
                                                         <template v-for="(group,i) in item.export_po_list">
-                                                            <template v-for="(po,j) in group.po_list">
 
-                                                                    <tr :key="i+'_'+j">
 
-                                                                        <td v-if="i === 0 && j === 0" :rowspan="parseInt(item.export_po_count)">
+                                                                    <tr :key="i">
+
+                                                                        <td v-if="i === 0" :rowspan="Object.values(item.export_po_list).length" style="vertical-align: top !important;padding: 3px 5px;">
                                                                             <p class="regular-font" style="text-decoration:underline;text-decoration-thickness: 1.2px;"><b>MARKS &amp; Number:</b></p>
                                                                             <p class="regular-font" style="margin:0;">VENDOR #</p>
                                                                             <p class="regular-font" style="margin:0;">PRODUCT ID</p>
@@ -438,47 +437,152 @@
                                                                             <p class="regular-font" style="margin:0;">P.O. # :</p>
                                                                             <p class="regular-font" style="margin:0;">STYLE :</p>
                                                                             <p class="regular-font" style="margin:0;">COLOR :</p>
-                                                                            <p class="regular-font" style="margin:0;">SIZE :</p>
+                                                                            <p class="regular-font" style="margin:0;">SIZE : </p>
                                                                             <p class="regular-font" style="margin:0;">QUANTITY : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; PCS</p>
                                                                             <p class="regular-font" style="margin:0;">MADE IN BANGLADESH</p>
                                                                         </td>
-                                                                        <td colspan="2" v-if="j === 0">{{ group.description }}</td>
 
-
-                                                                        <td v-if="i === 0 && j === 0" :rowspan="parseInt(item.export_po_count)">
-                                                                            <b class="regular-font">"A" Cuttin Swing<br>Trimming and Packing</b>
+                                                                        <td style="padding: 3px 5px;white-space: nowrap !important;">
+                                                                            <table class="table table-borderless" width="100%">
+                                                                                <tr><td colspan="2" class="regular-font" style="border:1px solid white;">{{ group.description }}</td></tr>
+                                                                                <tr>
+                                                                                    <td style="width: 50%;padding:3px 5px;text-align: center;border:1px solid white;"><b class="regular-font">PO.NO.</b></td>
+                                                                                    <td style="width: 50%;padding:3px 5px;text-align: center;border:1px solid white;"><b class="regular-font">STYLE NO.</b></td>
+                                                                                </tr>
+                                                                                <tr v-for="(po,j) in group.po_list" :key="i+'_'+j">
+                                                                                    <td style="width: 50%;padding:3px 5px;text-align: center;border:1px solid white;"><b class="regular-font">{{ po.po_no }}</b></td>
+                                                                                    <td style="width: 50%;padding:3px 5px;text-align: center;border:1px solid white;"><b class="regular-font">{{ po.stl_no }}</b></td>
+                                                                                </tr>
+                                                                                <tr><td colspan="2" class="regular-font" style="border:1px solid white;">HTS CODE # {{ group.hs_code }} CATEGORY # {{ group.cat_no }}</td></tr>
+                                                                            </table>
                                                                         </td>
-                                                                        <td v-if="i === 0 && j === 0" :rowspan="parseInt(item.export_po_count)">
+
+
+                                                                        <td v-if="i === 0" :rowspan="Object.values(item.export_po_list).length" style="vertical-align: top !important;padding: 3px 5px;white-space: nowrap !important;">
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <b class="regular-font">"A" Cuttin Swing<br>Trimming and Packing</b>
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <p style="margin:0;"><b class="regular-font">INV NO.: {{ item.invoice_no }}</b></p>
+                                                                            <p style="margin:0;"><b class="regular-font">DATE: {{ dateFormat(item.invoice_date) }}</b></p>
+                                                                            <p style="margin:0;"><b class="regular-font">S/C NO.: {{ item.lc_contract_no }}</b></p>
+                                                                            <p style="margin:0;"><b class="regular-font">DATE: {{ dateFormat(item.contract_issue_date) }}</b></p>
+                                                                        </td>
+                                                                        <td v-if="i === 0" :rowspan="Object.values(item.export_po_list).length" style="vertical-align: top !important;text-align: center;padding: 3px 5px;">
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <br/>
                                                                             <b class="regular-font">Bangladesh</b>
                                                                         </td>
-                                                                        <td v-if="i === 0 && j === 0" :rowspan="parseInt(item.export_po_count)">
+                                                                        <td v-if="i === 0" :rowspan="Object.values(item.export_po_list).length" style="vertical-align: top !important;text-align: center;padding: 3px 5px;">
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <br/>
                                                                             <b class="regular-font">{{ dateFormatTwo(item.ex_factory_date) }}</b>
                                                                         </td>
-                                                                        <td  v-if="i === 0 && j === 0" :rowspan="parseInt(item.export_po_count)">
-                                                                            <b>Fabrics</b>
+                                                                        <td style="text-align: center;padding: 3px 5px;vertical-align: top !important;" v-if="i === 0" :rowspan="Object.values(item.export_po_list).length" >
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <template v-for="(item_data,k) in item.items">
+                                                                                <b class="regular-font" :key="k">{{ k }}</b>
+                                                                                <template v-if="k !== 'Carton'">
+                                                                                    <br/>
+                                                                                    <br/>
+                                                                                    <br/>
+                                                                                    <br/>
+                                                                                    <br/>
+                                                                                    <br/>
+                                                                                    <br/>
+                                                                                </template>
+                                                                            </template>
+
                                                                         </td>
-                                                                        <td  v-if="i === 0 && j === 0" :rowspan="parseInt(item.export_po_count)">
-                                                                            <b>(A)</b>
+                                                                        <td style="text-align: center;padding: 3px 5px;vertical-align: top !important;" v-if="i === 0" :rowspan="Object.values(item.export_po_list).length">
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <template v-for="(item_data,k) in item.items">
+                                                                                <b class="regular-font" :key="k">(A)</b>
+                                                                                <template v-if="k !== 'Carton'">
+                                                                                    <br/>
+                                                                                    <br/>
+                                                                                    <br/>
+                                                                                    <br/>
+                                                                                    <br/>
+                                                                                    <br/>
+                                                                                    <br/>
+                                                                                </template>
+                                                                            </template>
+
                                                                         </td>
-                                                                        <td  v-if="i === 0 && j === 0" :rowspan="parseInt(item.export_po_count)">
-                                                                            <b>--/--/----</b>
+                                                                        <td style="text-align: center;padding: 3px 5px;vertical-align: top !important;" v-if="i === 0" :rowspan="Object.values(item.export_po_list).length">
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <br/>
+                                                                            <template v-for="(date,k) in item.items">
+                                                                                <b class="regular-font" :key="k">{{ date }}</b>
+                                                                                <template v-if="k !== 'Carton'">
+                                                                                    <br/>
+                                                                                    <br/>
+                                                                                    <br/>
+                                                                                    <br/>
+                                                                                    <br/>
+                                                                                    <br/>
+                                                                                    <br/>
+                                                                                </template>
+                                                                            </template>
+
                                                                         </td>
                                                                     </tr>
 
-                                                                    <tr :key="i+'_'+j+'_1'">
-                                                                        <td style="text-align: center;" v-if="j === 0"><b style="text-decoration: underline;">PO.NO.</b></td>
-                                                                        <td style="text-align: center;" v-if="j === 0"><b style="text-decoration: underline;">STYLE NO.</b></td>
-                                                                    </tr>
-                                                                    <tr :key="i+'_'+j+'_2'">
-                                                                        <td style="padding:3px 5px;text-align: center;"><b>{{ po.po_no }}</b></td>
-                                                                        <td style="padding:3px 5px;text-align: center;"><b>{{ po.stl_no }}</b></td>
-                                                                    </tr>
-                                                                    <tr :key="i+'_'+j+'_2'"><td v-if="j === 0" colspan="2" style="padding:5px;"><b class="regular-font">HTS CODE # {{ group.hs_code }} CATEGORY # {{ group.cat_no }}</b></td></tr>
-
-
-                                                            </template>
                                                         </template>
 
+                                                    </tbody>
+                                                </table>
+                                                <table class="table table-borderless" width="100%">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td style="vertical-align: top !important;" width="50%">
+                                                                <p style="margin: 0;"><b class="regular-font">Date: {{ currentDate() }}</b></p>
+                                                                <p style="margin: 0;"><b class="regular-font">Name: {{ item.user_name }}</b></p>
+                                                                <p>
+                                                                    <img :src="image_src+'/assets/commercial/images/signature/insanur_islam.png'" width="150" style="margin: 0;" alt="No Image" />
+                                                                </p>
+                                                                <p class="bt-1" style="margin:0;"><b class="regular-font">Signature</b></p>
+
+
+                                                            </td>
+                                                            <td style="vertical-align: top !important;text-align: left;" width="50%">
+                                                                <div style="width:100%;">
+                                                                    <div style="width:110px;float:left;margin: 0;"><b class="regular-font">Designation</b></div>
+                                                                    <div style="width:300px;float:left;margin: 0;"><b class="regular-font">: {{ item.designation_name }}</b></div><br>
+                                                                    <div style="width:110px;float:left;margin: 0;"><b class="regular-font">Company</b></div>
+                                                                    <div style="width:300px;float:left;margin: 0;"><b class="regular-font">: {{ item.hr_unit_name }}</b></div><br>
+                                                                    <div style="width:110px;float:left;margin: 0;"><b class="regular-font">Address</b></div>
+                                                                    <div style="width:300px;float:left;margin: 0;"><b class="regular-font">: {{ item.hr_unit_address }}</b></div>
+                                                                </div>
+
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="2"> <p class="regular-font" style="margin:0;">Country or Countries when used in this declaration includes territories and insular possessions of the United States.
+                                                                    The country will be identified in the declaration by the alphabetical designation appearing next to the name of the country.</p></td>
+                                                        </tr>
                                                     </tbody>
                                                 </table>
                                             </div>
@@ -587,7 +691,7 @@
                                                             <td class="text-center print-hide">
                                                                 <button v-if="!size.editable" type="button" class="btn btn-primary btn-sm print-hide mr-3" @click="size.editable = true"><i class="fa fa-edit"></i></button>
                                                                 <button v-else type="button" class="btn btn-primary btn-sm print-hide mr-3" @click="size.editable = false"><i class="fa fa-check"></i></button>
-                                                                <button v-if="i !== 0" type="button" class="btn btn-danger btn-sm print-hide" @click="removeMeasurement"><i class="fa fa-minus-square"></i></button>
+                                                                <button v-if="i !== 0" type="button" class="btn btn-danger btn-sm print-hide" @click="removeMeasurement(i)"><i class="fa fa-minus-square"></i></button>
                                                             </td>
                                                         </tr>
                                                         <tr>
@@ -679,11 +783,15 @@ export default {
     },
     created() {
             this.image_src = window.location.origin;
-            if(JSON.parse(this.item.measurements).length > 0)
+            if(this.item.measurements)
             {
-                this.measurements = JSON.parse(this.item.measurements);
-                this.calculateTotal();
+                if(JSON.parse(this.item.measurements).length > 0)
+                {
+                    this.measurements = JSON.parse(this.item.measurements);
+                    this.calculateTotal();
+                }
             }
+
         },
     methods: {
         addMeasurement()
@@ -786,7 +894,15 @@ export default {
                 $.notify('Please enter measurement data', 'add');
             }
 
-        }
+        },
+        currentDate() {
+                const current = new Date();
+                let ye = new Intl.DateTimeFormat("en", { year: "numeric" }).format(current);
+                let mo = new Intl.DateTimeFormat("en", { month: "2-digit" }).format(current);
+                let da = new Intl.DateTimeFormat("en", { day: "2-digit" }).format(current);
+                console.log(`${da}-${mo}-${ye}`);
+                return `${da}/${mo}/${ye}`;
+            },
 
     },
 

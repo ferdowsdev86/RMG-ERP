@@ -22,6 +22,7 @@ use App\Models\Merch\TnaLibrary;
 use App\Notifications\Merch\OrderUnitApprovalNotification;
 use App\Notifications\Merch\PlannerNotification;
 use App\Services\Merch\OrderService;
+use App\Services\Merch\StyleService;
 use App\User;
 use DB;
 use Illuminate\Http\Request;
@@ -34,11 +35,13 @@ use Yajra\DataTables\DataTables;
 class OrderController extends Controller
 {
     protected $orderService;
+    protected $styleService;
 
-    public function __construct(OrderService $orderService)
+    public function __construct(OrderService $orderService, StyleService $styleService)
     {
         ini_set("zlib.output_compression", 1);
         $this->orderService = $orderService;
+        $this->styleService = $styleService;
     }
     /**
      * Display a listing of the resource.
@@ -70,24 +73,15 @@ class OrderController extends Controller
     public function create(Request $request)
     {
         if (isset($request->stl_id) && $request->stl_id != "") {
-            $style = Style::getStyleIdWiseStyleInfo($request->stl_id, [
-                "stl_id",
-                "stl_no",
-                "prd_type_id",
-                "mr_season_se_id",
-                "stl_year",
-                "mr_brand_br_id",
-                "mr_buyer_b_id",
-                "unit_id",
-                "stl_product_name",
-                "stl_smv",
-            ]);
+            $style = Style::getStyleIdWiseStyleInfo($request->stl_id, ["stl_id","stl_no","prd_type_id","mr_season_se_id","stl_year","mr_brand_br_id","mr_buyer_b_id","unit_id","stl_product_name","stl_smv", "gmt_id"]);
 
             $season = season_by_id();
             $productType = product_type_by_id();
+            $garmentsType = garment_type_by_id();
             $brand = brand_by_id();
             //$unitList = unit_by_id();
             $unitList = collect(unit_by_id())
+                ->whereNotIn('hr_unit_id', [4,5,9,16])
                 ->pluck("hr_unit_name", "hr_unit_id")
                 ->toArray();
             $buyerList = buyer_by_id();
@@ -95,52 +89,18 @@ class OrderController extends Controller
             $sales_contracts = DB::table('cm_sales_contract')->select('id','lc_contract_no')->where('mr_buyer_b_id',$style->mr_buyer_b_id)->get();
             $contractId = collect($sales_contracts)->last()->id??'';
 
-            // $reservation = Reservation::getReservationForOrder((array) $style);
-            // dd($request->stl_id);
-            // if ($reservation != null) {
-            //     $order = OrderEntry::getResIdWiseOrder($reservation->id);
-            //     $orderQty = $order->sum ?? 0; // dd($reservation->id);
-            //     $reservation->resbalance = $reservation->res_quantity - $orderQty;
-            // }
-            // //  dd($reservation);
-
-            // $reservation_month =Reservation::getReservationForOrderEntyr((array)$style)->pluck('res_month');
-            // $reservationMonth = collect($reservation_month->toArray())->map(function($q){
-            //     return collect($q)->only(['res_month', 'res_year'])->all();
-            // });
-
-            // dd($reservation);
-            // if($reservation != null){
-            //       $order = OrderEntry::getResIdWiseOrder($reservation->id);
-            //       $orderQty = $order->sum??0;
-            //       $reservation->balance = $reservation->res_quantity - $orderQty;
-            //       // dd($reservation);
-            //   }
-            $styleSizeGroup = DB::table('mr_stl_size_group as a')->leftJoin('mr_product_size as b',
-                'a.mr_product_size_group_id',
-                'b.mr_product_size_group_id'
-            )->where('a.mr_style_stl_id', $request->stl_id)->select('b.*')->get();
+            $styleSizeGroup = DB::table('mr_stl_size_group as a')
+                ->leftJoin('mr_product_size as b', 'a.mr_product_size_group_id', 'b.mr_product_size_group_id')
+                ->where('a.mr_style_stl_id', $request->stl_id)
+                ->select('b.*')->get();
             $styleSizeGroupFound = 'found';
             if($styleSizeGroup->count()==0){
                 $styleSizeGroupFound = 'not_found';
             }
-            return view(
-                "merch.order.create",
-                compact(
-                    "style",
-                    "season",
-                    "productType",
-                    "brand",
-                    "unitList",
-                    "buyerList",
-                    "styleSizeGroup",
-                    "styleSizeGroupFound",
-                    "sales_contracts",
-                    'contractId'
-                )
-            );
+            $upPrdType = collect($productType)->where('status', 1)->pluck('prd_type_name', 'prd_type_id');
+            // $upGmType = collect($garmentsType)->where('status', 1);
+            return view("merch.order.create", compact("style","season","productType","brand","unitList","buyerList","styleSizeGroup","styleSizeGroupFound","sales_contracts",'contractId', "garmentsType", "upPrdType"));
         }
-
         return view("merch.order.create");
     }
 
@@ -152,8 +112,8 @@ class OrderController extends Controller
      */
     public function store(Request $request)
     {
-
         $input = $request->all();
+        
         $data["type"] = "error";
         $data["stl_size_group"] = "";
         $input["created_by"] = auth()->user()->id;
@@ -185,7 +145,6 @@ class OrderController extends Controller
                     $up->update($input);
                 } else {
                     // create reservation
-
                     $input["res_id"] = Reservation::create($input)->id;
                 }
             }
@@ -244,6 +203,7 @@ class OrderController extends Controller
                 $input['costing_status'] = 1;
                 $input['bom_status'] = 1;
             }
+
             $order = OrderEntry::create($input);
             $orderId = $order->order_id;
 
@@ -263,7 +223,7 @@ class OrderController extends Controller
                     MrTnaAction::insert($order_tna_actions);
                 }
             }
-            $this->logFileWrite("Order Data Saved", $orderId);
+            
             // style BOM & Costing
             $stlBomCosting = BomCosting::getStyleWiseItem(
                 $input["mr_style_stl_id"],
@@ -308,13 +268,27 @@ class OrderController extends Controller
             $ordOtherCosting = collect($styleOtherCosting)->toArray();
             $ordOtherCosting["mr_order_entry_order_id"] = $orderId;
             unset($ordOtherCosting["id"]);
-
             OrderBomOtherCosting::insert($ordOtherCosting);
-
-            Style::where("stl_id", $request->mr_style_stl_id)->update([
-                // 'stl_type' => 'B',
-                "stl_type" => "Bulk",
-            ]);
+            // check/update/style product type
+            if(isset($request->new_prd_type_id) && isset($request->new_gmt_id)){
+                // update style
+                Style::where("stl_id", $request->mr_style_stl_id)->update([
+                    "stl_type" => "Bulk",
+                    "prd_type_id" => $request->new_prd_type_id,
+                    "gmt_id" => $request->new_gmt_id,
+                ]);
+                // update reservation
+                $resUp = Reservation::findOrFail($input["res_id"]);
+                $resUp->update(['prd_type_id'=>$request->new_prd_type_id]);
+                // update oracle style
+                if(config('app.env') != 'local'){
+                    $this->styleService->styleOrcStore($request->mr_style_stl_id);
+                }
+            }else{
+                Style::where("stl_id", $request->mr_style_stl_id)->update([
+                    "stl_type" => "Bulk",
+                ]);
+            }
             // order oracle store
             if(config('app.env') != 'local'){
                 $this->orderOrcStore($request->mr_style_stl_id, $orderId);
@@ -372,6 +346,7 @@ class OrderController extends Controller
 
                 }
             }
+            $this->logFileWrite("Order Data Saved", $orderId);
             
             DB::commit();
             $data['message'] = "Order Entry Successfully.";

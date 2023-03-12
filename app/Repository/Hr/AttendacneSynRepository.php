@@ -40,9 +40,11 @@ class AttendacneSynRepository
     public function zkoTechDataSyn()
     {
         try {
-            $attsynTime = DB::table('hr_attsyn_setup')->select('mbm_syn_time', 'cew_syn_time')->first();
+            /*$attsynTime = DB::table('hr_attsyn_setup')->select('mbm_syn_time', 'cew_syn_time')->first();
             $mbmSynTime = collect($attsynTime)->pluck('mbm_syn_time')->first()??'';
-            $cewSynTime = collect($attsynTime)->pluck('cew_syn_time')->first()??'';
+            $cewSynTime = collect($attsynTime)->pluck('cew_syn_time')->first()??'';*/
+            $mbmSynTime = '';
+            $cewSynTime = '';
             $this->zkoSynTimeProcess($mbmSynTime, 'mbmface', 'mbm_syn_time', 1);
             $this->zkoSynTimeProcess($cewSynTime, 'cewface', 'cew_syn_time', 8);
             return 'success';
@@ -59,10 +61,10 @@ class AttendacneSynRepository
                 ->table('iclock_transaction')
                 ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id', 'upload_time As entry_at')
                 ->where('status', 0);
-                if($getlastSynTime != ''){
-                    $query->where('upload_time', '>=', $getlastSynTime);
-                }
-            $getData = $query->groupBy('emp_code', DB::raw("DATE_FORMAT(punch_time, '%Y-%m-%d %H:%i')"))->distinct()->orderBy('upload_time', 'asc')->limit(50)->get();
+                // if($getlastSynTime != ''){
+                //     $query->where('upload_time', '>=', $getlastSynTime);
+                // }
+            $getData = $query->orderBy('upload_time', 'asc')->limit(50)->get();
             // dd($getData);
             if(count($getData) > 0){
                 $lastIndex = $getData[count($getData)-1];
@@ -233,7 +235,7 @@ class AttendacneSynRepository
             ->get()
             ->keyBy($searchColumn);
         try {
-
+            $rowData = [];
             foreach ($att as $key => $value) {
                 $userId = $value->user_id;
                 if(strlen($userId)>1){
@@ -243,16 +245,29 @@ class AttendacneSynRepository
                         $checktime = date('Y-m-d H:i:s', strtotime($value->punch_time));
                     }
                     $as_info = $getEmployees[$userId]??'';
-                    
+                    $attHis = [];
                     if($as_info !='' && $checktime != null && $as_info->as_status == 1){
                         // attendance job process
                         $queue = [];
                         $queue['checktime'] = $checktime;
                         $queue['as_info'] = $as_info;
                         $queue['unit'] = $unit;
+                        $recordDate = date("Y-m-d", strtotime($checktime));
+                        $attHis['as_id'] = $as_info->as_id;
+                        $attHis['unit_id'] = $as_info->as_unit_id;
+                        $attHis['att_date'] = $recordDate;
+                        $attHis['raw_data'] = $checktime;
+                        $attHis['unit'] = $unit;
+                        $attHis['device_id'] = $unit;
+                        $rowData[] = $attHis;
                         $queueAtt = $this->attAutoSynProcess($queue);
                     }
                 }
+            }
+            if(count($rowData) > 0){
+                $queueH = (new ProcessAttendanceHistory($rowData))
+                ->delay(Carbon::now()->addSeconds(15));
+                dispatch($queueH);
             }
             return 'success';
         } catch (\Exception $e) {
@@ -316,6 +331,11 @@ class AttendacneSynRepository
                         // dispatch($queueAtt);
                     }
                 }
+            }
+            if(count($rowData) > 0){
+                $queueH = (new ProcessAttendanceHistory($rowData))
+                ->delay(Carbon::now()->addSeconds(15));
+                dispatch($queueH);
             }
             
             return 'success';

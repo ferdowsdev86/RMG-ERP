@@ -10,7 +10,7 @@
   <div class="breadcrumbs ace-save-state" id="breadcrumbs">
       <ul class="breadcrumb">
           <li>
-             <a href="/"><i class="ace-icon fa fa-home home-icon"></i>Human Resource</a> 
+             <a href="/"><i class="ace-icon fa fa-home home-icon"></i>Human Resource</a>
           </li>
           <li>
               <a href="#">Adminstrator</a>
@@ -22,16 +22,16 @@
           <li class="top-nav-btn">
               <a class="pull-right btn btn-primary bn-sm" href="{{url('hr/adminstrator/users')}}"><i class="fa fa-list"></i> User List</a>
           </li>
-      </ul><!-- /.breadcrumb --> 
+      </ul><!-- /.breadcrumb -->
   </div>
   @include('inc/message')
    <div class="panel">
-      <div class="panel-body">   
+      <div class="panel-body">
          <form class="needs-validation" novalidate method="post" action="{{url('hr/adminstrator/user/store')}}">
             @csrf
             <div class="row">
                <div class="col-md-12">
-                  <div class="row justify-content-center">
+                  <div class="row">
                      <div class="col-sm-3">
                         <div class="user-details-block" >
                             <div class="user-profile text-center mt-0">
@@ -48,7 +48,7 @@
                                 Associate ID: <span id="associate_id_emp" class="text-success">-------------</span>
                              </p>
                              <p  class="mb-0">Department: <span id="department" class="text-success">--------------------</span> </p>
-                             
+
                             </div>
                         </div>
                     </div>
@@ -75,7 +75,7 @@
                            </div>
                         </div>
                         <div class="form-group has-float-label select-search-group">
-                           {!! Form::select('role', $roles, old('role'), ['class' => 'form-control user_role', 'required' => 'required','placeholder' => 'Select a role']) !!}
+                           {!! Form::select('role[]', $roles, old('role'), ['class' => 'form-control user_role', 'required' => 'required', 'multiple']) !!}
                            <label  for="role"> Role<span class="text-danger">*</span> </label>
                            <div class="invalid-feedback pt-40">
                               Please select a role!
@@ -83,16 +83,46 @@
                         </div>
                         <div class="form-group">
                            <span class="text-muted">Default password for user is </span><strong class="text-success">123456</strong >
-                           
+
                         </div>
                      </div>
+                      <div class="col-sm-3 mt-5">
+                          <div class="form-group has-float-label select-search-group">
+                              {!! Form::select('departments[]', $departments, old('departments'), ['class' => 'form-control department', 'id' => 'departments', 'multiple']) !!}
+                              <label  for="department"> Departments</label>
+                              <div class="invalid-feedback pt-40">
+                                  Please select a Departments!
+                              </div>
+                          </div>
+                          <div class="form-group has-float-label select-search-group">
+                              {!! Form::select('sections[]', $departments, old('sections'), ['class' => 'form-control sections', 'id' => 'sections', 'multiple']) !!}
+                              <label  for="sections"> Sections</label>
+                              <div class="invalid-feedback pt-40">
+                                  Please select a Sections!
+                              </div>
+                          </div>
+                          <div class="form-group has-float-label select-search-group">
+                              {!! Form::select('warehouses[]', $warehouses, old('warehouses'), ['class' => 'form-control warehouses', 'multiple']) !!}
+                              <label  for="warehouses"> Warehouses</label>
+                              <div class="invalid-feedback pt-40">
+                                  Please select a warehouses!
+                              </div>
+                          </div>
+                          <div class="form-group has-float-label select-search-group">
+                              {!! Form::select('cost_center', $cost_center, old('cost_center'), ['class' => 'form-control cost_center', 'placeholder' => 'Select Cost Center']) !!}
+                              <label  for="cost_center"> Cost Center</label>
+                              <div class="invalid-feedback pt-40">
+                                  Please select a cost center!
+                              </div>
+                          </div>
+                      </div>
                   </div>
                </div>
                <div class="col-md-12 pt-3">
                   <div class="row">
                      <div class="col-sm-2">
-                  
-                  
+
+
                         <div class="form-group ">
                            <label  for="roles" ><b>Unit Permission </b></label>
                            <br>
@@ -104,7 +134,7 @@
                               </label>
                            </div>
                            @endforeach
-                        </div> 
+                        </div>
                      </div>
                      <div class="col-sm-2">
                         <div class="form-group ">
@@ -119,7 +149,7 @@
                            </div>
                            @endforeach
                         </div>
-                        
+
                      </div>
                      <div class="col-sm-3">
                          <div class="form-group px-0">
@@ -168,7 +198,7 @@
                      </div>
                   </div>
                </div>
-               
+
             </div>
          </form>
       </div>
@@ -176,8 +206,8 @@
 @push('js')
 <script type="text/javascript">
 let teams_data = [];
-$(document).on('change', '#associate_id', function(){ 
-   var url = '{{url("/")}}'; 
+$(document).on('change', '#associate_id', function(){
+   var url = '{{url("/")}}';
    if( $(this).val() != ''){
       $.ajax({
             url : "{{ url('hr/timeattendance/station_as_info') }}",
@@ -192,8 +222,8 @@ $(document).on('change', '#associate_id', function(){
                $('#emp-name').text(data['as_name']);
                $('#department').text(data['hr_department_name']);
                $('#designation').text(data['hr_designation_name']);
-               
-               $('#avatar').attr('src', url+data['as_pic']); 
+
+               $('#avatar').attr('src', url+data['as_pic']);
             },
             error: function()
             {
@@ -202,19 +232,19 @@ $(document).on('change', '#associate_id', function(){
    }
 
 });
-$(document).on('change', '.user_role', function(){ 
+$(document).on('change', '.user_role', function(){
    if($(this).val() === 'Super Admin')
    {
-      $('.unit_permissions,.location_permission').prop('checked',true); 
-      $('#select_all').prop('checked',true); 
+      $('.unit_permissions,.location_permission').prop('checked',true);
+      $('#select_all').prop('checked',true);
    }else{
-      $('.unit_permissions,.location_permission').prop('checked',false); 
-      $('#select_all').prop('checked',false); 
+      $('.unit_permissions,.location_permission').prop('checked',false);
+      $('#select_all').prop('checked',false);
    }
    check_all();
 });
 
-$(document).on('change', '#team', function(){ 
+$(document).on('change', '#team', function(){
 
    const teams = $('#team').val();
    const data = teams_data.filter(function(value){
@@ -226,7 +256,7 @@ $(document).on('change', '#team', function(){
 
 function check_all() {
     if($('#select_all:checked').length == 1){
-        $('.select_data').prop('checked',true); 
+        $('.select_data').prop('checked',true);
     }else{
         $('.select_data').prop('checked',false);
     }
@@ -296,6 +326,17 @@ function team_data(teams_data)
       $('#team_data_table tbody').empty().html(team_html);
    }
 }
+
+    $("#departments").on("change", function (){
+        let departments = $(this).val()
+        $.get("{{ route('department-sections') }}", {'departments': departments}, function (response){
+            let options = ''
+            response.forEach(item => {
+                options += `<option value="${item.hr_section_id}">${item.department.hr_department_name} - ${item.hr_section_name}</option>`
+            })
+            $("#sections").html(options)
+        })
+    })
 
 
 </script>

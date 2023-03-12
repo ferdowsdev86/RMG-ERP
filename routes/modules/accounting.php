@@ -1,0 +1,122 @@
+<?php
+Route::prefix('/accounting')->as('accounting.')->group(function (){
+    Route::resource('/','Myaccounting\DashboardController');
+    Route::post('approval','Myaccounting\DashboardController@approval');
+
+    Route::resource('po-closing-activities','Myaccounting\POClosingActivitiesController');//->middleware('permission:po-closing-activities');
+
+    Route::resource('asset-costing-entries','Myaccounting\FixedAssets\AssetCostingEntriesController');//->middleware('permission:asset-costing-entries');
+
+    Route::resource('cwip-to-asset','Myaccounting\FixedAssets\CWIPtoAssetController');//->middleware('permission:asset-costing-entries');
+
+    //--------Chart of accounts Start-------//
+    Route::resource('companies','Myaccounting\CompanyController');//->middleware('permission:companies|company-create|company-edit|company-delete');
+
+    Route::resource('cost-centres','Myaccounting\CostCentreController');//->middleware('permission:cost-centres|cost-centre-create|cost-centre-edit|cost-centre-delete');
+    Route::get('cost-centres/check-unit-department/{company_id}/{unit_id}/{department_id}','Myaccounting\CostCentreController@checkUnitDepartment');
+
+    Route::get('cost-centres-store','Myaccounting\CostCentreController@dataEntryStore');
+
+    Route::resource('account-groups','Myaccounting\AccountGroupsController');//->middleware('permission:account-groupss|account-groups-create|account-groups-edit|account-groups-delete');
+    Route::resource('chart-of-accounts','Myaccounting\ChartOfAccountsController');//->middleware('permission:chart-of-accounts|chart-of-accounts-create|chart-of-accounts-edit|chart-of-accounts-delete');
+    //--------Chart of accounts Start-------//
+
+    //--------Settings Start-------//
+    Route::resource('entry-types','Myaccounting\EntryTypesController');//->middleware('permission:entry-types|entry-type-create|entry-type-edit|entry-type-delete');
+
+    Route::resource('tags','Myaccounting\TagsController');//->middleware('permission:tags|tag-create|tag-edit|tag-delete');
+
+    Route::resource('bank-accounts','Myaccounting\BankAccountsController');//->middleware('permission:bank-accounts|bank-account-create|bank-account-edit|bank-account-delete');
+
+    Route::resource('fiscal-years','Myaccounting\FiscalYearsController');//->middleware('permission:fiscal-years|fiscal-year-create|fiscal-year-edit|fiscal-year-delete');
+
+    Route::resource('accounts-default-settings','Myaccounting\DefaultSettingsController');//->middleware('permission:reconciliation');
+
+    Route::resource('advance-categories','Myaccounting\AdvanceCategoryController');//->middleware('permission:advance-categories|advance-category-create|advance-category-edit|advance-category-delete');
+    //--------Settings End-------//
+
+    //--------Entries Start-------//
+    Route::resource('entries','Myaccounting\EntryController');//->middleware('permission:entries|entry-create|entry-view|entry-edit|entry-delete');
+    Route::resource('cheque-register','Myaccounting\ChequeRegisterController');//->middleware('permission:cheque-register');
+    //--------Entries End-------//
+
+    //--------Reports Start-------//
+    Route::resource('balance-sheet','Myaccounting\BalanceSheetController');//->middleware('permission:balance-sheet|balance-sheet-print|balance-sheet-pdf|balance-sheet-excel');
+
+    Route::resource('profit-loss','Myaccounting\ProfitLossController');//->middleware('permission:profit-loss|profit-loss-print|profit-loss-pdf|profit-loss-excel');
+
+    Route::resource('trial-balance','Myaccounting\TrialBalanceController');//->middleware('permission:trial-balance|trial-balance-print|trial-balance-pdf|trial-balance-excel');
+
+    //Only closing balance
+    Route::get('trial-balance-with-balance','Myaccounting\TrialBalanceController@onlyWithClosingBalance');//->middleware('permission:trial-balance-with-balance|trial-balance-print|trial-balance-pdf|trial-balance-excel');
+
+    Route::resource('ledger-statement','Myaccounting\LedgerStatementController');//->middleware('permission:ledger-statement|ledger-statement-print|ledger-statement-pdf|ledger-statement-excel');
+
+    Route::resource('ledger-entries','Myaccounting\LedgerEntriesController');//->middleware('permission:ledger-entries|ledger-entries-print|ledger-entries-pdf|ledger-entries-excel');
+
+    Route::resource('reconciliation','Myaccounting\ReconciliationController');//->middleware('permission:reconciliation');
+    //--------Reports End-------//
+    
+    //--------Fixed Assets Start-------//
+    Route::resource('fixed-asset-locations','Myaccounting\FixedAssets\FixedAssetLocationsController');//->middleware('permission:fixed-asset-locations|fixed-asset-location-create|fixed-asset-location-edit|fixed-asset-location-delete');
+
+    Route::resource('fixed-asset-distributions','Myaccounting\FixedAssets\FixedAssetDistributionsController');//->middleware('permission:fixed-assets-distributions|fixed-assets-distribution-history');
+
+    Route::resource('my-assets','Myaccounting\FixedAssets\MyFixedAssetsController');//->middleware('permission:my-assets|receive-asset');
+
+    Route::resource('print-fixed-asset-barcodes','Myaccounting\FixedAssets\FixedAssetBarcodeController');//->middleware('permission:fixed-asset-barcode');
+
+    Route::resource('fixed-asset-inspections','Myaccounting\FixedAssets\FixedAssetInspectionController');//->middleware('permission:fixed-asset-physical-status|fixed-asset-physical-status-update|fixed-asset-physical-status-history');
+
+    Route::resource('fixed-asset-movements','Myaccounting\FixedAssets\FixedAssetMovementController');//->middleware('permission:fixed-asset-movements|fixed-asset-movement-approval|fixed-asset-move');
+
+    //depreciation
+    Route::resource('process-depreciation','Myaccounting\FixedAssets\ProcessDepreciationController');//->middleware('permission:process-depreciation');
+
+    Route::resource('depreciation-book','Myaccounting\FixedAssets\DepreciationBookController');//->middleware('permission:process-depreciation');
+
+    Route::resource('fixed-assets-valuations','Myaccounting\FixedAssets\FixedAssetsValuationController');//->middleware('permission:fixed-assets-valuations');
+    //depreciation
+
+    //disposal
+    Route::resource('fixed-asset-disposal','Myaccounting\FixedAssets\FixedAssetDisposalController');//->middleware('permission:fixed-asset-disposal');
+    Route::resource('disposed-fixed-assets','Myaccounting\FixedAssets\DisposedFixedAssetsController');//->middleware('permission:fixed-asset-disposal-history');
+    //disposal
+
+
+    //Fixed Asset Report
+    Route::get('fixed-asset-register','Myaccounting\FixedAssets\FixedAssetReportController@assetRegister');//->middleware('permission:fixed-asset-register');
+
+    Route::get('fixed-asset-report','Myaccounting\FixedAssets\FixedAssetReportController@assetReport');//->middleware('permission:fixed-asset-report');
+
+    Route::get('fixed-asset-report/getSubCategories/{categoryId}','Myaccounting\FixedAssets\FixedAssetReportController@getSubCategories');
+
+    Route::get('fixed-asset-report/getProducts/{subcategoryId}','Myaccounting\FixedAssets\FixedAssetReportController@getProducts');
+
+    Route::get('fixed-asset-report/getBatches/{productId}','Myaccounting\FixedAssets\FixedAssetReportController@getBatches');
+
+    Route::get('fixed-asset-report/getItems/{batch_id}/{userId}','Myaccounting\FixedAssets\FixedAssetReportController@getItems');
+
+    Route::get('cost-center-wise-fixed-asset-report','Myaccounting\FixedAssets\FixedAssetReportController@costCenterWiseReport');//->middleware('permission:cost-center-wise-fixed-asset-report');
+
+    Route::get('fixed-asset-physical-status-report','Myaccounting\FixedAssets\FixedAssetReportController@physicalStatusReport');//->middleware('permission:fixed-asset-physical-status-report');
+
+    Route::get('posted-fixed-asset-movement-status-report','Myaccounting\FixedAssets\FixedAssetReportController@postedFAMovementStatusReport');//->middleware('permission:posted-fixed-asset-movement-status-report');
+
+    Route::resource('asset-history-report','Myaccounting\FixedAssets\AssetHistoryReportController');//->middleware('permission:asset-history-report');
+
+    Route::resource('reconcile-bank-account','Myaccounting\ReconcileBankAccountController');//->middleware('permission:reconcile-bank-account');
+    Route::resource('bank-reconciliation-history','Myaccounting\BankReconciliationHistoryController');//->middleware('permission:bank-reconciliation-history');
+    Route::resource('bank-reconciliation-statements','Myaccounting\BankReconciliationStatementsController');//->middleware('permission:bank-reconciliation-statements');
+
+    //Currencies
+    Route::resource('currency-types','Myaccounting\CurrencyTypeController');//->middleware('permission:currency-types');
+    Route::resource('currencies','Myaccounting\CurrencyController');//->middleware('permission:currencies');
+    Route::resource('exchange-rates','Myaccounting\ExchangeRateController');//->middleware('permission:exchange-rates');
+
+    //Loans
+    Route::resource('loan-types','Myaccounting\Loan\LoanTypeController');//->middleware('permission:loan-types');
+    Route::resource('loans','Myaccounting\Loan\LoanController');//->middleware('permission:loans');
+    Route::resource('loan-payments','Myaccounting\Loan\LoanPaymentController');//->middleware('permission:loan-payments');
+
+}); 

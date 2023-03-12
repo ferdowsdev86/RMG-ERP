@@ -69,7 +69,7 @@ class TestController extends Controller
     {
 
 
-        // return $this->makeHoliday();
+        // return $this->processLeftSalary();
         return '';
 
     }
@@ -100,7 +100,7 @@ class TestController extends Controller
 
     public function processLeftSalary()
     {
-        $startDate = '2022-12-01';
+        $startDate = '2023-02-01';
         $endDate = date('Y-m-t', strtotime($startDate));
         
         try{
@@ -111,12 +111,12 @@ class TestController extends Controller
             ->where('in_date', '<=', $endDate)
             ->whereIn('b.as_status',[2,5])
             ->where('b.as_status_date', '<=', $endDate)
-            ->whereIn('b.associate_id',['19L107569N'])
+            ->whereIn('b.associate_id',['22H120078N', '22J000749A', '23B122673N', '23B122704N', '23B000809A', '22K121507N', '22K502668O'])
             ->groupBy('a.as_id')
             ->pluck('in_date','associate_id');
             
             //return $data;
-            $data = ['19L107569N' => '2022-12-14'];
+            // $data = ['19L107569N' => '2022-12-14'];
             // dd($data);
             $leave = DB::table('hr_leave')
              ->select('leave_ass_id', DB::raw('max(leave_to) as in_date'))

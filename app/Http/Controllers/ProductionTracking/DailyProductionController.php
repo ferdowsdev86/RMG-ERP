@@ -178,7 +178,7 @@ class DailyProductionController extends Controller
             $country = country_by_id();
             $unitId = $request['input']['unit_id'];
             $start_date = date('Y-m-d', strtotime('-7 days'));
-            $end_date = date('Y-m-d', strtotime('+3 months'));
+            $end_date = date('Y-m-d', strtotime('+4 months'));
             $oprId = $request['input']['opr_id'];
             $getPoIds = [];
             if((int)$oprId == 2 || (int)$oprId == 3){

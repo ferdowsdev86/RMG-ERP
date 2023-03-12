@@ -71,7 +71,7 @@
                                             <template  v-if="Object.values(item.btb_lcs).length > 0">
                                                 <tr v-for="(lc,i) in item.btb_lcs" :key="i">
                                                     <td class="text-center">{{ lc.lc_number }}</td>
-                                                    <td class="text-right">$ {{ lc.lc_value }}</td>
+                                                    <td class="text-right">$ {{ parseFloat(lc.lc_value).toFixed(2) }}</td>
                                                 </tr>
                                             </template>
                                             <template  v-else>
@@ -81,7 +81,7 @@
                                         <tfoot>
                                             <tr>
                                                 <th class="font-weight-bold text-right">Total</th>
-                                                <th class="font-weight-bold text-right">$ {{ item.btb_lc_value }}</th>
+                                                <th class="font-weight-bold text-right">$ {{ parseFloat(item.btb_lc_value).toFixed(2) }}</th>
                                             </tr>
                                         </tfoot>
                                     </table>
@@ -125,14 +125,14 @@
                                                                         <td class="text-center">{{ uom.garments_qty }}</td>
                                                                         <td class="text-center">{{ uom.consumption }}</td>
                                                                         <td class="text-center">{{ uom.imp_qty }}</td>
-                                                                        <td class="text-right">{{ uom.imp_value }}</td>
+                                                                        <td class="text-right">{{ parseFloat(uom.imp_value).toFixed(2) }}</td>
                                                                     </tr>
                                                                     <tr :key="i+'_'+item.item_name">
                                                                         <td colspan="2" class="font-weight-bold">Total</td>
                                                                         <td class="text-center font-weight-bold">{{ item.garments_qty }}</td>
                                                                         <td class="text-center font-weight-bold">{{ item.consumption }}</td>
                                                                         <td class="text-center font-weight-bold">{{ item.imp_qty }}</td>
-                                                                        <td class="text-right font-weight-bold">{{ item.imp_value }}</td>
+                                                                        <td class="text-right font-weight-bold">{{ parseFloat(item.imp_value).toFixed(2) }}</td>
                                                                     </tr>
                                                                 </template>
 
@@ -161,7 +161,7 @@
                                                                         <td class="text-center">{{ uom.uom_name }}</td>
                                                                         <td class="text-center">{{ uom.garments_qty }}</td>
                                                                         <td class="text-center">{{ uom.imp_qty }}</td>
-                                                                        <td class="text-right">{{ uom.imp_value }}</td>
+                                                                        <td class="text-right">{{ parseFloat(uom.imp_value).toFixed(2) }}</td>
                                                                     </tr>
                                                                     <!-- <tr :key="i+'_'+'2'">
                                                                         <td colspan="2" class="font-weight-bold">Total</td>
@@ -245,14 +245,14 @@
                                                                                                     <td class="text-center">{{ uom.garments_qty }}</td>
                                                                                                     <td class="text-center">{{ uom.consumption }}</td>
                                                                                                     <td class="text-center">{{ uom.imp_qty }}</td>
-                                                                                                    <td class="text-right">{{ uom.imp_value }}</td>
+                                                                                                    <td class="text-right">{{ parseFloat(uom.imp_value).toFixed(2) }}</td>
                                                                                                 </tr>
                                                                                                 <tr :key="i+'_'+item.item_name">
                                                                                                     <td colspan="2" class="font-weight-bold">Total</td>
                                                                                                     <td class="text-center font-weight-bold">{{ item.garments_qty }}</td>
                                                                                                     <td class="text-center font-weight-bold">{{ item.consumption }}</td>
                                                                                                     <td class="text-center font-weight-bold">{{ item.imp_qty }}</td>
-                                                                                                    <td class="text-right font-weight-bold">{{ item.imp_value }}</td>
+                                                                                                    <td class="text-right font-weight-bold">{{ parseFloat(item.imp_value).toFixed(2) }}</td>
                                                                                                 </tr>
                                                                                             </template>
 
@@ -281,7 +281,7 @@
                                                                                                     <td class="text-center">{{ uom.uom_name }}</td>
                                                                                                     <td class="text-center">{{ uom.garments_qty }}</td>
                                                                                                     <td class="text-center">{{ uom.imp_qty }}</td>
-                                                                                                    <td class="text-right">{{ uom.imp_value }}</td>
+                                                                                                    <td class="text-right">{{ parseFloat(uom.imp_value).toFixed(2) }}</td>
                                                                                                 </tr>
                                                                                                 <!-- <tr :key="i+'_'+'2'">
                                                                                                     <td colspan="2" class="font-weight-bold">Total</td>
@@ -336,7 +336,7 @@
                                                                                         <td class="text-center">{{item.garments_qty}}</td>
                                                                                         <td class="text-center">{{item.consumption}}</td>
                                                                                         <td class="text-center">{{item.imp_qty}}</td>
-                                                                                        <td class="text-right">{{item.imp_value}}</td>
+                                                                                        <td class="text-right">{{parseFloat(item.imp_value).toFixed(2)}}</td>
                                                                                     </tr>
                                                                                 </template>
                                                                                 <template v-else>
@@ -377,7 +377,7 @@
                                                                             <td class="text-center">{{item.garments_qty}}</td>
                                                                             <td class="text-center">{{item.consumption}}</td>
                                                                             <td class="text-center">{{item.imp_qty}}</td>
-                                                                            <td class="text-right">{{item.imp_value}}</td>
+                                                                            <td class="text-right">{{parseFloat(item.imp_value).toFixed(2)}}</td>
 
                                                                         </tr>
                                                                     </template>

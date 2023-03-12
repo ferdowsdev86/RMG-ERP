@@ -50,15 +50,13 @@
 				<div class="panel-body pb-2">
 					<div class="row">
 						<div class="offset-sm-2 col-sm-8">
-							<form role="form" method="get" action="{{ url('merch/orders/create')}}" class="style"
-								id="styleForm">
+							<form role="form" method="get" action="{{ url('merch/orders/create')}}" class="style" id="styleForm">
 								<div class="panel" style="margin-bottom: 0;">
 
 									<div class="panel-body" style="padding-bottom: 5px;">
 										<div class="row">
 											<div class="col-8">
-												<div
-													class="form-group has-float-label has-required select-search-group">
+												<div class="form-group has-float-label has-required select-search-group">
 													{{-- @if($style !='' && $style != null)
 													{{ Form::select('stl_id', [$style->stl_id=>$style->stl_no],
 													$style->stl_id, ['placeholder'=>'Select Style No', 'id'=>'stl_id',
@@ -91,12 +89,27 @@
 											</div>
 
 											<div class="col-4">
-												<button type="submit"
-													class="btn btn-primary btn-sm activityReportBtn"><i
-														class="fa fa-search"></i> Search </button>
+												<button type="submit" class="btn btn-primary btn-sm activityReportBtn"><i class="fa fa-search"></i> Search </button>
 
 											</div>
 										</div>
+										@if(isset($style) && $style != null)
+										<div class="row">
+											<div class="col">
+												<div class="form-group has-required has-float-label select-search-group">
+													<input type="text" class="form-control" id="product-type" placeholder="Product Type Name" value="{!! $productType[$style->prd_type_id]->prd_type_name??'' !!}" readonly autocomplete="off" />
+													<label for="product-type"> Product Type Name </label>
+												</div>
+											</div>
+											<div class="col">
+												<div class="form-group has-required has-float-label select-search-group">
+													<input type="text" class="form-control" id="product-type" placeholder="Product Type Name" value="{!! $garmentsType[$style->gmt_id]->gmt_name??'' !!}" readonly autocomplete="off" />
+													<label for="product-type"> Garment Type Name </label>
+												</div>
+											</div>
+											<div class="col"></div>
+										</div>
+										@endif
 									</div>
 								</div>
 							</form>
@@ -143,10 +156,30 @@
 								<input type="hidden" name="mr_brand_br_id" value="{{ $style->mr_brand_br_id??0}}">
 								<input type="hidden" name="stl_order_type" value="B">
 								<input type="hidden" value="{{ $styleSizeGroupFound }}" id="styleSizeGroupFound">
+								@if(!in_array($style->prd_type_id, array_keys($upPrdType->toArray())))
+								<h5 class="text-red text-center pb-2">[N.B. : Your selected style product type has not been updated, please select a new one for update product and garment type.]</h5>
+								<div class="row">
+									<div class="col">
+										<div class="form-group has-float-label select-search-group has-required">
+	                                        {{ Form::select('new_prd_type_id', $upPrdType, null, [
+	                                        'placeholder' => 'Select Product Type', 'class' => 'col-xs-12 form-control', 'id' => 'prd_type_id', 'required' => 'required',]) }}
+	                                        <label for="prd_type_id"> Product Type </label>
+	                                    </div>
+									</div>
+
+                                    <div class="col">
+                                    	<div class="form-group has-float-label select-search-group has-required">
+	                                        {{ Form::select('new_gmt_id', [], null, [
+	                                        'placeholder' => 'Please Select Garments Type', 'id' => 'gmt_id', 'class' => 'form-control', 'required' => 'required',]) }}
+	                                        <label for="gmt_id"> Garments Type </label>
+	                                    </div>
+                                    </div>
+									<div class="col"></div>
+								</div>
+								@endif
 								<div class="row">
                                     <div class="col-sm-4">
-                                        <div
-                                            class="form-group has-float-label has-required select-search-group">
+                                        <div class="form-group has-float-label has-required select-search-group">
                                             <select name="order_type" id="ord-type" class="form-control"
                                                 required onchange="checkOrderType()">
                                                 <option value="1" selected>Bulk</option>
@@ -189,16 +222,7 @@
 											<label for="sales_contract">Sales Contract</label>
 										</div>
                                     </div>
-                                    <div class="col-sm-4">
-										<div class="form-group has-required has-float-label select-search-group">
-											<input type="text" class="form-control" id="product-type"
-												placeholder="Product Type Name"
-												value="{!! $productType[$style->prd_type_id]->prd_type_name??'' !!}"
-												readonly autocomplete="off" />
-											<label for="product-type"> Product Type Name </label>
-
-										</div>
-									</div>
+                                    
 									<div class="col-sm-4">
 										<div class="form-group has-required has-float-label select-search-group">
 											<input type="text" class="form-control" id="season"
@@ -742,7 +766,26 @@
 		}
 	}
 
-
+	$('#prd_type_id').on("change", function() {
+		$('#gmt_id').attr('disabled','true');
+        $('#gmt_id').after('<div class="loading-select left"><img src="{{ asset("images/loader.gif")}}" /></div>');
+        $.ajax({
+            url: "{{ url('merch/style/sample_garments') }}",
+            type: 'get',
+            dateType: 'JSON',
+            data: {
+                prd_id: $(this).val()
+            },
+            success: function(data) {
+            	$('.loading-select').remove();
+                 $('#gmt_id').removeAttr('disabled');
+                $('#gmt_id').html(data.gmlist);
+            },
+            error: function() {
+                $.notify('Something Wrong, Please try again!', 'error')
+            }
+        });
+    });
 </script>
 @endpush
 @endsection

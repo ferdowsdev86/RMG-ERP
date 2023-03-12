@@ -37047,6 +37047,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         value: 'FAB & ACC'
       }],
       fields: {
+        preference_criterion: null,
         report_type: "import_bill_due_monitoring",
         file_no: [],
         erp_suppliers: [],
@@ -187137,7 +187138,7 @@ var render = function render() {
       "font-size": "12px",
       "font-weight": "700"
     }
-  }, [_vm._v('\n                                                "E"\n                                            ')]), _vm._v(" "), _c("td", {
+  }, [_vm._v('\n                                                "' + _vm._s(_vm.fields.preference_criterion) + '"\n                                            ')]), _vm._v(" "), _c("td", {
     staticStyle: {
       "border-left": "1px solid black",
       "font-size": "12px",
@@ -187305,29 +187306,7 @@ var staticRenderFns = [function () {
       src: "/assets/images/canada_certificate_of_origin_1.gif",
       alt: ""
     }
-  })]), _vm._v(" "), _c("div", [_c("div", {
-    staticClass: "d-flex px-1",
-    staticStyle: {
-      border: "2px solid black",
-      background: "black",
-      color: "white",
-      "font-weight": "700"
-    }
-  }, [_c("div", {
-    staticStyle: {
-      "align-self": "center"
-    }
-  }, [_vm._v("PROTECTED")]), _vm._v(" "), _c("div", {
-    staticClass: "px-1",
-    staticStyle: {
-      "font-size": "22px",
-      "align-self": "center"
-    }
-  }, [_vm._v(" B ")]), _vm._v(" "), _c("div", {
-    staticStyle: {
-      "align-self": "center"
-    }
-  }, [_vm._v("when completed")])])])]);
+  })]), _vm._v(" "), _c("div")]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -192038,7 +192017,26 @@ var render = function render() {
     attrs: {
       "for": "invoice_no"
     }
-  }, [_vm._v("Invoice ")])], 1) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "lcaf" || _vm.fields.report_type === "lc" ? _c("div", {
+  }, [_vm._v("Invoice ")])], 1) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "B255E" ? _c("div", {
+    staticClass: "form-group has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      id: "preference_criterion",
+      options: ["E", "I"],
+      placeholder: "Choose Preference Criterion..."
+    },
+    model: {
+      value: _vm.fields.preference_criterion,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "preference_criterion", $$v);
+      },
+      expression: "fields.preference_criterion"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "preference_criterion"
+    }
+  }, [_vm._v("Preference Criterion ")])], 1) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "lcaf" || _vm.fields.report_type === "lc" ? _c("div", {
     staticClass: "form-group has-float-label select-search-group has-required"
   }, [_c("v-select", {
     attrs: {

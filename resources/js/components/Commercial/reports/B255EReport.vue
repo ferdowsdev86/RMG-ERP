@@ -25,12 +25,6 @@
                                             style="height: 25px;">
                                     </div>
                                     <div>
-                                        <div class="d-flex px-1"
-                                            style="border: 2px solid black; background: black; color: white; font-weight: 700;">
-                                            <div style="align-self: center;">PROTECTED</div>
-                                            <div style="font-size: 22px;align-self: center;" class="px-1"> B </div>
-                                            <div style="align-self: center;">when completed</div>
-                                        </div>
                                     </div>
                                 </div>
                                 <div class="mb-3" style="text-align: center; font-weight: 600; font-size: 12px;">
@@ -220,7 +214,7 @@
                                                 </td>
                                                 <td
                                                     style="border-left: 1px solid black; vertical-align: baseline; text-align: center; font-size: 12px;font-weight: 700;">
-                                                    "E"
+                                                    "{{ fields.preference_criterion }}"
                                                 </td>
                                                 <td
                                                     style="border-left: 1px solid black; font-size: 12px; vertical-align: baseline;font-weight: 700;">
@@ -534,7 +528,6 @@
                                                 </div>
                                             </td>
                                         </tr>
-
                                     </table>
                                 </div>
                             </div>

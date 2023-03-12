@@ -186,7 +186,7 @@ p.f-9 span, p.f-9 span font{
 }
 #printButton{margin-top:5px; }
 .fc-event-container a{margin-top: 10px; padding: 10px;}
-.modal-dialog{width: 600px;}
+/*.modal-dialog{width: 600px;}*/
 .modal.left .modal-dialog,
 .modal.right .modal-dialog,
 .modal.top .modal-dialog,
@@ -296,7 +296,7 @@ div.dataTables_wrapper, div.dataTables_processing {
     #rangeFromDiv{padding-left: 0px;}
 }
 @media print {
-    .col-sm-4:{width:300px;}
+    .col-sm-4{width:300px;}
 }
 @media only screen and (max-width: 1280px){
     .search-result-div{width: 33.33%;}
@@ -1718,7 +1718,7 @@ color:#2fa360 ;
 .popover-text:hover{
   background: #f1f1f1 !important
 }
-.popover-text i{    
+.popover-text i{
   font-size: 18px;
   padding-right: 10px;
   padding-top: 1px;

@@ -92,8 +92,12 @@ Route::group(['middleware' => 'auth'], function(){
 	include('modules/indent_tracking.php');
 	include('modules/production_tracking.php');
 	include('modules/finance.php');
+    include('modules/pms.php');
+    include('modules/my_project.php');
+    include('modules/accounting.php');
 
 
+    Route::get('/department-sections', 'Hr\Adminstrator\UserController@departmentSections')->name('department-sections');
 
 	// Administrator
 	Route::group(['prefix' => 'adminstrator','namespace' => 'Adminstrator'], function(){

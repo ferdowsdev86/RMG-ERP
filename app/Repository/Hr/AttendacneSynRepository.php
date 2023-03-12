@@ -64,7 +64,7 @@ class AttendacneSynRepository
                 // if($getlastSynTime != ''){
                 //     $query->where('upload_time', '>=', $getlastSynTime);
                 // }
-            $getData = $query->orderBy('upload_time', 'asc')->limit(50)->get();
+            $getData = $query->orderBy('upload_time', 'asc')->limit(30)->get();
             // dd($getData);
             if(count($getData) > 0){
                 $lastIndex = $getData[count($getData)-1];
@@ -111,7 +111,7 @@ class AttendacneSynRepository
             }
             return 'success';
         } catch (\Exception $e) {
-            DB::table('error')->insert(['msg' => 'Att syn from '.$timeColumn.' device - '.$getlastSynTime.' - '.$e->getMessage()]);
+            DB::table('error')->insert(['msg' => 'Att syn from '.$timeColumn.' device - '.$e->getMessage()]);
         }
     }
 
@@ -852,13 +852,12 @@ class AttendacneSynRepository
             }
             // connection wise update flag
             if(isset($rawData['connection']) && isset($rawData['connection_att_id'])){
-                $d = DB::connection($rawData['connection'])
+                DB::connection($rawData['connection'])
                 ->table('iclock_transaction')
                 ->where('id', $rawData['connection_att_id'])
                 ->update(['status' => 1]);
             }
             return 'success';
-
         } catch (\Exception $e) {
             DB::table('error')->insert(['msg' => 'Att syn from attendance - '.$e->getMessage()]);
             return 'error';

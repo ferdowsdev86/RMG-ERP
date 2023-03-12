@@ -5,7 +5,7 @@
                 <div class="row">
                     <!-- Left Side Start:: Search Input Fileds -->
                     <div class="col-sm-8 report-top-section">
-                        <div class="row">
+                        <div class="row"  v-if="fields.report_type !== 'accessories_status'">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p" :class="fields.unit.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('unit', 'click')" @mouseover="openNav('unit', 'mouseover')" @mouseleave="openNav('unit', 'mouseleave')">Unit</button>
                             </div>
@@ -87,7 +87,7 @@
                                 <label for="challan_no">PO No.</label>
                             </div> -->
 
-                            <div class="row mt-2" id="range-form" v-if="fields.report_type !== 'order_status'">
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type !== 'order_status' && fields.report_type !== 'accessories_status'">
                                 <div class="col">
                                     <div class="form-group has-float-label">
                                         <input
@@ -228,7 +228,7 @@ export default {
             dialog:false,
             fields: {
                 report_type: "four_point_inspection",
-                challans: [],
+                challans: null,
                 unit: [],
                 from_date: "",
                 order_id: "",
@@ -253,6 +253,8 @@ export default {
                     key: "Order Status",
                     value: "order_status",
                 },
+                { key: "Accessories Status", value: "accessories_status" },
+
             ],
         };
     },
@@ -324,7 +326,7 @@ export default {
           
             // if(this.fields.report_type == 'four_point_inspection')
             // {
-                if(!this.fields.challans){
+                if(this.fields.report_type !== 'order_status' && !this.fields.challans){
                     flag = false;
                     message = "Challan No required!";
                 }
@@ -352,7 +354,7 @@ export default {
             this.reportShow = false;
             this.columnSection = false;
             this.challans = [];
-            this.fields.challans = [];
+            this.fields.challans = null;
             this.fields.from_date = "";
             this.fields.to_date = "";
             this.availableColumn = this.fields.columns;

@@ -75,14 +75,14 @@
                                         <thead>
                                             <tr>
                                                 <th style="vertical-align: middle;" width="5%">Line</th>
-                                                <th style="vertical-align: middle;" width="10%">Style</th>
+                                                <th style="vertical-align: middle;" width="20%">Style</th>
                                                 <th style="vertical-align: middle;" width="10%">Order No</th>
-                                                <th style="vertical-align: middle;" width="10%">PO No</th>
+                                                <th style="vertical-align: middle;" width="15%">PO No</th>
                                                 <th style="vertical-align: middle;" width="10%">Color Code</th>
                                                 <th style="vertical-align: middle;" width="10%">Color Qty</th>
                                                 <th style="vertical-align: middle;" width="10%"> IN Qty</th>
                                                 <th style="vertical-align: middle;" width="10%"> OUT Qty</th>
-                                                <th style="vertical-align: middle;" width="10%"> Remaining Qty</th>
+                                                <th style="vertical-align: middle;" width="8%"> Remaining</th>
                                                 
                                             </tr>
                                         </thead>
@@ -92,7 +92,7 @@
                                                 <tr class="type-active">
                                                     <td>&nbsp;</td>
                                                     <td colspan="2"> 
-                                                        <h4 class="capilize">Floor: {{ fk }}</h4> 
+                                                        <h4 class="capilize">Floor: {{ attributes.floors[fk] }}</h4> 
                                                     </td>
                                                     <td colspan="3">
                                                         
@@ -219,7 +219,7 @@
                                             <th width="100" class="vertical-align">PO </th>
                                             <th width="120" class="vertical-align">Color</th>
                                             <th width="120" class="vertical-align">Country</th>
-                                            <th width="120" class="vertical-align">ODD</th>
+                                            <th width="250" class="vertical-align">PDD</th>
                                             <th width="80" class="vertical-align">Color Qty</th>
                                             <th style="width:2% !important">
                                                 <!-- <div class="custom-control custom-checkbox custom-control-inline move-checkbox" >
@@ -237,7 +237,7 @@
                                             <td>{{ po.po_no }}</td>
                                             <td>{{ po.clr_name }}</td>
                                             <td>{{ po.country_name }}</td>
-                                            <td>{{ po.po_ex_factory }}</td>
+                                            <td>{{ po.po_ex_fty }}</td>
                                             <td>{{ po.clr_qty }}</td>
                                             <td>
                                                 <div class="custom-control custom-checkbox custom-control-inline move-checkbox">

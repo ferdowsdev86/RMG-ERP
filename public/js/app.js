@@ -284197,7 +284197,7 @@ var render = function render() {
       }
     }, [_c("h4", {
       staticClass: "capilize"
-    }, [_vm._v("Floor: " + _vm._s(fk))])]), _vm._v(" "), _c("td", {
+    }, [_vm._v("Floor: " + _vm._s(_vm.attributes.floors[fk]))])]), _vm._v(" "), _c("td", {
       attrs: {
         colspan: "3"
       }
@@ -284493,7 +284493,7 @@ var render = function render() {
   }, [_vm._m(7), _vm._v(" "), _c("tbody", {
     staticClass: "xyz-body"
   }, _vm._l(_vm.poList, function (po) {
-    return _c("tr", [_c("td", [_vm._v(_vm._s(po.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.country_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_ex_factory))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.clr_qty))]), _vm._v(" "), _c("td", [_c("div", {
+    return _c("tr", [_c("td", [_vm._v(_vm._s(po.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.country_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_ex_fty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.clr_qty))]), _vm._v(" "), _c("td", [_c("div", {
       staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
     }, [_c("input", {
       directives: [{
@@ -284604,7 +284604,7 @@ var staticRenderFns = [function () {
       "vertical-align": "middle"
     },
     attrs: {
-      width: "10%"
+      width: "20%"
     }
   }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
     staticStyle: {
@@ -284618,7 +284618,7 @@ var staticRenderFns = [function () {
       "vertical-align": "middle"
     },
     attrs: {
-      width: "10%"
+      width: "15%"
     }
   }, [_vm._v("PO No")]), _vm._v(" "), _c("th", {
     staticStyle: {
@@ -284653,9 +284653,9 @@ var staticRenderFns = [function () {
       "vertical-align": "middle"
     },
     attrs: {
-      width: "10%"
+      width: "8%"
     }
-  }, [_vm._v(" Remaining Qty")])])]);
+  }, [_vm._v(" Remaining")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -284730,9 +284730,9 @@ var staticRenderFns = [function () {
   }, [_vm._v("Country")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align",
     attrs: {
-      width: "120"
+      width: "250"
     }
-  }, [_vm._v("ODD")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("PDD")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align",
     attrs: {
       width: "80"

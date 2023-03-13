@@ -1,0 +1,173 @@
+<?php
+namespace App\Http\Controllers\Commercial\Export\ContractPI;
+
+use Illuminate\Http\Request;
+use App\Models\Merch\ContractPI;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Exports\Commercial\ExportEntryExcel;
+use App\Http\Resources\Merchandise\ContractPIResources;
+
+class ContractPIController extends Controller
+{
+    public function index()
+    {
+        $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_shortname')->get();
+        return view('commercial.export.contract_pi.index',compact('data'));
+    }
+
+    public function getList(Request $request)
+    {
+        $data = DB::table('contract_pi AS a')
+            ->select( 'a.*','b.lc_contract_no','cf.file_no','c.b_shortname',DB::raw("CASE WHEN a.status = 0 THEN 'PENDING' ELSE 'SENT' END as status_label"))
+            ->leftJoin('cm_sales_contract AS b', 'a.cm_sales_contract_id', 'b.id')
+            ->leftJoin('mr_buyer AS c', 'b.mr_buyer_b_id', 'c.b_id')
+            ->leftJoin('cm_file AS cf', 'b.file_no_id', 'cf.id')
+            ->when($request->filled('sc_id'), function ($q) use ($request) {
+                $q->where('a.cm_sales_contract_id', $request->sc_id);
+            })
+            ->when($request->filled('file_id'), function ($q) use ($request) {
+                $q->where('b.file_no_id', $request->file_id);
+            })
+            ->when($request->filled('buyer_id'), function ($q) use ($request) {
+                $q->where('b.mr_buyer_b_id', $request->buyer_id);
+            })
+            ->when($request->filled('code'), function ($q) use ($request) {
+                $q->where('a.code', 'LIKE',"%{$request->code}%");
+            })
+            ->when($request->filled('lc_code'), function ($q) use ($request) {
+                $q->where('a.lc_code', 'LIKE',"%{$request->lc_code}%");
+            })
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $q->where('b.lc_contract_no', 'like', "%{$request->search}%")
+                    ->orWhere('cf.file_no', 'like', "%{$request->search}%")
+                    ->orWhere('c.b_shortname', 'like', "%{$request->search}%")
+                    ->orWhere('a.code', 'like', "%{$request->search}%")
+                    ->orWhere('a.lc_code', 'like', "%{$request->search}%");
+            })
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+            })
+            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderByDesc('a.id');
+            });
+
+        if(in_array($request['type'],['csv','excel','pdf','print']))
+        {
+            $data = $data->get();
+            if($request['type'] == 'csv')
+            {
+                // return Excel::download(new ExportEntryExcel($data, $columns), 'export-entry-list.csv');
+            }
+            if($request['type'] == 'excel')
+            {
+                // return Excel::download(new ExportEntryExcel($data, $columns), 'export-entry-list.xlsx');
+            }
+            if($request['type'] == 'pdf')
+            {
+                // $pdf = PDF::loadView('commercial.export.export_data.export_entry_list_pdf', compact('data', 'columns'));
+                // return $pdf->download('export_entry.pdf');
+            }
+            if($request['type'] == 'print')
+            {
+                // return view('commercial.export.export_data.export_entry_list_print', compact('data', 'columns'));
+            }
+        }
+
+
+        if ($request->per_page == 'All' && $data->count() > 0) {
+            $per_page = $data->count();
+        } else if ($request->per_page == 'All' && $data->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $data = $data->paginate($per_page);
+
+        return new ContractPIResources($data, []);
+    }
+
+    public function update(Request $request,int $id)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+
+            $collection = collect($request->all())->only(["lc_code","lc_date"])->merge(['updated_by'=>auth()->user()->id])->all();
+            $contract_pi = ContractPI::findOrFail($id)->update($collection);
+            if($contract_pi)
+            {
+                $data['type'] = 'success';
+                $data['message'] = "Data updated successfully";
+            }else{
+                $data['message'] = "Failed to update data!";
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function show(int $id)
+    {
+        $master = DB::table('contract_pi AS a')
+            ->select( 'a.*','b.lc_contract_no','cf.file_no','c.b_shortname',DB::raw("CASE WHEN a.status = 0 THEN 'PENDING' ELSE 'SENT' END as status_label"))
+            ->leftJoin('cm_sales_contract AS b', 'a.cm_sales_contract_id', 'b.id')
+            ->leftJoin('mr_buyer AS c', 'b.mr_buyer_b_id', 'c.b_id')
+            ->leftJoin('cm_file AS cf', 'b.file_no_id', 'cf.id')
+            ->where('a.id',$id)
+            ->first();
+        $master->orders = DB::table('contract_pi_orders as o')
+        ->leftJoin('mr_style as s','o.stl_id','s.stl_id')
+        ->select('o.*','s.stl_no')
+        ->where('contract_pi_id',$id)
+        ->get();
+
+        return response()->json($master);
+    }
+
+    public function send_to_commercial(int $id)
+    {
+        $data['type'] = 'error';
+        try {
+            $contract = ContractPI::find($id)->update(['status'=>1,'updated_by'=>auth()->user()->id]);
+            if($contract)
+            {
+                $data['type'] = 'success';
+                $data['message'] = "Sent successfully";
+            }else{
+                $data['message'] = "Failed to send!";
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function sales_contract_list(string $search_text)
+    {
+        $sc_list = DB::table('cm_sales_contract as sc')
+        ->select('sc.id','sc.lc_contract_no',
+        DB::raw("(SELECT amend.id FROM cm_sales_contract_amend as amend WHERE amend.cm_sales_contract_id = sc.id AND amend.lock_status = 1 ORDER BY id DESC LIMIT 1) as amend_id"),
+        DB::raw("(SELECT amend.contract_value FROM cm_sales_contract_amend as amend WHERE amend.cm_sales_contract_id = sc.id AND amend.lock_status = 1 ORDER BY id DESC LIMIT 1) as contract_amend_value")
+        )
+        ->where('sc.lc_contract_no',"LIKE","%{$search_text}%")
+        ->get();
+        return response()->json($sc_list);
+    }
+
+    public function file_list(string $search_text)
+    {
+        $file_list = DB::table('cm_file')
+        ->select('id','file_no')
+        ->where('file_no',"LIKE","%{$search_text}%")
+        ->get();
+        return response()->json($file_list);
+    }
+
+}
+
+?>

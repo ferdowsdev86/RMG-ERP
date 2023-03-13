@@ -155,14 +155,14 @@
                                                 </div>
                                                 <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                     <div class="form-group has-required has-float-label">
-                                                        <input type="text" class="form-control" id="bl_no" v-model="fields.bl_no">
-                                                        <label for="import_master_id" >B/L No.</label>
+                                                        <input type="text" class="form-control" id="bl_no" v-model="fields.bl_no" readonly>
+                                                        <label for="import_master_id" >B.L. No.</label>
                                                     </div>
                                                 </div>
                                                 <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                     <div class="form-group has-required has-float-label">
-                                                        <input type="date" class="form-control" id="bl_date" v-model="fields.bl_date">
-                                                        <label for="import_master_id" >B/L Date</label>
+                                                        <input type="date" class="form-control" id="bl_date" v-model="fields.bl_date" readonly>
+                                                        <label for="import_master_id" >B.L. Date</label>
                                                     </div>
                                                 </div>
 
@@ -281,7 +281,7 @@ export default {
                     class: "custom-header font12",
                 },
                 {
-                    text: "B/L No.",
+                    text: "B.L. No.",
                     value: "bl_no",
                     align: "center",
                     // width: "20%",
@@ -308,7 +308,7 @@ export default {
                     class: "font12",
                 },
                 {
-                    text: "Date",
+                    text: "B.L. Date",
                     value: "bl_date",
                     align: "center",
                     // width: "20%",
@@ -417,6 +417,8 @@ export default {
             this.fields.id = "";
             this.fields.total_invoice_qty = "";
             this.fields.total_invoice_value = "";
+            this.fields.bl_no = "";
+            this.fields.bl_date = "";
             let invoice =  this.invoices.filter((invoice) => {
                     return (
                         parseInt(invoice.id) == parseInt(this.fields.export_master_id)
@@ -424,6 +426,8 @@ export default {
                 })[0];
             this.fields.total_invoice_qty = invoice.total_invoice_qty;
             this.fields.total_invoice_value = invoice.total_invoice_value;
+            this.fields.bl_no = invoice.bl_no;
+            this.fields.bl_date = invoice.bl_date;
         },
 
         addItem() {

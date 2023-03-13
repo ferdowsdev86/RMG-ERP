@@ -46,7 +46,7 @@ class AttendacneSynRepository
             $mbmSynTime = '';
             $cewSynTime = '';
             $this->zkoSynTimeProcess($mbmSynTime, 'mbmface', 'mbm_syn_time', 1);
-            // $this->zkoSynTimeProcess($cewSynTime, 'cewface', 'cew_syn_time', 8);
+            $this->zkoSynTimeProcess($cewSynTime, 'cewface', 'cew_syn_time', 8);
             return 'success';
         } catch (\Exception $e) {
             DB::table('error')->insert(['msg' => 'Att setup issue - '.$e->getMessage()]);
@@ -64,7 +64,7 @@ class AttendacneSynRepository
                 // if($getlastSynTime != ''){
                 //     $query->where('upload_time', '>=', $getlastSynTime);
                 // }
-            $getData = $query->orderBy('upload_time', 'asc')->limit(50)->get();
+            $getData = $query->orderBy('upload_time', 'asc')->limit(10)->get();
             // dd($getData);
             if(count($getData) > 0){
                 $lastIndex = $getData[count($getData)-1];
@@ -177,7 +177,7 @@ class AttendacneSynRepository
                 if($getlastSynTime != ''){
                     $query->where('createdAt', '>=', $getlastSynTime);
                 }
-            $getData = $query->groupBy('user_id', DB::raw("DATE_FORMAT(devdt, '%Y-%m-%d %H')"))->distinct()->orderBy('createdAt', 'asc')->limit(50)->get();
+            $getData = $query->groupBy('user_id', DB::raw("DATE_FORMAT(devdt, '%Y-%m-%d %H')"))->distinct()->orderBy('createdAt', 'asc')->limit(10)->get();
             
             if(count($getData) > 0){
                 $lastIndex = $getData[count($getData)-1];

@@ -25,6 +25,11 @@
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) + 1 }}
                                     </template>
+                                    <template #item.paths="{ item }">
+                                        <button type="button" class="btn btn-sm " :class="item.paths ? 'btn-success' : 'btn-danger'">{{ item.paths ? 'Exist' : 'Not Exist'
+                                        }}</button>
+
+                                    </template>
                                     <template v-slot:header.po_no="{ header }">
                                         {{ header.text }}
                                         <v-menu offset-y :close-on-content-click="false">
@@ -40,9 +45,9 @@
                                                 </v-btn>
                                             </template>
                                             <div style="
-                                                                                        background-color: white;
-                                                                                        width: 280px;
-                                                                                    ">
+                                                                                            background-color: white;
+                                                                                            width: 280px;
+                                                                                        ">
                                                 <v-text-field v-model="filterPoNOInput" autofocus class="pa-4" type="text"
                                                     label="Enter the search term"></v-text-field>
                                                 <v-btn @click="
@@ -120,7 +125,7 @@
                                 @click="
                                     inputField.files = null;
                                 dialog = false;
-                                                                                                                                                                                                                                                                                                                                                        ">
+                                                                                                                                                                                                                                                                                                                                                                                            ">
                                 <i class="fa fa-times"></i>
                             </button>
                         </v-card-title>
@@ -278,6 +283,14 @@ export default {
                 {
                     text: "Packing Qty",
                     value: "total_packing_qty",
+                    align: "center",
+                    width: "105px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "File",
+                    value: "paths",
                     align: "center",
                     width: "105px",
                     filterable: true,

@@ -610,12 +610,15 @@ class PackingController extends Controller
         $data['user']->super_admin = $data['user']->hasRole('Super Admin');
         $data['value'] = DB::table('mbm_production.pr_po_packing as a')
             ->leftJoin('mr_purchase_order as b', 'a.po_id', 'b.po_id')
+            ->leftJoin('mbm_production.pr_po_file as c', 'a.packing_no', 'c.packing_no')
+
             ->groupBy('a.packing_no')->select([
                 'a.packing_no',
                 DB::raw('sum(a.packing_qty) as total_packing_qty'),
-                DB::raw("GROUP_CONCAT(distinct  b.po_no SEPARATOR ', ') as po_no")
+                DB::raw("GROUP_CONCAT(distinct  b.po_no SEPARATOR ', ') as po_no"),
+                DB::raw("GROUP_CONCAT(distinct  c.path SEPARATOR ', ') as paths")
 
-            ])->orderBy('id', 'desc')->get();
+            ])->orderBy('a.id', 'desc')->get();
         return view('commercial.export.packing.list', compact('data'));
     }
 

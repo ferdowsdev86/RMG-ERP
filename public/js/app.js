@@ -25614,16 +25614,22 @@ __webpack_require__.r(__webpack_exports__);
 
       return (_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(this.filterPoNOInput.toLowerCase());
     },
-    deletePackingInfo: function deletePackingInfo(packing_no, index) {
+    deletePackingInfo: function deletePackingInfo(packing_no, index, lock_status) {
       var _this = this;
 
-      if (confirm("are you sure?")) axios["delete"]("/production/packing/entry/" + packing_no).then(function (resp) {
-        $.notify("SuccessFully Packing Info delete", "success");
+      if (lock_status) {
+        $.notify("Export Department Lock this packing data", "error");
+      } else {
+        if (confirm("are you sure?")) {
+          axios["delete"]("/production/packing/entry/" + packing_no).then(function (resp) {
+            $.notify("SuccessFully Packing Info delete", "success");
 
-        _this.tableData.splice(index, 1);
-      })["catch"](function (error) {
-        console.log(error);
-      });
+            _this.tableData.splice(index, 1);
+          })["catch"](function (error) {
+            console.log(error);
+          });
+        }
+      }
     },
     uploadPackingFile: function uploadPackingFile(packing_no) {
       var _this2 = this;
@@ -150475,7 +150481,7 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 5,
+      "items-per-page": 10,
       search: _vm.search
     },
     scopedSlots: _vm._u([{
@@ -150634,10 +150640,15 @@ var render = function render() {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           on: {
             click: function click($event) {
-              _vm.deletePackingInfo(item.packing_no, _vm.tableData.indexOf(item));
+              _vm.deletePackingInfo(item.packing_no, _vm.tableData.indexOf(item), item.lock_status);
             }
           }
-        }, [_c("i", {
+        }, [item.lock_status ? _c("i", {
+          staticClass: "fa fa-lock text-danger",
+          attrs: {
+            "aria-hidden": "true"
+          }
+        }) : _c("i", {
           staticClass: "fa fa-trash text-danger"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"

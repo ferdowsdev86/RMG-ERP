@@ -24212,6 +24212,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "File",
+        value: "paths",
+        align: "center",
+        width: "105px",
+        filterable: true,
+        divider: true
+      }, {
         text: "Actions",
         value: "actions",
         // width: "100px",
@@ -143011,9 +143018,21 @@ var render = function render() {
         return [_vm._v("\n                                    " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                ")];
       }
     }, {
-      key: "header.po_no",
+      key: "item.paths",
       fn: function fn(_ref2) {
-        var header = _ref2.header;
+        var item = _ref2.item;
+        return [_c("button", {
+          staticClass: "btn btn-sm",
+          "class": item.paths ? "btn-success" : "btn-danger",
+          attrs: {
+            type: "button"
+          }
+        }, [_vm._v(_vm._s(item.paths ? "Exist" : "Not Exist"))])];
+      }
+    }, {
+      key: "header.po_no",
+      fn: function fn(_ref3) {
+        var header = _ref3.header;
         return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
           attrs: {
             "offset-y": "",
@@ -143021,9 +143040,9 @@ var render = function render() {
           },
           scopedSlots: _vm._u([{
             key: "activator",
-            fn: function fn(_ref3) {
-              var on = _ref3.on,
-                attrs = _ref3.attrs;
+            fn: function fn(_ref4) {
+              var on = _ref4.on,
+                attrs = _ref4.attrs;
               return [_c("v-btn", _vm._g(_vm._b({
                 attrs: {
                   icon: ""
@@ -143071,8 +143090,8 @@ var render = function render() {
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref4) {
-        var item = _ref4.item;
+      fn: function fn(_ref5) {
+        var item = _ref5.item;
         return [_c("div", {
           staticClass: "btn-group"
         }, [_c("a", {

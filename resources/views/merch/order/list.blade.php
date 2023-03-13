@@ -95,6 +95,7 @@
                                     <th width="8%">Season</th>
                                     <th width="13%">Style No</th>
                                     <th width="5%">Quantity</th>
+                                    <th width="9%">Month Year</th>
                                     <th width="9%">Delivery Date</th>
                                     <th width="5%">FOB</th>
                                     <th width="10%">Costing</th>
@@ -343,7 +344,7 @@ var dt;
 $(document).ready(function(){ 
     var searchable = [1,3,4,5,6,7,8,9];
     var selectable = [2];
-    var exportColName = ['Sl','Order No','Unit','Buyer', 'Brand', 'Season','Style No','Order Qty.', 'Delivery Date', 'FOB'];
+    var exportColName = ['Sl','Order No','Unit','Buyer', 'Brand', 'Season','Style No','Order Qty.', 'Order Year Month', 'Delivery Date', 'FOB'];
     var dropdownList = {
         '2' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach]
         // '4' :[@foreach($buyerList as $e) <?php echo "'$e'," ?> @endforeach],
@@ -352,7 +353,7 @@ $(document).ready(function(){
         
     };
 
-    var exportCol = [0,1,2,3,4,5,6,7,8,9];
+    var exportCol = [0,1,2,3,4,5,6,7,8,9,10];
     dt = $('#example').DataTable({
         order: [], //reset auto order
         lengthMenu: [[15, 25, 50, 100, -1], [15, 25, 50, 100, "All"]],
@@ -450,6 +451,7 @@ $(document).ready(function(){
             { data: 'se_name', name: 'se_name' },
             { data: 'stl_no', name: 'stl_no' },
             { data: 'order_qty', name: 'order_qty' },
+            { data: 'ord_year_month', name: 'ord_year_month' },
             { data: 'order_delivery_date', name: 'order_delivery_date' },
             { data: 'fob', name: 'fob' },
             { data: 'costing_status', name: 'costing_status' },

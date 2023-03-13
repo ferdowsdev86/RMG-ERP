@@ -924,6 +924,10 @@ class OrderController extends Controller
                     return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Completed"><i class="las la-check-circle text-green f-25"></i></a>';
                 }
             })
+            ->editColumn('ord_year_month', function($data){
+                $monthName = date('M', mktime(0, 0, 0, $data->order_month, 10));
+                return $monthName.' '.substr($data->order_year, -2);
+            })
             ->editColumn("order_delivery_date", function ($data) {
                 return custom_short_date_format($data->order_delivery_date);
             })

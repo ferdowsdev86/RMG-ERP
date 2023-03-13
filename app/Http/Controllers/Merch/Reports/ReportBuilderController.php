@@ -60,7 +60,8 @@ class ReportBuilderController extends Controller
         $data['reqMonth'] = [date('M-Y'), date('M-Y', strtotime('+1 month'))];
         $data['role'] = auth()->user()->hasRole('Super Admin') || auth()->user()->canany(['File Search']) ? true : false;
         try {
-            $data['oracle_files'] = $data['role'] ? oracle_db()->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get() : [];
+            // $data['oracle_files'] = $data['role'] ? oracle_db()->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get() : [];
+            $data['oracle_files'] = [];
         } catch (\Exception $e) {
             $data['oracle_files'] = [];
         }

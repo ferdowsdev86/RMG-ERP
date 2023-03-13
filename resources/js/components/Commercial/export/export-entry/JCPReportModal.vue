@@ -23,9 +23,9 @@
                                             <a data-toggle="tab" @click="active_report = 'printDVCArea'" class="amend-active-tav nav-link active" role="tab" aria-controls="home" aria-selected="true" href="#tab_dvc">DVC</a>
                                         </li>
                                         <li class="nav-item">
-                                        <a data-toggle="tab" @click="active_report = 'printUCTVWArea'" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true" href="#tab_uctvw">UCTVW</a>
-                                    </li>
-                                    <!-- <li class="nav-item">
+                                            <a data-toggle="tab" @click="active_report = 'printUCTVWArea'" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true" href="#tab_uctvw">UCTVW</a>
+                                        </li>
+                                        <!-- <li class="nav-item">
                                         <a data-toggle="tab" @click="active_report = 'printDCArea'" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true" href="#tab_dc">DC</a>
                                     </li>
                                     <li class="nav-item">
@@ -195,12 +195,12 @@
                                                     <tr>
                                                         <td>
                                                             <span style="font-weight: bold;">TOY SUPPLIERS</span> <br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Commercial Invoice<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Packing List<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> JCPPL Contract<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Children’s Product Certificate (CPC). Also known as <br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> Commercial Invoice<br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> Packing List<br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> JCPPL Contract<br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> Children’s Product Certificate (CPC). Also known as <br />
                                                             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;General Conformity Certificate (GCC)<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Inspection certificate or waiver<br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> Inspection certificate or waiver<br />
                                                         </td>
                                                         <td></td>
                                                         <td></td>
@@ -223,10 +223,10 @@
                                                             <span style="font-weight: bold;"><u>Scanned Copies Acceptable:</u><br /></span>
                                                             <span style="font-weight: bold;"><i class="fa fa-caret-right" aria-hidden="true"></i> GSP DECLARATION WITH COST SHEET</span><br />
                                                             <span style="font-weight: bold;"><i class="fa fa-caret-right" aria-hidden="true"></i> QIZ-QUALIFIED INDUSTRIAL ZONES</span> (Jordan, Egypt, Israel)<br />
-                                                            &nbsp;&nbsp;<i  style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Costing Sheet<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> QIZ Declaration<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> QIZ Statement Of Prod Approval<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Document Retention Affidavit<br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> Costing Sheet<br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> QIZ Declaration<br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> QIZ Statement Of Prod Approval<br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> Document Retention Affidavit<br />
                                                             <span style="font-weight: bold;">
                                                                 The following programs may require Certificates & Affidavits <br />
                                                                 noted below: AFRICA (AGOA), SINGAPORE, JORDAN,<br />
@@ -235,15 +235,15 @@
                                                                 FTA:
                                                             </span>
                                                             <br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Certifícate Of Origin<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Costing Worksheets where applicable<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Supp. Affidavit Fabrics<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Fabric Mfg. Affidavit<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Supplier Affidavit Thread<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Trim Mfg. Affidavit Thread<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Supplier Affidavit Yarn<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Yarn Mfg. Affidavit<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Doc Retention Affidavit
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> Certifícate Of Origin<br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> Costing Worksheets where applicable<br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> Supp. Affidavit Fabrics<br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> Fabric Mfg. Affidavit<br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> Supplier Affidavit Thread<br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> Trim Mfg. Affidavit Thread<br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> Supplier Affidavit Yarn<br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> Yarn Mfg. Affidavit<br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> Doc Retention Affidavit
                                                             <br />
                                                             <span style="font-weight: bold;">ALL Visa Countries :</span> copy of Visa must be emailed to : <br />
                                                             <u>jcparrival@expeditors.com.</u>
@@ -254,9 +254,9 @@
                                                             3355 Blackburn St., Apt. 7203<br />
                                                             Dallas, Texas - 75204 <br />
                                                             <span style="font-weight: bold;"><u>Original documents</u> MUST be pouched to broker</span><br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Mexico : Tariff Preference Level (TPL) Certificate<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Haïti : Visa<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Dominicain República : CAFTA 2-1 Certificate
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> Mexico : Tariff Preference Level (TPL) Certificate<br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> Haïti : Visa<br />
+                                                            &nbsp;&nbsp;<i style="font-size: 8px !important;" class="fa fa-circle-thin" aria-hidden="true"></i> Dominicain República : CAFTA 2-1 Certificate
                                                         </td>
                                                         <td></td>
                                                         <td></td>
@@ -268,193 +268,209 @@
                                     </div>
                                     <div id="tab_uctvw" class="tab-pane">
                                         <div style="width: 100%;" id="printUCTVWArea">
+                                            <div class="row fixed-a4-height">
+                                            <div class="col">
                                             <table class="table table-borderless custom-table" width="100%">
                                                 <tbody>
                                                     <tr>
                                                         <td width="100%" style="text-transform: uppercase; text-align: center; position: relative;">
-                                                            <h3 style="text-transform: uppercase; font-weight: bold; margin: 0; color: black; font-size: 16px; text-align: center;">{{item.hr_unit_name}}</h3>
-                                                            <p style="margin: 0; color: black; font-size: 12px; text-align: center;">U.S. CUSTOMS "TRANSACTION VALUE" WORKSHEET</p>
+
+                                                            <h3 style="text-transform: uppercase; font-weight: bold; margin: 0; color: black; font-size: 12px; text-align: center;">{{item.hr_unit_name}}</h3>
+                                                            <p style="margin: 0; color: black; font-size: 10px; text-align: center;">U.S. CUSTOMS "TRANSACTION VALUE" WORKSHEET</p>
                                                         </td>
                                                     </tr>
                                                 </tbody>
+
                                             </table>
                                             <table class="table table-bordered custom-table" width="100%">
                                                 <tbody>
                                                     <tr>
-                                                        <td width="50%" style="vertical-align: top !important; padding: 5px; float: left;">
-                                                            SELLER NAME & ADDRESS:
+
+                                                        <td>
+                                                            <b>SELLER NAME & ADDRESS:</b>
                                                         </td>
-                                                        <td width="50%" style="padding: 5px; float: left;">
-                                                            Invoice No : 230430-CB458-JCP Date : FEB 12, 2023
+                                                        <td>
+                                                            Invoice No : {{item.invoice_no}} Date : <span style="text-transform: uppercase;">{{dateFormat(item.invoice_date)}}</span>
                                                         </td>
                                                     </tr>
-
                                                     <tr>
-                                                        <td  rowspan="3" style="vertical-align: bottom !important; padding: 5px; float: left; border-top-style: none !important;">
-
-
-                                                        </td>
-                                                        <td  style="padding: 5px; float: left; border-top-style: none;">
+                                                        <td >{{item.hr_unit_name}}<br />{{item.hr_unit_address}}</td>
+                                                        <td>
+                                                            CONTRACT NO : {{item.lc_contract_no}} DATED : <span style="text-transform: uppercase;">{{dateFormat(item.contract_issue_date)}}</span> <br>
+                                                             &nbsp;
                                                         </td>
                                                     </tr>
-
-
-
                                                     <tr>
-
-                                                        <td  style="padding: 5px; float: left; border-top-style: none;">
-                                                            CONTRACT NO : GSL/CE/JCP/01  DATED : 01-APR-2020
+                                                        <td>
+                                                            <b>BUYER NAME AND & ADDRESS:</b>
+                                                        </td>
+                                                        <td>
+                                                            <b>ULTIMATE CONSIGNEE NAME AND & ADDRESS:</b>
                                                         </td>
                                                     </tr>
-
                                                     <tr>
+                                                        <td>
+                                                            GREAT SYNERGY LIMITED <br />
+                                                            SUITE 904-05, HING YIP COMMERCIAL CENTRE, <br />
+                                                            280 DES VOEUX ROAD CENTRAL, HONG KONG.
+                                                        </td>
+                                                        <td>
+                                                            <!-- {{item.b_address}} <br /> -->
+                                                           <span  v-html="item.address"></span>
 
-                                                        <td  style="padding: 5px; float: left; border-top-style: none;">
                                                         </td>
                                                     </tr>
-
-
-
-
-
-                                                
+                                                    <tr>
+                                                        <td>
+                                                            <b>PORT OF LADING: CHITTAGONG, BANGLADESH.</b>
+                                                        </td>
+                                                        <td>
+                                                            <b style="text-transform: uppercase;">FINAL DESTINATION: {{ item.port_name }}</b>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>
+                                                            <b style="text-transform: uppercase;">CARRIER: {{ item.ship_company_name}}</b>
+                                                        </td>
+                                                        <td>
+                                                            <b style="text-transform: uppercase;">SAILING ON OR ABOUT: {{dateFormat(item.vessel_sail)}}</b>
+                                                        </td>
+                                                    </tr>
+                                                    <tr style="border-bottom-style: none !important;">
+                                                        <td style="border-bottom-style: none !important;">
+                                                            DESCRIPTION OF GOODS : <br />
+                                                            JCP ORDER NUMBER : <br />
+                                                            JCP STYLE NUMBER : <br />
+                                                            QUANTITY : <br />
+                                                            COUNTRY OF ORIGIN :
+                                                        </td>
+                                                        <td style="border-bottom-style: none !important;">
+                                                            {{Object.values(item.po_garment_description).toString()}} <br />
+                                                            {{item.order_code }} <br />
+                                                            {{Object.values(item.po_stl_no).toString()}} <br />
+                                                            {{item.total_ctn_qty}} PCS <br />
+                                                            BANGLADESH
+                                                        </td>
+                                                    </tr>
                                                 </tbody>
                                             </table>
 
                                             <table class="table table-bordered custom-table" width="100%">
                                                 <tbody>
                                                     <tr>
-                                                        <td width="46%" style="font-weight: bold; margin: 0; color: black; font-size: 12px; text-align: center;"><u style="margin-top: 10px;">TYPE OF DOCUMENT</u></td>
-                                                        <th width="4%"><span>INCL</span></th>
-                                                        <th width="4%"><span>MISSIN</span></th>
-                                                        <td width="46%" style="font-weight: bold; margin: 0; color: black; font-size: 12px; text-align: center;"><u style="margin-top: 10px;">REMARKS/COMMENTS</u></td>
+                                                        <td>COST BREAKDOWN</td>
+                                                        <td class="text-center">VALUE PER PCS</td>
+                                                        <td class="text-center">TOTAL PCS</td>
                                                     </tr>
+                                                 <template v-for="(cost,i) in us_transaction_value" >
+                                                     <tr :key="'fabric-assist-'+i">
+                                                        <td>FABRIC ASSIST</td>
+                                                        <td style="text-align: right !important;">
+                                                            <template v-if="cost.editable">
+                                                                    <input type="number" class="form-control" v-model="cost.fabric_assist" @input="calculateTotal" style="text-align: right !important;">
+                                                            </template>
+                                                            <template v-else>
+                                                                    ${{cost.fabric_assist }}
+                                                            </template>
+                                                        </td>
+                                                        <td rowspan="5" style="text-align: center;">
+                                                            <template v-if="cost.editable">
+                                                                    <input type="number" class="form-control" v-model="cost.total_pcs" @input="calculateTotal" style="text-align: center !important;">
+                                                            </template>
+                                                            <template v-else>
+                                                                <br>
+                                                                    <span id="totalpcs" >{{cost.total_pcs}} PCS</span>
+                                                            </template>
+                                                        </td>
+
+                                                    </tr>
+                                                    <tr :key="'accessories-assist-'+i">
+                                                        <td>ACCESSORIES ASSIST</td>
+                                                        <td style="text-align: right !important;">
+                                                            <template v-if="cost.editable">
+                                                                    <input type="number" class="form-control" v-model="cost.accessories_assist" @input="calculateTotal" style="text-align: right !important;">
+                                                            </template>
+                                                            <template v-else>
+                                                                ${{cost.accessories_assist }}
+                                                            </template>
+                                                        </td>
+                                                    </tr>
+                                                    <tr :key="'hanger-cost-'+i">
+                                                        <td>HANGER COST</td>
+                                                        <td style="text-align: right !important;">
+                                                            <template v-if="cost.editable">
+                                                                    <input type="number" class="form-control" v-model="cost.hanger_cost" @input="calculateTotal" style="text-align: right !important;">
+                                                            </template>
+                                                            <template v-else>
+                                                                  ${{cost.hanger_cost}}
+                                                            </template>
+                                                        </td>
+                                                    </tr>
+                                                    <tr :key="'processing-assist-'+i">
+                                                        <td>PROCESSING ASSIST</td>
+                                                        <td style="text-align: right !important;">
+                                                            <template v-if="cost.editable">
+                                                                    <input type="number" class="form-control" v-model="cost.processing_assist" @input="calculateTotal" style="text-align: right !important;">
+                                                            </template>
+                                                            <template v-else>
+                                                                ${{cost.processing_assist }}
+                                                            </template>
+                                                        </td>
+                                                    </tr>
+                                                    <tr :key="'cmp-assist'+i">
+                                                        <td>CMP ASSIST</td>
+                                                        <td style="text-align: right !important;">
+                                                            <template v-if="cost.editable">
+                                                                    <input type="number" class="form-control" v-model="cost.cmp_assist" @input="calculateTotal" style="text-align: right !important;">
+                                                            </template>
+                                                            <template v-else>
+                                                                ${{cost.cmp_assist }}
+                                                            </template>
+                                                        </td>
+                                                    </tr>
+                                                    <tr :key="'total-value-'+i">
+                                                        <td>
+                                                            <button v-if="!cost.editable" style="font-size: small;" type="button" class="btn btn-primary btn-sm print-hide mr-3" @click="cost.editable = true"><i class="fa fa-edit"></i></button>
+                                                            <button v-else type="button" style="font-size: small;" class="btn btn-primary btn-sm print-hide mr-3" @click="cost.editable = false"><i class="fa fa-check"></i></button>
+                                                            <button v-if="i !== 0" type="button" style="font-size: small;" class="btn btn-danger btn-sm print-hide" @click="removeTransactionValue(i)"><i class="fa fa-minus-square"></i></button> TOTAL FIRST SALE PRICE PER PCS</td>
+                                                        <td style="text-align: right !important;">${{parseFloat(cost.total_value_per_pcs).toFixed(2)}}</td>
+                                                        <td style="text-align: right !important;">${{parseFloat(cost.total_first_sales_price_per_pcs).toFixed(2)}}</td>
+                                                    </tr>
+                                                    <tr :key="'blank-'+i">
+                                                        <td>&nbsp;</td>
+                                                        <td>&nbsp;</td>
+                                                        <td>&nbsp;</td>
+                                                    </tr>
+                                                    </template>
 
                                                     <tr>
-                                                        <td colspan="4" style="font-weight: bold; margin: 0; color: black; font-size: 12px;" class="text-center">DOCUMENTS TO BE PROVIDED BY CONSOLIDATOR TO CUSTOMS BROKER</td>
+                                                        <td colspan="2"><button type="button" style="float:left; font-size: small;" class="btn btn-success btn-sm print-hide" @click="addTransactionValue"><i  class="fa fa-plus-square"></i></button> <button type="button" style="font-size: small;" :disabled="us_transaction_value.length > 0 ? false : true" class="btn btn-primary btn-sm print-hide ml-3" @click="saveTransactionValue">Save</button> &nbsp; GRAND TOTAL TO BE DECLARED TO U.S. CUSTOMS</td>
+                                                        <td style="text-align: right !important;">${{ parseFloat(grand_total).toFixed(2) }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td style="font-weight: bold;">BILL OF LADING/SEAWAY BILL</td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td><i class="arrow right"></i><i class="fa fa-caret-right" aria-hidden="true"></i>&nbsp;To be provided by consolidator & include on FTP file to broke</td>
+                                                        <td colspan="4">&nbsp;</td>
                                                     </tr>
                                                     <tr>
-                                                        <td style="font-weight: bold;">LOGISTICS ORIGIN CHARGES DEBIT NOTE</td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td><i class="arrow right"></i><i class="fa fa-caret-right" aria-hidden="true"></i>&nbsp;To be provided by consolidator & include on FTP file to broke</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="4" style="font-weight: bold; margin: 0; color: black; font-size: 12px;" class="text-center">DOCUMENTS TO BE PROVIDED BY SUPPLIERS TO CONSOLIDATOR</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>
-                                                            <span style="font-weight: bold;">INVOICE: {{item.invoice_no}}</span><br />
-                                                            Manual invoices must include complete description and HTS<br />
-                                                            Classification
-                                                        </td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td>
-                                                            <i class="fa fa-caret-right" aria-hidden="true"></i>&nbsp;Unless exempt by JCPPL, Seller’s invoice to JCPPL must be XML <br />
-                                                            &nbsp;&nbsp;approved format and include required certifications such as <br />
-                                                            &nbsp;&nbsp;Manufacturer’s Certificate, VGM Declaration etc.
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td style="font-weight: bold;">FIRST SALE INVOICE</td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td><i class="fa fa-caret-right" aria-hidden="true"></i>&nbsp;Only required for First Sale suppliers</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td style="font-weight: bold;">FIRST SALE PROFORMA INVOICE</td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td><i class="fa fa-caret-right" aria-hidden="true"></i>&nbsp;Only required for First Sale suppliers</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td style="font-weight: bold;">
-                                                            COST VALUE SUMMARY SHEET (CVSS) / <br />
-                                                            TRANSACTION VALUE WORKSHEET (TVW)
-                                                        </td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td><i class="fa fa-caret-right" aria-hidden="true"></i>&nbsp;Only required for First Sale suppliers</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>
-                                                            <span style="font-weight: bold;">TOY SUPPLIERS</span> <br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Commercial Invoice<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Packing List<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> JCPPL Contract<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Children’s Product Certificate (CPC). Also known as <br />
-                                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;General Conformity Certificate (GCC)<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Inspection certificate or waiver<br />
-                                                        </td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td style="font-weight: bold;">INTERNATIONAL FOOTWEAR INVOICE (IFI)</td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td><i class="fa fa-caret-right" aria-hidden="true"></i>&nbsp;Only for footwear merchandise</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>
-                                                            <span style="font-weight: bold;">DOCUMENTATION REQUIREMENTS</span><br />
-                                                            <span style="font-weight: bold;">
-                                                                For specific special programs and Free Trade Agreement <br />
-                                                                countries.<br />
-                                                            </span>
-
-                                                            <span style="font-weight: bold;"><u>Scanned Copies Acceptable:</u><br /></span>
-                                                            <span style="font-weight: bold;"><i class="fa fa-caret-right" aria-hidden="true"></i> GSP DECLARATION WITH COST SHEET</span><br />
-                                                            <span style="font-weight: bold;"><i class="fa fa-caret-right" aria-hidden="true"></i> QIZ-QUALIFIED INDUSTRIAL ZONES</span> (Jordan, Egypt, Israel)<br />
-                                                            &nbsp;&nbsp;<i  style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Costing Sheet<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> QIZ Declaration<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> QIZ Statement Of Prod Approval<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Document Retention Affidavit<br />
-                                                            <span style="font-weight: bold;">
-                                                                The following programs may require Certificates & Affidavits <br />
-                                                                noted below: AFRICA (AGOA), SINGAPORE, JORDAN,<br />
-                                                                BAHRAIN, OMAN, MOROCCO, AUSTRALIA, CAFTA- (Central <br />
-                                                                America), USMCA-(U.S./Mexico/Canada), HOPE (Haiti), Peru <br />
-                                                                FTA:
-                                                            </span>
-                                                            <br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Certifícate Of Origin<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Costing Worksheets where applicable<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Supp. Affidavit Fabrics<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Fabric Mfg. Affidavit<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Supplier Affidavit Thread<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Trim Mfg. Affidavit Thread<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Supplier Affidavit Yarn<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Yarn Mfg. Affidavit<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Doc Retention Affidavit
-                                                            <br />
-                                                            <span style="font-weight: bold;">ALL Visa Countries :</span> copy of Visa must be emailed to : <br />
-                                                            <u>jcparrival@expeditors.com.</u>
-                                                            <br />
-
-                                                            <span style="font-weight: bold;">Send Original Visas to</span><br />
-                                                            <span style="font-weight: bold;">JCP Customs Sr. Manager – Attn : Brian Wolfrum</span><br />
-                                                            3355 Blackburn St., Apt. 7203<br />
-                                                            Dallas, Texas - 75204 <br />
-                                                            <span style="font-weight: bold;"><u>Original documents</u> MUST be pouched to broker</span><br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Mexico : Tariff Preference Level (TPL) Certificate<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Haïti : Visa<br />
-                                                            &nbsp;&nbsp;<i style="font-size: 8px !important" class="fa fa-circle-thin" aria-hidden="true"></i> Dominicain República : CAFTA 2-1 Certificate
-                                                        </td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
+                                                        <td colspan="4" style="text-transform: uppercase;">GRAND TOTAL : {{grand_total_word}}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
+                                            <table class="table table-borderless custom-table mt-1" width="100%">
+                                                <tbody>
+                                                    <tr>
+                                                        <td width="20%" style="text-transform: uppercase; text-align: center; position: relative;">
+                                                        </td>
+                                                        <td width="80%" style="text-transform: uppercase; text-align: left; position: relative;">
+                                                            <b>THIS TRANSACTION VALUE WORKSHEET SHOULD ACCOMPANY</b><br>
+                                                            {{item.hr_unit_name}}<br>
+                                                            <b>INVOICE AND WILL BE USED FOR U.S. CUSTOMS DECLARATION PURPOSE ONLY</b>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+
+                                            </table>
+                                        </div>
+                                        </div>
                                         </div>
                                     </div>
                                     <div id="tab_dc" class="tab-pane">
@@ -670,23 +686,101 @@
 
 <script>
     export default {
-        name: "SanmarReportModal",
+        name: "JCPReportModal",
         props: ["item"],
         data() {
             return {
                 image_src: "",
                 active_report: "printDVCArea",
+                us_transaction_value:[{
+                fabric_assist:0,
+                accessories_assist:0,
+                hanger_cost:0,
+                processing_assist:0,
+                cmp_assist:0,
+                total_first_sales_price_per_pcs:0,
+                total_value_per_pcs:0,
+                total_pcs:0,
+                editable:false
+            }],
+            grand_total:'',
+            grand_total_word:''
             };
         },
         created() {
             this.image_src = window.location.origin + "/assets/commercial/images/jcp.jpg";
+            if(this.item.us_transaction_value)
+            {
+                if(JSON.parse(this.item.us_transaction_value).length > 0)
+                {
+                    this.us_transaction_value = JSON.parse(this.item.us_transaction_value);
+                    this.calculateTotal();
+                }
+            }
         },
         methods: {
+        addTransactionValue()
+        {
+            this.us_transaction_value.push({
+                fabric_assist:0,
+                accessories_assist:0,
+                hanger_cost:0,
+                processing_assist:0,
+                cmp_assist:0,
+                total_first_sales_price_per_pcs:0,
+                total_value_per_pcs:0,
+                total_pcs:0,
+                editable:true
+            });
+        },
+        removeTransactionValue(i)
+        {
+            if (this.us_transaction_value.length > 1) {
+                this.us_transaction_value.splice(i, 1);
+                this.calculateTotal();
+            }
+        },
+
+        calculateTotal()
+        {
+            this.grand_total = 0;
+            Object.values(this.us_transaction_value).forEach((item) => {
+                 item.total_first_sales_price_per_pcs = 0;
+                 item.total_value_per_pcs = 0;
+                 item.total_value_per_pcs = (item.fabric_assist?parseFloat(item.fabric_assist):0)+(item.accessories_assist?parseFloat(item.accessories_assist):0)+(item.hanger_cost?parseFloat(item.hanger_cost):0)+(item.processing_assist?parseFloat(item.processing_assist):0)+(item.cmp_assist?parseFloat(item.cmp_assist):0);
+                 item.total_first_sales_price_per_pcs = item.total_pcs?item.total_value_per_pcs*parseInt(item.total_pcs):0;
+                 this.grand_total   += item.total_first_sales_price_per_pcs!=0 && item.total_first_sales_price_per_pcs ? parseFloat(item.total_first_sales_price_per_pcs) : 0;
+                });
+              // this.grand_total = Object.values(this.us_transaction_value).reduce((a, b) => a + parseInt(b.total_first_sales_price_per_pcs), 0);
+
+            this.grand_total_word = '';
+            if(this.grand_total!=0 && this.grand_total){
+            try {
+                    axios
+                        .post("/commercial/export/export-entry/number-to-word",{grand_total:this.grand_total})
+                        .then((response) => {
+                           console.log(response.data);
+                           this.grand_total_word = ' US DOLLARS '+response.data+' ONLY';
+
+                        });
+                } catch (e) {
+                    console.log(e);
+                }
+
+}
+
+
+              //  console.log(Object.values(this.us_transaction_value).reduce((a, b) => a + parseInt(b.total_first_sales_price_per_pcs), 0));
+        },
             printReport() {
                 let css_path = "/assets/css/print/commercial/custom-invoice.css";
                 if (this.active_report === "printDVCArea") {
                     css_path = "/assets/css/print/commercial/export-dvc-report.css";
                 }
+                if (this.active_report === "printUCTVWArea") {
+                    css_path = "/assets/css/print/commercial/export-uctvw-report.css";
+                }
+
                 var base_url = window.location.origin;
                 var print = new SimplePrint({
                     styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + css_path, base_url + "/assets/css/fontawesome.css"],
@@ -715,6 +809,29 @@
                 const date = `${current.getDate()}-${month}-${current.getFullYear()}`;
                 return date;
             },
+            saveTransactionValue()
+        {
+            if(this.us_transaction_value.length!=0)
+            {
+                try {
+                    axios
+                        .post("/commercial/export/export-entry/update-transcation-cost-data",{id:this.item.id,us_transaction_value:this.us_transaction_value})
+                        .then((response) => {
+                            $.notify(response.data.message, response.data.type);
+                            if (response.data.type === "success") {
+                                Object.values(this.us_transaction_value).forEach((item) => {
+                                    item.editable=false;
+                                });
+                            }
+                        });
+                } catch (e) {
+                    console.log(e);
+                }
+            }else{
+                $.notify('Please enter transaction value data', 'add');
+            }
+
+        },
         },
     };
 </script>

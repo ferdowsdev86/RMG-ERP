@@ -76398,6 +76398,7 @@ __webpack_require__.r(__webpack_exports__);
       prev_item: [],
       selected_po: [],
       searchPo: "",
+      searchPDD: "",
       searchStyle: "",
       searchOrder: ""
     };
@@ -76408,10 +76409,10 @@ __webpack_require__.r(__webpack_exports__);
       var resultArray = $.map(this.po_data, function (value, index) {
         return [value];
       });
-      if (this.searchOrder && this.searchOrder.lenght != 0 || this.searchStyle && this.searchStyle.lenght != 0 || this.searchPo && this.searchPo.lenght != 0) {
+      if (this.searchOrder && this.searchOrder.lenght != 0 || this.searchStyle && this.searchStyle.lenght != 0 || this.searchPo && this.searchPo.lenght != 0 || this.searchPDD && this.searchPDD.lenght != 0) {
         resultArray = resultArray.filter(function (item) {
-          var _item$order_code, _item$stl_no, _item$po_no;
-          return ((_item$order_code = item.order_code) === null || _item$order_code === void 0 ? void 0 : _item$order_code.toLowerCase().includes(_this.searchOrder.toLowerCase().trim())) && ((_item$stl_no = item.stl_no) === null || _item$stl_no === void 0 ? void 0 : _item$stl_no.toLowerCase().includes(_this.searchStyle.toLowerCase().trim())) && ((_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(_this.searchPo.toLowerCase().trim()));
+          var _item$order_code, _item$stl_no, _item$po_no, _item$po_ex_fty;
+          return ((_item$order_code = item.order_code) === null || _item$order_code === void 0 ? void 0 : _item$order_code.toLowerCase().includes(_this.searchOrder.toLowerCase().trim())) && ((_item$stl_no = item.stl_no) === null || _item$stl_no === void 0 ? void 0 : _item$stl_no.toLowerCase().includes(_this.searchStyle.toLowerCase().trim())) && ((_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(_this.searchPo.toLowerCase().trim())) && ((_item$po_ex_fty = item.po_ex_fty) === null || _item$po_ex_fty === void 0 ? void 0 : _item$po_ex_fty.toLowerCase().includes(_this.searchPDD.toLowerCase().trim()));
         });
       }
       return resultArray;
@@ -284485,7 +284486,39 @@ var render = function render() {
     attrs: {
       "for": "poSearch"
     }
-  }, [_vm._v("PO: ")])])])])]), _vm._v(" "), _c("table", {
+  }, [_vm._v("PO: ")])])]), _vm._v(" "), _c("td", [_c("div", {
+    staticClass: "form-group has-float-label select-search-group",
+    staticStyle: {
+      "margin-bottom": "0 !important"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.searchPDD,
+      expression: "searchPDD"
+    }],
+    staticClass: "text form-control",
+    attrs: {
+      id: "pddSearch",
+      type: "text",
+      placeholder: "PO Ex-factory",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.searchPDD
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.searchPDD = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "pddSearch"
+    }
+  }, [_vm._v("PO Ex-factory: ")])])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered table-hover table-fixed table-head table-quick",
     attrs: {
       id: "itemList"
@@ -284730,7 +284763,7 @@ var staticRenderFns = [function () {
   }, [_vm._v("Country")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align",
     attrs: {
-      width: "250"
+      width: "300"
     }
   }, [_vm._v("PDD")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align",

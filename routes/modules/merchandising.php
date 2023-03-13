@@ -1044,6 +1044,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch\TransferShipmentSchedul
 });
 
 Route::resource('merch/contract-pi', 'Merch\ContractPI\ContractPIController');
+Route::post('merch/contract-pi-list', 'Merch\ContractPI\ContractPIController@getList');
 /// Route get data from API
 
 Route::get('/getorderfromoracle', 'Merch\Merch_api\getMbmOrder@fetchOrder');

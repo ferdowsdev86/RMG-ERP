@@ -63,6 +63,12 @@ class ReportBuilderController extends Controller
                 $result['input']    = $input;
                 return response()->json($result);
             }
+            elseif ($input['report_type'] == 'accessories_status') {
+                $data = $this->accessories_status_report($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
+            }
 
             $urldata = http_build_query($input) . "\n";
             $input['columns']  = collect($input['columns'])->sortBy('sl');
@@ -80,6 +86,98 @@ class ReportBuilderController extends Controller
             $result['message'] = $e->getMessage();
         }
         return response()->json($result);
+    }
+
+    public function accessories_status_report($input)
+    {
+        $inspection_master = DB::table('mbm_store_inventory.st_inspection_master as m')
+        ->leftJoin('mbm_store_inventory.gate_in AS g', 'm.gi_id', 'g.id')
+            ->leftJoin('mr_style AS s', 'g.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+            ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
+            ->leftJoin('uom AS um', 'm.uom', 'um.id')
+            ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
+            ->select(
+                'm.id',
+                'g.challan_no',
+                'g.stl_description',
+                'g.construction',
+                'g.direct_status',
+                'g.d_gate_in_master_id',
+                'm.width',
+                'm.weight',
+                'h.hr_unit_short_name',
+                'g.inv_no',
+                'g.gate_in_code',
+                'g.receive_date',
+                's.stl_no',
+                'b.b_shortname',
+                'sp.sup_name',
+                'm.act_qty as total_yds',
+                'um.measurement_short_name as uom',
+                'm.package_qty as total_rolls',
+                'm.comment',
+                'm.inspection_result'
+            )
+            ->where([['g.id', $input['challans']], ['m.type', 2]])
+            ->get();
+        $st_accessories_info = DB::table(
+            "mbm_store_inventory.st_accessories_inspection as a"
+        )
+            ->leftJoin(
+                "mbm_store_inventory.gate_in_details as gd",
+                "a.gi_child_id",
+                "gd.id"
+            )
+            ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "gd.gate_in_id")
+            ->leftJoin(
+                "mr_order_entry as ord",
+                "ord.order_id",
+                "gd.order_id"
+            )
+            ->leftJoin(
+                "mr_style as stl",
+                "stl.stl_id",
+                "ord.mr_style_stl_id"
+            )
+            ->whereIn('a.inspection_id', $inspection_master->pluck('id'))
+            ->select(
+                "a.id",
+                "a.inspection_id",
+                "a.nc_inspection_result as nc_inspection_result_status",
+                "a.inspection_result as inspection_result_status",
+                "a.acc_code",
+                "a.id as st_inspection_id",
+                "gd.clr_id",
+                "gd.id as gate_in_details_id",
+                "g.id as gate_in_id",
+                "a.acc_code",
+                "a.nc_status",
+                "a.inspection_result",
+                "a.nc_inspection_result",
+                "a.checked_qty",
+                "a.one_pt_five_status",
+                "gd.receive_qty",
+                "gd.order_id",
+                "gd.mr_cat_item_id",
+                "gd.import_child_pi_qty as pi_qty",
+                "g.mr_supplier_id",
+                "stl.stl_no",
+                "g.mr_buyer_b_id",
+                "g.challan_no",
+                "ord.mr_style_stl_id",
+            )
+            ->orderByDesc("st_inspection_id")
+            ->get();
+        foreach ($inspection_master as $ins_master) {
+            $st_acc_info = $st_accessories_info->where('inspection_id', $ins_master->id);
+            $ins_master->total_pi_qty = $st_acc_info->sum('pi_qty');
+            $ins_master->total_receive_qty = $st_acc_info->sum('receive_qty');
+            $ins_master->total_final_qty = $st_acc_info->where('inspection_result', 1)->where('nc_inspection_result', '!=', 1)->sum('receive_qty') +
+            $st_acc_info->where('nc_inspection_result', 1)->where('inspection_result', '!=', 1)->sum('receive_qty') +
+            $st_acc_info->where('nc_inspection_result', 1)->where('inspection_result', 1)->sum('receive_qty');
+        }
+        return $inspection_master;
     }
 
     public function four_point_inspection_report($input)

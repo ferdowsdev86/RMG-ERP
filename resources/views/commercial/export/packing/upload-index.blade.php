@@ -154,21 +154,21 @@
                     <div class="iq-card-body p-0">
                         <table class="table table-striped table-bordered table-head">
                             <thead>
-                            <tr>
-                                <th>SL</th>
-                                <th>PO</th>
-                                <th>Color</th>
-                                <th>Headline</th>
-                                <th>Description</th>
-                                <th>Total Qty</th>
-                                <th>Gross Weight</th>
-                                <th>Net Weight</th>
-                                <th>CBM</th>
-                                <th>Files</th>
-                                <th>
-                                    <p class="text-center">Action</p>
-                                </th>
-                            </tr>
+                                <tr>
+                                    <th>SL</th>
+                                    <th>PO</th>
+                                    <th>Color</th>
+                                    <th>Headline</th>
+                                    <th>Description</th>
+                                    <th>Total Qty</th>
+                                    <th>Gross Weight</th>
+                                    <th>Net Weight</th>
+                                    <th>CBM</th>
+                                    <th>Files</th>
+                                    <th>
+                                        <p class="text-center">Action</p>
+                                    </th>
+                                </tr>
                             </thead>
 
                             <tbody>
@@ -193,7 +193,15 @@
                                             @endif
                                         </td>
                                         <td>
-                                           
+                                            <a class="btn btn-sm btn-danger" data-toggle="tooltip" data-placement="top" title="Delete PO"onclick="event.preventDefault();
+                                               if(confirm('Are you really want to delete?')){
+                                               document.getElementById('form-delete-{{$po->id}}')
+                                               .submit()
+                                               }"><i class="fa fa-trash" ></i></a>
+                                            <form style="display:none" id="{{'form-delete-'.$po->id}}" method="post" action='{{ url("production/packing/auto-packing-delete/$po->id") }}'>
+                                                @csrf
+                                            </form>
+                                            
                                         </td>
                                     </tr>
                                 @endforeach

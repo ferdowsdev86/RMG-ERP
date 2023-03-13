@@ -514,7 +514,7 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
 
     Route::post('invoice_count_contact', 'BuyerNotifyContactsController@invoiceCount');
     Route::post('update_check_contact', 'BuyerNotifyContactsController@updateCheck');
-    
+
 
     //Tex Count
     Route::resource('tex_count', 'TexCountController')->except(['create', 'show', 'edit']);
@@ -1042,6 +1042,9 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch\TransferShipmentSchedul
     Route::get('/transfer-shipment-schedule/report-data-excel', 'TransferShipmentScheduleController@shipment_schedule_excel');
     Route::post('/transfer-shipment-schedule/buyer-fliter', 'TransferShipmentScheduleController@buyer_fliter');
 });
+
+Route::resource('merch/contract-pi', 'Merch\ContractPI\ContractPIController');
+Route::post('merch/contract-pi-list', 'Merch\ContractPI\ContractPIController@getList');
 /// Route get data from API
 
 Route::get('/getorderfromoracle', 'Merch\Merch_api\getMbmOrder@fetchOrder');

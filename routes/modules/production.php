@@ -32,6 +32,7 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('po-wise-packing', 'FileUploadController@getPacking');
         Route::get('single-po-size-breakdown', 'FileUploadController@poSizeQty');
         Route::post('file-process-text', 'FileUploadController@process');
+        Route::post('auto-packing-delete/{id}', 'FileUploadController@packDelete');
     });
     Route::group(['prefix' => 'challan', 'namespace' => 'Production\Challan'], function () {
         Route::resource('list', ChallanController::class);

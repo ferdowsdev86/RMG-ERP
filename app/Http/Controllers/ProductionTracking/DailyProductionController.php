@@ -26,7 +26,8 @@ class DailyProductionController extends Controller
             'units' => collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,9,16])->sortByDesc('hr_unit_name')->values(),
             'operation_types' => Operation::query()->select('opr_id', 'opr_name')->get(),
             'status' => ['in'=>'In', 'out'=>'Out'],
-            'current_date' => now()->format('Y-m-d')
+            'current_date' => now()->format('Y-m-d'),
+            'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id')
         ];
         return view('production_tracking.daily-production.index', compact('data'));
     }

@@ -63253,52 +63253,7 @@ __webpack_require__.r(__webpack_exports__);
         search_date_type: 'pcd',
         search_from_date: '',
         search_to_date: '',
-        columns: [{
-          sl: 1,
-          name: "unit"
-        }, {
-          sl: 2,
-          name: "order_no"
-        }, {
-          sl: 8,
-          name: "style"
-        }, {
-          sl: 10,
-          name: "order_qty"
-        }, {
-          sl: 11,
-          name: "pcd_date"
-        }, {
-          sl: 12,
-          name: "ex_factory_date"
-        }, {
-          sl: 13,
-          name: "month_year"
-        }, {
-          sl: 14,
-          name: "po"
-        }, {
-          sl: 15,
-          name: "smv"
-        }, {
-          sl: 16,
-          name: "sah"
-        }, {
-          sl: 17,
-          name: "cm"
-        }, {
-          sl: 18,
-          name: "cm_smv"
-        }, {
-          sl: 19,
-          name: "total_fob"
-        }, {
-          sl: 20,
-          name: "wash_cm"
-        }, {
-          sl: 21,
-          name: "wash_type"
-        }]
+        columns: []
       },
       urldata: "",
       order_data: {},
@@ -63333,9 +63288,6 @@ __webpack_require__.r(__webpack_exports__);
         sl: 10,
         name: "order_qty"
       }, {
-        sl: 11,
-        name: "pcd_date"
-      }, {
         sl: 12,
         name: "ex_factory_date"
       }, {
@@ -63343,7 +63295,7 @@ __webpack_require__.r(__webpack_exports__);
         name: "month_year"
       }, {
         sl: 14,
-        name: "po"
+        name: "po_qty"
       }, {
         sl: 15,
         name: "smv"
@@ -63367,13 +63319,27 @@ __webpack_require__.r(__webpack_exports__);
         name: "wash_type"
       }, {
         sl: 22,
+        name: "lead_time"
+      }, {
+        sl: 23,
+        name: "pcd_date"
+      }, {
+        sl: 24,
         name: "product"
+      }, {
+        sl: 25,
+        name: "garment"
       }]
     };
   },
   computed: {
     columnSequence: function columnSequence() {
       $(".app-loader").hide();
+      /*let colmn = JSON.parse(JSON.stringify(this.fields.columns));
+      if(typeof this.fields.month_year !== 'undefined' && this.fields.month_year !== null){
+        colmn.splice(0, 1);
+        colmn.splice(4, 1);
+      }*/
       return _.orderBy(this.fields.columns, "sl", "asc");
     },
     sortedData: function sortedData() {
@@ -63462,7 +63428,13 @@ __webpack_require__.r(__webpack_exports__);
       } else if (text.name === 'month_year') {
         return 'mon_yr';
       } else if (text.name === 'order_qty') {
-        return 'order';
+        return 'QTY';
+      } else if (text.name === 'lead_time') {
+        return 'Lead_Time';
+      } else if (text.name === 'po_qty') {
+        return 'PO_QTY';
+      } else if (text.name === 'total_fob') {
+        return 'Total_FOB';
       } else {
         return text.name.replace(/(?:_)/g, " ");
       }
@@ -63550,6 +63522,102 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.month_year = this.serach_params.month_year;
     this.fields.from_month = this.serach_params.from_month;
     this.fields.to_month = this.serach_params.to_month;
+    if (typeof this.fields.month_year !== 'undefined' && this.fields.month_year !== null) {
+      this.fields.columns = [{
+        sl: 2,
+        name: "order_no"
+      }, {
+        sl: 8,
+        name: "style"
+      }, {
+        sl: 10,
+        name: "order_qty"
+      }, {
+        sl: 12,
+        name: "ex_factory_date"
+      }, {
+        sl: 14,
+        name: "po_qty"
+      }, {
+        sl: 15,
+        name: "smv"
+      }, {
+        sl: 16,
+        name: "sah"
+      }, {
+        sl: 17,
+        name: "cm"
+      }, {
+        sl: 18,
+        name: "cm_smv"
+      }, {
+        sl: 19,
+        name: "total_fob"
+      }, {
+        sl: 20,
+        name: "wash_cm"
+      }, {
+        sl: 21,
+        name: "wash_type"
+      }, {
+        sl: 22,
+        name: "lead_time"
+      }, {
+        sl: 23,
+        name: "pcd_date"
+      }];
+    } else {
+      this.fields.columns = [{
+        sl: 1,
+        name: "unit"
+      }, {
+        sl: 2,
+        name: "order_no"
+      }, {
+        sl: 8,
+        name: "style"
+      }, {
+        sl: 10,
+        name: "order_qty"
+      }, {
+        sl: 12,
+        name: "ex_factory_date"
+      }, {
+        sl: 13,
+        name: "month_year"
+      }, {
+        sl: 14,
+        name: "po_qty"
+      }, {
+        sl: 15,
+        name: "smv"
+      }, {
+        sl: 16,
+        name: "sah"
+      }, {
+        sl: 17,
+        name: "cm"
+      }, {
+        sl: 18,
+        name: "cm_smv"
+      }, {
+        sl: 19,
+        name: "total_fob"
+      }, {
+        sl: 20,
+        name: "wash_cm"
+      }, {
+        sl: 21,
+        name: "wash_type"
+      }, {
+        sl: 22,
+        name: "lead_time"
+      }, {
+        sl: 23,
+        name: "pcd_date"
+      }];
+    }
+
     // this.fields.columns = this.availcolumn;
     this.report_preview();
     // this.fields.excel = "download";
@@ -255332,7 +255400,8 @@ var render = function render() {
   }, _vm._l(_vm.columnSequence, function (col, key) {
     return _c("th", {
       key: key,
-      staticClass: "capitalize cursor-pointer text-center bg-primary text-white"
+      staticClass: "capitalize cursor-pointer text-center bg-primary text-white",
+      "class": col.name === "pcd_date" ? "width_date" : ""
     }, [_c("span", {
       domProps: {
         innerHTML: _vm._s(_vm.columnName(col))
@@ -255351,7 +255420,7 @@ var render = function render() {
       }, _vm._l(_vm.columnSequence, function (col, key2) {
         return _c("td", {
           key: key2
-        }, [col.name === "order_no" || col.name === "po" ? _c("p", {
+        }, [col.name === "order_no" ? _c("p", {
           staticClass: "text-primary",
           staticStyle: {
             cursor: "pointer"
@@ -255361,7 +255430,17 @@ var render = function render() {
               return _vm.showOrderPoReportModal(d);
             }
           }
-        }, [_vm._v("\n                                                    " + _vm._s(d[col.name]) + "\n                                              ")]) : col.name === "wash_type" ? _c("p", {
+        }, [_vm._v("\n                                                    " + _vm._s(d[col.name]) + "\n                                              ")]) : col.name === "po_qty" ? _c("p", {
+          "class": d.order_qty != d.po_qty ? "text-red" : "text-primary",
+          staticStyle: {
+            cursor: "pointer"
+          },
+          on: {
+            click: function click($event) {
+              return _vm.showOrderPoReportModal(d);
+            }
+          }
+        }, [_vm._v("\n                                                " + _vm._s(d[col.name]) + "\n                                              ")]) : col.name === "wash_type" ? _c("p", {
           staticClass: "text-success",
           staticStyle: {
             cursor: "pointer"
@@ -352219,7 +352298,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.right-modal-details[data-v-3c4701c4]{\r\n  width:93% !important;\n}\n.search_radio_inline[data-v-3c4701c4]{\r\n    position: relative;\r\n    top: -15px;\r\n    left: 8px;\n}\n.modal-header[data-v-3c4701c4] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.icon-input[data-v-3c4701c4] {\r\n  margin-bottom: 10px;\r\n  position: relative;\r\n  top: 0px;\n}\n.icon-input i[data-v-3c4701c4] {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0px;\r\n  width: 30px;\r\n  height: 35px;\r\n  background: #0796a5;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  border-radius: 0 6px 6px 0;\r\n  color: white;\n}\n.available-column[data-v-3c4701c4]{\r\n    position: absolute;\r\n  left: 0px;\r\n  top: 69px;\r\n  z-index: 999;\r\n  border: 1px solid #dee2e6;\r\n  background: white;\r\n  height: 100%;\n}\n.sticky-heading[data-v-3c4701c4]{\r\n    position: sticky;\r\n    top:0;\r\n    z-index: 999;\n}\n.keeptogether[data-v-3c4701c4] {\r\n    page-break-inside:avoid;\r\n    -moz-column-break-inside: avoid;\r\n         break-inside: avoid;\r\n    overflow-wrap: break-word;\r\n    word-wrap: break-word;\r\n    -ms-word-break: keep-all;\r\n    word-break: keep-all;\r\n    -webkit-hyphens: auto;\r\n    hyphens: auto;\n}\r\n", ""]);
+exports.push([module.i, "\n.right-modal-details[data-v-3c4701c4]{\r\n  width:93% !important;\n}\n.search_radio_inline[data-v-3c4701c4]{\r\n    position: relative;\r\n    top: -15px;\r\n    left: 8px;\n}\n.modal-header[data-v-3c4701c4] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.icon-input[data-v-3c4701c4] {\r\n  margin-bottom: 10px;\r\n  position: relative;\r\n  top: 0px;\n}\n.icon-input i[data-v-3c4701c4] {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0px;\r\n  width: 30px;\r\n  height: 35px;\r\n  background: #0796a5;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  border-radius: 0 6px 6px 0;\r\n  color: white;\n}\n.available-column[data-v-3c4701c4]{\r\n    position: absolute;\r\n  left: 0px;\r\n  top: 69px;\r\n  z-index: 999;\r\n  border: 1px solid #dee2e6;\r\n  background: white;\r\n  height: 100%;\n}\n.sticky-heading[data-v-3c4701c4]{\r\n    position: sticky;\r\n    top:0;\r\n    z-index: 999;\n}\n.keeptogether[data-v-3c4701c4] {\r\n    page-break-inside:avoid;\r\n    -moz-column-break-inside: avoid;\r\n         break-inside: avoid;\r\n    overflow-wrap: break-word;\r\n    word-wrap: break-word;\r\n    -ms-word-break: keep-all;\r\n    word-break: keep-all;\r\n    -webkit-hyphens: auto;\r\n    hyphens: auto;\n}\n.width_date[data-v-3c4701c4]{\r\n  width:90px;\r\n  display:inline-block;\n}\r\n", ""]);
 
 // exports
 

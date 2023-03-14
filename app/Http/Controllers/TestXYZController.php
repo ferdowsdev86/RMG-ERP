@@ -5339,9 +5339,9 @@ class TestXYZController extends Controller
 
     public function punchManualDownload()
     {
-        $date = '2023-03-13';
-        $unit = 1;
-        if($unit = 1){
+        $date = '2023-03-07';
+        $unit = 8;
+        if($unit == 1){
             $connection = 'mbmface';
             $units = [1,4,5];
         }else{
@@ -5367,6 +5367,17 @@ class TestXYZController extends Controller
                     $date = date('Y/m/d', strtotime($value->punch_time));
                     $time = date('H:i:s', strtotime($value->punch_time));
                     $dataAtt = ',,'.$rfid.','.$date.','.$time.PHP_EOL;
+                    $content .= $dataAtt;
+                }
+            }
+        }else{
+            $content = 'Department Name Card No Date Time'.PHP_EOL;
+            foreach ($getData as $key => $value) {
+                $rfid = $getEmployee[$value->user_id]??'';
+                if($rfid != null){
+                    $date = date('Y/m/d', strtotime($value->punch_time));
+                    $time = date('H:i:s', strtotime($value->punch_time));
+                    $dataAtt = '  '.$rfid.' '.$date.' '.$time.PHP_EOL;
                     $content .= $dataAtt;
                 }
             }

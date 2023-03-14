@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Merch\Reports;
 
-use DB;
+use DB, Str;
 use PDF;
 use Excel;
 use DateTime;
@@ -2992,11 +2992,13 @@ class ReportBuilderController extends Controller
         // dd($request->all());
         $data = new stdClass;
         $data->type = 'success';
-
+        
         try {
             $wash_types = $this->style_wash_types();
             $input = $request->all();
-
+            // if(isset($input['month_year'])){
+            //     unset($input['columns'][0], $input['columns'][5]);  
+            // }
             $unit = [];
             if ($request->has('unit') && !empty($request->unit)) {
                 if(is_array($request->unit)){
@@ -3056,6 +3058,7 @@ class ReportBuilderController extends Controller
             $season = season_by_id();
             $brand = brand_by_id();
             $buyer = buyer_by_id();
+            $garmentType = garment_type_by_id();
             $productType = product_type_by_id();
             $queryOrders = DB::table('mr_order_entry as a')
                 ->select(
@@ -3092,7 +3095,7 @@ class ReportBuilderController extends Controller
                     END) AS month'),*/
                     // 'd.b_shortname as buyer',
                     'a.order_id',
-                    'c.stl_id', 'a.mr_buyer_b_id as b_id','c.prd_type_id',
+                    'c.stl_id', 'a.mr_buyer_b_id as b_id','c.prd_type_id', 'c.gmt_id',
                     DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),
                 )
                 // ->leftJoin('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
@@ -3162,7 +3165,7 @@ class ReportBuilderController extends Controller
                 ->select('mr_order_entry_order_id', 'po_qty')
                 ->get()
                 ->groupBy('mr_order_entry_order_id', true);
-            $report_data = collect($monthlyOrder)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input, $purchaseOrder, $season, $brand, $buyer, $productType) {
+            $report_data = collect($monthlyOrder)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input, $purchaseOrder, $season, $brand, $buyer, $productType, $garmentType) {
                 // $q->cm =  isset($q->cm) ? $q->cm : ($styleFob[$q->stl_id]->styleCM ?? 0);
                 $ordMonth = date('M', mktime(0, 0, 0, $q->order_month, 10));
                 $q->month = $ordMonth;
@@ -3170,6 +3173,7 @@ class ReportBuilderController extends Controller
                 $q->brand = $brand[$q->br_id]->br_name??'';
                 $q->season = $season[$q->se_id]->se_name??'';
                 $q->product = $productType[$q->prd_type_id]->prd_type_name??'';
+                $q->garment = $garmentType[$q->gmt_id]->gmt_name??'';
                 $total_fob = $orderFob[$q->order_id]->orderFob ?? 0;
                 $q->total_fob = number_format((float)$total_fob, 2, '.', '');
                 $orderCM = $orderFob[$q->order_id]->orderCM ?? 0;
@@ -3178,7 +3182,8 @@ class ReportBuilderController extends Controller
                 $poInfo = $purchaseOrder[$q->order_id]??[];
                 $poQty = collect($poInfo)->sum('po_qty')??0;
                 $poCount = count($poInfo);
-                $q->po = $poQty > 0?$poQty.'...('.$poCount.')':0;
+                // $q->po_qty = $q->order_qty > $poQty?'<span class="text-red">'.$poQty.'</span>':$poQty;
+                $q->po_qty = $poQty;
                 $q->orderFob = $orderFob[$q->order_id]->orderFob ?? 0;
                 if(isset($washCost[$q->stl_id]->unit_price)){
                     $q->wash_cm = (float)$washCost[$q->stl_id]->unit_price;
@@ -3198,6 +3203,13 @@ class ReportBuilderController extends Controller
 
                 $q->ex_factory_date = $q->ex_factory_date != null?date('d-M-y', strtotime($q->ex_factory_date)):'';
                 $q->pcd_date = $q->pcd_date != null?date('d-M-y', strtotime($q->pcd_date)):'';
+                $days = 0;
+                if($q->pcd_date != null && $q->ex_factory_date != null){
+                    $difference = strtotime($q->ex_factory_date) - strtotime($q->pcd_date);
+                    $days = abs($difference/(60 * 60)/24);
+                }
+                $daysName = $days > 1?' days':' day';
+                $q->lead_time = $days.$daysName;
                 $q->t_order_fob = $q->order_qty * $q->total_fob;
                 $q->t_order_cm = $q->order_qty * $q->cm;
                 $q->t_order_wash = $q->order_qty * $q->wash;
@@ -3220,6 +3232,7 @@ class ReportBuilderController extends Controller
                         }
                     }
                 }
+                $q->wash_type = Str::limit($q->wash_type, 10);
                 return $q;
             })->sortByDesc('unit')->values();
 

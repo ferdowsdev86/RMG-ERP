@@ -178,8 +178,8 @@ class DailyProductionController extends Controller
             $color = material_color_by_id();
             $country = country_by_id();
             $unitId = $request['input']['unit_id'];
-            $start_date = date('Y-m-d', strtotime('-7 days'));
-            $end_date = date('Y-m-d', strtotime('+4 months'));
+            $start_date = date('Y-m-d', strtotime('-1 month'));
+            $end_date = date('Y-m-d', strtotime('+12 months'));
             $oprId = $request['input']['opr_id'];
             $getPoIds = [];
             if((int)$oprId == 2 || (int)$oprId == 3){

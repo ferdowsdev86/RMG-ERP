@@ -188,7 +188,7 @@ class ReportBuilderController extends Controller
                 $data = collect($this->styleDetailsReportData($input))->all();
             } elseif ($input['report_type'] == 'production_status') { //Porduction Status Report
                 $data = $this->productionStatusReportData();
-            } elseif ($input['report_type'] == 'order_details') { //Order Details Report
+            } elseif ($input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect') { //Order Details Report
                 $data = $this->orderDetailsReportData($input);
             } elseif ($input['report_type'] == 'order_po_details') { //Order PO Details Report
                 $data = $this->orderPODetailsReportData($input);
@@ -653,8 +653,7 @@ class ReportBuilderController extends Controller
         $wash_types = $this->style_wash_types();
         $unit = [];
         $brand = [];
-
-
+        
         if (isset($input['brand']) && count($input['brand']) > 0) {
             $brand = $input['brand'];
         }
@@ -703,20 +702,20 @@ class ReportBuilderController extends Controller
                     'a.pcd as pcd_date',
                     DB::raw('substring(a.order_year,3,2) as year'),
                     \DB::raw('(CASE
-        WHEN a.order_month = "1" THEN "Jan"
-        WHEN a.order_month = "2" THEN "Feb"
-        WHEN a.order_month = "3" THEN "Mar"
-        WHEN a.order_month = "4" THEN "Apr"
-        WHEN a.order_month = "5" THEN "May"
-        WHEN a.order_month = "6" THEN "Jun"
-        WHEN a.order_month = "7" THEN "Jul"
-        WHEN a.order_month = "8" THEN "Aug"
-        WHEN a.order_month = "9" THEN "Sep"
-        WHEN a.order_month = "10" THEN "Oct"
-        WHEN a.order_month = "11" THEN "Nov"
-        WHEN a.order_month = "12" THEN "Dec"
-        ELSE 0
-        END) AS month'),
+                    WHEN a.order_month = "1" THEN "Jan"
+                    WHEN a.order_month = "2" THEN "Feb"
+                    WHEN a.order_month = "3" THEN "Mar"
+                    WHEN a.order_month = "4" THEN "Apr"
+                    WHEN a.order_month = "5" THEN "May"
+                    WHEN a.order_month = "6" THEN "Jun"
+                    WHEN a.order_month = "7" THEN "Jul"
+                    WHEN a.order_month = "8" THEN "Aug"
+                    WHEN a.order_month = "9" THEN "Sep"
+                    WHEN a.order_month = "10" THEN "Oct"
+                    WHEN a.order_month = "11" THEN "Nov"
+                    WHEN a.order_month = "12" THEN "Dec"
+                    ELSE 0
+                    END) AS month'),
                     'a.mr_buyer_b_id as buyer',
                     'a.order_id',
                     'c.stl_id', 'a.mr_buyer_b_id as b_id',
@@ -765,8 +764,14 @@ class ReportBuilderController extends Controller
                 ->orderBy('a.order_year', 'desc')
                 ->orderBy('a.order_month', 'desc')
                 ->get());
-
-        // dd($erpOrders);
+        
+        /*if($input['report_type'] == 'pcd_incorrect'){
+            $erpOrders = collect($erpOrders)->map(function($q){
+                $month = $q->
+            });
+        }
+        
+        dd($erpOrders);*/
 
         $order_ids = collect($erpOrders)->pluck('order_id');
 

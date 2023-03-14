@@ -276,7 +276,7 @@
                                           <th v-for="(col, key) in columnSequence" :key="key" class="capitalize cursor-pointer text-center bg-primary text-white" :class="col.name === 'pcd_date' || col.name === 'ex_factory_date'?'width_date':''">
                                               <span v-if="col.name === 'pcd_date' || col.name === 'ex_factory_date' || col.name === 'order_qty'" v-html="columnName(col)" @click="sortBy(col.name)"></span>
                                               <span v-else v-html="columnName(col)"></span>
-                                              <span v-if="col.name === 'pcd_date' || col.name === 'ex_factory_date' || col.name === 'order_qty'" class="dataTables_filter">
+                                              <span v-if="col.name === 'pcd_date' || col.name === 'ex_factory_date' || col.name === 'order_qty'" class="dataTables_filter" @click="sortBy(col.name)">
                                                   <i :class="sort.field === col.name && sort.desc ? 'las la-sort-amount-down' : 'las la-sort-amount-up'"
                                                   ></i>
                                               </span>

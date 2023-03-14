@@ -3030,6 +3030,10 @@ class ReportBuilderController extends Controller
 
             $erpMonYear = [];
             $oracleMonYear = [];
+            if(isset($request->sortable) && $request->sortable != null){
+                $sortable = json_decode($request->sortable);
+                $typeBy = $sortable->desc?'desc':'asc';
+            }
 
             if (isset($month_year) && !empty($month_year)) {
                 // $erpMonYear[] = explode('-', $month_year)[1].'-'.(int) date('m',strtotime(explode('-', $month_year)[0]));
@@ -3131,11 +3135,14 @@ class ReportBuilderController extends Controller
                 }
                 
             }
-            $erpOrders = $queryOrders->orderBy('e.hr_unit_short_name', 'asc')
+            $queryOrders->orderBy('e.hr_unit_short_name', 'asc')
                 ->orderBy('a.mr_buyer_b_id', 'asc')
                 ->orderBy('a.order_year', 'desc')
-                ->orderBy('a.order_month', 'desc')
-                ->get();
+                ->orderBy('a.order_month', 'desc');
+            if(isset($request->sortable) && $request->sortable != null){
+                $queryOrders->orderBy($sortable->field, $typeBy);
+            }
+            $erpOrders = $queryOrders->get();
             // $oracle_orders = collect($MonthlyOracleOrders)->whereNull('erp_id');
 
             // $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
@@ -3209,6 +3216,7 @@ class ReportBuilderController extends Controller
                     $days = abs($difference/(60 * 60)/24);
                 }
                 $daysName = $days > 1?' days':' day';
+                $q->lead_day = $days;
                 $q->lead_time = $days.$daysName;
                 $q->t_order_fob = $q->order_qty * $q->total_fob;
                 $q->t_order_cm = $q->order_qty * $q->cm;

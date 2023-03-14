@@ -8,7 +8,7 @@ use DB;
 use Image;
 use Validator;
 
-class DirectGateInController extends Controller
+class DirectGateInControllerCopy extends Controller
 {
     /**
      * Display a listing of the resource.

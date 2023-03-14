@@ -8,7 +8,7 @@
     style="display: block"
     aria-modal="true"
   >
-    <div role="document" class="modal-dialog modal-lg right-modal-width">
+    <div role="document" class="modal-dialog modal-lg right-modal-details">
       <div class="modal-content">
         <div class="modal-header">
           <div class="row w-100">
@@ -48,6 +48,49 @@
           <div id="content-result" class="modal-content-result">
             <div class="panel">
               <div class="panel-body pb-5" id="panel-body-section">
+                <div class="filter col-12">
+                  <div class="row" v-if="searchColumnSection">
+                    <div class="col-3"></div>
+                    <div class="col-1 p-0">
+                      <div class="form-inline search_radio_inline">
+                        <div class="custom-control custom-radio custom-control-inline">
+                            <input type="radio" id="pcd_search" class="custom-control-input" v-model="fields.search_date_type" value="pcd"/>
+                            <label class="custom-control-label cursor-pointer" for="pcd_search">
+                                PCD
+                            </label>
+                        </div>
+                        <div class="custom-control custom-radio custom-control-inline">
+                            <input type="radio" id="ex_factory_search" class="custom-control-input" v-model="fields.search_date_type" value="order_delivery_date"/>
+                            <label class="custom-control-label cursor-pointer" for="ex_factory_search">
+                                Ex-factory
+                            </label>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-2">
+                      <div class="form-group has-float-label select-search-group">
+                          <input type="date" class="form-control" id="from_search" v-model="fields.search_from_date" placeholder=" From Date"/>
+                          <label  for="from_search"> From Date </label>
+                      </div>
+                    </div>
+                    <div class="col-2">
+                      <div class="form-group has-float-label select-search-group">
+                          <input type="date" class="form-control" id="to_search" v-model="fields.search_to_date" placeholder=" To Date"/>
+                          <label  for="to_search"> To Date </label>
+                      </div> 
+                    </div>
+                    <div class="col-2">
+                      <div class="form-group has-float-label select-search-group">
+                          <input type="month" class="form-control" id="month" v-model="fields.search_ord_month_year" placeholder=" Month-Year"/>
+                          <label  for="month"> Order Month Year </label>
+                      </div>  
+                    </div>
+                    <div class="col-2">
+                      <a @click="searchFilter()" data-toggle="tooltip" data-placement="top" title="" data-original-title="Filter Data" class="btn btn-outline-success btn-md"><i class="fa fa-search"></i></a>
+                      <a @click="resetFilter()" data-toggle="tooltip" data-placement="top" title="" data-original-title="Reset Filter" class="btn btn-outline-primary btn-md"><i class="fa fa-refresh"></i></a>
+                    </div>
+                  </div>
+                </div>
                 <div class="row" v-if="loader">
                   <div class="col">
                     <div class="panel">
@@ -137,7 +180,7 @@
 
                         <a
                           data-html2canvas-ignore="true"
-                          :href="urldata"
+                          :href="urldata+'&excel=download'"
                           target="_blank"
                           class="btn btn-sm btn-info hidden-print mr-3"
                           id="excel"
@@ -170,14 +213,25 @@
                           type="button"
                           target="_blank"
                           orientation="landscape" /> -->
+                          <button
+                          data-html2canvas-ignore="true"
+                          type="button"
+                          class="btn btn-sm btn-warning hidden-print mr-3 text-white"
+                          @click="searchColumnSection = !searchColumnSection"
+                          data-toggle="tooltip"
+                          data-placement="top"
+                          title=""
+                          data-original-title="Filter"
+                          style="font-size: 14px;">
+                          <i :class="!searchColumnSection ? 'las la-search' : 'las la-times'"></i>
+                        </button>
                       </div>
                       <div class="col-md-4 text-center">
                         <h5 class="font-weight-bold">Order Details Report - {{ getData.month_year }}</h5>
                         <h5 >Unit: <span class="font-weight-bold">{{ getData.unit }}</span> </h5>
                       </div>
                       <div class="col-md-4"></div>
-                      <div
-                        class="col-md-12 text-center"
+                      <div class="col-md-12 text-center"
                         v-if="total_order_qty"
                       >
                         <b>Total Order Quantity: {{ total_order_qty }}</b>
@@ -219,15 +273,8 @@
                                   style=" width: 100%;border: 0 !important; margin-bottom: 0;font-size: 14px;text-align: left;" border="1" cellpadding="5">
                                   <thead>
                                       <tr class="sticky-heading">
-                                          <th
-                                              v-for="(
-                                                  col, key
-                                              ) in columnSequence"
-                                              :key="key"
-                                              class="capitalize cursor-pointer text-center bg-primary text-white">
-                                              <span
-                                                  v-html="columnName(col)"
-                                              ></span>
+                                          <th v-for="(col, key) in columnSequence" :key="key" class="capitalize cursor-pointer text-center bg-primary text-white" :class="col.name === 'pcd_date'?'width_date':''">
+                                              <span v-html="columnName(col)"></span>
                                               <!-- <span class="dataTables_filter">
                                                   <i
                                                       :class="
@@ -251,6 +298,9 @@
 
                                                 <p v-if="col.name === 'order_no'" @click="showOrderPoReportModal(d)" style="cursor:pointer;" class="text-primary">
                                                       {{ d[col.name] }}
+                                                </p>
+                                                <p v-else-if=" col.name === 'po_qty'" @click="showOrderPoReportModal(d)" style="cursor:pointer;" :class="d.order_qty != d.po_qty?'text-red':'text-primary'">
+                                                  {{ d[col.name] }}
                                                 </p>
                                                 <p v-else-if="col.name === 'wash_type'" @click="washTypeData(d)" style="cursor:pointer;" class="text-success">
                                                   {{ d[col.name] }}
@@ -343,6 +393,7 @@ export default {
       base_url: window.location.origin,
       loader: true,
       availableColumnSection: false,
+      searchColumnSection: false,
       washTypeModal: false,
       washTypeModalTitle: false,
       orderPoListModal: false,
@@ -360,19 +411,13 @@ export default {
         unit: "",
         month_year: "",
         excel: "",
-        columns: [{ sl: 1, name: "unit" },
-            { sl: 2, name: "order_no" },
-            { sl: 8, name: "style" },
-            { sl: 10, name: "order_qty" },
-            { sl: 12, name: "ex_factory_date" },
-            { sl: 13, name: "smv" },
-            { sl: 14, name: "sah" },
-            { sl: 15, name: "cm" },
-            { sl: 16, name: "cm_smv" },
-            { sl: 17, name: "total_fob" },
-            { sl: 18, name: "wash_cm" },
-            { sl: 19, name: "wash_type" },
-            { sl: 20, name: "pcd_date" }]
+        from_month: '',
+        to_month: '',
+        search_ord_month_year: '',
+        search_date_type: 'pcd',
+        search_from_date: '',
+        search_to_date: '',
+        columns: []
       },
       urldata: "",
       order_data:{},
@@ -392,19 +437,29 @@ export default {
             { sl: 9, name: "season" },
             { sl: 10, name: "order_qty" },
             { sl: 12, name: "ex_factory_date" },
-            { sl: 13, name: "smv" },
-            { sl: 14, name: "sah" },
-            { sl: 15, name: "cm" },
-            { sl: 16, name: "cm_smv" },
-            { sl: 17, name: "total_fob" },
-            { sl: 18, name: "wash_cm" },
-            { sl: 19, name: "wash_type" },
-            { sl: 20, name: "pcd_date" }]
+            { sl: 13, name: "month_year" },
+            { sl: 14, name: "po_qty" },
+            { sl: 15, name: "smv" },
+            { sl: 16, name: "sah" },
+            { sl: 17, name: "cm" },
+            { sl: 18, name: "cm_smv" },
+            { sl: 19, name: "total_fob" },
+            { sl: 20, name: "wash_cm" },
+            { sl: 21, name: "wash_type" },
+            { sl: 22, name: "lead_time" },
+            { sl: 23, name: "pcd_date" },
+            { sl: 24, name: "product" },
+            { sl: 25, name: "garment" }]
     };
   },
   computed: {
     columnSequence() {
         $(".app-loader").hide();
+        /*let colmn = JSON.parse(JSON.stringify(this.fields.columns));
+        if(typeof this.fields.month_year !== 'undefined' && this.fields.month_year !== null){
+          colmn.splice(0, 1);
+          colmn.splice(4, 1);
+        }*/
         return _.orderBy(this.fields.columns, "sl", "asc");
     },
     sortedData: function () {
@@ -509,9 +564,23 @@ export default {
       if(text.name === 'cm_smv'){
         return 'CM/SMV';
       }else if(text.name === 'pcd_date'){
-        return 'Planned Cut Date';
+        return 'PCD';
       }else if(text.name === 'ex_factory_date'){
-        return 'Ex_factory Date';
+        return 'Ex_factory';
+      }else if(text.name === 'wash_cm'){
+        return 'Wash_CM';
+      }else if(text.name === 'wash_type'){
+        return 'Wash_Type';
+      }else if(text.name === 'month_year'){
+        return 'mon_yr';
+      }else if(text.name === 'order_qty'){
+        return 'QTY';
+      }else if(text.name === 'lead_time'){
+        return 'Lead_Time';
+      }else if(text.name === 'po_qty'){
+        return 'PO_QTY';
+      }else if(text.name === 'total_fob'){
+        return 'Total_FOB';
       }else{
         return text.name.replace(/(?:_)/g, " ");
       }
@@ -554,8 +623,7 @@ export default {
             "/merch/reports/builder/capacity_utilization_order_details_report_data?" +
             query +
             "&global_search=" +
-            encodeURIComponent(this.searchValue) +
-            "&excel=download";
+            encodeURIComponent(this.searchValue);
     },
     download_excel() {
       this.fields.excel = "download";
@@ -578,7 +646,7 @@ export default {
       print.render(document.getElementById("printArea"));
     },
     setSearchBoxTextToUrlParam() {
-      this.fields.excel = "download";
+      // this.fields.excel = "download";
       // this.report_preview();
       let self = this;
       var query = $.param(self.fields);
@@ -603,14 +671,61 @@ export default {
         this.orderPoListModal = true;
 
     },
+    resetFilter(){
+      this.fields.search_from_date = '';
+      this.fields.search_to_date = '';
+      this.fields.search_ord_month_year = '';
+      this.report_preview()
+    },
+    searchFilter(){
+      this.report_preview()
+    },
   },
   created() {
     this.fields.buyer = this.serach_params.buyer;
     this.fields.unit = this.serach_params.unit;
     this.fields.month_year = this.serach_params.month_year;
+    this.fields.from_month = this.serach_params.from_month;
+    this.fields.to_month = this.serach_params.to_month;
+    
+    if(typeof this.fields.month_year !== 'undefined' && this.fields.month_year !== null){
+      this.fields.columns = [
+      { sl: 2, name: "order_no" },
+      { sl: 8, name: "style" },
+      { sl: 10, name: "order_qty" },
+      { sl: 12, name: "ex_factory_date" },
+      { sl: 14, name: "po_qty" },
+      { sl: 15, name: "smv" },
+      { sl: 16, name: "sah" },
+      { sl: 17, name: "cm" },
+      { sl: 18, name: "cm_smv" },
+      { sl: 19, name: "total_fob" },
+      { sl: 20, name: "wash_cm" },
+      { sl: 21, name: "wash_type" },
+      { sl: 22, name: "lead_time" },
+      { sl: 23, name: "pcd_date" }];
+    }else{
+      this.fields.columns = [{ sl: 1, name: "unit" },
+      { sl: 2, name: "order_no" },
+      { sl: 8, name: "style" },
+      { sl: 10, name: "order_qty" },
+      { sl: 12, name: "ex_factory_date" },
+      { sl: 13, name: "month_year" },
+      { sl: 14, name: "po_qty" },
+      { sl: 15, name: "smv" },
+      { sl: 16, name: "sah" },
+      { sl: 17, name: "cm" },
+      { sl: 18, name: "cm_smv" },
+      { sl: 19, name: "total_fob" },
+      { sl: 20, name: "wash_cm" },
+      { sl: 21, name: "wash_type" },
+      { sl: 22, name: "lead_time" },
+      { sl: 23, name: "pcd_date" }];
+    }
+    
     // this.fields.columns = this.availcolumn;
     this.report_preview();
-    this.fields.excel = "download";
+    // this.fields.excel = "download";
     this.urldata =
       "/merch/reports/builder/capacity_utilization_order_details_report_data?" +
       $.param(this.fields);
@@ -619,6 +734,14 @@ export default {
 </script>
 
 <style scoped>
+.right-modal-details{
+  width:93% !important;
+}
+.search_radio_inline{
+    position: relative;
+    top: -15px;
+    left: 8px;
+}
 .modal-header {
   position: sticky;
   top: 0;
@@ -630,7 +753,6 @@ export default {
   margin-bottom: 10px;
   position: relative;
   top: 0px;
-  /* left: 574px; */
 }
 .icon-input i {
   position: absolute;
@@ -671,5 +793,9 @@ export default {
     -moz-hyphens: auto;
     -webkit-hyphens: auto;
     hyphens: auto;
+}
+.width_date{
+  width:90px;
+  display:inline-block;
 }
 </style>

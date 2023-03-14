@@ -21,7 +21,7 @@ use App\Models\Merch\PoBookingDetail;
 use App\Repository\Merch\PoBomRepository;
 use App\Models\Merch\OrderBomCostingBooking;
 
-class OrderPoBookingController extends Controller
+class OrderPoBookingControllerCopy extends Controller
 {
     private $poBomRepository;
     private $replace_key = ['{BOOKING_DATE}','{DELIVERY_DATE}','{BANK_NAME}','{BANK_ADDRESS}','{BANK_BRANCH}','{SWIFT_CODE}'];

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Resources\Storeinventory;
+namespace App\Http\Resources\StoreInventory;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 

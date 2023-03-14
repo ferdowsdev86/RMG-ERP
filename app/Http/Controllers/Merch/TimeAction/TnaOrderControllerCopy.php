@@ -14,7 +14,7 @@ use App\Models\Merch\OrderTNA;
 use App\Models\Merch\OrderTNAction;
 Use DB, ACL, Validator, DataTables,DateTime;
 
-class TnaOrderController extends Controller
+class TnaOrderControllerCopy extends Controller
 {
 
   # TNA Order List

@@ -20,7 +20,7 @@
                                 fields.report_type !== 'B255E' &&
                                 fields.report_type !==
                                     'manufacturers_decleration' &&
-                                fields.report_type !== 'ldc' &&  fields.report_type !== 'budgeting_and_forcasting'
+                                fields.report_type !== 'ldc' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type !== 'canada_customs_invoice'
                             "
                         >
                             <div class="col-sm-3">
@@ -169,7 +169,7 @@
                                 fields.report_type !== 'ldc' &&
                                 fields.report_type !== 'btb_certificate' &&
                                 fields.report_type !== 'Shipping_Guarantee_Submission' &&
-                                fields.report_type !== 'budgeting_and_forcasting' && fields.report_type !== 'import_vat_return'
+                                fields.report_type !== 'budgeting_and_forcasting' && fields.report_type !== 'import_vat_return'&& fields.report_type !== 'canada_customs_invoice'
                             "
                         >
                             <div class="col-sm-3">
@@ -394,6 +394,7 @@
                                         'chiles_certificate_of_origin' ||
                                     fields.report_type === 'GSP' ||
                                     fields.report_type === 'B255E' ||
+                                    fields.report_type === 'canada_customs_invoice' ||
                                     fields.report_type ===
                                         'manufacturers_decleration' ||
                                     fields.report_type === 'ldc'
@@ -513,6 +514,7 @@
                                     fields.report_type !== 'lcaf' &&
                                     fields.report_type !== 'GSP' &&
                                     fields.report_type !== 'B255E' &&
+                                    fields.report_type !== 'canada_customs_invoice' &&
                                     fields.report_type !==
                                         'manufacturers_decleration' &&
                                     fields.report_type !== 'ldc' &&
@@ -999,6 +1001,7 @@ export default {
 
                 { key: "GSP", value: "GSP" },
                 { key: "B255E", value: "B255E" },
+                { key: "Canada Customs Invoice", value: "canada_customs_invoice" },
                 {
                     key: "Manufacturer's Decleration",
                     value: "manufacturers_decleration",
@@ -1153,6 +1156,7 @@ export default {
                 this.fields.report_type === "GSP" ||
                 this.fields.report_type === "manufacturers_decleration" ||
                 this.fields.report_type === "B255E" ||
+                this.fields.report_type === "canada_customs_invoice" ||
                 this.fields.report_type === "ldc"
             ) {
                 if (!this.fields.export_master_id) {
@@ -1404,6 +1408,8 @@ export default {
             } else if (this.fields.report_type === "GSP") {
                 this.columnSection = false;
             } else if (this.fields.report_type === "B255E") {
+                this.columnSection = false;
+            } else if (this.fields.report_type === "canada_customs_invoice") {
                 this.columnSection = false;
             } else if (
                 this.fields.report_type === "manufacturers_decleration"

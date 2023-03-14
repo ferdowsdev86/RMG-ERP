@@ -2409,6 +2409,14 @@
                 ></B255E-report>
             </div>
             <!-- End :: B255E -->
+             <!-- Start :: canada_customs_invoice -->
+             <div v-else-if="fields.report_type === 'canada_customs_invoice'">
+                <Canada_customs_invoice_report
+                    :data="getData.data"
+                    :fields="fields"
+                ></Canada_customs_invoice_report>
+            </div>
+            <!-- End :: canada_customs_invoice -->
             <!-- Start :: ldc Report -->
             <div v-else-if="fields.report_type === 'ldc'">
                 <LDCReport
@@ -2734,6 +2742,7 @@ import moment from "moment";
 import GspReport from "./GspReport";
 import ManufacturerReport from "./ManufacturerReport";
 import B255EReport from "./B255EReport";
+import Canada_customs_invoice_report from "./Canada_customs_invoice_report";
 import LDCReport from "./LdcReport";
 import BtbReport from "./BtbReport";
 import ShippingGuaranteeSubmissionReport from "./ShippingGuaranteeSubmissionReport";
@@ -2753,6 +2762,7 @@ export default {
         GspReport,
         ManufacturerReport,
         B255EReport,
+        Canada_customs_invoice_report,
         LDCReport,
         BtbReport,
         LcafReport,
@@ -2796,6 +2806,7 @@ export default {
                 "dad_transaction",
                 "GSP",
                 "B255E",
+                "canada_customs_invoice",
                 "manufacturers_decleration",
                 "ldc",
                 "btb_certificate",

@@ -18,16 +18,7 @@
                                 <div class="row" id="printLodingAdvice">
                                     <div class="col">
                                         <div class="row">
-                                            <!-- <div class="col">
-                                                <div
-                                                    style="
-                                                        text-align: left !important;
-                                                    "
-                                                >
-                                                  
-
-                                                </div>
-                                            </div> -->
+                                           
                                         </div>
                                         <div class="row fixed-a4-height">
                                             <div class="col text-center">
@@ -166,7 +157,7 @@
                                             <div
                                                 class="row footer-address-section"
                                             >
-                                                
+
                                             </div>
                                         </div> -->
                                     </div>

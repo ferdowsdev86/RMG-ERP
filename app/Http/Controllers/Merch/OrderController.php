@@ -81,7 +81,7 @@ class OrderController extends Controller
             $brand = brand_by_id();
             //$unitList = unit_by_id();
             $unitList = collect(unit_by_id())
-                ->whereNotIn('hr_unit_id', [4,5,9,16])
+                ->whereNotIn('hr_unit_id', [4,5,9])
                 ->pluck("hr_unit_name", "hr_unit_id")
                 ->toArray();
             $buyerList = buyer_by_id();

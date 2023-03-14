@@ -32,12 +32,12 @@
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
-                                    <template v-slot:item.actions="{ item }">  
+                                    <template v-slot:item.actions="{ item }">
                                     <a  class='btn btn-xs btn-info text-white' @click="editSupplierShade(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                    <a class='btn btn-xs btn-danger text-white' @click="deleteSupplierShade(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
-                                   
+                                    <!-- <a class='btn btn-xs btn-danger text-white' @click="deleteSupplierShade(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a> -->
+
                                     </template>
-                                  
+
                                     </v-data-table>
                                 </div>
                                 <!-- </v-card> -->
@@ -61,7 +61,7 @@
                 </v-app>
             </div>
         </div>
-   
+
         <!-- Start :: Add Edit Modal -->
     <div id="splTrack-modal" v-if="dialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
         <div role="document" class="modal-dialog modal-lg">
@@ -105,8 +105,8 @@
                                                   </div>
 												   <div class="col-12" v-if="modalType === 'Add'">
                                                 <div class="row" v-for="(shade,index) in fields.shade" :key="index">
-                                                  
-                                                 <div class="col-11"> 
+
+                                                 <div class="col-11">
                                                                 <div class="form-group has-float-label has-required"
                                                                     style="margin-bottom: 0px">
                                                                     <input type="text" class="form-control"
@@ -124,18 +124,18 @@
                                                                 </button>
                                                             </div>
                                                      <div class="col-md-1 " v-if="index !== 0" >
-                                                            <button 
+                                                            <button
                                                                 class="btn btn-xs btn-danger text-white mt-2"
                                                                 @click.prevent="removeSupplierShadeRow(index)"
                                                                 >
                                                                 <i class="ace-icon fa fa-trash"></i>
                                                             </button>
 													  </div>
-													  </div>  
+													  </div>
 													  </div>
 
 															 </div>
-															 </div> 
+															 </div>
                                                            </div>
                                                         </div>
                                                     </div>
@@ -171,7 +171,7 @@ export default {
              fieldsEdit:{
                 supplier_id: "",
                 shade_name: "",
-               
+
             },
             search: "",
             headers: [
@@ -192,7 +192,7 @@ export default {
                     filterable: true,
                     divider: true,
                 },
-                
+
                 {
                     text: "Shade Name",
                     value: "shade_name",
@@ -201,7 +201,7 @@ export default {
                     filterable: true,
                     divider: true,
                 },
-               
+
                 {
                     text: "Actions",
                     value: "actions",
@@ -308,7 +308,7 @@ export default {
             } catch (e){
                 console.log(e)
             }
-           
+
         },
         editSupplierShade(data, k){
             this.fields.supplier_id = parseInt(data.supplier_id);
@@ -319,9 +319,9 @@ export default {
             this.modalType = 'Update';
             this.modalTitle = `Edit`;
                             },
-  
+
         update(){
-          
+
             try{
 
                 axios.patch('/merch/setup/supplier_shade/'+this.fields.id, this.fields)
@@ -334,7 +334,7 @@ export default {
                             this.filteredData[k].shade_name = response.data.value.shade_name;
                             this.filteredData[k].supplier = response.data.value.supplier;
                             this.filteredData[k].supplier_id = response.data.value.supplier_id;
-                           
+
                             this.fields= {
                                 supplier_id:"",
                                 shade: [{shade_name:''}]
@@ -354,7 +354,7 @@ export default {
                     console.log(this.filteredData);
                         if(response.data.status === true)
                         {
-                           for (let i = 0; i < Object.values(response.data.value).length; i++) 
+                           for (let i = 0; i < Object.values(response.data.value).length; i++)
                            {
                               this.filteredData.unshift(response.data.value[i]);
                            }
@@ -364,11 +364,11 @@ export default {
                         supplier_id:"",
                         shade: [{shade_name:''}]
                                     };
-                        
+
                         $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
                    })
         },
-       
+
     }
 
 };

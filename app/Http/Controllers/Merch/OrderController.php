@@ -856,6 +856,7 @@ class OrderController extends Controller
         $getUnit = unit_by_id();
         $getSeason = season_by_id();
         $getBrand = brand_by_id();
+        $getProduct = product_type_by_id();
         // return $getUnit;
         $edit_order = auth()->user()->can("Edit Order");
         $order_to_po = auth()->user()->can("Order to PO");
@@ -908,6 +909,9 @@ class OrderController extends Controller
                     "-" .
                     date("y", strtotime($data->style->stl_year . "-01-01")) ??
                     "";
+            })
+            ->addColumn("prd_type_name", function ($data)use($getProduct) {
+                return $getProduct[$data->style->prd_type_id]->prd_type_name??'';
             })
             ->addColumn("stl_no", function ($data) {
                 // return Str::limit($data->style->stl_no ?? '', 50 , ' ...');
@@ -1251,8 +1255,10 @@ class OrderController extends Controller
                 "hr_unit_name",
                 "b_name",
                 "se_name",
+                "prd_type_name",
                 "stl_no",
                 "order_qty",
+                "ord_year_month",
                 "order_delivery_date",
                 "fob",
                 "costing_status",

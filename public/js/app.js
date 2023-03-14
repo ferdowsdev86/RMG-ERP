@@ -62101,6 +62101,7 @@ __webpack_require__.r(__webpack_exports__);
       base_url: window.location.origin,
       loader: true,
       availableColumnSection: false,
+      searchColumnSection: false,
       washTypeModal: false,
       washTypeModalTitle: false,
       orderPoListModal: false,
@@ -62118,6 +62119,12 @@ __webpack_require__.r(__webpack_exports__);
         unit: "",
         month_year: "",
         excel: "",
+        from_month: '',
+        to_month: '',
+        search_ord_month_year: '',
+        search_date_type: 'pcd',
+        search_from_date: '',
+        search_to_date: '',
         columns: [{
           sl: 1,
           name: "unit"
@@ -62131,32 +62138,38 @@ __webpack_require__.r(__webpack_exports__);
           sl: 10,
           name: "order_qty"
         }, {
+          sl: 11,
+          name: "pcd_date"
+        }, {
           sl: 12,
           name: "ex_factory_date"
         }, {
           sl: 13,
-          name: "smv"
+          name: "month_year"
         }, {
           sl: 14,
-          name: "sah"
+          name: "po"
         }, {
           sl: 15,
-          name: "cm"
+          name: "smv"
         }, {
           sl: 16,
-          name: "cm_smv"
+          name: "sah"
         }, {
           sl: 17,
-          name: "total_fob"
+          name: "cm"
         }, {
           sl: 18,
-          name: "wash_cm"
+          name: "cm_smv"
         }, {
           sl: 19,
-          name: "wash_type"
+          name: "total_fob"
         }, {
           sl: 20,
-          name: "pcd_date"
+          name: "wash_cm"
+        }, {
+          sl: 21,
+          name: "wash_type"
         }]
       },
       urldata: "",
@@ -62192,32 +62205,41 @@ __webpack_require__.r(__webpack_exports__);
         sl: 10,
         name: "order_qty"
       }, {
+        sl: 11,
+        name: "pcd_date"
+      }, {
         sl: 12,
         name: "ex_factory_date"
       }, {
         sl: 13,
-        name: "smv"
+        name: "month_year"
       }, {
         sl: 14,
-        name: "sah"
+        name: "po"
       }, {
         sl: 15,
-        name: "cm"
+        name: "smv"
       }, {
         sl: 16,
-        name: "cm_smv"
+        name: "sah"
       }, {
         sl: 17,
-        name: "total_fob"
+        name: "cm"
       }, {
         sl: 18,
-        name: "wash_cm"
+        name: "cm_smv"
       }, {
         sl: 19,
-        name: "wash_type"
+        name: "total_fob"
       }, {
         sl: 20,
-        name: "pcd_date"
+        name: "wash_cm"
+      }, {
+        sl: 21,
+        name: "wash_type"
+      }, {
+        sl: 22,
+        name: "product"
       }]
     };
   },
@@ -62302,9 +62324,17 @@ __webpack_require__.r(__webpack_exports__);
       if (text.name === 'cm_smv') {
         return 'CM/SMV';
       } else if (text.name === 'pcd_date') {
-        return 'Planned Cut Date';
+        return 'Plann_Cut';
       } else if (text.name === 'ex_factory_date') {
-        return 'Ex_factory Date';
+        return 'Ex_factory';
+      } else if (text.name === 'wash_cm') {
+        return 'W_CM';
+      } else if (text.name === 'wash_type') {
+        return 'W_Type';
+      } else if (text.name === 'month_year') {
+        return 'mon_yr';
+      } else if (text.name === 'order_qty') {
+        return 'order';
       } else {
         return text.name.replace(/(?:_)/g, " ");
       }
@@ -62340,7 +62370,7 @@ __webpack_require__.r(__webpack_exports__);
       $(".app-loader").show();
       var self = this;
       var query = $.param(self.fields);
-      self.urldata = "/merch/reports/builder/capacity_utilization_order_details_report_data?" + query + "&global_search=" + encodeURIComponent(this.searchValue) + "&excel=download";
+      self.urldata = "/merch/reports/builder/capacity_utilization_order_details_report_data?" + query + "&global_search=" + encodeURIComponent(this.searchValue);
     },
     download_excel: function download_excel() {
       this.fields.excel = "download";
@@ -62358,7 +62388,7 @@ __webpack_require__.r(__webpack_exports__);
       print.render(document.getElementById("printArea"));
     },
     setSearchBoxTextToUrlParam: function setSearchBoxTextToUrlParam() {
-      this.fields.excel = "download";
+      // this.fields.excel = "download";
       // this.report_preview();
       var self = this;
       var query = $.param(self.fields);
@@ -62375,15 +62405,26 @@ __webpack_require__.r(__webpack_exports__);
     showOrderPoReportModal: function showOrderPoReportModal(order) {
       this.order_data = order;
       this.orderPoListModal = true;
+    },
+    resetFilter: function resetFilter() {
+      this.fields.search_from_date = '';
+      this.fields.search_to_date = '';
+      this.fields.search_ord_month_year = '';
+      this.report_preview();
+    },
+    searchFilter: function searchFilter() {
+      this.report_preview();
     }
   },
   created: function created() {
     this.fields.buyer = this.serach_params.buyer;
     this.fields.unit = this.serach_params.unit;
     this.fields.month_year = this.serach_params.month_year;
+    this.fields.from_month = this.serach_params.from_month;
+    this.fields.to_month = this.serach_params.to_month;
     // this.fields.columns = this.availcolumn;
     this.report_preview();
-    this.fields.excel = "download";
+    // this.fields.excel = "download";
     this.urldata = "/merch/reports/builder/capacity_utilization_order_details_report_data?" + $.param(this.fields);
   }
 });
@@ -63065,7 +63106,9 @@ $(document).on('click', '.order-new', function () {
       this.order_details_search_params = {
         unit: unit,
         buyer: buyer_ids,
-        month_year: month_year
+        month_year: month_year,
+        from_month: this.fields.from_month,
+        to_month: this.fields.to_month
       };
       this.orderDetailsModal = true;
     },
@@ -249745,7 +249788,7 @@ var render = function render() {
       "aria-modal": "true"
     }
   }, [_c("div", {
-    staticClass: "modal-dialog modal-lg right-modal-width",
+    staticClass: "modal-dialog modal-lg right-modal-details",
     attrs: {
       role: "document"
     }
@@ -249800,7 +249843,195 @@ var render = function render() {
     attrs: {
       id: "panel-body-section"
     }
-  }, [_vm.loader ? _c("div", {
+  }, [_c("div", {
+    staticClass: "filter col-12"
+  }, [_vm.searchColumnSection ? _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-3"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-1 p-0"
+  }, [_c("div", {
+    staticClass: "form-inline search_radio_inline"
+  }, [_c("div", {
+    staticClass: "custom-control custom-radio custom-control-inline"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.search_date_type,
+      expression: "fields.search_date_type"
+    }],
+    staticClass: "custom-control-input",
+    attrs: {
+      type: "radio",
+      id: "pcd_search",
+      value: "pcd"
+    },
+    domProps: {
+      checked: _vm._q(_vm.fields.search_date_type, "pcd")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.fields, "search_date_type", "pcd");
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label cursor-pointer",
+    attrs: {
+      "for": "pcd_search"
+    }
+  }, [_vm._v("\n                              PCD\n                          ")])]), _vm._v(" "), _c("div", {
+    staticClass: "custom-control custom-radio custom-control-inline"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.search_date_type,
+      expression: "fields.search_date_type"
+    }],
+    staticClass: "custom-control-input",
+    attrs: {
+      type: "radio",
+      id: "ex_factory_search",
+      value: "order_delivery_date"
+    },
+    domProps: {
+      checked: _vm._q(_vm.fields.search_date_type, "order_delivery_date")
+    },
+    on: {
+      change: function change($event) {
+        return _vm.$set(_vm.fields, "search_date_type", "order_delivery_date");
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label cursor-pointer",
+    attrs: {
+      "for": "ex_factory_search"
+    }
+  }, [_vm._v("\n                              Ex-factory\n                          ")])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.search_from_date,
+      expression: "fields.search_from_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "from_search",
+      placeholder: " From Date"
+    },
+    domProps: {
+      value: _vm.fields.search_from_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "search_from_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "from_search"
+    }
+  }, [_vm._v(" From Date ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.search_to_date,
+      expression: "fields.search_to_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "to_search",
+      placeholder: " To Date"
+    },
+    domProps: {
+      value: _vm.fields.search_to_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "search_to_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "to_search"
+    }
+  }, [_vm._v(" To Date ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.search_ord_month_year,
+      expression: "fields.search_ord_month_year"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "month",
+      id: "month",
+      placeholder: " Month-Year"
+    },
+    domProps: {
+      value: _vm.fields.search_ord_month_year
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "search_ord_month_year", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "month"
+    }
+  }, [_vm._v(" Order Month Year ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("a", {
+    staticClass: "btn btn-outline-success btn-md",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Filter Data"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.searchFilter();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-search"
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-outline-primary btn-md",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Reset Filter"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.resetFilter();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-refresh"
+  })])])]) : _vm._e()]), _vm._v(" "), _vm.loader ? _c("div", {
     staticClass: "row"
   }, [_vm._m(0)]) : _c("div", {
     staticClass: "row"
@@ -249917,7 +250148,7 @@ var render = function render() {
     staticClass: "btn btn-sm btn-info hidden-print mr-3",
     attrs: {
       "data-html2canvas-ignore": "true",
-      href: _vm.urldata,
+      href: _vm.urldata + "&excel=download",
       target: "_blank",
       id: "excel",
       "data-toggle": "tooltip",
@@ -249941,6 +250172,26 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-file-pdf-o"
+  })]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-sm btn-warning hidden-print mr-3 text-white",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      "data-html2canvas-ignore": "true",
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Filter"
+    },
+    on: {
+      click: function click($event) {
+        _vm.searchColumnSection = !_vm.searchColumnSection;
+      }
+    }
+  }, [_c("i", {
+    "class": !_vm.searchColumnSection ? "las la-search" : "las la-times"
   })])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-4 text-center"
   }, [_c("h5", {
@@ -250032,7 +250283,7 @@ var render = function render() {
       }, _vm._l(_vm.columnSequence, function (col, key2) {
         return _c("td", {
           key: key2
-        }, [col.name === "order_no" ? _c("p", {
+        }, [col.name === "order_no" || col.name === "po" ? _c("p", {
           staticClass: "text-primary",
           staticStyle: {
             cursor: "pointer"
@@ -346871,7 +347122,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-3c4701c4] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.icon-input[data-v-3c4701c4] {\r\n  margin-bottom: 10px;\r\n  position: relative;\r\n  top: 0px;\r\n  /* left: 574px; */\n}\n.icon-input i[data-v-3c4701c4] {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0px;\r\n  width: 30px;\r\n  height: 35px;\r\n  background: #0796a5;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  border-radius: 0 6px 6px 0;\r\n  color: white;\n}\n.available-column[data-v-3c4701c4]{\r\n    position: absolute;\r\n  left: 0px;\r\n  top: 69px;\r\n  z-index: 999;\r\n  border: 1px solid #dee2e6;\r\n  background: white;\r\n  height: 100%;\n}\n.sticky-heading[data-v-3c4701c4]{\r\n    position: sticky;\r\n    top:0;\r\n    z-index: 999;\n}\n.keeptogether[data-v-3c4701c4] {\r\n    page-break-inside:avoid;\r\n    -moz-column-break-inside: avoid;\r\n         break-inside: avoid;\r\n    overflow-wrap: break-word;\r\n    word-wrap: break-word;\r\n    -ms-word-break: keep-all;\r\n    word-break: keep-all;\r\n    -webkit-hyphens: auto;\r\n    hyphens: auto;\n}\r\n", ""]);
+exports.push([module.i, "\n.right-modal-details[data-v-3c4701c4]{\r\n  width:93% !important;\n}\n.search_radio_inline[data-v-3c4701c4]{\r\n    position: relative;\r\n    top: -15px;\r\n    left: 8px;\n}\n.modal-header[data-v-3c4701c4] {\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.icon-input[data-v-3c4701c4] {\r\n  margin-bottom: 10px;\r\n  position: relative;\r\n  top: 0px;\n}\n.icon-input i[data-v-3c4701c4] {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0px;\r\n  width: 30px;\r\n  height: 35px;\r\n  background: #0796a5;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  border-radius: 0 6px 6px 0;\r\n  color: white;\n}\n.available-column[data-v-3c4701c4]{\r\n    position: absolute;\r\n  left: 0px;\r\n  top: 69px;\r\n  z-index: 999;\r\n  border: 1px solid #dee2e6;\r\n  background: white;\r\n  height: 100%;\n}\n.sticky-heading[data-v-3c4701c4]{\r\n    position: sticky;\r\n    top:0;\r\n    z-index: 999;\n}\n.keeptogether[data-v-3c4701c4] {\r\n    page-break-inside:avoid;\r\n    -moz-column-break-inside: avoid;\r\n         break-inside: avoid;\r\n    overflow-wrap: break-word;\r\n    word-wrap: break-word;\r\n    -ms-word-break: keep-all;\r\n    word-break: keep-all;\r\n    -webkit-hyphens: auto;\r\n    hyphens: auto;\n}\r\n", ""]);
 
 // exports
 

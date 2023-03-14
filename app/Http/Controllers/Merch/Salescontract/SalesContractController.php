@@ -5460,275 +5460,6 @@ class SalesContractController extends Controller
         return response()->json($data);
     }
 
-    public function transfer_to_commercial_copy($id)
-    {
-        $data["type"] = "error";
-        DB::beginTransaction();
-        try {
-            $sales = SalesContract::with("mr_buyer", "mr_unit")->find($id);
-            $buyer_contact = DB::table("mr_buyer_contact")
-                ->where("b_id", $sales->mr_buyer->b_id)
-                ->first();
-            if ($buyer_contact) {
-                $sales->update([
-                    "buyer_status" => 1,
-                    "approved_by" => auth()->user()->id,
-                    "mr_buyer_contact_id" => $buyer_contact
-                        ? $buyer_contact->bcont_id
-                        : null,
-                ]);
-                DB::commit();
-                if ($sales->buyer_status == 1) {
-                    $sales = SalesContract::with(
-                        "mr_buyer",
-                        "mr_unit",
-                        "approver",
-                        "buyer_contact"
-                    )->find($id);
-                    $amend = SalesContractAmend::where(
-                        "cm_sales_contract_id",
-                        $id
-                    )
-                        ->get()
-                        ->keyBy("id");
-                    $sales->total_qty = collect($amend)->sum("contract_qty");
-                    $sales->total_value = collect($amend)->sum(
-                        "contract_value"
-                    );
-                    //Buyer Bank and Address
-                    $sales->buyer_address = $sales
-                        ? ($sales->mr_buyer_b_id
-                            ? DB::table("buyer_addresses as a")
-                                ->select("a.*", "c.cnt_name as country_name")
-                                ->join(
-                                    "mr_country as c",
-                                    "a.country_id",
-                                    "=",
-                                    "c.cnt_id"
-                                )
-                                ->where("mr_buyer_id", $sales->mr_buyer_b_id)
-                                ->first()
-                            : "")
-                        : "";
-                    $sales->buyer_bank = $sales
-                        ? ($sales->mr_buyer_b_id
-                            ? DB::table("buyer_bank_accounts as bb")
-                                ->select(
-                                    "bb.*",
-                                    "b.bank_name",
-                                    "br.branch_name",
-                                    "br.address"
-                                )
-                                ->join("bank as b", "bb.bank_id", "=", "b.id")
-                                ->join(
-                                    "bank_branch as br",
-                                    "bb.bank_branch_id",
-                                    "=",
-                                    "br.id"
-                                )
-                                ->where("bb.mr_buyer_id", $sales->mr_buyer_b_id)
-                                ->first()
-                            : "")
-                        : "";
-
-                    $sales_order = DB::table("cm_sales_contract_order AS co")
-                        ->select([
-                            "co.*",
-                            "m.order_code",
-                            "m.order_id",
-                            "m.order_qty",
-                            "m.order_delivery_date",
-                            "b.agent_fob",
-                            "s.stl_no",
-                            "s.stl_description",
-                        ])
-                        ->leftJoin(
-                            "mr_order_entry AS m",
-                            "m.order_id",
-                            "=",
-                            "co.mr_order_entry_order_id"
-                        )
-                        ->leftJoin(
-                            "mr_order_bom_other_costing AS b",
-                            "b.mr_order_entry_order_id",
-                            "=",
-                            "m.order_id"
-                        )
-                        ->leftJoin(
-                            "mr_style AS s",
-                            "m.mr_style_stl_id",
-                            "=",
-                            "s.stl_id"
-                        )
-                        ->orderBy("co.cm_sales_contract_amend_id", "ASC")
-                        ->where("cm_sales_contract_id", $id)
-                        ->get();
-
-                    if ($sales->mr_buyer_b_id == 47) {
-                        $sales->last_order_delivery_date =
-                            collect($sales_order)->count() > 0
-                                ? date(
-                                    "d-m-Y",
-                                    strtotime(
-                                        collect($sales_order)
-                                            ->sortByDesc("order_delivery_date")
-                                            ->first()->order_delivery_date
-                                    )
-                                )
-                                : "";
-                    } else {
-                        $sales->last_order_delivery_date =
-                            collect($sales_order)->count() > 0
-                                ? date(
-                                    "d-m-Y",
-                                    strtotime(
-                                        "+21 days",
-                                        strtotime(
-                                            collect($sales_order)
-                                                ->sortByDesc(
-                                                    "order_delivery_date"
-                                                )
-                                                ->first()->order_delivery_date
-                                        )
-                                    )
-                                )
-                                : "";
-                    }
-                    $sales->shipment_date =
-                        collect($sales_order)->count() > 0
-                            ? date(
-                                "d-m-Y",
-                                strtotime(
-                                    collect($sales_order)
-                                        ->sortByDesc("order_delivery_date")
-                                        ->last()->order_delivery_date
-                                )
-                            )
-                            : "";
-
-                    $sales->last_amend_no =
-                        count($amend) > 0
-                            ? collect($amend)->last()->amend_no
-                            : "";
-
-                    $replace_key = [
-                        "{LC_CONTRACT_NO}",
-                        "{CURRENCY_NAME}",
-                        "{CURRENCY_CODE}",
-                        "{CONTRACT_VALUE}",
-                        "{CONTRACT_DATE}",
-                        "{EXPIRY_DATE}",
-                        "{SHIPMENT_DATE}",
-                        "{UNIT_NAME}",
-                    ];
-                    $replace_key_value = [
-                        $sales->lc_contract_no,
-                        "USD",
-                        '$',
-                        number_format($sales->total_value, 2, ".", ","),
-                        date("F j, Y", strtotime($sales->contract_issue_date)),
-                        $sales->last_order_delivery_date,
-                        $sales->shipment_date,
-                        $sales->mr_unit->hr_unit_name,
-                    ];
-
-                    $sales->buyer_terms_conditions_one = $sales->mr_buyer
-                        ->terms_conditions_one
-                        ? str_replace(
-                            $replace_key,
-                            $replace_key_value,
-                            $sales->mr_buyer->terms_conditions_one
-                        )
-                        : "";
-                    $sales->buyer_terms_conditions_two = $sales->mr_buyer
-                        ->terms_conditions_two
-                        ? str_replace(
-                            $replace_key,
-                            $replace_key_value,
-                            $sales->mr_buyer->terms_conditions_two
-                        )
-                        : "";
-                    $sales->buyer_terms_conditions_three = $sales->mr_buyer
-                        ->terms_conditions_three
-                        ? str_replace(
-                            $replace_key,
-                            $replace_key_value,
-                            $sales->mr_buyer->terms_conditions_three
-                        )
-                        : "";
-
-                    $data["filename"] =
-                        str_replace(
-                            "--",
-                            "-",
-                            str_replace(
-                                [" ", "&"],
-                                ["-"],
-                                strtolower($sales->mr_buyer->b_name)
-                            )
-                        ) . "-sales-contract.pdf";
-                    $data["folder_name"] = date("d/m/Y");
-                    $old_file = public_path(
-                        "/assets/files/sales-contract-report/" .
-                            date("d-m-Y", strtotime(date("Y-m-d") . " -1 day"))
-                    );
-                    if (File::exists($old_file)) {
-                        File::deleteDirectory($old_file);
-                    }
-                    // dd($data);
-                    $data["path"] = public_path(
-                        "/assets/files/sales-contract-report/" .
-                            $data["folder_name"]
-                    );
-                    if (!File::exists($data["path"])) {
-                        File::makeDirectory($data["path"], 755, true);
-                    }
-
-                    PDF::loadView(
-                        "merch.salescontract.report-pdf",
-                        compact("sales", "sales_order")
-                    )->save($data["path"] . "/" . $data["filename"]);
-                    $data["btn_link"] = url(
-                        "merch/sales_contract/sales_contract_report/" .
-                            $sales->id
-                    );
-                    $data["subject"] =
-                        $sales->mr_buyer->b_name .
-                        " Approved Sales Contract " .
-                        $sales->lc_contract_no;
-                    $data["body"] =
-                        "This is to inform you that buyer <b>" .
-                        $sales->mr_buyer->b_name .
-                        '</b> approved sales contract <b>"' .
-                        $sales->lc_contract_no .
-                        '"</b> file is attached.';
-                    $users = User::permission(
-                        "Sales Contract Approval Notification"
-                    )->get();
-                    if (!$users->isEmpty()) {
-                        foreach ($users as $user) {
-                            $user->notify(
-                                (new NotifyEmailWithAttachment($data))->delay(
-                                    now()->addSeconds(2)
-                                )
-                            );
-                        }
-                    }
-                    $data["type"] = "success";
-                    $data["message"] = "Sales contract approved successfully";
-                } else {
-                    $data["message"] = "Failed to approve";
-                }
-            } else {
-                $data["message"] =
-                    "Buyer has no contact person. Please create contact person first!";
-            }
-        } catch (\Throwable $th) {
-            DB::rollBack();
-            $data["message"] = $th->getMessage();
-        }
-        return response()->json($data);
-    }
 
     public function salesContractExportList(int $id)
     {
@@ -5808,57 +5539,55 @@ class SalesContractController extends Controller
     }
 
 
-    // public function lockLastAmendment($last_amend_id)
-    // {
-    //     $data["type"] = "error";
-    //     DB::beginTransaction();
-    //     try {
+    public function lockLastAmendment($last_amend_id)
+    {
+        $data["type"] = "error";
+        DB::beginTransaction();
+        try {
             
-    //             $amend = SalesContractAmend::where("id",$last_amend_id)
-    //             ->first();
-    //             $sales_id = $amend['cm_sales_contract_id'];
+            $amend = SalesContractAmend::find($last_amend_id);
+            $sales_id = $amend['cm_sales_contract_id'];
+            $sales = SalesContract::with("mr_buyer", "mr_unit")->find($sales_id);
+            $amend->update([
+                "lock_status" => 1,
+                "sent_by" => Auth::user()->id
+            ]);
 
-    //             $sales = SalesContract::with("mr_buyer", "mr_unit")->find($sales_id);
+            if($amend['amend_no'] ==0){
+                $sales->update([
+                    "buyer_status" => 1
+                ]);
+            }
+            
+            DB::commit();
+            $data["btn_link"] = url("merch/sales_contract/amendment/" .$sales_id);
+            $data["subject"] =
+                $sales->mr_buyer->b_name .
+                " has a new amendment of contract " .
+                $sales->lc_contract_no;
+            $data["body"] =
+                "This is to inform you that <b>new amendment no: ".$amend["amend_no"] ." of contract no:". $sales->lc_contract_no . "</b> has been created.";
 
+            $users = User::permission(
+                "Sales Contract Amendment Notification"
+            )->get();
+            if (!$users->isEmpty()) {
+                foreach ($users as $user) {
+                    $user->notify(
+                        (new NotifyEmailWithAttachment($data))->delay(
+                            now()->addSeconds(2)
+                        )
+                    );
+                }
+            }
+            $data["type"] = "success";
+            $data["message"] = "Amendment Sent to Commercial Successfully";
                 
-    //             if ($sales['buyer_status'] == 1) {
-                    
-
-    //                 DB::commit();
-    //                 $data["subject"] =
-    //                     $sales->mr_buyer->b_name .
-    //                     " Approved Sales Contract " .
-    //                     $sales->lc_contract_no;
-    //                 $data["body"] =
-    //                     "This is to inform you that buyer <b>" .
-    //                     $sales->mr_buyer->b_name .
-    //                     '</b> approved sales contract <b>"' .
-    //                     $sales->lc_contract_no .
-    //                     '"</b> file is attached.';
-    //                 $users = User::permission(
-    //                     "Sales Contract Amendment Notification"
-    //                 )->get();
-    //                 dd($users);
-    //                 if (!$users->isEmpty()) {
-    //                     foreach ($users as $user) {
-    //                         $user->notify(
-    //                             (new NotifyEmailWithAttachment($data))->delay(
-    //                                 now()->addSeconds(2)
-    //                             )
-    //                         );
-    //                     }
-    //                 }
-    //                 $data["type"] = "success";
-    //                 $data["message"] = "Sales contract approved successfully";
-    //             } else {
-    //                 dd('not ok');
-    //                 $data["message"] = "Failed to approve";
-    //             }
             
-    //     } catch (\Throwable $th) {
-    //         DB::rollBack();
-    //         $data["message"] = $th->getMessage();
-    //     }
-    //     return response()->json($data);
-    // }
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data["message"] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
 }

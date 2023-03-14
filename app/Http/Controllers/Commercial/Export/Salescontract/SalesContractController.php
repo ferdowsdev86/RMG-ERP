@@ -298,46 +298,86 @@ class SalesContractController extends Controller
     # Contract Sales list
     public function salesContractList()
     {
-        if (auth()->user()->hasRole('merchandiser')) {
-            $lead_associateId[] = auth()->user()->associate_id;
-            $team_members = DB::table('hr_as_basic_info as b')
-                ->where('associate_id', auth()->user()->associate_id)
-                ->leftJoin('mr_excecutive_team', 'b.as_id', 'mr_excecutive_team.team_lead_id')
-                ->leftJoin('mr_excecutive_team_members', 'mr_excecutive_team.id', 'mr_excecutive_team_members.mr_excecutive_team_id')
-                ->pluck('member_id');
-            $team_members_associateId = DB::table('hr_as_basic_info as b')
-                ->whereIn('as_id', $team_members)
-                ->pluck('associate_id');
-            $team = array_merge($team_members_associateId->toArray(), $lead_associateId);
-            //dd($team);exit;
-        } elseif (auth()->user()->hasRole('merchandising_executive')) {
-            $executive_associateId[] = auth()->user()->associate_id;
+        // if (auth()->user()->hasRole('merchandiser')) {
+        //     $lead_associateId[] = auth()->user()->associate_id;
+        //     $team_members = DB::table('hr_as_basic_info as b')
+        //         ->where('associate_id', auth()->user()->associate_id)
+        //         ->leftJoin('mr_excecutive_team', 'b.as_id', 'mr_excecutive_team.team_lead_id')
+        //         ->leftJoin('mr_excecutive_team_members', 'mr_excecutive_team.id', 'mr_excecutive_team_members.mr_excecutive_team_id')
+        //         ->pluck('member_id');
+        //     $team_members_associateId = DB::table('hr_as_basic_info as b')
+        //         ->whereIn('as_id', $team_members)
+        //         ->pluck('associate_id');
+        //     $team = array_merge($team_members_associateId->toArray(), $lead_associateId);
+        //     //dd($team);exit;
+        // } elseif (auth()->user()->hasRole('merchandising_executive')) {
+        //     $executive_associateId[] = auth()->user()->associate_id;
 
-            $teamid = DB::table('hr_as_basic_info as b')
-                ->where('associate_id', auth()->user()->associate_id)
-                ->leftJoin('mr_excecutive_team_members', 'b.as_id', 'mr_excecutive_team_members.member_id')
-                ->pluck('mr_excecutive_team_id');
-            $team_lead = DB::table('mr_excecutive_team')
-                ->whereIn('id', $teamid)
-                ->leftJoin('hr_as_basic_info as b', 'mr_excecutive_team.team_lead_id', 'b.as_id')
-                ->pluck('associate_id');
-            $team_members_associateId = DB::table('mr_excecutive_team_members')
-                ->whereIn('mr_excecutive_team_id', $teamid)
-                ->leftJoin('hr_as_basic_info as b', 'mr_excecutive_team_members.member_id', 'b.as_id')
-                ->pluck('associate_id');
-            //dd($team_members_associateId);exit;
-            $team = array_merge($team_members_associateId->toArray(), $team_lead->toArray());
-            //dd($team);exit;
+        //     $teamid = DB::table('hr_as_basic_info as b')
+        //         ->where('associate_id', auth()->user()->associate_id)
+        //         ->leftJoin('mr_excecutive_team_members', 'b.as_id', 'mr_excecutive_team_members.member_id')
+        //         ->pluck('mr_excecutive_team_id');
+        //     $team_lead = DB::table('mr_excecutive_team')
+        //         ->whereIn('id', $teamid)
+        //         ->leftJoin('hr_as_basic_info as b', 'mr_excecutive_team.team_lead_id', 'b.as_id')
+        //         ->pluck('associate_id');
+        //     $team_members_associateId = DB::table('mr_excecutive_team_members')
+        //         ->whereIn('mr_excecutive_team_id', $teamid)
+        //         ->leftJoin('hr_as_basic_info as b', 'mr_excecutive_team_members.member_id', 'b.as_id')
+        //         ->pluck('associate_id');
+        //     //dd($team_members_associateId);exit;
+        //     $team = array_merge($team_members_associateId->toArray(), $team_lead->toArray());
+        //     //dd($team);exit;
 
-        } else {
-            $team = [];
-        }
+        // } else {
+        //     $team = [];
+        // }
 
-        if (!empty($team)) {
-            DB::statement(DB::raw('set @serial_no=0'));
-            $data = DB::table('cm_sales_contract AS co')
-                ->select(
-                    DB::raw('@serial_no := @serial_no + 1 AS serial_no'),
+        // if (!empty($team)) {
+        //     DB::statement(DB::raw('set @serial_no=0'));
+        //     $data = DB::table('cm_sales_contract AS co')
+        //         ->select(
+        //             DB::raw('@serial_no := @serial_no + 1 AS serial_no'),
+        //             "co.*",
+        //             "b.b_name",
+        //             "u.hr_unit_short_name as hr_unit_name",
+        //             "cm_file.file_no"
+        //         )
+        //         ->leftJoin('mr_buyer AS b', 'b.b_id', '=', 'co.mr_buyer_b_id')
+        //         ->leftJoin('hr_unit AS u', 'u.hr_unit_id', '=', 'co.hr_unit_id')
+        //         ->leftJoin('cm_sales_contract_order AS sordr', 'co.id', '=', 'sordr.cm_sales_contract_id')
+        //         ->leftJoin('mr_order_entry', 'sordr.mr_order_entry_order_id', 'mr_order_entry.order_id')
+        //         ->leftJoin('cm_file', 'co.file_no_id', 'cm_file.id')
+        //         ->whereIn('co.buyer_status', [1, 2])
+        //         ->whereIn('mr_order_entry.created_by', $team)
+        //         ->orderBy('co.id', 'desc')
+        //         ->groupBy('co.id')
+        //         ->get();
+
+        // } else {
+        //     dd('ok');
+        //     DB::statement(DB::raw('set @serial_no=0'));
+        //     $data = DB::table('cm_sales_contract AS co')
+        //         ->select(
+        //             DB::raw('@serial_no := @serial_no + 1 AS serial_no'),
+        //             "co.*",
+        //             "b.b_name",
+        //             "u.hr_unit_short_name as hr_unit_name",
+        //             "cm_file.file_no"
+        //         )
+        //         ->leftJoin('mr_buyer AS b', 'b.b_id', '=', 'co.mr_buyer_b_id')
+        //         ->leftJoin('hr_unit AS u', 'u.hr_unit_id', '=', 'co.hr_unit_id')
+        //         ->leftJoin('cm_sales_contract_order AS sordr', 'co.id', '=', 'sordr.cm_sales_contract_id')
+        //         ->leftJoin('mr_order_entry', 'sordr.mr_order_entry_order_id', 'mr_order_entry.order_id')
+        //         ->leftJoin('cm_file', 'co.file_no_id', 'cm_file.id')
+        //         ->whereIn('co.buyer_status', [1, 2])
+        //         ->orderBy('co.id', 'desc')
+        //         ->groupBy('co.id')
+        //         ->get();
+        // }
+
+        $data = DB::table('cm_sales_contract AS co')
+                ->select(                   
                     "co.*",
                     "b.b_name",
                     "u.hr_unit_short_name as hr_unit_name",
@@ -349,71 +389,86 @@ class SalesContractController extends Controller
                 ->leftJoin('mr_order_entry', 'sordr.mr_order_entry_order_id', 'mr_order_entry.order_id')
                 ->leftJoin('cm_file', 'co.file_no_id', 'cm_file.id')
                 ->whereIn('co.buyer_status', [1, 2])
-                ->whereIn('mr_order_entry.created_by', $team)
                 ->orderBy('co.id', 'desc')
                 ->groupBy('co.id')
                 ->get();
 
-        } else {
-            DB::statement(DB::raw('set @serial_no=0'));
-            $data = DB::table('cm_sales_contract AS co')
-                ->select(
-                    DB::raw('@serial_no := @serial_no + 1 AS serial_no'),
-                    "co.*",
-                    "b.b_name",
-                    "u.hr_unit_short_name as hr_unit_name",
-                    "cm_file.file_no"
-                )
-                ->leftJoin('mr_buyer AS b', 'b.b_id', '=', 'co.mr_buyer_b_id')
-                ->leftJoin('hr_unit AS u', 'u.hr_unit_id', '=', 'co.hr_unit_id')
-                ->leftJoin('cm_sales_contract_order AS sordr', 'co.id', '=', 'sordr.cm_sales_contract_id')
-                ->leftJoin('mr_order_entry', 'sordr.mr_order_entry_order_id', 'mr_order_entry.order_id')
-                ->leftJoin('cm_file', 'co.file_no_id', 'cm_file.id')
-                ->whereIn('co.buyer_status', [1, 2])
-                ->orderBy('co.id', 'desc')
-                ->groupBy('co.id')
-                ->get();
-        }
+            $salesContractAmend = SalesContractAmend::get();
+            // $salesContractAmend = $amendInfo->where('lock_status',1);
+            $salesContractFile = DB::table('mr_file')->where('subject_type', 'sales_contract')->groupBy('subject_id')->get();
+    
+            $data = collect($data)->map(function ($q) use ($salesContractAmend, $salesContractFile) {
+                
+                $q->last_amend_id = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->id;
+                $q->last_amend_no = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->amend_no;
+                $q->last_amend_lock_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->lock_status;
+    
+                if($q->last_amend_no == 0 && $q->last_amend_lock_status == 2){
+    
+                    $q->contract_qty = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->contract_qty??0;
+                    $q->contract_value = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->contract_value??0;
+                    $q->amend_no = $q->last_amend_no;
+                    $q->elc_amend_date = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->elc_amend_date??null;
+                    $q->btb_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->btb_status??null;
+                    $q->lock_status = $q->last_amend_lock_status;
+                    $q->sent_by = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->sent_by??null;
+                    $q->created_by = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->created_by??null;
+                    $q->last_locked_amend_id = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->id??null;
+                }else{
+                    $q->contract_qty = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->contract_qty??0;
+                    $q->contract_value = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->contract_value??0;
+                    $q->amend_no = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->amend_no??null;
+                    $q->elc_amend_date = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->elc_amend_date??null;
+                    $q->btb_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->btb_status??null;
+                    $q->lock_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->lock_status??null;
+                    $q->sent_by = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->sent_by??null;
+                    $q->created_by = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->created_by??null;
+                    $q->last_locked_amend_id = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->id??null;
+                }
 
-        $salesContractAmend = SalesContractAmend::get();
-        $salesContractAmend = collect($salesContractAmend);
-        $salesContractFile = DB::table('mr_file')->where('subject_type', 'sales_contract')->groupBy('subject_id')->get();
-
-        $data = collect($data)->map(function ($q) use ($salesContractAmend, $salesContractFile) {
-            // $q->contract_qty = $salesContractAmend->where('cm_sales_contract_id', $q->id)->pluck('contract_qty')->sum();
-           
-            $q->march_sales_contract_pdf = '/merch/sales_contract/report_pdf_download/'.$q->id;
-
-            $last_amend_no =  collect($salesContractAmend)->count() > 0 ? collect($salesContractAmend)->last()->amend_no: "";
-
-            if($q->mr_buyer_b_id==47 && $last_amend_no != 0)
-            {
-                $q->march_amendment_pdf = '/merch/sales_contract/report_amend_pdf_download/'.$q->id;
-            }
-            else
-            {
-                $q->march_amendment_pdf = '';
-            }
-            if($q->mr_buyer_b_id==44)
-            {
-                $q->comm_sales_contract_pdf = '/merch/sales_contract/report_pdf_download/'.$q->id.'?type=comm_sales_contract';
-            }
-            else
-            {
-                $q->comm_sales_contract_pdf = '';
-            }
-           
-            $q->contract_qty = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->contract_qty??null;
-            $q->elc_date = $salesContractAmend->where('cm_sales_contract_id', $q->id)->pluck('elc_amend_date')->max();
-
-            $q->file_exists = false;
-            if ($salesContractFile->where('subject_id', $q->id)->first()) {
-                $q->file_exists = true;
-            }
-            return $q;
-        });
-        
-        return view('commercial/export/salescontract/salescontract_list', compact('data'));
+                $q->march_sales_contract_pdf = '/merch/sales_contract/report_pdf_download/'.$q->id;
+                if($q->mr_buyer_b_id==47 && $q->last_amend_no != 0)
+                {
+                    $q->march_amendment_pdf = '/merch/sales_contract/report_amend_pdf_download/'.$q->id;
+                }
+                else
+                {
+                    $q->march_amendment_pdf = '';
+                }
+                if($q->mr_buyer_b_id==44)
+                {
+                    $q->comm_sales_contract_pdf = '/merch/sales_contract/report_pdf_download/'.$q->id.'?type=comm_sales_contract';
+                }
+                else
+                {
+                    $q->comm_sales_contract_pdf = '';
+                }
+                
+                
+    
+                if( $q->last_amend_id == $q->last_locked_amend_id && $q->btb_status==0 && $q->lock_status == 1){
+                    $q->last_amend_status = 0; // last amendment and btb not done and not returned
+                    $q->status_color = 'bg-danger'; 
+                }else if($q->last_amend_id== $q->last_locked_amend_id && $q->btb_status==0 && $q->lock_status == 2){
+                    $q->last_amend_status = 2; // last amendment and btb not done and already returned
+                    $q->status_color = 'bg-warning'; 
+                }else if ($q->last_amend_id== $q->last_locked_amend_id && $q->btb_status==1 && $q->lock_status == 1){
+                    $q->last_amend_status = 1; // last amendment and btb done and not returned
+                    $q->status_color = 'bg-success'; 
+                }else if ($q->last_amend_id!= $q->last_locked_amend_id && $q->btb_status==0 && $q->lock_status == 1){
+                    $q->last_amend_status = 3; // not last amendment and btb done and not returned
+                    $q->status_color = 'bg-warning'; 
+                }
+    
+    
+                $q->file_exists = false;
+                if ($salesContractFile->where('subject_id', $q->id)->first()) {
+                    $q->file_exists = true;
+                }
+                return $q;
+            });
+            // dd($data);
+        return view('commercial.export.salescontract.salescontract_list', compact('data'));
     }
 
     # Contract Sales Data
@@ -1056,50 +1111,101 @@ class SalesContractController extends Controller
         toastr()->error('File not Found');
         return back();
     }
-    public function returnToMerch(Request $request)
+    // public function returnToMerch(Request $request)
+    // {
+    //     DB::beginTransaction();
+    //     try {
+    //         $user = Auth::user();
+    //         DB::table('mbmcomm.return_history')->insert([
+    //             'master_id' => $request->selected_sales_contact_id,
+    //             'type' => 'sales_contract',
+    //             'comment' => $request->comment,
+    //             'returned_by' => $user->id,
+    //         ]);
+    //         DB::table('cm_sales_contract')->where('id', $request->selected_sales_contact_id)->update(['buyer_status' => 2]);
+
+    //         $userName = $user->name;
+    //         // Notification
+    //         $mr_buyer_b_id = DB::table('cm_sales_contract')->where('id', $request->selected_sales_contact_id)->first()->mr_buyer_b_id ?? null;
+
+    //         if ($mr_buyer_b_id) {
+    //             $users = User::permission('Receiver for Return Salse Contact')->get();
+    //             $users = collect($users)->map(function ($q) use ($mr_buyer_b_id) {
+    //                 $buyerData = explode(',', $q->buyer_permissions);
+    //                 if (in_array($mr_buyer_b_id, $buyerData)) {
+    //                     return $q;
+    //                 }
+    //                 return null;
+    //             })->filter();
+
+    //             if (count($users) != 0) {
+    //                 foreach ($users as $user) {
+    //                     $notification_data = [];
+    //                     $notification_data['url'] = url('/merch/sales_contract/sales_contract_report/' . $request->selected_sales_contact_id);
+    //                     $notification_data['title'] = 'Sales Contact return from Commercial ' . $userName . ' for this reason- ' . $request->comment;
+
+    //                     $user->notify((new SalesContactReturn($notification_data))->delay(now()->addSeconds(2)));
+    //                 }
+    //             }
+    //         }
+
+    //         DB::commit();
+    //         $data['type'] = 'success';
+    //         $data['message'] = 'Successfully Return to Merchandiser';
+
+    //         return response($data);
+    //     } catch (\Exception $e) {
+    //         DB::rollback();
+    //         $data['message'] = $e->getMessage();
+    //         return response($data);
+    //     }
+
+    // }
+    public function returnAmendToMerch(Request $request)
     {
+
         DB::beginTransaction();
         try {
-            $user = Auth::user();
+
+            if(!empty($request["contractInfo"]["sent_by"])){
+                $user = User::where('id',$request["contractInfo"]["sent_by"])->first();
+            }else{
+                $user = User::where('id',$request["contractInfo"]["created_by"])->first();
+            }
+            
+
+            $sales_contract_id = $request["contractInfo"]["id"];
             DB::table('mbmcomm.return_history')->insert([
-                'master_id' => $request->selected_sales_contact_id,
-                'type' => 'sales_contract',
-                'comment' => $request->comment,
-                'returned_by' => $user->id,
+                'master_id' => $sales_contract_id,
+                'type' => 'sales_contract_amendment',
+                'comment' => $request->commentAmendment,
+                'returned_by' => $user["id"],
             ]);
-            DB::table('cm_sales_contract')->where('id', $request->selected_sales_contact_id)->update(['buyer_status' => 2]);
+            if($request["contractInfo"]["last_amend_no"] ==0){
+                DB::table('cm_sales_contract')->where('id', $sales_contract_id)->update(['buyer_status' => 2]);
+                DB::table('cm_sales_contract_amend')->where('id', $request["contractInfo"]["last_amend_id"])->update(['lock_status' => 2]);
+            }else{
+                DB::table('cm_sales_contract_amend')->where('id', $request["contractInfo"]["last_amend_id"])->update(['lock_status' => 2]);
+            }
+            
 
-            $userName = $user->name;
-            // Notification
-            $mr_buyer_b_id = DB::table('cm_sales_contract')->where('id', $request->selected_sales_contact_id)->first()->mr_buyer_b_id ?? null;
+            $userName = $user["name"];
 
-            if ($mr_buyer_b_id) {
-                $users = User::permission('Receiver for Return Salse Contact')->get();
-                $users = collect($users)->map(function ($q) use ($mr_buyer_b_id) {
-                    $buyerData = explode(',', $q->buyer_permissions);
-                    if (in_array($mr_buyer_b_id, $buyerData)) {
-                        return $q;
-                    }
-                    return null;
-                })->filter();
+            if (!empty($user)) {
+                $notification_data = [];
+                    $notification_data['url'] = url('/merch/sales_contract/sales_contract_report/' . $sales_contract_id);
+                    $notification_data['title'] = 'Sales Contact return from Commercial ' . $userName . ' for this reason- ' . $request->commentAmendment;
 
-                if (count($users) != 0) {
-                    foreach ($users as $user) {
-                        $notification_data = [];
-                        $notification_data['url'] = url('/merch/sales_contract/sales_contract_report/' . $request->selected_sales_contact_id);
-                        $notification_data['title'] = 'Sales Contact return from Commercial ' . $userName . ' for this reason- ' . $request->comment;
-
-                        $user->notify((new SalesContactReturn($notification_data))->delay(now()->addSeconds(2)));
-                    }
-                }
+                    $user->notify((new SalesContactReturn($notification_data))->delay(now()->addSeconds(2)));
             }
 
             DB::commit();
+            $data['amend_no'] = $request["contractInfo"]["amend_no"];
             $data['type'] = 'success';
             $data['message'] = 'Successfully Return to Merchandiser';
 
             return response($data);
-        } catch (\Exception $e) {
+        } catch (\Exception $e) {          
             DB::rollback();
             $data['message'] = $e->getMessage();
             return response($data);

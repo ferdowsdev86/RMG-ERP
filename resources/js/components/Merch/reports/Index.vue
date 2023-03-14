@@ -54,6 +54,8 @@
                                                         fields.report_type ==
                                                             'order_details' ||
                                                         fields.report_type ==
+                                                            'pcd_incorrect' ||
+                                                        fields.report_type ==
                                                             'order_po_details' ||
                                                         fields.report_type ==
                                                             'shipment_schedule'
@@ -491,6 +493,8 @@
                                             fields.report_type !=
                                                 'order_details' &&
                                             fields.report_type !=
+                                                'pcd_incorrect' &&
+                                            fields.report_type !=
                                                 'shipment_schedule' &&
                                             fields.report_type !=
                                                 'order_po_details'
@@ -866,6 +870,7 @@ export default {
                 { key: "Order Details", value: "order_details" },
                 { key: "Order PO Details", value: "order_po_details" },
                 { key: "Shipment Schedule", value: "shipment_schedule" },
+                { key: "PCD Incorrect", value: "pcd_incorrect" },
                 { key: "Production Status", value: "production_status" },
                 { key: "PO Cutting Sheet", value: "po_cutting_sheet" },
                 // { key: "Load Vs Capacity", value: "load_vs_capacity" },
@@ -1205,7 +1210,7 @@ export default {
                     { sl: 17, name: "total_ship" },
                 ];
                 this.getDependentData("buyer");
-            } else if (this.fields.report_type === "order_details") {
+            } else if (this.fields.report_type === "order_details" || this.fields.report_type === "pcd_incorrect") {
                 this.brandSection = true;
                 this.styleSection = true;
                 this.orderSection = true;

@@ -96,6 +96,12 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/export/sales_contract/sales_contract_list') }}"><i class="las la-folder-plus"></i>Sales Contract List</a>
                 </li>
                 @endif
+                @if (auth()->user()->canany(['Commercial Contract PI']))
+                <li class="@if ($segment2 == 'export' && $segment3 == 'contract-pi') active @endif">
+                    <a href="{{ url('commercial/export/contract-pi') }}"><i class="las la-folder-plus"></i>Contract PI List</a>
+                </li>
+                @endif
+
 				@if (auth()->user()->canany(['Shipment Schedule List']))
                 <li class="@if ($segment2 == 'export' && $segment3 == 'shipment_schedule') active @endif">
                     <a href="{{ url('commercial/export/shipment_schedule') }}"><i class="las la-folder-plus"></i>Shipment Schedule List</a>

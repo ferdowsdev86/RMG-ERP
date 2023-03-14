@@ -170,6 +170,7 @@ class BankDocSubmissionController extends Controller
         ->leftJoin('cm_file as f', 'b.file_no_id', '=', 'f.id')
         ->leftJoin('mr_country as des', 'a.country_id', '=', 'des.cnt_id')
         ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
+        ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
         ->select(
             'a.id',
             'a.staffing_date',
@@ -182,7 +183,7 @@ class BankDocSubmissionController extends Controller
             'b.mr_buyer_b_id',
             'b.lc_open_bank_id',
             'lean_bnk.bank_name',
-            'np.name as np_name', 'des.cnt_name as destination','f.file_no'
+            'np.name as np_name', 'des.cnt_name as destination','f.file_no','ssm.shipping_mode_name','a.ship_mode_id'
         )
         ->where('a.bank_doc_sub_id', $id)
         ->orderBy('a.invoice_no', 'asc')
@@ -204,10 +205,11 @@ class BankDocSubmissionController extends Controller
             ->where('a.id', $id)
             ->first();
         $data->date = strtoupper($data->date);
-        $exports = DB::table('mbmcomm.export_master')
-        ->select('invoice_no',DB::raw('DATE_FORMAT(invoice_date,"%d-%b-%y") as invoice_date'),
-        'exp_no', DB::raw('DATE_FORMAT(exp_date,"%d-%b-%y") as exp_date'),'total_invoice_value')
-        ->where('bank_doc_sub_id',$id)
+        $exports = DB::table('mbmcomm.export_master as a')
+        ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
+        ->select('a.invoice_no',DB::raw('DATE_FORMAT(a.invoice_date,"%d-%b-%y") as invoice_date'),
+        'a.exp_no', DB::raw('DATE_FORMAT(a.exp_date,"%d-%b-%y") as exp_date'),'a.total_invoice_value','ssm.shipping_mode_name','a.ship_mode_id')
+        ->where('a.bank_doc_sub_id',$id)
         ->get();
         $invoices = $exp_no = "";
         $total_value = 0;
@@ -219,7 +221,7 @@ class BankDocSubmissionController extends Controller
         $data->invoice = rtrim($invoices,', ');
         $data->exp_no = rtrim($exp_no,', ');
         $data->total_value = number_format($total_value,2,'.',',');
-
+        $data->ship_mode = collect($exports)->first()->ship_mode_id;
         return response()->json($data);
     }
 
@@ -231,6 +233,7 @@ class BankDocSubmissionController extends Controller
         ->leftJoin('cm_file as f', 'b.file_no_id', '=', 'f.id')
         ->leftJoin('mr_country as des', 'a.country_id', '=', 'des.cnt_id')
         ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
+        ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
         ->select(
             'a.id',
             'a.staffing_date',
@@ -243,7 +246,7 @@ class BankDocSubmissionController extends Controller
             'b.mr_buyer_b_id',
             'b.lc_open_bank_id',
             'lean_bnk.bank_name',
-            'np.name as np_name', 'des.cnt_name as destination','f.file_no'
+            'np.name as np_name', 'des.cnt_name as destination','f.file_no','ssm.shipping_mode_name','a.ship_mode_id'
         )
         ->where('a.invoice_no', "LIKE", "%{$search_text}%")
         ->whereNull('bank_doc_sub_id')

@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers\Hr\Adminstrator;
 
+use App\Models\Hr\Department;
+use App\Models\Hr\Section;
+use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\PmsModels\Warehouses;
 use App\User;
 use App\Models\Hr\Unit;
 use App\Models\Employee;
 use App\Models\Hr\Location;
 use App\Models\Merch\Buyer;
+use App\UserPriority;
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\Controller;
@@ -45,7 +50,18 @@ class UserController extends Controller
         $units = Unit::get();
         $locations = Location::where('hr_location_status', 1)->get();
         $buyers = DB::table('mr_buyer')->get();
-        return view('hr.adminstrator.add-user', compact('roles', 'units', 'locations','buyers'));
+        $departments = Department::query()->pluck('hr_department_name', 'hr_department_id');
+        $warehouses = Warehouses::query()->pluck('name', 'id');
+        $cost_center = CostCentre::query()->pluck('name', 'id');
+        return view('hr.adminstrator.add-user', compact('roles', 'units', 'locations','buyers', 'departments', 'warehouses', 'cost_center'));
+    }
+
+    public function departmentSections()
+    {
+        return Section::query()
+            ->with('department')
+            ->whereIn('hr_section_department_id', \request()->get('departments'))
+            ->get(['hr_section_name', 'hr_section_department_id', 'hr_section_id']);
     }
 
     /**
@@ -66,17 +82,18 @@ class UserController extends Controller
         ]);
 
         $input = $request->all();
-        // dd($request->all());
+//         dd($request->all());
         DB::beginTransaction();
         try {
-            $input['unit_permissions'] = implode(",", $request->input("unit_permissions"));
-            $input['location_permission'] = implode(",", $request->input("location_permission"));
+            $input['unit_permissions'] = $request->input("unit_permissions") ? implode(",", $request->input("unit_permissions")) : '';
+            $input['location_permission'] = $request->input("location_permission") ? implode(",", $request->input("location_permission")) : '';
             $input['buyer_permissions'] = null;
             if($request->input("buyer_permissions")){
                 $input['buyer_permissions'] = implode(",", $request->input("buyer_permissions"));
 
             }
             $input['created_by'] = auth()->user()->id;
+            $input['cost_centre_id'] = $request->cost_center;
 
             $user = User::create($input);
             if($request->has('team_data') && count($request->team_data) > 0)
@@ -87,13 +104,33 @@ class UserController extends Controller
                     {
                         $teams[$value['team_id']] = ['team_lead' => $value['team_lead']];
                     }
-                    
+
                 }
                 $user->user_team()->sync($teams);
             }
             // roles assign
-            $roles = $request->input('role') ? [$request->input('role')] : [];
+            /*$roles = $request->input('role') ? [$request->input('role')] : [];*/
+            $roles = $request->has('role') ? $request->input('role') : [];
             $user->assignRole($roles);
+            if(!empty($request->warehouses)){
+                $user->relUsersWarehouse()->sync($request->warehouses);
+            }
+
+            if(isset($request->unit_permissions[0])){
+                foreach($request->unit_permissions as $key => $hr_unit_id){
+                    if(isset($request->sections[0])){
+                        foreach($request->sections as $key => $hr_section_id){
+                            UserPriority::create([
+                                'user_id' => $user->id,
+                                'hr_unit_id' => $hr_unit_id,
+                                'hr_department_id' => Section::find($hr_section_id)->hr_section_department_id,
+                                'hr_section_id' => $hr_section_id,
+                            ]);
+                        }
+                    }
+                }
+            }
+
             Cache::forget('team_permission');
             DB::commit();
             toastr()->success('User created successfully');
@@ -362,7 +399,7 @@ class UserController extends Controller
      */
     public function edit($id)
     {
-        $user = User::with('employee','user_team')->findOrFail($id);
+        $user = User::with('employee','user_team', 'priorities')->findOrFail($id);
         $roles = Role::get()->pluck('name', 'name');
         $units = Unit::get();
         $buyers = DB::table('mr_buyer')->get();
@@ -373,8 +410,21 @@ class UserController extends Controller
             $teams = DB::table('mr_teams')->whereIn('id',explode(',',$user->buyer_permissions))->pluck('team_name','id');
         }
         $locations = Location::where('hr_location_status', 1)->get();
-        $role = $user->roles()->first()->name??'';
-        return view('hr.adminstrator.edit-user', compact('user','roles', 'units','role','locations','buyers','teams'));
+        /*$role = $user->roles()->first()->name??'';*/
+        $role = $user->roles()->pluck('name')??'';
+        $departments = Department::query()->pluck('hr_department_name', 'hr_department_id');
+        $warehouses = Warehouses::query()->pluck('name', 'id');
+        $cost_center = CostCentre::query()->pluck('name', 'id');
+
+        $user_assign_departments = $user->priorities->pluck('hr_department_id') ?? [];
+
+        $user_sections = Section::query()->whereIn('hr_section_department_id', $user->priorities->pluck('hr_department_id'))->pluck('hr_section_name', 'hr_section_id') ?? [];
+        $user_assign_sections = $user->priorities->pluck('hr_section_id') ?? [];
+
+        $user_assign_warehouse = $user->relUsersWarehouse->pluck('id');
+
+        return view('hr.adminstrator.edit-user', compact('user','roles', 'units','role','locations','buyers','teams',
+            'departments', 'warehouses', 'cost_center', 'user_assign_departments', 'user_sections', 'user_assign_sections', 'user_assign_warehouse'));
     }
 
     /**
@@ -388,7 +438,7 @@ class UserController extends Controller
     {
         try{
             // dd($request->all());
-            
+
             $input = $request->all();
             $user = User::with('user_team')->findOrFail($id);
             if(isset($request->name)){
@@ -408,11 +458,15 @@ class UserController extends Controller
             if(isset($request->password)){
                 $input['password'] = Hash::make($request->password);
             }
+            if (isset($request->cost_center)){
+                $input['cost_centre_id'] = $request->cost_center;
+            }
 
             $user->update($input);
 
             if(isset($request->role)){
-                $roles = $request->input('role') ? [$request->input('role')] : [];
+                /*$roles = $request->input('role') ? [$request->input('role')] : [];*/
+                $roles = $request->has('role') ? $request->input('role') : [];
                 $user->syncRoles($roles);
             }
 
@@ -424,7 +478,7 @@ class UserController extends Controller
                     {
                         $teams[$value['team_id']] = ['team_lead' => $value['team_lead']];
                     }
-                    
+
                 }
                 $user->user_team()->sync($teams);
             }
@@ -432,11 +486,38 @@ class UserController extends Controller
                 Employee::where('associate_id', $request->associate_id)->update(['reporting_to' => $request->reporting_to]);
             }
 
+            if(!empty($request->warehouses)){
+                $user->relUsersWarehouse()->sync($request->warehouses);
+            }
+
+            if (!isset($request->password)){
+                $this->updateUserPriority($user, $request);
+            }
+
             toastr()->success('User information updated successfully.');
             return redirect()->back();
         }catch( \Exception $e){
             toastr()->error($e->getMessage());
             return redirect()->back();
+        }
+    }
+
+    public function updateUserPriority($user, $request)
+    {
+        UserPriority::where('user_id', $user->id)->delete();
+        if(isset($request->unit_permissions[0])){
+            foreach($request->unit_permissions as $key => $hr_unit_id){
+                if(isset($request->sections[0])){
+                    foreach($request->sections as $key => $hr_section_id){
+                        UserPriority::create([
+                            'user_id' => $user->id,
+                            'hr_unit_id' => $hr_unit_id,
+                            'hr_department_id' => Section::find($hr_section_id)->hr_section_department_id,
+                            'hr_section_id' => $hr_section_id,
+                        ]);
+                    }
+                }
+            }
         }
     }
 
@@ -576,10 +657,10 @@ class UserController extends Controller
             return '"'.$request->permission.'" revoked from';
 
         }else if($request->type == 'assign'){
-            $user->givePermissionTo($request->permission); 
+            $user->givePermissionTo($request->permission);
             log_file_write("Permission ".$request->permission." assigned to ".$request->id, '');
 
-            return '"'.$request->permission.'" assigned to';            
+            return '"'.$request->permission.'" assigned to';
         }
 
     }
@@ -587,7 +668,7 @@ class UserController extends Controller
 
     public function employeeSearch(Request $request)
     {
-        $data = []; 
+        $data = [];
         if($request->has('keyword')){
             $search = $request->keyword;
             $data = Employee::select("associate_id", DB::raw('CONCAT_WS(" - ", associate_id, as_name) AS user_name'), 'as_designation_id')
@@ -611,7 +692,7 @@ class UserController extends Controller
 
     public function allEmployeeSearch(Request $request)
     {
-        $data = []; 
+        $data = [];
         if($request->has('keyword')){
             $search = $request->keyword;
             $data = Employee::select("associate_id", DB::raw('CONCAT_WS(" - ", associate_id, as_name) AS user_name'))
@@ -632,7 +713,7 @@ class UserController extends Controller
 
     public function femaleSearch(Request $request)
     {
-        $data = []; 
+        $data = [];
         if($request->has('keyword')){
             $search = $request->keyword;
             $data = Employee::select("associate_id", DB::raw('CONCAT_WS(" - ", associate_id, as_name) AS user_name'))
@@ -655,7 +736,7 @@ class UserController extends Controller
 
     public function userSearch(Request $request)
     {
-        $data = []; 
+        $data = [];
         if($request->has('keyword')){
             $search = $request->keyword;
             $data = User::select("associate_id", DB::raw('CONCAT_WS(" - ", associate_id, name) AS user_name'))
@@ -684,7 +765,7 @@ class UserController extends Controller
                 $gradeSequence = $getGrade[$designationGrade]->grade_sequence??0;
                 $gradeName = $getGrade[$designationGrade]->grade_name??'';
             }
-            
+
             $q->grade_sequence = $gradeSequence;
             $q->grade_name = $gradeName;
             return $q;
@@ -700,12 +781,12 @@ class UserController extends Controller
       // $data['permissions'] = Permission::orderBy('module','asc')->get();
        $data['permissions'] = [];
        $data['module'] = Permission::groupBy('module')->get();
-       
+
        return view('hr.adminstrator.add-permission', compact('data'));
     }
     public function excelDataUpload(Request $request)
     {
-        
+
         $data['status'] = false;
         DB::beginTransaction();
         try {
@@ -717,12 +798,12 @@ class UserController extends Controller
                     $data["message"] = "Only .xls or .xlsx file supported!";
                     return $data;
                 }
-              
+
                }
-             
+
 
                if ($extension=='xlsx' || $extension=='xls')
-               { 
+               {
 
                 $TC = Excel::toArray(new addPermissionImport, request()->file('excelDataFile'));
 
@@ -746,7 +827,7 @@ class UserController extends Controller
                             $getId[] = $permission->id;
 
                         }
-                        } 
+                        }
 			            }
                 else
                 {
@@ -771,27 +852,27 @@ class UserController extends Controller
         public function addPermission(Request $request)
         {
             //
-           
+
                 $data['status'] = false;
-        
+
                 $validator = Validator::make($request->all(), [
                     "name" => "required",
                     "module" => "required",
                 ]);
-        
+
                 if ($validator->fails()) {
                     foreach ($validator->errors()->all() as $message) {
                         $data["message"][] = $message;
                     }
                     return $data;
                 }
-    
-              
-        
+
+
+
                 DB::beginTransaction();
                 try {
 
-                    foreach($request->groupList as $x => $val) 
+                    foreach($request->groupList as $x => $val)
                     {
                         if(DB::table('permissions')->where([['name',$request->name],['module',$request->module],['groups',$val['groups']]])->exists())
                         {
@@ -802,7 +883,7 @@ class UserController extends Controller
                             $validator = Validator::make($val,[
                                 "groups" => 'required'
                             ]);
-                    
+
                             if ($validator->fails()) {
                                 foreach ($validator->errors()->all() as $message) {
                                     $data["message"][] = $message;
@@ -816,13 +897,13 @@ class UserController extends Controller
                         $permission->groups = $val['groups'];
                         $permission->created_at = date('Y-m-d H:i:s');
                         $permission->save();
-                       
+
                       }
-                      
-        
+
+
                     $data['status'] = true;
                     $data['message'] = 'Data Saved Successfully';
-                    
+
                     DB::commit();
                 } catch (\Throwable $th) {
                     DB::rollback();
@@ -836,14 +917,14 @@ class UserController extends Controller
               //
               $input = $request->all();
               $data['status'] = false;
-      
+
               $validator = Validator::make($request->all(), [
                 "name" => "required",
                 "module" => "required",
                 "groups" => "required"
-               
+
               ]);
-      
+
               if ($validator->fails()) {
                   foreach ($validator->errors()->all() as $message) {
                       $data["message"][] = $message;
@@ -857,19 +938,19 @@ class UserController extends Controller
                       return $data;
                   }
               }
-      
-            
+
+
               DB::beginTransaction();
               try {
-      
+
                   $permission = Permission::find($id);
                   $permission->update(collect($request->all())->except(['id','index'])->merge([
                       'updated_by'=>auth()->user()->id
                   ])->all());
-      
+
                   $data['status'] = true;
                   $data['message'] = 'Data Update Successfully';
-                  
+
                   $data["value"] = Permission::findOrFail($id);
                   DB::commit();
               } catch (\Throwable $th) {
@@ -881,9 +962,9 @@ class UserController extends Controller
 
         public function list(Request $request)
         {
-            
+
             $query = Permission::select('id','name','guard_name','module','groups','created_at','updated_at');
-            
+
             return $this->commService->sortPaginate($query, $request);
         }
 }

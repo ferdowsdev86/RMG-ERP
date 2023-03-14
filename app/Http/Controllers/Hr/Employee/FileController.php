@@ -56,7 +56,6 @@ class FileController extends Controller
         $input['as_id']  = isset($request['as_id'])?$request['as_id']:'';
         $input['doj_from']  = isset($request['doj_from'])?$request['doj_from']:'';
         $input['doj_to']  = isset($request['doj_to'])?$request['doj_to']:'';
-
         try{
         	ini_set('zlib.output_compression', 1);
         	// employee basic sql binding
@@ -198,7 +197,9 @@ class FileController extends Controller
 		        $view = view('hr.employee.files.rocket_requisition', $data)->render();
 		    }else if($input['files'] == 'performance_appraisal_form'){
 		    	$increment_details = DB::table('hr_increment')
-					->whereIn('associate_id',$input['as_id'])
+					->when($input['as_id'] != null, function ($q) use($input){
+		               return $q->whereIn('associate_id',$input['as_id']);
+		            })
 					->orderBy('effective_date','desc')
 					->get()
 					->groupBy('associate_id', true);

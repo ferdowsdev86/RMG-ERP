@@ -20,10 +20,17 @@
                             </div>
 
                             <div class="panel-body">
-                                <v-data-table :headers="headers" :items="filteredData" :items-per-page="5" :search="search"
+                                <v-data-table :headers="headers" :items="filteredData" :items-per-page="10" :search="search"
                                     class="elevation-2">
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) + 1 }}
+                                    </template>
+                                    <template #item.paths="{ item }">
+                                        <button type="button" class="btn btn-sm "
+                                            :class="item.paths ? 'btn-success' : 'btn-danger'">{{ item.paths ? 'Exist' :
+                                                'Not Exist'
+                                            }}</button>
+
                                     </template>
                                     <template v-slot:header.po_no="{ header }">
                                         {{ header.text }}
@@ -40,9 +47,9 @@
                                                 </v-btn>
                                             </template>
                                             <div style="
-                                                                                        background-color: white;
-                                                                                        width: 280px;
-                                                                                    ">
+                                                                                                            background-color: white;
+                                                                                                            width: 280px;
+                                                                                                        ">
                                                 <v-text-field v-model="filterPoNOInput" autofocus class="pa-4" type="text"
                                                     label="Enter the search term"></v-text-field>
                                                 <v-btn @click="
@@ -95,10 +102,14 @@
                                                             item.packing_no,
                                                             tableData.indexOf(
                                                                 item
-                                                            )
+                                                            ), item.lock_status
                                                         )
-                                                    "><i class="fa fa-trash text-danger"></i>
+                                                    ">
+                                                    <i class="fa fa-lock text-danger" aria-hidden="true"
+                                                        v-if="item.lock_status"></i>
+                                                    <i class="fa fa-trash text-danger" v-else></i>
                                                     <span class="text-black">Delete</span>
+
                                                 </a>
                                             </div>
                                         </div>
@@ -120,7 +131,7 @@
                                 @click="
                                     inputField.files = null;
                                 dialog = false;
-                                                                                                                                                                                                                                                                                                                                                        ">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ">
                                 <i class="fa fa-times"></i>
                             </button>
                         </v-card-title>
@@ -283,6 +294,14 @@ export default {
                     filterable: true,
                     divider: true,
                 },
+                {
+                    text: "File",
+                    value: "paths",
+                    align: "center",
+                    width: "105px",
+                    filterable: true,
+                    divider: true,
+                },
 
                 {
                     text: "Actions",
@@ -330,17 +349,22 @@ export default {
                 ?.toLowerCase()
                 .includes(this.filterPoNOInput.toLowerCase());
         },
-        deletePackingInfo(packing_no, index) {
-            if (confirm("are you sure?"))
-                axios
-                    .delete("/production/packing/entry/" + packing_no)
-                    .then((resp) => {
-                        $.notify("SuccessFully Packing Info delete", "success");
-                        this.tableData.splice(index, 1);
-                    })
-                    .catch((error) => {
-                        console.log(error);
-                    });
+        deletePackingInfo(packing_no, index, lock_status) {
+            if (lock_status) {
+                $.notify("Export Department Lock this packing data", "error");
+            } else {
+                if (confirm("are you sure?")) {
+                    axios
+                        .delete("/production/packing/entry/" + packing_no)
+                        .then((resp) => {
+                            $.notify("SuccessFully Packing Info delete", "success");
+                            this.tableData.splice(index, 1);
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                        });
+                }
+            }
         },
         uploadPackingFile(packing_no) {
             axios

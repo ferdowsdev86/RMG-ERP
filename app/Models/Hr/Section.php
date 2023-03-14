@@ -59,6 +59,12 @@ class Section extends Model
 
     public static function getSelectedSectionIdName($dep_id){
         return Section::select(['hr_section_id','hr_section_name'])->where('hr_section_department_id',$dep_id)->get();
-    } 
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class, 'hr_section_department_id', 'hr_department_id')
+            ->select('hr_department_id', 'hr_department_name');
+    }
 
 }

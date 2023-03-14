@@ -26,50 +26,50 @@
                                                 <h5 class="text-center" style="font-weight: bold !important;">{{item[0]?item[0].b_shortname:''}} Freight Breakdown</h5>
                                                 <b style="font-size: 8pt !important;">Report Print Date & Time : {{ currentDate() }}</b>
                                                 <hr id="linecolor" style="border: 1px solid black !important;" />
-                                                <table class="table table-bordered subject text-center" style="padding: -0.25rem !important; font-size: 9pt !important;">
+                                                <table class="table table-bordered subject text-center" style="padding: 0.25rem !important; font-size: 8pt !important;">
                                                     <tbody>
                                                         <tr>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important; font-weight: bold !important;">SL</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important; font-weight: bold !important;">FNO</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important; font-weight: bold !important;">Invoice No</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important; font-weight: bold !important;">Invoice Value</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important; font-weight: bold !important;">Item</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important; font-weight: bold !important;">Ship Date</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important; font-weight: bold !important;">Qty PCS</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important; font-weight: bold !important;">Freight Taka</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important; font-weight: bold !important;">Exchange Rate</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important; font-weight: bold !important;">Freight Usd</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important; font-weight: bold !important;">Freight Rcv Pcs</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important; font-weight: bold !important;">Freight Rcv Usd</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important; font-weight: bold !important;">Carrier</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important; font-weight: bold !important;">Country</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important; font-weight: bold !important;">SL</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important; font-weight: bold !important;">FNO</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important; font-weight: bold !important;">Invoice No</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important; font-weight: bold !important;">Invoice Value</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important; font-weight: bold !important;">Item</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important; font-weight: bold !important;">Ship Date</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important; font-weight: bold !important;">Qty PCS</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important; font-weight: bold !important;">Freight Taka</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important; font-weight: bold !important;">Exchange Rate</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important; font-weight: bold !important;">Freight Usd</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important; font-weight: bold !important;">Freight Rcv Pcs</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important; font-weight: bold !important;">Freight Rcv Usd</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important; font-weight: bold !important;">Carrier</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important; font-weight: bold !important;">Country</td>
                                                         </tr>
                                                         <tr v-for="(inv,i) in item" :key="i">
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">{{ i+1 }}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">{{inv.file_no}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">{{inv.invoice_no}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: right !important;">${{inv.total_invoice_value}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">{{inv.item}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">{{inv.vessel_sail}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: right !important;">{{inv.total_invoice_qty}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: right !important;">Tk&nbsp;{{inv.feeder_amount}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: right !important;">{{inv.feeder_exc_rate}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: right !important;">${{inv.feeder_dollar_amount}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: right !important;">${{inv.freight_rcv_usd}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: right !important;">${{inv.total_freight_rcv }}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">{{inv.shipping_company_name}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">{{inv.country_name}}</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important;">{{ i+1 }}</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important;">{{inv.file_no}}</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important;">{{inv.invoice_no}}</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: right !important;">${{parseFloat(inv.total_invoice_value).toFixed(2)}}</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important;">{{inv.item}}</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important;">{{inv.vessel_sail}}</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: right !important;">{{inv.total_invoice_qty}}</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: right !important;">Tk&nbsp;{{parseFloat(inv.feeder_amount).toFixed(2)}}</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: right !important;">{{parseFloat(inv.feeder_exc_rate).toFixed(2)}}</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: right !important;">${{parseFloat(inv.feeder_dollar_amount).toFixed(2)}}</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: right !important;">${{parseFloat(inv.freight_rcv_usd).toFixed(2)}}</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: right !important;">${{parseFloat(inv.total_freight_rcv).toFixed(2) }}</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important;">{{inv.shipping_company_name}}</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important;">{{inv.country_name}}</td>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="3" style="font-weight: bold !important; text-align: right !important;">Total :</td>
-                                                            <td style="font-weight: bold !important; text-align: right !important;">${{new Intl.NumberFormat('en-IN').format(total_invoice_value)}}</td>
-                                                            <td colspan="2" style="font-weight: bold !important; text-align: right !important;"></td>
-                                                            <td style="font-weight: bold !important; text-align: right !important;">{{total_qty_pcs }}</td>
-                                                            <td style="font-weight: bold !important; text-align: right !important;">Tk&nbsp;{{new Intl.NumberFormat('en-IN').format(total_freight_taka)}}</td>
-                                                            <td style="font-weight: bold !important; text-align: right !important;"></td>
-                                                            <td style="font-weight: bold !important; text-align: right !important;">${{new Intl.NumberFormat('en-IN').format(total_freight_usd)}}</td>
-                                                            <td style="font-weight: bold !important; text-align: right !important;"></td>
-                                                            <td style="font-weight: bold !important; text-align: right !important;">${{new Intl.NumberFormat('en-IN').format(total_freight_rcv_usd)}}</td>
+                                                            <td colspan="3" style="font-weight: bold !important; text-align: right !important;padding: 0.25rem !important;font-size: 8pt !important;">Total :</td>
+                                                            <td style="font-weight: bold !important; text-align: right !important;padding: 0.25rem !important;font-size: 8pt !important;">${{new Intl.NumberFormat('en-IN').format(total_invoice_value)}}</td>
+                                                            <td colspan="2" style="font-weight: bold !important; text-align: right !important;padding: 0.25rem !important;"></td>
+                                                            <td style="font-weight: bold !important; text-align: right !important;padding: 0.25rem !important;font-size: 8pt !important;">{{total_qty_pcs }}</td>
+                                                            <td style="font-weight: bold !important; text-align: right !important;padding: 0.25rem !important;font-size: 8pt !important;">Tk&nbsp;{{new Intl.NumberFormat('en-IN').format(total_freight_taka)}}</td>
+                                                            <td style="font-weight: bold !important; text-align: right !important;padding: 0.25rem !important;"></td>
+                                                            <td style="font-weight: bold !important; text-align: right !important;padding: 0.25rem !important;font-size: 8pt !important;">${{new Intl.NumberFormat('en-IN').format(total_freight_usd)}}</td>
+                                                            <td style="font-weight: bold !important; text-align: right !important;padding: 0.25rem !important;"></td>
+                                                            <td style="font-weight: bold !important; text-align: right !important;padding: 0.25rem !important;font-size: 8pt !important;">${{new Intl.NumberFormat('en-IN').format(total_freight_rcv_usd)}}</td>
                                                             <td colspan="3" style="font-weight: bold !important; text-align: right !important;"></td>
                                                         </tr>
                                                     </tbody>
@@ -78,28 +78,28 @@
                                                 <table class="table table-sm table-bordered table-hover text-center" style="width: 40% !important;">
                                                     <tbody>
                                                         <tr>
-                                                            <td colspan="2" scope="col" style="font-weight: bold !important; vertical-align: top !important; text-align: center !important;">Summary</td>
+                                                            <td colspan="2" scope="col" style="font-weight: bold !important; vertical-align: top !important; text-align: center !important;font-size: 8pt !important;">Summary</td>
                                                         </tr>
                                                         <tr>
-                                                            <td style="font-weight: bold !important; text-align: right !important;">Total Expenses :</td>
-                                                            <td style="font-weight: bold !important; text-align: right !important;">${{new Intl.NumberFormat('en-IN').format(Math.round(fields.total_expenses))}}</td>
+                                                            <td style="font-weight: bold !important; text-align: right !important;font-size: 8pt !important;">Total Expenses :</td>
+                                                            <td style="font-weight: bold !important; text-align: right !important;font-size: 8pt !important;">${{new Intl.NumberFormat('en-IN').format(Math.round(fields.total_expenses))}}</td>
                                                         </tr>
                                                         <tr>
-                                                            <td style="font-weight: bold !important; text-align: right !important;">Total Freight Receive :</td>
-                                                            <td style="font-weight: bold !important; text-align: right !important;">${{new Intl.NumberFormat('en-IN').format(fields.total_freight_receive)}}</td>
+                                                            <td style="font-weight: bold !important; text-align: right !important;font-size: 8pt !important;">Total Freight Receive :</td>
+                                                            <td style="font-weight: bold !important; text-align: right !important;font-size: 8pt !important;">${{new Intl.NumberFormat('en-IN').format(fields.total_freight_receive)}}</td>
                                                         </tr>
                                                         <tr>
-                                                            <td style="width: 70%; font-weight: bold !important; text-align: right !important; border: 1px solid white !important;">
+                                                            <td style="width: 70%; font-weight: bold !important; text-align: right !important; border: 1px solid white !important;font-size: 8pt !important;">
                                                                 Over Freight Receive From {{item[0]?item[0].b_shortname:''}}:
                                                             </td>
-                                                            <td style="width: 30%; font-weight: bold !important; text-align: right !important; border: 1px solid white !important;">
+                                                            <td style="width: 30%; font-weight: bold !important; text-align: right !important; border: 1px solid white !important;font-size: 8pt !important;">
                                                                 ${{new Intl.NumberFormat('en-IN').format(fields.over_freight_receive)}}
                                                             </td>
                                                         </tr>
 
                                                         <tr>
-                                                            <td style="font-weight: bold !important; text-align: right !important; border: 1px solid white !important;">Per Pcs Expenses (Freight) :</td>
-                                                            <td style="font-weight: bold !important; text-align: right !important; border: 1px solid white !important;">${{fields.per_pcs_expenses}}</td>
+                                                            <td style="font-weight: bold !important; text-align: right !important; border: 1px solid white !important;font-size: 8pt !important;">Per Pcs Expenses (Freight) :</td>
+                                                            <td style="font-weight: bold !important; text-align: right !important; border: 1px solid white !important;font-size: 8pt !important;">${{fields.per_pcs_expenses}}</td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
@@ -164,23 +164,25 @@
                 this.fields.per_pcs_expenses = 0;
 
                 this.item.filter((invoice) => {
-                    this.total_invoice_value = this.total_invoice_value + parseFloat(invoice.total_invoice_value);
-                    this.total_qty_pcs = this.total_qty_pcs + parseInt(invoice.total_invoice_qty);
-                    this.total_freight_taka = this.total_freight_taka + parseFloat(invoice.feeder_amount);
-                    this.total_freight_usd = this.total_freight_usd + parseFloat(invoice.feeder_dollar_amount);
-                    this.total_freight_rcv_usd = this.total_freight_rcv_usd + parseFloat(invoice.total_freight_rcv);
+                    this.total_invoice_value = !isNaN(invoice.total_invoice_value)&&(invoice.total_invoice_value!=null)?this.total_invoice_value + parseFloat(invoice.total_invoice_value):this.total_invoice_value;
+                    this.total_qty_pcs = !isNaN(invoice.total_invoice_qty)&&(invoice.total_invoice_qty!=null)?this.total_qty_pcs + parseInt(invoice.total_invoice_qty):this.total_qty_pcs;
+                    this.total_freight_taka = !isNaN(invoice.feeder_amount)&&(invoice.feeder_amount!=null)?this.total_freight_taka + parseFloat(invoice.feeder_amount):this.total_freight_taka;
+                    this.total_freight_usd = !isNaN(invoice.feeder_dollar_amount)&&(invoice.feeder_dollar_amount!=null)?this.total_freight_usd + parseFloat(invoice.feeder_dollar_amount):this.total_freight_usd;
+                    this.total_freight_rcv_usd = !isNaN(invoice.total_freight_rcv)&&(invoice.total_freight_rcv!=null)?this.total_freight_rcv_usd + parseFloat(invoice.total_freight_rcv):this.total_freight_rcv_usd;
                 });
 
                 this.total_invoice_value = Math.round(this.total_invoice_value);
-                this.total_qty_pcs = Math.round(this.total_qty_pcs);
-                this.total_freight_taka = Math.round(this.total_freight_taka);
-                this.total_freight_usd = Math.round(this.total_freight_usd);
-                this.total_freight_rcv_usd = Math.round(this.total_freight_rcv_usd);
+                // this.total_qty_pcs = Math.round(this.total_qty_pcs);
+                this.total_freight_taka = !isNaN(this.total_freight_taka) ? Math.round(this.total_freight_taka) : 0;
+                this.total_freight_usd = !isNaN(this.total_freight_usd) ? Math.round(this.total_freight_usd) : 0;
+                this.total_freight_rcv_usd = !isNaN(this.total_freight_rcv_usd) ? Math.round(this.total_freight_rcv_usd) : 0;
+                this.total_qty_pcs = !isNaN(this.total_qty_pcs) ? this.total_qty_pcs : 0;
 
-                this.fields.total_expenses = this.total_freight_usd;
-                this.fields.total_freight_receive = this.total_freight_rcv_usd;
+                this.fields.total_expenses = !isNaN(this.total_freight_usd) ? Math.round(this.total_freight_usd) : 0;
+                this.fields.total_freight_receive = !isNaN(this.total_freight_rcv_usd) ? Math.round(this.total_freight_rcv_usd) : 0;
                 this.fields.over_freight_receive = this.total_freight_rcv_usd - this.total_freight_usd;
-                this.fields.per_pcs_expenses = (this.total_freight_usd / this.total_qty_pcs).toFixed(2);
+                this.fields.per_pcs_expenses = !isNaN(this.total_freight_rcv_usd) && this.total_qty_pcs != 0 ? (this.total_freight_usd / this.total_qty_pcs).toFixed(2) : 0;
+                this.fields.per_pcs_expenses = !isNaN(this.fields.per_pcs_expenses) ? this.fields.per_pcs_expenses : 0;
             },
 
             currentDate() {
@@ -227,7 +229,7 @@
 
     .bb-1 {
         border-bottom: 1px solid #000;
-        font-size: 9pt !important;
+        font-size: 8pt !important;
     }
     .bb-2 p {
         margin-left: 10px !important;

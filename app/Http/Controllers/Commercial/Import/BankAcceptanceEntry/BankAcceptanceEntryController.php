@@ -195,8 +195,7 @@ class BankAcceptanceEntryController extends Controller
     {
         DB::beginTransaction();
         try{
-
-
+            // dd($request->all());
             $cm_bank_acpt = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
             ->select('acc.*','f.file_no','b.bank_name','btb.file_id','btb.bank_id',
             's.sup_name','btb.lc_number',DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
@@ -204,36 +203,43 @@ class BankAcceptanceEntryController extends Controller
             ->join('bank as b','btb.bank_id','=','b.id')
             ->join('cm_file as f','btb.file_id','=','f.id')
             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
-            ->where('acc.id', $request->selected_imp_bank_acpt_id)->first();
+            ->where('acc.id', $request->id)->first();
 
             DB::table('mbmcomm.cm_dad')
-            ->updateOrInsert( ['bank_acceptance_id' => $request->selected_imp_bank_acpt_id],
+            ->updateOrInsert( ['bank_acceptance_id' => $request->id],
             [
                 'transaction_date' => $request->date,
-                'days_of_int' => $request->int_days,
-                'amount' => $request->amount <= 0 ? $request->amount : -$request->amount ,
+                'days_of_int' => $request->days_of_int,
+                'amount' => -$request->dad_amount,
                 'currency_id' => $request->currency_id,
-                'int_rate' => $request->int_rate,
+                'int_rate' => $request->interest_rate,
                 'ex_rate' =>$request->ex_rate,
-                'particular' =>$cm_bank_acpt->file_no.' '.$cm_bank_acpt->lc_number.' [IBPV '.($request->amount - ($request->int_rate ?? 0)).'+ Int '.($request->int_rate ?? 0.00).' for days '.$request->int_days.' @ '.($request->ex_rate ?? 0).']',
+                'particular' =>$cm_bank_acpt->file_no.' '.$cm_bank_acpt->lc_number.' [IBPV '.$request->value.' + Int '.($request->interest_amount ?? 0.00).' for days '.$request->days_of_int.' @ '.($request->interest_rate ?? 0).']',
                 'file_id' => $cm_bank_acpt->file_id??null,
                 'bank_id' => $cm_bank_acpt->bank_id??null,
-                'invoice_id' => $request->selected_imp_bank_acpt_id,
+                'invoice_id' => $request->id,
                 'invoice_type'=>1,
             ]);
-            DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id', $request->selected_imp_bank_acpt_id)->update([
-                // 'dad_status'=>$request->dad
+            DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id', $request->id)->update([
+                'dad_date'=>$request->date,
+                'exchange_rate'=>$request->exchange_rate,
+                'days_of_int'=>$request->days_of_int,
+                'interest_rate'=>$request->interest_rate,
+                'interest_amount'=>$request->interest_amount,
+                'dad_amount'=>$request->dad_amount,
+                'currency_id' => $request->currency_id,
                 'dad_status'=>1
             ]);
-            DB::commit(); $data['type'] = 'success';
+
+            $data['type'] = 'success';
             $data['message'] = 'Sucessfully payment bill stored.';
-            return $data;
+            DB::commit();
         }catch(\Exception $e) {
             DB::rollback();
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
-            return$data;
         }
+        return$data;
     }
 
 }

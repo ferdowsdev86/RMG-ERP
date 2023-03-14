@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\StoreInventory\Reports;
 
+use App\User;
 use DB, Excel, PDF;
 use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
@@ -10,6 +11,7 @@ use App\Models\StoreInventory\GateIn;
 use App\Models\BillTracking\Setup\BillType;
 use App\Exports\BillReceive\ReportBuilderExport;
 use App\Models\Merch\OrderBomCostingBooking;
+use App\Notifications\Merch\NotifyWithEmail;
 
 class ReportBuilderController extends Controller
 {
@@ -61,6 +63,12 @@ class ReportBuilderController extends Controller
                 $result['input']    = $input;
                 return response()->json($result);
             }
+            elseif ($input['report_type'] == 'accessories_status') {
+                $data = $this->accessories_status_report($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
+            }
 
             $urldata = http_build_query($input) . "\n";
             $input['columns']  = collect($input['columns'])->sortBy('sl');
@@ -78,6 +86,98 @@ class ReportBuilderController extends Controller
             $result['message'] = $e->getMessage();
         }
         return response()->json($result);
+    }
+
+    public function accessories_status_report($input)
+    {
+        $inspection_master = DB::table('mbm_store_inventory.st_inspection_master as m')
+        ->leftJoin('mbm_store_inventory.gate_in AS g', 'm.gi_id', 'g.id')
+            ->leftJoin('mr_style AS s', 'g.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+            ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
+            ->leftJoin('uom AS um', 'm.uom', 'um.id')
+            ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
+            ->select(
+                'm.id',
+                'g.challan_no',
+                'g.stl_description',
+                'g.construction',
+                'g.direct_status',
+                'g.d_gate_in_master_id',
+                'm.width',
+                'm.weight',
+                'h.hr_unit_short_name',
+                'g.inv_no',
+                'g.gate_in_code',
+                'g.receive_date',
+                's.stl_no',
+                'b.b_shortname',
+                'sp.sup_name',
+                'm.act_qty as total_yds',
+                'um.measurement_short_name as uom',
+                'm.package_qty as total_rolls',
+                'm.comment',
+                'm.inspection_result'
+            )
+            ->where([['g.id', $input['challans']], ['m.type', 2]])
+            ->get();
+        $st_accessories_info = DB::table(
+            "mbm_store_inventory.st_accessories_inspection as a"
+        )
+            ->leftJoin(
+                "mbm_store_inventory.gate_in_details as gd",
+                "a.gi_child_id",
+                "gd.id"
+            )
+            ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "gd.gate_in_id")
+            ->leftJoin(
+                "mr_order_entry as ord",
+                "ord.order_id",
+                "gd.order_id"
+            )
+            ->leftJoin(
+                "mr_style as stl",
+                "stl.stl_id",
+                "ord.mr_style_stl_id"
+            )
+            ->whereIn('a.inspection_id', $inspection_master->pluck('id'))
+            ->select(
+                "a.id",
+                "a.inspection_id",
+                "a.nc_inspection_result as nc_inspection_result_status",
+                "a.inspection_result as inspection_result_status",
+                "a.acc_code",
+                "a.id as st_inspection_id",
+                "gd.clr_id",
+                "gd.id as gate_in_details_id",
+                "g.id as gate_in_id",
+                "a.acc_code",
+                "a.nc_status",
+                "a.inspection_result",
+                "a.nc_inspection_result",
+                "a.checked_qty",
+                "a.one_pt_five_status",
+                "gd.receive_qty",
+                "gd.order_id",
+                "gd.mr_cat_item_id",
+                "gd.import_child_pi_qty as pi_qty",
+                "g.mr_supplier_id",
+                "stl.stl_no",
+                "g.mr_buyer_b_id",
+                "g.challan_no",
+                "ord.mr_style_stl_id",
+            )
+            ->orderByDesc("st_inspection_id")
+            ->get();
+        foreach ($inspection_master as $ins_master) {
+            $st_acc_info = $st_accessories_info->where('inspection_id', $ins_master->id);
+            $ins_master->total_pi_qty = $st_acc_info->sum('pi_qty');
+            $ins_master->total_receive_qty = $st_acc_info->sum('receive_qty');
+            $ins_master->total_final_qty = $st_acc_info->where('inspection_result', 1)->where('nc_inspection_result', '!=', 1)->sum('receive_qty') +
+            $st_acc_info->where('nc_inspection_result', 1)->where('inspection_result', '!=', 1)->sum('receive_qty') +
+            $st_acc_info->where('nc_inspection_result', 1)->where('inspection_result', 1)->sum('receive_qty');
+        }
+        return $inspection_master;
     }
 
     public function four_point_inspection_report($input)
@@ -101,7 +201,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
         ->leftJoin('uom AS um', 'm.uom', 'um.id')
         ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
-        ->select('m.id','g.challan_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
+        ->select('m.id','g.challan_no','g.stl_description','g.construction', 'g.direct_status', 'g.d_gate_in_master_id','m.width','m.weight','h.hr_unit_name',
         'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',
         'm.act_qty as total_yds','um.measurement_short_name as uom','m.package_qty as total_rolls','m.comment','m.inspection_result')
         ->where([['g.id',$input['challans']],['m.type',1]])
@@ -369,6 +469,76 @@ class ReportBuilderController extends Controller
             $data['date'] = date('d-M-Y');
         }
         return true;
+    }
+
+    public function sentThisChallanToCommercial(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            $input = $request->all();
+            $gate_in = DB::table('mbm_store_inventory.gate_in')
+            ->where('id', $input['challans'])
+            ->first();
+
+            $direct_gate_in_child = DB::table('mbm_store_inventory.direct_gate_in_child as a')
+            ->leftJoin('cm_pi_master as b', 'a.pi_id', 'b.id')
+            ->where('a.d_gate_in_master_id', $gate_in->d_gate_in_master_id)
+            ->where('b.status', 3)
+            ->select('a.*', 'b.pi_no')
+            ->get();
+            if ($direct_gate_in_child->count() == 0) {
+                $data['type'] = 'error';
+                $data['message'] = 'Already Sent';
+                return $data;
+            }
+
+
+            DB::table('cm_pi_master')->whereIn('id', $direct_gate_in_child->pluck('pi_id'))->update([
+                "status" => '5',
+                "sent_by" => auth()->user()->id,
+                "sent_date" => date("Y-m-d"),
+            ]);
+
+            if (!auth()->user()->hasRole('Data Entry')) {
+                $data["btn_link"] = url("commercial/import/pi/pi_forwarding_list");
+
+                // if ($send == "3") {
+                //     $data["btn_link"] = url("store_inventory/pi/view/" . $id . "?view_type=store_view");
+                // }
+                $numItems = $direct_gate_in_child->pluck('pi_no')->unique()->count();
+                $i = 0;
+                $pi_nos = '';
+                foreach ($direct_gate_in_child->pluck('pi_no')->unique() as $pi_no) {
+                    $pi_nos .= $pi_no;
+                    if (++$i != $numItems) {
+                        $pi_nos .= ", ";
+                    }
+                }
+                $data["subject"] = "New Proforma Invoice No. $pi_nos";
+                $data['body'] = 'This is to inform you that a new Proforma Invoice No. <b>"' . $pi_nos . '"</b> has been sent by <b>' . auth()->user()->name . '</b>.';
+                $users = User::permission("PI Created Notification")->get();
+                if (!$users->isEmpty()) {
+                    foreach ($users as $user) {
+                        $user->notify(
+                            (new NotifyWithEmail($data))->delay(
+                                now()->addSeconds(2)
+                            )
+                        );
+                    }
+                }
+                
+            }
+
+            DB::commit();
+            $data["type"] = "success";
+            $data["message"] = "PI No. $pi_nos Successfully sent to commercial";
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
     }
 
     public function fabric_inspection($input)

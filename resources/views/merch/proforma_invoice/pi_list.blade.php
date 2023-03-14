@@ -149,20 +149,12 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body " style="height:250px;padding-left:50px; padding-right:50px">
                 <input type="hidden" value="" id="send_pi_id">
-                <div class="form-group has-float-label select-search-group" style="width: 200px;
-                    margin: auto;">
-                    <select name="pi_send_select" id="pi_send_select" class="form-control" data-validation="required">
-                        <option value="1" selected="selected">Commercial</option>
-                        <option value="3">Store</option>
-                    </select>
-                    <label for="pi_send_select">PI Send</label>
+                <div class="d-flex justify-content-between" style="height: 100%; align-items: center;">
+                    <div><button type="button" class="btn btn-outline-primary" onClick="sendPI(1)"><i class="ace-icon fa fa-share-square-o text-success"></i> Commercial</button></div>
+                    <div><button type="button" class="btn btn-outline-primary" onClick="sendPI(3)"><i class="ace-icon fa fa-share-square-o text-success"></i> &nbsp; &nbsp; Store  &nbsp; &nbsp;</button></div>
                 </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary" onClick="sendPI()" >Send</button>
             </div>
         </div>
     </div>
@@ -336,22 +328,24 @@
         $('#send_pi_id').val(id);
         $('#piSendModal').modal("show");
     }
-    function sendPI(){
-        let id = $('#send_pi_id').val();
-        let pi_send = $('#pi_send_select').val();
-        $.ajax({
-            url : "{{ url('merch/proforma_invoice/transfer-to-commercial-or-store') }}/"+id+"/"+pi_send,
-            type: 'get',
-            success: function(data)
-            {
-                $.notify(data.message,data.type);
-                if(data.type == 'success')
+    function sendPI(pi_send){
+        if (confirm("Are you sure?")) {
+            let id = $('#send_pi_id').val();
+            $.ajax({
+                url : "{{ url('merch/proforma_invoice/transfer-to-commercial-or-store') }}/"+id+"/"+pi_send,
+                type: 'get',
+                success: function(data)
                 {
-                    $('#piSendModal').modal("hide");
-                    dt.ajax.reload(null, false);
+                    $.notify(data.message,data.type);
+                    if(data.type == 'success')
+                    {
+                        $('#piSendModal').modal("hide");
+                        dt.ajax.reload(null, false);
+                    }
                 }
-            }
-        }); 
+            });
+        }
+    
     }
     function showOrderList(id)
     {

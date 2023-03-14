@@ -677,6 +677,14 @@ export default {
                     divider: true,
                 },
                 {
+                    text: "Contract Value",
+                    value: "contract_value",
+                    align: "center",
+
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "Contract Issue Date",
                     value: "contract_issue_date",
                     align: "center",

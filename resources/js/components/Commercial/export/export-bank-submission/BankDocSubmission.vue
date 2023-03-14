@@ -97,6 +97,7 @@
                                                                                     <th scope="col" class="bg-primary text-center">Exp Date</th>
                                                                                     <th scope="col" class="bg-primary text-center">Destination</th>
                                                                                     <th scope="col" class="bg-primary text-center">Notify Party</th>
+                                                                                    <th scope="col" class="bg-primary text-center">Ship Mode</th>
                                                                                     <th scope="col" class="bg-primary text-center">Value</th>
                                                                                     <th scope="col" class="bg-primary text-center"><i class="ace-icon fa fa-trash text-white"></i></th>
 
@@ -113,6 +114,7 @@
                                                                                         <td class="text-center">{{ invoice.exp_date }}</td>
                                                                                         <td class="text-center">{{ invoice.destination }}</td>
                                                                                         <td>{{ invoice.np_name }}</td>
+                                                                                        <td>{{ invoice.shipping_mode_name }}</td>
                                                                                         <td class="text-right">{{ invoice.total_invoice_value }}</td>
                                                                                         <td class="text-center">
                                                                                             <button type="button" class="btn btn-danger btn-sm" @click="removeInvoice(i)"><i class="ace-icon fa fa-trash text-white"></i></button>
@@ -211,6 +213,7 @@
                 save_btn_loading:false,
                 modalType: "Add",
                 modalTitle: "",
+                type:2,
                 fields: {
                     date:"",
                     invoices: [],
@@ -320,6 +323,30 @@
                     let invoice = this.invoices.filter((invoice) => { return ( parseInt(invoice.id) == parseInt(this.invoice_id));})[0];
                     this.fields.invoices.push(invoice);
                     this.invoice_id = "";
+                    if(parseInt(invoice.ship_mode_id) === 1)
+                    {
+                        this.type = 1;
+                    }
+                    if(parseInt(invoice.ship_mode_id) === 2)
+                    {
+                        this.type = 2;
+                    }
+                    const headings = [1,2,3,4,5];
+                    Object.values(this.doc_headings).forEach((item) => {
+                    if(headings.includes(parseInt(item.id)))
+                    {
+                        if(parseInt(this.type) === 1 && parseInt(item.id) === 2)
+                        {
+                            item.checked = false;
+                        }else if(parseInt(this.type) === 2 && parseInt(item.id) === 5){
+                            item.checked = false;
+                        }else{
+                            item.checked = true;
+                        }
+                        console.log(this.type+' === '+item.id+' === '+item.checked);
+                    }
+                });
+
                 }
 
             },
@@ -357,16 +384,26 @@
             },
 
             add() {
+                this.type = 2;
                 this.doc_headings = this.attributes.doc_headings;
                 this.save_btn_loading = false;
                 this.modalType = "Add";
                 this.modalTitle = `Add Bank Document Submission`;
                 this.dialog = true;
-                const headings = [1,2,3,4];
+                const headings = [1,2,3,4,5];
                 Object.values(this.doc_headings).forEach((item) => {
                     if(headings.includes(parseInt(item.id)))
                     {
-                        item.checked = true;
+
+                        if(parseInt(this.type) === 1 && parseInt(item.id) === 2)
+                        {
+                            item.checked = false;
+                        }else if(parseInt(this.type) === 2 && parseInt(item.id) === 5){
+                            item.checked = false;
+                        }else{
+                            item.checked = true;
+                        }
+                        console.log(this.type+' === '+item.id+' === '+item.checked);
                     }
                 });
             },
@@ -396,6 +433,8 @@
                                         item.copies = head.copies;
                                         item.checked = true;
                                     }
+
+                                    console.log(item.name+'==='+item.checked);
                                 });
                             });
                         });
@@ -405,7 +444,7 @@
             },
 
             update() {
-                if(!this.fields.invoices.length === 0){
+                if(this.fields.invoices.length === 0){
                     $.notify('Please Insert Invoice','error');
                 }else if(!this.fields.date){
                     $.notify('Date field is required','error');
@@ -435,7 +474,7 @@
 
             save() {
 
-                if(!this.fields.invoices.length === 0){
+                if(this.fields.invoices.length === 0){
                     $.notify('Please Insert Invoice','error');
                 }else if(!this.fields.date){
                     $.notify('Date field is required','error');

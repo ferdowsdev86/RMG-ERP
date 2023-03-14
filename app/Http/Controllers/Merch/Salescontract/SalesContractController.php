@@ -1360,77 +1360,136 @@ class SalesContractController extends Controller
             $export_list = auth()->user()->can("Export List");
             
 
-        if (auth()->user()->hasRole("merchandiser")) 
-        {
-            $lead_associateId[] = auth()->user()->associate_id;
-            $team_members = DB::table("hr_as_basic_info as b")
-                ->where("associate_id", auth()->user()->associate_id)
-                ->leftJoin(
-                    "mr_excecutive_team",
-                    "b.as_id",
-                    "mr_excecutive_team.team_lead_id"
-                )
-                ->leftJoin(
-                    "mr_excecutive_team_members",
-                    "mr_excecutive_team.id",
-                    "mr_excecutive_team_members.mr_excecutive_team_id"
-                )
-                ->pluck("member_id");
-            $team_members_associateId = DB::table("hr_as_basic_info as b")
-                ->whereIn("as_id", $team_members)
-                ->pluck("associate_id");
-            $team = array_merge(
-                $team_members_associateId->toArray(),
-                $lead_associateId
-            );
-            //dd($team);exit;
-        } 
-        elseif (auth()->user()->hasRole("merchandising_executive")) 
-        {
-            $executive_associateId[] = auth()->user()->associate_id;
+        // if (auth()->user()->hasRole("merchandiser")) 
+        // {
+        //     $lead_associateId[] = auth()->user()->associate_id;
+        //     $team_members = DB::table("hr_as_basic_info as b")
+        //         ->where("associate_id", auth()->user()->associate_id)
+        //         ->leftJoin(
+        //             "mr_excecutive_team",
+        //             "b.as_id",
+        //             "mr_excecutive_team.team_lead_id"
+        //         )
+        //         ->leftJoin(
+        //             "mr_excecutive_team_members",
+        //             "mr_excecutive_team.id",
+        //             "mr_excecutive_team_members.mr_excecutive_team_id"
+        //         )
+        //         ->pluck("member_id");
+        //     $team_members_associateId = DB::table("hr_as_basic_info as b")
+        //         ->whereIn("as_id", $team_members)
+        //         ->pluck("associate_id");
+        //     $team = array_merge(
+        //         $team_members_associateId->toArray(),
+        //         $lead_associateId
+        //     );
+        //     //dd($team);exit;
+        // } 
+        // elseif (auth()->user()->hasRole("merchandising_executive")) 
+        // {
+        //     $executive_associateId[] = auth()->user()->associate_id;
 
-            $teamid = DB::table("hr_as_basic_info as b")
-                ->where("associate_id", auth()->user()->associate_id)
-                ->leftJoin(
-                    "mr_excecutive_team_members",
-                    "b.as_id",
-                    "mr_excecutive_team_members.member_id"
-                )
-                ->pluck("mr_excecutive_team_id");
-            $team_lead = DB::table("mr_excecutive_team")
-                ->whereIn("id", $teamid)
-                ->leftJoin(
-                    "hr_as_basic_info as b",
-                    "mr_excecutive_team.team_lead_id",
-                    "b.as_id"
-                )
-                ->pluck("associate_id");
-            $team_members_associateId = DB::table("mr_excecutive_team_members")
-                ->whereIn("mr_excecutive_team_id", $teamid)
-                ->leftJoin(
-                    "hr_as_basic_info as b",
-                    "mr_excecutive_team_members.member_id",
-                    "b.as_id"
-                )
-                ->pluck("associate_id");
-            //dd($team_members_associateId);exit;
-            $team = array_merge(
-                $team_members_associateId->toArray(),
-                $team_lead->toArray()
-            );
-            //dd($team);exit;
-        } else {
-            $team = [];
-        }
+        //     $teamid = DB::table("hr_as_basic_info as b")
+        //         ->where("associate_id", auth()->user()->associate_id)
+        //         ->leftJoin(
+        //             "mr_excecutive_team_members",
+        //             "b.as_id",
+        //             "mr_excecutive_team_members.member_id"
+        //         )
+        //         ->pluck("mr_excecutive_team_id");
+        //     $team_lead = DB::table("mr_excecutive_team")
+        //         ->whereIn("id", $teamid)
+        //         ->leftJoin(
+        //             "hr_as_basic_info as b",
+        //             "mr_excecutive_team.team_lead_id",
+        //             "b.as_id"
+        //         )
+        //         ->pluck("associate_id");
+        //     $team_members_associateId = DB::table("mr_excecutive_team_members")
+        //         ->whereIn("mr_excecutive_team_id", $teamid)
+        //         ->leftJoin(
+        //             "hr_as_basic_info as b",
+        //             "mr_excecutive_team_members.member_id",
+        //             "b.as_id"
+        //         )
+        //         ->pluck("associate_id");
+        //     //dd($team_members_associateId);exit;
+        //     $team = array_merge(
+        //         $team_members_associateId->toArray(),
+        //         $team_lead->toArray()
+        //     );
+        //     //dd($team);exit;
+        // } else {
+        //     $team = [];
+        // }
 
-        if (!empty($team)) {
-            DB::statement(DB::raw("set @serial_no=0"));
+        // if (!empty($team)) {
+        //     DB::statement(DB::raw("set @serial_no=0"));
+        //     $data = DB::table("cm_sales_contract AS co")
+        //         ->select(
+        //             DB::raw("@serial_no := @serial_no + 1 AS serial_no"),
+        //             "co.*",
+        //             "b.b_name",
+        //             "u.hr_unit_name"
+        //         )
+        //         ->leftJoin("mr_buyer AS b", "b.b_id", "=", "co.mr_buyer_b_id")
+        //         ->leftJoin("hr_unit AS u", "u.hr_unit_id", "=", "co.hr_unit_id")
+        //         ->leftJoin(
+        //             "cm_sales_contract_order AS sordr",
+        //             "co.id",
+        //             "=",
+        //             "sordr.cm_sales_contract_id"
+        //         )
+        //         ->leftJoin(
+        //             "mr_order_entry",
+        //             "sordr.mr_order_entry_order_id",
+        //             "mr_order_entry.order_id"
+        //         )
+        //         ->whereIn("mr_order_entry.created_by", $team)
+        //         ->orderBy("co.id", "desc")
+        //         ->groupBy("co.id")
+        //         ->get();
+        // } else {
+        //     DB::statement(DB::raw("set @serial_no=0"));
+        //     $data = DB::table("cm_sales_contract AS co")
+        //         ->select(
+        //             DB::raw("@serial_no := @serial_no + 1 AS serial_no"),
+        //             "co.*",
+        //             "b.b_name",
+        //             "u.hr_unit_name"
+        //         )
+        //         ->leftJoin("mr_buyer AS b", "b.b_id", "=", "co.mr_buyer_b_id")
+        //         ->leftJoin("hr_unit AS u", "u.hr_unit_id", "=", "co.hr_unit_id")
+        //         ->leftJoin(
+        //             "cm_sales_contract_order AS sordr",
+        //             "co.id",
+        //             "=",
+        //             "sordr.cm_sales_contract_id"
+        //         )
+        //         ->leftJoin(
+        //             "mr_order_entry",
+        //             "sordr.mr_order_entry_order_id",
+        //             "mr_order_entry.order_id"
+        //         )
+        //         ->whereIn(
+        //             "co.mr_buyer_b_id",
+        //             auth()
+        //                 ->user()
+        //                 ->buyer_permissions()
+        //         )
+        //         ->orderBy("co.id", "desc")
+        //         ->groupBy("co.id")
+        //         ->get();
+        // }
+
+        // DB::statement(DB::raw("set @serial_no=0"));
             $data = DB::table("cm_sales_contract AS co")
                 ->select(
-                    DB::raw("@serial_no := @serial_no + 1 AS serial_no"),
+                    // DB::raw("@serial_no := @serial_no + 1 AS serial_no"),
                     "co.*",
                     "b.b_name",
-                    "u.hr_unit_name"
+                    "u.hr_unit_name",
+                    "f.file_no"
                 )
                 ->leftJoin("mr_buyer AS b", "b.b_id", "=", "co.mr_buyer_b_id")
                 ->leftJoin("hr_unit AS u", "u.hr_unit_id", "=", "co.hr_unit_id")
@@ -1445,32 +1504,7 @@ class SalesContractController extends Controller
                     "sordr.mr_order_entry_order_id",
                     "mr_order_entry.order_id"
                 )
-                ->whereIn("mr_order_entry.created_by", $team)
-                ->orderBy("co.id", "desc")
-                ->groupBy("co.id")
-                ->get();
-        } else {
-            DB::statement(DB::raw("set @serial_no=0"));
-            $data = DB::table("cm_sales_contract AS co")
-                ->select(
-                    DB::raw("@serial_no := @serial_no + 1 AS serial_no"),
-                    "co.*",
-                    "b.b_name",
-                    "u.hr_unit_name"
-                )
-                ->leftJoin("mr_buyer AS b", "b.b_id", "=", "co.mr_buyer_b_id")
-                ->leftJoin("hr_unit AS u", "u.hr_unit_id", "=", "co.hr_unit_id")
-                ->leftJoin(
-                    "cm_sales_contract_order AS sordr",
-                    "co.id",
-                    "=",
-                    "sordr.cm_sales_contract_id"
-                )
-                ->leftJoin(
-                    "mr_order_entry",
-                    "sordr.mr_order_entry_order_id",
-                    "mr_order_entry.order_id"
-                )
+                ->leftJoin('cm_file as f', 'co.file_no_id', 'f.id')
                 ->whereIn(
                     "co.mr_buyer_b_id",
                     auth()
@@ -1480,13 +1514,12 @@ class SalesContractController extends Controller
                 ->orderBy("co.id", "desc")
                 ->groupBy("co.id")
                 ->get();
-        }
 
         // dd($data);
         $getSales = SalesContractAmend::orderBy('id', 'desc')->get()->groupBy('cm_sales_contract_id', true);
 
         return DataTables::of($data)
-
+            ->addIndexColumn()
             ->addColumn('contract_qty', function ($data)use($getSales) {
 
                 // return SalesContractAmend::where('cm_sales_contract_id', $data->id)
@@ -1509,6 +1542,30 @@ class SalesContractController extends Controller
                         ->pluck('contract_value')->first()??0;
                 }
                 return 0;
+
+            })
+            ->addColumn('latest_amend_no', function ($data)use($getSales) {
+                $salesCont = $getSales[$data->id]??'';
+                if($salesCont != ''){
+                    return collect($getSales[$data->id])
+                        ->sortByDesc('id')
+                        ->pluck('amend_no')->first()??0;
+                }
+                return 0;
+
+            })
+            ->addColumn('amend_date', function ($data)use($getSales) {
+                $salesCont = $getSales[$data->id]??'';
+                if($salesCont != ''){
+                    return date('d-m-Y', strtotime(collect($getSales[$data->id])
+                    ->sortByDesc('id')
+                    ->pluck('elc_amend_date')->first()??0));
+                }
+                return 0;
+
+            })
+            ->addColumn('contract_issue_date', function ($data)use($getSales) {                
+                return date('d-m-Y', strtotime($data->contract_issue_date));
 
             })
             ->addColumn("buyer_status", function ($data) {
@@ -1637,7 +1694,7 @@ class SalesContractController extends Controller
                 return $return;
             })
             ->rawColumns([
-                "serial_no",
+                // "serial_no",
                 "action",
                 "contract_qty",
                 "contract_value",

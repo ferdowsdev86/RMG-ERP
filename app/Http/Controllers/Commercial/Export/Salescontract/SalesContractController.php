@@ -403,7 +403,7 @@ class SalesContractController extends Controller
                 $q->last_amend_no = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->amend_no;
                 $q->last_amend_lock_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->lock_status;
     
-                if($q->last_amend_no == 0 && $q->last_amend_lock_status == 2){
+                if($q->last_amend_no == 0 && ($q->last_amend_lock_status == 2 || $q->last_amend_lock_status ==0)){
     
                     $q->contract_qty = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->contract_qty??0;
                     $q->contract_value = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->contract_value??0;
@@ -449,7 +449,7 @@ class SalesContractController extends Controller
                 if( $q->last_amend_id == $q->last_locked_amend_id && $q->btb_status==0 && $q->lock_status == 1){
                     $q->last_amend_status = 0; // last amendment and btb not done and not returned
                     $q->status_color = 'bg-danger'; 
-                }else if($q->last_amend_id== $q->last_locked_amend_id && $q->btb_status==0 && $q->lock_status == 2){
+                }else if($q->last_amend_id== $q->last_locked_amend_id && $q->btb_status==0 && ($q->lock_status == 2 || $q->lock_status == 0)){
                     $q->last_amend_status = 2; // last amendment and btb not done and already returned
                     $q->status_color = 'bg-warning'; 
                 }else if ($q->last_amend_id== $q->last_locked_amend_id && $q->btb_status==1 && $q->lock_status == 1){

@@ -855,9 +855,6 @@
                                                     <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else-if="parseInt(item.mr_buyer_b_id) === 68">Applicant Address:</b>
                                                    <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else>For Account And Risk Of:</b></p>
                                                     <p style="margin:0;">
-                                                        <!-- <b>{{ item.b_name }}</b><br>
-                                                        <b v-if="item.address">{{ item.address }}, {{ item.city }} - {{ item.zip }}</b><br>
-                                                        <b>{{ item.cnt_name }}</b> -->
                                                         <b v-if="parseInt(item.mr_buyer_b_id) === 44">
                                                             GREAT SYNERGY LIMITED <br>UNIT D, 8/F, MORRISON PLAZA, 9 <br>MORRISON HILL ROAD, WANCHAI, HONG KONG
                                                         </b>
@@ -867,6 +864,7 @@
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.mr_buyer_b_id) === 44 ? 'Delivery To Party:' : 'Notify Party:'}}</b></p>
                                                     <div style="margin:0;font-weight: bold;" v-html="item.np_address" class="custom-address"></div>
+
                                                     <!-- <p style="margin:0;">
                                                         <b v-html="item.np_address"></b>
                                                     </p> -->
@@ -1051,6 +1049,10 @@
                                     <tr v-if="parseInt(item.mr_buyer_b_id) === 44">
                                         <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;"><b>AS PER CONTRACT: {{ item.buyer_contract }}</b></td>
                                         <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;"><b>PAYMENT: T.T PAYMENT</b></td>
+                                    </tr>
+                                    <tr v-if="parseInt(item.country_id) === 101">
+                                        <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;"><b>IO No.: {{ item.io_no }}</b></td>
+                                        <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;"></td>
                                     </tr>
                                 </tbody>
                             </table>

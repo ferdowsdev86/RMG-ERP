@@ -617,7 +617,15 @@ class POController extends Controller
             );
 
             $polist = collect($polist)->whereNotIn("id", [$id]);
+            $poIds = collect($polist)->pluck("id");
+           
+            $poFile = PoFile::getPoFileByMultiPoId($poIds);
 
+            $polist = collect($polist)->map(function ($q) use ($poFile) {
+                $q->files = $poFile[$q->id] ?? [];
+                return $q;
+            });
+            
             if ($order == null || $order->style == null) {
                 toastr()->error("Order Not Found!");
                 return back();
@@ -1169,6 +1177,7 @@ class POController extends Controller
         $data["value"] = [];
         DB::beginTransaction();
         try {
+            // dd($input);
             // PO create
             $checkPo = PurchaseOrder::getPoInfoConditionWise($input);
             if ($checkPo != null) {
@@ -1177,13 +1186,25 @@ class POController extends Controller
                     return $data;
                 }
             }
-
+            
             // PO create
             $getPo = PurchaseOrder::findOrFail($id);
             $poNo = $getPo->po_no;
             $poExFac = $getPo->po_ex_fty;
             $getPo->update($input);
-
+            // change file
+            if($request->hasFile('attached_file')){
+                if ($request->file("attached_file")) {
+                    $poName = str_replace('/','', $poNo);
+                    $fname = $poName . '-size-color-breakdown.' . pathinfo($request->file("attached_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+                    $filePath = $this->poService->fileSore($request->file("attached_file"), $fname);
+                    DB::table("mr_po_file")->where('po_id', $getPo->po_id)
+                    ->update([
+                        "file" => $filePath,
+                        "updated_by" => auth()->user()->id,
+                    ]);
+                }
+            }
             // mr_po_size_qty update, delete & check
             if (isset($input["size_group"])) {
                 foreach ($input["size_group"] as $key => $value) {

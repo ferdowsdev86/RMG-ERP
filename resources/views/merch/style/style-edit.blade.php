@@ -117,8 +117,6 @@
 </style>
 @endpush
 @section('main-content')
-
-
     <div class="main-content">
         <div class="main-content-inner">
             <div class="breadcrumbs ace-save-state" id="breadcrumbs">
@@ -160,7 +158,7 @@
                             <div class="col-sm-6">
                                 {{-- <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development"
                                 required="required" readonly> --}}
-                                {{-- communt out 24.06.21 --}}
+                                {{-- comment out 24.06.21 --}}
                                 {{-- <span style="color: green">* Production Type ({{ $style->stl_type == 'D' ?
                                 'Development' : 'Bulk'}})</span> --}}
                                 <div class="row mt-3">
@@ -205,25 +203,25 @@
                                             <label for="mr_brand_br_id">Brand</label>
                                         </div>
 
-                                        <div class="form-group has-float-label select-search-group">
+                                        <div class="form-group has-float-label select-search-group has-required">
 
                                             {{ Form::select('prd_type_id', $productType, $style->prd_type_id, [
                                                 'placeholder' => 'Select Product Type',
                                                 'class' => 'col-xs-12 form-control',
                                                 'id' => 'prd_type_id',
-                                                'required' => 'required','disabled' => true
+                                                'required' => 'required','disabled' => $ordStatus
                                             ]) }}
                                             <label for="prd_type_id"> Product Type </label>
                                         </div>
                                         @php
                                             // dd($productType, $style->prd_type_id);
                                         @endphp
-                                        <div class="form-group has-float-label select-search-group">
+                                        <div class="form-group has-float-label select-search-group has-required">
                                             {{ Form::select('gmt_id', $garmentsType, $style->gmt_id, [
                                                 'placeholder' =>
                                                     'Please                                                                                                                                                                            Select Garments Type',
                                                 'id' => 'gmt_id',
-                                                'class' => 'form-control','disabled' => true
+                                                'class' => 'form-control','disabled' => $ordStatus
                                             ]) }}
                                             <label for="gmt_id"> Garments Type </label>
                                             @hasanyrole('Super Admin|Merch Admin')
@@ -243,13 +241,15 @@
                                            
                                             <div class="row">
                                                 <div class="col-sm-9">
-                                                    {{ Form::select('se_id', $season, $style->mr_season_se_id, [
-                                                        'placeholder' => 'Please Select season',
-                                                        'id' => 'se_id',
-                                                        'class' => 'form-control ',
-                                                        'required' => 'required',
-                                                    ]) }}
-                                                    <label for="se_id">Season</label>
+                                                    <div class="form-group has-float-label select-search-group">
+                                                        {{ Form::select('se_id', $season, $style->mr_season_se_id, [
+                                                            'placeholder' => 'Please Select season',
+                                                            'id' => 'se_id',
+                                                            'class' => 'form-control ',
+                                                            'required' => 'required',
+                                                        ]) }}
+                                                        <label for="se_id">Season</label>
+                                                    </div>
                                                 </div>
 
                                                 <div class="col-sm-3 pl-0">
@@ -449,7 +449,7 @@
                                         </div>
                                         <div>
                                             <button class="btn btn-success" type="submit">
-                                                Update &nbsp;
+                                               <i class="fa fa-save"></i> Update &nbsp;
                                             </button>
                                         </div>
                                     </div>

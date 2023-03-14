@@ -514,7 +514,7 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
 
     Route::post('invoice_count_contact', 'BuyerNotifyContactsController@invoiceCount');
     Route::post('update_check_contact', 'BuyerNotifyContactsController@updateCheck');
-    
+
 
     //Tex Count
     Route::resource('tex_count', 'TexCountController')->except(['create', 'show', 'edit']);
@@ -1042,6 +1042,13 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch\TransferShipmentSchedul
     Route::get('/transfer-shipment-schedule/report-data-excel', 'TransferShipmentScheduleController@shipment_schedule_excel');
     Route::post('/transfer-shipment-schedule/buyer-fliter', 'TransferShipmentScheduleController@buyer_fliter');
 });
+
+Route::resource('merch/contract-pi', 'Merch\ContractPI\ContractPIController');
+Route::get('merch/contract-pi-list', 'Merch\ContractPI\ContractPIController@getList');
+Route::get('merch/contract-pi-file-list/{search_text}', 'Merch\ContractPI\ContractPIController@file_list');
+Route::get('merch/contract-pi-sc-list/{search_text}', 'Merch\ContractPI\ContractPIController@sales_contract_list');
+Route::get('merch/contract-pi-order-list/{amend_id}', 'Merch\ContractPI\ContractPIController@sales_contract_order_list');
+Route::get('merch/contract-pi-send-to-commercial/{id}', 'Merch\ContractPI\ContractPIController@send_to_commercial');
 /// Route get data from API
 
 Route::get('/getorderfromoracle', 'Merch\Merch_api\getMbmOrder@fetchOrder');

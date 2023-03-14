@@ -75,14 +75,14 @@
                                         <thead>
                                             <tr>
                                                 <th style="vertical-align: middle;" width="5%">Line</th>
-                                                <th style="vertical-align: middle;" width="10%">Style</th>
+                                                <th style="vertical-align: middle;" width="20%">Style</th>
                                                 <th style="vertical-align: middle;" width="10%">Order No</th>
-                                                <th style="vertical-align: middle;" width="10%">PO No</th>
+                                                <th style="vertical-align: middle;" width="15%">PO No</th>
                                                 <th style="vertical-align: middle;" width="10%">Color Code</th>
                                                 <th style="vertical-align: middle;" width="10%">Color Qty</th>
                                                 <th style="vertical-align: middle;" width="10%"> IN Qty</th>
                                                 <th style="vertical-align: middle;" width="10%"> OUT Qty</th>
-                                                <th style="vertical-align: middle;" width="10%"> Remaining Qty</th>
+                                                <th style="vertical-align: middle;" width="8%"> Remaining</th>
                                                 
                                             </tr>
                                         </thead>
@@ -92,7 +92,7 @@
                                                 <tr class="type-active">
                                                     <td>&nbsp;</td>
                                                     <td colspan="2"> 
-                                                        <h4 class="capilize">Floor: {{ fk }}</h4> 
+                                                        <h4 class="capilize">Floor: {{ attributes.floors[fk] }}</h4> 
                                                     </td>
                                                     <td colspan="3">
                                                         
@@ -107,14 +107,19 @@
                                                              
                                                             {{ prd_data.line_name }} 
                                                         </td> 
-                                                        
+                                                        <td colspan="8" v-if="prd_data.value.length === 0"  class="prod-relative1">
+                                                            <button class="btn btn-xs add-new-line" @click="addNewPo(prd_data, fk, lk)"><i class="fa fa-circle f-8" aria-hidden="true"></i><i class="fa fa-circle f-7" aria-hidden="true"></i><i class="fa fa-circle f-6" aria-hidden="true"></i></button>
+                                                            
+                                                        </td>
                                                     </tr>
                                                     <tr v-for="(pro, key) in prd_data.value" class="type-active">
-                                                        <td>
-                                                            <a v-if="key === prd_data.value.length-1">
-                                                                <button v-if="fields.status === 'In' || fields.opr_id === '1'" class="btn btn-xs btn-outline-success add-new-line" @click="addNewPo(prd_data, fk, lk)"><i class="ace-icon fa fa-plus f-16"></i> </button>
-                                                            </a>
+                                                        <td class="prod-relative1">
+
                                                             {{ pro.stl_no }}
+                                                            <a v-if="key === prd_data.value.length-1">
+                                                                <button class="btn btn-xs add-new-line" @click="addNewPo(prd_data, fk, lk)"><i class="fa fa-circle f-8" aria-hidden="true"></i><i class="fa fa-circle f-7" aria-hidden="true"></i><i class="fa fa-circle f-6" aria-hidden="true"></i></button>
+                                                                
+                                                            </a>
                                                         </td> 
                                                         <td>{{ pro.order_code }}</td> 
                                                         <td>{{ pro.po_no }}</td> 
@@ -128,11 +133,7 @@
                                                         </td>
                                                         <td>{{ pro.remaining_qty }}</td>
                                                     </tr>
-                                                    <tr v-if="prd_data.value.length === 0">
-                                                        <td colspan="8">
-                                                            <button v-if="fields.status === 'In' || fields.opr_id === '1'" class="btn btn-xs btn-outline-success add-new-line" @click="addNewPo(prd_data, fk, lk)"><i class="ace-icon fa fa-plus f-16"></i> </button>
-                                                        </td>
-                                                    </tr>
+                                                    
                                                     <tr v-if="prd_data.value.length > 1" class="type-active">
                                                        <td><h5>Total</h5></td> 
                                                        <td><h5>Line Target:</h5></td> 
@@ -187,41 +188,73 @@
                                 <div id="six"></div>
                                 <div id="seven"></div>
                             </div>
-                            <table v-else class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
-                                <thead>
-                                    <tr class="text-center active">
-                                        <th width="250" class="vertical-align">Style</th>
-                                        <th width="150" class="vertical-align">Order </th>
-                                        <th width="100" class="vertical-align">PO </th>
-                                        <th width="120" class="vertical-align">Color</th>
-                                        <th width="120" class="vertical-align">Country</th>
-                                        <th width="80" class="vertical-align">Color Qty</th>
-                                        <th style="width:2% !important">
-                                            <!-- <div class="custom-control custom-checkbox custom-control-inline move-checkbox" >
-                                                <input type="checkbox" class="custom-control-input">
-                                                <label class="custom-control-label control-labelbox"></label>
-                                            </div> -->
-                                       </th>
-                                    </tr>
-                                </thead>
-                                
-                                <tbody class="xyz-body">
-                                    <tr v-for="po in po_data">
-                                        <td>{{ po.stl_no }}</td>
-                                        <td>{{ po.order_code }}</td>
-                                        <td>{{ po.po_no }}</td>
-                                        <td>{{ po.clr_name }}</td>
-                                        <td>{{ po.country_name }}</td>
-                                        <td>{{ po.clr_qty }}</td>
+                            <div v-else>
+                                <table class="table table-borderless mt-1"  style= "width:100%;">
+                                    <tr>
                                         <td>
-                                            <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                <input type="checkbox" class="custom-control-input" :id="'item-'+po.po_id" v-model="selected_po" :value="po" @change="itemOnChange(po, $event)">
-                                                <label class="custom-control-label control-labelbox" :for="'item-'+po.po_id"></label>
+                                            <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                                <input id="searchStyle" type="text" class="text form-control " placeholder="Style" v-model="searchStyle" autocomplete="off">
+                                                <label for="searchStyle" >Style: </label>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                                <input id="orderSearch" type="text" class="text form-control " placeholder="Order" v-model="searchOrder" autocomplete="off">
+                                                <label for="orderSearch" >Order: </label>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                                <input id="poSearch" type="text" class="text form-control" placeholder="PO" v-model="searchPo" autocomplete="off">
+                                                <label for="poSearch" >PO: </label>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+                                                <input id="pddSearch" type="text" class="text form-control" placeholder="PO Ex-factory" v-model="searchPDD" autocomplete="off">
+                                                <label for="pddSearch" >PO Ex-factory: </label>
                                             </div>
                                         </td>
                                     </tr>
-                                </tbody>
-                            </table>
+                                </table>
+                                <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
+                                    <thead>
+                                        <tr class="text-center active">
+                                            <th width="250" class="vertical-align">Style</th>
+                                            <th width="150" class="vertical-align">Order </th>
+                                            <th width="100" class="vertical-align">PO </th>
+                                            <th width="120" class="vertical-align">Color</th>
+                                            <th width="120" class="vertical-align">Country</th>
+                                            <th width="300" class="vertical-align">PDD</th>
+                                            <th width="80" class="vertical-align">Color Qty</th>
+                                            <th style="width:2% !important">
+                                                <!-- <div class="custom-control custom-checkbox custom-control-inline move-checkbox" >
+                                                    <input type="checkbox" class="custom-control-input">
+                                                    <label class="custom-control-label control-labelbox"></label>
+                                                </div> -->
+                                           </th>
+                                        </tr>
+                                    </thead>
+                                    
+                                    <tbody class="xyz-body">
+                                        <tr v-for="po in poList">
+                                            <td>{{ po.stl_no }}</td>
+                                            <td>{{ po.order_code }}</td>
+                                            <td>{{ po.po_no }}</td>
+                                            <td>{{ po.clr_name }}</td>
+                                            <td>{{ po.country_name }}</td>
+                                            <td>{{ po.po_ex_fty }}</td>
+                                            <td>{{ po.clr_qty }}</td>
+                                            <td>
+                                                <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                    <input type="checkbox" class="custom-control-input" :id="'item-'+po.po_id" v-model="selected_po" :value="po" @change="itemOnChange(po, $event)">
+                                                    <label class="custom-control-label control-labelbox" :for="'item-'+po.po_id"></label>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div> 
                         
                         <div class="row">
@@ -265,8 +298,32 @@ export default {
             result_data: [],
             po_data: [], 
             prev_item: [],
-            selected_po: []
+            selected_po: [],
+            searchPo:"",
+            searchPDD:"",
+            searchStyle:"",
+            searchOrder:"",
         }
+    },
+    computed:{
+        poList()
+        {
+          let resultArray = $.map(
+                this.po_data,
+                function (value, index) {
+                    return [value];
+                }
+            );
+
+            if ((this.searchOrder && this.searchOrder.lenght != 0) ||
+             (this.searchStyle && this.searchStyle.lenght != 0) || (this.searchPo && this.searchPo.lenght != 0) || (this.searchPDD && this.searchPDD.lenght != 0)) {
+                resultArray = resultArray.filter((item) => {
+                    return ( (item.order_code ?.toLowerCase().includes(this.searchOrder.toLowerCase().trim())) && (item.stl_no ?.toLowerCase().includes(this.searchStyle.toLowerCase().trim())) && (item.po_no ?.toLowerCase().includes(this.searchPo.toLowerCase().trim()))  && (item.po_ex_fty ?.toLowerCase().includes(this.searchPDD.toLowerCase().trim()))
+                    );
+                });
+            }
+            return resultArray;
+        },
     },
     created(){
         this.fields.production_date = this.attributes.current_date;
@@ -361,9 +418,13 @@ export default {
             let totalLength = this.selected_po.length;
             let prevRowCount = self.result_data[fk][lk].row_count;
             let totalRow = totalLength;
-
+            
             if(prevRowCount === 2){
-                totalRow = totalLength + 2;
+                if(totalRow === 1){
+                    totalRow = totalLength + 3;
+                }else{
+                    totalRow = totalLength + 2;
+                }
             }else if(prevRowCount === 1){
                 if(totalLength === 1){
                     totalRow = totalLength + 1;
@@ -421,7 +482,7 @@ export default {
                             if(val.po_id === po_id){
                                 val.remaining_qty = val.clr_qty - po_qty;
                             }
-                        }else{
+                        }else if(this.fields.opr_id === '1'){
                             val.remaining_qty = val.clr_qty - val[col];
                         }
                         if(val[col] !== ''){
@@ -466,6 +527,17 @@ export default {
     .add-new-line{
         padding-top: 4px !important;
     }
+    .prod-relative{
+        position: relative;
+    }
+    .prod-relative button{
+        position: absolute;
+        left: -8px;
+        top: 7px;
+        color: #089bab;
+        cursor:pointer;
+    }
+    
     .table-quick thead tr th {
         position: sticky;
         top: 0;

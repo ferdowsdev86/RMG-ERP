@@ -228,6 +228,14 @@ Route::resource('commercial/export/bank_submission', 'Commercial\Export\BankSubm
 
 //--EXPORT-LC Entry
 
+//Contract PI
+Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export\ContractPI'], function () {
+    Route::resource('contract-pi', 'ContractPIController');
+    Route::get('contract-pi-list', 'ContractPIController@getList');
+    Route::get('contract-pi-file-list/{search_text}', 'ContractPIController@file_list');
+    Route::get('contract-pi-sc-list/{search_text}', 'ContractPIController@sales_contract_list');
+});
+
 //--EXPORT-Data Entry
 Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export\BankSubmission'], function () {
     Route::get('bank_document_submission', 'BankDocSubmissionController@index');
@@ -308,6 +316,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('download-invoice/{id}/{type}', 'ExportEntry\ExportEntryController@download_invoice');
         Route::get('export-file-lock/{id}', 'ExportEntry\ExportEntryController@export_file_lock');
         Route::get('export-child-po-unlock/{exp_po_child_id}', 'ExportEntry\ExportEntryController@exp_po_child_unlock');
+        Route::post('update-sanmar-cwd-data', 'ExportEntry\ExportEntryController@update_sanmar_cwd_data');
 
         //Report
         Route::get('azo-free-certificate/{id}', 'ExportEntry\ExportEntryController@azo_free_certificate');

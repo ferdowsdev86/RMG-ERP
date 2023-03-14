@@ -659,4 +659,58 @@ class FileUploadController extends Controller
             return 'error';
         }
     }
+
+    public function packDelete(Request $request, $id)
+    {
+        DB::beginTransaction();
+        try {
+            $packingList = DB::table('mbm_production.pr_po_packing_list')
+                ->where('id', $id)
+                ->first();
+            if($packingList == null){
+                toastr()->error('No packing information found!');
+                return back();
+            }
+            $packingId = $packingList->packing_id;
+            $packing = DB::table('mbm_production.pr_po_packing')
+                ->where('id', $packingId)
+                ->first();
+            if($packing == null){
+                toastr()->error('No packing master information found!');
+                return back();
+            }
+            $packingNo = $packing->packing_no;
+
+            DB::table('mbm_production.pr_po_packing_lot')
+                ->where('pack_list_id', $id)
+                ->delete();
+            DB::table('mbm_production.pr_po_packing_size')
+                ->where('pack_list_id', $id)
+                ->delete();
+            $file = DB::table('mbm_production.pr_po_file')
+                ->where('packing_no', $packingNo)
+                ->first();
+            if($file != null){
+                DB::table('mbm_production.pr_po_file')
+                    ->where('id', $file->id)
+                    ->delete();
+                if(file_exists(public_path($file->path))){
+                    unlink(public_path($file->path));
+                }
+            }
+            DB::table('mbm_production.pr_po_packing_list')
+                ->where('id', $id)
+                ->delete();
+            DB::table('mbm_production.pr_po_packing')
+                ->where('id', $packingId)
+                ->delete();
+            DB::commit();
+            toastr()->error("Successfully delete");
+            return back();
+        } catch (\Exception $e) {
+            DB::rollback();
+            toastr()->error($e->getMessage());
+            return back();
+        }
+    }
 }

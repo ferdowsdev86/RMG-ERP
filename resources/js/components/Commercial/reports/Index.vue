@@ -411,6 +411,19 @@
 
                                 <label for="invoice_no">Invoice </label>
                             </div>
+                            <div
+                                class="form-group has-float-label select-search-group"
+                                v-if="fields.report_type === 'B255E'"
+                            >
+                                <v-select
+                                    id="preference_criterion"
+                                    v-model="fields.preference_criterion"
+                                    :options="['E','I']"
+                                    placeholder="Choose Preference Criterion..."
+                                ></v-select>
+
+                                <label for="preference_criterion">Preference Criterion </label>
+                            </div>
                             <div class="form-group has-float-label select-search-group has-required" v-if="fields.report_type === 'lcaf' || fields.report_type === 'lc'">
                                 <v-select
                                     v-model="fields.lc_no"
@@ -878,6 +891,7 @@ export default {
             filter_lc_no: "",
             items:[{key:'Fabric',value:'FAB'},{key:'Accessories',value:'ACC'},{key:'Fabric & Accessories',value:'FAB & ACC'}],
             fields: {
+                preference_criterion: null,
                 report_type: "import_bill_due_monitoring",
                 file_no: [],
                 erp_suppliers:[],

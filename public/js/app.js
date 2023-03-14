@@ -62506,6 +62506,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         key: "Shipment Schedule",
         value: "shipment_schedule"
       }, {
+        key: "PCD Incorrect",
+        value: "pcd_incorrect"
+      }, {
         key: "Production Status",
         value: "production_status"
       }, {
@@ -62895,7 +62898,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "total_ship"
         }];
         this.getDependentData("buyer");
-      } else if (this.fields.report_type === "order_details") {
+      } else if (this.fields.report_type === "order_details" || this.fields.report_type === "pcd_incorrect") {
         this.brandSection = true;
         this.styleSection = true;
         this.orderSection = true;
@@ -254972,8 +254975,8 @@ var render = function render() {
         id: "unit-" + key
       },
       domProps: {
-        value: _vm.fields.report_type == "load_vs_capacity" || _vm.fields.report_type == "production_status" || _vm.fields.report_type == "order_details" || _vm.fields.report_type == "order_po_details" || _vm.fields.report_type == "shipment_schedule" ? unit : key,
-        checked: Array.isArray(_vm.fields.unit) ? _vm._i(_vm.fields.unit, _vm.fields.report_type == "load_vs_capacity" || _vm.fields.report_type == "production_status" || _vm.fields.report_type == "order_details" || _vm.fields.report_type == "order_po_details" || _vm.fields.report_type == "shipment_schedule" ? unit : key) > -1 : _vm.fields.unit
+        value: _vm.fields.report_type == "load_vs_capacity" || _vm.fields.report_type == "production_status" || _vm.fields.report_type == "order_details" || _vm.fields.report_type == "pcd_incorrect" || _vm.fields.report_type == "order_po_details" || _vm.fields.report_type == "shipment_schedule" ? unit : key,
+        checked: Array.isArray(_vm.fields.unit) ? _vm._i(_vm.fields.unit, _vm.fields.report_type == "load_vs_capacity" || _vm.fields.report_type == "production_status" || _vm.fields.report_type == "order_details" || _vm.fields.report_type == "pcd_incorrect" || _vm.fields.report_type == "order_po_details" || _vm.fields.report_type == "shipment_schedule" ? unit : key) > -1 : _vm.fields.unit
       },
       on: {
         change: function change($event) {
@@ -254981,7 +254984,7 @@ var render = function render() {
             $$el = $event.target,
             $$c = $$el.checked ? true : false;
           if (Array.isArray($$a)) {
-            var $$v = _vm.fields.report_type == "load_vs_capacity" || _vm.fields.report_type == "production_status" || _vm.fields.report_type == "order_details" || _vm.fields.report_type == "order_po_details" || _vm.fields.report_type == "shipment_schedule" ? unit : key,
+            var $$v = _vm.fields.report_type == "load_vs_capacity" || _vm.fields.report_type == "production_status" || _vm.fields.report_type == "order_details" || _vm.fields.report_type == "pcd_incorrect" || _vm.fields.report_type == "order_po_details" || _vm.fields.report_type == "shipment_schedule" ? unit : key,
               $$i = _vm._i($$a, $$v);
             if ($$el.checked) {
               $$i < 0 && _vm.$set(_vm.fields, "unit", $$a.concat([$$v]));
@@ -255581,7 +255584,7 @@ var render = function render() {
     attrs: {
       "for": "form-month"
     }
-  }, [_vm._v("\n                                        Month\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type != "order_details" && _vm.fields.report_type != "shipment_schedule" && _vm.fields.report_type != "order_po_details" ? _c("div", {
+  }, [_vm._v("\n                                        Month\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type != "order_details" && _vm.fields.report_type != "pcd_incorrect" && _vm.fields.report_type != "shipment_schedule" && _vm.fields.report_type != "order_po_details" ? _c("div", {
     staticClass: "custom-control custom-radio custom-control-inline"
   }, [_c("input", {
     directives: [{

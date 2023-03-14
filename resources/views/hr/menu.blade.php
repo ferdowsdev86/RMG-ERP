@@ -428,7 +428,7 @@
             </li>
             @endif
             @if($user->can('Employee Attendance Excel'))
-            {{-- <li class="@if($segment3 == 'attendance-raw-file') active @endif"><a href="{{ url('hr/operation/attendance-raw-file') }}"><i class="las la-calendar-alt"></i>Attendance Raw File</a></li> --}}
+            <li class="@if($segment3 == 'attendance-raw-file') active @endif"><a href="{{ url('hr/operation/attendance-raw-file') }}"><i class="las la-calendar-alt"></i>Attendance Raw File</a></li>
             @endif
 
             @if($user->can('Attendance Operation'))

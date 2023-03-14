@@ -60,7 +60,7 @@
                                     </div>
                                     <div class="col-2">
                                         <div class="form-group has-float-label has-required select-search-group">
-                                            <input type="date" class="form-control" id="fromdate" name="from_date" placeholder=" Month-Year"required="required" value="{{ date('Y-m-d', strtotime('-1 day')) }}"autocomplete="off" />
+                                            <input type="date" class="form-control" id="fromdate" name="from_date" placeholder=" Month-Year"required="required" value="{{ date('Y-m-d') }}"autocomplete="off" />
                                             <label  for="fromdate">From Date </label>
                                         </div>
                                     </div>

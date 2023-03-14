@@ -574,13 +574,13 @@ export default {
       if(text.name === 'cm_smv'){
         return 'CM/SMV';
       }else if(text.name === 'pcd_date'){
-        return 'Plann_Cut';
+        return 'PCD';
       }else if(text.name === 'ex_factory_date'){
         return 'Ex_factory';
       }else if(text.name === 'wash_cm'){
-        return 'W_CM';
+        return 'Wash_CM';
       }else if(text.name === 'wash_type'){
-        return 'W_Type';
+        return 'Wash_Type';
       }else if(text.name === 'month_year'){
         return 'mon_yr';
       }else if(text.name === 'order_qty'){

@@ -1,0 +1,58 @@
+@media print{
+    *{
+        font-family: Poppins, sans-serif;color:black;
+        /* font-weight: 400; */
+    }
+    .address{ font-size: 7pt !important;}
+    .print-hide,.hidden-print{display: none;}
+    .show-print{visibility:visible;}
+    table {
+        border-collapse: collapse;
+    }
+    table {
+        margin:0 !important;
+        color: black !important;
+    }
+    .table-bordered{
+        border: 0px !important;
+    }
+    .table-bordered th, .table-bordered td{
+        border: .5px solid black;
+    }
+    .custom-table td{
+        font-size: 7pt !important;
+    }
+    .c-table td{
+        font-size: 7pt !important;
+        white-space:nowrap;
+        padding: 5px;
+    }
+    .pt-6{
+        font-size: 7pt !important;
+    }
+    .custom-address p,.custom-address b{
+        margin: 0 !important;
+    }
+    span{font-size: 7pt !important;}
+    .valign-middle{
+        vertical-align: middle !important;
+    }
+    .bt-1 {
+        border-top: 1px solid #000;
+        width: 137px !important;
+    }
+    th span
+{
+  -ms-writing-mode: tb-rl;
+  -webkit-writing-mode: vertical-rl;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+}
+
+@page{
+    size: auto;
+
+}
+

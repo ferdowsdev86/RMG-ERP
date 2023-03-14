@@ -12,10 +12,10 @@ class AttendanceRawFileController extends Controller
 {
     public function index()
     {
-    	$unitList  = Unit::where('hr_unit_status', '1')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->pluck('hr_unit_name', 'hr_unit_id');
-    	unset($unitList[4]);
+    	$unitList  = Unit::where('hr_unit_status', '1')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereNotIn('hr_unit_id', [4,5,9,16])->pluck('hr_unit_name', 'hr_unit_id');
+    	/*unset($unitList[4]);
     	unset($unitList[5]);
-        $unitList->put(1001,  "Common Unit");
+        $unitList->put(1001,  "Common Unit");*/
     	return view('hr.operation.att_raw_file.index', compact('unitList'));
     }
 
@@ -35,6 +35,8 @@ class AttendanceRawFileController extends Controller
         }
 
     	$input = $request->all();
+    	return $this->getFaceMachineData($input);
+
     	if(!in_array($input['unit'], [1,4,5,3])){
     		toastr()->error('Coming Soon!');
     		return back();
@@ -118,6 +120,71 @@ class AttendanceRawFileController extends Controller
     		toastr()->error($bug);
     		return back();
     	}
+    }
+
+    public function getFaceMachineData($input)
+    {
+    	$dateStart = $input['from_date'];
+    	$dateEnd = $input['to_date'];
+        $unit = (int)$input['unit'];
+        if($unit == 1){
+            $connection = 'mbmface';
+            $units = [1,4,5];
+        }else if($unit == 8){
+            $connection = 'cewface';
+            $units = [8];
+        }else{
+        	toastr()->error('This unit not done, please select MBM/CEW unit');
+        	return back();
+        }
+        
+        $getEmployee = DB::table('hr_as_basic_info')
+            ->whereIn('as_unit_id', $units)
+            ->pluck('as_rfid_code', 'associate_id');
+        $getData = DB::connection($connection)
+            ->table('iclock_transaction')
+            ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id')
+            // ->where('punch_time', 'like', $date.'%')
+            ->whereBetween('punch_time', [$dateStart." 00:00:00",$dateEnd." 23:59:59"])
+            ->get();
+
+        $content = '';
+        if($unit == 1){
+            $content = 'Department,Name,Card No,Date,Time'.PHP_EOL;
+            foreach ($getData as $key => $value) {
+                $rfid = $getEmployee[$value->user_id]??'';
+                if($rfid != null){
+                    $date = date('Y/m/d', strtotime($value->punch_time));
+                    $time = date('H:i:s', strtotime($value->punch_time));
+                    $dataAtt = ',,'.$rfid.','.$date.','.$time.PHP_EOL;
+                    $content .= $dataAtt;
+                }
+            }
+        }else{
+            $content = 'Department Name Card No Date Time'.PHP_EOL;
+            foreach ($getData as $key => $value) {
+                $rfid = $getEmployee[$value->user_id]??'';
+                if($rfid != null){
+                    $date = date('Y/m/d', strtotime($value->punch_time));
+                    $time = date('H:i:s', strtotime($value->punch_time));
+                    $dataAtt = '  '.$rfid.' '.$date.' '.$time.PHP_EOL;
+                    $content .= $dataAtt;
+                }
+            }
+        }
+        
+        
+        // file name that will be used in the download
+        $fileName = $input['file_name'].".txt";
+
+        // use headers in order to generate the download
+        $headers = [
+          'Content-type' => 'text/plain', 
+          'Content-Disposition' => sprintf('attachment; filename="%s"', $fileName),
+          'Content-Length' => strlen($content)
+        ];
+
+        return Response::make($content, 200, $headers);
     }
 
     public function checkDateWiseAttendanceExist($tableName, $date)

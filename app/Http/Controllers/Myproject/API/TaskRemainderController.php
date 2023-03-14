@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\MyProject\API;
+namespace App\Http\Controllers\Myproject\API;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;

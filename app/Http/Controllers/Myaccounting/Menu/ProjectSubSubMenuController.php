@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Myproject\Menu;
+namespace App\Http\Controllers\Myaccounting\Menu;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;

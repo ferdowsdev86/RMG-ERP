@@ -183,7 +183,7 @@
                             <p>The Hong Kong and Shanghai Banking Corporation Limited</p>
                             <p>Level 12, Shanta Western Tower, Tejgaon I/A,</p>
                             <p>Dhaka-1208, Bangladesh</p>
-                            <p>Acc no. 001-212364-091    </p>
+                            <p>Acc no. 001-212364-091</p>
                             <p>Swift Code HSBCBDDH</p>
                             <p>Bank Code BIN No. 000449599-0103</p>
                         </td>

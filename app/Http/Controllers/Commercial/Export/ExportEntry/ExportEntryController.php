@@ -860,6 +860,7 @@ class ExportEntryController extends Controller
                 'a.garment_description',
                 'm.clr_name as pc9',
                 'd.buyer_contract',
+                'a.sl_no',
                 'a.lot_no',
                 DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
                 'a.mr_order_entry_order_id'

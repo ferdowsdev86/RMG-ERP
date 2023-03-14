@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Imports\MyProject;
+namespace App\Imports\Myproject;
 
 use App\User;
 use App\Models\Hr\Department;

@@ -856,6 +856,7 @@ class OrderController extends Controller
         $getUnit = unit_by_id();
         $getSeason = season_by_id();
         $getBrand = brand_by_id();
+        $getProduct = product_type_by_id();
         // return $getUnit;
         $edit_order = auth()->user()->can("Edit Order");
         $order_to_po = auth()->user()->can("Order to PO");
@@ -909,6 +910,9 @@ class OrderController extends Controller
                     date("y", strtotime($data->style->stl_year . "-01-01")) ??
                     "";
             })
+            ->addColumn("prd_type_name", function ($data)use($getProduct) {
+                return $getProduct[$data->style->prd_type_id]->prd_type_name??'';
+            })
             ->addColumn("stl_no", function ($data) {
                 // return Str::limit($data->style->stl_no ?? '', 50 , ' ...');
                 return $data->style->stl_no ?? "";
@@ -923,6 +927,10 @@ class OrderController extends Controller
                 } else {
                     return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Completed"><i class="las la-check-circle text-green f-25"></i></a>';
                 }
+            })
+            ->editColumn('ord_year_month', function($data){
+                $monthName = date('M', mktime(0, 0, 0, $data->order_month, 10));
+                return $monthName.' '.substr($data->order_year, -2);
             })
             ->editColumn("order_delivery_date", function ($data) {
                 return custom_short_date_format($data->order_delivery_date);
@@ -1247,8 +1255,10 @@ class OrderController extends Controller
                 "hr_unit_name",
                 "b_name",
                 "se_name",
+                "prd_type_name",
                 "stl_no",
                 "order_qty",
+                "ord_year_month",
                 "order_delivery_date",
                 "fob",
                 "costing_status",

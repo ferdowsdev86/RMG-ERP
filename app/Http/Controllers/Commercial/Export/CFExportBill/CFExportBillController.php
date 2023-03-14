@@ -43,7 +43,7 @@ class CFExportBillController extends Controller
         $query = DB::table('mbmcomm.cf_export_bill_master AS a')
         ->join('mbmcomm.export_master as e','a.export_master_id','=','e.id')
         ->orderBy('a.id', 'DESC')
-        ->select('a.*','e.invoice_no',DB::raw("DATE_FORMAT(a.created_at,'%d-%b-%Y') as created_at"));
+        ->select('a.*','e.invoice_no',DB::raw("DATE_FORMAT(a.created_at,'%d-%b-%Y') as created_at"),'e.bl_no',DB::raw("DATE_FORMAT(e.bl_date,'%d-%b-%Y') as bl_date"));
         return $this->commService->sortPaginate($query, $request);
 
     }
@@ -63,7 +63,7 @@ class CFExportBillController extends Controller
                 return response()->json($data);
             }
 
-            $collection = collect($request->all())->only(['export_master_id', 'bl_no','bl_date','total_micellaneous_cost', 'total_charge', 'grand_total']);
+            $collection = collect($request->all())->only(['export_master_id','total_micellaneous_cost', 'total_charge', 'grand_total']);
             $collection = empty($request->id) ? $collection->merge(['created_by' => auth()->user()->id]) : $collection->merge(['updated_by' => auth()->user()->id]);
             if(!empty($request->id))
             {
@@ -140,8 +140,8 @@ class CFExportBillController extends Controller
                 $bill->export_master_id = $bill_master->export_master_id;
                 $bill->invoice_no = $bill_master->export_master->invoice_no;
                 $bill->total_invoice_value = $bill_master->export_master->total_invoice_value;
-                $bill->bl_no = $bill_master->bl_no;
-                $bill->bl_date = $bill_master->bl_date;
+                $bill->bl_no = $bill_master->export_master->bl_no;
+                $bill->bl_date = $bill_master->export_master->bl_date;
                 $bill->total_micellaneous_cost = $bill_master->total_micellaneous_cost;
                 $bill->total_charge = $bill_master->total_charge;
                 $bill->grand_total = $bill_master->grand_total;
@@ -168,7 +168,7 @@ class CFExportBillController extends Controller
     public function invoice_list(string $search_text)
     {
         $data = DB::table('mbmcomm.export_master')
-        ->selectRaw('id,invoice_no,total_invoice_qty,total_invoice_value')
+        ->selectRaw('id,invoice_no,total_invoice_qty,total_invoice_value,bl_no,bl_date')
         ->where('invoice_no',"LIKE","%{$search_text}%")
         ->where('cf_bill_status','0')
         ->orderBy('invoice_no')

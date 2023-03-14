@@ -482,7 +482,10 @@ class PackingController extends Controller
     {
         DB::beginTransaction();
         try {
-            $po_ids = DB::table('mbm_production.pr_po_packing')->where('packing_no', $id)->distinct()->pluck('po_id');
+            $previous_pr_po_packing = DB::table('mbm_production.pr_po_packing')->where('packing_no', $id)->distinct()->get();
+            $po_ids = $previous_pr_po_packing->pluck('po_id');
+
+            $pr_po_packing_list = DB::table('mbm_production.pr_po_packing_list')->whereIn('packing_id', $previous_pr_po_packing->pluck('id'))->get();
 
             DB::table('mbm_production.pr_po_packing')->where('packing_no', $id)->delete();
 
@@ -535,10 +538,14 @@ class PackingController extends Controller
             }
 
             DB::table('mbm_production.pr_po_file')->where('packing_no', $id)->delete();
+            
+            DB::table('mbm_production.pr_po_packing_lot')->whereIn('pack_list_id', $pr_po_packing_list->pluck('id'))->delete();
+            DB::table('mbm_production.pr_po_packing_size')->whereIn('pack_list_id', $pr_po_packing_list->pluck('id'))->delete();
+            DB::table('mbm_production.pr_po_packing_list')->whereIn('id', $pr_po_packing_list->pluck('id'))->delete();
 
             DB::commit();
             $data['type'] = 'success';
-            $data['message'] = 'Packing Qty Has Been Inserted Successfully';
+            $data['message'] = 'SuccessFully Packing Info delete';
             return $data;
         } catch (\Exception $e) {
             DB::rollback();
@@ -616,9 +623,13 @@ class PackingController extends Controller
                 'a.packing_no',
                 DB::raw('sum(a.packing_qty) as total_packing_qty'),
                 DB::raw("GROUP_CONCAT(distinct  b.po_no SEPARATOR ', ') as po_no"),
-                DB::raw("GROUP_CONCAT(distinct  c.path SEPARATOR ', ') as paths")
-
+                DB::raw("GROUP_CONCAT(distinct  c.path SEPARATOR ', ') as paths"),
+                DB::raw("GROUP_CONCAT(distinct  a.lock_status SEPARATOR ',') as lock_status"),
             ])->orderBy('a.id', 'desc')->get();
+        collect($data['value'])->map(function ($q) {
+            $q->lock_status = in_array('1', explode(',', $q->lock_status)) ?? false;
+            return $q;
+        });
         return view('commercial.export.packing.list', compact('data'));
     }
 

@@ -13,7 +13,7 @@
                 <li class="active">Contract PI </li>
             </ul>
         </div>
-        <contract-pi />
+        <contract-pi :attributes="{{ json_encode($data) }}" />
     </div>
 </div>
 @endsection

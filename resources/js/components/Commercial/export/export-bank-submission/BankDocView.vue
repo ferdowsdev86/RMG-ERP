@@ -56,7 +56,8 @@
                                                         </tr>
                                                     </tbody>
                                                 </table>
-                                                <p style="margin-top:10px;">As per requirement of the buyer we are required to endorse the subject B/L in favor of <br> <b style="text-decoration: underline;" v-html="item.np_name"></b></p>
+                                                <p style="margin-top:10px;" v-if="parseInt(item.ship_mode) === 1">As per requirement of the buyer we are required to endorse the subject AWB in favor of <br> <b style="text-decoration: underline;" v-html="item.np_name"></b></p>
+                                                <p style="margin-top:10px;" v-if="parseInt(item.ship_mode) === 2">As per requirement of the buyer we are required to endorse the subject B/L in favor of <br> <b style="text-decoration: underline;" v-html="item.np_name"></b></p>
                                                 <p style="margin-top:10px;">And also issue the <b>no objection certificate</b> for release of the shipment.</p>
                                                 <br />
                                                 <br />

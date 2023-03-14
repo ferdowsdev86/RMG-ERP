@@ -1044,7 +1044,11 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch\TransferShipmentSchedul
 });
 
 Route::resource('merch/contract-pi', 'Merch\ContractPI\ContractPIController');
-Route::post('merch/contract-pi-list', 'Merch\ContractPI\ContractPIController@getList');
+Route::get('merch/contract-pi-list', 'Merch\ContractPI\ContractPIController@getList');
+Route::get('merch/contract-pi-file-list/{search_text}', 'Merch\ContractPI\ContractPIController@file_list');
+Route::get('merch/contract-pi-sc-list/{search_text}', 'Merch\ContractPI\ContractPIController@sales_contract_list');
+Route::get('merch/contract-pi-order-list/{amend_id}', 'Merch\ContractPI\ContractPIController@sales_contract_order_list');
+Route::get('merch/contract-pi-send-to-commercial/{id}', 'Merch\ContractPI\ContractPIController@send_to_commercial');
 /// Route get data from API
 
 Route::get('/getorderfromoracle', 'Merch\Merch_api\getMbmOrder@fetchOrder');

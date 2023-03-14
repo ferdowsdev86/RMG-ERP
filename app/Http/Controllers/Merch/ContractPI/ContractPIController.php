@@ -12,20 +12,25 @@ class ContractPIController extends Controller
 {
     public function index()
     {
-        return view('merch.contract_pi.index');
+        $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_shortname')->get();
+        return view('merch.contract_pi.index',compact('data'));
     }
 
     public function getList(Request $request)
     {
         $data = DB::table('contract_pi AS a')
-            ->select( 'a.*','b.lc_contract_no','cf.file_no')
+            ->select( 'a.*','b.lc_contract_no','cf.file_no','c.b_shortname',DB::raw("CASE WHEN a.status = 0 THEN 'PENDING' ELSE 'SENT' END as status_label"))
             ->leftJoin('cm_sales_contract AS b', 'a.cm_sales_contract_id', 'b.id')
+            ->leftJoin('mr_buyer AS c', 'b.mr_buyer_b_id', 'c.b_id')
             ->leftJoin('cm_file AS cf', 'b.file_no_id', 'cf.id')
-            ->when($request->filled('cm_sales_contract_id'), function ($q) use ($request) {
-                $q->where('a.cm_sales_contract_id', $request->cm_sales_contract_id);
+            ->when($request->filled('sc_id'), function ($q) use ($request) {
+                $q->where('a.cm_sales_contract_id', $request->sc_id);
             })
-            ->when($request->filled('file_no_id'), function ($q) use ($request) {
-                $q->where('b.file_no_id', $request->file_no_id);
+            ->when($request->filled('file_id'), function ($q) use ($request) {
+                $q->where('b.file_no_id', $request->file_id);
+            })
+            ->when($request->filled('buyer_id'), function ($q) use ($request) {
+                $q->where('b.mr_buyer_b_id', $request->buyer_id);
             })
             ->when($request->filled('code'), function ($q) use ($request) {
                 $q->where('a.code', 'LIKE',"%{$request->code}%");
@@ -36,6 +41,7 @@ class ContractPIController extends Controller
             ->when($request->filled('search'), function ($q) use ($request) {
                 $q->where('b.lc_contract_no', 'like', "%{$request->search}%")
                     ->orWhere('cf.file_no', 'like', "%{$request->search}%")
+                    ->orWhere('c.b_shortname', 'like', "%{$request->search}%")
                     ->orWhere('a.code', 'like', "%{$request->search}%")
                     ->orWhere('a.lc_code', 'like', "%{$request->search}%");
             })
@@ -82,13 +88,116 @@ class ContractPIController extends Controller
         return new ContractPIResources($data, []);
     }
 
+    public function store(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $collection = collect($request->all())->only(["code","cm_sales_contract_id","cm_sales_contract_amend_id","contract_amend_value","lc_value"])->merge(['created_by'=>auth()->user()->id])->all();
+            $contract_pi = ContractPI::create($collection);
+            if($contract_pi)
+            {
+                $orders = [];
+                foreach ($request->orders as $value) {
+                    $orders[$value['order_id']] = collect($value)->except(['stl_no'])->merge(['contract_pi_id'=>$contract_pi->id])->all();
+                }
+                $contract = ContractPI::with('orders')->findOrFail($contract_pi->id);
+                $contract->orders()->sync($orders);
+                $data['type'] = 'success';
+                $data['message'] = "Data saved successfully";
+            }else{
+                $data['message'] = "Failed to save data!";
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+    public function update(Request $request,int $id)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $contract_pi = ContractPI::with('orders')->findOrFail($id);
+            $collection = collect($request->all())->only(["code","lc_value"])->merge(['updated_by'=>auth()->user()->id])->all();
+            $contract_pi->update($collection);
+            if($contract_pi)
+            {
+                $orders = [];
+                foreach ($request->orders as $value) {
+                    $orders[$value['order_id']] = collect($value)->except(['stl_no','id'])->merge(['contract_pi_id'=>$id])->all();
+                }
+                $contract_pi->orders()->sync($orders);
+                $data['type'] = 'success';
+                $data['message'] = "Data updated successfully";
+            }else{
+                $data['message'] = "Failed to update data!";
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function show(int $id)
+    {
+        $master = DB::table('contract_pi AS a')
+            ->select( 'a.*','b.lc_contract_no','cf.file_no','c.b_shortname',DB::raw("CASE WHEN a.status = 0 THEN 'PENDING' ELSE 'SENT' END as status_label"))
+            ->leftJoin('cm_sales_contract AS b', 'a.cm_sales_contract_id', 'b.id')
+            ->leftJoin('mr_buyer AS c', 'b.mr_buyer_b_id', 'c.b_id')
+            ->leftJoin('cm_file AS cf', 'b.file_no_id', 'cf.id')
+            ->where('a.id',$id)
+            ->first();
+        $master->orders = DB::table('contract_pi_orders as o')
+        ->leftJoin('mr_style as s','o.stl_id','s.stl_id')
+        ->select('o.*','s.stl_no')
+        ->where('contract_pi_id',$id)
+        ->get();
+
+        return response()->json($master);
+    }
+
+    public function send_to_commercial(int $id)
+    {
+        $data['type'] = 'error';
+        try {
+            $contract = ContractPI::find($id)->update(['status'=>1,'updated_by'=>auth()->user()->id]);
+            if($contract)
+            {
+                $data['type'] = 'success';
+                $data['message'] = "Sent successfully";
+            }else{
+                $data['message'] = "Failed to send!";
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
     public function sales_contract_list(string $search_text)
     {
         $sc_list = DB::table('cm_sales_contract as sc')
-        ->select('sc.id','sc.lc_contract_no',DB::raw("(SELECT amend.id FROM cm_sales_contract_amend as amend WHERE amend.cm_sales_contract_id = sc.id AND amend.lock_status = 1 ORDER BY id DESC LIMIT 1) as amend_id"))
+        ->select('sc.id','sc.lc_contract_no',
+        DB::raw("(SELECT amend.id FROM cm_sales_contract_amend as amend WHERE amend.cm_sales_contract_id = sc.id AND amend.lock_status = 1 ORDER BY id DESC LIMIT 1) as amend_id"),
+        DB::raw("(SELECT amend.contract_value FROM cm_sales_contract_amend as amend WHERE amend.cm_sales_contract_id = sc.id AND amend.lock_status = 1 ORDER BY id DESC LIMIT 1) as contract_amend_value")
+        )
         ->where('sc.lc_contract_no',"LIKE","%{$search_text}%")
         ->get();
         return response()->json($sc_list);
+    }
+
+    public function file_list(string $search_text)
+    {
+        $file_list = DB::table('cm_file')
+        ->select('id','file_no')
+        ->where('file_no',"LIKE","%{$search_text}%")
+        ->get();
+        return response()->json($file_list);
     }
 
     public function sales_contract_order_list(int $amend_id)
@@ -96,13 +205,13 @@ class ContractPIController extends Controller
         $sc_list = DB::table('cm_sales_contract_order as sco')
         ->leftJoin('mr_order_entry as o','sco.mr_order_entry_order_id','o.order_id')
         ->where('sco.cm_sales_contract_amend_id',$amend_id)
-        ->select('o.order_id','o.order_code','sco.order_qty','sco.order_fob','sco.contract_fob','sco.contract_value','sco.stl_id')
-        ->whereIn('order_type',[1,3])
+        ->select('o.order_id','o.order_code','sco.order_qty','sco.order_fob','sco.contract_fob','sco.contract_value','sco.stl_id','sco.stl_no','sco.destination')
+        ->whereIn('sco.order_type',[1,3])
         ->get();
 
-        $order_ids = DB::table('contract_pi_orders')->whereIn('oder_id',collect($sc_list)->pluck('order_id')->unique()->all())->pluck('order_id');
+        $order_ids = DB::table('contract_pi_orders')->whereIn('order_id',collect($sc_list)->pluck('order_id')->unique()->all())->pluck('order_id');
 
-        $sc_list = collect($sc_list)->whereNotIn('order_id',$order_ids);
+        $sc_list = collect($sc_list)->whereNotIn('order_id',$order_ids)->all();
 
         return response()->json($sc_list);
     }

@@ -66,7 +66,6 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
     Route::get('import-bill-entry-file', 'ImportBillEntry\ImportBillEntryController@file_wise_bill_list');
     Route::post('bill_payment_store', 'BankAcceptanceEntry\BankAcceptanceEntryController@bill_payment_store');
     Route::get('get_bill_payment/{bnk_acpt_id}', 'BankAcceptanceEntry\BankAcceptanceEntryController@get_bill_payment');
-
 });
 
 /*----------- Local Chalan Data Entry Routes -------------------*/
@@ -113,8 +112,8 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
         Route::get('bgmea_certificate/{id}', 'FocController@foc_bgmea_certificate');
         Route::get('getFiles/{id}', 'FocController@getFiles');
         Route::post('uploadFiles', 'FocController@uploadFiles');
-	    Route::get('downloadFile/{id}', 'FocController@downloadFiles');
-	    Route::delete('deleteFile/{id}', 'FocController@deleteFile');
+        Route::get('downloadFile/{id}', 'FocController@downloadFiles');
+        Route::delete('deleteFile/{id}', 'FocController@deleteFile');
         // Route::get('ud-certificate-bank/{id}', 'FocController@foc_ud_certificate_bank');
         Route::get('get_booking_list/{id}', 'FocController@get_booking_list');
     });
@@ -147,7 +146,6 @@ Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], 
         Route::get('get_file_wise_export_info/{file_id}', 'PaymentPlanningController@get_file_wise_export_info');
         Route::get('get_bank_wise_branch/{bank_id}', 'PaymentPlanningController@get_bank_wise_branch');
         Route::get('letter/{payment_master_id}', 'PaymentPlanningController@letter');
-
     });
 
     Route::resource('bank-advice', 'BankAdviceController');
@@ -180,7 +178,7 @@ Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercia
 // Export bill
 Route::get('commercial/import/pi/pi-forwarding-list', 'Commercial\Import\PI\PiForwardingController@showList');
 // Route::get('commercial/import/pi/view/{pi_id}', 'Commercial\Import\PI\PiForwardingController@view');
-Route::get('commercial/import/pi/view/{pi_id}','Merch\ProformaInvoice\ProformaInvoiceController@pIReport');
+Route::get('commercial/import/pi/view/{pi_id}', 'Merch\ProformaInvoice\ProformaInvoiceController@pIReport');
 Route::get('commercial/import/pi/pi_download/{id}', 'Commercial\Import\PI\PiForwardingController@download');
 // pi revision
 Route::get('commercial/import/pi-revision/{id}', 'Commercial\Import\PI\RevisionController@index');
@@ -277,10 +275,10 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
 Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export\AuditSubmission'], function () {
     Route::get('audit_submission', 'AuditSubmissionController@index');
     Route::get('audit_submission/invoice_list/{search_text}', 'AuditSubmissionController@invoice_list');
-    Route::post('audit_submission/store','AuditSubmissionController@store');
-    Route::post('audit_submission/update','AuditSubmissionController@update');
-    Route::get('audit_submission/view/{id}','AuditSubmissionController@view');
-    Route::get('audit_submission/edit/{id}','AuditSubmissionController@edit');
+    Route::post('audit_submission/store', 'AuditSubmissionController@store');
+    Route::post('audit_submission/update', 'AuditSubmissionController@update');
+    Route::get('audit_submission/view/{id}', 'AuditSubmissionController@view');
+    Route::get('audit_submission/edit/{id}', 'AuditSubmissionController@edit');
 });
 
 Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export'], function () {
@@ -319,7 +317,8 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('export-file-lock/{id}', 'ExportEntry\ExportEntryController@export_file_lock');
         Route::get('export-child-po-unlock/{exp_po_child_id}', 'ExportEntry\ExportEntryController@exp_po_child_unlock');
         Route::post('update-sanmar-cwd-data', 'ExportEntry\ExportEntryController@update_sanmar_cwd_data');
-
+        Route::post('number-to-word', 'ExportEntry\ExportEntryController@number_to_word');
+        Route::post('update-transcation-cost-data', 'ExportEntry\ExportEntryController@update_transcation_cost_data');
         //Report
         Route::get('azo-free-certificate/{id}', 'ExportEntry\ExportEntryController@azo_free_certificate');
         Route::get('beneficiarys-statement-data/{id}', 'ExportEntry\ExportEntryController@beneficiarys_statement');
@@ -331,10 +330,9 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('anti-mold-bags-statement/{id}', 'ExportEntry\ExportEntryController@anti_mold_bags_statement');
         Route::get('statement-of-acceptance/{id}', 'ExportEntry\ExportEntryController@statement_of_acceptance');
 
-    //export-entry datatable
-    Route::get('list-data-get', 'ExportEntry\ExportEntryController@listDataGet');
-    Route::get('list-data-report', 'ExportEntry\ExportEntryController@entryExportList');
-
+        //export-entry datatable
+        Route::get('list-data-get', 'ExportEntry\ExportEntryController@listDataGet');
+        Route::get('list-data-report', 'ExportEntry\ExportEntryController@entryExportList');
     });
 
     // Route::resource('export-document', 'ExportDocument\ExportDocumentController');
@@ -342,7 +340,6 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::resource('/', 'ExportDocumentController');
         Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
         Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
-
     });
 
     Route::group(['namespace' => 'ExportShippingDocument'], function () {
@@ -365,7 +362,6 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::patch('po_wise_booking/{id}', 'VesselBookingController@poWiseBookingUpdate');
         Route::get('/{type}', 'VesselBookingController@downloadFile');
     });
-
 });
 
 // export lc entry update screen
@@ -455,7 +451,6 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
     Route::group(['namespace' => 'PassbookAndVolume'], function () {
         Route::resource('passbook_and_volume', PassbookAndVolumeController::class);
     });
-
 });
 
 //-------------SETUP--------------------------//

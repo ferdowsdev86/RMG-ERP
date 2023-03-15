@@ -4201,7 +4201,9 @@ export default {
             this.order_details_search_params = {
                 unit: unit,
                 buyer: buyer_ids,
-                month_year: month_year
+                month_year: month_year,
+                from_month: this.fields.from_month,
+                to_month: this.fields.to_month
             };
             this.orderDetailsModal = true;
         },

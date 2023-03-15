@@ -1272,6 +1272,129 @@
             </div>
             <!-- End :: Budget And Forcasting Report -->
 
+             <!-- Start :: Proceeds Realization Certificate Report -->
+             <div v-else-if="fields.report_type === 'proceeds_realization_certificate'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12" id="printarea">
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <div class="headline">
+                                    <div class="row" style="padding-top: 30px;">
+                                        <div
+                                            class="col-sm-3"
+                                            style="width: 25%; float: left"
+                                        >
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-primary hidden-print"
+                                                @click="printPRCReport()"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Print Report"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="las la-print"></i>
+                                            </button>
+                                            <a :href="urldata" target="_blank"
+                                                type="button"
+                                                class="btn btn-sm btn-info hidden-print"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Excel Download"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="fa fa-file-excel-o"></i>
+                                            </a>
+                                        </div>
+                                        <div class="col-sm-6" style="width: 50%; float: left;text-align:center;">
+                                          
+                                        </div>
+                                        <div
+                                            class="col-sm-3"
+                                            style="width: 25%; float: left"
+                                        >
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="report-section-fixed" v-on:scroll="onScroll">
+                                    <table class="table table-bordered table-hover table-head bfr-table" border="1" cellpadding="5">
+                                        <tbody>
+                                            <tr v-if="resultData.length === 0">
+                                                <td :colspan="10">
+                                                    <p class="text-center">
+                                                        No Data Found!
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                            <template v-else>
+                                                <tr><td :colspan="10" style="text-align:center;"><b>EXPORT PROCEEDS REALISATION CERTIFICATE AGAINST DIRECT EXPORTS {{getData.file[0]}}</b></td>
+                                                    
+                                                </tr>
+                                                <tr>
+                                                    <td style="text-align:center;"><b>SL</b></td>
+                                                    <td style="text-align:center;"><b>ELCNO</b></td>
+                                                    <td style="text-align:center;"><b>EXPNO</b></td>
+                                                    <td style="text-align:center;"><b>EXPDT</b></td>
+                                                    <td style="text-align:center;"><b>INVNO</b></td>
+                                                    <td style="text-align:center;"><b>INVDT</b></td>
+                                                    <td style="text-align:center;"><b>VALUE</b></td>
+                                                    <td style="text-align:center;"><b>RAM</b></td>
+                                                    <td style="text-align:center;"><b>RDT</b></td>
+                                                    <td style="text-align:center;"><b>BILLNO</b></td>
+                                                </tr>
+                                                <template v-for="(data, k) in resultData">
+                                                    <tr :key="k">
+                                                        <td style="text-align:center;">{{k+1}}</td>
+                                                        <td style="text-align:center;">{{data.elc_no }}</td>
+                                                        <td style="text-align:center;">{{data.exp_no }}</td>
+                                                        <td style="text-align:center;">{{data.exp_date }}</td>
+                                                        <td style="text-align:center;">{{data.invoice_no }}</td>
+                                                        <td style="text-align:center;">{{data.invoice_date }}</td>
+                                                        <td style="text-align:center;">{{data.invoice_value }}</td>
+                                                        <td style="text-align:center;">{{data.rim_value }}</td>
+                                                        <td style="text-align:center;">{{data.rdt }}</td>
+                                                        <td style="text-align:center;">{{data.bank_bill_no }}</td>
+                                                    </tr>
+                                                </template>
+                                              
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                 
+
+                                </div>
+
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <!-- End :: Proceeds Realization Certificate Report -->
+
             <!-- Start :: GSP -->
             <div v-else-if="fields.report_type === 'GSP'">
                 <gsp-report :data="getData.data" :fields="fields"></gsp-report>
@@ -2803,7 +2926,8 @@ export default {
                 'lc',
                 "Shipping_Guarantee_Submission",
                 "budgeting_and_forcasting",
-                "consignment_import_monitoring"
+                "consignment_import_monitoring",
+                "proceeds_realization_certificate"
             ],
             previous_balance: 0,
             current_balance: 0,
@@ -2902,10 +3026,11 @@ export default {
                         setTimeout(function () {
                             self.availableColumnChagne();
                             self.getData = response.data;
+                         //  console.log(Object.values(response.data));
                             self.resultData = response.data.data;
                             self.loader = false;
                             self.dataCount = self.dataLimit;
-
+             
                             var query = $.param(self.fields);
                             self.urldata =
                                 "/commercial/reports/builder/data?" +
@@ -3098,6 +3223,18 @@ export default {
             });
 
             print.render(document.getElementById("printArea"));
+        },
+        printPRCReport() {
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url +
+                        "/assets/css/print/commercial/custom-prc-report.css",
+                ],
+            });
+
+            print.render(document.getElementById("printarea"));
         },
         excelDownload() {
             var url =

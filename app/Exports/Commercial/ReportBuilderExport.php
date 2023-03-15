@@ -28,7 +28,12 @@ class ReportBuilderExport implements FromView, WithHeadingRow
                 // dd($fields);
                 return view('commercial.reports.budget-forcasting-excel',$fields);
 
-            }else if($fields['input']['report_type'] == 'consignment_import_monitoring'){
+            }elseif ($fields['input']['report_type'] == 'proceeds_realization_certificate') {
+                
+                return view('commercial.reports.proceeds-realization-certificate',$fields);
+
+            }
+            else if($fields['input']['report_type'] == 'consignment_import_monitoring'){
                 if (isset($fields['input']['monitoring_type']) && $fields['input']['monitoring_type'] !== ''){
                     return view('commercial.reports.consignment_monitoring_report', $fields);
                 }

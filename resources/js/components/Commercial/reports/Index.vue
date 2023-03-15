@@ -77,6 +77,19 @@
                                         >
                                     </v-select>
                                     <v-select
+                                        v-else-if="fields.report_type === 'proceeds_realization_certificate'"
+                                        v-model="fields.file_id"
+                                        :options="attributes.erp_files"
+                                        label="file_no"
+                                        :reduce="(file) => file.id"
+                                        placeholder="Type To Search File No. ..."
+                                    >
+                                        <template slot="no-options"
+                                            >Type To Search File No.
+                                            ...</template
+                                        >
+                                    </v-select>
+                                    <v-select
                                         v-else
                                         v-model="fields.file_no"
                                         multiple
@@ -170,6 +183,7 @@
                                 fields.report_type !== 'btb_certificate' &&
                                 fields.report_type !== 'Shipping_Guarantee_Submission' &&
                                 fields.report_type !== 'budgeting_and_forcasting' && fields.report_type !== 'import_vat_return'
+                                && fields.report_type !== 'proceeds_realization_certificate'
                             "
                         >
                             <div class="col-sm-3">
@@ -518,7 +532,7 @@
                                     fields.report_type !== 'ldc' &&
                                     fields.report_type !== 'btb_certificate' &&
                                 fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type != 'fund_position_summary' &&
-                                fields.report_type !== 'consignment_import_monitoring' && fields.report_type !== 'import_monitoring'
+                                fields.report_type !== 'consignment_import_monitoring' && fields.report_type !== 'import_monitoring' && fields.report_type !== 'proceeds_realization_certificate'
                                 "
                             >
                                 <div class="col">
@@ -666,6 +680,14 @@
                                             >To Date</label
                                         >
                                     </div>
+                                </div>
+                            </div>
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'proceeds_realization_certificate'">
+                                <div class="col">
+
+                                </div>
+                                <div class="col">
+
                                 </div>
                             </div>
 
@@ -894,6 +916,7 @@ export default {
                 preference_criterion: null,
                 report_type: "import_bill_due_monitoring",
                 file_no: [],
+                file_id:'',
                 erp_suppliers:[],
                 erp_buyers:[],
                 supplier: [],
@@ -1019,6 +1042,10 @@ export default {
                     key: "Consignment monitoring Report",
                     value: "consignment_import_monitoring",
                 },
+                {
+                    key: "Proceeds Realization Certificate",
+                    value: "proceeds_realization_certificate",
+                },
                 // { key: "Fund Position Details", value: "fund_position_details" },
             ],
             monitor_type:[
@@ -1125,6 +1152,7 @@ export default {
         filter() {
             let data = $.param(this.fields);
             let flag = true;
+
             if (this.fields.report_type === "dad_transaction") {
                 if (!this.fields.unit) {
                     flag = false;
@@ -1136,6 +1164,15 @@ export default {
                     flag = true;
                 }
             }
+            if (this.fields.report_type === "proceeds_realization_certificate") {
+                if (!this.fields.file_id) {
+                    flag = false;
+                    $.notify("File Field Is Required!", "error");
+                }else {
+                    flag = true;
+                }
+            }
+        
             // if (this.fields.report_type === "budgeting_and_forcasting") {
             //     if (!this.fields.from_month_year) {
             //         flag = false;
@@ -1416,7 +1453,11 @@ export default {
                 this.columnSection = false;
             } else if (this.fields.report_type === "btb_certificate") {
                 this.columnSection = false;
-            }else if (this.fields.report_type === "Shipping_Guarantee_Submission") {
+            }
+            else if (this.fields.report_type === "Shipping_Guarantee_Submission") {
+                this.columnSection = false;
+            }
+            else if (this.fields.report_type === "proceeds_realization_certificate") {
                 this.columnSection = false;
             }
             if (this.fields.report_type !== "export_bill_receive") {

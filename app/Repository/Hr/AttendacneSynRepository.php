@@ -31,22 +31,26 @@ class AttendacneSynRepository
 
     public function deviceToDataSyn()
     {
-        $this->zkoTechDataSyn();
+        $this->zkoTechDataSynMBM();
+        $this->zkoTechDataSynCEW();
         $this->hoDataSyn();
         $this->factoryDataSyn();
         
     }
 
-    public function zkoTechDataSyn()
+    public function zkoTechDataSynOld()
     {
         try {
-            /*$attsynTime = DB::table('hr_attsyn_setup')->select('mbm_syn_time', 'cew_syn_time')->first();
-            $mbmSynTime = collect($attsynTime)->pluck('mbm_syn_time')->first()??'';
-            $cewSynTime = collect($attsynTime)->pluck('cew_syn_time')->first()??'';*/
-            $mbmSynTime = '';
-            $cewSynTime = '';
-            $this->zkoSynTimeProcess($mbmSynTime, 'mbmface', 'mbm_syn_time', 1);
-            $this->zkoSynTimeProcess($cewSynTime, 'cewface', 'cew_syn_time', 8);
+            // $attsynTime = DB::table('hr_attsyn_setup')->select('mbm_syn_time', 'cew_syn_time')->first();
+            $mbm_colmn = 'mbm_syn_id';
+            $cew_colmn = 'cew_syn_id';
+            $attsyn = DB::table('hr_attsyn_setup')->select($mbm_colmn, $cew_colmn)->first();
+            $mbmSynId = $attsyn->$mbm_colmn??'';
+            $cewSynId = $attsyn->$cew_colmn??'';
+            /*$mbmSynTime = '';
+            $cewSynTime = '';*/
+            $this->zkoSynTimeProcess($mbmSynId, 'mbmface', $mbm_colmn, 1);
+            $this->zkoSynTimeProcess($cewSynId, 'cewface', $cew_colmn, 8);
             return 'success';
         } catch (\Exception $e) {
             DB::table('error')->insert(['msg' => 'Att setup issue - '.$e->getMessage()]);
@@ -54,18 +58,46 @@ class AttendacneSynRepository
         
     }
 
-    public function zkoSynTimeProcess($getlastSynTime, $connection, $timeColumn, $unit)
+    public function zkoTechDataSynMBM()
+    {
+        try {
+            $mbm_colmn = 'mbm_syn_id';
+            $attsyn = DB::table('hr_attsyn_setup')->select($mbm_colmn)->first();
+            $mbmSynId = $attsyn->$mbm_colmn??'';
+            $this->zkoSynTimeProcess($mbmSynId, 'mbmface', $mbm_colmn, 1);
+            return 'success';
+        } catch (\Exception $e) {
+            DB::table('error')->insert(['msg' => 'Att setup issue mbm- '.$e->getMessage()]);
+        }
+        
+    }
+
+    public function zkoTechDataSynCEW()
+    {
+        try {
+            $cew_colmn = 'cew_syn_id';
+            $attsyn = DB::table('hr_attsyn_setup')->select($cew_colmn)->first();
+            $cewSynId = $attsyn->$cew_colmn??'';
+            $this->zkoSynTimeProcess($cewSynId, 'cewface', $cew_colmn, 1);
+            return 'success';
+        } catch (\Exception $e) {
+            DB::table('error')->insert(['msg' => 'Att setup issue cew- '.$e->getMessage()]);
+        }
+        
+    }
+
+    public function zkoSynTimeProcess($getlastSynId, $connection, $timeColumn, $unit)
     {
         try {
             $query = DB::connection($connection)
                 ->table('iclock_transaction')
-                ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id', 'upload_time As entry_at')
-                ->where('status', 0);
-                // if($getlastSynTime != ''){
-                //     $query->where('upload_time', '>=', $getlastSynTime);
-                // }
-            $getData = $query->orderBy('upload_time', 'asc')->limit(10)->get();
-            // dd($getData);
+                ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id', 'upload_time As entry_at');
+                // ->where('status', 0);
+                if($getlastSynId != ''){
+                    $query->where('id', '>=', $getlastSynId);
+                }
+            $getData = $query->orderBy('id', 'asc')->limit(50)->get();
+
             if(count($getData) > 0){
                 $lastIndex = $getData[count($getData)-1];
                 $lastSynTime = '';
@@ -81,7 +113,8 @@ class AttendacneSynRepository
                     // $d = $this->autoAttDataProcess($data, 'associate_id', $unit, 0, $connection);
                     if($flag == 0){
                         $lastArray = collect($n)->last();
-                        $lastSynTime = $lastArray->entry_at??'';
+                        $lastSynTime = $lastArray->punch_time??'';
+                        $lastSynId = $lastArray->id;
                     }else{
                         $flag = 1;
                     }
@@ -94,10 +127,9 @@ class AttendacneSynRepository
                         ->update(['status' => 1]);
                     }
                 }*/
-                
-                if($lastSynTime != ''){
+                if($lastSynId != ''){
                     $lastSynTime = date('Y-m-d H:i:s', strtotime($lastSynTime));
-                    DB::table('hr_attsyn_setup')->update([$timeColumn => $lastSynTime]);
+                    DB::table('hr_attsyn_setup')->update([$timeColumn => $lastSynId]);
                 }
                 if(count($getData) > 0 && $unit == '8'){
                     if((date('H:i') >= '08:18' && date('H:i') <= '08:20') || (date('H:i') == '09:30' &&  date('H:i') <= '09:32')){
@@ -851,12 +883,12 @@ class AttendacneSynRepository
                 }  
             }
             // connection wise update flag
-            if(isset($rawData['connection']) && isset($rawData['connection_att_id'])){
+            /*if(isset($rawData['connection']) && isset($rawData['connection_att_id'])){
                 DB::connection($rawData['connection'])
                 ->table('iclock_transaction')
                 ->where('id', $rawData['connection_att_id'])
                 ->update(['status' => 1]);
-            }
+            }*/
             return 'success';
         } catch (\Exception $e) {
             DB::table('error')->insert(['msg' => 'Att syn from attendance - '.$e->getMessage()]);

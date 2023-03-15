@@ -4946,6 +4946,20 @@ class SalesContractController extends Controller
                         ? $buyer_contact->bcont_id
                         : null,
                 ]);
+                $amend = SalesContractAmend::where(
+                    "cm_sales_contract_id",
+                    $id
+                )
+                    ->get()
+                    ->keyBy("id");
+                
+                $last_amend_info = collect($amend)->last();
+                if($last_amend_info["amend_no"] == 0){
+
+                    SalesContractAmend::where("id", $last_amend_info["id"])->update([
+                        "lock_status" => 1
+                    ]);
+                }
                 DB::commit();
                 if ($sales->buyer_status == 1) {
                     $sales = SalesContract::with(
@@ -4957,17 +4971,10 @@ class SalesContractController extends Controller
                         ->where("id", $id)
                         ->first();
 
-                    $amend = SalesContractAmend::where(
-                        "cm_sales_contract_id",
-                        $id
-                    )
-                        ->get()
-                        ->keyBy("id");
+                    
 
-                    $sales->total_qty = collect($amend)->sum("contract_qty");
-                    $sales->total_value = collect($amend)->sum(
-                        "contract_value"
-                    );
+                    $sales->total_qty = $last_amend_info["contract_qty"];
+                    $sales->total_value = $last_amend_info["contract_value"];
 
                     $sales->buyer_address = $sales
                         ? ($sales->mr_buyer_b_id

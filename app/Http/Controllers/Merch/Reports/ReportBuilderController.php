@@ -171,7 +171,7 @@ class ReportBuilderController extends Controller
                     $input['order'] = DB::table('mr_order_entry')->where('order_id', $input['order'])->value('order_code');
                 }
             }
-            if ($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details') {
+            if ($input['report_type'] == 'order_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'pcd_incorrect') {
 
                 if (isset($input['brand'])) {
                     $input['brand'] = collect(DB::table('mr_brand')->whereIn('br_id', $input['brand'])->get('br_name'))->pluck('br_name')->all();

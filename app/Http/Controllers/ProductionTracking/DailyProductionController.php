@@ -53,8 +53,8 @@ class DailyProductionController extends Controller
                 ->get()
                 ->keyBy('id');
             $getTarget = collect($getTarget)->map(function($q)use($floor, $line){
-                $q->floor_name = $floor[$q->hr_floor_id]['hr_floor_name'];
-                $q->line_name = $line[$q->hr_line_id]['hr_line_name'];
+                $q->floor_name = $floor[$q->hr_floor_id]['hr_floor_name']??'';
+                $q->line_name = $line[$q->hr_line_id]['hr_line_name']??'';
                 return $q;
             });
             // dd($getTarget);
@@ -87,7 +87,8 @@ class DailyProductionController extends Controller
                 // if($pro->where('status', $status)->pluck('prod_qty')->first() == null){
                 //     $p->id = null;
                 // }
-                $p->remaining_qty = $p->clr_qty - $poWiseProd[$p->po_id]??0;
+                $prodQty = $poWiseProd[$p->po_id]??0;
+                $p->remaining_qty = $p->clr_qty - $prodQty;
                 $p->washing_status = $pro->where('status', 'In')->pluck('washing_status')->first()??'';
                 return $p;
             });

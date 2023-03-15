@@ -181,7 +181,24 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            } elseif ($input['report_type'] == 'certificate_of_origin') {
+            } 
+
+            elseif ($input['report_type'] == 'proceeds_realization_certificate') {
+                $data = $this->proceeds_realization_certificate($input);
+                $urldata = http_build_query($input) . "\n";
+                $result['data']     = $data;
+                $result['file']     = DB::table('cm_file')->where('id', $input['file_id'])->pluck('file_no');
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+              
+                return response()->json($result);
+            } 
+            elseif ($input['report_type'] == 'certificate_of_origin') {
                 $data = $this->certificate_of_origin($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
@@ -2340,7 +2357,30 @@ class ReportBuilderController extends Controller
         return $report;
 
     }
+    public function proceeds_realization_certificate($input)
+    {
+        $data = DB::table('mbmcomm.export_master as a')
+        ->leftJoin('mbmcomm.cm_bank_advice_child as cbc', 'a.id', '=', 'cbc.export_master_id')
+        ->leftJoin('mbmcomm.cm_bank_advice_master as cbm', 'cbc.cm_bank_advice_master_id', '=', 'cbm.id')
+        ->select(
+            'a.elc_no',
+            'a.exp_no',
+            'a.exp_date',
+            'a.invoice_no',
+            'a.invoice_date',
+            DB::raw("REPLACE(FORMAT(a.total_invoice_value,2),',','') as invoice_value"),
+            'cbc.rim_value',
+            'cbc.rdt',
+            'cbm.bank_bill_no',
+        )
+        ->where('a.file_id', $input['file_id'])
+        ->get();
+         
+        return $data;
+      
 
+    }
+    
     public function budgeting_and_forcasting_orders_report(Request $request)
     {
         $result['type'] = 'success';

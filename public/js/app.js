@@ -28647,13 +28647,15 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     calculateTotalValue: function calculateTotalValue() {
       var sum_value = 0;
       Object.values(this.fields.btb_child).forEach(function (item) {
-        if (item.amend_reason === 'Decrease' || item.amend_reason === 'Cancel') {
+        if (item.amend_reason === 'Decrease') {
           sum_value -= item.amount ? parseFloat(item.amount) : 0;
         } else {
-          sum_value += item.amount ? parseFloat(item.amount) : 0;
+          if (item.amend_reason !== 'Cancel') {
+            sum_value += item.amount ? parseFloat(item.amount) : 0;
+          }
         }
       });
-      this.fields.total_amend_amount = sum_value;
+      this.fields.total_amend_amount = sum_value.toFixed(2);
     },
     updateData: function updateData() {
       var _this7 = this;

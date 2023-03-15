@@ -36,7 +36,8 @@ class ExportService
                         if($po->invoice_qty && $po->upx)
                         {
                             $value = 0;
-                            $unit_price               = $po->selling_fob;
+                            $unit_price               = $po->upx;
+                            // $unit_price               = $po->selling_fob;
                             $old_unit_price           = $po->upx;
                             $value                    = number_format(($po->selling_fob ? $po->selling_fob : 0) * ($po->invoice_qty ? $po->invoice_qty : 0),2,'.','');
                             $total_po_qty             += $po->po_qty;
@@ -46,7 +47,7 @@ class ExportService
                             ExportChildPOInfo::findOrFail($po->id)->update([
                                 'unit_price' => $unit_price,
                                 'value' => $value,
-                                'old_unit_price' => $old_unit_price,
+                                'old_price' => $old_unit_price,
                                 'clr_code' => $getColor[$po->clr_id] ?? null,
                             ]);
                         }

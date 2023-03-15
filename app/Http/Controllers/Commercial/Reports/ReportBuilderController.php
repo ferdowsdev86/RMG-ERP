@@ -13,6 +13,7 @@ use App\Models\Commercial\ImportMaster;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\Commercial\BudgetForcasting;
 use App\Exports\Commercial\ReportBuilderExport;
+use App\Exports\Commercial\CanadaCustomsInvoice;
 use App\Exports\Commercial\BFOrderDetailsExport;
 use App\Models\Commercial\BudgetForcastingDetail;
 use App\Models\Commercial\Setup\SetupShippingMode;
@@ -181,7 +182,24 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            } elseif ($input['report_type'] == 'certificate_of_origin') {
+            }
+
+            elseif ($input['report_type'] == 'proceeds_realization_certificate') {
+                $data = $this->proceeds_realization_certificate($input);
+                $urldata = http_build_query($input) . "\n";
+                $result['data']     = $data;
+                $result['file']     = DB::table('cm_file')->where('id', $input['file_id'])->pluck('file_no');
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+
+                return response()->json($result);
+            }
+            elseif ($input['report_type'] == 'certificate_of_origin') {
                 $data = $this->certificate_of_origin($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
@@ -231,6 +249,18 @@ class ReportBuilderController extends Controller
                 $data = $this->import_monitoring_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            }elseif ($input['report_type'] == 'export_monitoring') {
+                $data = $this->export_monitoring_report($input);
+                $urldata = http_build_query($input) . "\n";
                 $result['data']     = $data;
                 $result['input']    = $input;
                 $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
@@ -1294,6 +1324,25 @@ class ReportBuilderController extends Controller
 
     }
 
+    public function export_monitoring_report($input)
+    {
+
+        $buyers = DB::select("SELECT b.b_shortname as buyer,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
+        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.invoice_date IS NOT NULL AND e.ex_factory_date IS NULL)) as dm,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
+        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.ex_factory_date IS NOT NULL AND e.vessel_sail IS NULL)) as xf,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
+        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.vessel_sail IS NOT NULL AND e.payment_inv_sd_date IS NULL)) as xbd,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
+        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2)) as sfp,
+        (SELECT REPLACE(FORMAT((IFNULL(SUM(e.total_invoice_value),0)/1000),2),',','') FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
+        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2)) as total_amount
+        FROM mr_buyer as b WHERE EXISTS (SELECT e.id FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
+         e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id) ORDER BY b.b_id ASC");
+        return  $buyers;
+    }
+
     public function fund_position_summary($input)
     {
         $oracleDB = oracle_db();
@@ -2338,6 +2387,29 @@ class ReportBuilderController extends Controller
         }
 
         return $report;
+
+    }
+    public function proceeds_realization_certificate($input)
+    {
+        $data = DB::table('mbmcomm.export_master as a')
+        ->leftJoin('mbmcomm.cm_bank_advice_child as cbc', 'a.id', '=', 'cbc.export_master_id')
+        ->leftJoin('mbmcomm.cm_bank_advice_master as cbm', 'cbc.cm_bank_advice_master_id', '=', 'cbm.id')
+        ->select(
+            'a.elc_no',
+            'a.exp_no',
+            'a.exp_date',
+            'a.invoice_no',
+            'a.invoice_date',
+            DB::raw("REPLACE(FORMAT(a.total_invoice_value,2),',','') as invoice_value"),
+            'cbc.rim_value',
+            'cbc.rdt',
+            'cbm.bank_bill_no',
+        )
+        ->where('a.file_id', $input['file_id'])
+        ->get();
+
+        return $data;
+
 
     }
 
@@ -4132,8 +4204,17 @@ class ReportBuilderController extends Controller
         $data->clr_names = $export_po->where('clr_code', '!=', null)->pluck('clr_code')->unique()??null;
         return $data;
     }
+    public function canadaCustomsInvoiceExcel($export_master_id)
+    {
+        $input['export_master_id'] = $export_master_id;
+        $data = $this->getCanadaCustomsInvoiceReport($input);
+        $filename = 'Canada_Customs_'.$data->invoice_no.'.xlsx';
+        return Excel::download(new CanadaCustomsInvoice($data), $filename);
+
+    }
     public function getCanadaCustomsInvoiceReport($input)
     {
+        
         $id = $input['export_master_id'];
         $unit = unit_by_id();
         $country = country_by_id();
@@ -4144,6 +4225,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
         ->leftJoin('mr_port as j', 'a.mr_port_id', '=', 'j.id')
         ->select(
+            'a.id as export_master_id',
             'a.cm_sales_contract_id',
             'a.invoice_no',
             'a.invoice_date',
@@ -4162,6 +4244,7 @@ class ReportBuilderController extends Controller
             'a.shipping_bill_no',
             'a.shipping_bill_date',
             'a.warehouse_address_id',
+            'a.feeder_vessel',
             'b.lc_contract_no',
             'b.contract_issue_date',
             'b.hr_unit_id',
@@ -4193,6 +4276,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
         ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
         ->leftJoin('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+        ->leftJoin('mr_material_color as m', 'd.clr_id', '=', 'm.clr_id')
         ->select(
             'a.gross_weight',
             'a.carton_qty',
@@ -4209,6 +4293,7 @@ class ReportBuilderController extends Controller
             'a.unit_price',
             'c.stl_no as material',
             'd.po_no',
+            'm.clr_name as pc9',
         )
             ->where('a.export_master_id', $id)
             ->get();

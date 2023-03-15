@@ -787,8 +787,8 @@
                                                                     <th class="text-center" style="width: 100px;">Order Qty</th>
                                                                     <th></th>
                                                                     <th class="text-center" style="width: 100px;">Invoice Qty</th>
-                                                                    <th class="text-center">Cartons</th>
-                                                                    <th class="text-center">Value $</th>
+                                                                    <th class="text-center" style="width:65px;">Cartons</th>
+                                                                    <th class="text-center" style="width: 105px;">Value $</th>
                                                                     <th class="text-center" style="width: 120px;">Action</th>
                                                                 </tr>
                                                             </thead>
@@ -830,7 +830,7 @@
                                                                                 {{
                                                                                     po_list.price_status ===
                                                                                     true
-                                                                                        ? `Price changed from ${po_list.old_price} to ${po_list.upx}`
+                                                                                        ? `Please update actual PO price ${po_list.old_price}`
                                                                                         : ""
                                                                                 }}
                                                                             </div>
@@ -1091,7 +1091,7 @@
                                                                         <td colspan="6"><b>Total</b></td>
                                                                         <td>
                                                                             <input type="text"
-                                                                                class="form-control wd100 text-right" style="
+                                                                                class="form-control text-right" style="
                                                                                     width: 80px;
                                                                                 " v-model="
                                                                                     fields.total_po_qty
